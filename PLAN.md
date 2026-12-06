@@ -347,7 +347,7 @@ legend read Ꞓsb for both Shady limestone and Snowbird formation; legend swatch
 colours aren't sampled (published fills are the strip's own colours); vision
 isn't used yet for scanned-map labels (Skyland, OF-97-04) or legends.
 
-### 2026-12-07: folio open issues
+### 2026-12-06 (evening): folio open issues
 
 - Lettering on the land surface: labels touching the surface line read as
   spikes in it. Bumps narrower than 0.3 in with near-vertical walls on both
@@ -375,4 +375,14 @@ Not fixed: thin units drawn as hatched wedges (needs shape detection, not
 colour); strip ends where "Sea level" lettering is read as land; Asheville's
 bent sections (each leg read alone, ends at bends) and its S3/S4, which don't
 match the ground in shape either (r 0.26 / 0.64).
+
+### 2026-12-06 (evening, later): why the failures fail
+
+`FAILED_SECTIONS.md` diagnoses each of the 11 failing sections, with the
+evidence, and gives one-line reasons for the review and needs_trace ones. Five
+causes: wrong traces on two scanned quads (letter pairs, not the drawn line);
+two folio "sections" that are re-readings of passing strips; strip ends read
+as land (which also puts sea level on the strip's outer edge on Asheville S3
+and S4); one strip drawn below sea level with no rule at its ends; and two
+low-relief strips that the 500 ft low-relief rule never covers at 1:125k.
 
