@@ -1,0 +1,79 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Read these first
+
+`PLAN.md` and `LESSONS.md` are authoritative. `PLAN.md` holds the goal, the
+pipeline stages and their status, and a dated running log; `LESSONS.md` holds
+gotchas found the hard way. When you finish a milestone, append to the `PLAN.md`
+status log in the same dated style rather than editing history.
+
+## What this is
+
+`bsgx` (Backseat Geologist cross sections) turns the cross sections printed on
+published geologic maps into data: each section's line on the ground, its
+vertical frame, and its unit polygons in (distance along the line, elevation).
+The goal is a US cross-section dataset nobody else has, for Backseat
+Geologist's map and route views. It is a local-first batch pipeline, sibling to
+`~/Programming/bsg-corpus`; nothing here runs in a live request path.
+
+## Commands
+
+Everything runs through `uv`; the CLI entry point is `bsgx`.
+
+```bash
+uv sync
+uv run bsgx --help
+
+uv run bsgx inventory --area glenwood        # 1. NGMDB maps in an area, tag cross sections
+uv run bsgx maps --area glenwood --xsec-only # list them; * = newest edition of each quad
+uv run bsgx fetch --id 87479                 # download a sheet listed in sources/sheets.json
+uv run bsgx inspect --id 87479               # 2. find the plate and its sections
+uv run bsgx check --id 87479                 # 3–5. frame, georeference, compare with 3DEP
+```
+
+There is no test suite. Correctness is checked against the ground: `check`
+writes a QA plot (`~/bsg-cross/out/<ngmdb_id>/<sha16>/<label>.png`) of the
+extracted section under the 3DEP surface profile, and a JSON record with the
+numbers. Look at the plot.
+
+## Where data lives
+
+- `~/bsg-cross/` (override with `BSGX_HOME`): `bsgx.db` (SQLite), `sheets/`
+  (downloaded PDFs, one directory per NGMDB id; untrusted input, never
+  executed), `cache/` (NGMDB and 3DEP JSON replies), `out/` (records + plots).
+- In the repo, curated: `areas/<slug>.json` (area bboxes), `sources/sheets.json`
+  (sheet download URLs with publisher and licence, verified in code on fetch).
+
+## Pipeline (src/bsgx)
+
+1. `inventory.py` + `ngmdb.py`: NGMDB MapView JSON API → `maps` table, with
+   per-sheet `maptypes` ("cross section", "DMU", …) and an `edition_key` so
+   re-issues of one quad collapse to the newest.
+2. `plate.py`: the plate page(s) of a PDF, classified `vector` (born-digital:
+   text layer + vector polygons), `raster` (scan) or `mixed`. Only the vector
+   path exists so far.
+3. `section.py`: a section is an `A`…`A′` label pair on one baseline with a
+   numeric elevation axis under the left label (`find_axes`). Its unit
+   polygons are the filled paths inside the frame; the land surface is the top
+   of their union. The trace is the stroked line joining the other `A`/`A′`.
+4. `georef.py`: map-face corners from the geology polygons' neatline edges
+   (length-weighted axis-aligned segments, constrained by the size the map
+   *should* be), NGMDB bounds snapped to the 7.5′ grid for quads, bilinear
+   page→lon/lat, then NAD27→NAD83 with NADCON via pyproj.
+5. `check.py` + `dem.py`: 3DEP `getSamples` along the trace vs the section's
+   top surface. Verdict at the best along-line offset (≤ 60 m).
+
+## Rules
+
+- **Access:** use only open endpoints with the honest `USER_AGENT` in
+  `config.py`. NGMDB sheet downloads sit behind Cloudflare Turnstile on
+  purpose; never automate past it or send a browser User-Agent. Sheets come
+  from openly downloadable sources (pubs.usgs.gov, state surveys) listed in
+  `sources/sheets.json`, or by hand.
+- **Licences:** record publisher and licence for every sheet. USGS work is
+  public domain; state surveys vary. Nothing derived from a sheet whose licence
+  is `unverified` gets published.
+- **Working style:** Blake drives milestone by milestone and commits explicitly.
+  Propose the next step; don't run ahead past the current milestone.
