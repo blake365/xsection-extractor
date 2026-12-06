@@ -66,8 +66,8 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
     # page margin can be a different white.
     face_px = img[inside]
     paper = np.median(face_px[face_px.mean(axis=1) >= np.percentile(face_px.mean(axis=1), 92)], axis=0)
-    light = (np.abs(img - paper).sum(axis=2) < 40) & inside
-    light = ndimage.binary_opening(light, iterations=max(1, dpi // 100))
+    raw_light = (np.abs(img - paper).sum(axis=2) < 40) & inside
+    light = ndimage.binary_opening(raw_light, iterations=max(1, dpi // 100))
 
     lab, n = ndimage.label(light)
     out = []
@@ -87,7 +87,8 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
         length, width = np.ptp(pu) / dpi, np.ptp(pn) / dpi
         if length < min_len_in or width > 1.0 or length / max(width, 1e-6) < 5:
             continue
-        strip = _read_strip(img, lum, light | ~inside, c, u, nrm, pu.min(), pu.max(), dpi)
+        strip = _read_strip(img, lum, light | ~inside, c, u, nrm, pu.min(), pu.max(), dpi,
+                            raw_light=raw_light | ~inside)
         if strip is None:
             continue
         u, nrm = strip["u"], strip["n"]
@@ -95,7 +96,14 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
         p1 = (c + strip["t1"] * u + strip["d_line"] * nrm) / s
         q0 = (c + strip["t0"] * u + strip["d0"] * nrm) / s   # sea level under p0
         q1 = (c + strip["t1"] * u + strip["d0"] * nrm) / s
-        heights_in = strip["heights_px"] / dpi
+        b0 = (c + strip["t0"] * u + strip["d_base"] * nrm) / s   # bottom of the drawn section
+        b1 = (c + strip["t1"] * u + strip["d_base"] * nrm) / s
+        # Labels and dike ends touching the land surface read as needle-thin
+        # spikes; real summits are never that steep at true scale.
+        hp = strip["heights_px"]
+        opened = ndimage.grey_opening(hp, size=max(3, int(0.035 * dpi)))
+        hp = np.where(hp - opened > 0.03 * dpi, opened, hp)
+        heights_in = hp / dpi
         # A strip whose highest point is under 0.1 in (1,000 ft at 1:125k) is a
         # margin sliver, not a section.
         if np.max(heights_in) < 0.1:
@@ -111,6 +119,8 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
             "surface_method": "folio_strip",
             "trace_pt": [p0.tolist(), p1.tolist()],
             "sealevel_pt": [q0.tolist(), q1.tolist()],
+            "base_pt": [b0.tolist(), b1.tolist()],
+            "sea_level_from": "mark" if strip["sea_level_mark"] else "body_end",
             "profile_t": strip["t"].tolist(),
             "profile_ft": (heights_in * scale / 12.0).tolist(),
             "strip": {"length_in": float((strip["t1"] - strip["t0"]) / dpi), "angle_deg": float(
@@ -138,7 +148,7 @@ def _duplicate_of(found: list, p0: np.ndarray, p1: np.ndarray) -> int | None:
     return None
 
 
-def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi) -> dict | None:
+def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi, raw_light=None) -> dict | None:
     """Cross-sections of one strip: cut edge, land surface and sea-level baseline."""
     span = int(1.0 * dpi)
     ds = np.arange(-span, span + 1)
@@ -159,6 +169,7 @@ def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi) -> dict | None:
     X = c[0] + ts[:, None] * u[0] + ds[None, :] * nrm[0]
     Y = c[1] + ts[:, None] * u[1] + ds[None, :] * nrm[1]
     L = _sample(light, X, Y)
+    L_raw = _sample(raw_light, X, Y) if raw_light is not None else L
     D = 255 - _sample(lum, X, Y)
 
     # Sky: the widest band of paper across the strip (a thin margin of paper
@@ -209,10 +220,23 @@ def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi) -> dict | None:
     # Surface per station: scanning from the sky's cut edge toward sea level, the
     # first sustained run of ink. (Scanning the other way stops inside pale rock
     # units; stream symbols hanging in the sky are short and get filtered out.)
+    # Unit labels and other symbols standing in the sky are islands of ink; lift
+    # them out first or the scan stops on them (each label became a spike).
+    lo_b, hi_b = sorted((line_i + body_dir * max(2, int(0.02 * dpi)), far))
+    # Islands are found on the unopened paper mask: opening closes the hairline
+    # gap between a label and the surface line under it.
+    band = ~L[:, lo_b:hi_b + 1]
+    comp, _ = ndimage.label(~L_raw[:, lo_b:hi_b + 1])
+    for i, sl in enumerate(ndimage.find_objects(comp), start=1):
+        if sl is not None and (sl[0].stop - sl[0].start) < 0.25 * dpi and (sl[1].stop - sl[1].start) < 0.12 * dpi:
+            band[sl] &= comp[sl] != i
+    sky_clean = L.copy()
+    sky_clean[:, lo_b:hi_b + 1] = ~band
+
     surf = np.full(len(ts), np.nan)
     run = max(4, int(0.06 * dpi))
     for k in range(len(ts)):
-        row = ~L[k]
+        row = ~sky_clean[k]
         d = line_i + body_dir * max(2, int(0.02 * dpi))
         while 0 <= d < len(row) and (d0 - d) * body_dir > 0:
             window = row[d:d + run] if body_dir > 0 else row[d - run + 1:d + 1]
@@ -253,6 +277,20 @@ def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi) -> dict | None:
     if body.sum() < 0.5 * len(ts):
         return None
     t_idx = np.where(body)[0]
+    # Some folios draw sections below sea level and mark sea level at a strip's
+    # end: "Sea level" beside a short rule. Where there is one, it is sea level;
+    # the body's end is only how deep the section was drawn.
+    base = d0
+    ext = np.arange(1, int(0.6 * dpi))
+    ends = []
+    for st in (ts[t_idx[-1]] + ext, ts[t_idx[0]] - ext):   # stations beyond each end, outward
+        X = c[0] + st[:, None] * u[0] + ds[None, :] * nrm[0]
+        Y = c[1] + st[:, None] * u[1] + ds[None, :] * nrm[1]
+        ends.append(255 - _sample(lum, X, Y))
+    mark = _sea_level_mark(ends, deepest, d0, body_dir, dpi)
+    if mark is not None:
+        d0 = mark
+        heights = np.abs(surf - d0)
     t0, t1 = ts[t_idx[0]], ts[t_idx[-1]]
     sel = slice(t_idx[0], t_idx[-1] + 1)
     hv = heights[sel]
@@ -261,5 +299,254 @@ def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi) -> dict | None:
     hv = np.interp(tt, tt[good], hv[good])
 
     # The line on the ground is the sky's straight cut edge (line_i), opposite the body.
-    return {"t0": t0, "t1": t1, "d0": float(ds[d0]), "d_line": float(ds[line_i]), "u": u, "n": nrm,
-            "t": tt, "heights_px": hv, "contrast": contrast}
+    return {"t0": t0, "t1": t1, "d0": float(ds[d0]), "d_line": float(ds[line_i]), "d_base": float(ds[base]),
+            "u": u, "n": nrm, "t": tt, "heights_px": hv, "contrast": contrast, "sea_level_mark": mark is not None}
+
+
+def _sea_level_mark(ends: list[np.ndarray], deepest: int, d0: int, body_dir: int, dpi: int) -> int | None:
+    """Row of the sea-level rules beside the strip: a dark line along the strip,
+    starting at each of its ends (`ends`: darkness beyond each end, stations
+    outward x rows), between the land surface's deepest point and the body's end."""
+    start, stop = deepest + body_dir * max(2, int(0.02 * dpi)), d0 - body_dir * int(0.03 * dpi)
+    if (stop - start) * body_dir < 2:
+        return None   # no room between the land surface and the body's end
+    lo, hi = sorted((start, stop))
+    found = []
+    k = max(2, int(0.015 * dpi))
+    for E in ends:
+        # A thin rule along the strip is a ridge across it: darker than the rows
+        # a little above and below (the map tint around it varies, so no
+        # absolute threshold).
+        E = E.astype(float)
+        a, b = max(lo, k), min(hi, E.shape[1] - 1 - k)
+        if b <= a:
+            continue
+        ridge = E[:, a:b + 1] - np.maximum(E[:, a - k:b + 1 - k], E[:, a + k:b + 1 + k])
+        dark = ridge > 25
+        # a printed rule wanders a pixel and has small breaks
+        dark = dark | np.roll(dark, 1, axis=1) | np.roll(dark, -1, axis=1)
+        dark = ndimage.binary_closing(dark, structure=np.ones((max(3, int(0.02 * dpi)), 1)))
+        lo_j = a
+        best_row, best_run = None, 0
+        for j in range(dark.shape[1]):
+            col = np.concatenate([[False], dark[:, j], [False]])
+            edges = np.flatnonzero(np.diff(col.astype(int)))
+            starts, stops = edges[::2], edges[1::2]
+            near = starts < 0.15 * dpi          # the rule starts at the strip's end
+            if near.any():
+                run = int((stops[near] - starts[near]).max())
+                if run > best_run:
+                    best_row, best_run = lo_j + j, run
+        if best_row is not None and best_run >= 0.12 * dpi:
+            found.append(best_row)
+    # Both ends, at the same height: a road or stream beside one end of a strip
+    # can look like a rule; the folios mark sea level at both ends.
+    if len(found) < 2 or abs(found[0] - found[1]) > 0.03 * dpi:
+        return None
+    return int(round(np.mean(found)))
+
+
+# ---------------------------------------------------------------- strip units
+
+def is_mirrored(p0, p1, q0) -> bool:
+    """Whether straightening a strip (columns p0 -> p1, rows line -> sea level)
+    mirrors it relative to the page, i.e. its printed text reads backwards."""
+    u, v = np.subtract(p1, p0), np.subtract(q0, p0)
+    return float(u[0] * v[1] - u[1] * v[0]) < 0
+
+
+def rectify(page: pymupdf.Page, s: dict, dpi: int, mirror: bool = False) -> np.ndarray:
+    """A strip straightened: columns along the line from p0 to p1 (reversed if
+    `mirror`), rows from the line (sky cut edge, top) down to the bottom of the
+    drawn section (sea level, or below it where the folio drew deeper)."""
+    import cv2
+
+    p0, p1 = (np.array(p, dtype=float) for p in s["trace_pt"])
+    q0, q1 = (np.array(p, dtype=float) for p in s.get("base_pt") or s["sealevel_pt"])
+    img = render(page, dpi)
+    k = dpi / 72.0
+    ncols = max(2, int(round(np.linalg.norm(p1 - p0) * k)))
+    nrows = max(2, int(round(np.linalg.norm(q0 - p0) * k)))
+    t = np.linspace(0, 1, ncols)
+    if mirror:
+        t = t[::-1]
+    t = t[None, :, None]
+    f = np.linspace(0, 1, nrows)[:, None, None]
+    xy = ((1 - f) * (p0 + t * (p1 - p0)) + f * (q0 + t * (q1 - q0))) * k
+    return cv2.remap(img, xy[..., 0].astype(np.float32), xy[..., 1].astype(np.float32),
+                     cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+
+def strip_regions(page: pymupdf.Page, s: dict, profile_t, profile_ft, scale: int, length_m: float,
+                  dpi: int = 200) -> tuple[list[dict], dict]:
+    """Unit regions of a folio strip, as polygons in (metres along the line, feet
+    above sea level). The body is everything between the land surface (the
+    strip's own profile) and sea level. Paper-coloured regions are where the
+    section was left blank, not a unit, and are dropped."""
+    from .regions import _lab, segment_image
+
+    img = rectify(page, s, dpi)
+    h, w = img.shape[:2]
+    sea_row = _sea_row(s, h)
+    z_row = sea_row - np.interp(np.linspace(0, 1, w), profile_t, profile_ft) * 12.0 / scale * dpi
+    rows = np.arange(h)[:, None]
+    body = (rows > z_row[None, :] + 1) & (rows < h - 2)
+    sky = (rows < z_row[None, :] - 0.08 * dpi) & (rows > 0.03 * dpi)
+    paper = np.median(img[sky], axis=0) / 255.0 if sky.sum() > 100 else np.array([1.0, 1.0, 1.0])
+    ft_per_px = scale / 12.0 / dpi
+    m_per_px = length_m / (w - 1)
+
+    def to_dz(x, y):
+        return x * m_per_px, (sea_row - y) * ft_per_px
+
+    # Folio units come in close tints of one family (pale and darker pinks for
+    # two granites, tan gneiss); the scans' default merge of ΔE 12 chains them
+    # into one region.
+    regs = segment_image(img, body, np.zeros_like(body), to_dz, 1.0 / (m_per_px * ft_per_px), dpi,
+                         merge_delta_e=STRIP_MERGE_DELTA_E)
+    paper_lab = _lab(paper)
+    regs = [r for r in regs if np.linalg.norm(_lab(r["rgb"]) - paper_lab) > BLANK_DELTA_E]
+    lum = img.mean(axis=2)
+    sat = img.max(axis=2).astype(int) - img.min(axis=2)
+    linework = (lum < np.percentile(lum[body], 95) - 110) & (sat < 90) if body.any() else lum < 0
+
+    def colour_under(d_m: float) -> np.ndarray | None:
+        """Colour of the rock just under the land surface at d_m, linework
+        excluded as in the regions' own colours; None where it is mostly
+        linework (a dike or band drawn as a dark line)."""
+        c = int(round(d_m / m_per_px))
+        half, top, depth = int(0.02 * dpi), int(0.015 * dpi), int(0.06 * dpi)
+        cols = range(max(0, c - half), min(w, c + half + 1))
+        rows = [np.arange(max(0, int(z_row[cc]) + top), min(h, max(0, int(z_row[cc]) + depth))) for cc in cols]
+        px = np.concatenate([img[r, cc] for r, cc in zip(rows, cols)]) if cols else np.empty((0, 3))
+        ln = np.concatenate([linework[r, cc] for r, cc in zip(rows, cols)]) if cols else np.empty(0, bool)
+        if len(px) == 0 or ln.mean() > 0.6:
+            return None
+        return np.median(px[~ln], axis=0) / 255.0
+
+    return regs, {"colour_under": colour_under, "paper": paper.tolist(), "ft_per_px": ft_per_px}
+
+
+BLANK_DELTA_E = 8.0          # a strip region this close to the paper colour is blank paper
+STRIP_MERGE_DELTA_E = 8.0
+
+
+def _sea_row(s: dict, h: int) -> float:
+    """Row of sea level in a strip rectified by `rectify` (h rows)."""
+    p0 = np.array(s["trace_pt"][0], dtype=float)
+    q0 = np.array(s["sealevel_pt"][0], dtype=float)
+    b0 = np.array((s.get("base_pt") or s["sealevel_pt"])[0], dtype=float)
+    return (h - 1) * np.linalg.norm(q0 - p0) / max(np.linalg.norm(b0 - p0), 1e-9)
+
+
+def assign_labels(regions: list[dict], labels: list[tuple[float, float, str]], drop_ft: float,
+                  colour_under=None) -> list:
+    """Each folio label (d_m, z_ft, symbol) names the region it sits in or, as
+    folio labels usually sit just above the land surface, the first region
+    below it within `drop_ft`.
+
+    Thin units (dikes, narrow bands drawn dark) are too small to be regions and
+    merge into their neighbours; a label standing over one would name the wrong
+    region. So a label counts only if the rock right under it has the region's
+    colour, and a region with several symbols takes the best colour match."""
+    from shapely.geometry import LineString, Point
+
+    from .regions import _lab
+
+    hits: list[list[tuple[str, float]]] = [[] for _ in regions]
+    for d, z, sym in labels:
+        pt = Point(d, z)
+        idx = next((i for i, r in enumerate(regions) if r["geom"].contains(pt)), None)
+        if idx is None:
+            ray = LineString([(d, z), (d, z - drop_ft)])
+            top = -np.inf
+            for i, r in enumerate(regions):
+                inter = r["geom"].intersection(ray)
+                if not inter.is_empty and inter.bounds[3] > top:
+                    top, idx = inter.bounds[3], i
+        if idx is None:
+            continue
+        de = 0.0
+        if colour_under is not None:
+            under = colour_under(d)
+            if under is None:
+                continue
+            de = float(np.linalg.norm(_lab(under) - _lab(regions[idx]["rgb"])))
+            if de > LABEL_DELTA_E:
+                continue
+        hits[idx].append((sym, de))
+    # A region that collects several symbols takes the one whose labelled rock
+    # looks most like it: the drafters label every thin band where it reaches
+    # the surface, so the region's own unit is often outvoted.
+    out = []
+    for hs in hits:
+        if not hs:
+            out.append(None)
+            continue
+        best = {}
+        for sym, de in hs:
+            best[sym] = min(best.get(sym, 1e9), de)
+        sym = min(best, key=lambda k: (best[k], -sum(1 for s_, _ in hs if s_ == k)))
+        out.append({"symbol": sym, "how": "label"})
+    return out
+
+
+LABEL_DELTA_E = 20.0
+
+
+def strip_units(page: pymupdf.Page, s: dict, scale: int, length_m: float, known: set[str], canon) -> dict:
+    """Regions of a folio strip and the unit each one is, from the strip's labels
+    (read by a vision model; see vision.py) and, failing a label, a labelled
+    region of the same colour."""
+    from . import vision
+    from .regions import borrow_labels
+
+    regs, ctx = strip_regions(page, s, s["profile_t"], s["profile_ft"], scale, length_m)
+    if not regs:
+        return {"regions": [], "attribution": [], "labels": [], "label_reader": None}
+    dpi = 300
+    mirror = is_mirrored(s["trace_pt"][0], s["trace_pt"][1], s["sealevel_pt"][0])
+    img = rectify(page, s, dpi, mirror=mirror)
+    h, w = img.shape[:2]
+    read = vision.strip_labels(img)
+    labels = []
+    for lb in read or []:
+        sym = canon(lb["text"])
+        if not sym:
+            continue
+        t = lb["x"] / (w - 1)
+        d = (1 - t if mirror else t) * length_m
+        z = (_sea_row(s, h) - lb["y"]) / dpi * scale / 12.0
+        labels.append((d, z, sym))
+    out = assign_labels(regs, labels, drop_ft=0.3 * scale / 12.0, colour_under=ctx["colour_under"])
+    return {"regions": regs, "attribution": borrow_labels(regs, out),
+            "labels": [[round(d, 1), round(z, 1), sym] for d, z, sym in labels],
+            "label_reader": f"vision:{vision.BACKEND}:{vision.MODEL}" if read is not None else None,
+            "paper_rgb": ctx["paper"]}
+
+
+def legend_columns(page: pymupdf.Page, corners_pt: dict, dpi: int = 200) -> list[np.ndarray]:
+    """The legend columns beside an areal-geology sheet's map face (right, and
+    on some folios a continuation on the left), trimmed to their ink."""
+    xs = [corners_pt[k][0] for k in ("tl", "tr", "br", "bl")]
+    ys = [corners_pt[k][1] for k in ("tl", "tr", "br", "bl")]
+    pr = page.rect
+    y0, y1 = max(pr.y0, min(ys) - 0.4 * IN), min(pr.y1, max(ys) + 0.1 * IN)
+    cols = []
+    for x0, x1 in ((max(xs[1], xs[2]) + 3, pr.x1), (pr.x0, min(xs[0], xs[3]) - 3)):
+        if x1 - x0 < 0.5 * IN:
+            continue
+        img = render(page, dpi, clip=pymupdf.Rect(x0, y0, x1, y1))
+        lum = img.mean(axis=2)
+        paper = np.percentile(lum, 90)
+        ink = lum < paper - 60
+        colfrac = ink.mean(axis=0)
+        rowfrac = ink.mean(axis=1)
+        if ink.mean() < 0.01:
+            continue
+        # trim blank paper around the legend (keep a small margin)
+        c = np.where(colfrac > 0.004)[0]
+        r = np.where(rowfrac > 0.004)[0]
+        pad = int(0.05 * dpi)
+        cols.append(img[max(0, r[0] - pad):r[-1] + pad, max(0, c[0] - pad):c[-1] + pad])
+    return cols

@@ -12,6 +12,7 @@ been reviewed by eye.
 """
 
 import json
+import re
 import sqlite3
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -28,7 +29,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from . import plate as plate_mod  # noqa: E402
 from .config import OUT_DIR  # noqa: E402
 from .dem import sample_ft  # noqa: E402
-from .folio import find_strips, is_structure_sheet  # noqa: E402
+from .folio import find_strips, is_structure_sheet, legend_columns, strip_units  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
 from .units import attribute, canonical_symbol, decoded_words, read_legend, read_text_legend  # noqa: E402
 from .regions import label_regions, segment  # noqa: E402
@@ -345,7 +346,7 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
 
 
 def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, snap: float,
-                       n_samples: int, log) -> list[dict]:
+                       n_samples: int, log, legend: list[dict]) -> list[dict]:
     """A folio structure-section sheet: every strip is a section with its own line."""
     face = _face(pl, bounds, m["scale"], exclude=[])
     if not face:
@@ -372,22 +373,42 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         evaluated.append((s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status))
 
     # Keep the best reading of each strip (see find_strips: one strip can be read twice).
-    rank = {"qa_pass": 0, "qa_review": 1, "qa_fail": 2}
+    weight = {"qa_pass": 1.0, "qa_review": 0.6, "qa_fail": 0.0}
     best: dict[int, tuple] = {}
     for e in evaluated:
         g = e[0]["group"]
-        # within the best QA class, the longest reading (a crossing strip can
-        # split one strip's sky band, giving partial readings of it)
-        if g not in best or (rank[e[9]], -e[5]) < (rank[best[g][9]], -best[g][5]):
+        # A crossing strip can split one strip's sky band into partial readings.
+        # Keep the reading with the most usable length: a passing piece doesn't
+        # beat a full-length reading that only needs review. Fails go last.
+        key = (weight[e[9]] > 0, weight[e[9]] * e[5], e[5])
+        if g not in best or key > (weight[best[g][9]] > 0, weight[best[g][9]] * best[g][5], best[g][5]):
             best[g] = e
     readings = {g: sum(1 for e in evaluated if e[0]["group"] == g) for g in best}
+    known = {e["symbol"] for e in legend}
+
+    def canon(text: str) -> str | None:
+        t = text.strip()
+        if t in known:
+            return t
+        sym = canonical_symbol(t, known, strict=bool(known))
+        if sym or known:
+            return sym
+        # no legend: anything symbol-shaped, including the Archean AR ligature
+        return t if re.fullmatch(r"(AR|[A-ZꞒ])[a-z]{0,4}", t) else None
+
     records = []
     for i, g in enumerate(sorted(best), start=1):
         s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = best[g]
         s["readings"] = readings[g]
         label = f"S{i}"
-        _plot(out_dir / f"{label}.png", f"{m['series']} strip {label}", pl, s, [], None,
-              dist_m / 1000.0, dem_ft, sec_ft, metrics)
+        su = strip_units(pl.page, s, m["scale"], length_m, known, canon)
+        fills = [(r["geom"], r["rgb"]) for r in su["regions"]]
+        polygons = _polygon_records(fills, su["attribution"], lambda x, y: (np.asarray(x), np.asarray(y)))
+        units_used = _units_used(su["attribution"], legend)
+        named = sum(1 for a in su["attribution"] if a and a["symbol"])
+        log(f"  {label}: {len(fills)} region(s), {len(su['labels'])} label(s), {named} named")
+        _plot(out_dir / f"{label}.png", f"{m['series']} strip {label}", pl, s, fills,
+              lambda x, y: (np.asarray(x) / 1000.0, np.asarray(y)), dist_m / 1000.0, dem_ft, sec_ft, metrics)
         record = {
             "ngmdb_id": ngmdb_id, "sheet_sha256": pl.sha, "sheet_member": pl.member,
             "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
@@ -401,7 +422,9 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
                       "length_m": length_m},
             "scales": {"section_length_vs_trace": 1.0, "vertical_exaggeration": 1.0},
             "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
-            "polygons": [],
+            "polygons": polygons,
+            "units": units_used,
+            "strip_labels": {"reader": su["label_reader"], "labels": su["labels"]},
             "profile": {"distance_m": dist_m.round(1).tolist(), "dem_ft": np.round(dem_ft, 1).tolist(),
                         "section_ft": np.round(sec_ft, 1).tolist()},
         }
@@ -416,6 +439,58 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         conn.commit()
         records.append(record)
     return records
+
+
+def _units_used(attribution: list, legend: list[dict]) -> dict[str, dict]:
+    """The legend entries of the symbols a section's polygons carry (bare symbols
+    for ones the legend lacks)."""
+    by_symbol = {e["symbol"]: e for e in legend}
+    used: dict[str, dict] = {}
+    for a in attribution:
+        if a and a["symbol"] in by_symbol:
+            e = by_symbol[a["symbol"]]
+            used[a["symbol"]] = {k: e.get(k) for k in ("symbol", "name", "age", "description", "fill")}
+        elif a and a["symbol"]:
+            used.setdefault(a["symbol"], {"symbol": a["symbol"], "name": None, "age": None,
+                                          "description": None, "fill": None})
+    return used
+
+
+def _polygon_records(fills: list, attribution: list, to_m_ft) -> list[dict]:
+    """Polygon records, exterior in (metres along the line, feet); `to_m_ft`
+    maps the fills' coordinate arrays to those."""
+    out = []
+    for (geom, rgb), a in zip(fills, attribution):
+        for poly in getattr(geom, "geoms", [geom]):
+            if poly.geom_type != "Polygon":
+                continue
+            xs, ys = poly.exterior.xy
+            d, z = to_m_ft(xs, ys)
+            out.append({"fill_rgb": rgb,
+                        "symbol": a["symbol"] if a else None,
+                        "symbol_how": a["how"] if a else None,
+                        "exterior": [[round(float(a_), 1), round(float(b), 1)] for a_, b in zip(d, z)]})
+    return out
+
+
+def _folio_legend(plates: list, bounds: dict, scale: int, log) -> list[dict]:
+    """A folio's legend: the columns beside the areal-geology sheet's map face,
+    read by a vision model (the swatch symbols are pixels in old type)."""
+    from . import vision
+
+    entries: dict[str, dict] = {}
+    for p in plates:
+        if is_structure_sheet(p.words, p.member):
+            continue
+        face = _face(p, bounds, scale, exclude=[])
+        if not face:
+            continue
+        for col in legend_columns(p.page, face["corners_pt"]):
+            for e in vision.legend_entries(col) or []:
+                entries.setdefault(e["symbol"], e)
+    log(f"folio legend: {len(entries)} unit(s)" + (f" via vision ({vision.BACKEND}:{vision.MODEL})"
+                                                   if entries else ""))
+    return list(entries.values())
 
 
 def _word_lines(words: list) -> list[dict]:
@@ -495,9 +570,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         log(f"{pl.name}: {pl.prof['kind']}, {len(secs)} section(s)"
             f"{' ' + ', '.join(s['label'] + '/' + s['surface_method'] for s in secs) if secs else ''}")
     records = []
-    for pl in plates:
-        if is_structure_sheet(pl.words, pl.member):
-            records += _check_folio_plate(conn, c, ngmdb_id, m, pl, bounds, snap, n_samples, log)
+    folio_sheets = [pl for pl in plates if is_structure_sheet(pl.words, pl.member)]
+    if folio_sheets:
+        folio_legend = _folio_legend(plates, bounds, m["scale"], log) or _map_legend(plates, [], {})
+        for pl in folio_sheets:
+            records += _check_folio_plate(conn, c, ngmdb_id, m, pl, bounds, snap, n_samples, log, folio_legend)
     taken = {s["label"] for _, s in found if s["label"] != "?"}
     if only:
         found = [(pl, s) for pl, s in found if s["label"] == only]
@@ -601,7 +678,6 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             return (x - sx0) / (sx1 - sx0) * L / 1000.0, ax.elev_ft(y)
 
         fills = s.pop("_fills")
-        units_used: dict[str, dict] = {}
         attribution = [None] * len(fills)
         legend = _map_legend(plates, found, legends)
         if fills:
@@ -621,25 +697,13 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             # OCR words (they carry a confidence) must match the legend; text-layer labels needn't.
             attribution = label_regions(regs, words, frame, known,
                                         lambda w: canonical_symbol(w[4], known, strict=len(w) > 5))
-        by_symbol = {e["symbol"]: e for e in legend}
-        for a in attribution:
-            if a and a["symbol"] in by_symbol:
-                e = by_symbol[a["symbol"]]
-                units_used[a["symbol"]] = {k: e[k] for k in ("symbol", "name", "age", "description", "fill")}
-            elif a and a["symbol"]:
-                units_used.setdefault(a["symbol"], {"symbol": a["symbol"], "name": None, "age": None,
-                                                    "description": None, "fill": None})
-        polygons = []
-        for (geom, rgb), a in zip(fills, attribution):
-            for poly in getattr(geom, "geoms", [geom]):
-                if poly.geom_type != "Polygon":
-                    continue
-                xs, ys = poly.exterior.xy
-                dk, dz = to_dz(np.asarray(xs), np.asarray(ys))
-                polygons.append({"fill_rgb": rgb,
-                                 "symbol": a["symbol"] if a else None,
-                                 "symbol_how": a["how"] if a else None,
-                                 "exterior": [[round(a_ * 1000, 1), round(b, 1)] for a_, b in zip(dk, dz)]})
+        units_used = _units_used(attribution, legend)
+
+        def to_m_ft(x, y, to_dz=to_dz):
+            dk, dz = to_dz(np.asarray(x), np.asarray(y))
+            return dk * 1000, dz
+
+        polygons = _polygon_records(fills, attribution, to_m_ft)
 
         out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
         out_dir.mkdir(parents=True, exist_ok=True)

@@ -23,7 +23,7 @@ re-editions of the same quad.
 | 3 | Read each section's frame: end labels, elevation axis, extent, VE | done (text layer and/or Tesseract) |
 | 4 | Put the trace on the ground: map-face corners → lon/lat, datum shift | done; traces on busy 1:100k scans still fail |
 | 5 | Self-check: section top surface vs 3DEP along the trace | done (`check`, `status`) |
-| 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | vector sections done; scans and line drawings by segmentation (`regions.py`); folio strips not yet |
+| 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | vector sections done; scans and line drawings by segmentation (`regions.py`); folio strips by segmentation + vision-read labels and legends |
 | 7 | Review queue in backseat-admin; publish | statuses recorded (`needs_trace`, `qa_review`); no UI |
 
 ### How each stage copes with each kind of plate
@@ -299,3 +299,51 @@ Share of section area with a symbol / a name: OF-98-03 95% / 85%; OF-14-14 most
 area has a symbol, named where the plate's legend lists it (its bedrock units
 Tw, Kmvu, Km… aren't on the plate); MS-36 ~70% / ~65%; OF-97-04 ~40% / ~20%
 (OCR); Skyland 0 (OCR can't read its labels). Folio strips: no polygons yet.
+
+### 2026-12-06 (night, later): folio strip units; a vision model for labels
+
+Folio strips now get unit polygons and names. Labels and legends on the folios
+are read by a vision model (`vision.py`), since Tesseract can't read the old
+type, the Archean `AR` ligature or the Cambrian Ꞓ.
+
+- `vision.py`: backends `claude-cli` (default; `claude -p` with only Read, model
+  `sonnet`), `openrouter` (any vision model; needs `OPENROUTER_API_KEY`, not set
+  up or tested yet), `off`. Replies cached by image + prompt + model, with the
+  call's cost. Long strips are cut into overlapping pieces and stacked (tall
+  legend columns laid side by side) so labels keep their size under the
+  model's downscaling; coordinates are mapped back per piece. About 12 s a call;
+  Haiku and Sonnet returned the same 17 labels on a test strip.
+- Folio legend: the columns beside the areal-geology sheet's map face (right
+  side; Asheville continues on the left). Read: Mount Mitchell 11 units,
+  Asheville 24, Pisgah 7, each with name, description and age.
+- Strip polygons (`folio.strip_units`): the strip straightened at 200 dpi; body
+  between the strip's own land surface and the bottom of the drawn section;
+  `segment_image` with clusters merged under ΔE 8 (folio tints are close: two
+  pink granites and a tan gneiss chained into one region at ΔE 12); paper-
+  coloured regions dropped (depths left blank). Labels sit just above the
+  surface: each names the first region beneath it, counted only if the rock
+  under it matches the region's colour; a region with several symbols takes the
+  best colour match (thin dikes are labelled everywhere they reach the surface
+  and outvoted the unit around them).
+- Strip reader fixes found on the way: labels touching the sky side read as
+  land-surface spikes (sky ink islands are now found on the unopened paper
+  mask); Pisgah draws its sections ~0.1 in below sea level and marks sea level
+  with "Sea level" and a rule at both ends (detected as a ridge, both ends
+  required), which removed a ~1,100 ft offset; one strip read twice now keeps
+  the reading with the most usable length.
+
+| Folio | Strips pass / review / fail | Published strips: share of area named |
+|---|---|---|
+| Mount Mitchell (GF-124) | 4 / 0 / 1 | S1 78%, S3 61%, S4 94%, S5 93% |
+| Pisgah (GF-147) | 1 / 2 / 3 | S1 95%, S3 91%, S5 98% |
+| Asheville (GF-116) | 1 / 0 / 6 | S6 80% |
+
+Folios before this: 4 pass, 4 review, 10 fail. Across both areas now: 13 pass,
+5 review, 12 fail, 6 needs_trace; Glenwood unchanged.
+
+Not yet: labels that touch the land surface still leave small spikes in it;
+thin units drawn as dark bands aren't regions of their own; the Asheville
+legend read Ꞓsb for both Shady limestone and Snowbird formation; legend swatch
+colours aren't sampled (published fills are the strip's own colours); vision
+isn't used yet for scanned-map labels (Skyland, OF-97-04) or legends.
+

@@ -27,7 +27,6 @@ from shapely.geometry import Polygon
 
 from .config import HOME
 from .georef import PageToLonLat, to_nad83
-from .pdfgeom import PT_PER_IN as IN
 from .section import axis_from_dict
 
 SCHEMA = "bsgx.section/1"
@@ -174,30 +173,21 @@ def _axis_image(page: pymupdf.Page, rec: dict, path: Path) -> dict:
 
 def _strip_image(page: pymupdf.Page, rec: dict, path: Path) -> dict:
     """A folio strip straightened out: columns along the line, rows from the sky
-    edge (top) down to sea level."""
+    edge (top) down to the bottom of the drawn section (sea level, or below it)."""
     from PIL import Image
 
-    from .raster import render
+    from .folio import _sea_row, rectify
 
     s = rec["section"]
-    p0, p1 = (np.array(p) for p in s["trace_pt"])
-    q0, q1 = (np.array(p) for p in s["sealevel_pt"])
-    img = render(page, IMAGE_DPI)
-    k = IMAGE_DPI / 72.0
-    ncols = max(2, int(np.hypot(*(p1 - p0)) * k))
-    nrows = max(2, int(np.hypot(*(q0 - p0)) * k))
-    t = np.linspace(0, 1, ncols)[None, :, None]
-    f = np.linspace(0, 1, nrows)[:, None, None]
-    top = p0 + t * (p1 - p0)
-    bot = q0 + t * (q1 - q0)
-    xy = ((1 - f) * top + f * bot) * k
-    xi = np.clip(xy[..., 0].round().astype(int), 0, img.shape[1] - 1)
-    yi = np.clip(xy[..., 1].round().astype(int), 0, img.shape[0] - 1)
-    Image.fromarray(img[yi, xi]).save(path)
-    height_m = np.hypot(*(q0 - p0)) / IN * rec["map"]["scale"] * 0.0254
+    img = rectify(page, s, IMAGE_DPI)
+    Image.fromarray(img).save(path)
+    h = img.shape[0]
+    m_per_px_v = rec["map"]["scale"] * 0.0254 / IMAGE_DPI
+    sea = _sea_row(s, h)
     return {"href": f"img/{path.name}",
             "extent": {"d0": 0.0, "d1": round(rec["trace"]["length_m"], 1),
-                       "z_top": round(float(height_m), 1), "z_bottom": 0.0}}
+                       "z_top": round(float(sea * m_per_px_v), 1),
+                       "z_bottom": round(float((sea - (h - 1)) * m_per_px_v), 1)}}
 
 
 def build_product(conn: sqlite3.Connection, rec: dict, out: Path, links: "UnitLinks") -> dict:

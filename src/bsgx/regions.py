@@ -37,37 +37,45 @@ def _body_mask(h: int, w: int, frame: pymupdf.Rect, s: float, surface_pt: list, 
 
 
 def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float) -> list[dict]:
-    """Regions of one section: shapely polygon (page points), median colour, mask area."""
+    """Regions of one section: shapely polygon (page points), median colour, cluster."""
     frame = pymupdf.Rect(sec["frame_pt"])
     img = render(page, DPI, clip=frame)
     h, w = img.shape[:2]
     s = DPI / 72.0
     body = _body_mask(h, w, frame, s, sec["surface_pt"], tuple(sec["extent_x_pt"]), y_bottom)
-    if body.sum() < 1000:
-        return []
-
-    lum = img.mean(axis=2)
-    paper = float(np.percentile(lum[body], 95))
-    sat = img.max(axis=2).astype(int) - img.min(axis=2)
-    lines = (lum < paper - 110) & (sat < 90)
-    text = np.zeros_like(lines)
+    text = np.zeros((h, w), dtype=bool)
     for wd in words:  # text is neither linework nor a unit: its pixels go to the region around it
         if wd[2] < frame.x0 or wd[0] > frame.x1 or wd[3] < frame.y0 or wd[1] > frame.y1:
             continue
         c0, c1 = int((wd[0] - frame.x0) * s) - 2, int((wd[2] - frame.x0) * s) + 3
         r0, r1 = int((wd[1] - frame.y0) * s) - 2, int((wd[3] - frame.y0) * s) + 3
         text[max(0, r0):r1, max(0, c0):c1] = True
-    lines &= ~text
+    return segment_image(img, body, text, lambda x, y: (frame.x0 + x / s, frame.y0 + y / s), s * s)
+
+
+def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px_per_unit2: float,
+                  dpi: int = DPI, merge_delta_e: float = MERGE_DELTA_E, k: int = 10) -> list[dict]:
+    """The segmentation itself, on any image: body mask in, regions out.
+
+    `to_xy(col, row)` maps pixel coordinates to the output coordinates;
+    `px_per_unit2` converts an output-unit area back to pixels.
+    """
+    h, w = img.shape[:2]
+    if body.sum() < 1000:
+        return []
+    lum = img.mean(axis=2)
+    paper = float(np.percentile(lum[body], 95))
+    sat = img.max(axis=2).astype(int) - img.min(axis=2)
+    lines = (lum < paper - 110) & (sat < 90) & ~text
 
     # Smooth patterns, then cluster colours (Lab) inside the body.
-    blur = cv2.GaussianBlur(img, (0, 0), sigmaX=3.0)
+    blur = cv2.GaussianBlur(img, (0, 0), sigmaX=3.0 * dpi / DPI)
     lab = cv2.cvtColor(blur, cv2.COLOR_RGB2LAB).astype(np.float32)
     usable = body & ~lines & ~text
     pix = lab[usable]
     if len(pix) < 500:
         return []
     sample = pix[np.random.default_rng(0).choice(len(pix), min(len(pix), 60_000), replace=False)]
-    k = 10
     _, _, centers = cv2.kmeans(sample, k, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.5),
                                3, cv2.KMEANS_PP_CENTERS)
     # merge near-identical clusters
@@ -78,7 +86,7 @@ def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float) -> list
         return i
     for i in range(k):
         for j in range(i + 1, k):
-            if np.linalg.norm(centers[i] - centers[j]) < MERGE_DELTA_E:
+            if np.linalg.norm(centers[i] - centers[j]) < merge_delta_e:
                 parent[root(j)] = root(i)
     best = np.full((h, w), np.inf, dtype=np.float32)
     arg = np.zeros((h, w), dtype=np.int32)
@@ -92,7 +100,7 @@ def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float) -> list
 
     labels = np.zeros((h, w), dtype=np.int32)
     next_id = 1
-    min_px = MIN_REGION_IN2 * DPI * DPI
+    min_px = MIN_REGION_IN2 * dpi * dpi
     for c in np.unique(cluster[usable]):
         comp, n = ndimage.label(usable & (cluster == c))
         if n == 0:
@@ -119,21 +127,24 @@ def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float) -> list
         if mask.sum() < min_px:
             continue
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        m = mask.astype(bool) & ~lines
+        rgb = np.median(img[m], axis=0) / 255.0 if m.any() else np.array([1.0, 1.0, 1.0])
+        dominant = int(np.bincount(cluster[mask.astype(bool)]).argmax())
         for cnt in contours:
             if cv2.contourArea(cnt) < min_px:
                 continue
             approx = cv2.approxPolyDP(cnt, 1.5, True)[:, 0, :].astype(float)
             if len(approx) < 3:
                 continue
-            pts = [(frame.x0 + (x + 0.5) / s, frame.y0 + (y + 0.5) / s) for x, y in approx]
-            poly = Polygon(pts).buffer(0)
-            m = mask.astype(bool) & ~lines
-            rgb = np.median(img[m], axis=0) / 255.0 if m.any() else np.array([1.0, 1.0, 1.0])
-            dominant = int(np.bincount(cluster[mask.astype(bool)]).argmax())
+            poly = Polygon([to_xy(x + 0.5, y + 0.5) for x, y in approx]).buffer(0)
             for piece in getattr(poly, "geoms", [poly]):
-                if piece.is_empty or piece.geom_type != "Polygon" or piece.area * s * s < min_px:
+                if piece.is_empty or piece.geom_type != "Polygon" or piece.area * px_per_unit2 < min_px:
                     continue
-                out.append({"geom": piece, "rgb": tuple(round(float(c), 4) for c in rgb), "cluster": dominant})
+                out.append({"geom": piece, "rgb": tuple(round(float(c), 4) for c in rgb), "cluster": dominant,
+                            "mask_id": rid})
+    out_labels = labels
+    for r in out:
+        r["_labels"] = out_labels
     return out
 
 
@@ -158,6 +169,11 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             out.append({"symbol": max(set(hits), key=hits.count), "how": "label"})
         else:
             out.append(None)
+    return borrow_labels(regions, out)
+
+
+def borrow_labels(regions: list[dict], out: list) -> list[dict]:
+    """Fill the unlabelled entries of `out` (None) from labelled regions' colours."""
     # An unlabelled region takes a label only from a labelled region of nearly the
     # same colour, and only if no differently-labelled region is about as close:
     # units in one colour family (Dakota and Mancos greens) must not borrow each

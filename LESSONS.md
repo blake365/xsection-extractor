@@ -153,3 +153,35 @@
   "Park" without a stoplist.
 - PyMuPDF's synthesized spaces follow glyph widths, which some fonts get wrong;
   `TEXT_INHIBIT_SPACES` gives the PDF's real spaces.
+
+## Folio strip units and vision labels
+
+- A vision model reads folio strip labels and scanned legends that Tesseract
+  can't (old serif type, the Archean `AR` ligature, the Cambrian Ꞓ). Haiku and
+  Sonnet gave the same 17 labels on one strip; ~12 s a call through `claude -p`.
+- Models downscale big images (Claude: long side ~1568 px). A 14 in strip at
+  300 dpi is 4,200 x 200 px; cut it into overlapping pieces and stack them, or
+  the labels shrink below legibility. Map coordinates back per piece.
+- Folio labels sit just above the land surface, over the unit they name; take
+  the first region under the label.
+- The drafters label every thin band (Roan gneiss dikes in Cranberry granite)
+  where it reaches the surface, so a big region's own unit is often outvoted.
+  Thin bands drawn dark aren't regions of their own; pick the label whose rock,
+  just under the surface, matches the region's colour, and skip labels standing
+  on linework.
+- Paper-coloured "regions" inside a strip are depths the geologist left blank,
+  not a unit. Drop them.
+- Binary opening of the paper mask closes the hairline gap between a label and
+  the surface line under it, so the label joins the body and reads as a spike
+  in the land surface. Find sky islands on the unopened mask.
+- Pisgah draws its sections ~0.1 in below sea level and marks sea level with
+  "Sea level" and a short rule at each end of the strip. Reading the body's end
+  as sea level put every strip ~1,100 ft high. The rule is a faint ridge on a
+  tinted map: detect it relative to the rows beside it, allow a pixel of wander
+  and small breaks, and require both ends (a road beside one end looks the same).
+- One strip read twice (a crossing strip splits its sky band): keep the reading
+  with the most usable length. "Pass beats review" kept a 3 in piece of a 16 in
+  strip.
+- Pale units with different patterns but similar colour (Whiteside granite's
+  dashes, Henderson granite's squares, both pink) merge after blurring; colour
+  alone can't split them.

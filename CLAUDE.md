@@ -42,6 +42,14 @@ disk). Product schema: `bsgx.section/1`, documented in `publish.py`.
 Tesseract (Homebrew) must be on PATH; scans and mixed plates are OCR'd at
 300 dpi on first use and cached under `~/bsg-cross/cache/ocr/`.
 
+Some labels and legends are read by a vision model (`vision.py`): folio strip
+labels and folio legends today. `BSGX_VISION` picks the backend: `claude-cli`
+(default, runs `claude -p` with only the Read tool), `openrouter` (needs
+`OPENROUTER_API_KEY`), or `off`. `BSGX_VISION_MODEL` picks the model (default
+`sonnet`, or an OpenRouter id). Replies are cached under
+`~/bsg-cross/cache/vision/` by image + prompt + model, so reruns are free;
+changing the model re-asks.
+
 There is no test suite. Correctness is checked against the ground: `check`
 writes a QA plot (`~/bsg-cross/out/<ngmdb_id>/<sha16>/<label>.png`) of the
 extracted section under the 3DEP surface profile, and a JSON record with the
