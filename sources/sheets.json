@@ -55,5 +55,105 @@
     "publisher": "U.S. Geological Survey",
     "licence": "public domain (USGS)",
     "notes": "Plate 1 from pubs.usgs.gov. 1:100,000; expected to be a scan."
+  },
+  {
+    "ngmdb_id": 87154,
+    "label": "NCGS GMS-14, Geologic map of the Asheville 7.5-minute quadrangle (2008)",
+    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/gms/ncgs-geologic-map-series-14-geologic-map-asheville-75-minute-quadrangle/open",
+    "publisher": "North Carolina Geological Survey",
+    "licence": "unverified",
+    "notes": "Free download from NC DEQ."
+  },
+  {
+    "ngmdb_id": 87152,
+    "label": "NCGS GMS-13, Bedrock geologic map of the western half of the Asheville 1:100,000 quadrangle (2008)",
+    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/gms/nc-geologic-map-series-13-bedrock-geologic-map-western-half-asheville-1100000-scale-quadrangle-nc-tn/open",
+    "publisher": "North Carolina Geological Survey",
+    "licence": "unverified",
+    "notes": "Free download from NC DEQ."
+  },
+  {
+    "ngmdb_id": 55047,
+    "label": "NCGS geologic map and mineral resources summary, Skyland (GQ 193-NE) (1981)",
+    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-skyland-quadrangle-nc/open",
+    "publisher": "North Carolina Geological Survey",
+    "licence": "unverified",
+    "notes": "Free download from NC DEQ (discontinued GQ series)."
+  },
+  {
+    "ngmdb_id": 55040,
+    "label": "NCGS geologic map and mineral resources summary, Black Mountain (GQ 201-SE) (1972)",
+    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-black-mountain-quad-nc/open",
+    "publisher": "North Carolina Geological Survey",
+    "licence": "unverified",
+    "notes": "Free download from NC DEQ (discontinued GQ series)."
+  },
+  {
+    "ngmdb_id": 55062,
+    "label": "NCGS geologic map and mineral resources summary, Oteen (GQ 201-SW) (1972)",
+    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-oteen-quadrangle-nc/open",
+    "publisher": "North Carolina Geological Survey",
+    "licence": "unverified",
+    "notes": "Free download from NC DEQ (discontinued GQ series)."
+  },
+  {
+    "ngmdb_id": 55053,
+    "label": "NCGS geologic map and mineral resources summary, Bat Cave (GQ 202-NE) (1973)",
+    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-bat-cave-quadrangle-nc/open",
+    "publisher": "North Carolina Geological Survey",
+    "licence": "unverified",
+    "notes": "Free download from NC DEQ (discontinued GQ series)."
+  },
+  {
+    "ngmdb_id": 55054,
+    "label": "NCGS geologic map and mineral resources summary, Fruitland (GQ 202-NW) (1973)",
+    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-fruitland-quad-nc/open",
+    "publisher": "North Carolina Geological Survey",
+    "licence": "unverified",
+    "notes": "Free download from NC DEQ (discontinued GQ series)."
+  },
+  {
+    "ngmdb_id": 2316,
+    "label": "USGS Geologic Atlas Folio 116, Asheville (1904)",
+    "urls": [
+      "https://pubs.usgs.gov/gf/116/quad-area.pdf",
+      "https://pubs.usgs.gov/gf/116/quad-structure.pdf"
+    ],
+    "publisher": "U.S. Geological Survey",
+    "licence": "public domain (USGS)",
+    "notes": "Areal-geology sheet (map) and structure-section sheet published as separate PDFs; 1:125,000."
+  },
+  {
+    "ngmdb_id": 2325,
+    "label": "USGS Geologic Atlas Folio 124, Mount Mitchell (1905)",
+    "urls": [
+      "https://pubs.usgs.gov/gf/124/quad-area.pdf",
+      "https://pubs.usgs.gov/gf/124/quad-structure.pdf"
+    ],
+    "publisher": "U.S. Geological Survey",
+    "licence": "public domain (USGS)",
+    "notes": "Areal-geology sheet (map) and structure-section sheet published as separate PDFs; 1:125,000."
+  },
+  {
+    "ngmdb_id": 2349,
+    "label": "USGS Geologic Atlas Folio 147, Pisgah (1907)",
+    "urls": [
+      "https://pubs.usgs.gov/gf/147/quad-area.pdf",
+      "https://pubs.usgs.gov/gf/147/quad-structure.pdf"
+    ],
+    "publisher": "U.S. Geological Survey",
+    "licence": "public domain (USGS)",
+    "notes": "Areal-geology sheet (map) and structure-section sheet published as separate PDFs; 1:125,000."
+  },
+  {
+    "ngmdb_id": 92862,
+    "label": "USGS PP 274-F, Middle Ordovician rocks of the Tellico-Sevier belt (1955)",
+    "urls": [
+      "https://pubs.usgs.gov/pp/0274f/plate-1.pdf",
+      "https://pubs.usgs.gov/pp/0274f/plate-2.pdf"
+    ],
+    "publisher": "U.S. Geological Survey",
+    "licence": "public domain (USGS)",
+    "notes": "Two plates from pubs.usgs.gov."
   }
 ]

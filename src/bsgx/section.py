@@ -23,7 +23,8 @@ from .pdfgeom import fill_geometry, is_whiteish, subpaths
 FT_PER_M = 3.280839895
 
 LABEL_RE = re.compile(r"^([A-H])(['′’‘`´]?)$")
-NUM_RE = re.compile(r"^-?(\d{1,2}[,.]\d{3}|\d{1,5})$")
+NUM_RE = re.compile(r"^-?(\d{1,2}[,.]\d{3}|\d{1,5})(['′’`]|ft|m)?$")
+NUM_UNIT = {"'": "ft", "′": "ft", "’": "ft", "`": "ft", "ft": "ft", "m": "m"}
 UNIT_WORDS = {"FEET": "ft", "FT": "ft", "FT.": "ft", "METERS": "m", "METRES": "m", "M": "m"}
 
 
@@ -79,8 +80,9 @@ def _numeric_words(words: list) -> list[tuple[tuple, float]]:
     out = []
     for i, w in enumerate(words):
         t = w[4]
-        if NUM_RE.match(t):
-            out.append((w, float(re.sub(r"[,.]", "", t))))
+        m = NUM_RE.match(t)
+        if m:
+            out.append((w, float(re.sub(r"[,.]", "", m.group(1)))))
         elif t.upper() == "SEA" and i + 1 < len(words) and words[i + 1][4].upper() == "LEVEL":
             out.append((w, 0.0))
     return out

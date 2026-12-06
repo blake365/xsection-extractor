@@ -137,6 +137,59 @@ def raster_face(page: pymupdf.Page, expected_pt: tuple[float, float]) -> dict | 
     return face | {"source": "pixels"} if face else None
 
 
+def estimate_page_scale(page: pymupdf.Page, expected_pt: tuple[float, float],
+                        k_lo: float = 0.25, k_hi: float = 1.3,
+                        hint: float | None = None) -> tuple[float, dict] | None:
+    """How big the page is relative to the real plate, from the map face it must contain.
+
+    Scanned PDFs are often wrapped at an arbitrary page size (a 36 in plate on a
+    15 in page). Search scale factors for a neatline pair in both directions at
+    the expected size times k; the best-supported k wins. Falls back to where
+    dense content stops.
+    """
+    from .raster import content_face, dark_segments
+
+    vsegs, hsegs = dark_segments(page)
+    long_side = max(page.rect.width, page.rect.height)
+    cands = []
+    for k in np.arange(k_lo, k_hi, 0.01):
+        if long_side / k > 60 * IN:  # no paper plate is over 60 in long
+            continue
+        ex, ey = expected_pt[0] * k, expected_pt[1] * k
+        xs = _edge_pair(vsegs, ex, 1.5, 0.012, 3)
+        ys = _edge_pair(hsegs, ey, 1.5, 0.012, 3)
+        if not (xs and ys):
+            continue
+        # support relative to the edge's own length, so small k isn't favoured
+        cands.append((min(xs[2] / ey, ys[2] / ex), float(k)))
+    best = None
+    if cands:
+        top = max(c[0] for c in cands)
+        good = [c for c in cands if c[0] >= 0.8 * top]
+        # among well-supported scales, the one nearest the text-height hint
+        best = min(good, key=lambda c: abs(c[1] - hint)) if hint else max(good)
+    if best and best[0] > 0.5:
+        k = best[1]
+        face = face_from_segments(vsegs, hsegs, (expected_pt[0] * k, expected_pt[1] * k),
+                                  bin_pt=1.5, tol=0.02, smooth=3, band=6.0)
+        if face:
+            cn = face["corners_pt"]
+            k = ((cn["tr"][0] - cn["tl"][0] + cn["br"][0] - cn["bl"][0]) / 2 / expected_pt[0] +
+                 (cn["bl"][1] - cn["tl"][1]) / expected_pt[1]) / 2
+            return float(k), face | {"source": "pixels", "support": best[0]}
+    found = None
+    for k in np.arange(k_lo, k_hi, 0.02):
+        face = content_face(page, (expected_pt[0] * k, expected_pt[1] * k), tol=0.02)
+        if not face:
+            continue
+        cn = face["corners_pt"]
+        kx = (cn["tr"][0] - cn["tl"][0]) / expected_pt[0]
+        ky = (cn["bl"][1] - cn["tl"][1]) / expected_pt[1]
+        if abs(kx / ky - 1) < 0.02 and (found is None or face["score"] > found[1]["score"]):
+            found = ((kx + ky) / 2, face)
+    return (float(found[0]), found[1]) if found else None
+
+
 def stroke_face(page: pymupdf.Page, expected_pt: tuple[float, float],
                 exclude: list[pymupdf.Rect]) -> dict | None:
     """Neatline from stroked vector lines, for plates whose geology is an image."""

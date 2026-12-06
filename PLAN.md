@@ -141,3 +141,44 @@ the dark line, including bends at drill holes; or a vision model for rough
 endpoints with pixel refinement; or a person clicks two points in review. Then
 step 6 (unit attribution), then a second area (Asheville) to measure how often
 each path is needed.
+
+### 2026-12-06 (evening): second area, Asheville — the hard case
+
+`areas/asheville.json`: 57 maps, 38 detailed, 25 with cross sections (23 after
+collapsing editions). What is openly downloadable:
+
+- NC DEQ: GMS-14 (2008, Asheville quad), GMS-13 (2008, west half of the
+  Asheville 1:100k), and the 1972–1981 "Geologic map and mineral resources
+  summary" GQ quads (Skyland, Black Mountain, Oteen, Bat Cave, Fruitland).
+- pubs.usgs.gov: the Asheville, Mount Mitchell and Pisgah folios (1904–07; map
+  and structure-section sheets as separate PDFs) and PP 274-F.
+- Not free: NCGS's 2005–2018 bedrock open-file reports (Black Mountain, Craggy
+  Pinnacle, Leicester, Montreat, Mount Mitchell, Oteen) are sold through
+  nc-maps.com. The State Library (digital.ncdcr.gov) hosts copies as
+  ~200 dpi rasters wrapped in a 100 × 75 in page; its rights note leaves
+  reuse to the user. GSA's MCH097 is paid; Knoxville I-654 is NGMDB-only.
+
+Result on the 11 free maps (`bsgx status --area asheville`):
+
+| Map | Plate | Result |
+|-----|-------|--------|
+| GMS-14 B (2008) | vector | pass, r 0.995, RMSE 49 ft |
+| GMS-14 A (2008) | vector | review: 222 ft of relief, RMSE 52 ft; correlation is weak evidence that flat |
+| GMS-13 (2008, 1:100k) | vector, garbled text layer | 1 of its strip of sections found; no trace on the 1:100k face |
+| 5 GQ quads (1972–81) | scans wrapped at ~0.5 scale | scale recovered on 4 of 5; OCR still misses the end letters and most ticks; 1 section found, none placed |
+| 3 folios (1904–07) | scans | structure sections are strips laid along their lines on the map, with no elevation axes: a different format |
+| PP 274-F (1955) | scans | nothing found (not investigated) |
+
+Added for these: page-scale estimation and re-laying shrunken scans at real
+size, re-OCR at paper resolution, both readings kept when a text layer is
+garbled, foot/metre marks on tick labels, native-resolution and paper-relative
+dark-line detection, "the map face must contain the trace", QA reasons.
+
+What the two areas say together: born-digital quads (2000s+) and decent 1990s
+scans work; what fails is reading small labels on old or shrunken scans
+(section letters, ticks, line ends), plus the folio format. Folios are worth
+their own reader (≈200 public-domain sheets nationwide, georeferenced by
+construction). For small labels, the candidates are a vision model that
+returns label boxes for pixel refinement, or template-matching glyphs cut from
+the same sheet. The bedrock maps people would most want here are NCGS's sold
+OFRs, so licensing with NCGS is part of the Asheville answer.

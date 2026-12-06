@@ -31,7 +31,7 @@ _RENDERS: dict[tuple, np.ndarray] = {}
 
 def render(page: pymupdf.Page, dpi: int, clip: pymupdf.Rect | None = None) -> np.ndarray:
     """RGB pixels of a page (or a clip of it). Whole-page renders are memoised."""
-    key = (page.parent.name, page.number, dpi) if clip is None else None
+    key = (id(page.parent), page.parent.name, page.number, dpi) if clip is None else None
     if key and key in _RENDERS:
         return _RENDERS[key]
     pix = page.get_pixmap(dpi=dpi, clip=clip, alpha=False, colorspace=pymupdf.csRGB)
@@ -256,14 +256,29 @@ def _runs_1d(mask: np.ndarray, min_len: int):
     return out
 
 
-def dark_segments(page: pymupdf.Page, dpi: int = 150, min_len_in: float = 1.0):
+def native_dpi(page: pymupdf.Page, cap: int = 300) -> int | None:
+    """Resolution of the largest image on the page, in pixels per page inch."""
+    info = page.get_image_info()
+    if not info:
+        return None
+    im = max(info, key=lambda i: i["width"] * i["height"])
+    w_in = (im["bbox"][2] - im["bbox"][0]) / 72.0
+    return min(cap, int(im["width"] / w_in)) if w_in > 0 else None
+
+
+def dark_segments(page: pymupdf.Page, dpi: int | None = None, min_len_in: float = 1.0):
     """Long straight dark runs as (pos, lo, hi, length) rows in points: (vertical, horizontal).
 
-    Thin printed lines render grey once anti-aliased, so "dark" is any fairly dark,
-    unsaturated pixel rather than near-black.
+    Thin printed lines render grey once anti-aliased and pale scans have no true
+    black, so "dark" is any unsaturated pixel well below the paper's brightness.
+    Scans are read at their native resolution so hairlines survive.
     """
+    if dpi is None:
+        dpi = max(150, native_dpi(page) or 150)
     img = render(page, dpi).astype(np.int16)
-    dark = (img.max(axis=2) < 150) & (img.max(axis=2) - img.min(axis=2) < 70)
+    lum = img.mean(axis=2)
+    paper = float(np.percentile(lum, 90))
+    dark = (lum < paper - 80) & (img.max(axis=2) - img.min(axis=2) < 70)
     s = dpi / 72.0
     m = int(min_len_in * dpi)
     v = [((c + 0.5) / s, a / s, b / s, (b - a) / s) for c, a, b in _runs_1d(dark.T, m)]
@@ -319,7 +334,7 @@ def content_face(page: pymupdf.Page, expected_pt: tuple[float, float], dpi: int 
     ys = _step_pair(ink[:, xs[1]:xs[2]].mean(axis=1), ey, win, tol) or ys
     x0, x1 = xs[1] / s, xs[2] / s
     y0, y1 = ys[1] / s, ys[2] / s
-    return {"method": "content_edges", "source": "pixels",
+    return {"method": "content_edges", "source": "pixels", "score": float(xs[0] + ys[0]),
             "corners_pt": {"tl": [x0, y0], "tr": [x1, y0], "br": [x1, y1], "bl": [x0, y1]}}
 
 

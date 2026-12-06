@@ -140,7 +140,8 @@ def status(area: str = typer.Option(None, help="Limit to one area slug.")):
                f"@ {q['best_offset_m']:+.0f} m") if "corr" in q else ""
         print(f"{r['status']:12} {r['series'][:34]:34} {r['label']}–{r['label']}′  "
               f"{rec['plate']['kind']:6} {sec.get('surface_method', ''):18} "
-              f"{rec.get('trace', {}).get('method', '-'):15} {fit}")
+              f"{rec.get('trace', {}).get('method', '-'):15} {fit}"
+              + (f"  [{'; '.join(q['reasons'])}]" if q.get("reasons") else ""))
     counts = {}
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1

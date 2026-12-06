@@ -20,7 +20,7 @@ import httpx
 import matplotlib
 import numpy as np
 import pymupdf
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -29,7 +29,8 @@ from . import plate as plate_mod  # noqa: E402
 from .config import OUT_DIR  # noqa: E402
 from .dem import sample_ft  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in,  # noqa: E402
-                     map_face, raster_face, snap_bounds, stroke_face, to_nad83)
+                     estimate_page_scale, map_face, raster_face, snap_bounds, stroke_face,
+                     to_nad83)
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .raster import content_face, merge_words, ocr_words, render  # noqa: E402
 from .section import axis_from_dict, find_sections, find_trace, labels, trace_label_pairs  # noqa: E402
@@ -76,13 +77,31 @@ def compare(t: np.ndarray, sec_ft: np.ndarray, dem_ft: np.ndarray, length_m: flo
     return out
 
 
+LOW_RELIEF_FT = 500.0
+
+
+def reasons(m: dict) -> list[str]:
+    """Why a section isn't a clean pass, in words a reviewer can act on."""
+    out = []
+    if abs(m["best_offset_m"]) > PASS_MAX_OFFSET_M:
+        out.append(f"profile fits best {m['best_offset_m']:+.0f} m along the line (limit ±{PASS_MAX_OFFSET_M:.0f})")
+    if m["corr_at_best_offset"] < PASS_MIN_CORR:
+        if m["dem_relief_ft"] < LOW_RELIEF_FT:
+            out.append(f"low relief ({m['dem_relief_ft']:.0f} ft): correlation is weak evidence here")
+        else:
+            out.append(f"shape match r={m['corr_at_best_offset']:.3f} below {PASS_MIN_CORR}")
+    if m["rmse_at_best_offset_ft"] > max(PASS_MAX_RMSE_FT, PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"]):
+        out.append(f"RMSE {m['rmse_at_best_offset_ft']:.0f} ft")
+    return out
+
+
 def verdict(m: dict) -> str:
     rmse_ok = m["rmse_at_best_offset_ft"] <= max(PASS_MAX_RMSE_FT,
                                                  PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"])
     if (m["corr_at_best_offset"] >= PASS_MIN_CORR and rmse_ok
             and abs(m["best_offset_m"]) <= PASS_MAX_OFFSET_M):
         return "qa_pass"
-    if m["corr_at_best_offset"] >= REVIEW_MIN_CORR:
+    if m["corr_at_best_offset"] >= REVIEW_MIN_CORR or (m["dem_relief_ft"] < LOW_RELIEF_FT and rmse_ok):
         return "qa_review"
     return "qa_fail"
 
@@ -139,19 +158,61 @@ class Plate:
     drawings: list | None
     ocr: bool = False
     used_labels: set = field(default_factory=set)
+    scale: float = 1.0                 # page points per real point
+    orig_page: pymupdf.Page | None = None
+    _doc: pymupdf.Document | None = None
 
     @property
     def name(self) -> str:
-        return f"{self.member or self.pdf.name} p{self.page.number + 1}"
+        return f"{self.member or self.pdf.name} p{(self.orig_page or self.page).number + 1}"
 
-    def add_ocr(self) -> None:
+    def add_ocr(self, keep_both: bool = False) -> None:
+        """Merge Tesseract words in. OCR runs on the original page (cached).
+
+        On a shrunken scan it runs at 300 dpi of *paper*, i.e. upsampled: small
+        tick labels are a dozen pixels tall at page resolution, too small for
+        Tesseract.
+        """
         if not self.ocr:
-            self.words = merge_words(self.words, ocr_words(self.page, self.sha),
-                                     keep_both=self.prof.get("text_layer") == "ocr")
+            src = self.orig_page or self.page
+            k = self.scale
+            dpi = min(700, int(round(300 / k))) if k < 0.9 else 300
+            words = [(w[0] / k, w[1] / k, w[2] / k, w[3] / k, w[4], w[5]) for w in ocr_words(src, self.sha, dpi)]
+            self.words = merge_words(self.words, words,
+                                     keep_both=keep_both or self.prof.get("text_layer") == "ocr")
             self.ocr = True
 
+    def redo_ocr(self) -> None:
+        """Drop OCR words and read the page again (after the scale is known)."""
+        self.words = [w for w in self.words if len(w) <= 5 or w[5] >= 100]
+        self.ocr = False
+        self.add_ocr()
 
-def load_plates(conn: sqlite3.Connection, ngmdb_id: int) -> list[Plate]:
+    def normalise(self, k: float) -> None:
+        """Re-lay the page at real size, so every inch-based threshold holds."""
+        src = self.page
+        doc = pymupdf.open()
+        page = doc.new_page(width=src.rect.width / k, height=src.rect.height / k)
+        page.show_pdf_page(page.rect, src.parent, src.number)
+        self.words = [(w[0] / k, w[1] / k, w[2] / k, w[3] / k) + tuple(w[4:]) for w in self.words]
+        self.drawings = page.get_drawings() if self.drawings is not None else None
+        self.orig_page, self.page, self._doc, self.scale = src, page, doc, k
+        self.prof = self.prof | {"page_scale": round(k, 4)}
+
+
+def _text_scale_hint(words: list) -> float | None:
+    """Rough page scale from OCR word heights (full-size scans read about 5.8 pt)."""
+    hs = [w[3] - w[1] for w in words if len(w) > 5 and w[5] < 100 and len(w[4]) >= 3 and w[4].isalpha()]
+    return float(np.median(hs)) / 5.8 if len(hs) >= 50 else None
+
+
+def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = None,
+                scale: int | None = None, log=print) -> list[Plate]:
+    """Every plate of a map, with words; scans re-laid at real size when shrunk.
+
+    A scan wrapped in a smaller (or larger) page than the paper plate is found by
+    looking for the map face at the size it must be, across scale factors.
+    """
     plates = []
     for pdf, sha, member in sheet_files(conn, ngmdb_id):
         doc = pymupdf.open(pdf)
@@ -162,22 +223,51 @@ def load_plates(conn: sqlite3.Connection, ngmdb_id: int) -> list[Plate]:
                        page.get_drawings() if prof["kind"] != "raster" else None)
             if prof["kind"] != "vector":
                 pl.add_ocr()
+                if bounds and scale:
+                    ws, wn, h = expected_face_in(bounds, scale)
+                    expected = ((ws + wn) / 2 * IN, h * IN)
+                    # Most PDFs are at true size; only search when the face isn't
+                    # where it should be at scale 1.
+                    if raster_face(page, expected) or content_face(page, expected):
+                        plates.append(pl)
+                        continue
+                    hint = _text_scale_hint(pl.words)
+                    lo, hi = ((0.6 * hint, 1.5 * hint) if hint else (0.25, 1.3))
+                    est = estimate_page_scale(page, expected, max(0.2, lo), min(1.5, hi), hint=hint)
+                    if est and abs(est[0] - 1) > 0.08:
+                        log(f"{pl.name}: page is {est[0]:.2f}× the paper plate; re-laid at real size")
+                        pl.normalise(est[0])
+                        if est[0] < 0.9:
+                            pl.redo_ocr()
             plates.append(pl)
     return plates
 
 
-def _face(pl: Plate, bounds: dict, scale: int, exclude: list) -> dict | None:
+def _face(pl: Plate, bounds: dict, scale: int, exclude: list, inside: list | None = None) -> dict | None:
+    """The map face on a plate, by the first method whose face holds the trace.
+
+    Legend panels and other boxed areas can match the face's size; the face is
+    the one the section line actually runs across.
+    """
     ws, wn, h = expected_face_in(bounds, scale)
     expected = ((ws + wn) / 2 * IN, h * IN)
-    face = None
+    finders = []
     if pl.drawings:
-        face = map_face(pl.page, exclude=exclude, expected_pt=expected)
-        if face.get("method") != "edge_fit":
-            face = stroke_face(pl.page, expected, exclude)
-    if face is None:
-        face = raster_face(pl.page, expected)
-    if face is None:
-        face = content_face(pl.page, expected)
+        finders.append(lambda: (lambda f: f if f.get("method") == "edge_fit" else None)(
+            map_face(pl.page, exclude=exclude, expected_pt=expected)))
+        finders.append(lambda: stroke_face(pl.page, expected, exclude))
+    finders.append(lambda: raster_face(pl.page, expected))
+    finders.append(lambda: content_face(pl.page, expected))
+    face = None
+    for find in finders:
+        cand = find()
+        if not cand:
+            continue
+        quad = Polygon([cand["corners_pt"][k] for k in ("tl", "tr", "br", "bl")]).buffer(0.5 * IN)
+        if inside and not all(quad.contains(Point(p)) for p in inside):
+            continue
+        face = cand
+        break
     if face is None:
         return None
     cn = face["corners_pt"]
@@ -228,12 +318,14 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     raw = {k: m[k] for k in ("north", "south", "east", "west")}
     bounds, snap = snap_bounds(raw) if m["scale"] in QUAD_SCALES or m["scale"] >= 100_000 else (raw, 0.0)
 
-    plates = load_plates(conn, ngmdb_id)
+    plates = load_plates(conn, ngmdb_id, bounds, m["scale"], log=log)
     found: list[tuple[Plate, dict]] = []
     for pl in plates:
         secs = find_sections(pl.page, pl.words, pl.drawings)
         if not secs and not pl.ocr:
-            pl.add_ocr()
+            # Nothing from the text layer; it may be garbled (fonts without a
+            # Unicode map), so keep both readings rather than letting it win.
+            pl.add_ocr(keep_both=True)
             secs = find_sections(pl.page, pl.words, pl.drawings)
         for s in secs:
             pl.used_labels.update(tuple(b) for b in s["end_label_boxes"])
@@ -269,9 +361,10 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             continue
         tpl, tpts, tmethod, tscore = trace
         key = id(tpl)
+        mid = list(LineString(tpts).interpolate(0.5, normalized=True).coords[0])
         if key not in faces:
             faces[key] = _face(tpl, bounds, m["scale"],
-                               [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is tpl])
+                               [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is tpl], inside=[mid])
         face = faces[key]
         if not face:
             log(f"  {letter}: couldn't find the map face's neatline on {tpl.name}; skipped")
@@ -355,7 +448,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 "length_m": length_m,
             },
             "scales": scales,
-            "qa": metrics | {"status": status},
+            "qa": metrics | {"status": status, "reasons": reasons(metrics)},
             "polygons": polygons,
             "profile": {"distance_m": dist_m.round(1).tolist(),
                         "dem_ft": np.round(dem_ft, 1).tolist(),

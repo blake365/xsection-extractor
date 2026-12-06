@@ -36,7 +36,20 @@ def _record(conn, ngmdb_id, src, sha, path: Path, member: str | None) -> None:
 
 
 def fetch(conn: sqlite3.Connection, c: httpx.Client, src: dict, force: bool = False) -> list[Path]:
-    """Download one source; returns the PDF(s) it yields."""
+    """Download one source; returns the PDF(s) it yields.
+
+    A source with `urls` (several plates published as separate PDFs, like the
+    USGS folios' map and structure-section sheets) is fetched file by file.
+    """
+    if "urls" in src:
+        out = []
+        for url in src["urls"]:
+            part = {k: v for k, v in src.items() if k != "urls"} | {"url": url}
+            out += fetch(conn, c, part, force)
+        conn.execute("UPDATE sheets SET member = substr(url, length(rtrim(url, replace(url, '/', ''))) + 1) "
+                     "WHERE ngmdb_id = ? AND member IS NULL", (src["ngmdb_id"],))
+        conn.commit()
+        return out
     ngmdb_id = src["ngmdb_id"]
     existing = conn.execute(
         "SELECT path FROM sheets WHERE ngmdb_id = ? AND url = ?", (ngmdb_id, src["url"])

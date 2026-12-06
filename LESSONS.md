@@ -77,3 +77,24 @@
 - Turning the datum shift on or off moved MS-35's best offset only 10 m,
   because the line crosses the canyon obliquely: a sideways shift also looks
   like an along-line shift. Don't use the offset alone to diagnose datum errors.
+
+## Asheville (NCGS, folios)
+
+- NC DEQ's free GQ downloads are scans wrapped in a page about half the paper
+  size. Page inches ≠ paper inches; estimate the scale from the map face (its
+  shape at k × expected size), re-lay the page at real size, then OCR again
+  at 300 dpi of paper (upsampled) or the tick labels are too small to read.
+- Only search for a scale when the face isn't found at scale 1: correctly sized
+  pages (the folios) otherwise get a spurious, better-supported scale.
+- Scale estimates can still be wrong (Bat Cave came out 0.29 against ~0.41).
+- A text layer can be garbled (custom fonts without a Unicode map: GMS-13's
+  unit labels read `;DIH`, `:NNZ`). If the text layer yields no sections, OCR
+  and keep both readings.
+- Tick labels carry foot marks (`2500′`); accept `'`, `′`, `’`, `ft`, `m`.
+- Paper-relative darkness finds faint neatlines, and also legend panel boxes the
+  same size as the map face. The face is the one the section line runs across.
+- Folio structure-section sheets draw each section as a strip along its line on
+  the map, vertical scale = map scale, no axes. The axis-based reader can't see
+  them.
+- Low relief makes correlation meaningless (GMS-14 A–A′ crosses 222 ft); judge
+  those on RMSE and send them to review with the reason.
