@@ -1,0 +1,572 @@
+# Geologic cross sections from published maps: data specification
+
+Draft 1.0 (2026-12-06). Schema identifier: `xsection/1.0-draft` (working name;
+the project's public name is still to be chosen).
+
+This document specifies how cross sections extracted from published geologic
+maps are delivered, so that anyone (a state survey, Macrostrat, a GIS user, an
+app) can use them without this project's code. It is aligned with the USGS
+Geologic Map Schema (GeMS) and uses open formats throughout. Where GeMS is
+silent (notably, the coordinate frame of a cross section), this spec fills the
+gap and says so.
+
+The key words MUST, SHOULD and MAY are used as in RFC 2119.
+
+## 1. Principles
+
+1. **Align with GeMS.** Tables, field names, keys, confidence terms and the
+   Glossary follow GeMS. Anything GeMS doesn't have is an *extension*: added
+   fields and tables, never repurposed GeMS fields (GeMS allows and encourages
+   this).
+2. **One vocabulary across encodings.** The JSON record, the GeoPackage and
+   the 3D layer use the same field names for the same things.
+3. **The source's words first.** Unit symbols, names, ages and descriptions
+   are kept as printed. Links to Macrostrat, Geolex and the ICS time scale are
+   added beside them, never in their place.
+4. **Two kinds of confidence, kept apart.** GeMS confidence fields describe
+   the source geologist's confidence, as printed. How sure *this extraction* is
+   (QA against elevation data, how a unit was named) lives in extension fields.
+5. **Provenance on everything.** Every section records the exact source sheet
+   (publication ID, URL or DOI, file hash), the method that extracted it, its
+   QA results and the software version.
+6. **Open formats.** JSON, GeoJSON, OGC GeoPackage, PNG with world files.
+
+## 2. Concepts
+
+| Term | Meaning |
+|---|---|
+| Source map | A published geologic map (one NGMDB publication or equivalent) |
+| Sheet | One file of a source map (a PDF plate), identified by its SHA-256 |
+| Section | One cross section printed on a sheet, e.g. A–A′ |
+| Section line | Where the section runs on the ground, from its first-named end (A) to the other (A′) |
+| Section frame | The section's own 2-D coordinate system (§3.2) |
+| Unit | A map unit from the source's legend (GeMS: a DMU entry) |
+| Boundary | A line between units or along the section's edge |
+| Extraction | The automated process that turned the printed section into data |
+
+## 3. Coordinates
+
+### 3.1 Map frame
+
+- The section line is a polyline in longitude/latitude, **NAD83** (EPSG:4269).
+  Sources on NAD27 are converted (NADCON); the transformation used is
+  recorded.
+- In GeoJSON (RFC 7946) the same coordinates are labelled CRS84 (WGS 84), as
+  that format requires. NAD83 and WGS 84 differ by 1–2 m in the conterminous
+  US, far below the positional uncertainty of the data.
+- Vertices run from the first-named end (A) to the second (A′). Bent sections
+  keep every vertex.
+
+### 3.2 Section frame (where GeMS is silent)
+
+GeMS gives each cross section "its own spatial reference framework" but does
+not define it. This spec defines it:
+
+- **x = distance along the section line, in metres**, measured along the
+  polyline from its A end (x = 0) to its A′ end. For bent sections, x is the
+  cumulative distance along the bends.
+- **y = elevation, in metres**, above the vertical datum recorded for the
+  section (`VerticalDatum`, §8.3).
+- **True scale.** Coordinates are stored without vertical exaggeration
+  (1 m of x equals 1 m of y). The exaggeration printed on the source is kept as
+  metadata (`PrintedVerticalExaggeration`).
+- Each section's frame is a separate engineering coordinate reference system.
+  In the GeoPackage it gets its own `gpkg_spatial_ref_sys` entry (§5.2).
+
+Section-frame geometry is **not** GeoJSON in the RFC 7946 sense (it isn't
+lon/lat). In JSON it is written as plain coordinate arrays under a key that
+says which frame it is in (§4).
+
+### 3.3 Real-world 3-D (derived)
+
+Any section-frame point (x, y) maps to a point in space: the location x
+metres along the section line, at elevation y. A section is then a vertical
+sheet that can be drawn in QGIS, Cesium, ArcGIS Pro or a fence diagram.
+
+- In the GeoPackage, 3-D layers use **EPSG:5498** (NAD83 + NAVD88 height), so
+  heights stay elevations.
+- In GeoJSON, RFC 7946 says the third coordinate is height above the WGS 84
+  ellipsoid. 3-D GeoJSON therefore carries ellipsoidal heights (elevation plus
+  the GEOID18 geoid height), and says so in its metadata.
+
+## 4. Package layout
+
+A release is a directory (or zip) per source map, plus a catalog:
+
+```
+<release>/
+  catalog.geojson                 every section line, with summary properties (§9)
+  manifest.json                   release metadata, licences, spec version
+  <source-id>/                    e.g. ngmdb-2349
+    <source-id>.gpkg              GeMS-aligned GeoPackage, all sections of this map (§5)
+    sections/<section-uid>.json   one JSON record per section (§6)
+    images/<section-uid>.png      the printed section, straightened (§7)
+    images/<section-uid>.pgw      its world file, in the section frame
+    3d/<section-uid>.geojson      3-D polygons and boundaries (§3.3)
+```
+
+The JSON records and the GeoPackage carry the same content. A consumer can
+use either.
+
+### Identifiers
+
+- `SectionUID`: `<scheme>:<source id>:<label>`, e.g. `ngmdb:2349:S3`,
+  `ngmdb:87479:A`. Stable across releases for the same source and label. The
+  file name form replaces `:` with `-`.
+- Within a GeoPackage, GeMS IDs (`CSAMapUnitPolys_ID` = `CSAMUP1`, …) are
+  unique within that file only.
+
+## 5. GeoPackage encoding (GeMS-aligned)
+
+One GeoPackage per source map. It is a GeMS-style database restricted to the
+cross sections: it has the DMU, DataSources and Glossary for the units and
+terms the sections use, the section lines on the map, and one set of
+cross-section tables per section. It does **not** contain the map's own
+`MapUnitPolys` or `ContactsAndFaults` (this project doesn't vectorise maps),
+so it is GeMS-aligned, not a complete GeMS database. Merging it into a
+survey's full GeMS database for the same map is straightforward: the table
+and field names match.
+
+GeoPackage has no feature datasets. The GeMS feature dataset `CrossSectionA`
+becomes the table-name prefix `CSA`, and its spatial reference is set per
+table.
+
+### 5.1 Section letters
+
+GeMS names cross-section datasets A, B, C… in order. Sections printed with
+letters keep them (`A–A′` → `CSA`). Sections without letters (folio strips)
+get letters in reading order. The printed label is kept in
+`CrossSections.Label`.
+
+### 5.2 Spatial reference systems
+
+- `4269` (NAD83) for map-frame tables; `5498` (NAD83 + NAVD88 height) for 3-D
+  tables.
+- One engineering CRS per section, `srs_id` 900001, 900002, … with
+  `organization` = `xsection` and a WKT2 `ENGCRS` definition: Cartesian, axes
+  "distance along section line" (metre) and "elevation" (metre), datum
+  "section <SectionUID>".
+
+### 5.3 Map-frame tables
+
+**CartographicLines** (LineString, NAD83). GeMS as-needed class; one row per
+section line.
+
+| Field | GeMS | Value |
+|---|---|---|
+| CartographicLines_ID | required key | `CAL1`, `CAL2`, … |
+| Type | required, Glossary term | `cross section line` |
+| Symbol | GeMS | null |
+| Label | GeMS | printed designation, e.g. `A–A′` |
+| DataSourceID | required | the source map's DataSources_ID |
+| Notes | GeMS | null or free text |
+| CrossSection | extension | section letter (`A`), joins to CrossSections |
+
+### 5.4 Cross-section tables (per section; shown for `A`)
+
+**CSAMapUnitPolys** (Polygon, section frame). GeMS rules apply: no overlaps,
+no gaps within the section body, every boundary covered by a
+CSAContactsAndFaults line.
+
+| Field | GeMS | Value |
+|---|---|---|
+| CSAMapUnitPolys_ID | required key | `CSAMUP1`, … |
+| MapUnit | required, DMU key | ASCII unit identifier (§8.1) |
+| IdentityConfidence | required, Glossary term | `questionable` if the printed label carries "?", else `unspecified` (the extraction can't know the geologist's confidence) |
+| Label | GeMS | the unit symbol as printed (Unicode, e.g. `Ꞓsh`), `?` appended when questionable |
+| Symbol | GeMS | null (no style file) |
+| DataSourceID | required | the source map's DataSources_ID |
+| Notes | GeMS | null |
+| UnitAssignment | extension | how the polygon got its unit (§10.2) |
+| UnitAssignmentReader | extension | the OCR or model that read the label, if any |
+| FillRGB | extension | the polygon's own colour on the sheet, `rrr,ggg,bbb` |
+
+**CSAContactsAndFaults** (LineString, section frame).
+
+| Field | GeMS | Value |
+|---|---|---|
+| CSAContactsAndFaults_ID | required key | `CSACAF1`, … |
+| Type | required, Glossary term | `topographic profile`, `cross section boundary`, `contact`, `fault`, or `contact or fault, not distinguished` (§8.2) |
+| IsConcealed | required, Y/N | `N` |
+| LocationConfidenceMeters | required, float | `-9` (unknown: the source states no uncertainty; see `ExtractionErrorMeters`) |
+| ExistenceConfidence | required, Glossary term | `unspecified` |
+| IdentityConfidence | required, Glossary term | `unspecified` |
+| Label | GeMS | null |
+| Symbol | GeMS | null |
+| DataSourceID | required | the source map's DataSources_ID |
+| Notes | GeMS | null |
+| ExtractionErrorMeters | extension | estimated half-width of the extraction's positional error, from the section's QA (§10.3) |
+
+Optional, when extracted: **CSAOrientationPoints**, **CSAGeologicLines**
+(GeMS classes, GeMS fields).
+
+### 5.5 Shared tables
+
+**DescriptionOfMapUnits.** One row per unit used in any section, plus heading
+rows from the legend when known.
+
+| Field | Value |
+|---|---|
+| DescriptionOfMapUnits_ID | `DMU1`, … |
+| MapUnit | ASCII identifier (§8.1); null for headings |
+| Name | the unit name as printed |
+| FullName | name with age as printed, e.g. `Shady limestone (Cambrian)` |
+| Age | the age as printed (legend text or bracket), not normalised |
+| Description | the legend description as printed |
+| HierarchyKey | legend order, `nnn` or `nnn-nnn` (GeMS format) |
+| ParagraphStyle | `DMUUnit1`, `DMUHeading1`, … (Glossary terms) |
+| Label | symbol as printed (Unicode) |
+| Symbol | null |
+| AreaFillRGB | legend swatch colour, GeMS format `rrr,ggg,bbb`; null if not sampled |
+| AreaFillPatternDescription | short description of the swatch pattern, if read |
+| DescriptionSourceID | the source map's DataSources_ID |
+| GeoMaterial | null unless assigned (GeMS appendix 1 terms) |
+| GeoMaterialConfidence | null unless assigned |
+| LegendReader | extension: how the legend entry was read (§10.2) |
+
+Units that appear in a section but not in the legend (the plate's legend is
+partial, or the symbol couldn't be read) get a DMU row with `Name` =
+`Unidentified unit` and their fill colour, so every polygon still has a valid
+`MapUnit`.
+
+**MapUnitLinks** (extension table). Links from a unit to outside
+vocabularies; any number per unit.
+
+| Field | Value |
+|---|---|
+| MapUnitLinks_ID | `MUL1`, … |
+| MapUnit | DMU key |
+| Scheme | `macrostrat:strat_name`, `macrostrat:interval`, `macrostrat:source`, `geolex`, `ics` |
+| Identifier | the scheme's ID, e.g. `85` |
+| URI | resolvable URI where one exists |
+| Relation | `exact` or `close` (SKOS sense) |
+| Method | how the link was made, e.g. `exact name match`, `age text match` |
+| DataSourceID | DataSources_ID of the vocabulary |
+
+Numeric age bounds belong in links, not in `Age`: the interval link carries
+Macrostrat's `t_age`/`b_age` in its source data; ICS links use
+`http://resource.geosciml.org/classifier/ics/ischart/<Name>` URIs.
+
+**DataSources.** GeMS table: `DataSources_ID`, `Source` (short citation),
+`Notes` (full citation), `URL` (URL or DOI). Required rows:
+
+| ID | Source |
+|---|---|
+| DAS1 | this report (the release, with this spec's version) |
+| DAS2 | the source map (authors, year, title, publisher, series; NGMDB link) |
+| DAS3 | USGS 3D Elevation Program, as used for QA |
+| further | Macrostrat, Geolex, ICS, when links use them |
+
+**Glossary.** GeMS table: `Term`, `Definition`, `DefinitionSourceID`,
+`Glossary_ID`. Every value used in a `Type`, confidence or `ParagraphStyle`
+field MUST be defined here. GeMS terms cite GeMS; terms this spec introduces
+(§8.2) cite DAS1.
+
+**CrossSections** (extension table). One row per section: the section's
+metadata, provenance and QA.
+
+| Field | Value |
+|---|---|
+| CrossSections_ID | `XS1`, … |
+| CrossSection | letter (`A`), the table prefix |
+| SectionUID | global ID (§4) |
+| Label | printed designation, e.g. `A–A′`; where the source prints none (folio strips), a generated one, `S1`, `S2`, … |
+| SrsID | the section frame's `srs_id` |
+| CartographicLinesID | the section line on the map |
+| LengthMeters | length of the section line |
+| MapScale | denominator, e.g. `24000` |
+| VerticalDatum | `NAVD88` or `source sea level` (§8.3) |
+| PrintedVerticalExaggeration | as printed (1 for true scale) |
+| SheetSHA256 | hash of the source file the section was read from |
+| SheetPage | page number within it |
+| ExtractionMethod | §10.1 |
+| GeoreferenceMethod | how the line was placed on the map (§10.1) |
+| DatumTransformation | e.g. `NAD27 to NAD83 (7)`, or null |
+| QAStatus | `pass` or `review` (§10.3) |
+| QACorrelation, QARmseMeters, QABiasMeters, QAOffsetMeters, QAReliefMeters | §10.3 |
+| ImageFile | `images/<SectionUID file name>.png` |
+| Licence, LicenceVerified, Credit | §11 |
+| SoftwareVersion | extraction software and version, e.g. `bsgx 0.1 (c128376)` |
+| SpecVersion | `xsection/1.0-draft` |
+
+The 3-D layers (§3.3) are **MapUnitPolys3D** (PolygonZ) and
+**ContactsAndFaults3D** (LineStringZ), in EPSG:5498. Each has a
+`CrossSection` field and otherwise mirrors its section-frame table.
+
+## 6. JSON record
+
+One file per section, for consumers who don't want a database (web maps,
+apps, scripts). Same content and field names as the GeoPackage.
+
+Example: Pisgah folio structure section S3 (values from the current
+pipeline's output; arrays shortened with `…`).
+
+```json
+{
+  "SpecVersion": "xsection/1.0-draft",
+  "SectionUID": "ngmdb:2349:S3",
+  "CrossSection": "C",
+  "Label": "S3",
+  "Line": {
+    "type": "LineString",
+    "coordinates": [[-82.504172, 35.002245], [-82.998764, 35.372275]]
+  },
+  "LengthMeters": 60947.3,
+  "MapScale": 125000,
+  "VerticalDatum": "source sea level",
+  "PrintedVerticalExaggeration": 1,
+  "SectionFrame": {"x": "metres along Line from its first vertex", "y": "metres above VerticalDatum"},
+  "LandSurface": {"frame": "section", "coordinates": [[0.0, 396.9], [305.5, 396.9], "…"]},
+  "MapUnitPolys": [
+    {
+      "MapUnitPolys_ID": "CSCMUP1",
+      "MapUnit": "Cbv",
+      "Label": "Ꞓbv",
+      "IdentityConfidence": "unspecified",
+      "UnitAssignment": "printed label (vision model)",
+      "UnitAssignmentReader": "vision:claude-cli:sonnet",
+      "FillRGB": "171,147,129",
+      "frame": "section",
+      "coordinates": [["…"]]
+    }
+  ],
+  "ContactsAndFaults": [
+    {"ContactsAndFaults_ID": "CSCCAF1", "Type": "topographic profile", "IsConcealed": "N",
+     "LocationConfidenceMeters": -9, "ExistenceConfidence": "unspecified", "IdentityConfidence": "unspecified",
+     "ExtractionErrorMeters": 80.8, "frame": "section", "coordinates": [[0.0, 396.9], [305.5, 396.9], "…"]}
+  ],
+  "DescriptionOfMapUnits": [
+    {"MapUnit": "Cbv", "Name": "Brevard schist", "FullName": "Brevard schist (Cambrian)", "Age": "Cambrian",
+     "Label": "Ꞓbv", "AreaFillRGB": "236,183,172", "LegendReader": "vision:claude-cli:sonnet"}
+  ],
+  "MapUnitLinks": [
+    {"MapUnit": "Cbv", "Scheme": "ics", "Identifier": "Cambrian",
+     "URI": "http://resource.geosciml.org/classifier/ics/ischart/Cambrian", "Relation": "exact",
+     "Method": "age text match"}
+  ],
+  "DataSources": [
+    {"DataSources_ID": "DAS2", "Source": "Keith, 1907, Pisgah folio",
+     "Notes": "Keith, Arthur, 1907, Pisgah folio, North Carolina-South Carolina. U.S. Geological Survey, Geologic Atlas of the United States Folio GF-147",
+     "URL": "https://pubs.usgs.gov/gf/147/quad-structure.pdf"}
+  ],
+  "Image": {"file": "images/ngmdb-2349-S3.png", "worldFile": "images/ngmdb-2349-S3.pgw",
+            "extent": {"xMin": 0.0, "xMax": 60947.3, "yMin": -331.4, "yMax": 2272.1}},
+  "Provenance": {"SheetSHA256": "502b581073d5f51f…", "SheetPage": 0, "ExtractionMethod": "folio strip",
+                 "GeoreferenceMethod": "folio strip on map face", "DatumTransformation": "NAD27 to NAD83 (7)",
+                 "SoftwareVersion": "bsgx 0.1 (c128376)"},
+  "QA": {"QAStatus": "pass", "QACorrelation": 0.993, "QARmseMeters": 80.8, "QABiasMeters": 64.3,
+         "QAOffsetMeters": -200, "QAReliefMeters": 1646.5, "Reference": "DAS3"},
+  "Licence": "public domain (USGS)", "LicenceVerified": true,
+  "Credit": "Keith, Arthur, 1907, Pisgah folio, North Carolina-South Carolina. U.S. Geological Survey, Geologic Atlas of the United States Folio GF-147"
+}
+```
+
+A JSON Schema for this record will ship with the spec once the format
+settles (`spec/xsection.schema.json`).
+
+## 7. Images
+
+GeMS notes that delivering cross sections as images is "the conventional, and
+quite reasonable, approach". Every section ships its printed image, so users
+can check the vector data against the original.
+
+- PNG, at least 150 dpi of the source paper.
+- Straightened into the section frame where needed (folio strips are cut
+  along a slanted line on the map; they are resampled so x runs along the
+  section line and y is elevation).
+- A **world file** (`.pgw`) gives the pixel → section-frame transform: pixel
+  size in metres along x and y (negative), zero rotation, and the centre of
+  the upper-left pixel in (x, y). Any GIS can then overlay the image on the
+  section-frame vectors.
+- The image's extent in the section frame is also in `CrossSections` /
+  `Image`, for consumers without world-file support.
+
+## 8. Values and vocabularies
+
+### 8.1 MapUnit
+
+GeMS requires `MapUnit` to be ASCII. Printed symbols often aren't: the
+Cambrian `Ꞓ`, the Pennsylvanian `IP`/`P` with bar, Triassic `TR` ligatures,
+Archean `AR`. Rules:
+
+- `Label` keeps the symbol as printed, in Unicode.
+- `MapUnit` is the ASCII transliteration: `Ꞓ` → `C`, Pennsylvanian → `IP`,
+  Triassic → `TR`, Archean ligature → `AR`, other characters by Unicode
+  decomposition. Collisions within one map are resolved by appending `_2`,
+  `_3`, and the DMU `Label` disambiguates.
+
+### 8.2 Glossary terms introduced by this spec
+
+| Term | Definition |
+|---|---|
+| topographic profile | The land surface as drawn on the cross section |
+| cross section boundary | The edge of the drawn section: its base or an end |
+| contact or fault, not distinguished | A boundary between units whose kind (contact or fault) was not determined by the extraction |
+| cross section line | (GeMS example term) the line of a cross section on the map |
+
+GeMS terms used as-is (`contact`, `fault`, `certain`, `questionable`,
+`unspecified`, `DMUUnit1`, `DMUHeading1`, …) cite GeMS.
+
+### 8.3 Vertical datum
+
+- `VerticalDatum` is the datum the source states for its elevations (`NGVD29`,
+  `NAVD88`), or `source sea level` when it states none (most older maps, and
+  the folios, which mark "sea level" on the section itself).
+- Every released section has been checked against USGS 3DEP elevations
+  (NAVD88). The NGVD29–NAVD88 difference (about a metre or two in most of the
+  US) is far below the data's uncertainty, so the 3-D layers place all
+  sections in EPSG:5498 (NAVD88 height). The stated datum stays in the
+  metadata.
+
+### 8.4 Ages
+
+`Age` is the printed text. Normalised ages are links: Macrostrat interval IDs
+(with Macrostrat's numeric bounds in Ma) and ICS chart URIs. Old terms are
+mapped explicitly when linking (e.g. `Lower X` → Early X; `Algonkian`,
+`Late Proterozoic` → Neoproterozoic is close, not exact), and the
+`Relation` says which.
+
+## 9. Catalog
+
+`catalog.geojson`: a GeoJSON FeatureCollection with one LineString per
+section (map frame), properties: `SectionUID`, `Label`, `Title` (source
+title), `Year`, `MapScale`, `LengthMeters`, `QAStatus`, `Licence`,
+`LicenceVerified`, `Record` (relative path to the JSON record), `GeoPackage`.
+
+`manifest.json`: spec version, release date, software version, counts by QA
+status, the list of licences, and the release's own licence.
+
+## 10. Provenance, extraction and QA
+
+### 10.1 Methods
+
+`ExtractionMethod` (how the section body was read):
+
+| Value | Meaning |
+|---|---|
+| `vector fills` | Polygons taken from the PDF's own vector fills |
+| `pixel segmentation` | Polygons segmented from the image (scans, line drawings) |
+| `folio strip` | A Geologic Atlas folio structure-section strip, read from the image |
+
+`GeoreferenceMethod` (how the line was placed on the ground): `vector stroke`,
+`dark-pixel line`, `line of section length`, `label positions`,
+`folio strip on map face`, each with `+clipped` when cut at the map's edge
+and `+oriented by elevation` when the A/A′ order came from 3DEP.
+
+### 10.2 Unit assignment and legend reading
+
+`UnitAssignment`, per polygon:
+
+| Value | Meaning |
+|---|---|
+| `legend fill colour` | Fill colour equals a legend swatch (vector plates) |
+| `printed label` | A label from the PDF text layer lies in or on the polygon |
+| `printed label (OCR)` | Same, read by OCR; accepted only if it matches the legend |
+| `printed label (vision model)` | Same, read by a vision model |
+| `adjacent colour` | Borrowed from a labelled polygon of near-identical colour |
+| `none` | Not assigned; `MapUnit` is an unidentified unit |
+
+`LegendReader` (DMU) and `UnitAssignmentReader` (polygons): `text layer`,
+`tesseract <version>`, or `vision:<backend>:<model>`.
+
+### 10.3 QA
+
+Each section is checked against the 3DEP elevation along its line.
+
+| Field | Meaning |
+|---|---|
+| QAOffsetMeters | Along-line shift (within ±800 m) that best fits the section's land surface to 3DEP |
+| QACorrelation | Pearson r between the section's land surface and 3DEP at that offset |
+| QARmseMeters | RMS difference at that offset |
+| QABiasMeters | Mean (section − 3DEP), unshifted |
+| QAReliefMeters | 3DEP relief along the line |
+
+`QAStatus`:
+
+- `pass`: r ≥ 0.97 (≥ 0.90 at 1:100,000 and smaller), |offset| ≤ 2.5 mm of
+  map, RMSE ≤ max(1 mm of map, 5% of relief).
+- `review`: r ≥ 0.85, or relief under 0.25 in of map with RMSE in limits.
+
+Only `pass` and `review` sections are released. Consumers that need
+reliability SHOULD use `pass` only.
+
+`ExtractionErrorMeters` on boundaries is the section's QA RMSE, converted to
+metres, as an estimate of how far a line may be from where the source drew
+it. It says nothing about the geologist's own uncertainty, which grows with
+depth and isn't stated on most maps.
+
+## 11. Licences and attribution
+
+- Each section carries the source's licence (`Licence`), whether it has been
+  verified with the publisher (`LicenceVerified`), and a `Credit` line that
+  MUST be shown wherever the section is.
+- Sections from sources whose terms aren't verified are not released.
+- The derived data in a release is licensed **CC-BY 4.0** where the source
+  allows it (USGS publications are public domain). Links to Macrostrat carry
+  Macrostrat's licence (CC-BY 4.0) via DataSources.
+- The software is licensed separately (to be decided; MIT or Apache-2.0).
+
+## 12. Versioning
+
+`SpecVersion` follows semantic versioning. Adding optional fields, tables or
+vocabulary terms is a minor version; renaming, removing or changing the
+meaning of anything is a major version. Drafts carry `-draft`.
+
+## 13. Alignment summary
+
+| This spec | GeMS | NM Bureau of Geology model (2015) | Macrostrat |
+|---|---|---|---|
+| Section frame: x m along line, y m elevation, true scale | "own spatial reference framework", undefined | Cartesian, elevation units (usually feet) | none (no map cross sections) |
+| CSAMapUnitPolys | same | XsectPoly (GeoID, Confidence, Subsurface) | map polygons (map_id) |
+| CSAContactsAndFaults | same | XsectLines (LineClass incl. profile, surface) | map lines |
+| CartographicLines `cross section line` | same | Sect_line | – |
+| DescriptionOfMapUnits | same | – | legend / unit name, age, descrip |
+| MapUnitLinks | extension | – | strat_name_id, interval IDs, source_id |
+| CrossSections (QA, provenance) | extension | XsectBound, XsectTics (frame) | – |
+| Images + world file | images allowed ("conventional") | – | – |
+
+## 14. Against the current output
+
+What `bsgx publish` (schema `bsgx.section/1`) already has, and what this spec
+adds.
+
+| Already produced | To build |
+|---|---|
+| Section line in NAD83 lon/lat, A→A′, all vertices | GeoPackage writer: GeMS tables, one engineering CRS per section |
+| Land surface and unit polygons in (m along line, m elevation), true scale | CSAContactsAndFaults: polygon boundaries, profile and frame lines, with Glossary Types |
+| Units with printed symbol, name, age, description; legend swatch colour | DMU fields: ASCII `MapUnit`, `HierarchyKey`, `ParagraphStyle`, `FullName`; unidentified-unit rows |
+| Macrostrat interval and strat-name links, exact-match Geolex | `MapUnitLinks` table; ICS URIs |
+| QA metrics and status; credit, licence, licence-verified flag | `CrossSections` table; `SectionUID`; `SoftwareVersion`; DataSources and Glossary tables |
+| Printed image with its extent (folio strips straightened) | World files |
+| `index.geojson`, `manifest.json` | `catalog.geojson` with the §9 properties; 3-D layers (EPSG:5498 and ellipsoidal GeoJSON) |
+| How each polygon was named (`symbol_how`) | Renamed to `UnitAssignment` values (§10.2); `?` in printed labels → `IdentityConfidence` |
+| | JSON Schema |
+
+## 15. Open questions
+
+1. **Name.** A neutral public name for the project and the schema identifier.
+2. **Contacts vs faults.** Boundaries are currently `contact or fault, not
+   distinguished`; telling faults apart needs line-style reading.
+3. **GeMS shapefile version.** GeMS submissions require an open shapefile
+   copy (10-character field names). This spec uses GeoPackage; a shapefile
+   export with GeMS's renaming can be added if a survey wants a submission.
+4. **Macrostrat legend IDs.** Macrostrat's v2 map API returns `source_id` and
+   `map_id` but no legend ID; linking a section's units to the legend entries
+   of the same map in Macrostrat needs their input.
+5. **GeoMaterial.** Not assigned; it could come from Macrostrat lithologies or
+   the description text, with a confidence.
+6. **Section frame origin for sections printed B′–B.** The frame always runs
+   from the first-named end; whether to keep the printed left-to-right order
+   instead is open.
+
+## References
+
+- GeMS (USGS NCGMP), [standard](https://ngmdb.usgs.gov/Info/standards/GeMS/),
+  [required elements](https://scgeology.github.io/GeMS/required.html),
+  [optional elements incl. cross sections](https://scgeology.github.io/GeMS/appendix-two.html),
+  [as-needed elements](https://scgeology.github.io/GeMS/as-needed.html),
+  [database design](https://scgeology.github.io/GeMS/database-design.html)
+- New Mexico Bureau of Geology, [draft geologic data model, cross sections](https://geoinfo.nmt.edu/statemap/datamodel/xsects/) (v1.0.4, 2015)
+- OGC GeoPackage; RFC 7946 (GeoJSON); EPSG:4269, EPSG:5498
+- [Macrostrat API v2](https://macrostrat.org/api/v2)
+- [ICS chart concepts](https://vocabs.ardc.edu.au/viewById/196) (`resource.geosciml.org/classifier/ics/ischart/`)

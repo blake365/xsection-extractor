@@ -402,3 +402,29 @@ Folio strips: 9 pass, 5 review, 1 fail (was 6, 2, 9). Both areas: 16 pass,
 with wrong traces, and Pisgah S2 (low relief, RMSE 25 ft over the limit).
 `FAILED_SECTIONS.md` is updated.
 
+### 2026-12-06 (night): output spec
+
+Direction from Blake: an open-source project with outputs as universal as
+possible, so Macrostrat, surveys and others can use them. `SPEC.md` is the
+draft format (`xsection/1.0-draft`, working name):
+
+- Aligned with GeMS: per-section `CSxMapUnitPolys` / `CSxContactsAndFaults`,
+  the DMU, DataSources, Glossary, and the section line as a
+  `CartographicLines` "cross section line". Extensions (QA, provenance,
+  unit-assignment method, links) are added fields and tables, never
+  repurposed GeMS fields.
+- Fills the gap GeMS leaves: the section frame is x = metres along the line
+  from its A end, y = metres of elevation, true scale; one engineering CRS per
+  section in the GeoPackage.
+- Encodings: GeoPackage per source map, a JSON record per section with the
+  same field names, 3-D layers (EPSG:5498; ellipsoidal heights in GeoJSON per
+  RFC 7946), straightened images with world files, a catalog.
+- GeMS confidence fields carry the source geologist's confidence; the
+  extraction's own confidence lives in extension fields.
+- Macrostrat has no map cross-section model that I could find; links go to
+  its strat names, intervals and sources, and the open questions include how
+  to link to its legend entries.
+
+Next: build the exporters to the spec, then send a sample package (the USGS
+folio strips) to Daven for comment before the app API.
+

@@ -5,7 +5,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Read these first
 
 `PLAN.md` and `LESSONS.md` are authoritative; `FAILED_SECTIONS.md` says why
-each failing section fails (keep it current when failures change). `PLAN.md` holds the goal, the
+each failing section fails (keep it current when failures change). `SPEC.md`
+is the output format (GeMS-aligned, open formats); output work follows it,
+and changes to the format go there first. `PLAN.md` holds the goal, the
 pipeline stages and their status, and a dated running log; `LESSONS.md` holds
 gotchas found the hard way. When you finish a milestone, append to the `PLAN.md`
 status log in the same dated style rather than editing history.
