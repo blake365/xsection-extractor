@@ -280,20 +280,32 @@ def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi, raw_light=None) -> 
         # below it). Then what stands on the surface: labels, stream symbols.
         filled = np.interp(np.arange(len(surf)), np.where(ok)[0], surf[ok])
         hh = ndimage.grey_closing(-filled * body_dir, size=max(3, int(0.05 * dpi)))
-        surf = -_drop_surface_bumps(hh, dpi) * body_dir
+        hh = _drop_surface_bumps(hh, dpi)
+        surf = -hh * body_dir
+
+        # Where the section is: a strip's ends carry "Sea level" lettering, blank
+        # margin, or the junction at a bend, all of which read as land. Everything
+        # past the section's real ends is left out from here on: it would spoil
+        # the profile, and its low points would be taken for the lowest land
+        # (sea level is searched for below that).
+        k0, k1 = _section_extent(hh, dpi)
+        inside = np.zeros(len(ts), bool)
+        inside[k0:k1 + 1] = True
+        frac_s = L[inside].mean(axis=0)
+        D_s = D[inside].mean(axis=0)
 
         # Sea level: where the body ends. Past the surface's deepest point, the first
         # place the averaged strip turns back to paper (the thin margin beyond the
         # sea-level line); failing that, the sharpest straight dark line.
-        deepest = int(np.nanmax(surf * body_dir) * body_dir)
+        deepest = int(np.nanmax(surf[inside] * body_dir) * body_dir)
         j = deepest + body_dir * max(2, int(0.02 * dpi))
         d0 = None
         while 0 <= j < len(ds) and (far - j) * body_dir >= 0:
-            if frac[j] >= 0.6:
+            if frac_s[j] >= 0.6:
                 d0 = j - body_dir
                 break
             j += body_dir
-        dark = D.mean(axis=0) - ndimage.uniform_filter1d(D.mean(axis=0), max(7, int(0.2 * dpi)))
+        dark = D_s - ndimage.uniform_filter1d(D_s, max(7, int(0.2 * dpi)))
         if d0 is None:
             lo_s, hi_s = sorted((deepest + body_dir * 2, far))
             if hi_s - lo_s < 3:
@@ -302,8 +314,8 @@ def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi, raw_light=None) -> 
         contrast = float(dark[d0])
 
         heights = np.abs(surf - d0)
-        body = heights > max(1, int(0.01 * dpi))
-        if body.sum() < 0.5 * len(ts):
+        body = (heights > max(1, int(0.01 * dpi))) & inside
+        if body.sum() < 0.5 * inside.sum():
             return None
         t_idx = np.where(body)[0]
         # Some folios draw sections below sea level and mark sea level at a strip's
@@ -352,6 +364,34 @@ def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi, raw_light=None) -> 
                          and other["body_paper"] < first["body_paper"] - 0.3):
         return other
     return first
+
+
+def _section_extent(hh: np.ndarray, dpi: int) -> tuple[int, int]:
+    """First and last station of the section proper on a strip, from its land
+    surface (height toward the sky, per station).
+
+    Lettering or margin at a strip's end meets the section's surface in a
+    near-vertical step: 0.04 in within two stations is a 400 ft cliff at
+    1:125k, which no true-scale hillside has. The innermost such step within
+    1.5 in of each end is where the section stops. Never trims away more than
+    half the strip."""
+    n = len(hh)
+    w, zone = 2, int(1.5 * dpi)
+    if n < 2 * w + 1:
+        return 0, n - 1
+    step = np.abs(hh[w:] - hh[:-w])          # step[i]: change from station i to i + w
+    big = step > 0.04 * dpi
+    k0, k1 = 0, n - 1
+    left = np.where(big[:min(zone, len(big))])[0]
+    if len(left):
+        k0 = int(left[-1]) + w
+    start = max(0, len(big) - zone)
+    right = np.where(big[start:])[0]
+    if len(right):
+        k1 = start + int(right[0])
+    if k1 - k0 < 0.5 * n:
+        return 0, n - 1
+    return k0, k1
 
 
 def _drop_surface_bumps(hh: np.ndarray, dpi: int) -> np.ndarray:
@@ -418,9 +458,14 @@ def _sea_level_mark(ends: list[np.ndarray], deepest: int, d0: int, body_dir: int
                     best_row, best_run = lo_j + j, run
         if best_row is not None and best_run >= 0.12 * dpi:
             found.append(best_row)
-    # Both ends, at the same height: a road or stream beside one end of a strip
-    # can look like a rule; the folios mark sea level at both ends.
-    if len(found) < 2 or abs(found[0] - found[1]) > 0.03 * dpi:
+    # Two ends that disagree: not a sea-level mark. One end is enough (a bend or
+    # the map edge often takes the other end's rule away), but only well clear
+    # of the body's end: where a section ends at sea level, its rule lines up
+    # with the body's end, outside the search, and the "Sea level" lettering
+    # just above it reads as a rule ~0.04 in up (Mount Mitchell S2, S3).
+    if not found or (len(found) == 2 and abs(found[0] - found[1]) > 0.03 * dpi):
+        return None
+    if len(found) == 1 and abs(found[0] - d0) < 0.06 * dpi:
         return None
     return int(round(np.mean(found)))
 

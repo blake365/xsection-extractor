@@ -217,3 +217,19 @@
 - A sheet's sections are drawn to one depth below sea level (Pisgah: 0.105 in
   on both strips with rules). Strips whose ends are cut by a bend or the map
   edge show no rules; give them the sheet's depth when two marked strips agree.
+- A strip's ends are not all section: "Sea level" lettering, blank margin and
+  the junction at a bend read as land. Besides spoiling the profile, their low
+  points become "the lowest land", and sea level is searched for below that,
+  which put Asheville S3/S4's sea level on the strip's outer cut edge (2,400 ft
+  out). The section stops where its surface meets the junk in a near-vertical
+  step (no true-scale hillside has one); trim there before anything else.
+  Trimming also stopped two fragment readings (Pisgah S4/S6) from forming.
+- Strips on one folio sheet are not all drawn to one depth (Asheville: 0.035,
+  0.045, 0.095, 0.100, 0.105 in below sea level), so a sheet-wide depth only
+  works where the marked strips agree.
+- With strips trimmed, one end's sea-level rule is enough, except within
+  ~0.06 in of the body's end: where a section ends at sea level its rule lines
+  up with the body's end (outside the search) and the lettering above it reads
+  as a rule 0.04 in up.
+- Low relief has to be judged on paper: an absolute 500 ft is 0.25 in at
+  1:24k but 0.05 in at 1:125k, so it never covered the folios.

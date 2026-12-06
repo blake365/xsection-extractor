@@ -85,7 +85,14 @@ def compare(t: np.ndarray, sec_ft: np.ndarray, dem_ft: np.ndarray, length_m: flo
     return out
 
 
-LOW_RELIEF_FT = 500.0
+# Relief too small for correlation to mean much, on paper: 0.25 in is 500 ft at
+# 1:24k and 2,600 ft at 1:125k. (An absolute 500 ft never applied to the folios:
+# Asheville S6's 0.11 in of relief equals GMS-14 A's, which went to review.)
+LOW_RELIEF_IN = 0.25
+
+
+def _low_relief(m: dict, scale: int) -> bool:
+    return m["dem_relief_ft"] < LOW_RELIEF_IN * scale / 12.0
 
 
 def _limits(scale: int) -> tuple[float, float, float]:
@@ -103,7 +110,7 @@ def reasons(m: dict, scale: int = 24_000) -> list[str]:
     if abs(m["best_offset_m"]) > off_max:
         out.append(f"profile fits best {m['best_offset_m']:+.0f} m along the line (limit ±{off_max:.0f})")
     if m["corr_at_best_offset"] < corr_min:
-        if m["dem_relief_ft"] < LOW_RELIEF_FT:
+        if _low_relief(m, scale):
             out.append(f"low relief ({m['dem_relief_ft']:.0f} ft): correlation is weak evidence here")
         else:
             out.append(f"shape match r={m['corr_at_best_offset']:.3f} below {corr_min}")
@@ -117,7 +124,7 @@ def verdict(m: dict, scale: int = 24_000) -> str:
     rmse_ok = m["rmse_at_best_offset_ft"] <= max(rmse_floor, PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"])
     if m["corr_at_best_offset"] >= corr_min and rmse_ok and abs(m["best_offset_m"]) <= off_max:
         return "qa_pass"
-    if m["corr_at_best_offset"] >= REVIEW_MIN_CORR or (m["dem_relief_ft"] < LOW_RELIEF_FT and rmse_ok):
+    if m["corr_at_best_offset"] >= REVIEW_MIN_CORR or (_low_relief(m, scale) and rmse_ok):
         return "qa_review"
     return "qa_fail"
 

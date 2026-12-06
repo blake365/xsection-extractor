@@ -386,3 +386,19 @@ as land (which also puts sea level on the strip's outer edge on Asheville S3
 and S4); one strip drawn below sea level with no rule at its ends; and two
 low-relief strips that the 500 ft low-relief rule never covers at 1:125k.
 
+### 2026-12-06 (night): fixes from the failure diagnosis
+
+- Strip ends: each strip is trimmed where its land surface meets end junk in a
+  near-vertical step (`folio._section_extent`) before sea level is looked for
+  and before QA. That alone fixed most of the folio failures, and the two
+  Pisgah fragment readings no longer form (so no grouping change was needed).
+- Sea-level rules: one end's rule is enough now, unless it lies within 0.06 in
+  of the body's end (there it is the lettering above a rule that sits on the
+  body's end: Mount Mitchell's false hits).
+- Low relief is judged on paper (0.25 in), not in feet.
+
+Folio strips: 9 pass, 5 review, 1 fail (was 6, 2, 9). Both areas: 16 pass,
+8 review, 3 fail, 6 needs_trace, 33 sections. Remaining failures: the two quads
+with wrong traces, and Pisgah S2 (low relief, RMSE 25 ft over the limit).
+`FAILED_SECTIONS.md` is updated.
+
