@@ -207,3 +207,13 @@
   be split out by colour: clustering with the lines blurred in merges the
   subtle brown bands, and line density lights up dense gneiss patterns as much
   as the wedges. They would need shape detection (an outlined wedge).
+- Some folio strips are printed upside down relative to their neighbours (sky
+  band on the other side of the line). Raggedness picked the wrong edge on
+  Mount Mitchell's: pale map past the straight cut edge passes for paper and
+  makes it look ragged. "Ink just past the edge" fails too (the map tint is
+  dark, and Asheville prints its cut edges as lines). What works: read the strip
+  both ways; the wrong way round, the "body" between land surface and sea level
+  is the blank sky band, 57–85% paper, against 0–44% for real bodies.
+- A sheet's sections are drawn to one depth below sea level (Pisgah: 0.105 in
+  on both strips with rules). Strips whose ends are cut by a bend or the map
+  edge show no rules; give them the sheet's depth when two marked strips agree.

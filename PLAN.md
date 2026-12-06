@@ -347,3 +347,32 @@ legend read Ꞓsb for both Shady limestone and Snowbird formation; legend swatch
 colours aren't sampled (published fills are the strip's own colours); vision
 isn't used yet for scanned-map labels (Skyland, OF-97-04) or legends.
 
+### 2026-12-07: folio open issues
+
+- Lettering on the land surface: labels touching the surface line read as
+  spikes in it. Bumps narrower than 0.3 in with near-vertical walls on both
+  sides are now taken off (true-scale hillsides are never that steep). The old
+  filter, documented as removing sky-ward spikes, actually filled narrow dips
+  into the rock; it stays, because those dips are mostly the scan falling
+  through a gap in the surface line, and the deepest one sets where sea level
+  is searched for.
+- Legend symbols: a second, full-resolution read of each legend piece gives
+  each box's symbol and position (Asheville's Ꞓsh had been read as Ꞓsb), with
+  rules for when the two reads disagree. Units take their legend swatch colour
+  for display. Swatch colours can't name unlabelled regions (nearest swatch =
+  label in 39 of 72).
+- Upside-down strips: each strip is read both ways, and a reading whose body is
+  mostly paper loses. Mount Mitchell S2 and Asheville S2 now have the right
+  shape (Asheville S2 r 0.73, bias +133 ft) but still fail on strip-end junk
+  and offsets.
+- Sheet depth: Pisgah S5 has no sea-level rules (its ends are cut); the sheet's
+  two marked strips agree on 0.105 in below sea level, so it gets that. S5
+  passes (r 0.935, RMSE 363 ft).
+- `check` on one map clears that map's old sections first (an Asheville S7
+  from an earlier run had stayed in the status counts).
+
+Not fixed: thin units drawn as hatched wedges (needs shape detection, not
+colour); strip ends where "Sea level" lettering is read as land; Asheville's
+bent sections (each leg read alone, ends at bends) and its S3/S4, which don't
+match the ground in shape either (r 0.26 / 0.64).
+

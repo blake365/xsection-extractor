@@ -121,7 +121,31 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
             "strip": {"length_in": float((strip["t1"] - strip["t0"]) / dpi), "angle_deg": float(
                 np.degrees(np.arctan2(u[1], u[0]))), "baseline_contrast": strip["contrast"]},
         })
+    _apply_sheet_depth(out, scale)
     return out
+
+
+def _apply_sheet_depth(strips: list[dict], scale: int) -> None:
+    """A sheet's sections are drawn to one depth. Where two or more strips have
+    sea-level rules that agree on how far below sea level the drawing goes,
+    strips without rules (their ends cut by a bend or the map edge) get sea
+    level that far above their drawn bottom."""
+    def depth(s):
+        p0, q0, b0 = (np.array(s[k][0], dtype=float) for k in ("trace_pt", "sealevel_pt", "base_pt"))
+        return np.linalg.norm(b0 - p0) - np.linalg.norm(q0 - p0)
+    marked = [depth(s) for s in strips if s["sea_level_from"] == "mark"]
+    if len(marked) < 2 or np.ptp(marked) > 0.015 * IN:
+        return
+    dz = float(np.median(marked))
+    for s in strips:
+        if s["sea_level_from"] != "body_end":
+            continue
+        p0, p1 = (np.array(p, dtype=float) for p in s["trace_pt"])
+        b0, b1 = (np.array(p, dtype=float) for p in s["base_pt"])
+        unit = (p0 - b0) / np.linalg.norm(p0 - b0)
+        s["sealevel_pt"] = [(b0 + dz * unit).tolist(), (b1 + dz * unit).tolist()]
+        s["profile_ft"] = (np.array(s["profile_ft"]) - dz / IN * scale / 12.0).tolist()
+        s["sea_level_from"] = "sheet_depth"
 
 
 def _duplicate_of(found: list, p0: np.ndarray, p1: np.ndarray) -> int | None:
@@ -141,6 +165,9 @@ def _duplicate_of(found: list, p0: np.ndarray, p1: np.ndarray) -> int | None:
         if off < 0.15 * IN and min(a[1], b[1]) - max(a[0], b[0]) > 0.3 * IN:
             return i
     return None
+
+
+_DEBUG = False
 
 
 def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi, raw_light=None) -> dict | None:
@@ -202,102 +229,129 @@ def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi, raw_light=None) -> 
         return float(np.median(np.abs(v[good] - fit)))
 
     body_dir = +1 if ragged(b) > ragged(a) else -1
-    edge = hi_i if body_dir > 0 else lo_i
-    line_i = lo_i if body_dir > 0 else hi_i
+    if _DEBUG:
+        print(f"  strip len {len(ts) / dpi:.1f} in: sky rows {lo_i}..{hi_i} (of {len(ds)}), ragged a {ragged(a):.1f} "
+              f"b {ragged(b):.1f}, body_dir {body_dir}, frac {np.round(frac[::max(1, len(ds) // 40)], 1).tolist()}")
 
-    # Scan limit for the surface: 0.9 in past the sky (no section here is deeper).
-    far = edge + body_dir * int(0.9 * dpi)
-    far = int(np.clip(far, 0, len(ds) - 1))
-    if abs(far - edge) < 5:
-        return None
-    d0 = far  # provisional, refined below once the surface is known
+    def oriented(body_dir: int) -> dict | None:
+        edge = hi_i if body_dir > 0 else lo_i
+        line_i = lo_i if body_dir > 0 else hi_i
 
-    # Surface per station: scanning from the sky's cut edge toward sea level, the
-    # first sustained run of ink. (Scanning the other way stops inside pale rock
-    # units; stream symbols hanging in the sky are short and get filtered out.)
-    # Unit labels and other symbols standing in the sky are islands of ink; lift
-    # them out first or the scan stops on them (each label became a spike).
-    lo_b, hi_b = sorted((line_i + body_dir * max(2, int(0.02 * dpi)), far))
-    # Islands are found on the unopened paper mask: opening closes the hairline
-    # gap between a label and the surface line under it.
-    band = ~L[:, lo_b:hi_b + 1]
-    comp, _ = ndimage.label(~L_raw[:, lo_b:hi_b + 1])
-    for i, sl in enumerate(ndimage.find_objects(comp), start=1):
-        if sl is not None and (sl[0].stop - sl[0].start) < 0.25 * dpi and (sl[1].stop - sl[1].start) < 0.12 * dpi:
-            band[sl] &= comp[sl] != i
-    sky_clean = L.copy()
-    sky_clean[:, lo_b:hi_b + 1] = ~band
-
-    surf = np.full(len(ts), np.nan)
-    run = max(4, int(0.06 * dpi))
-    for k in range(len(ts)):
-        row = ~sky_clean[k]
-        d = line_i + body_dir * max(2, int(0.02 * dpi))
-        while 0 <= d < len(row) and (d0 - d) * body_dir > 0:
-            window = row[d:d + run] if body_dir > 0 else row[d - run + 1:d + 1]
-            if len(window) == run and window.all():
-                surf[k] = d
-                break
-            d += body_dir
-    ok = ~np.isnan(surf)
-    if ok.sum() < 0.5 * len(ts):
-        return None
-    # Work on height toward the sky. Narrow dips first: where the surface line
-    # has a gap the scan falls through into pale rock, and a dip that deep would
-    # then be taken for the lowest point of the land (sea level is searched for
-    # below it). Then what stands on the surface: labels, stream symbols.
-    filled = np.interp(np.arange(len(surf)), np.where(ok)[0], surf[ok])
-    hh = ndimage.grey_closing(-filled * body_dir, size=max(3, int(0.05 * dpi)))
-    surf = -_drop_surface_bumps(hh, dpi) * body_dir
-
-    # Sea level: where the body ends. Past the surface's deepest point, the first
-    # place the averaged strip turns back to paper (the thin margin beyond the
-    # sea-level line); failing that, the sharpest straight dark line.
-    deepest = int(np.nanmax(surf * body_dir) * body_dir)
-    j = deepest + body_dir * max(2, int(0.02 * dpi))
-    d0 = None
-    while 0 <= j < len(ds) and (far - j) * body_dir >= 0:
-        if frac[j] >= 0.6:
-            d0 = j - body_dir
-            break
-        j += body_dir
-    dark = D.mean(axis=0) - ndimage.uniform_filter1d(D.mean(axis=0), max(7, int(0.2 * dpi)))
-    if d0 is None:
-        lo_s, hi_s = sorted((deepest + body_dir * 2, far))
-        if hi_s - lo_s < 3:
+        # Scan limit for the surface: 0.9 in past the sky (no section here is deeper).
+        far = edge + body_dir * int(0.9 * dpi)
+        far = int(np.clip(far, 0, len(ds) - 1))
+        if abs(far - edge) < 5:
             return None
-        d0 = lo_s + int(np.argmax(dark[lo_s:hi_s]))
-    contrast = float(dark[d0])
+        d0 = far  # provisional, refined below once the surface is known
 
-    heights = np.abs(surf - d0)
-    body = heights > max(1, int(0.01 * dpi))
-    if body.sum() < 0.5 * len(ts):
-        return None
-    t_idx = np.where(body)[0]
-    # Some folios draw sections below sea level and mark sea level at a strip's
-    # end: "Sea level" beside a short rule. Where there is one, it is sea level;
-    # the body's end is only how deep the section was drawn.
-    base = d0
-    ext = np.arange(1, int(0.6 * dpi))
-    ends = []
-    for st in (ts[t_idx[-1]] + ext, ts[t_idx[0]] - ext):   # stations beyond each end, outward
-        X = c[0] + st[:, None] * u[0] + ds[None, :] * nrm[0]
-        Y = c[1] + st[:, None] * u[1] + ds[None, :] * nrm[1]
-        ends.append(255 - _sample(lum, X, Y))
-    mark = _sea_level_mark(ends, deepest, d0, body_dir, dpi)
-    if mark is not None:
-        d0 = mark
+        # Surface per station: scanning from the sky's cut edge toward sea level, the
+        # first sustained run of ink. (Scanning the other way stops inside pale rock
+        # units; stream symbols hanging in the sky are short and get filtered out.)
+        # Unit labels and other symbols standing in the sky are islands of ink; lift
+        # them out first or the scan stops on them (each label became a spike).
+        lo_b, hi_b = sorted((line_i + body_dir * max(2, int(0.02 * dpi)), far))
+        # Islands are found on the unopened paper mask: opening closes the hairline
+        # gap between a label and the surface line under it.
+        band = ~L[:, lo_b:hi_b + 1]
+        comp, _ = ndimage.label(~L_raw[:, lo_b:hi_b + 1])
+        for i, sl in enumerate(ndimage.find_objects(comp), start=1):
+            if sl is not None and (sl[0].stop - sl[0].start) < 0.25 * dpi and (sl[1].stop - sl[1].start) < 0.12 * dpi:
+                band[sl] &= comp[sl] != i
+        sky_clean = L.copy()
+        sky_clean[:, lo_b:hi_b + 1] = ~band
+
+        surf = np.full(len(ts), np.nan)
+        run = max(4, int(0.06 * dpi))
+        for k in range(len(ts)):
+            row = ~sky_clean[k]
+            d = line_i + body_dir * max(2, int(0.02 * dpi))
+            while 0 <= d < len(row) and (d0 - d) * body_dir > 0:
+                window = row[d:d + run] if body_dir > 0 else row[d - run + 1:d + 1]
+                if len(window) == run and window.all():
+                    surf[k] = d
+                    break
+                d += body_dir
+        ok = ~np.isnan(surf)
+        if ok.sum() < 0.5 * len(ts):
+            return None
+        # Work on height toward the sky. Narrow dips first: where the surface line
+        # has a gap the scan falls through into pale rock, and a dip that deep would
+        # then be taken for the lowest point of the land (sea level is searched for
+        # below it). Then what stands on the surface: labels, stream symbols.
+        filled = np.interp(np.arange(len(surf)), np.where(ok)[0], surf[ok])
+        hh = ndimage.grey_closing(-filled * body_dir, size=max(3, int(0.05 * dpi)))
+        surf = -_drop_surface_bumps(hh, dpi) * body_dir
+
+        # Sea level: where the body ends. Past the surface's deepest point, the first
+        # place the averaged strip turns back to paper (the thin margin beyond the
+        # sea-level line); failing that, the sharpest straight dark line.
+        deepest = int(np.nanmax(surf * body_dir) * body_dir)
+        j = deepest + body_dir * max(2, int(0.02 * dpi))
+        d0 = None
+        while 0 <= j < len(ds) and (far - j) * body_dir >= 0:
+            if frac[j] >= 0.6:
+                d0 = j - body_dir
+                break
+            j += body_dir
+        dark = D.mean(axis=0) - ndimage.uniform_filter1d(D.mean(axis=0), max(7, int(0.2 * dpi)))
+        if d0 is None:
+            lo_s, hi_s = sorted((deepest + body_dir * 2, far))
+            if hi_s - lo_s < 3:
+                return None
+            d0 = lo_s + int(np.argmax(dark[lo_s:hi_s]))
+        contrast = float(dark[d0])
+
         heights = np.abs(surf - d0)
-    t0, t1 = ts[t_idx[0]], ts[t_idx[-1]]
-    sel = slice(t_idx[0], t_idx[-1] + 1)
-    hv = heights[sel]
-    tt = (ts[sel] - t0) / (t1 - t0)
-    good = ~np.isnan(hv)
-    hv = np.interp(tt, tt[good], hv[good])
+        body = heights > max(1, int(0.01 * dpi))
+        if body.sum() < 0.5 * len(ts):
+            return None
+        t_idx = np.where(body)[0]
+        # Some folios draw sections below sea level and mark sea level at a strip's
+        # end: "Sea level" beside a short rule. Where there is one, it is sea level;
+        # the body's end is only how deep the section was drawn.
+        base = d0
+        ext = np.arange(1, int(0.6 * dpi))
+        ends = []
+        for st in (ts[t_idx[-1]] + ext, ts[t_idx[0]] - ext):   # stations beyond each end, outward
+            X = c[0] + st[:, None] * u[0] + ds[None, :] * nrm[0]
+            Y = c[1] + st[:, None] * u[1] + ds[None, :] * nrm[1]
+            ends.append(255 - _sample(lum, X, Y))
+        mark = _sea_level_mark(ends, deepest, d0, body_dir, dpi)
+        if mark is not None:
+            d0 = mark
+            heights = np.abs(surf - d0)
+        t0, t1 = ts[t_idx[0]], ts[t_idx[-1]]
+        sel = slice(t_idx[0], t_idx[-1] + 1)
+        hv = heights[sel]
+        tt = (ts[sel] - t0) / (t1 - t0)
+        good = ~np.isnan(hv)
+        hv = np.interp(tt, tt[good], hv[good])
 
-    # The line on the ground is the sky's straight cut edge (line_i), opposite the body.
-    return {"t0": t0, "t1": t1, "d0": float(ds[d0]), "d_line": float(ds[line_i]), "d_base": float(ds[base]),
-            "u": u, "n": nrm, "t": tt, "heights_px": hv, "contrast": contrast, "sea_level_mark": mark is not None}
+        # How much of the body (between the land surface and the drawn bottom) is
+        # paper: a little in pale units and blank depths, nearly all of it when the
+        # sky band was taken for the body.
+        rows = np.arange(L.shape[1])[None, :]
+        top, bottom = np.minimum(surf, base)[:, None], np.maximum(surf, base)[:, None]
+        inside = ((rows > top + 2) & (rows < bottom - 2))[sel]
+        body_paper = float(L[sel][inside].mean()) if inside.any() else 1.0
+
+        # The line on the ground is the sky's straight cut edge (line_i), opposite the body.
+        return {"t0": t0, "t1": t1, "d0": float(ds[d0]), "d_line": float(ds[line_i]), "d_base": float(ds[base]),
+                "u": u, "n": nrm, "t": tt, "heights_px": hv, "contrast": contrast, "sea_level_mark": mark is not None,
+                "body_paper": body_paper}
+
+    # Raggedness picks the side the land surface is on, but pale map past the
+    # straight cut edge can make that edge look ragged (Mount Mitchell's strip
+    # printed upside down). Read it the other way too; if the first reading's
+    # "body" is mostly paper and the other's isn't, the first had it backwards.
+    first, other = oriented(body_dir), oriented(-body_dir)
+    if _DEBUG:
+        print(f"    body paper: chosen {first and round(first['body_paper'], 2)}, "
+              f"other {other and round(other['body_paper'], 2)}")
+    if first is None or (other is not None and first["body_paper"] > 0.5
+                         and other["body_paper"] < first["body_paper"] - 0.3):
+        return other
+    return first
 
 
 def _drop_surface_bumps(hh: np.ndarray, dpi: int) -> np.ndarray:

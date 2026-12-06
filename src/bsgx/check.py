@@ -546,6 +546,14 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     raw = {k: m[k] for k in ("north", "south", "east", "west")}
     bounds, snap = snap_bounds(raw) if m["scale"] in QUAD_SCALES or m["scale"] >= 100_000 else (raw, 0.0)
 
+    if only is None:
+        # A rerun replaces the map's sections; readings can change in number, so
+        # clear the old ones rather than leave strays behind.
+        for (path,) in conn.execute("SELECT record_path FROM sections WHERE ngmdb_id = ?", (ngmdb_id,)):
+            for stale in (Path(path), Path(path).with_suffix(".png")):
+                stale.unlink(missing_ok=True)
+        conn.execute("DELETE FROM sections WHERE ngmdb_id = ?", (ngmdb_id,))
+        conn.commit()
     plates = load_plates(conn, ngmdb_id, bounds, m["scale"], log=log)
     found: list[tuple[Plate, dict]] = []
     for pl in plates:
