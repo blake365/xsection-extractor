@@ -30,6 +30,7 @@ from .config import OUT_DIR  # noqa: E402
 from .dem import sample_ft  # noqa: E402
 from .folio import find_strips, is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
+from .units import attribute, read_legend  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in,  # noqa: E402
                      estimate_page_scale, map_face, raster_face, snap_bounds, stroke_face,
                      to_nad83)
@@ -460,6 +461,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         found = [(pl, s) for pl, s in found if s["label"] == only]
 
     faces: dict[int, dict | None] = {}
+    legends: dict[int, list] = {}
     for pl, s in found:
         letter = _resolve_letter(s, plates, taken)
         if not letter:
@@ -557,15 +559,29 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             return (x - sx0) / (sx1 - sx0) * L / 1000.0, ax.elev_ft(y)
 
         fills = s.pop("_fills")
+        units_used: dict[str, dict] = {}
+        attribution = [None] * len(fills)
+        if fills:
+            key = id(pl)
+            if key not in legends:
+                legends[key] = read_legend(pl.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is pl])
+            attribution = attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key])
+            by_symbol = {e["symbol"]: e for e in legends[key]}
+            for a in attribution:
+                if a and a["symbol"] in by_symbol:
+                    e = by_symbol[a["symbol"]]
+                    units_used[a["symbol"]] = {k: e[k] for k in ("symbol", "name", "age", "description", "fill")}
         polygons = []
-        for geom, rgb in fills:
+        for (geom, rgb), a in zip(fills, attribution):
             for poly in getattr(geom, "geoms", [geom]):
                 if poly.geom_type != "Polygon":
                     continue
                 xs, ys = poly.exterior.xy
                 dk, dz = to_dz(np.asarray(xs), np.asarray(ys))
                 polygons.append({"fill_rgb": rgb,
-                                 "exterior": [[round(a * 1000, 1), round(b, 1)] for a, b in zip(dk, dz)]})
+                                 "symbol": a["symbol"] if a else None,
+                                 "symbol_how": a["how"] if a else None,
+                                 "exterior": [[round(a_ * 1000, 1), round(b, 1)] for a_, b in zip(dk, dz)]})
 
         out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -597,6 +613,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             "scales": scales,
             "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
             "polygons": polygons,
+            "units": units_used,
             "profile": {"distance_m": dist_m.round(1).tolist(),
                         "dem_ft": np.round(dem_ft, 1).tolist(),
                         "section_ft": np.round(sec_ft, 1).tolist()},

@@ -78,17 +78,29 @@ def _profiles(rec: dict) -> tuple[list, list]:
     return surf, ground
 
 
-def _polygons(rec: dict) -> tuple[list, list]:
-    """Unit polygons in (d_m, z_m), simplified; one placeholder unit per fill colour.
+def _polygons(rec: dict, links) -> tuple[list, list]:
+    """Unit polygons in (d_m, z_m), simplified, and the units they belong to.
 
-    Unit identity (symbol, name, age, description) is step 6; until then a unit
-    is just its colour on the plate.
+    Polygons the legend couldn't name keep a placeholder unit per fill colour.
     """
-    units: dict[tuple, str] = {}
+    named = rec.get("units") or {}
+    units: dict[str, dict] = {}
+    placeholders: dict[tuple, str] = {}
     out = []
     for p in rec.get("polygons", []):
         rgb = tuple(p["fill_rgb"])
-        uid = units.setdefault(rgb, f"u{len(units) + 1}")
+        sym = p.get("symbol")
+        if sym and sym in named:
+            uid = sym
+            if uid not in units:
+                e = named[sym]
+                units[uid] = {"id": uid, "symbol": sym, "fill": _hex(e["fill"]), "name": e["name"],
+                              "age": e["age"], "description": (e["description"] or "")[:600] or None,
+                              **links(e["name"], e["age"])}
+        else:
+            uid = placeholders.setdefault(rgb, f"u{len(placeholders) + 1}")
+            units.setdefault(uid, {"id": uid, "symbol": None, "fill": _hex(rgb), "name": None, "age": None,
+                                   "description": None, "age_ma": None, "macrostrat": None, "geolex": None})
         ring = [(x, z * FT) for x, z in p["exterior"]]
         if len(ring) < 3:
             continue
@@ -97,9 +109,52 @@ def _polygons(rec: dict) -> tuple[list, list]:
             if g.is_empty or g.geom_type != "Polygon" or g.area < 50:
                 continue
             out.append({"unit": uid, "ring": [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords]})
-    unit_list = [{"id": uid, "fill": "#%02x%02x%02x" % tuple(int(round(c * 255)) for c in rgb),
-                  "symbol": None, "name": None} for rgb, uid in units.items()]
-    return unit_list, out
+    return list(units.values()), out
+
+
+def _hex(rgb) -> str:
+    return "#%02x%02x%02x" % tuple(int(round(c * 255)) for c in rgb[:3])
+
+
+class UnitLinks:
+    """Macrostrat age ranges and strat names, and Geolex entries, for a legend unit."""
+
+    def __init__(self):
+        from .http import client, get_json
+        self._get = get_json
+        self._c = client()
+        data = get_json(self._c, "https://macrostrat.org/api/v2/defs/intervals?all", "macrostrat")["success"]["data"]
+        self.intervals: dict[str, tuple[float, float]] = {}
+        for it in sorted(data, key=lambda x: "international" not in str(x.get("timescales"))):
+            self.intervals.setdefault(it["name"], (float(it["t_age"]), float(it["b_age"])))
+
+    def __call__(self, name: str | None, age: str | None) -> dict:
+        from .units import age_range, base_name
+        rng = age_range(age, self.intervals)
+        out = {"age_ma": {"top": rng[0], "base": rng[1], "source": "Macrostrat intervals"} if rng else None,
+               "macrostrat": None, "geolex": None}
+        base = base_name(name)
+        if not base:
+            return out
+        try:
+            sn = self._get(self._c, f"https://macrostrat.org/api/v2/defs/strat_names?strat_name={base}",
+                           "macrostrat")["success"]["data"]
+            if sn:
+                out["macrostrat"] = {"strat_name_ids": [x["strat_name_id"] for x in sn[:5]],
+                                     "strat_name_long": sn[0]["strat_name_long"]}
+        except Exception:  # noqa: BLE001 - links are optional
+            pass
+        try:
+            gl = self._get(self._c, f"https://ngmdb.usgs.gov/connect/apiv1/geolex/units/?name={base}&format=json",
+                           "geolex").get("results", [])
+            # Geolex's name search also returns related units (members, units that
+            # cite the name); only an exact name is a link.
+            hit = next((g for g in gl if g["unit_name"].lower() == base.lower()), None)
+            if hit:
+                out["geolex"] = {"id": hit["id"], "name": hit["unit_name"], "url": hit["url"]}
+        except Exception:  # noqa: BLE001
+            pass
+        return out
 
 
 def _axis_image(page: pymupdf.Page, rec: dict, path: Path) -> dict:
@@ -145,13 +200,13 @@ def _strip_image(page: pymupdf.Page, rec: dict, path: Path) -> dict:
                        "z_top": round(float(height_m), 1), "z_bottom": 0.0}}
 
 
-def build_product(conn: sqlite3.Connection, rec: dict, out: Path) -> dict:
+def build_product(conn: sqlite3.Connection, rec: dict, out: Path, links: "UnitLinks") -> dict:
     m = conn.execute("SELECT * FROM maps WHERE ngmdb_id = ?", (rec["ngmdb_id"],)).fetchone()
     sheet = conn.execute("SELECT url, licence, publisher FROM sheets WHERE sha256 = ?",
                          (rec["sheet_sha256"],)).fetchone()
     pid = f"ngmdb-{rec['ngmdb_id']}-{rec['label']}"
     surf, ground = _profiles(rec)
-    units, polygons = _polygons(rec)
+    units, polygons = _polygons(rec, links)
     img_path = out / "img" / f"{pid}.png"
     page = _page(conn, rec)
     if "sealevel_pt" in rec["section"]:
@@ -203,9 +258,10 @@ def publish(conn: sqlite3.Connection, statuses: tuple[str, ...] = ("qa_pass", "q
         f"SELECT record_path FROM sections WHERE status IN ({','.join('?' * len(statuses))})", statuses
     ).fetchall()
     products, features = [], []
+    links = UnitLinks()
     for r in rows:
         rec = json.loads(Path(r["record_path"]).read_text())
-        prod = build_product(conn, rec, out)
+        prod = build_product(conn, rec, out, links)
         (out / "sections" / f"{prod['id']}.json").write_text(json.dumps(prod, separators=(",", ":")))
         products.append(prod)
         features.append({

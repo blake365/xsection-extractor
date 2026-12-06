@@ -157,6 +157,7 @@ function render(hit, near) {
     <div id="sec"></div>
     <div class="small muted">Black: 3DEP ground today. Red dashed: land surface as drawn on the map.</div>
     ${hit ? column(p, hit) : `<p class="small muted">Click the map near this line to see what's beneath a point.</p>`}
+    ${unitList(p)}
     ${others.length ? `<h2>Also nearby</h2><div class="list">${others.map(n => `<button data-id="${n.id}">${byId[n.id].title}
       <span class="muted small">· ${(n.distance_m/1000).toFixed(1)} km away</span></button>`).join("")}</div>` : ""}
     <h2>Source</h2><div class="small">${p.source.credit}<br><a href="${p.source.url}">${p.source.url}</a><br>
@@ -173,10 +174,25 @@ function column(p, hit) {
   return `<h2>Beneath the marked point</h2>
     <div class="small muted">${Math.round(hit.distance_m)} m from the line, ${(hit.along_m/1000).toFixed(2)} km along it;
       surface ${Math.round(surf)} m (${Math.round(surf / 0.3048)} ft)</div>` +
-    (col.length ? `<table>${col.map(c => `<tr><td><span class="swatch" style="background:${units[c.unit].fill}"></span>${units[c.unit].name || c.unit}</td>
+    (col.length ? `<table>${col.map(c => `<tr><td><span class="swatch" style="background:${units[c.unit].fill}"></span>${units[c.unit].name || "unnamed unit"}
+      <span class="muted">${units[c.unit].age || ""}</span></td>
       <td>${Math.round(c.top)}–${Math.round(c.bottom)} m</td><td>${Math.round(c.top - c.bottom)} m thick</td></tr>`).join("")}</table>`
       : `<p class="small muted">This section was read from a scan; unit polygons aren't extracted yet.</p>`);
 }
+
+function unitList(p) {
+  const named = p.units.filter(u => u.name);
+  if (!named.length) return "";
+  const ma = u => u.age_ma ? ` · ${fmtMa(u.age_ma.base)}–${fmtMa(u.age_ma.top)}` : "";
+  return `<h2>Units in this section</h2>` + named.map(u => `<details class="small"><summary>
+      <span class="swatch" style="background:${u.fill}"></span><b>${u.symbol}</b> ${u.name}
+      <span class="muted">${u.age || ""}${ma(u)}</span></summary>
+      <div class="muted" style="margin:4px 0 8px 18px">${u.description || "No description on the plate."}
+      ${u.macrostrat ? `<br>Macrostrat: <a href="https://macrostrat.org/lex/strat-names/${u.macrostrat.strat_name_ids[0]}">${u.macrostrat.strat_name_long}</a>` : ""}
+      ${u.geolex ? `<br>Geolex: <a href="${u.geolex.url}">${u.geolex.name}</a>` : ""}</div></details>`).join("");
+}
+
+function fmtMa(v) { return v >= 1 ? `${Math.round(v)} Ma` : v > 0.001 ? `${Math.round(v * 1000)} ka` : "today"; }
 
 function interp(pts, d) {
   for (let i = 1; i < pts.length; i++) if (pts[i][0] >= d) {

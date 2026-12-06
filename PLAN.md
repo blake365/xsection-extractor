@@ -23,7 +23,7 @@ re-editions of the same quad.
 | 3 | Read each section's frame: end labels, elevation axis, extent, VE | done (text layer and/or Tesseract) |
 | 4 | Put the trace on the ground: map-face corners → lon/lat, datum shift | done; traces on busy 1:100k scans still fail |
 | 5 | Self-check: section top surface vs 3DEP along the trace | done (`check`, `status`) |
-| 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | geometry for vector fills; unit attribution not started |
+| 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | done for vector sections (`units.py`); scans not yet |
 | 7 | Review queue in backseat-admin; publish | statuses recorded (`needs_trace`, `qa_review`); no UI |
 
 ### How each stage copes with each kind of plate
@@ -251,3 +251,26 @@ For the app, on ridecast-server, additive and fail-open:
   map layer.
 - Only `qa_pass` sections from licence-verified sheets are served to clients;
   review sections stay admin-only.
+
+### 2026-12-06 (late): step 6, unit names
+
+`units.py` reads the plate's legend (swatches with the symbol inside, the
+description beside or, NCGS-style, as a paragraph tagged "(SYMBOL)"; ages in
+parentheses or as a bracket label beside a group) and names each section
+polygon. Order of evidence: an exact swatch colour (born-digital fills are the
+legend's colours; labels can sit beside thin units), a label inside the polygon
+when colours are shared, the unit of a same-coloured resolved polygon, then the
+nearest swatch colour. Geology symbol fonts are decoded first (CGS `aaaGeology`:
+`&` = IP, `_` = Ꞓ; plain `C` also tried as Ꞓ).
+
+Results: MS-35 A 43/45 polygons named, MS-38 A and B all named, GMS-14 A and B
+all named. Legends read: MS-35 23 units (23 with ages), MS-38 36 (35), GMS-14 5.
+Publish adds per unit: Macrostrat interval age range (Lower/Upper → Early/Late,
+Late Proterozoic → Neoproterozoic), Macrostrat strat-name ids, and Geolex only on
+an exact name match (its name search also returns members and citing units).
+`bsgx near` in Glenwood Canyon now reads Belden → Leadville → Chaffee → Manitou →
+Dotsero → Sawatch → Biotite granite.
+
+Not yet: units for scanned sections (no polygons there), MS-36's differently
+laid-out legend, descriptions that cover a whole suite (GMS-14 gives each Ashe
+unit the suite paragraph).

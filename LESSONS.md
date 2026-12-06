@@ -118,3 +118,22 @@
   a unique line of the right length plus the 3DEP check is the fallback.
 - A section's own frame lines are straight, the right length and carry its
   letters at their ends: exclude section frames from line-first searches.
+
+## Legends and unit names
+
+- On born-digital plates a polygon's fill is exactly its legend swatch's colour.
+  Trust that over a label: labels for thin units sit beside them, and "same
+  colour as a labelled polygon" then spreads one misplaced label to every
+  polygon of that colour.
+- CGS legend entries hang-indent continuation lines 0.25 in; a bold name and the
+  regular text after it are separate text lines on one row.
+- The next entry's bold title, back at the anchor x, ends an entry even when its
+  swatch isn't a plain rectangle.
+- The age is the first parenthesis naming a geologic time, not the first
+  parenthesis.
+- NCGS (GMS-14) swatches are 0.47 in squares; ages are bracket labels to the
+  left; descriptions are paragraphs tagged "(Zags)".
+- Geolex `?name=` returns related units (Dotsero → Clinetop, Leadville →
+  Beulah); accept only an exact unit_name.
+- Macrostrat has no "Lower/Upper X" intervals; map to Early/Late. Old maps'
+  "Late Proterozoic" is Neoproterozoic.
