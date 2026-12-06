@@ -28,6 +28,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 from . import plate as plate_mod  # noqa: E402
 from .config import OUT_DIR  # noqa: E402
 from .dem import sample_ft  # noqa: E402
+from .folio import find_strips, is_structure_sheet  # noqa: E402
+from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in,  # noqa: E402
                      estimate_page_scale, map_face, raster_face, snap_bounds, stroke_face,
                      to_nad83)
@@ -36,10 +38,13 @@ from .raster import content_face, merge_words, ocr_words, render  # noqa: E402
 from .section import axis_from_dict, find_sections, find_trace, labels, trace_label_pairs  # noqa: E402
 from .sources import sheet_files  # noqa: E402
 
-PASS_MIN_CORR = 0.97          # at the best along-line offset
-PASS_MAX_RMSE_FT = 80.0       # ... or PASS_MAX_RMSE_RELIEF of the relief, whichever is larger
+# Tolerances are in millimetres on the map, so they scale with the map: a
+# 2.5 mm drafting offset is 60 m at 1:24,000 and 312 m at 1:125,000.
+PASS_MIN_CORR = 0.97           # at the best along-line offset; 0.9 for 1:100k and smaller
+PASS_MIN_CORR_SMALL_SCALE = 0.90
+PASS_MAX_OFFSET_MM = 2.5
+PASS_MAX_RMSE_MM = 1.0         # ... or PASS_MAX_RMSE_RELIEF of the relief, whichever is larger
 PASS_MAX_RMSE_RELIEF = 0.05
-PASS_MAX_OFFSET_M = 60.0      # 2.5 mm at 1:24,000
 REVIEW_MIN_CORR = 0.85
 OFFSET_SEARCH_M = 800.0
 QUAD_SCALES = {20_000, 24_000, 25_000}
@@ -80,26 +85,34 @@ def compare(t: np.ndarray, sec_ft: np.ndarray, dem_ft: np.ndarray, length_m: flo
 LOW_RELIEF_FT = 500.0
 
 
-def reasons(m: dict) -> list[str]:
+def _limits(scale: int) -> tuple[float, float, float]:
+    """(min correlation, max offset m, max RMSE ft floor) for a map scale."""
+    corr = PASS_MIN_CORR if scale < 100_000 else PASS_MIN_CORR_SMALL_SCALE
+    offset_m = PASS_MAX_OFFSET_MM / 1000.0 * scale
+    rmse_ft = PASS_MAX_RMSE_MM / 1000.0 * scale * 3.280839895
+    return corr, offset_m, rmse_ft
+
+
+def reasons(m: dict, scale: int = 24_000) -> list[str]:
     """Why a section isn't a clean pass, in words a reviewer can act on."""
+    corr_min, off_max, rmse_floor = _limits(scale)
     out = []
-    if abs(m["best_offset_m"]) > PASS_MAX_OFFSET_M:
-        out.append(f"profile fits best {m['best_offset_m']:+.0f} m along the line (limit ±{PASS_MAX_OFFSET_M:.0f})")
-    if m["corr_at_best_offset"] < PASS_MIN_CORR:
+    if abs(m["best_offset_m"]) > off_max:
+        out.append(f"profile fits best {m['best_offset_m']:+.0f} m along the line (limit ±{off_max:.0f})")
+    if m["corr_at_best_offset"] < corr_min:
         if m["dem_relief_ft"] < LOW_RELIEF_FT:
             out.append(f"low relief ({m['dem_relief_ft']:.0f} ft): correlation is weak evidence here")
         else:
-            out.append(f"shape match r={m['corr_at_best_offset']:.3f} below {PASS_MIN_CORR}")
-    if m["rmse_at_best_offset_ft"] > max(PASS_MAX_RMSE_FT, PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"]):
+            out.append(f"shape match r={m['corr_at_best_offset']:.3f} below {corr_min}")
+    if m["rmse_at_best_offset_ft"] > max(rmse_floor, PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"]):
         out.append(f"RMSE {m['rmse_at_best_offset_ft']:.0f} ft")
     return out
 
 
-def verdict(m: dict) -> str:
-    rmse_ok = m["rmse_at_best_offset_ft"] <= max(PASS_MAX_RMSE_FT,
-                                                 PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"])
-    if (m["corr_at_best_offset"] >= PASS_MIN_CORR and rmse_ok
-            and abs(m["best_offset_m"]) <= PASS_MAX_OFFSET_M):
+def verdict(m: dict, scale: int = 24_000) -> str:
+    corr_min, off_max, rmse_floor = _limits(scale)
+    rmse_ok = m["rmse_at_best_offset_ft"] <= max(rmse_floor, PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"])
+    if m["corr_at_best_offset"] >= corr_min and rmse_ok and abs(m["best_offset_m"]) <= off_max:
         return "qa_pass"
     if m["corr_at_best_offset"] >= REVIEW_MIN_CORR or (m["dem_relief_ft"] < LOW_RELIEF_FT and rmse_ok):
         return "qa_review"
@@ -122,7 +135,7 @@ def _plot(path: Path, title: str, plate, sec: dict, fills, to_dz, d_km, dem_ft, 
                 xs, ys = poly.exterior.xy
                 dx, dz = to_dz(np.asarray(xs), np.asarray(ys))
                 ax.fill(dx, dz, color=rgb, linewidth=0.2, edgecolor=(0.3, 0.3, 0.3))
-    else:
+    elif "frame_pt" in sec:
         f = pymupdf.Rect(sec["frame_pt"])
         img = render(plate.page, 150, clip=f)
         x0, z1 = to_dz(np.array([f.x0]), np.array([f.y0]))
@@ -181,6 +194,25 @@ class Plate:
             self.words = merge_words(self.words, words,
                                      keep_both=keep_both or self.prof.get("text_layer") == "ocr")
             self.ocr = True
+
+    def add_digits(self) -> None:
+        """A digits-only OCR pass: elevation ticks the general pass misread."""
+        from .labels import ocr_region
+        src = self.orig_page or self.page
+        k = self.scale
+        dpi = min(600, int(round(400 / k)))
+        words = []
+        step = 9 * IN * k  # tile the page in 9 paper-inch squares
+        y = src.rect.y0
+        while y < src.rect.y1:
+            x = src.rect.x0
+            while x < src.rect.x1:
+                tile = pymupdf.Rect(x, y, x + step + 0.5 * IN, y + step + 0.5 * IN)
+                words += ocr_region(src, tile, dpi=dpi, whitelist="0123456789,'’′SEALV")
+                x += step
+            y += step
+        words = [(w[0] / k, w[1] / k, w[2] / k, w[3] / k, w[4], w[5]) for w in words]
+        self.words = merge_words(self.words, words, keep_both=True)
 
     def redo_ocr(self) -> None:
         """Drop OCR words and read the page again (after the scale is known)."""
@@ -310,6 +342,80 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
     conn.commit()
 
 
+def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, snap: float,
+                       n_samples: int, log) -> list[dict]:
+    """A folio structure-section sheet: every strip is a section with its own line."""
+    face = _face(pl, bounds, m["scale"], exclude=[])
+    if not face:
+        log(f"{pl.name}: folio structure sheet, but no map face found")
+        return []
+    strips = find_strips(pl.page, face["corners_pt"], m["scale"])
+    log(f"{pl.name}: folio structure sheet, {len(strips)} strip(s)")
+    to_ll = PageToLonLat(face["corners_pt"], bounds)
+    out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    evaluated = []
+    for s in strips:
+        p0, p1 = np.array(s["trace_pt"][0]), np.array(s["trace_pt"][1])
+        t = np.linspace(0.0, 1.0, n_samples)
+        px, py = p0[0] + t * (p1[0] - p0[0]), p0[1] + t * (p1[1] - p0[1])
+        lon_src, lat_src = to_ll(px, py)
+        lon, lat, xform = to_nad83(lon_src, lat_src, 4267)
+        dist_m = _cumdist_m(lon, lat)
+        length_m = float(dist_m[-1])
+        dem_ft = sample_ft(c, lon, lat)
+        sec_ft = np.interp(t, np.array(s["profile_t"]), np.array(s["profile_ft"]))
+        metrics = compare(t, sec_ft, dem_ft, length_m)
+        status = verdict(metrics, m["scale"])
+        evaluated.append((s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status))
+
+    # Keep the best reading of each strip (see find_strips: one strip can be read twice).
+    rank = {"qa_pass": 0, "qa_review": 1, "qa_fail": 2}
+    best: dict[int, tuple] = {}
+    for e in evaluated:
+        g = e[0]["group"]
+        # within the best QA class, the longest reading (a crossing strip can
+        # split one strip's sky band, giving partial readings of it)
+        if g not in best or (rank[e[9]], -e[5]) < (rank[best[g][9]], -best[g][5]):
+            best[g] = e
+    readings = {g: sum(1 for e in evaluated if e[0]["group"] == g) for g in best}
+    records = []
+    for i, g in enumerate(sorted(best), start=1):
+        s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = best[g]
+        s["readings"] = readings[g]
+        label = f"S{i}"
+        _plot(out_dir / f"{label}.png", f"{m['series']} strip {label}", pl, s, [], None,
+              dist_m / 1000.0, dem_ft, sec_ft, metrics)
+        record = {
+            "ngmdb_id": ngmdb_id, "sheet_sha256": pl.sha, "sheet_member": pl.member,
+            "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
+            "label": label, "page": pl.page.number, "plate": pl.prof | {"ocr": pl.ocr},
+            "bounds": bounds, "bounds_snap_deg": snap,
+            "datum": {"epsg": 4267, "note": "folio; assumed NAD27-equivalent", "transform": xform},
+            "map_face": face | {"plate": pl.name},
+            "section": {k: v for k, v in s.items() if k not in ("profile_t", "profile_ft")},
+            "trace": {"plate": pl.name, "method": "folio_strip", "score": None, "trace_pt": s["trace_pt"],
+                      "lonlat_nad83": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
+                      "length_m": length_m},
+            "scales": {"section_length_vs_trace": 1.0, "vertical_exaggeration": 1.0},
+            "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
+            "polygons": [],
+            "profile": {"distance_m": dist_m.round(1).tolist(), "dem_ft": np.round(dem_ft, 1).tolist(),
+                        "section_ft": np.round(sec_ft, 1).tolist()},
+        }
+        rec_path = out_dir / f"{label}.json"
+        rec_path.write_text(json.dumps(record, indent=1))
+        conn.execute(
+            """INSERT OR REPLACE INTO sections
+               (ngmdb_id, sha256, label, page, record_path, status, rmse_ft, corr, updated_at)
+               VALUES (?,?,?,?,?,?,?,?, datetime('now'))""",
+            (ngmdb_id, pl.sha, label, pl.page.number, str(rec_path), status, metrics["rmse_ft"], metrics["corr"]),
+        )
+        conn.commit()
+        records.append(record)
+    return records
+
+
 def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
               n_samples: int = 400, only: str | None = None, log=print) -> list[dict]:
     m = conn.execute("SELECT * FROM maps WHERE ngmdb_id = ?", (ngmdb_id,)).fetchone()
@@ -327,17 +433,33 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             # Unicode map), so keep both readings rather than letting it win.
             pl.add_ocr(keep_both=True)
             secs = find_sections(pl.page, pl.words, pl.drawings)
+        if not secs and pl.prof["kind"] != "vector" and not is_structure_sheet(pl.words, pl.member):
+            pl.add_digits()
+            secs = find_sections(pl.page, pl.words, pl.drawings)
+        for s in secs:
+            # Letters OCR missed: look again right above the section's ends.
+            if s["label"] == "?" or len(s["end_label_boxes"]) < 2:
+                fr = pymupdf.Rect(s["frame_pt"])
+                ends = pymupdf.Rect(s["extent_x_pt"][0], fr.y0, s["extent_x_pt"][1], fr.y1)
+                u, p = section_end_letters(pl.page, ends, s["axis"]["y_top"])
+                if u or p:
+                    s["label"] = (u or p).letter
+                    s["label_source"] += "+targeted"
+                    s["end_label_boxes"] = [[l.x0, l.y0, l.x1, l.y1] for l in (u, p) if l]
         for s in secs:
             pl.used_labels.update(tuple(b) for b in s["end_label_boxes"])
             found.append((pl, s))
         log(f"{pl.name}: {pl.prof['kind']}, {len(secs)} section(s)"
             f"{' ' + ', '.join(s['label'] + '/' + s['surface_method'] for s in secs) if secs else ''}")
+    records = []
+    for pl in plates:
+        if is_structure_sheet(pl.words, pl.member):
+            records += _check_folio_plate(conn, c, ngmdb_id, m, pl, bounds, snap, n_samples, log)
     taken = {s["label"] for _, s in found if s["label"] != "?"}
     if only:
         found = [(pl, s) for pl, s in found if s["label"] == only]
 
     faces: dict[int, dict | None] = {}
-    records = []
     for pl, s in found:
         letter = _resolve_letter(s, plates, taken)
         if not letter:
@@ -354,6 +476,22 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 break
             if pts and fallback is None:
                 fallback = (cand, pts, method, score)
+        if not trace:
+            # Line first: a straight line of the section's length on a map face,
+            # confirmed by its end letters, or failing that the only such line.
+            # (A straight line between two OCR'd letters is the weakest evidence
+            # and only used after these.)
+            Lp = s["extent_x_pt"][1] - s["extent_x_pt"][0]
+            for cand in [pl] + [o for o in plates if o is not pl]:
+                frames = [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is cand]
+                hit = line_first_trace(cand.page, Lp, letter, exclude=frames)
+                if hit:
+                    trace = (cand, hit[0], "line_letters", None)
+                    break
+                hit = length_only_trace(cand.page, Lp, exclude=frames)
+                if hit:
+                    trace = (cand, hit[0], "line_length", None)
+                    break
         trace = trace or fallback
         if not trace:
             log(f"  {letter}: no {letter}/{letter}′ line found on any map face; queued as needs_trace")
@@ -367,7 +505,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                                [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is tpl], inside=[mid])
         face = faces[key]
         if not face:
-            log(f"  {letter}: couldn't find the map face's neatline on {tpl.name}; skipped")
+            log(f"  {letter}: no map face found around its line on {tpl.name}; queued as needs_trace")
+            _record_untraced(conn, ngmdb_id, m, pl, s)
             continue
         to_ll = PageToLonLat(face["corners_pt"], bounds)
         # A line found from its labels can run on past the neatline to a label in
@@ -400,7 +539,15 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         ts = (surf[:, 0] - sx0) / (sx1 - sx0)
         sec_ft = np.interp(t, ts, ax.elev_ft(surf[:, 1]))
         metrics = compare(t, sec_ft, dem_ft, length_m)
-        status = verdict(metrics)
+        if tmethod.startswith("line_length"):
+            # No letters, so no direction: the ground picks the orientation.
+            rev = compare(t, sec_ft[::-1], dem_ft, length_m)
+            if rev["corr_at_best_offset"] > metrics["corr_at_best_offset"]:
+                metrics, sec_ft = rev, sec_ft[::-1].copy()
+                tmethod += "+reversed_by_dem"
+            else:
+                tmethod += "+oriented_by_dem"
+        status = verdict(metrics, m["scale"])
         scales = {
             "section_length_vs_trace": ((sx1 - sx0) / IN * m["scale"] * 0.0254) / length_m,
             "vertical_exaggeration": (m["scale"] / IN / 12.0) / ax.ft_per_pt,
@@ -448,7 +595,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 "length_m": length_m,
             },
             "scales": scales,
-            "qa": metrics | {"status": status, "reasons": reasons(metrics)},
+            "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
             "polygons": polygons,
             "profile": {"distance_m": dist_m.round(1).tolist(),
                         "dem_ft": np.round(dem_ft, 1).tolist(),

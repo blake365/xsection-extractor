@@ -98,3 +98,23 @@
   them.
 - Low relief makes correlation meaningless (GMS-14 A–A′ crosses 222 ft); judge
   those on RMSE and send them to review with the reason.
+
+## Folios and small labels
+
+- Folio structure sections are placed on "the line at the upper edge of the
+  blank space" (the folio text), i.e. the sky band's cut edge, not the sea-level
+  baseline. Reading the baseline as the line gave r ≈ 0.
+- Sample the strips' paper colour inside the map face: the page margin can be a
+  different white from the cream strips.
+- Sea level is where the section body ends (paper resumes), not the darkest
+  straight line: that is often the strip's outer cut edge, ~0.12 in further.
+- Scan for the land surface from the sky side; scanning from sea level stops in
+  pale rock units.
+- Thresholds counted in pixels break when the resolution changes; express them
+  in inches x dpi.
+- Duplicate readings of one strip differ in quality; "keep the longer" and
+  "dedupe within 0.6 in" both threw away good strips (parallel strips sit close).
+- Italic, slightly rotated end letters defeat Tesseract even on clean crops;
+  a unique line of the right length plus the 3DEP check is the fallback.
+- A section's own frame lines are straight, the right length and carry its
+  letters at their ends: exclude section frames from line-first searches.

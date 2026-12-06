@@ -111,7 +111,7 @@ def check(
               f"RMSE={q['rmse_ft']:.0f} ft bias={q['bias_ft']:+.0f} ft relief={q['dem_relief_ft']:.0f} ft "
               f"best offset={q['best_offset_m']:+.0f} m (r={q['corr_at_best_offset']:.3f}, "
               f"RMSE {q['rmse_at_best_offset_ft']:.0f} ft)")
-        print(f"    surface {r['section']['surface_method']}; "
+        print(f"    surface {r['section'].get('surface_method', '-')}; "
               f"trace {r['trace']['length_m'] / 1000:.2f} km via {r['trace']['method']} on {r['trace']['plate']}; "
               f"section/trace length {sc['section_length_vs_trace']:.3f}; "
               f"VE {sc['vertical_exaggeration']:.2f}; face size error "

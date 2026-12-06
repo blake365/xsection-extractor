@@ -182,3 +182,38 @@ construction). For small labels, the candidates are a vision model that
 returns label boxes for pixel refinement, or template-matching glyphs cut from
 the same sheet. The bedrock maps people would most want here are NCGS's sold
 OFRs, so licensing with NCGS is part of the Asheville answer.
+
+### 2026-12-06 (night): folio reader; small labels on old scans
+
+**Folio reader (`folio.py`).** A folio's structure-section sheet lays each
+section on the map as a strip of paper. The folios' own text: "Their position
+with reference to the map is on the line at the upper edge of the blank space.
+The vertical and horizontal scales are the same." So the section's line on the
+ground is the sky band's straight cut edge, and elevation is height above the
+sea-level line x map scale. The reader finds the strips (paper-coloured bands
+inside the face), reads each strip's averaged cross-section (sky plateau, ragged
+surface, sea level where the body ends), and checks it against 3DEP. A strip can
+be read twice (sky band and margin, or pieces split by a crossing strip); readings
+of one line are grouped and the longest in the best QA class is kept.
+Result on the Asheville, Mount Mitchell and Pisgah folios: 18 strips, 4 pass
+(r 0.94–0.98), 4 review, 10 fail. Known faults: some strips are read with the body
+on the wrong side (r ≈ −0.94); Pisgah's best fits sit ~800 m along the line (face
+corners probably off); 1904 elevations run ~10% high against 3DEP.
+
+**QA tolerances in map millimetres.** Offset ≤ 2.5 mm and RMSE ≤ 1 mm (or 5% of
+relief) at the map's scale; r ≥ 0.97, or 0.9 at 1:100k and smaller.
+
+**Small labels (`labels.py`).** OCR on small, binarised, upsampled crops limited
+to the expected characters: above a section's ends for its letters; a
+digits-only pass over scans for elevation ticks. Traces: straight lines of the
+section's paper length (Hough, collinear pieces merged, fainter ink tried in
+turn), confirmed by end letters, or accepted as the only such line within 5%
+with the direction chosen by 3DEP. A straight line between two OCR'd letters is
+now the last resort.
+Result on the 1970s NCGS quads: Skyland goes from nothing to review (corner-to-
+corner line found by length, r 0.966, RMSE 66 ft, −180 m offset); Black Mountain
+and Fruitland fall back to letter positions and fail QA; Oteen and Bat Cave
+need a trace. C-97-A's bent drill-hole lines remain out of reach.
+
+Totals, both areas: see `bsgx status`. A full 18-map run takes ~10 min with the
+caches warm; a folio's first run is 5–10 min, nearly all 3DEP requests.

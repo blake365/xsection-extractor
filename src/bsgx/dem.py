@@ -19,13 +19,19 @@ def sample_ft(c: httpx.Client, lons, lats) -> np.ndarray:
     for start in range(0, len(lons), BATCH):
         sl = slice(start, start + BATCH)
         pts = [[float(x), float(y)] for x, y in zip(lons[sl], lats[sl])]
-        data = post_form_json(c, URL, {
-            "geometry": json.dumps({"points": pts, "spatialReference": {"wkid": 4269}}),
-            "geometryType": "esriGeometryMultipoint",
-            "returnFirstValueOnly": "true",
-            "interpolation": "RSP_BilinearInterpolation",
-            "f": "json",
-        }, namespace="3dep")
+        try:
+            data = post_form_json(c, URL, {
+                "geometry": json.dumps({"points": pts, "spatialReference": {"wkid": 4269}}),
+                "geometryType": "esriGeometryMultipoint",
+                "returnFirstValueOnly": "true",
+                "interpolation": "RSP_BilinearInterpolation",
+                "f": "json",
+            }, namespace="3dep")
+        except httpx.HTTPStatusError as e:
+            # 3DEP is overloaded now and then; leave this batch as NoData rather
+            # than abort the whole map. QA skips NaN samples.
+            print(f"3DEP batch failed ({e.response.status_code}); continuing without it")
+            continue
         if "error" in data:
             raise RuntimeError(f"3DEP getSamples: {data['error']}")
         for s in data.get("samples", []):

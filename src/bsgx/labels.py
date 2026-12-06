@@ -1,0 +1,216 @@
+"""Finding small labels on old scans by looking where they must be.
+
+Whole-page OCR on a busy colour scan misses the small bold letters that end a
+section (A, A′) and many elevation ticks. But the pipeline usually knows where
+to look: above the ends of a section it has already found, and at the ends of
+a straight line on the map whose length matches the section. OCR on a small
+upsampled crop, binarised and restricted to the expected characters, reads
+them far more reliably.
+"""
+
+import csv
+import hashlib
+import io
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+import numpy as np
+import pymupdf
+from PIL import Image
+
+from .config import CACHE_DIR
+from .pdfgeom import PT_PER_IN as IN
+from .section import LABEL_RE, Label
+
+LETTERS = "ABCDEFGHIJK'’′"
+
+
+def _otsu(gray: np.ndarray) -> int:
+    hist = np.bincount(gray.ravel(), minlength=256).astype(float)
+    total = gray.size
+    sum_all = np.dot(np.arange(256), hist)
+    w0 = s0 = 0.0
+    best, thr = 0.0, 128
+    for t in range(256):
+        w0 += hist[t]
+        if w0 == 0 or w0 == total:
+            continue
+        s0 += t * hist[t]
+        m0, m1 = s0 / w0, (sum_all - s0) / (total - w0)
+        between = w0 * (total - w0) * (m0 - m1) ** 2
+        if between > best:
+            best, thr = between, t
+    return thr
+
+
+def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int = 11,
+               whitelist: str | None = None) -> list[tuple]:
+    """Tesseract words in one small region, as (x0, y0, x1, y1, text, conf) in points.
+
+    The crop is binarised (Otsu) so dark print stands out from map colours.
+    Cached by the crop's pixels and the OCR settings.
+    """
+    rect = rect & page.rect
+    if rect.is_empty or rect.width < 4 or rect.height < 4:
+        return []
+    pix = page.get_pixmap(dpi=dpi, clip=rect, alpha=False, colorspace=pymupdf.csGRAY)
+    gray = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width)
+    binary = np.where(gray <= _otsu(gray), 0, 255).astype(np.uint8)
+    buf = io.BytesIO()
+    Image.fromarray(binary).save(buf, format="PNG")
+    png = buf.getvalue()
+    key = hashlib.sha1(png + f"{psm}:{whitelist}".encode()).hexdigest()[:24]
+    cache = CACHE_DIR / "ocr_region" / f"{key}.json"
+    if cache.exists():
+        rows = json.loads(cache.read_text())
+    else:
+        with tempfile.TemporaryDirectory() as td:
+            img = Path(td) / "crop.png"
+            img.write_bytes(png)
+            cmd = ["tesseract", str(img), "stdout", "--psm", str(psm)]
+            if whitelist:
+                cmd += ["-c", f"tessedit_char_whitelist={whitelist}"]
+            out = subprocess.run(cmd + ["tsv"], capture_output=True, text=True, check=True).stdout
+        rows = [r for r in csv.DictReader(io.StringIO(out), delimiter="\t") if (r.get("text") or "").strip()]
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(rows))
+    scale = 72.0 / dpi
+    words = []
+    for r in rows:
+        x0 = rect.x0 + int(r["left"]) * scale
+        y0 = rect.y0 + int(r["top"]) * scale
+        words.append((x0, y0, x0 + int(r["width"]) * scale, y0 + int(r["height"]) * scale,
+                      r["text"].strip(), float(r["conf"])))
+    return words
+
+
+def letters_in(page: pymupdf.Page, rect: pymupdf.Rect) -> list[Label]:
+    """Section letters (A, A′, …) in a region, most confident first."""
+    found = []
+    for w in sorted(ocr_region(page, rect, whitelist=LETTERS), key=lambda w: -w[5]):
+        m = LABEL_RE.match(w[4].strip(".,:;()[]"))
+        if m and w[5] >= 40:
+            found.append(Label(m.group(1), bool(m.group(2)), w[0], w[1], w[2], w[3]))
+    return found
+
+
+def section_end_letters(page: pymupdf.Page, frame: pymupdf.Rect, top_y: float) -> tuple[Label | None, Label | None]:
+    """The letters printed above a section's two ends."""
+    def corner(x: float) -> Label | None:
+        region = pymupdf.Rect(x - 1.2 * IN, top_y - 1.4 * IN, x + 1.2 * IN, top_y + 0.4 * IN)
+        cands = letters_in(page, region)
+        if not cands:
+            return None
+        return min(cands, key=lambda l: abs(l.xc - x) + abs(l.yc - top_y))
+    return corner(frame.x0), corner(frame.x1)
+
+
+def straight_lines(page: pymupdf.Page, expected_len_pt: float, within: pymupdf.Rect | None = None,
+                   exclude: list[pymupdf.Rect] | None = None,
+                   dpi: int = 100, tol: float = 0.2) -> list[tuple[np.ndarray, np.ndarray, float]]:
+    """Straight lines of about the expected length, trying fainter ink until some turn up.
+
+    Pale 1970s scans print section lines barely darker than the paper.
+    """
+    for margin in (80, 50, 35):
+        found = _straight_lines(page, expected_len_pt, within, exclude, dpi, tol, margin)
+        if found:
+            return found
+    return []
+
+
+def _straight_lines(page: pymupdf.Page, expected_len_pt: float, within: pymupdf.Rect | None,
+                    exclude: list[pymupdf.Rect] | None, dpi: int, tol: float,
+                    margin: int) -> list[tuple[np.ndarray, np.ndarray, float]]:
+    """Straight dark lines about `expected_len_pt` long: (end A, end B, length) in points.
+
+    Hough segments are merged when collinear, so a line broken by labels or
+    crossing symbols still counts at its full length.
+    """
+    import cv2
+
+    from .raster import render
+
+    img = render(page, dpi)
+    lum = img.mean(axis=2)
+    dark = ((lum < np.percentile(lum, 90) - margin) &
+            (img.max(axis=2).astype(int) - img.min(axis=2) < 80)).astype(np.uint8) * 255
+    if within is not None:
+        s = dpi / 72.0
+        mask = np.zeros_like(dark)
+        r = (within & page.rect)
+        mask[int(r.y0 * s):int(r.y1 * s), int(r.x0 * s):int(r.x1 * s)] = 255
+        dark &= mask
+    for r in exclude or []:
+        # A section's own frame lines are straight, the right length and have
+        # its letters at their ends; they must not pass for its map trace.
+        s = dpi / 72.0
+        g = (r + (-0.3 * IN, -0.3 * IN, 0.3 * IN, 0.3 * IN)) & page.rect
+        dark[int(g.y0 * s):int(g.y1 * s), int(g.x0 * s):int(g.x1 * s)] = 0
+    min_len = max(int(0.2 * expected_len_pt / 72.0 * dpi), int(0.5 * dpi))
+    segs = cv2.HoughLinesP(dark, 1, np.pi / 720, threshold=60, minLineLength=min_len,
+                           maxLineGap=int(0.15 * dpi))
+    segs = np.asarray(segs).reshape(-1, 4).astype(float) if segs is not None else np.zeros((0, 4))
+    groups: list[dict] = []
+    for x1, y1, x2, y2 in segs:
+        ang = np.arctan2(y2 - y1, x2 - x1) % np.pi
+        nrm = np.array([-np.sin(ang), np.cos(ang)])
+        rho = float(nrm @ [x1, y1])
+        for g in groups:
+            if abs((g["ang"] - ang + np.pi / 2) % np.pi - np.pi / 2) < np.radians(1.0) and abs(g["rho"] - rho) < 4:
+                g["pts"] += [(x1, y1), (x2, y2)]
+                break
+        else:
+            groups.append({"ang": ang, "rho": rho, "pts": [(x1, y1), (x2, y2)]})
+    out = []
+    for g in groups:
+        pts = np.array(g["pts"])
+        u = np.array([np.cos(g["ang"]), np.sin(g["ang"])])
+        proj = pts @ u
+        a, b = pts[np.argmin(proj)] * 72.0 / dpi, pts[np.argmax(proj)] * 72.0 / dpi
+        length = float(np.hypot(*(b - a)))
+        if (1 - tol) * expected_len_pt <= length <= (1 + tol) * expected_len_pt:
+            out.append((a, b, length))
+    return sorted(out, key=lambda t: abs(t[2] - expected_len_pt))
+
+
+def line_first_trace(page: pymupdf.Page, expected_len_pt: float, letter: str | None,
+                     within: pymupdf.Rect | None = None, exclude: list[pymupdf.Rect] | None = None,
+                     max_lines: int = 12):
+    """A section line found as a straight line of the right length with its letters at the ends.
+
+    Returns (points, letter, evidence) or None. With `letter` None, any matching
+    unprimed/primed pair is accepted and its letter returned.
+    """
+    for a, b, length in straight_lines(page, expected_len_pt, within, exclude)[:max_lines]:
+        ends = []
+        for p in (a, b):
+            region = pymupdf.Rect(p[0] - 0.6 * IN, p[1] - 0.6 * IN, p[0] + 0.6 * IN, p[1] + 0.6 * IN)
+            ends.append(letters_in(page, region))
+        for la in ends[0]:
+            for lb in ends[1]:
+                if la.letter != lb.letter or la.primed == lb.primed:
+                    continue
+                if letter and la.letter != letter:
+                    continue
+                first, second = (a, b) if not la.primed else (b, a)
+                return ([list(map(float, first)), list(map(float, second))], la.letter,
+                        {"length_in": length / IN, "letters": "both ends"})
+    return None
+
+
+def length_only_trace(page: pymupdf.Page, expected_len_pt: float, within: pymupdf.Rect | None = None,
+                      exclude: list[pymupdf.Rect] | None = None, tol: float = 0.05):
+    """The one straight line within 5% of the section's length, when its letters can't be read.
+
+    Italic or rotated end letters defeat OCR; a unique line of the right length
+    is still strong evidence, and the 3DEP check confirms or rejects it. Returns
+    None when there is no such line or more than one.
+    """
+    cands = straight_lines(page, expected_len_pt, within, exclude, tol=tol)
+    if len(cands) != 1:
+        return None
+    a, b, length = cands[0]
+    return [list(map(float, a)), list(map(float, b))], {"length_in": length / IN, "letters": "unread"}
