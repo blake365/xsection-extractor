@@ -1,7 +1,9 @@
 [project]
 name = "bsgx"
 version = "0.1.0"
-description = "Cross sections extracted from published geologic maps (Backseat Geologist)"
+description = "xsection-extractor: cross sections extracted from published geologic maps, as open data"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "httpx>=0.27",

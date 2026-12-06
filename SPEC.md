@@ -1,11 +1,11 @@
 # Geologic cross sections from published maps: data specification
 
-Draft 1.0 (2026-12-06). Schema identifier: `xsection/1.0-draft` (working name;
-the project's public name is still to be chosen).
+Draft 1.0 (2026-12-06). Project: **xsection-extractor**. Schema identifier:
+`xsection/1.0-draft`. Code: MIT. Released data: CC-BY 4.0 (§11).
 
 This document specifies how cross sections extracted from published geologic
-maps are delivered, so that anyone (a state survey, Macrostrat, a GIS user, an
-app) can use them without this project's code. It is aligned with the USGS
+maps are delivered, so that anyone (a state survey, Macrostrat, a GIS user, a
+web map) can use them without this project's code. It is aligned with the USGS
 Geologic Map Schema (GeMS) and uses open formats throughout. Where GeMS is
 silent (notably, the coordinate frame of a cross section), this spec fills the
 gap and says so.
@@ -286,7 +286,7 @@ metadata, provenance and QA.
 | QACorrelation, QARmseMeters, QABiasMeters, QAOffsetMeters, QAReliefMeters | §10.3 |
 | ImageFile | `images/<SectionUID file name>.png` |
 | Licence, LicenceVerified, Credit | §11 |
-| SoftwareVersion | extraction software and version, e.g. `bsgx 0.1 (c128376)` |
+| SoftwareVersion | extraction software and version, e.g. `xsection-extractor 0.1 (c128376)` |
 | SpecVersion | `xsection/1.0-draft` |
 
 The 3-D layers (§3.3) are **MapUnitPolys3D** (PolygonZ) and
@@ -296,7 +296,7 @@ The 3-D layers (§3.3) are **MapUnitPolys3D** (PolygonZ) and
 ## 6. JSON record
 
 One file per section, for consumers who don't want a database (web maps,
-apps, scripts). Same content and field names as the GeoPackage.
+scripts). Same content and field names as the GeoPackage.
 
 Example: Pisgah folio structure section S3 (values from the current
 pipeline's output; arrays shortened with `…`).
@@ -353,7 +353,7 @@ pipeline's output; arrays shortened with `…`).
             "extent": {"xMin": 0.0, "xMax": 60947.3, "yMin": -331.4, "yMax": 2272.1}},
   "Provenance": {"SheetSHA256": "502b581073d5f51f…", "SheetPage": 0, "ExtractionMethod": "folio strip",
                  "GeoreferenceMethod": "folio strip on map face", "DatumTransformation": "NAD27 to NAD83 (7)",
-                 "SoftwareVersion": "bsgx 0.1 (c128376)"},
+                 "SoftwareVersion": "xsection-extractor 0.1 (c128376)"},
   "QA": {"QAStatus": "pass", "QACorrelation": 0.993, "QARmseMeters": 80.8, "QABiasMeters": 64.3,
          "QAOffsetMeters": -200, "QAReliefMeters": 1646.5, "Reference": "DAS3"},
   "Licence": "public domain (USGS)", "LicenceVerified": true,
@@ -501,10 +501,11 @@ depth and isn't stated on most maps.
   verified with the publisher (`LicenceVerified`), and a `Credit` line that
   MUST be shown wherever the section is.
 - Sections from sources whose terms aren't verified are not released.
-- The derived data in a release is licensed **CC-BY 4.0** where the source
-  allows it (USGS publications are public domain). Links to Macrostrat carry
+- Released data is licensed **CC-BY 4.0** (attribution to xsection-extractor
+  and to each section's source via its `Credit`). Only sources that allow it
+  are released; USGS publications are public domain. Links to Macrostrat carry
   Macrostrat's licence (CC-BY 4.0) via DataSources.
-- The software is licensed separately (to be decided; MIT or Apache-2.0).
+- The software is MIT-licensed (`LICENSE`).
 
 ## 12. Versioning
 
@@ -527,8 +528,8 @@ meaning of anything is a major version. Drafts carry `-draft`.
 
 ## 14. Against the current output
 
-What `bsgx publish` (schema `bsgx.section/1`) already has, and what this spec
-adds.
+What the extractor's current publish step (its interim JSON format) already
+has, and what this spec adds.
 
 | Already produced | To build |
 |---|---|
@@ -544,18 +545,17 @@ adds.
 
 ## 15. Open questions
 
-1. **Name.** A neutral public name for the project and the schema identifier.
-2. **Contacts vs faults.** Boundaries are currently `contact or fault, not
+1. **Contacts vs faults.** Boundaries are currently `contact or fault, not
    distinguished`; telling faults apart needs line-style reading.
-3. **GeMS shapefile version.** GeMS submissions require an open shapefile
+2. **GeMS shapefile version.** GeMS submissions require an open shapefile
    copy (10-character field names). This spec uses GeoPackage; a shapefile
    export with GeMS's renaming can be added if a survey wants a submission.
-4. **Macrostrat legend IDs.** Macrostrat's v2 map API returns `source_id` and
+3. **Macrostrat legend IDs.** Macrostrat's v2 map API returns `source_id` and
    `map_id` but no legend ID; linking a section's units to the legend entries
    of the same map in Macrostrat needs their input.
-5. **GeoMaterial.** Not assigned; it could come from Macrostrat lithologies or
+4. **GeoMaterial.** Not assigned; it could come from Macrostrat lithologies or
    the description text, with a confidence.
-6. **Section frame origin for sections printed B′–B.** The frame always runs
+5. **Section frame origin for sections printed B′–B.** The frame always runs
    from the first-named end; whether to keep the printed left-to-right order
    instead is open.
 
