@@ -31,7 +31,11 @@ uv run bsgx maps --area glenwood --xsec-only # list them; * = newest edition of 
 uv run bsgx fetch --id 87479                 # download a sheet listed in sources/sheets.json
 uv run bsgx inspect --id 87479               # 2. find the plate and its sections
 uv run bsgx check --id 87479                 # 3–5. frame, georeference, compare with 3DEP
+uv run bsgx status --area glenwood           # every section and its QA status
 ```
+
+Tesseract (Homebrew) must be on PATH; scans and mixed plates are OCR'd at
+300 dpi on first use and cached under `~/bsg-cross/cache/ocr/`.
 
 There is no test suite. Correctness is checked against the ground: `check`
 writes a QA plot (`~/bsg-cross/out/<ngmdb_id>/<sha16>/<label>.png`) of the
@@ -51,19 +55,21 @@ numbers. Look at the plot.
 1. `inventory.py` + `ngmdb.py`: NGMDB MapView JSON API → `maps` table, with
    per-sheet `maptypes` ("cross section", "DMU", …) and an `edition_key` so
    re-issues of one quad collapse to the newest.
-2. `plate.py`: the plate page(s) of a PDF, classified `vector` (born-digital:
-   text layer + vector polygons), `raster` (scan) or `mixed`. Only the vector
-   path exists so far.
-3. `section.py`: a section is an `A`…`A′` label pair on one baseline with a
-   numeric elevation axis under the left label (`find_axes`). Its unit
-   polygons are the filled paths inside the frame; the land surface is the top
-   of their union. The trace is the stroked line joining the other `A`/`A′`.
-4. `georef.py`: map-face corners from the geology polygons' neatline edges
-   (length-weighted axis-aligned segments, constrained by the size the map
-   *should* be), NGMDB bounds snapped to the 7.5′ grid for quads, bilinear
-   page→lon/lat, then NAD27→NAD83 with NADCON via pyproj.
+2. `plate.py`: the plate page(s) of each PDF a map has (ZIPs can hold several),
+   classified `vector`, `raster` (scan) or `mixed`, and whether the text layer
+   is native or the publisher's invisible OCR.
+3. `section.py`: words come from the text layer and/or `raster.ocr_words`.
+   A section is an `A`…`A′` label pair with an elevation axis (`find_axes`,
+   RANSAC), or two axes over the same height range. Land surface from the
+   union of vector fills, else `raster.surface_from_pixels`. `find_trace`:
+   vector stroke → dark-pixel line → labels, length-checked against the section.
+4. `georef.py`: NGMDB bounds snapped to the 7.5′ grid for quads; map-face
+   corners by a cascade (geology fills → strokes → dark pixel runs →
+   `raster.content_face`), all constrained by the size the map *should* be;
+   bilinear page→lon/lat; NAD27→NAD83 with NADCON via pyproj.
 5. `check.py` + `dem.py`: 3DEP `getSamples` along the trace vs the section's
-   top surface. Verdict at the best along-line offset (≤ 60 m).
+   top surface. Verdict at the best along-line offset (≤ 60 m). Sections with
+   no placeable trace are kept as `needs_trace`.
 
 ## Rules
 

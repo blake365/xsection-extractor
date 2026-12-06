@@ -9,6 +9,7 @@ dependencies = [
     "numpy>=2.0",
     "pymupdf>=1.25",
     "pyproj>=3.7",
+    "scipy>=1.14",
     "shapely>=2.0",
     "typer>=0.12",
 ]

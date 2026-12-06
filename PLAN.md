@@ -19,19 +19,38 @@ re-editions of the same quad.
 | # | Stage | Status |
 |---|-------|--------|
 | 1 | Inventory: NGMDB maps per area, tagged by sheet content, editions collapsed | done (`inventory`) |
-| 2 | Find the plate and the sections on it | done for born-digital plates (`inspect`) |
-| 3 | Read each section's frame: end labels, elevation axis, extent, VE | done for vector plates |
-| 4 | Put the trace on the ground: map-face corners → lon/lat, datum shift | done for 7.5′ quads |
-| 5 | Self-check: section top surface vs 3DEP along the trace | done (`check`) |
-| 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | geometry done; unit attribution next |
-| 7 | Review queue in backseat-admin; publish | not started |
-| — | Raster path for scanned sheets (layout model or vision model + OCR) | not started |
+| 2 | Find the plate(s) and the sections on them | done: vector, line-only vector, scans |
+| 3 | Read each section's frame: end labels, elevation axis, extent, VE | done (text layer and/or Tesseract) |
+| 4 | Put the trace on the ground: map-face corners → lon/lat, datum shift | done; traces on busy 1:100k scans still fail |
+| 5 | Self-check: section top surface vs 3DEP along the trace | done (`check`, `status`) |
+| 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | geometry for vector fills; unit attribution not started |
+| 7 | Review queue in backseat-admin; publish | statuses recorded (`needs_trace`, `qa_review`); no UI |
+
+### How each stage copes with each kind of plate
+
+- **Words:** the PDF text layer, plus Tesseract (300 dpi, tiled, psm 11, cached)
+  on scans and mixed pages. When the text layer is itself invisible OCR, both
+  readings are kept and the axis fit chooses.
+- **Axes:** RANSAC per column of numbers; steps ≥ 50; ft/m resolved by the
+  3.28 ratio between a section's two axes when it has both.
+- **Sections:** label pair + axis, or two axes over the same height range when
+  OCR missed the letters. One section per end label.
+- **Land surface:** union of vector fills when the section is drawn with them;
+  otherwise the top edge of the widest connected ink component (works for
+  line-only vector sections and scans alike), labels masked and bridged.
+- **Map face:** geology-fill neatline edges → stroked lines → long dark pixel
+  runs → where dense content stops (scans cropped at the neatline).
+- **Trace:** vector stroke → straightest dark pixel line between the labels →
+  label positions; must be within 25% of the section's paper length; clipped
+  to the map face. Searches every plate of the map (sections and map can be on
+  different plates).
 
 ### Design decisions
 
-- **Vector first.** Born-digital plates carry a text layer and vector polygons,
-  so extraction is reading PDF geometry, not computer vision. Exact, cheap, and
-  most post-2000 state-survey quads are like this. Scans get a separate path.
+- **One path for every plate, vector where it exists.** Every stage can work
+  from pixels and OCR, so scans, line-only sections and plates whose geology is
+  an embedded image all go through it. Born-digital fills and strokes are used
+  when present because they are exact.
 - **The ground checks the work.** The top edge of a section is the land
   surface. If it matches 3DEP along the georeferenced trace, the trace
   placement and both scales are confirmed without a person. This is what lets
@@ -87,3 +106,38 @@ hand-traced sections; review minutes per section.
 
 Next: add the other six Glenwood sheets to `sources/sheets.json` and run them;
 then step 6 (unit attribution) on MS-35.
+
+### 2026-12-06 (later): all seven Glenwood maps; the pixel path for scans
+
+Plates in the pilot came in four kinds: vector with coloured fills (MS-35,
+MS-36, MS-38), vector line-only (OF-98-03), a scan with a vector or OCR text
+layer (OF-97-04; OF-14-14's section plate), and a pure scan with no text
+(USGS C-97-A, 1:100k). Built the pixel path so every kind goes through the
+same stages; vector geometry is used where it exists.
+
+`bsgx status --area glenwood` (10 sections on 7 maps):
+
+| Map | Section | Plate | Result |
+|-----|---------|-------|--------|
+| MS-35 (2008) | A | vector | pass, r 0.994, RMSE 89 ft @ +30 m |
+| MS-36 (2008) | A | vector, bent trace | pass, r 0.997, RMSE 69 ft @ +20 m |
+| MS-38 (2009) | A | vector | pass, r 0.999, RMSE 35 ft @ +10 m |
+| MS-38 (2009) | B | vector | pass, r 0.996, RMSE 87 ft @ +30 m |
+| OF-98-03 (1998) | A | vector line-only | pass, r 1.000, RMSE 30 ft @ +40 m |
+| OF-97-04 (1997) | A | scan + OCR text layer | pass, r 0.986, RMSE 74 ft @ −20 m |
+| OF-14-14 (2014) | A | raster section on plate 2, map on plate 1 | review, r 0.996, RMSE 102 ft @ −70 m |
+| C-97-A (1984) | A, B, C | pure scan, 1:100k | sections extracted; `needs_trace` |
+
+- OF-14-14 is in review only because its best offset (−70 m) is past the 60 m
+  limit; plate 2 appears to be printed at ~94% of map scale.
+- C-97-A: all three sections, their axes (m left, ft right) and surfaces are
+  read from the scan, but the section lines on the map are hairlines through
+  drill holes, some bent, with small bold end letters over colour that
+  whole-page OCR misses.
+
+Next options for traces on busy scans: template-match the end-label glyph cut
+from the section itself (same font and scale) across the map face, then follow
+the dark line, including bends at drill holes; or a vision model for rough
+endpoints with pixel refinement; or a person clicks two points in review. Then
+step 6 (unit attribution), then a second area (Asheville) to measure how often
+each path is needed.

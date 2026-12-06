@@ -1,13 +1,15 @@
 """Fetch sheets from openly downloadable sources listed in sources/sheets.json.
 
-Every entry is verified in code: live fetch, %PDF magic, sha256 recorded.
+Every entry is verified in code: live fetch, magic bytes, sha256 recorded.
 Each sheet lands in its own directory (SHEETS_DIR/<ngmdb_id>/) as untrusted
-input; nothing in that directory is ever executed or imported.
+input; nothing in that directory is ever executed or imported. ZIP members are
+read by name and written under content-hash names, never extracted by path.
 """
 
 import hashlib
 import json
 import sqlite3
+import zipfile
 from pathlib import Path
 
 import httpx
@@ -23,47 +25,79 @@ def source_for(ngmdb_id: int) -> dict | None:
     return next((s for s in load_sources() if s["ngmdb_id"] == ngmdb_id), None)
 
 
-def fetch(conn: sqlite3.Connection, c: httpx.Client, src: dict, force: bool = False) -> Path:
+def _record(conn, ngmdb_id, src, sha, path: Path, member: str | None) -> None:
+    conn.execute(
+        """INSERT OR REPLACE INTO sheets
+           (ngmdb_id, url, sha256, path, bytes, publisher, licence, member)
+           VALUES (?,?,?,?,?,?,?,?)""",
+        (ngmdb_id, src["url"], sha, str(path), path.stat().st_size,
+         src.get("publisher"), src.get("licence"), member),
+    )
+
+
+def fetch(conn: sqlite3.Connection, c: httpx.Client, src: dict, force: bool = False) -> list[Path]:
+    """Download one source; returns the PDF(s) it yields."""
     ngmdb_id = src["ngmdb_id"]
     existing = conn.execute(
-        "SELECT path FROM sheets WHERE ngmdb_id = ? AND url = ? ORDER BY fetched_at DESC LIMIT 1",
-        (ngmdb_id, src["url"]),
-    ).fetchone()
-    if existing and Path(existing["path"]).exists() and not force:
-        return Path(existing["path"])
+        "SELECT path FROM sheets WHERE ngmdb_id = ? AND url = ?", (ngmdb_id, src["url"])
+    ).fetchall()
+    if existing and all(Path(r["path"]).exists() for r in existing) and not force:
+        return [Path(r["path"]) for r in existing]
 
     dest_dir = SHEETS_DIR / str(ngmdb_id)
     dest_dir.mkdir(parents=True, exist_ok=True)
     tmp = dest_dir / "download.part"
     h = hashlib.sha256()
-    with c.stream("GET", src["url"], headers={"Accept": "application/pdf"}) as resp:
+    with c.stream("GET", src["url"], headers={"Accept": "application/pdf, application/zip"}) as resp:
         resp.raise_for_status()
         with tmp.open("wb") as f:
             for chunk in resp.iter_bytes(1 << 20):
                 h.update(chunk)
                 f.write(chunk)
-    with tmp.open("rb") as f:
-        if f.read(5) != b"%PDF-":
-            tmp.unlink()
-            raise RuntimeError(f"{src['url']} did not return a PDF")
     sha = h.hexdigest()
+    with tmp.open("rb") as f:
+        magic = f.read(5)
+
+    if src.get("format") == "zip":
+        if magic[:2] != b"PK":
+            tmp.unlink()
+            raise RuntimeError(f"{src['url']} did not return a ZIP")
+        archive = dest_dir / f"{sha[:16]}.zip"
+        tmp.replace(archive)
+        pdfs = []
+        with zipfile.ZipFile(archive) as z:
+            for info in z.infolist():
+                if info.is_dir() or not info.filename.lower().endswith(".pdf"):
+                    continue
+                data = z.read(info)
+                if not data.startswith(b"%PDF-"):
+                    continue
+                msha = hashlib.sha256(data).hexdigest()
+                path = dest_dir / f"{msha[:16]}.pdf"
+                path.write_bytes(data)
+                _record(conn, ngmdb_id, src, msha, path, info.filename)
+                pdfs.append(path)
+        conn.commit()
+        if not pdfs:
+            raise RuntimeError(f"{src['url']}: no PDFs inside the ZIP")
+        return pdfs
+
+    if magic != b"%PDF-":
+        tmp.unlink()
+        raise RuntimeError(f"{src['url']} did not return a PDF")
     path = dest_dir / f"{sha[:16]}.pdf"
     tmp.replace(path)
-    conn.execute(
-        """INSERT OR REPLACE INTO sheets (ngmdb_id, url, sha256, path, bytes, publisher, licence)
-           VALUES (?,?,?,?,?,?,?)""",
-        (ngmdb_id, src["url"], sha, str(path), path.stat().st_size,
-         src.get("publisher"), src.get("licence")),
-    )
+    _record(conn, ngmdb_id, src, sha, path, None)
     conn.commit()
-    return path
+    return [path]
 
 
-def sheet_path(conn: sqlite3.Connection, ngmdb_id: int) -> tuple[Path, str]:
-    row = conn.execute(
-        "SELECT path, sha256 FROM sheets WHERE ngmdb_id = ? ORDER BY fetched_at DESC LIMIT 1",
+def sheet_files(conn: sqlite3.Connection, ngmdb_id: int) -> list[tuple[Path, str, str | None]]:
+    """Every PDF fetched for a map: (path, sha256, ZIP member name or None)."""
+    rows = conn.execute(
+        "SELECT path, sha256, member FROM sheets WHERE ngmdb_id = ? ORDER BY member, path",
         (ngmdb_id,),
-    ).fetchone()
-    if row is None:
+    ).fetchall()
+    if not rows:
         raise SystemExit(f"no sheet fetched for NGMDB {ngmdb_id}; run `bsgx fetch --id {ngmdb_id}`")
-    return Path(row["path"]), row["sha256"]
+    return [(Path(r["path"]), r["sha256"], r["member"]) for r in rows]

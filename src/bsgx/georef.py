@@ -56,7 +56,8 @@ def _axis_segments(fills: list) -> tuple[np.ndarray, np.ndarray]:
     return np.array(vert).reshape(-1, 4), np.array(horiz).reshape(-1, 4)
 
 
-def _edge_pair(segs: np.ndarray, expected: float, bin_pt: float = 0.5, tol: float = 0.015):
+def _edge_pair(segs: np.ndarray, expected: float, bin_pt: float = 0.5, tol: float = 0.015,
+               smooth: int = 1):
     """Two lines of total segment length `expected` points apart: opposite face edges.
 
     Requiring the map's known size between them ignores scale bars and insets.
@@ -66,7 +67,8 @@ def _edge_pair(segs: np.ndarray, expected: float, bin_pt: float = 0.5, tol: floa
     b = np.round(segs[:, 0] / bin_pt).astype(int)
     lo = b.min()
     weight = np.bincount(b - lo, weights=segs[:, 3])
-    smooth = weight + np.roll(weight, 1) + np.roll(weight, -1)
+    kernel = np.ones(2 * smooth + 1)
+    smooth = np.convolve(weight, kernel, mode="same")
     top = np.argsort(smooth)[::-1][:60]
     best = None
     for i in top:
@@ -100,6 +102,49 @@ def _intersect(v: tuple[float, float], h: tuple[float, float]) -> list[float]:
     mh, ch = h
     y = (mh * cv + ch) / (1 - mh * mv)
     return [mv * y + cv, y]
+
+
+def face_from_segments(vsegs: np.ndarray, hsegs: np.ndarray, expected_pt: tuple[float, float],
+                       bin_pt: float = 0.5, tol: float = 0.015, smooth: int = 1,
+                       band: float = 2.5) -> dict | None:
+    """Four neatline edges from straight segments, constrained by the face's expected size."""
+    xs = _edge_pair(vsegs, expected_pt[0], bin_pt, tol, smooth)
+    ys = _edge_pair(hsegs, expected_pt[1], bin_pt, tol, smooth)
+    if not (xs and ys):
+        return None
+    left, right = _fit_edge(vsegs, xs[0], band), _fit_edge(vsegs, xs[1], band)
+    top, bottom = _fit_edge(hsegs, ys[0], band), _fit_edge(hsegs, ys[1], band)
+    return {
+        "method": "edge_fit",
+        "edge_length_in": {k: round(e[2] / IN, 2) for k, e in
+                           (("left", left), ("right", right), ("top", top), ("bottom", bottom))},
+        "corners_pt": {
+            "tl": _intersect(left[:2], top[:2]), "tr": _intersect(right[:2], top[:2]),
+            "br": _intersect(right[:2], bottom[:2]), "bl": _intersect(left[:2], bottom[:2]),
+        },
+    }
+
+
+def raster_face(page: pymupdf.Page, expected_pt: tuple[float, float]) -> dict | None:
+    """Neatline from long dark pixel runs, for scans and plates without geology fills.
+
+    Paper shrinks and scans skew, so the size tolerance and smoothing are looser.
+    """
+    from .raster import dark_segments
+
+    vsegs, hsegs = dark_segments(page)
+    face = face_from_segments(vsegs, hsegs, expected_pt, bin_pt=1.5, tol=0.03, smooth=3, band=6.0)
+    return face | {"source": "pixels"} if face else None
+
+
+def stroke_face(page: pymupdf.Page, expected_pt: tuple[float, float],
+                exclude: list[pymupdf.Rect]) -> dict | None:
+    """Neatline from stroked vector lines, for plates whose geology is an image."""
+    strokes = [d for d in page.get_drawings()
+               if d.get("color") is not None and not any(ex.intersects(d["rect"]) for ex in exclude)]
+    vsegs, hsegs = _axis_segments(strokes)
+    face = face_from_segments(vsegs, hsegs, expected_pt, tol=0.02, smooth=2, band=3.0)
+    return face | {"source": "strokes"} if face else None
 
 
 def map_face(page: pymupdf.Page, exclude: list[pymupdf.Rect],
@@ -149,25 +194,17 @@ def map_face(page: pymupdf.Page, exclude: list[pymupdf.Rect],
             best = comp
 
     members = sorted({i for c in best for i in owner[c]})
+    if not members:
+        return {"method": "none", "n_fills": 0}
     verts = np.array([pt for i in members for sp in subpaths(fills[i]) for pt in sp])
     x0, y0 = verts.min(axis=0)
     x1, y1 = verts.max(axis=0)
     out = {"bbox_pt": [float(x0), float(y0), float(x1), float(y1)], "n_fills": len(members)}
 
     vsegs, hsegs = _axis_segments([fills[i] for i in members])
-    xs = _edge_pair(vsegs, expected_pt[0]) if expected_pt else None
-    ys = _edge_pair(hsegs, expected_pt[1]) if expected_pt else None
-    if xs and ys:
-        left, right = _fit_edge(vsegs, xs[0]), _fit_edge(vsegs, xs[1])
-        top, bottom = _fit_edge(hsegs, ys[0]), _fit_edge(hsegs, ys[1])
-        out["method"] = "edge_fit"
-        out["edge_length_in"] = {k: round(e[2] / IN, 2) for k, e in
-                                 (("left", left), ("right", right), ("top", top), ("bottom", bottom))}
-        out["corners_pt"] = {
-            "tl": _intersect(left[:2], top[:2]), "tr": _intersect(right[:2], top[:2]),
-            "br": _intersect(right[:2], bottom[:2]), "bl": _intersect(left[:2], bottom[:2]),
-        }
-        return out
+    face = face_from_segments(vsegs, hsegs, expected_pt) if expected_pt else None
+    if face:
+        return out | face
 
     # No size prior, or no clean edges: nearest vertices to the bbox corners.
     def nearest(cx: float, cy: float) -> list[float]:
@@ -198,14 +235,14 @@ class PageToLonLat:
         return self.lon @ basis, self.lat @ basis
 
 
-def detect_datum(page: pymupdf.Page) -> tuple[int | None, str]:
+def detect_datum(text: str) -> tuple[int | None, str]:
     """EPSG code of the base map's horizontal datum, from the collar text."""
-    t = re.sub(r"\s+", " ", page.get_text("text")).lower()
+    t = re.sub(r"\s+", " ", text).lower()
     if re.search(r"1927 north american datum|north american datum (of )?1927|nad ?27", t):
         return 4267, "NAD27 (collar text)"
     if re.search(r"1983 north american datum|north american datum (of )?1983|nad ?83", t):
         return 4269, "NAD83 (collar text)"
-    if "wgs ?84" in t or "world geodetic system" in t:
+    if re.search(r"wgs ?84|world geodetic system", t):
         return 4326, "WGS84 (collar text)"
     return None, "not stated"
 

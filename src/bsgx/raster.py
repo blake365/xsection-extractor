@@ -1,0 +1,383 @@
+"""The pixel path: OCR, land surface, neatline and trace from a rendered plate.
+
+Works on any plate, scanned or vector, because it reads what the page looks
+like rather than how it was built. Coordinates in and out are PDF points.
+"""
+
+import csv
+import hashlib
+import io
+import json
+import subprocess
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import pymupdf
+from scipy import ndimage
+
+from .config import CACHE_DIR
+from .pdfgeom import PT_PER_IN as IN
+
+OCR_DPI = 300
+OCR_MIN_CONF = 30.0
+TILE_PX = 4000
+TILE_OVERLAP_PX = 300
+
+
+_RENDERS: dict[tuple, np.ndarray] = {}
+
+
+def render(page: pymupdf.Page, dpi: int, clip: pymupdf.Rect | None = None) -> np.ndarray:
+    """RGB pixels of a page (or a clip of it). Whole-page renders are memoised."""
+    key = (page.parent.name, page.number, dpi) if clip is None else None
+    if key and key in _RENDERS:
+        return _RENDERS[key]
+    pix = page.get_pixmap(dpi=dpi, clip=clip, alpha=False, colorspace=pymupdf.csRGB)
+    arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)[:, :, :3]
+    if key:
+        if len(_RENDERS) > 6:
+            _RENDERS.clear()
+        _RENDERS[key] = arr
+    return arr
+
+
+# ---------------------------------------------------------------- OCR
+
+def _ocr_tile(png: bytes) -> list[dict]:
+    with tempfile.TemporaryDirectory() as td:
+        img = Path(td) / "tile.png"
+        img.write_bytes(png)
+        out = subprocess.run(
+            ["tesseract", str(img), "stdout", "--psm", "11", "tsv"],
+            capture_output=True, text=True, check=True,
+        ).stdout
+    return [r for r in csv.DictReader(io.StringIO(out), delimiter="\t")
+            if (r.get("text") or "").strip()]
+
+
+def ocr_words(page: pymupdf.Page, sheet_sha: str, dpi: int = OCR_DPI) -> list[tuple]:
+    """Tesseract words for a whole page, as (x0, y0, x1, y1, text, conf) in points.
+
+    Tiled so a 44 x 34 in plate at 300 dpi stays tractable; cached per sheet page.
+    """
+    key = hashlib.sha1(f"{sheet_sha}:{page.number}:{dpi}".encode()).hexdigest()[:20]
+    cache = CACHE_DIR / "ocr" / f"{key}.json"
+    if cache.exists():
+        return [tuple(w) for w in json.loads(cache.read_text())]
+
+    scale = 72.0 / dpi
+    tile_pt = TILE_PX * scale
+    step_pt = (TILE_PX - TILE_OVERLAP_PX) * scale
+    clips = []
+    y = page.rect.y0
+    while y < page.rect.y1:
+        x = page.rect.x0
+        while x < page.rect.x1:
+            clips.append(pymupdf.Rect(x, y, min(x + tile_pt, page.rect.x1), min(y + tile_pt, page.rect.y1)))
+            x += step_pt
+        y += step_pt
+    pngs = [page.get_pixmap(dpi=dpi, clip=c, alpha=False).tobytes("png") for c in clips]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(_ocr_tile, pngs))
+
+    words: list[tuple] = []
+    for clip, rows in zip(clips, results):
+        for r in rows:
+            conf = float(r["conf"])
+            if conf < OCR_MIN_CONF:
+                continue
+            x0 = clip.x0 + int(r["left"]) * scale
+            y0 = clip.y0 + int(r["top"]) * scale
+            words.append((x0, y0, x0 + int(r["width"]) * scale, y0 + int(r["height"]) * scale,
+                          r["text"].strip(), conf))
+    words = _dedupe(words)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(words))
+    return words
+
+
+def _iou(a, b) -> float:
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def _dedupe(words: list[tuple]) -> list[tuple]:
+    """Drop repeats of the same word read twice in overlapping tiles."""
+    words = sorted(words, key=lambda w: -w[5])
+    kept: list[tuple] = []
+    for w in words:
+        if not any(k[4] == w[4] and _iou(k, w) > 0.4 for k in kept
+                   if abs(k[0] - w[0]) < 20 and abs(k[1] - w[1]) < 20):
+            kept.append(w)
+    return kept
+
+
+def merge_words(pdf_words: list, ocr: list[tuple], keep_both: bool = False) -> list[tuple]:
+    """Text-layer words win; OCR fills in where the page has none (scanned regions).
+
+    When the text layer is itself OCR (invisible text over a scan) neither reading
+    is trusted over the other: both are kept and the axis fit picks.
+    """
+    out = [tuple(w[:5]) + (100.0,) for w in pdf_words]
+    if keep_both:
+        return out + list(ocr)
+    for w in ocr:
+        if not any(_iou(w, p) > 0.2 for p in out
+                   if abs(p[0] - w[0]) < 50 and abs(p[1] - w[1]) < 50):
+            out.append(w)
+    return out
+
+
+# ---------------------------------------------------------------- land surface
+
+def _paper_colour(img: np.ndarray) -> np.ndarray:
+    lum = img.mean(axis=2)
+    bright = img[lum >= np.percentile(lum, 90)]
+    return np.median(bright, axis=0)
+
+
+def _vertical_run_max(mask: np.ndarray) -> np.ndarray:
+    """Longest run of True in each column."""
+    h, w = mask.shape
+    best = np.zeros(w, dtype=int)
+    run = np.zeros(w, dtype=int)
+    for r in range(h):
+        run = np.where(mask[r], run + 1, 0)
+        best = np.maximum(best, run)
+    return best
+
+
+def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
+                        left_x: float, right_x: float | None, dpi: int = 200) -> dict | None:
+    """Top edge of the section drawing, column by column.
+
+    The section is the connected ink component with the widest span, found on
+    unmasked ink so labels sitting on the profile line don't cut it in two. Its
+    top edge is read with word boxes masked; where the line runs through a label
+    the gap is interpolated, and narrow upward spikes (fault traces drawn above
+    ground, well symbols) are closed off. Section ends are the tall vertical end
+    lines when there are any.
+    """
+    img = render(page, dpi, clip=frame)
+    h, w = img.shape[:2]
+    s = dpi / 72.0
+    ink = np.abs(img.astype(int) - _paper_colour(img)).sum(axis=2) > 60
+
+    # Keep the strip between the axes (tick labels and ticks sit outside it).
+    lc = max(0, int((left_x - frame.x0) * s))
+    rc = min(w, int(((right_x if right_x is not None else frame.x1) - frame.x0) * s))
+    ink[:, :lc] = False
+    ink[:, rc:] = False
+
+    lab, n = ndimage.label(ink, structure=np.ones((3, 3)))
+    if n == 0:
+        return None
+    spans = [(sl[1].stop - sl[1].start if sl else 0) for sl in ndimage.find_objects(lab)]
+    k = int(np.argmax(spans)) + 1
+    comp = lab == k
+    cols = np.where(comp.any(axis=0))[0]
+    if len(cols) < 0.3 * (rc - lc):
+        return None
+
+    # Section ends: the tallest vertical line in the first/last 0.4 in of the span.
+    runs = _vertical_run_max(comp)
+    win = int(0.4 * dpi)
+    tall = 0.3 * (comp.any(axis=1).sum())
+    c_lo, c_hi = int(cols[0]), int(cols[-1])
+    left_end, right_end = c_lo, c_hi
+    lw = np.arange(c_lo, min(c_lo + win, c_hi))
+    if len(lw) and runs[lw].max() >= tall:
+        left_end = int(lw[np.argmax(runs[lw])])
+    rw = np.arange(max(c_hi - win, c_lo), c_hi + 1)
+    if len(rw) and runs[rw].max() >= tall:
+        right_end = int(rw[np.argmax(runs[rw])])
+
+    boxes = []
+    env = comp.copy()
+    for wd in words:
+        if wd[2] < frame.x0 or wd[0] > frame.x1 or wd[3] < frame.y0 or wd[1] > frame.y1:
+            continue
+        c0 = max(0, int((wd[0] - frame.x0) * s) - 2)
+        c1 = min(w, int((wd[2] - frame.x0) * s) + 3)
+        r0 = max(0, int((wd[1] - frame.y0) * s) - 2)
+        r1 = min(h, int((wd[3] - frame.y0) * s) + 3)
+        env[r0:r1, c0:c1] = False
+        boxes.append((r0, r1, c0, c1))
+
+    span_cols = np.arange(left_end + 2, right_end - 1)
+    sub = env[:, span_cols]
+    has = sub.any(axis=0)
+    top = np.full(len(span_cols), np.nan)
+    top[has] = np.argmax(sub[:, has], axis=0)
+
+    # Where the profile passes through a label, the top edge under the box falls
+    # to a lower line; blank those columns and interpolate across.
+    margin = int(0.05 * dpi)
+    for r0, r1, c0, c1 in boxes:
+        i0, i1 = c0 - span_cols[0], c1 - span_cols[0]
+        if i1 <= 0 or i0 >= len(top):
+            continue
+        nb = [top[j] for j in (i0 - 2, i1 + 1) if 0 <= j < len(top) and not np.isnan(top[j])]
+        if nb and any(r0 - margin <= v <= r1 + margin for v in nb):
+            top[max(0, i0):min(len(top), i1)] = np.nan
+    good = ~np.isnan(top)
+    if good.sum() < 20:
+        return None
+    top = np.interp(np.arange(len(top)), np.where(good)[0], top[good])
+    top = ndimage.grey_closing(top, size=max(3, int(0.08 * dpi)))
+
+    xs = frame.x0 + (span_cols + 0.5) / s
+    ys = frame.y0 + top / s
+    return {
+        "surface_pt": [[float(x), float(y)] for x, y in zip(xs, ys)],
+        "extent_x_pt": [float(frame.x0 + (left_end + 0.5) / s), float(frame.x0 + (right_end + 0.5) / s)],
+        "ends": "end_lines" if (left_end, right_end) != (c_lo, c_hi) else "component",
+    }
+
+
+# ---------------------------------------------------------------- neatline
+
+def _runs_1d(mask: np.ndarray, min_len: int):
+    """(index, start, stop) of every True run at least min_len long, per row of `mask`."""
+    out = []
+    padded = np.pad(mask, ((0, 0), (1, 1)))
+    d = np.diff(padded.astype(np.int8), axis=1)
+    for i in range(mask.shape[0]):
+        starts = np.where(d[i] == 1)[0]
+        stops = np.where(d[i] == -1)[0]
+        for a, b in zip(starts, stops):
+            if b - a >= min_len:
+                out.append((i, a, b))
+    return out
+
+
+def dark_segments(page: pymupdf.Page, dpi: int = 150, min_len_in: float = 1.0):
+    """Long straight dark runs as (pos, lo, hi, length) rows in points: (vertical, horizontal).
+
+    Thin printed lines render grey once anti-aliased, so "dark" is any fairly dark,
+    unsaturated pixel rather than near-black.
+    """
+    img = render(page, dpi).astype(np.int16)
+    dark = (img.max(axis=2) < 150) & (img.max(axis=2) - img.min(axis=2) < 70)
+    s = dpi / 72.0
+    m = int(min_len_in * dpi)
+    v = [((c + 0.5) / s, a / s, b / s, (b - a) / s) for c, a, b in _runs_1d(dark.T, m)]
+    hz = [((r + 0.5) / s, a / s, b / s, (b - a) / s) for r, a, b in _runs_1d(dark, m)]
+    return np.array(v).reshape(-1, 4), np.array(hz).reshape(-1, 4)
+
+
+def _step_pair(profile: np.ndarray, expected_px: float, win: int, tol: float):
+    """Indices (i, j) about expected_px apart where ink density steps up, then down."""
+    n = len(profile)
+    c = np.concatenate([[0.0], np.cumsum(profile)])
+    idx = np.arange(win, n - win)
+    inside_r = (c[idx + win] - c[idx]) / win
+    inside_l = (c[idx] - c[idx - win]) / win
+    up = np.full(n, -1.0)
+    down = np.full(n, -1.0)
+    up[idx] = inside_r - inside_l
+    down[idx] = inside_l - inside_r
+    lo, hi = int(expected_px * (1 - tol)), int(expected_px * (1 + tol)) + 1
+    best = None
+    for i in np.argsort(up)[::-1][:200]:
+        if up[i] <= 0.05:
+            break
+        js = np.arange(i + lo, min(n, i + hi))
+        if len(js) == 0:
+            continue
+        j = js[np.argmax(down[js])]
+        score = up[i] + down[j]
+        if best is None or score > best[0]:
+            best = (score, int(i), int(j))
+    return best
+
+
+def content_face(page: pymupdf.Page, expected_pt: tuple[float, float], dpi: int = 50,
+                 tol: float = 0.03) -> dict | None:
+    """Map-face rectangle where dense map content starts and stops.
+
+    For scans whose map image is simply cropped at the quadrangle boundary, with
+    no neatline drawn. Gives a rectangle, so the polyconic trapezoid's 0.03 in
+    is not modelled; the DEM check absorbs that.
+    """
+    img = render(page, dpi)
+    ink = np.abs(img.astype(int) - _paper_colour(img)).sum(axis=2) > 60
+    s = dpi / 72.0
+    win = max(3, int(0.25 * dpi))
+    ex, ey = expected_pt[0] * s, expected_pt[1] * s
+    ys = _step_pair(ink.mean(axis=1), ey, win, tol)
+    if not ys:
+        return None
+    xs = _step_pair(ink[ys[1]:ys[2]].mean(axis=0), ex, win, tol)
+    if not xs:
+        return None
+    ys = _step_pair(ink[:, xs[1]:xs[2]].mean(axis=1), ey, win, tol) or ys
+    x0, x1 = xs[1] / s, xs[2] / s
+    y0, y1 = ys[1] / s, ys[2] / s
+    return {"method": "content_edges", "source": "pixels",
+            "corners_pt": {"tl": [x0, y0], "tr": [x1, y0], "br": [x1, y1], "bl": [x0, y1]}}
+
+
+# ---------------------------------------------------------------- trace on the map face
+
+def _darkness_along(dark: np.ndarray, p0, p1, n: int = 160) -> float:
+    t = np.linspace(0.0, 1.0, n)
+    xs = np.clip((p0[0] + t * (p1[0] - p0[0])).astype(int), 0, dark.shape[1] - 1)
+    ys = np.clip((p0[1] + t * (p1[1] - p0[1])).astype(int), 0, dark.shape[0] - 1)
+    return float(dark[ys, xs].mean())
+
+
+def trace_from_pixels(page: pymupdf.Page, a_xy, b_xy, dpi: int = 100,
+                      radius_in: float = 0.7, min_dark: float = 0.6):
+    """Straight dark line with one end near each label; returns ([p0, p1], score) in points.
+
+    Searches endpoint positions on a grid around both labels, refines the best,
+    then walks each end outward while the line continues.
+    """
+    img = render(page, dpi)
+    dark = ndimage.binary_dilation(img.max(axis=2) < 120, iterations=1)
+    s = dpi / 72.0
+    A = np.array(a_xy) * s
+    B = np.array(b_xy) * s
+
+    def grid(c, r, step):
+        o = np.arange(-r, r + 1e-9, step)
+        return [c + np.array([dx, dy]) for dx in o for dy in o]
+
+    best = (0.0, A, B)
+    for step, r, ca, cb in ((0.1 * dpi, radius_in * dpi, A, B),):
+        for p in grid(ca, r, step):
+            for q in grid(cb, r, step):
+                sc = _darkness_along(dark, p, q)
+                if sc > best[0]:
+                    best = (sc, p, q)
+    _, p, q = best
+    for step, r in ((0.02 * dpi, 0.1 * dpi), (0.005 * dpi, 0.02 * dpi)):
+        cands = [(pp, qq) for pp in grid(p, r, step) for qq in grid(q, r, step)]
+        sc, p, q = max(((_darkness_along(dark, pp, qq), pp, qq) for pp, qq in cands), key=lambda t: t[0])
+        best = (sc, p, q)
+    if best[0] < min_dark:
+        return None, best[0]
+
+    u = (q - p) / np.linalg.norm(q - p)
+    def walk(start, direction):
+        pos = start.copy()
+        miss = 0
+        for _ in range(int(0.5 * dpi)):
+            nxt = pos + direction
+            xi, yi = int(nxt[0]), int(nxt[1])
+            if not (0 <= xi < dark.shape[1] and 0 <= yi < dark.shape[0]):
+                break
+            miss = 0 if dark[yi, xi] else miss + 1
+            if miss > 2:
+                break
+            pos = nxt
+        return pos - direction * miss
+    p = walk(p, -u)
+    q = walk(q, u)
+    return [[float(p[0] / s), float(p[1] / s)], [float(q[0] / s), float(q[1] / s)]], best[0]

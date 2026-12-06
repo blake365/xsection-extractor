@@ -23,7 +23,7 @@ from .pdfgeom import fill_geometry, is_whiteish, subpaths
 FT_PER_M = 3.280839895
 
 LABEL_RE = re.compile(r"^([A-H])(['′’‘`´]?)$")
-NUM_RE = re.compile(r"^-?(\d{1,2},\d{3}|\d{1,5})$")
+NUM_RE = re.compile(r"^-?(\d{1,2}[,.]\d{3}|\d{1,5})$")
 UNIT_WORDS = {"FEET": "ft", "FT": "ft", "FT.": "ft", "METERS": "m", "METRES": "m", "M": "m"}
 
 
@@ -69,7 +69,7 @@ class Axis:
 def labels(words: list) -> list[Label]:
     out = []
     for w in words:
-        m = LABEL_RE.match(w[4])
+        m = LABEL_RE.match(w[4].strip(".,:;()[]"))
         if m:
             out.append(Label(m.group(1), bool(m.group(2)), w[0], w[1], w[2], w[3]))
     return out
@@ -80,7 +80,7 @@ def _numeric_words(words: list) -> list[tuple[tuple, float]]:
     for i, w in enumerate(words):
         t = w[4]
         if NUM_RE.match(t):
-            out.append((w, float(t.replace(",", ""))))
+            out.append((w, float(re.sub(r"[,.]", "", t))))
         elif t.upper() == "SEA" and i + 1 < len(words) and words[i + 1][4].upper() == "LEVEL":
             out.append((w, 0.0))
     return out
@@ -97,39 +97,97 @@ def _cluster(items: list, key, tol: float) -> list[list]:
     return groups
 
 
+AXIS_TOL_PT = 3.5  # a tick label's centre may sit this far from the fitted axis
+
+
+def _fit_axes_in_column(column: list) -> list[list]:
+    """RANSAC over one column of numbers: each consistent linear run is an axis.
+
+    Tolerates OCR misreads, duplicate readings of one label (text layer and our
+    OCR disagreeing), stray numbers, and two sections' axes stacked in one column.
+    """
+    pts = [((nv[0][1] + nv[0][3]) / 2, nv[1], nv) for nv in column]
+    axes = []
+    while len(pts) >= 3:
+        best = []
+        for i in range(len(pts)):
+            for j in range(len(pts)):
+                yi, vi, _ = pts[i]
+                yj, vj, _ = pts[j]
+                if yj - yi < 0.15 * IN or vj >= vi:
+                    continue
+                b = (vj - vi) / (yj - yi)
+                a = vi - b * yi
+                inl = [q for q in pts if abs((q[1] - a) / b - q[0]) <= AXIS_TOL_PT]
+                # one reading per tick value: the text layer and our OCR can both
+                # have read the same label
+                by_val: dict[float, tuple] = {}
+                for q in inl:
+                    r = abs((q[1] - a) / b - q[0])
+                    if q[1] not in by_val or r < abs((q[1] - a) / b - by_val[q[1]][0]):
+                        by_val[q[1]] = q
+                inl = list(by_val.values())
+                if len(inl) > len(best):
+                    best = inl
+        if len(best) < 3 or max(q[0] for q in best) - min(q[0] for q in best) < 0.5 * IN:
+            break
+        axes.append(sorted((q[2] for q in best), key=lambda nv: (nv[0][1] + nv[0][3]) / 2))
+        used = {id(q[2]) for q in best}
+        pts = [q for q in pts if id(q[2]) not in used and
+               not any(abs(q[0] - r[0]) < 2 for r in best)]
+    return axes
+
+
 def find_axes(words: list) -> list[Axis]:
     """Vertical runs of evenly spaced numbers whose value falls as y grows."""
     nums = _numeric_words(words)
     axes: list[Axis] = []
     seen: set[frozenset] = set()
     for edge in (2, 0):  # right-aligned tick labels, then left-aligned ones
-        for group in _cluster(nums, key=lambda nv: nv[0][edge], tol=0.08 * IN):
-            if len(group) < 3:
+        for column in _cluster(nums, key=lambda nv: nv[0][edge], tol=0.08 * IN):
+            if len(column) < 3:
                 continue
-            ident = frozenset(id(nv[0]) for nv in group)
-            if ident in seen:
-                continue
-            group.sort(key=lambda nv: (nv[0][1] + nv[0][3]) / 2)
-            ys = np.array([(nv[0][1] + nv[0][3]) / 2 for nv in group])
-            vals = np.array([nv[1] for nv in group])
-            if np.any(np.diff(vals) >= 0) or np.ptp(ys) < 0.5 * IN:
-                continue
-            b, a = np.polyfit(ys, vals, 1)
-            resid = float(np.max(np.abs(a + b * ys - vals)))
-            if resid > 0.02 * np.ptp(vals):
-                continue
-            seen.add(ident)
-            x0 = min(nv[0][0] for nv in group)
-            x1 = max(nv[0][2] for nv in group)
-            unit = "ft"
-            for w in words:
-                u = UNIT_WORDS.get(w[4].upper())
-                if u and ys[0] - 1.2 * IN <= w[1] <= ys[0] and x0 - 1.0 * IN <= w[0] <= x1 + 1.0 * IN:
-                    unit = u
-                    break
-            axes.append(Axis(x0, x1, float(ys[0]), float(ys[-1]), float(a), float(b), unit,
-                             vals.tolist(), resid))
-    return axes
+            for run in _fit_axes_in_column(column):
+                ident = frozenset((round(nv[0][0]), round(nv[0][1])) for nv in run)
+                if ident in seen:
+                    continue
+                seen.add(ident)
+                ys = np.array([(nv[0][1] + nv[0][3]) / 2 for nv in run])
+                vals = np.array([nv[1] for nv in run])
+                # Elevation ticks step by hundreds of feet or metres; grid-tick
+                # labels in the collar (UTM 4385, 4384, ...) step by one. Interior
+                # steps are multiples of one base step (OCR may drop a tick); the end
+                # ticks may be irregular (MS-36 runs 8000, 6000, 4000, 2500).
+                steps = np.abs(np.diff(vals))
+                if len(steps) == 0 or steps.min() < 50:
+                    continue
+                inner = steps[1:-1]
+                if len(inner) >= 2:
+                    base = inner.min()
+                    if np.any(np.abs(inner / base - np.round(inner / base)) > 0.05):
+                        continue
+                if np.ptp(ys) > 10 * IN:
+                    continue
+                b, a = np.polyfit(ys, vals, 1)
+                resid = float(np.max(np.abs(a + b * ys - vals)))
+                x0 = min(nv[0][0] for nv in run)
+                x1 = max(nv[0][2] for nv in run)
+                unit, best_d = "ft", None
+                for w in words:
+                    u = UNIT_WORDS.get(w[4].upper().strip(".,()"))
+                    if u and ys[0] - 1.2 * IN <= w[1] <= ys[0] and x0 - 1.0 * IN <= w[0] <= x1 + 1.0 * IN:
+                        d = np.hypot((w[0] + w[2]) / 2 - (x0 + x1) / 2, w[3] - ys[0])
+                        if best_d is None or d < best_d:
+                            unit, best_d = u, d
+                axes.append(Axis(x0, x1, float(ys[0]), float(ys[-1]), float(a), float(b), unit,
+                                 vals.tolist(), resid))
+    # The same axis can be found from both edges; keep one.
+    out: list[Axis] = []
+    for ax in axes:
+        if not any(abs(ax.y_top - o.y_top) < 3 and abs(ax.x0 - o.x0) < 0.3 * IN and
+                   ax.values[0] == o.values[0] for o in out):
+            out.append(ax)
+    return out
 
 
 def _stroke_paths(drawings: list) -> list[list]:
@@ -137,40 +195,109 @@ def _stroke_paths(drawings: list) -> list[list]:
             for pts in subpaths(d) if len(pts) >= 2]
 
 
-def _trace_for(letter: str, cands: list[Label], strokes: list[list]) -> tuple[list, str] | None:
-    """Stroked polyline joining a letter's unprimed and primed labels on the map face."""
+def _length_penalty(pts: list, expected_len_pt: float | None) -> float:
+    """How far a trace's length is from the section's paper length (log ratio)."""
+    if not expected_len_pt:
+        return 0.0
+    a = np.asarray(pts, dtype=float)
+    length = float(np.hypot(*np.diff(a, axis=0).T).sum())
+    return abs(np.log(max(length, 1.0) / expected_len_pt))
+
+
+def _trace_for(letter: str, cands: list[Label], strokes: list[list],
+               expected_len_pt: float | None = None) -> list | None:
+    """Stroked polyline joining a letter's unprimed and primed labels on the map face.
+
+    Sections on quads are drawn at map scale, so among candidate strokes the one
+    whose length matches the section's is preferred.
+    """
+    best = None
+    for u, p in trace_label_pairs(cands, letter):
+        for pts in strokes:
+            for seq in (pts, pts[::-1]):
+                da = np.hypot(seq[0][0] - u.xc, seq[0][1] - u.yc)
+                db = np.hypot(seq[-1][0] - p.xc, seq[-1][1] - p.yc)
+                if da < 1.0 * IN and db < 1.0 * IN:
+                    score = 10 * _length_penalty(seq, expected_len_pt) + (da + db) / IN
+                    if best is None or score < best[0]:
+                        best = (score, [list(q) for q in seq])
+    return best[1] if best else None
+
+
+def trace_label_pairs(cands: list[Label], letter: str,
+                      expected_len_pt: float | None = None) -> list[tuple[Label, Label]]:
+    """Unprimed/primed label pairs far enough apart to be a trace (not a legend symbol)."""
     ups = [l for l in cands if l.letter == letter and not l.primed]
     prs = [l for l in cands if l.letter == letter and l.primed]
-    best = None
-    for u in ups:
-        for p in prs:
-            if np.hypot(p.xc - u.xc, p.yc - u.yc) < 3 * IN:
-                continue  # legend symbol, not a trace
-            for pts in strokes:
-                for seq in (pts, pts[::-1]):
-                    da = np.hypot(seq[0][0] - u.xc, seq[0][1] - u.yc)
-                    db = np.hypot(seq[-1][0] - p.xc, seq[-1][1] - p.yc)
-                    if da < 1.0 * IN and db < 1.0 * IN and (best is None or da + db < best[0]):
-                        best = (da + db, [list(q) for q in seq])
-    if best:
-        return best[1], "stroke"
-    # Fallback: straight line between the farthest-apart label pair.
-    pairs = [(np.hypot(p.xc - u.xc, p.yc - u.yc), u, p) for u in ups for p in prs]
-    pairs = [t for t in pairs if t[0] >= 3 * IN]
+    pairs = [(u, p) for u in ups for p in prs if np.hypot(p.xc - u.xc, p.yc - u.yc) >= 3 * IN]
+    if expected_len_pt:
+        return sorted(pairs, key=lambda up: _length_penalty(
+            [[up[0].xc, up[0].yc], [up[1].xc, up[1].yc]], expected_len_pt))
+    return sorted(pairs, key=lambda up: -np.hypot(up[1].xc - up[0].xc, up[1].yc - up[0].yc))
+
+
+def find_trace(page: pymupdf.Page, words: list, drawings: list | None, letter: str,
+               exclude: set[tuple], expected_len_pt: float | None = None,
+               ) -> tuple[list | None, str | None, float | None]:
+    """A section's line on the map face: vector stroke, else dark pixels, else labels.
+
+    `exclude` holds label boxes already used as section end labels on this page.
+    A trace more than 25% off the section's paper length is not accepted.
+    """
+    from .raster import trace_from_pixels
+
+    cands = [l for l in labels(words) if (l.x0, l.y0, l.x1, l.y1) not in exclude]
+    pairs = trace_label_pairs(cands, letter, expected_len_pt)
     if not pairs:
-        return None
-    _, u, p = max(pairs, key=lambda t: t[0])
-    return [[u.xc, u.yc], [p.xc, p.yc]], "labels"
+        return None, None, None
+    ok = (lambda pts: _length_penalty(pts, expected_len_pt) < np.log(1.25))
+    if drawings:
+        pts = _trace_for(letter, cands, _stroke_paths(drawings), expected_len_pt)
+        if pts and ok(pts):
+            return pts, "stroke", 1.0
+    best = (None, 0.0)
+    for u, p in pairs[:6]:
+        if not ok([[u.xc, u.yc], [p.xc, p.yc]]) and expected_len_pt:
+            # labels sit beyond the line ends; allow some slack before giving up
+            if _length_penalty([[u.xc, u.yc], [p.xc, p.yc]], expected_len_pt) > np.log(1.6):
+                continue
+        pts, score = trace_from_pixels(page, (u.xc, u.yc), (p.xc, p.yc))
+        if pts and ok(pts) and score > best[1]:
+            best = (pts, score)
+    if best[0]:
+        return best[0], "pixels", best[1]
+    u, p = pairs[0]
+    if ok([[u.xc, u.yc], [p.xc, p.yc]]):
+        return [[u.xc, u.yc], [p.xc, p.yc]], "labels", None
+    return None, None, None
 
 
-def find_sections(page: pymupdf.Page, n_surface: int = 600) -> list[dict]:
-    words = page.get_text("words")
-    labs = labels(words)
-    axes = find_axes(words)
-    drawings = page.get_drawings()
-    sections = []
-    used: set[int] = set()
+def _vector_fills(drawings: list, frame: pymupdf.Rect) -> list:
+    fills = []
+    grown = frame + (-0.2 * IN, -0.2 * IN, 0.2 * IN, 0.2 * IN)
+    for d in drawings:
+        if d.get("fill") is None or is_whiteish(d["fill"]) or not grown.contains(d["rect"]):
+            continue
+        g = fill_geometry(d)
+        if g is not None and not g.is_empty:
+            fills.append((g, tuple(round(c, 4) for c in d["fill"][:3])))
+    if not fills:
+        return fills
+    # Keep the section body: fills touching the largest connected block. Shaded
+    # label panels and legend boxes inside the frame float free of it.
+    body = unary_union([g.buffer(0.75) for g, _ in fills])
+    parts = list(getattr(body, "geoms", [body]))
+    main = max(parts, key=lambda g: g.area)
+    return [(g, c) for g, c in fills if g.intersects(main)]
 
+
+def _candidates(labs: list[Label], axes: list[Axis]) -> list[dict]:
+    """Section frames from label pairs with an axis, then from axis pairs alone.
+
+    OCR misses bold-italic end letters often enough that a left/right pair of
+    axes over the same height range has to count as a section by itself.
+    """
+    out = []
     for u in [l for l in labs if not l.primed]:
         for p in [l for l in labs if l.primed and l.letter == u.letter]:
             if abs(p.yc - u.yc) > 0.35 * IN or p.xc - u.xc < 3 * IN:
@@ -185,51 +312,105 @@ def find_sections(page: pymupdf.Page, n_surface: int = 600) -> list[dict]:
             right = [r for r in axes
                      if r is not ax and p.x0 - 1.0 * IN <= r.x0 <= p.x1 + 2.5 * IN
                      and abs(r.y_top - ax.y_top) <= 1.0 * IN]
-            rax = right[0] if right else None
+            cand = {"letter": u.letter, "u": u, "p": p, "ax": ax,
+                    "rax": right[0] if right else None, "source": "labels"}
+            prev = next((c for c in out if c["u"] is u), None)
+            if prev is None:
+                out.append(cand)
+            elif (cand["rax"] is not None, p.xc - u.xc) > (prev["rax"] is not None, prev["p"].xc - u.xc):
+                out[out.index(prev)] = cand
 
-            frame = pymupdf.Rect(ax.x1, min(u.y0, p.y0) - 0.5 * IN,
-                                 rax.x0 if rax else p.x1 + 0.5 * IN, ax.y_bottom + 0.5 * IN)
-            fills = []
-            for d in drawings:
-                if d.get("fill") is None or is_whiteish(d["fill"]):
-                    continue
-                if not (frame + (-0.2 * IN, -0.2 * IN, 0.2 * IN, 0.2 * IN)).contains(d["rect"]):
-                    continue
-                g = fill_geometry(d)
-                if g is not None and not g.is_empty:
-                    fills.append((g, tuple(round(c, 4) for c in d["fill"][:3])))
-            if len(fills) < 3:
+    for L in axes:
+        for R in axes:
+            if R is L or R.x0 - L.x1 < 3 * IN:
                 continue
-            union = unary_union([g for g, _ in fills])
-            sx0, _, sx1, _ = union.bounds
+            overlap = min(L.y_bottom, R.y_bottom) - max(L.y_top, R.y_top)
+            if overlap < 0.5 * min(L.y_bottom - L.y_top, R.y_bottom - R.y_top):
+                continue
+            if any(c["ax"] is L or c["rax"] is R for c in out):
+                continue
+            # Nearest axis to the right only; skip L–R pairs that span another axis.
+            if any(o is not L and o is not R and L.x1 < o.x0 < R.x0 and
+                   min(o.y_bottom, R.y_bottom) - max(o.y_top, R.y_top) > 0 for o in axes):
+                continue
+            near = [l for l in labs if abs(l.yc - L.y_top) < 1.2 * IN and
+                    (abs(l.xc - L.x1) < 1.5 * IN or abs(l.xc - R.x0) < 1.5 * IN)]
+            letter = near[0].letter if near else "?"
+            u = next((l for l in near if not l.primed and abs(l.xc - L.x1) < 1.5 * IN), None)
+            p = next((l for l in near if l.primed and abs(l.xc - R.x0) < 1.5 * IN), None)
+            out.append({"letter": letter, "u": u, "p": p, "ax": L, "rax": R, "source": "axes"})
+    for c in out:
+        _pair_units(c["ax"], c["rax"])
+    return out
 
-            xs = np.linspace(sx0 + 0.02, sx1 - 0.02, n_surface)
+
+def _pair_units(left: Axis, right: Axis | None) -> None:
+    """Axes at both ends of a section a factor of 3.28 apart are feet and metres.
+
+    The ratio is stronger evidence than whichever unit word happens to be closest.
+    """
+    if right is None:
+        return
+    lt, rt = max(left.values), max(right.values)
+    if rt and abs(lt / rt / FT_PER_M - 1) < 0.03:
+        left.unit, right.unit = "ft", "m"
+    elif lt and abs(rt / lt / FT_PER_M - 1) < 0.03:
+        left.unit, right.unit = "m", "ft"
+
+
+def find_sections(page: pymupdf.Page, words: list | None = None, drawings: list | None = None,
+                  n_surface: int = 600) -> list[dict]:
+    """Every cross section on a plate, with its frame and land surface.
+
+    The surface comes from vector fills when the section is drawn with them,
+    otherwise from pixels (line-only vector sections and scans).
+    """
+    from .raster import surface_from_pixels
+
+    if words is None:
+        words = page.get_text("words")
+    labs = labels(words)
+    axes = find_axes(words)
+    sections = []
+    for c in _candidates(labs, axes):
+        u, p, ax, rax = c["u"], c["p"], c["ax"], c["rax"]
+        top = min(l.y0 for l in (u, p) if l) - 0.5 * IN if (u or p) else ax.y_top - 0.8 * IN
+        right = rax.x0 if rax else p.x1 + 0.5 * IN
+        frame = pymupdf.Rect(ax.x1, top, right, ax.y_bottom + 0.5 * IN)
+
+        fills = _vector_fills(drawings, frame) if drawings else []
+        union = unary_union([g for g, _ in fills]) if fills else None
+        sec = None
+        if union is not None and union.area >= 0.2 * frame.width * frame.height:
+            sx0, _, sx1, _ = union.bounds
             surface = []
-            for x in xs:
+            for x in np.linspace(sx0 + 0.02, sx1 - 0.02, n_surface):
                 hit = union.intersection(LineString([(x, frame.y0 - IN), (x, frame.y1 + IN)]))
                 if not hit.is_empty:
                     surface.append([float(x), float(hit.bounds[1])])
-
-            used.update({id(u), id(p)})
-            sections.append({
-                "label": u.letter,
-                "page": page.number,
-                "end_labels_pt": [[u.xc, u.yc], [p.xc, p.yc]],
-                "frame_pt": [frame.x0, frame.y0, frame.x1, frame.y1],
-                "extent_x_pt": [sx0, sx1],
-                "axis": asdict(ax),
-                "axis_right": asdict(rax) if rax else None,
-                "n_fills": len(fills),
-                "fill_colors": sorted({c for _, c in fills}),
-                "surface_pt": surface,
-                "_fills": fills,  # (shapely geometry, rgb) in page points; not serialized
-            })
-
-    others = [l for l in labs if id(l) not in used]
-    strokes = _stroke_paths(drawings) if sections else []
-    for s in sections:
-        tr = _trace_for(s["label"], others, strokes)
-        s["trace_pt"], s["trace_method"] = tr if tr else (None, None)
+            sec = {"surface_pt": surface, "extent_x_pt": [sx0, sx1], "surface_method": "vector"}
+        else:
+            px = surface_from_pixels(page, frame, words, left_x=ax.x1 + 0.03 * IN,
+                                     right_x=(rax.x0 - 0.03 * IN) if rax else None)
+            if px:
+                sec = {"surface_pt": px["surface_pt"], "extent_x_pt": px["extent_x_pt"],
+                       "surface_method": f"pixels/{px['ends']}"}
+            fills = []
+        if not sec or len(sec["surface_pt"]) < 20:
+            continue
+        sections.append({
+            "label": c["letter"],
+            "label_source": c["source"],
+            "page": page.number,
+            "end_label_boxes": [[l.x0, l.y0, l.x1, l.y1] for l in (u, p) if l],
+            "frame_pt": [frame.x0, frame.y0, frame.x1, frame.y1],
+            "axis": asdict(ax),
+            "axis_right": asdict(rax) if rax else None,
+            "n_fills": len(fills),
+            "fill_colors": sorted({col for _, col in fills}),
+            **sec,
+            "_fills": fills,  # (shapely geometry, rgb) in page points; not serialized
+        })
     return sections
 
 

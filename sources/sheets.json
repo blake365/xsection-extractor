@@ -6,5 +6,54 @@
     "publisher": "Colorado Geological Survey",
     "licence": "unverified",
     "notes": "Free download from the CGS site. Born-digital: page 30 is the 35.5 x 36 in plate with vector geology and a text layer; the topo base is a 1-bit raster."
+  },
+  {
+    "ngmdb_id": 94638,
+    "label": "CGS MS-36, Geologic map of the Carbondale quadrangle (2008)",
+    "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/MS-36-all.pdf",
+    "publisher": "Colorado Geological Survey",
+    "licence": "unverified",
+    "notes": "Free download from the CGS site."
+  },
+  {
+    "ngmdb_id": 94610,
+    "label": "CGS MS-38, Geologic map of the Glenwood Springs quadrangle (2009)",
+    "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/MS-38-all.pdf",
+    "publisher": "Colorado Geological Survey",
+    "licence": "unverified",
+    "notes": "Free download from the CGS site."
+  },
+  {
+    "ngmdb_id": 101352,
+    "label": "CGS OF-14-14, Geologic map of the Cattle Creek quadrangle (2014)",
+    "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/OF-14-14.zip",
+    "format": "zip",
+    "publisher": "Colorado Geological Survey",
+    "licence": "unverified",
+    "notes": "ZIP with two plates (map; cross section and 3-D oblique view) plus GIS data."
+  },
+  {
+    "ngmdb_id": 41271,
+    "label": "CGS OF-97-04, Geologic map of the Cottonwood Pass quadrangle (1997)",
+    "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/OF-97-04.pdf",
+    "publisher": "Colorado Geological Survey",
+    "licence": "unverified",
+    "notes": "Free download from the CGS site. 1990s open-file report; expected to be a scan."
+  },
+  {
+    "ngmdb_id": 41269,
+    "label": "CGS OF-98-03, Geologic map of the Leon quadrangle (1998)",
+    "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/OF-98-03.pdf",
+    "publisher": "Colorado Geological Survey",
+    "licence": "unverified",
+    "notes": "Free download from the CGS site. 1990s open-file report; expected to be a scan."
+  },
+  {
+    "ngmdb_id": 19665,
+    "label": "USGS C-97-A, Geologic map and cross sections of the Carbondale 30' x 60' quadrangle (1984)",
+    "url": "https://pubs.usgs.gov/coal/097a/plate-1.pdf",
+    "publisher": "U.S. Geological Survey",
+    "licence": "public domain (USGS)",
+    "notes": "Plate 1 from pubs.usgs.gov. 1:100,000; expected to be a scan."
   }
 ]

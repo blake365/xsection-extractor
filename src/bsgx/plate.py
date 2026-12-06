@@ -40,8 +40,12 @@ def profile(page: pymupdf.Page) -> dict:
         kind = "raster"
     else:
         kind = "mixed"
+    # Invisible text (render mode 3) over a scan is the publisher's OCR layer.
+    trace = page.get_texttrace() if text_chars else []
+    invisible = sum(1 for t in trace if t.get("type") == 3) / len(trace) if trace else 0.0
     return {
         "page": page.number,
+        "text_layer": "none" if not text_chars else ("ocr" if invisible >= 0.9 else "native"),
         "size_in": [round(page.rect.width / PT_PER_IN, 2), round(page.rect.height / PT_PER_IN, 2)],
         "text_chars": text_chars,
         "drawings": n_drawings,

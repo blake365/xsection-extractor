@@ -29,6 +29,36 @@
   `P&m` = PIPm, `_s` = Ꞓs. The same plate also sets some Cambrian labels in
   Helvetica as `Cs`/`Cd`. Decode unit symbols per font, not per string.
 
+## Scans and the pixel path
+
+- Some "text layers" are the publisher's OCR: invisible text (texttrace type
+  3) over a scan. OF-97-04's reads a 2000 tick as 1000. Don't let it outrank
+  our own OCR; keep both and let the axis fit choose.
+- Tesseract at 300 dpi with `--psm 11` reads section labels and elevation
+  ticks well, but drops primes (`A′` → `A`) and misses bold-italic end letters.
+  Sections must be findable from a pair of axes alone.
+- Collinear numbers aren't always elevation axes: UTM collar ticks (4385,
+  4384, …) fit a line perfectly. Require steps ≥ 50; end ticks may be
+  irregular (MS-36 runs 8000, 6000, 4000, 2500), interior ones not.
+- Unit words mislead when two sections sit side by side ("FEET" from the
+  neighbour's axis). Feet and metres axes on one section differ by 3.28; use it.
+- Don't mask text before finding the section's connected ink: a label sitting
+  on the profile line cuts it, and the widest remaining piece is a buried
+  contact. Find the component on raw ink; mask text only when reading the top
+  edge, and bridge the gaps.
+- Thin neatlines render light grey at 100 dpi; detect dark lines at 150 dpi with
+  an unsaturated-and-fairly-dark test, not near-black.
+- Some scanned map images have no neatline at all, just content that stops at
+  the quad boundary. Find the face where ink density steps, at the expected size.
+- Section-line labels often sit in the margin beyond the neatline; clip traces
+  to the map face or they come out too long.
+- Sections on quads are drawn at map scale, so the section's paper length is a
+  strong prior for which A/A′ pair (and which stroke) is the trace. OF-14-14
+  joined a 2 km legend-ish pair until this was used.
+- Plates in a ZIP can be printed at a different size from the map plate
+  (OF-14-14 plate 2 ≈ 94%). Map sections onto the trace's measured length, not
+  onto the map scale.
+
 ## Elevation and datums
 
 - 3DEP `getSamples` takes a whole multipoint in one POST and returns 1 m

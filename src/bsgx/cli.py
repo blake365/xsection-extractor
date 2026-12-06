@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import typer
 
@@ -57,38 +58,39 @@ def fetch(
         raise SystemExit(f"NGMDB {id} has no entry in sources/sheets.json")
     with client(timeout=300) as c:
         for s in srcs:
-            path = fetch_one(conn, c, s, force=force)
-            print(f"{s['ngmdb_id']}: {path} ({path.stat().st_size / 1e6:.1f} MB)")
+            for path in fetch_one(conn, c, s, force=force):
+                print(f"{s['ngmdb_id']}: {path} ({path.stat().st_size / 1e6:.1f} MB)")
 
 
 @app.command()
 def inspect(id: int = typer.Option(..., "--id", help="NGMDB id of a fetched sheet.")):
-    """Steps 2–3: find the plate, say how it was made, and list the sections found."""
+    """Steps 2–3: find the plates, say how each was made, and list the sections found."""
     import pymupdf
 
     from .plate import plate_pages, profile
     from .section import find_sections
-    from .sources import sheet_path
+    from .sources import sheet_files
 
     conn = db.connect()
-    pdf, sha = sheet_path(conn, id)
-    doc = pymupdf.open(pdf)
-    out = OUT_DIR / str(id) / sha[:16]
-    out.mkdir(parents=True, exist_ok=True)
-    for pno in plate_pages(doc):
-        page = doc[pno]
-        prof = profile(page)
-        print(json.dumps(prof))
-        page.get_pixmap(dpi=40).save(out / f"plate-p{pno + 1}.png")
-        if prof["kind"] == "raster":
-            continue
-        for s in find_sections(page):
-            ax = s["axis"]
-            print(f"  section {s['label']}–{s['label']}′: {s['n_fills']} filled polygons, "
-                  f"{len(s['fill_colors'])} colours; axis {ax['unit']} {min(ax['values']):.0f}–"
-                  f"{max(ax['values']):.0f} ({ax['ft_per_pt'] if 'ft_per_pt' in ax else abs(ax['b']):.2f}/pt); "
-                  f"trace via {s['trace_method']} with {len(s['trace_pt'] or [])} vertices")
-    print(f"previews in {out}")
+    for pdf, sha, member in sheet_files(conn, id):
+        doc = pymupdf.open(pdf)
+        out = OUT_DIR / str(id) / sha[:16]
+        out.mkdir(parents=True, exist_ok=True)
+        print(f"{pdf.name}{f'  ({member})' if member else ''}: {doc.page_count} pages")
+        for pno in plate_pages(doc):
+            page = doc[pno]
+            prof = profile(page)
+            print("  " + json.dumps(prof))
+            page.get_pixmap(dpi=30).save(out / f"plate-p{pno + 1}.png")
+            if prof["kind"] == "raster":
+                continue
+            for s in find_sections(page):
+                ax = s["axis"]
+                print(f"    section {s['label']}–{s['label']}′: {s['n_fills']} filled polygons, "
+                      f"{len(s['fill_colors'])} colours; axis {ax['unit']} {min(ax['values']):.0f}–"
+                      f"{max(ax['values']):.0f}; trace via {s['trace_method']} with "
+                      f"{len(s['trace_pt'] or [])} vertices")
+        print(f"  previews in {out}")
 
 
 @app.command()
@@ -98,22 +100,48 @@ def check(
     samples: int = typer.Option(400, help="Points sampled along each trace."),
 ):
     """Steps 3–5: frame, georeference and compare each section with 3DEP."""
-    from .check import check_sheet
+    from .check import check_map
 
     conn = db.connect()
     with client() as c:
-        recs = check_sheet(conn, c, id, n_samples=samples, only=label)
+        recs = check_map(conn, c, id, n_samples=samples, only=label)
     for r in recs:
         q, sc = r["qa"], r["scales"]
         print(f"{r['map']['series']} {r['label']}–{r['label']}′  {q['status']}: r={q['corr']:.3f} "
               f"RMSE={q['rmse_ft']:.0f} ft bias={q['bias_ft']:+.0f} ft relief={q['dem_relief_ft']:.0f} ft "
               f"best offset={q['best_offset_m']:+.0f} m (r={q['corr_at_best_offset']:.3f}, "
               f"RMSE {q['rmse_at_best_offset_ft']:.0f} ft)")
-        print(f"    trace {r['trace']['length_m'] / 1000:.2f} km via {r['trace']['method']}; "
+        print(f"    surface {r['section']['surface_method']}; "
+              f"trace {r['trace']['length_m'] / 1000:.2f} km via {r['trace']['method']} on {r['trace']['plate']}; "
               f"section/trace length {sc['section_length_vs_trace']:.3f}; "
               f"VE {sc['vertical_exaggeration']:.2f}; face size error "
-              f"{r['map_face']['size_check']['max_size_error'] * 100:.2f}%; "
+              f"{r['map_face']['size_check']['max_size_error'] * 100:.2f}% ({r['map_face'].get('source', 'vector')}); "
               f"bounds snapped {r['bounds_snap_deg'] * 60:.2f}′; datum {r['datum']['note']}")
         print(f"    transform: {r['datum']['transform']}")
     if not recs:
         print("no sections checked")
+
+
+@app.command()
+def status(area: str = typer.Option(None, help="Limit to one area slug.")):
+    """Every extracted section and where it stands in QA."""
+    conn = db.connect()
+    rows = conn.execute(
+        """SELECT s.*, m.series, m.year, m.scale FROM sections s JOIN maps m USING (ngmdb_id)
+           WHERE (? IS NULL OR s.ngmdb_id IN (SELECT ngmdb_id FROM area_maps WHERE area = ?))
+           ORDER BY m.series, s.label""",
+        (area, area),
+    ).fetchall()
+    for r in rows:
+        rec = json.loads(Path(r["record_path"]).read_text())
+        q = rec.get("qa", {})
+        sec = rec.get("section", {})
+        fit = (f"r={q['corr_at_best_offset']:.3f} RMSE {q['rmse_at_best_offset_ft']:.0f} ft "
+               f"@ {q['best_offset_m']:+.0f} m") if "corr" in q else ""
+        print(f"{r['status']:12} {r['series'][:34]:34} {r['label']}–{r['label']}′  "
+              f"{rec['plate']['kind']:6} {sec.get('surface_method', ''):18} "
+              f"{rec.get('trace', {}).get('method', '-'):15} {fit}")
+    counts = {}
+    for r in rows:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    print("\n" + ", ".join(f"{k}: {v}" for k, v in sorted(counts.items())))

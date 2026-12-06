@@ -56,9 +56,23 @@ CREATE TABLE IF NOT EXISTS sections (
 """
 
 
+# Additive column changes for databases created by an earlier SCHEMA. Each runs
+# once; "duplicate column" means it already has.
+MIGRATIONS = [
+    "ALTER TABLE sheets ADD COLUMN member TEXT",   # ZIP member name for multi-plate sheets
+]
+
+
 def connect() -> sqlite3.Connection:
     ensure_dirs()
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    for stmt in MIGRATIONS:
+        try:
+            conn.execute(stmt)
+        except sqlite3.OperationalError as e:
+            if "duplicate column" not in str(e):
+                raise
+    conn.commit()
     return conn
