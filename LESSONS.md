@@ -185,3 +185,25 @@
 - Pale units with different patterns but similar colour (Whiteside granite's
   dashes, Henderson granite's squares, both pink) merge after blurring; colour
   alone can't split them.
+- The strip reader's old spike filter was named for spikes into the sky but,
+  for both strip orientations, removed narrow dips into the rock. That turned
+  out to matter: where the surface line has a gap, the scan falls through into
+  pale rock, and that false dip became the "deepest point" below which sea level
+  is searched for (biases of +2,400 ft when it was taken out). Keep both: fill
+  narrow dips, and separately remove bumps with near-vertical walls on both
+  sides (lettering standing on the surface). At 2 px, ordinary pixel steps look
+  steep too; 0.015 in is the floor.
+- Reading a whole legend column in one image misreads small symbols (Ꞓsh as
+  Ꞓsb) at the ~140 dpi it gets downscaled to; reading each piece at full
+  resolution fixes those but drops ligatures (ARc as Rc), adds diacritics (wg
+  as wġ) and loses case (TRb as Trb). Keep the whole-column read for names and
+  age brackets; on a disagreement take the longer symbol when one ends the
+  other, ignore case-only differences, and otherwise trust the full-resolution
+  read.
+- Folio legend swatch colours don't name strip regions: the nearest swatch
+  colour agreed with the region's own label in 39 of 72 labelled regions (the
+  areal sheet and the structure sheet were printed apart). Use them for display.
+- Thin units drawn as narrow wedges of dense dark hatching (Roan gneiss) can't
+  be split out by colour: clustering with the lines blurred in merges the
+  subtle brown bands, and line density lights up dense gneiss patterns as much
+  as the wedges. They would need shape detection (an outlined wedge).

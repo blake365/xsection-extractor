@@ -98,12 +98,7 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
         q1 = (c + strip["t1"] * u + strip["d0"] * nrm) / s
         b0 = (c + strip["t0"] * u + strip["d_base"] * nrm) / s   # bottom of the drawn section
         b1 = (c + strip["t1"] * u + strip["d_base"] * nrm) / s
-        # Labels and dike ends touching the land surface read as needle-thin
-        # spikes; real summits are never that steep at true scale.
-        hp = strip["heights_px"]
-        opened = ndimage.grey_opening(hp, size=max(3, int(0.035 * dpi)))
-        hp = np.where(hp - opened > 0.03 * dpi, opened, hp)
-        heights_in = hp / dpi
+        heights_in = strip["heights_px"] / dpi
         # A strip whose highest point is under 0.1 in (1,000 ft at 1:125k) is a
         # margin sliver, not a section.
         if np.max(heights_in) < 0.1:
@@ -247,11 +242,13 @@ def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi, raw_light=None) -> 
     ok = ~np.isnan(surf)
     if ok.sum() < 0.5 * len(ts):
         return None
-    # Remove narrow spikes toward the sky (stream and label symbols at the surface).
+    # Work on height toward the sky. Narrow dips first: where the surface line
+    # has a gap the scan falls through into pale rock, and a dip that deep would
+    # then be taken for the lowest point of the land (sea level is searched for
+    # below it). Then what stands on the surface: labels, stream symbols.
     filled = np.interp(np.arange(len(surf)), np.where(ok)[0], surf[ok])
-    width = max(3, int(0.05 * dpi))
-    surf = (ndimage.grey_opening(filled, size=width) if body_dir > 0
-            else ndimage.grey_closing(filled, size=width))
+    hh = ndimage.grey_closing(-filled * body_dir, size=max(3, int(0.05 * dpi)))
+    surf = -_drop_surface_bumps(hh, dpi) * body_dir
 
     # Sea level: where the body ends. Past the surface's deepest point, the first
     # place the averaged strip turns back to paper (the thin margin beyond the
@@ -301,6 +298,34 @@ def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi, raw_light=None) -> 
     # The line on the ground is the sky's straight cut edge (line_i), opposite the body.
     return {"t0": t0, "t1": t1, "d0": float(ds[d0]), "d_line": float(ds[line_i]), "d_base": float(ds[base]),
             "u": u, "n": nrm, "t": tt, "heights_px": hv, "contrast": contrast, "sea_level_mark": mark is not None}
+
+
+def _drop_surface_bumps(hh: np.ndarray, dpi: int) -> np.ndarray:
+    """Land surface (height toward the sky, per station) with labels and symbols
+    that touch it taken off.
+
+    A label standing on the surface line reads as a narrow bump with near-
+    vertical walls. The sections are drawn at true scale, where hillsides are
+    rarely steeper than 45°, so a bump narrower than 0.3 in whose walls on both
+    sides climb faster than 1.5 px per px is lettering, and the surface under it
+    is the opening's floor. Needle-thin spikes go regardless of their walls."""
+    base = ndimage.grey_opening(hh, size=max(3, int(0.3 * dpi)))
+    out = hh.copy()
+    needle = ndimage.grey_opening(hh, size=max(3, int(0.035 * dpi)))
+    out = np.where(hh - needle > 0.03 * dpi, needle, out)
+    bumps, _ = ndimage.label(hh - base > 0.015 * dpi)
+    win = max(2, int(0.02 * dpi))
+    for sl in ndimage.find_objects(bumps):
+        if sl is None:
+            continue
+        a, b = sl[0].start, sl[0].stop
+        if b - a > 0.3 * dpi:
+            continue
+        rise = np.abs(np.diff(hh[max(0, a - win):min(len(hh), a + win)]))
+        fall = np.abs(np.diff(hh[max(0, b - win):min(len(hh), b + win)]))
+        if len(rise) and len(fall) and min(rise.max(), fall.max()) >= 1.5:
+            out[a:b] = np.minimum(out[a:b], base[a:b])
+    return out
 
 
 def _sea_level_mark(ends: list[np.ndarray], deepest: int, d0: int, body_dir: int, dpi: int) -> int | None:

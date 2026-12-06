@@ -489,7 +489,11 @@ def _folio_legend(plates: list, bounds: dict, scale: int, log) -> list[dict]:
             for e in vision.legend_entries(col) or []:
                 entries.setdefault(e["symbol"], e)
     log(f"folio legend: {len(entries)} unit(s)" + (f" via vision ({vision.BACKEND}:{vision.MODEL})"
-                                                   if entries else ""))
+                                                   if entries else "") +
+        f", {sum(1 for e in entries.values() if e.get('fill'))} with swatch colours")
+    for e in entries.values():
+        if e.get("symbol_first_read"):
+            log(f"  {e['name']}: symbol {e['symbol_first_read']} re-read as {e['symbol']}")
     return list(entries.values())
 
 

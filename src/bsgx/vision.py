@@ -18,6 +18,7 @@ import json
 import os
 import re
 import subprocess
+import unicodedata
 
 import cv2
 import httpx
@@ -186,7 +187,7 @@ def strip_labels(img: np.ndarray) -> list[dict] | None:
     for g in got:
         try:
             x, y = back(float(g["x"]), float(g["y"]))
-            text = re.sub(r"\s+", "", str(g["text"]))   # unit symbols have no spaces ("AR c" = ARc)
+            text = symbol(g["text"])   # unit symbols have no spaces ("AR c" = ARc)
         except (KeyError, TypeError, ValueError):
             continue
         # pieces overlap: drop a second reading of the same label
@@ -195,8 +196,14 @@ def strip_labels(img: np.ndarray) -> list[dict] | None:
     return out
 
 
-def legend_entries(img: np.ndarray) -> list[dict] | None:
-    """Legend entries read from a (tall) legend column image."""
+def legend_entries(img: np.ndarray, dpi: int = 200) -> list[dict] | None:
+    """Legend entries read from a (tall) legend column image.
+
+    Two reads. The whole column in one image gives names, descriptions and
+    ages (age brackets span many entries, so they need the whole column), but
+    is downscaled enough to misread small symbols (Ꞓsh as Ꞓsb). Then each
+    piece at full resolution gives each box's symbol and where the box is; its
+    symbols win, and the box gives the unit's legend colour."""
     if not available():
         return None
     h, w = img.shape[:2]
@@ -209,11 +216,97 @@ def legend_entries(img: np.ndarray) -> list[dict] | None:
     got = ask_image(_png(packed), prompt)
     if not isinstance(got, list):
         return []
-    seen: dict[str, dict] = {}
+    entries: list[dict] = []
     for g in got:
         if isinstance(g, dict) and g.get("symbol"):
-            sym = re.sub(r"\s+", "", str(g["symbol"]))
-            seen.setdefault(sym, {"symbol": sym, "name": (g.get("name") or None),
-                                  "age": (g.get("age") or None), "description": (g.get("description") or None),
-                                  "fill": None, "source": "vision"})
+            entries.append({"symbol": symbol(g["symbol"]), "name": g.get("name") or None,
+                            "age": g.get("age") or None, "description": g.get("description") or None,
+                            "fill": None, "source": "vision"})
+
+    boxes = _legend_boxes(img, dpi)
+    used = set()
+    for e in entries:
+        key = _name_key(e["name"])
+        for i, b in enumerate(boxes):
+            bk = _name_key(b["name"])
+            if i not in used and key and bk and (key == bk or key.startswith(bk) or bk.startswith(key)):
+                used.add(i)
+                best = _better_symbol(e["symbol"], b["symbol"])
+                if best != e["symbol"]:
+                    e["symbol_first_read"] = e["symbol"]
+                    e["symbol"] = best
+                e["fill"] = b["fill"]
+                break
+    for i, b in enumerate(boxes):
+        if i not in used and not any(_name_key(e["name"]) == _name_key(b["name"]) for e in entries):
+            entries.append({"symbol": b["symbol"], "name": b["name"], "age": None, "description": None,
+                            "fill": b["fill"], "source": "vision"})
+    seen: dict[str, dict] = {}
+    for e in entries:
+        seen.setdefault(e["symbol"], e)
     return list(seen.values())
+
+
+def symbol(text) -> str:
+    """A map-unit symbol as read by a model, normalised: no spaces, no stray
+    diacritics (an italic g read as ġ), and the turned-R Triassic ligature as R."""
+    s = unicodedata.normalize("NFKD", re.sub(r"\s+", "", str(text or "")))
+    s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
+    return unicodedata.normalize("NFC", s.replace("ᴚ", "R"))
+
+
+def _better_symbol(whole: str, box: str) -> str:
+    """The symbol to keep when the whole-column read and the full-resolution box
+    read disagree. The box read sees more pixels, but drops ligatures (ARc as
+    Rc) and loses case (TRb as Trb)."""
+    if whole.lower() == box.lower():
+        return whole
+    if whole.endswith(box) or box.endswith(whole):
+        return max(whole, box, key=len)
+    return box
+
+
+def _name_key(name) -> str:
+    return re.sub(r"[^a-z]", "", str(name or "").lower())
+
+
+def _legend_boxes(img: np.ndarray, dpi: int) -> list[dict]:
+    """Symbol, name and swatch colour of each legend box, from full-resolution
+    pieces of the column."""
+    h, w = img.shape[:2]
+    piece, overlap = min(h, 1400), 220
+    starts = list(range(0, max(1, h - overlap), piece - overlap)) or [0]
+    lum = img.mean(axis=2)
+    sat = img.max(axis=2).astype(int) - img.min(axis=2)
+    ink = (lum < np.percentile(lum, 90) - 110) & (sat < 90)
+    out = []
+    for a in starts:
+        part = img[a:a + piece]
+        ph, pw = part.shape[:2]
+        f = min(1.0, MAX_SIDE / max(ph, pw), (MAX_PIXELS / (ph * pw)) ** 0.5)
+        if f < 1.0:
+            part = cv2.resize(part, (int(pw * f), int(ph * f)), interpolation=cv2.INTER_AREA)
+        got = ask_image(_png(part), f"The image is {part.shape[1]}x{part.shape[0]} px. " + LEGEND_BOXES)
+        for g in got if isinstance(got, list) else []:
+            try:
+                sym = symbol(g["symbol"])
+                x, y = float(g["x"]) / f, float(g["y"]) / f + a
+            except (KeyError, TypeError, ValueError):
+                continue
+            if not sym or any(o["symbol"] == sym and abs(o["y"] - y) < 0.3 * dpi for o in out):
+                continue
+            # the swatch's colour: its middle, without the symbol's ink
+            x0, x1 = int(max(0, x - 0.12 * dpi)), int(min(w, x + 0.12 * dpi))
+            y0, y1 = int(max(0, y - 0.07 * dpi)), int(min(h, y + 0.07 * dpi))
+            px = img[y0:y1, x0:x1][~ink[y0:y1, x0:x1]]
+            fill = (np.median(px, axis=0) / 255.0).round(4).tolist() if len(px) > 20 else None
+            out.append({"symbol": sym, "name": g.get("name"), "x": x, "y": y, "fill": fill})
+    return out
+
+
+LEGEND_BOXES = (
+    "It is part of a geologic map legend. For every map-unit box in it (a coloured or patterned rectangle "
+    "with a symbol printed inside), give the symbol exactly as printed inside the box (write the Cambrian "
+    "glyph as 'Ꞓ' and the Archean ligature as 'AR'), the unit name printed under or beside the box, and the "
+    "centre of the box in pixels of this image. Skip boxes cut off by the image's top or bottom edge. Reply "
+    "with ONLY a JSON array of {\"symbol\": str, \"name\": str, \"x\": int, \"y\": int}.")
