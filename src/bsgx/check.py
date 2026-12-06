@@ -30,7 +30,8 @@ from .config import OUT_DIR  # noqa: E402
 from .dem import sample_ft  # noqa: E402
 from .folio import find_strips, is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
-from .units import attribute, read_legend  # noqa: E402
+from .units import attribute, canonical_symbol, decoded_words, read_legend, read_text_legend  # noqa: E402
+from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in,  # noqa: E402
                      estimate_page_scale, map_face, raster_face, snap_bounds, stroke_face,
                      to_nad83)
@@ -417,6 +418,47 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
     return records
 
 
+def _word_lines(words: list) -> list[dict]:
+    """Group words into text lines (for scans, where there's no line structure)."""
+    rows: list[list] = []
+    for w in sorted(words, key=lambda w: ((w[1] + w[3]) / 2, w[0])):
+        yc = (w[1] + w[3]) / 2
+        for row in rows:
+            if abs(row[0][0] - yc) < 0.04 * IN and 0 <= w[0] - row[-1][1][2] < 0.25 * IN:
+                row.append((yc, w))
+                break
+        else:
+            rows.append([(yc, w)])
+    out = []
+    for row in rows:
+        ws = [w for _, w in row]
+        out.append({"bbox": pymupdf.Rect(min(w[0] for w in ws), min(w[1] for w in ws),
+                                         max(w[2] for w in ws), max(w[3] for w in ws)),
+                    "text": " ".join(w[4] for w in ws), "bold": False})
+    return out
+
+
+def _map_legend(plates: list, found: list, cache: dict) -> list[dict]:
+    """Every legend entry on any vector plate of the map (a section and its
+    legend can be on different plates)."""
+    if "map" not in cache:
+        merged: dict[str, dict] = {}
+        for p in plates:
+            if id(p) not in cache:
+                cache[id(p)] = (read_legend(p.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is p])
+                                if p.drawings is not None else [])
+            entries = list(cache[id(p)])
+            if not entries:
+                # scans: swatches are pixels, so read the legend from text (layer or OCR)
+                entries = read_text_legend(_word_lines(p.words))
+            for e in entries:
+                prev = merged.get(e["symbol"])
+                if prev is None or len(e["description"] or "") > len(prev["description"] or ""):
+                    merged[e["symbol"]] = e
+        cache["map"] = list(merged.values())
+    return cache["map"]
+
+
 def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
               n_samples: int = 400, only: str | None = None, log=print) -> list[dict]:
     m = conn.execute("SELECT * FROM maps WHERE ngmdb_id = ?", (ngmdb_id,)).fetchone()
@@ -561,16 +603,32 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         fills = s.pop("_fills")
         units_used: dict[str, dict] = {}
         attribution = [None] * len(fills)
+        legend = _map_legend(plates, found, legends)
         if fills:
+            # vector fills: the plate's own legend colours
             key = id(pl)
             if key not in legends:
                 legends[key] = read_legend(pl.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is pl])
-            attribution = attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key])
-            by_symbol = {e["symbol"]: e for e in legends[key]}
-            for a in attribution:
-                if a and a["symbol"] in by_symbol:
-                    e = by_symbol[a["symbol"]]
-                    units_used[a["symbol"]] = {k: e[k] for k in ("symbol", "name", "age", "description", "fill")}
+            attribution = attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key] or legend)
+        elif s.get("surface_method", "").startswith("pixels"):
+            # scans, line drawings, patterned plates: segment the section's pixels
+            frame = pymupdf.Rect(s["frame_pt"])
+            regs = segment(pl.page, s, pl.words, ax.y_bottom + 0.03 * IN)
+            fills = [(r["geom"], r["rgb"]) for r in regs]
+            known = {e["symbol"] for e in legend}
+            words = (decoded_words(pl.page, frame) if pl.drawings is not None else []) + \
+                [w for w in pl.words if len(w) > 5 and w[5] < 100]
+            # OCR words (they carry a confidence) must match the legend; text-layer labels needn't.
+            attribution = label_regions(regs, words, frame, known,
+                                        lambda w: canonical_symbol(w[4], known, strict=len(w) > 5))
+        by_symbol = {e["symbol"]: e for e in legend}
+        for a in attribution:
+            if a and a["symbol"] in by_symbol:
+                e = by_symbol[a["symbol"]]
+                units_used[a["symbol"]] = {k: e[k] for k in ("symbol", "name", "age", "description", "fill")}
+            elif a and a["symbol"]:
+                units_used.setdefault(a["symbol"], {"symbol": a["symbol"], "name": None, "age": None,
+                                                    "description": None, "fill": None})
         polygons = []
         for (geom, rgb), a in zip(fills, attribution):
             for poly in getattr(geom, "geoms", [geom]):

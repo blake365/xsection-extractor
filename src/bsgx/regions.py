@@ -1,0 +1,191 @@
+"""Unit polygons for sections that aren't vector fills: scans, line drawings,
+patterned plates.
+
+Inside the section body (below the land surface, above the section's base,
+between its end lines), units are regions: areas of one colour bounded by
+dark contact and fault lines. Colour patterns (dots, dashes) are smoothed
+away first, text is lifted out of the linework so labels don't split units,
+and every pixel the segmentation leaves unassigned (lines, text, slivers)
+goes to its nearest region, so the body is fully partitioned. A line drawing
+is the one-colour case: white regions between lines.
+"""
+
+import cv2
+import numpy as np
+import pymupdf
+from scipy import ndimage
+from shapely.geometry import Point, Polygon
+
+from .raster import render
+
+DPI = 200
+MIN_REGION_IN2 = 0.012       # smaller connected pieces are absorbed by neighbours
+MERGE_DELTA_E = 12.0         # colour clusters closer than this are one colour
+
+
+def _body_mask(h: int, w: int, frame: pymupdf.Rect, s: float, surface_pt: list, x_range: tuple,
+               y_bottom: float) -> np.ndarray:
+    surf = np.array(surface_pt, dtype=float)
+    cols = np.arange(w)
+    x_pt = frame.x0 + (cols + 0.5) / s
+    top_pt = np.interp(x_pt, surf[:, 0], surf[:, 1], left=np.nan, right=np.nan)
+    rows = np.arange(h)[:, None]
+    top_px = (top_pt - frame.y0) * s
+    bottom_px = (y_bottom - frame.y0) * s
+    inside_x = (x_pt >= x_range[0]) & (x_pt <= x_range[1]) & ~np.isnan(top_pt)
+    return (rows > top_px[None, :] + 1) & (rows < bottom_px - 1) & inside_x[None, :]
+
+
+def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float) -> list[dict]:
+    """Regions of one section: shapely polygon (page points), median colour, mask area."""
+    frame = pymupdf.Rect(sec["frame_pt"])
+    img = render(page, DPI, clip=frame)
+    h, w = img.shape[:2]
+    s = DPI / 72.0
+    body = _body_mask(h, w, frame, s, sec["surface_pt"], tuple(sec["extent_x_pt"]), y_bottom)
+    if body.sum() < 1000:
+        return []
+
+    lum = img.mean(axis=2)
+    paper = float(np.percentile(lum[body], 95))
+    sat = img.max(axis=2).astype(int) - img.min(axis=2)
+    lines = (lum < paper - 110) & (sat < 90)
+    text = np.zeros_like(lines)
+    for wd in words:  # text is neither linework nor a unit: its pixels go to the region around it
+        if wd[2] < frame.x0 or wd[0] > frame.x1 or wd[3] < frame.y0 or wd[1] > frame.y1:
+            continue
+        c0, c1 = int((wd[0] - frame.x0) * s) - 2, int((wd[2] - frame.x0) * s) + 3
+        r0, r1 = int((wd[1] - frame.y0) * s) - 2, int((wd[3] - frame.y0) * s) + 3
+        text[max(0, r0):r1, max(0, c0):c1] = True
+    lines &= ~text
+
+    # Smooth patterns, then cluster colours (Lab) inside the body.
+    blur = cv2.GaussianBlur(img, (0, 0), sigmaX=3.0)
+    lab = cv2.cvtColor(blur, cv2.COLOR_RGB2LAB).astype(np.float32)
+    usable = body & ~lines & ~text
+    pix = lab[usable]
+    if len(pix) < 500:
+        return []
+    sample = pix[np.random.default_rng(0).choice(len(pix), min(len(pix), 60_000), replace=False)]
+    k = 10
+    _, _, centers = cv2.kmeans(sample, k, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.5),
+                               3, cv2.KMEANS_PP_CENTERS)
+    # merge near-identical clusters
+    parent = list(range(k))
+    def root(i):
+        while parent[i] != i:
+            i = parent[i]
+        return i
+    for i in range(k):
+        for j in range(i + 1, k):
+            if np.linalg.norm(centers[i] - centers[j]) < MERGE_DELTA_E:
+                parent[root(j)] = root(i)
+    best = np.full((h, w), np.inf, dtype=np.float32)
+    arg = np.zeros((h, w), dtype=np.int32)
+    for i, c in enumerate(centers):
+        d = ((lab - c) ** 2).sum(axis=-1)
+        closer = d < best
+        best[closer] = d[closer]
+        arg[closer] = i
+    roots = np.array([root(i) for i in range(k)])
+    cluster = roots[arg]
+
+    labels = np.zeros((h, w), dtype=np.int32)
+    next_id = 1
+    min_px = MIN_REGION_IN2 * DPI * DPI
+    for c in np.unique(cluster[usable]):
+        comp, n = ndimage.label(usable & (cluster == c))
+        if n == 0:
+            continue
+        sizes = np.bincount(comp.ravel(), minlength=n + 1)
+        keep = np.where(sizes >= min_px)[0]
+        keep = keep[keep > 0]
+        if len(keep) == 0:
+            continue
+        mapping = np.zeros(n + 1, dtype=np.int32)
+        mapping[keep] = np.arange(next_id, next_id + len(keep))
+        mapped = mapping[comp]
+        labels = np.where(mapped > 0, mapped, labels)
+        next_id += len(keep)
+    if next_id == 1:
+        return []
+    # Everything else in the body (lines, text, slivers) joins its nearest region.
+    _, (iy, ix) = ndimage.distance_transform_edt(labels == 0, return_indices=True)
+    labels = np.where(body, labels[iy, ix], 0)
+
+    out = []
+    for rid in range(1, next_id):
+        mask = (labels == rid).astype(np.uint8)
+        if mask.sum() < min_px:
+            continue
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        for cnt in contours:
+            if cv2.contourArea(cnt) < min_px:
+                continue
+            approx = cv2.approxPolyDP(cnt, 1.5, True)[:, 0, :].astype(float)
+            if len(approx) < 3:
+                continue
+            pts = [(frame.x0 + (x + 0.5) / s, frame.y0 + (y + 0.5) / s) for x, y in approx]
+            poly = Polygon(pts).buffer(0)
+            m = mask.astype(bool) & ~lines
+            rgb = np.median(img[m], axis=0) / 255.0 if m.any() else np.array([1.0, 1.0, 1.0])
+            dominant = int(np.bincount(cluster[mask.astype(bool)]).argmax())
+            for piece in getattr(poly, "geoms", [poly]):
+                if piece.is_empty or piece.geom_type != "Polygon" or piece.area * s * s < min_px:
+                    continue
+                out.append({"geom": piece, "rgb": tuple(round(float(c), 4) for c in rgb), "cluster": dominant})
+    return out
+
+
+def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: set[str] | None,
+                  canon) -> list[dict]:
+    """A symbol for each region: the unit label inside it, else (when the region's
+    colour cluster carries exactly one label elsewhere) that label.
+
+    `canon(word) -> symbol | None` decides what counts as a unit label.
+    """
+    labelled = []
+    for wd in words:
+        if not (frame.x0 <= wd[0] and wd[2] <= frame.x1 and frame.y0 <= wd[1] and wd[3] <= frame.y1):
+            continue
+        sym = canon(wd)
+        if sym:
+            labelled.append((Point((wd[0] + wd[2]) / 2, (wd[1] + wd[3]) / 2), sym))
+    out = []
+    for r in regions:
+        hits = [sym for pt, sym in labelled if r["geom"].contains(pt)]
+        if hits:
+            out.append({"symbol": max(set(hits), key=hits.count), "how": "label"})
+        else:
+            out.append(None)
+    # An unlabelled region takes a label only from a labelled region of nearly the
+    # same colour, and only if no differently-labelled region is about as close:
+    # units in one colour family (Dakota and Mancos greens) must not borrow each
+    # other's names. Line drawings (all white) never borrow.
+    labs = [_lab(r["rgb"]) for r in regions]
+    for i, r in enumerate(regions):
+        if out[i]:
+            continue
+        near: dict[str, float] = {}
+        for j, o in enumerate(out):
+            if o and o["how"] == "label":
+                d = float(np.linalg.norm(labs[i] - labs[j]))
+                near[o["symbol"]] = min(near.get(o["symbol"], 1e9), d)
+        best = sorted(near.items(), key=lambda kv: kv[1])
+        white = labs[i][0] > 92 and abs(labs[i][1]) < 4 and abs(labs[i][2]) < 4
+        if (best and best[0][1] < BORROW_DELTA_E and not white and
+                (len(best) == 1 or best[1][1] > best[0][1] + BORROW_MARGIN)):
+            out[i] = {"symbol": best[0][0], "how": "region_colour"}
+        else:
+            out[i] = {"symbol": None, "how": "unmatched"}
+    return out
+
+
+BORROW_DELTA_E = 6.0
+BORROW_MARGIN = 6.0
+
+
+def _lab(rgb) -> np.ndarray:
+    px = np.array([[np.clip(np.array(rgb) * 255, 0, 255)]], dtype=np.uint8)
+    lab = cv2.cvtColor(px, cv2.COLOR_RGB2LAB)[0, 0].astype(float)
+    return np.array([lab[0] * 100 / 255, lab[1] - 128, lab[2] - 128])

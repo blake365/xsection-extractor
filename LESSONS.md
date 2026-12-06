@@ -137,3 +137,19 @@
   Beulah); accept only an exact unit_name.
 - Macrostrat has no "Lower/Upper X" intervals; map to Early/Late. Old maps'
   "Late Proterozoic" is Neoproterozoic.
+
+## Polygons from pixels
+
+- Lift text out of the linework *and* out of the colour regions: otherwise each
+  label (dark glyphs on a light fill) becomes a little region of its own.
+- Don't let a k-means cluster spread a label: two units in one colour family
+  (Dakota and Mancos greens) share a cluster, and "same cluster as a labelled
+  region" names Mancos slices Dakota. Borrow only from a near-identical colour,
+  with no rival label nearly as close; line drawings never borrow.
+- A plate's legend can be partial (OF-14-14's plate lists surficial units; the
+  bedrock ones are in the booklet). Keep text-layer labels the legend lacks, by
+  symbol; require OCR labels to match the legend.
+- Unit symbols start with an age letter; that alone rejects "Rocks", "River",
+  "Park" without a stoplist.
+- PyMuPDF's synthesized spaces follow glyph widths, which some fonts get wrong;
+  `TEXT_INHIBIT_SPACES` gives the PDF's real spaces.

@@ -23,7 +23,7 @@ re-editions of the same quad.
 | 3 | Read each section's frame: end labels, elevation axis, extent, VE | done (text layer and/or Tesseract) |
 | 4 | Put the trace on the ground: map-face corners → lon/lat, datum shift | done; traces on busy 1:100k scans still fail |
 | 5 | Self-check: section top surface vs 3DEP along the trace | done (`check`, `status`) |
-| 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | done for vector sections (`units.py`); scans not yet |
+| 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | vector sections done; scans and line drawings by segmentation (`regions.py`); folio strips not yet |
 | 7 | Review queue in backseat-admin; publish | statuses recorded (`needs_trace`, `qa_review`); no UI |
 
 ### How each stage copes with each kind of plate
@@ -274,3 +274,28 @@ Dotsero → Sawatch → Biotite granite.
 Not yet: units for scanned sections (no polygons there), MS-36's differently
 laid-out legend, descriptions that cover a whole suite (GMS-14 gives each Ashe
 unit the suite paragraph).
+
+### 2026-12-06 (night): unit polygons for scans and line drawings
+
+`regions.py` segments sections that have no vector fills. Inside the body
+(below the land surface, above the base, between the end lines): dark
+unsaturated linework is a barrier; text boxes are lifted out (their pixels join
+the surrounding region); colours are blurred (sigma 3 px at 200 dpi) to kill
+dot and dash patterns, clustered in Lab (k-means, k=10, clusters within ΔE 12
+merged); connected regions over 0.012 in² are kept and everything else joins its
+nearest region, so the body is fully partitioned. Regions become polygons in the
+same (d, z) as vector ones.
+
+Naming: the label inside a region (text-layer words decoded through symbol
+fonts; OCR words only if they match the legend); otherwise a label borrowed only
+from a labelled region within ΔE 6 with no differently-labelled region nearly as
+close (Dakota and Mancos greens had borrowed each other's names through a shared
+k-means cluster). The legend is read across all of a map's plates; boxes can be
+four-line paths and outline-only; text is taken with the PDF's own spaces (synthesized
+spaces split "Form ation" on OF-14-14); scans without vector boxes use a
+text-only legend (symbol, then a description with an age in parentheses).
+
+Share of section area with a symbol / a name: OF-98-03 95% / 85%; OF-14-14 most
+area has a symbol, named where the plate's legend lists it (its bedrock units
+Tw, Kmvu, Km… aren't on the plate); MS-36 ~70% / ~65%; OF-97-04 ~40% / ~20%
+(OCR); Skyland 0 (OCR can't read its labels). Folio strips: no polygons yet.

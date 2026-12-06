@@ -44,17 +44,60 @@ def _spans(page: pymupdf.Page, clip: pymupdf.Rect | None = None) -> list[dict]:
     return out
 
 
+def _line_text(line: dict) -> str:
+    return "".join(decode(ch["c"], sp["font"]) for sp in line["spans"] for ch in sp.get("chars", []))
+
+
 def _lines(page: pymupdf.Page) -> list[dict]:
-    """Text lines with their spans decoded, for reading legend descriptions."""
+    """Text lines with symbol fonts decoded, for reading legend descriptions.
+
+    Uses the PDF's own space characters: PyMuPDF's synthesized spaces come from
+    glyph widths, which some fonts get wrong ("Form ation"). PDFs with almost no
+    real spaces fall back to synthesized ones.
+    """
+    flags = pymupdf.TEXTFLAGS_RAWDICT | pymupdf.TEXT_INHIBIT_SPACES
+    real = page.get_text("rawdict", flags=flags)
+    n_real = sum(ch["c"] == " " for b in real["blocks"] for l in b.get("lines", [])
+                 for sp in l["spans"] for ch in sp["chars"])
+    n_chars = sum(len(sp["chars"]) for b in real["blocks"] for l in b.get("lines", []) for sp in l["spans"])
+    d = real if n_chars and n_real / n_chars > 0.05 else page.get_text("rawdict")
     out = []
-    for b in page.get_text("dict")["blocks"]:
+    for b in d["blocks"]:
         for line in b.get("lines", []):
-            text = "".join(decode(s["text"], s["font"]) for s in line["spans"])
-            if text.strip():
-                first = next((sp for sp in line["spans"] if sp["text"].strip()), line["spans"][0])
-                out.append({"bbox": pymupdf.Rect(line["bbox"]), "text": text.strip(),
+            text = re.sub(r"\s+", " ", _line_text(line)).strip()
+            if text:
+                first = next((sp for sp in line["spans"] if any(ch["c"].strip() for ch in sp.get("chars", []))),
+                             line["spans"][0])
+                out.append({"bbox": pymupdf.Rect(line["bbox"]), "text": text,
                             "bold": "bold" in first["font"].lower()})
     return out
+
+
+def read_text_legend(lines: list[dict]) -> list[dict]:
+    """Legend entries from text alone, for scans whose swatch boxes are pixels:
+    a short symbol, then on the same row a description with an age in parentheses."""
+    entries: dict[str, dict] = {}
+    rows = sorted(lines, key=lambda ln: (round(ln["bbox"].y1 / (0.04 * IN)), ln["bbox"].x0))
+    for i, ln in enumerate(rows):
+        words = ln["text"].split()
+        if not words:
+            continue
+        sym = words[0].strip(".,:;()[]")
+        rest = " ".join(words[1:])
+        if not SYMBOL_RE.match(sym) or len(sym) > 6 or not sym[0].isupper():
+            continue
+        if not rest:  # symbol alone on its line: description is the next piece on the row
+            nxt = [o for o in rows if o is not ln and abs(o["bbox"].y1 - ln["bbox"].y1) < 0.04 * IN
+                   and 0 < o["bbox"].x0 - ln["bbox"].x1 < 1.0 * IN]
+            if not nxt:
+                continue
+            rest = min(nxt, key=lambda o: o["bbox"].x0)["text"]
+        parsed = _parse(rest)
+        if parsed["age"] and len(parsed["name"]) >= 3:
+            prev = entries.get(sym)
+            if prev is None or len(parsed["description"]) > len(prev["description"]):
+                entries[sym] = {"symbol": sym, "fill": None, **parsed}
+    return list(entries.values())
 
 
 def _join(lines: list[str]) -> str:
@@ -89,18 +132,33 @@ def _parse(desc: str) -> dict:
     return {"name": head.strip(), "age": None, "description": body.strip()}
 
 
+def _is_box(d: dict) -> bool:
+    """A rectangle object, or four axis-aligned lines closing a rectangle."""
+    items = d["items"]
+    if all(it[0] == "re" for it in items):
+        return True
+    if len(items) == 1 and items[0][0] == "qu":
+        q = items[0][1]
+        return abs(q.ul.y - q.ur.y) < 0.5 and abs(q.ul.x - q.ll.x) < 0.5
+    if len(items) in (3, 4) and all(it[0] == "l" for it in items):
+        return all(abs(it[1].x - it[2].x) < 0.5 or abs(it[1].y - it[2].y) < 0.5 for it in items)
+    return False
+
+
 def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
     """Legend entries: symbol, swatch fill, and the parsed description beside it."""
     swatches = []
     for d in page.get_drawings():
         r = d["rect"]
-        if d.get("fill") is None or not d["items"] or any(it[0] != "re" for it in d["items"]):
+        if not d["items"] or not _is_box(d):
             continue
         if not (0.15 * IN < r.width < 0.8 * IN and 0.08 * IN < r.height < 0.65 * IN):
             continue
         if any(ex.intersects(r) for ex in exclude):
             continue
-        swatches.append((r, tuple(round(c, 4) for c in d["fill"][:3])))
+        # Outline-only boxes (line-drawing maps) have no colour to match on.
+        fill = tuple(round(c, 4) for c in d["fill"][:3]) if d.get("fill") is not None else None
+        swatches.append((r, fill))
     spans = _spans(page)
     lines = _lines(page)
     blocks = page.get_text("blocks")
@@ -147,6 +205,8 @@ def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
                 desc_lines.append(ln)
         desc_lines.sort(key=lambda ln: (round(ln["bbox"].y1 / (0.04 * IN)), ln["bbox"].x0))
         entry = {"symbol": symbol, "fill": fill, **_parse(_join([ln["text"] for ln in desc_lines]))}
+        if not entry["age"] and len(entry["name"].split()) < 2:
+            continue  # a label boxed by map linework, not a legend entry
         if not entry["age"]:
             # NCGS-style: an age bracket label to the left of a group of swatches.
             left = [ln for ln in lines if AGE_WORDS.search(ln["text"]) and len(ln["text"]) < 60
@@ -168,6 +228,49 @@ def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
     return list(entries.values())
 
 
+def canonical_symbol(text: str, known: set[str], strict: bool = False) -> str | None:
+    """A map-unit symbol from a label's text, tolerant of how age glyphs come out.
+
+    Geology fonts and OCR both mangle the Pennsylvanian IP and Cambrian Ꞓ:
+    `&e`, `[Pe`, `Pe` for IPe; `_s`, `Cs` for Ꞓs. With a legend, only its
+    symbols count; without one, only short symbol-shaped words.
+    """
+    t = text.strip(".,:;()[]{}'’ ")
+    if not t or len(t) > 8:
+        return None
+    cands = [t, t.replace("&", "IP").replace("_", "Ꞓ")]
+    if t[0] == "C":
+        cands.append("Ꞓ" + t[1:])
+    if t[:2] in ("[P", "|P", "lP", "1P", "]P", "!P", "IP", "lP"):
+        cands.append("IP" + t[2:])
+    if t[0] == "P":
+        cands.append("I" + t)
+    if t[:2] in ("Tr", "TR", "Ŧ"):
+        cands.append("TR" + t[2:])
+    for c in cands:
+        if c in known:
+            return c
+    # Not in the legend (a plate's legend can be partial): a text-layer label is
+    # still trusted if it is symbol-shaped; an OCR reading is not.
+    sym = cands[1]
+    if not strict and SYMBOL_RE.match(sym) and len(sym) <= 6 and sym[0] in AGE_LETTERS \
+            and (len(sym) <= 3 or not sym[1:].islower() or sym[:2] in ("Kd", "Km", "Jm", "Je", "Tb", "Ts")):
+        return sym
+    return None
+
+
+# First letters of map-unit symbols: the age (Quaternary, Tertiary, Cretaceous,
+# Jurassic, TRiassic, Permian, IPennsylvanian, Mississippian, Devonian,
+# Silurian, Ordovician, Cambrian, Z/Y/X/W Proterozoic-Archean, p€ Precambrian).
+AGE_LETTERS = set("QTKJPIMDSOꞒZYXWp")
+
+
+def decoded_words(page: pymupdf.Page, clip: pymupdf.Rect) -> list[tuple]:
+    """Text-layer words in a region with symbol fonts decoded, as word tuples."""
+    return [(sp["bbox"].x0, sp["bbox"].y0, sp["bbox"].x1, sp["bbox"].y1, decode(sp["text"], sp["font"]).strip())
+            for sp in _spans(page, clip=clip)]
+
+
 def _canonical(sym: str, known: set[str]) -> str | None:
     """Match a section label to a legend symbol (Cambrian is sometimes set as plain C)."""
     sym = sym.rstrip("?")
@@ -179,6 +282,8 @@ def _canonical(sym: str, known: set[str]) -> str | None:
 
 
 def _colour_dist(a, b) -> float:
+    if a is None or b is None:
+        return float("inf")
     return float(np.abs(np.array(a) - np.array(b)).sum())
 
 
@@ -197,7 +302,8 @@ def attribute(page: pymupdf.Page, frame: pymupdf.Rect, fills: list, legend: list
                 labels.append((Point((s["bbox"].x0 + s["bbox"].x1) / 2, (s["bbox"].y0 + s["bbox"].y1) / 2), c))
     by_colour: dict[tuple, list[str]] = {}
     for e in legend:
-        by_colour.setdefault(e["fill"], []).append(e["symbol"])
+        if e["fill"] is not None:
+            by_colour.setdefault(e["fill"], []).append(e["symbol"])
 
     def exact(rgb) -> list[str]:
         return [sym for fill, syms in by_colour.items() if _colour_dist(fill, rgb) < 0.02 for sym in syms]

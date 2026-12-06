@@ -94,7 +94,7 @@ def _polygons(rec: dict, links) -> tuple[list, list]:
             uid = sym
             if uid not in units:
                 e = named[sym]
-                units[uid] = {"id": uid, "symbol": sym, "fill": _hex(e["fill"]), "name": e["name"],
+                units[uid] = {"id": uid, "symbol": sym, "fill": _hex(e["fill"] or rgb), "name": e["name"],
                               "age": e["age"], "description": (e["description"] or "")[:600] or None,
                               **links(e["name"], e["age"])}
         else:
