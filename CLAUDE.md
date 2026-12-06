@@ -32,7 +32,12 @@ uv run bsgx fetch --id 87479                 # download a sheet listed in source
 uv run bsgx inspect --id 87479               # 2. find the plate and its sections
 uv run bsgx check --id 87479                 # 3–5. frame, georeference, compare with 3DEP
 uv run bsgx status --area glenwood           # every section and its QA status
+uv run bsgx publish [--pass-only]            # build ~/bsg-cross/publish: products, index, viewer
+uv run bsgx near --lat 39.58 --lon -107.19   # sections near a point, and what's beneath it
 ```
+
+`publish/index.html` is a static viewer over the published files (open it from
+disk). Product schema: `bsgx.section/1`, documented in `publish.py`.
 
 Tesseract (Homebrew) must be on PATH; scans and mixed plates are OCR'd at
 300 dpi on first use and cached under `~/bsg-cross/cache/ocr/`.

@@ -146,3 +146,41 @@ def status(area: str = typer.Option(None, help="Limit to one area slug.")):
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     print("\n" + ", ".join(f"{k}: {v}" for k, v in sorted(counts.items())))
+
+
+@app.command()
+def publish(
+    review: bool = typer.Option(True, "--review/--pass-only", help="Include sections in review."),
+):
+    """Build publish/: one product per section, index.geojson, and the viewer."""
+    from .publish import PUBLISH_DIR
+    from .publish import publish as build
+    from .viewer import write_viewer
+
+    conn = db.connect()
+    statuses = ("qa_pass", "qa_review") if review else ("qa_pass",)
+    manifest = build(conn, statuses)
+    page = write_viewer(PUBLISH_DIR, manifest)
+    print(json.dumps(manifest, indent=1))
+    print(f"viewer: {page}")
+
+
+@app.command()
+def near(
+    lat: float = typer.Option(..., help="Latitude."),
+    lon: float = typer.Option(..., help="Longitude."),
+    radius_km: float = typer.Option(2.0, help="Search radius."),
+):
+    """Published sections near a point, and what's beneath it on each."""
+    from .query import near as query
+
+    hits = query(lat, lon, radius_km * 1000)
+    if not hits:
+        print("no published section within that radius")
+    for h in hits:
+        print(f"{h['title']}  [{h['status']}]")
+        print(f"   {h['distance_m']:.0f} m from the line, {h['along_m'] / 1000:.2f} of {h['length_m'] / 1000:.1f} km "
+              f"along; land surface {h['surface_m']:.0f} m")
+        for c in h["column"]:
+            u = h["units"][c["unit"]]
+            print(f"     {u['name'] or u['id']} ({u['fill']}): {c['top_m']:.0f} → {c['bottom_m']:.0f} m")

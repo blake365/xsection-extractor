@@ -1,0 +1,229 @@
+"""Publish: compact, app-facing section products built from the pipeline records.
+
+The pipeline record (out/<id>/<sha>/<label>.json) is for review and
+reproduction: page coordinates, map-face fits, diagnostics. A product is what
+an app or API serves: the section's line in lon/lat (A→A′), its land surface
+and the 3DEP ground in metres along the line, unit polygons, an image of the
+section placed in the same coordinates, and source, licence and QA.
+
+    publish/
+      manifest.json          schema, counts, licences
+      index.geojson          every section line, for location queries
+      sections/<id>.json     one product per section
+      img/<id>.png           the section as printed, placed by `image.extent`
+
+Building this is local. Anything leaving the machine (R2/D1, the app) must
+come from sheets whose licence is verified; `source.licence_verified` says so.
+"""
+
+import json
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+import pymupdf
+from shapely.geometry import Polygon
+
+from .config import HOME
+from .georef import PageToLonLat, to_nad83
+from .pdfgeom import PT_PER_IN as IN
+from .section import axis_from_dict
+
+SCHEMA = "bsgx.section/1"
+PUBLISH_DIR = HOME / "publish"
+FT = 0.3048
+PROFILE_POINTS = 200
+SIMPLIFY_M = 5.0
+IMAGE_DPI = 150
+UNVERIFIED = {"unverified", "", None}
+
+
+def _page(conn: sqlite3.Connection, rec: dict) -> pymupdf.Page:
+    """The plate page the record's coordinates refer to (re-laid if it was rescaled)."""
+    row = conn.execute("SELECT path FROM sheets WHERE sha256 = ?", (rec["sheet_sha256"],)).fetchone()
+    src = pymupdf.open(row["path"])[rec["page"]]
+    k = rec.get("plate", {}).get("page_scale")
+    if not k:
+        return src
+    doc = pymupdf.open()
+    page = doc.new_page(width=src.rect.width / k, height=src.rect.height / k)
+    page.show_pdf_page(page.rect, src.parent, src.number)
+    page._bsgx_keep = (doc, src)  # keep both documents alive with the page
+    return page
+
+
+def _line_lonlat(rec: dict) -> list[list[float]]:
+    pts = np.array(rec["trace"]["trace_pt"], dtype=float)
+    lon, lat = PageToLonLat(rec["map_face"]["corners_pt"], rec["bounds"])(pts[:, 0], pts[:, 1])
+    lon, lat, _ = to_nad83(lon, lat, rec["datum"]["epsg"] or 4267)
+    line = [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon, lat)]
+    return line[::-1] if _reversed(rec) else line
+
+
+def _reversed(rec: dict) -> bool:
+    return "reversed_by_dem" in (rec["trace"].get("method") or "")
+
+
+def _profiles(rec: dict) -> tuple[list, list]:
+    """Land surface (from the section) and 3DEP ground, [d_m, z_m] from the A end."""
+    d = np.array(rec["profile"]["distance_m"], dtype=float)
+    sec = np.array(rec["profile"]["section_ft"], dtype=float) * FT
+    dem = np.array(rec["profile"]["dem_ft"], dtype=float) * FT
+    if _reversed(rec):
+        d, sec, dem = d[-1] - d[::-1], sec[::-1], dem[::-1]
+    idx = np.unique(np.linspace(0, len(d) - 1, PROFILE_POINTS).round().astype(int))
+    surf = [[round(float(d[i]), 1), round(float(sec[i]), 1)] for i in idx]
+    ground = [[round(float(d[i]), 1), round(float(dem[i]), 1)] for i in idx if not np.isnan(dem[i])]
+    return surf, ground
+
+
+def _polygons(rec: dict) -> tuple[list, list]:
+    """Unit polygons in (d_m, z_m), simplified; one placeholder unit per fill colour.
+
+    Unit identity (symbol, name, age, description) is step 6; until then a unit
+    is just its colour on the plate.
+    """
+    units: dict[tuple, str] = {}
+    out = []
+    for p in rec.get("polygons", []):
+        rgb = tuple(p["fill_rgb"])
+        uid = units.setdefault(rgb, f"u{len(units) + 1}")
+        ring = [(x, z * FT) for x, z in p["exterior"]]
+        if len(ring) < 3:
+            continue
+        poly = Polygon(ring).buffer(0).simplify(SIMPLIFY_M, preserve_topology=True)
+        for g in getattr(poly, "geoms", [poly]):
+            if g.is_empty or g.geom_type != "Polygon" or g.area < 50:
+                continue
+            out.append({"unit": uid, "ring": [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords]})
+    unit_list = [{"id": uid, "fill": "#%02x%02x%02x" % tuple(int(round(c * 255)) for c in rgb),
+                  "symbol": None, "name": None} for rgb, uid in units.items()]
+    return unit_list, out
+
+
+def _axis_image(page: pymupdf.Page, rec: dict, path: Path) -> dict:
+    """The printed section, cropped at its frame, placed in (d, z)."""
+    s = rec["section"]
+    frame = pymupdf.Rect(s["frame_pt"])
+    page.get_pixmap(dpi=IMAGE_DPI, clip=frame).save(path)
+    ax = axis_from_dict(s["axis"])
+    sx0, sx1 = s["extent_x_pt"]
+    L = rec["trace"]["length_m"]
+    d_of = lambda x: (x - sx0) / (sx1 - sx0) * L
+    return {"href": f"img/{path.name}",
+            "extent": {"d0": round(d_of(frame.x0), 1), "d1": round(d_of(frame.x1), 1),
+                       "z_top": round(float(ax.elev_ft(frame.y0)) * FT, 1),
+                       "z_bottom": round(float(ax.elev_ft(frame.y1)) * FT, 1)}}
+
+
+def _strip_image(page: pymupdf.Page, rec: dict, path: Path) -> dict:
+    """A folio strip straightened out: columns along the line, rows from the sky
+    edge (top) down to sea level."""
+    from PIL import Image
+
+    from .raster import render
+
+    s = rec["section"]
+    p0, p1 = (np.array(p) for p in s["trace_pt"])
+    q0, q1 = (np.array(p) for p in s["sealevel_pt"])
+    img = render(page, IMAGE_DPI)
+    k = IMAGE_DPI / 72.0
+    ncols = max(2, int(np.hypot(*(p1 - p0)) * k))
+    nrows = max(2, int(np.hypot(*(q0 - p0)) * k))
+    t = np.linspace(0, 1, ncols)[None, :, None]
+    f = np.linspace(0, 1, nrows)[:, None, None]
+    top = p0 + t * (p1 - p0)
+    bot = q0 + t * (q1 - q0)
+    xy = ((1 - f) * top + f * bot) * k
+    xi = np.clip(xy[..., 0].round().astype(int), 0, img.shape[1] - 1)
+    yi = np.clip(xy[..., 1].round().astype(int), 0, img.shape[0] - 1)
+    Image.fromarray(img[yi, xi]).save(path)
+    height_m = np.hypot(*(q0 - p0)) / IN * rec["map"]["scale"] * 0.0254
+    return {"href": f"img/{path.name}",
+            "extent": {"d0": 0.0, "d1": round(rec["trace"]["length_m"], 1),
+                       "z_top": round(float(height_m), 1), "z_bottom": 0.0}}
+
+
+def build_product(conn: sqlite3.Connection, rec: dict, out: Path) -> dict:
+    m = conn.execute("SELECT * FROM maps WHERE ngmdb_id = ?", (rec["ngmdb_id"],)).fetchone()
+    sheet = conn.execute("SELECT url, licence, publisher FROM sheets WHERE sha256 = ?",
+                         (rec["sheet_sha256"],)).fetchone()
+    pid = f"ngmdb-{rec['ngmdb_id']}-{rec['label']}"
+    surf, ground = _profiles(rec)
+    units, polygons = _polygons(rec)
+    img_path = out / "img" / f"{pid}.png"
+    page = _page(conn, rec)
+    if "sealevel_pt" in rec["section"]:
+        image = _strip_image(page, rec, img_path)
+    elif "frame_pt" in rec["section"]:
+        image = _axis_image(page, rec, img_path)
+    else:
+        image = None
+    q = rec["qa"]
+    authors = (m["authors"] or "").strip()
+    credit = f"{authors}{', ' if authors else ''}{m['year']}, {m['title']}. {m['publisher'] or sheet['publisher']}"
+    if m["series"]:
+        credit += f", {m['series']}"
+    return {
+        "schema": SCHEMA,
+        "id": pid,
+        "label": rec["label"],
+        "title": f"{m['title']} — section {rec['label']}–{rec['label']}′",
+        "line": {"type": "LineString", "coordinates": _line_lonlat(rec)},
+        "length_m": round(rec["trace"]["length_m"], 1),
+        "vertical": {"units": "m", "datum": "sea level", "exaggeration_printed":
+                     round(rec.get("scales", {}).get("vertical_exaggeration", 1.0), 2)},
+        "surface": surf,
+        "ground": ground,
+        "units": units,
+        "polygons": polygons,
+        "image": image,
+        "source": {
+            "ngmdb_id": rec["ngmdb_id"], "title": m["title"], "authors": m["authors"],
+            "publisher": m["publisher"] or sheet["publisher"], "series": m["series"],
+            "year": m["year"], "scale": m["scale"], "url": sheet["url"],
+            "licence": sheet["licence"], "licence_verified": sheet["licence"] not in UNVERIFIED,
+            "credit": credit,
+        },
+        "qa": {"status": q["status"], "corr": round(q["corr_at_best_offset"], 3),
+               "rmse_m": round(q["rmse_at_best_offset_ft"] * FT, 1),
+               "offset_m": q["best_offset_m"], "reasons": q.get("reasons", []),
+               "trace_method": rec["trace"]["method"]},
+    }
+
+
+def publish(conn: sqlite3.Connection, statuses: tuple[str, ...] = ("qa_pass", "qa_review"),
+            out: Path = PUBLISH_DIR) -> dict:
+    (out / "sections").mkdir(parents=True, exist_ok=True)
+    (out / "img").mkdir(parents=True, exist_ok=True)
+    for old in list((out / "sections").glob("*.json")) + list((out / "img").glob("*.png")):
+        old.unlink()
+    rows = conn.execute(
+        f"SELECT record_path FROM sections WHERE status IN ({','.join('?' * len(statuses))})", statuses
+    ).fetchall()
+    products, features = [], []
+    for r in rows:
+        rec = json.loads(Path(r["record_path"]).read_text())
+        prod = build_product(conn, rec, out)
+        (out / "sections" / f"{prod['id']}.json").write_text(json.dumps(prod, separators=(",", ":")))
+        products.append(prod)
+        features.append({
+            "type": "Feature", "geometry": prod["line"],
+            "properties": {"id": prod["id"], "title": prod["title"], "label": prod["label"],
+                           "status": prod["qa"]["status"], "corr": prod["qa"]["corr"],
+                           "year": prod["source"]["year"], "scale": prod["source"]["scale"],
+                           "length_m": prod["length_m"], "href": f"sections/{prod['id']}.json"},
+        })
+    (out / "index.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": features}))
+    counts = {s: sum(1 for p in products if p["qa"]["status"] == s) for s in statuses}
+    manifest = {
+        "schema": SCHEMA,
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "sections": len(products),
+        "by_status": counts,
+        "licences": sorted({p["source"]["licence"] or "unknown" for p in products}),
+        "unverified_licence_sections": sum(1 for p in products if not p["source"]["licence_verified"]),
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    return manifest | {"products": products}

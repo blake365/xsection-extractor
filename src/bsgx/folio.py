@@ -93,6 +93,8 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
         u, nrm = strip["u"], strip["n"]
         p0 = (c + strip["t0"] * u + strip["d_line"] * nrm) / s
         p1 = (c + strip["t1"] * u + strip["d_line"] * nrm) / s
+        q0 = (c + strip["t0"] * u + strip["d0"] * nrm) / s   # sea level under p0
+        q1 = (c + strip["t1"] * u + strip["d0"] * nrm) / s
         heights_in = strip["heights_px"] / dpi
         # A strip whose highest point is under 0.1 in (1,000 ft at 1:125k) is a
         # margin sliver, not a section.
@@ -108,6 +110,7 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
             "label_source": "folio_strip",
             "surface_method": "folio_strip",
             "trace_pt": [p0.tolist(), p1.tolist()],
+            "sealevel_pt": [q0.tolist(), q1.tolist()],
             "profile_t": strip["t"].tolist(),
             "profile_ft": (heights_in * scale / 12.0).tolist(),
             "strip": {"length_in": float((strip["t1"] - strip["t0"]) / dpi), "angle_deg": float(

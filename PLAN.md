@@ -217,3 +217,37 @@ need a trace. C-97-A's bent drill-hole lines remain out of reach.
 
 Totals, both areas: see `bsgx status`. A full 18-map run takes ~10 min with the
 caches warm; a folio's first run is 5–10 min, nearly all 3DEP requests.
+
+### 2026-12-06 (late): publish step, viewer, location query
+
+`bsgx publish` turns pipeline records (qa_pass + qa_review by default) into
+products, schema `bsgx.section/1` (`publish.py`): the line as GeoJSON in lon/lat
+(every vertex, A→A′, reversed when 3DEP chose the direction), land surface and
+3DEP ground as [d_m, z_m], unit polygons in metres simplified at 5 m with one
+placeholder unit per fill colour (names wait for step 6), the printed section as
+an image with its extent in (d, z) (folio strips straightened between the line
+and sea level), source with credit line and licence, and QA. Plus
+`index.geojson` (all lines) and `manifest.json`. 18 products: ~10 KB of JSON
+each, 5.5 MB of 150 dpi PNGs in all. 10 of 18 come from sheets with unverified
+licences and say so.
+
+`publish/index.html` is a static viewer (MapLibre + SVG) over those files only.
+Clicking the map runs the "near" query in the browser and marks the point on
+the section with the units beneath it. `bsgx near` is the same query in Python.
+
+## API (proposed, not built)
+
+For the app, on ridecast-server, additive and fail-open:
+
+- Storage: D1 `xsec_sections` (id, ngmdb_id, label, status, bbox columns,
+  length_m, scale, year, licence_verified, line GeoJSON, R2 key); R2
+  `xsec/sections/<id>.json` and `xsec/img/<id>.webp`.
+- `GET /xsec/near?lat&lon&radius_m` — bbox prefilter in SQL, exact distance and
+  along-line position in the Worker, surface and unit column at that point
+  (what `bsgx near` returns).
+- `POST /xsec/route` with a route polyline — sections the route crosses or runs
+  along, with where; for attaching sections to routes at analysis time.
+- `GET /xsec/sections/:id` — the product; `GET /xsec/index.geojson?bbox=` — the
+  map layer.
+- Only `qa_pass` sections from licence-verified sheets are served to clients;
+  review sections stay admin-only.
