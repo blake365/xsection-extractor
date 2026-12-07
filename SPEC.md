@@ -579,7 +579,7 @@ has, and what this spec adds.
    dashed faults are the weakest case). Heavy lines measured from pixels
    could add candidates for the model to check on scans that draw faults
    heavier; folio strips draw faults at contact weight, so there it has to
-   stay the model.
+   stay the model. Known weaknesses, measured: `FAULT_DETECTION.md`.
 2. **Fault motion.** Half-arrows and bar-and-ball marks give the sense of
    movement; they are counted, not read.
 3. **GeMS shapefile version.** GeMS submissions require an open shapefile
