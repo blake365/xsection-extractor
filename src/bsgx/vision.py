@@ -310,3 +310,89 @@ LEGEND_BOXES = (
     "glyph as 'Ꞓ' and the Archean ligature as 'AR'), the unit name printed under or beside the box, and the "
     "centre of the box in pixels of this image. Skip boxes cut off by the image's top or bottom edge. Reply "
     "with ONLY a JSON array of {\"symbol\": str, \"name\": str, \"x\": int, \"y\": int}.")
+
+
+# ---------------------------------------------------------------- faults
+
+FAULTS_FIND = (
+    "List every FAULT drawn in it: a line along which the rock layers are displaced. Faults cut across the "
+    "layering; they may be straight or sweep and curve (flattening with depth, bending along a thrust), may run "
+    "past the section's base or above the land surface, and are often marked with half-arrows showing the "
+    "movement. Do NOT list contacts between units, the land surface, thin rock bands or dikes (they carry unit "
+    "labels), patterns inside units, or the section's border. For each fault give 3 to 10 points along it, in "
+    "order from one end to the other, close enough together to follow its shape (one entry per piece if a fault "
+    "runs into another piece). Reply with ONLY a JSON array of "
+    "{\"points\": [[x, y], ...], \"arrows\": bool}, in pixels of this image; reply [] if there are none.")
+
+FAULTS_VERIFY = (
+    "Numbered magenta lines mark candidate faults. Say what the printed line under each one is: \"fault\" "
+    "only if it displaces or cuts off the rock layers, or carries half-arrows showing movement, or runs past "
+    "the section's base or above the land surface; \"band\" if it is a thin rock unit (a pair of parallel "
+    "lines, or a dark strip, usually with a unit symbol printed where it reaches the land surface); "
+    "\"contact\" if it is a boundary between two units that follows or wraps the layering, or the edge of an "
+    "intrusive body; \"blank edge\" if it is the edge of a blank (unshaded) area; otherwise \"other\". "
+    "Reply with ONLY a JSON array of {\"n\": int, \"kind\": str, \"why\": str}.")
+
+LEGEND_FAULTS = (
+    "It is part of a geologic map legend. Does it include a symbol for faults (a line symbol labelled fault, "
+    "faults, thrust fault, or similar)? Reply with ONLY a JSON object {\"faults\": bool}.")
+
+
+def legend_has_faults(img: np.ndarray) -> bool | None:
+    """Whether a legend column lists a fault symbol (None without a backend)."""
+    if not available():
+        return None
+    packed, _, n = _pack(img, int(np.ceil(img.shape[0] / max(1, round((img.shape[0] / max(img.shape[1], 1)) ** 0.5))))
+                         + 120, overlap=120, along_x=False)
+    got = ask_image(_png(packed), LEGEND_FAULTS)
+    return bool(got.get("faults")) if isinstance(got, dict) else None
+
+
+def find_faults(img: np.ndarray) -> list[dict] | None:
+    """Faults in a section image (land surface up): a listing pass, then a
+    check of each candidate drawn back onto the image. Returns guide polylines
+    in `img` pixels, {"points", "arrows", "why"}; None without a backend.
+
+    A first pass alone confirms straight contacts and the edges of blank areas
+    as faults; the check, against what makes a line a fault, drops most of
+    those. Callers should only ask where the map's legend has a fault symbol.
+    """
+    if not available():
+        return None
+    h, w = img.shape[:2]
+    piece = min(w, 1400)
+    packed, back, n = _pack(img, piece, overlap=min(160, piece // 4), along_x=True)
+    ph, pw = packed.shape[:2]
+    intro = (f"The image ({pw}x{ph} px) shows one long geologic cross section cut into {n} piece(s), stacked top "
+             f"to bottom with white gaps; pieces overlap a little. " if n > 1 else
+             f"The image ({pw}x{ph} px) is a geologic cross section. ")
+    got = ask_image(_png(packed), intro + FAULTS_FIND)
+    cands = []
+    for g in got if isinstance(got, list) else []:
+        try:
+            pts = [(int(p[0]), int(p[1])) for p in g["points"]]
+        except (KeyError, TypeError, ValueError, IndexError):
+            continue
+        if len(pts) >= 2:
+            cands.append({"points": pts, "arrows": bool(g.get("arrows"))})
+    if not cands:
+        return []
+    vis = packed.copy()
+    for i, c in enumerate(cands, start=1):
+        cv2.polylines(vis, [np.array(c["points"], np.int32)], False, (255, 0, 255), 2)
+        top = min(c["points"], key=lambda p: p[1])
+        cv2.putText(vis, str(i), (top[0] + 4, top[1] + 12), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 0, 200), 2)
+    verdicts = ask_image(_png(vis), f"The image shows a geologic cross section (in {n} stacked piece(s)). "
+                         + FAULTS_VERIFY)
+    keep = {}
+    for v in verdicts if isinstance(verdicts, list) else []:
+        try:
+            if str(v.get("kind", "")).strip().lower() == "fault":
+                keep[int(v["n"])] = str(v.get("why") or "")
+        except (TypeError, ValueError, AttributeError):
+            continue
+    out = []
+    for i, c in enumerate(cands, start=1):
+        if i in keep:
+            out.append({"points": [back(x, y) for x, y in c["points"]], "arrows": c["arrows"], "why": keep[i]})
+    return out

@@ -425,8 +425,8 @@ draft format (`xsection/1.0-draft`, working name):
   its strat names, intervals and sources, and the open questions include how
   to link to its legend entries.
 
-Next: build the exporters to the spec, then send a sample package (the USGS
-folio strips) to Daven for comment before the app API.
+Next: build the exporters to the spec. (Later, 2026-12-06: no outreach to
+Macrostrat planned; the open release is for anyone who wants it.)
 
 ### 2026-12-06 (night): naming, licences, faults on vector plates
 
@@ -452,4 +452,23 @@ folio strips) to Daven for comment before the app API.
 
 Next options: faults on scans and folio strips (pixel line thickness, with a
 vision check), or the GeoPackage/GeMS exporter.
+
+### 2026-12-06 (night): faults on scans and folio strips; curved faults
+
+- Folio strips draw faults at contact weight, so line weight can't find them.
+  A vision model does, in two passes (list faults as points along each; then,
+  shown the candidates numbered, class each as fault / band / contact / blank
+  edge), only where the map's legend has a fault symbol (Pisgah's has none).
+- Each fault is traced along the printed line, not fitted straight: faults
+  sweep (listric faults, thrusts). A dynamic-programming path along the
+  model's points, extended by following the ink, with hooks onto contacts cut
+  off. Lines with a parallel partner (thin band edges) are dropped unless the
+  model saw movement arrows. Vector strokes now sample PDF curves too.
+- Synthetic check: a listric fault, a sweeping thrust and a straight fault,
+  from 3- or 6-point guides 10 px off, traced within ~1 px mean.
+- Found: OF-97-04 5 of its 7 faults, OF-14-14 4, Skyland 3, Asheville S1 2;
+  the earlier false hits (Roan bands on Asheville S6 and Mount Mitchell S1, a
+  contact on Asheville S4) are gone. Vector plates unchanged. 37 faults
+  published: 18 by legend style, 5 by line weight, 14 by vision model.
+- Outreach: Blake won't approach Macrostrat; the open release is for anyone.
 

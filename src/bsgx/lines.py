@@ -23,10 +23,11 @@ import re
 
 import numpy as np
 import pymupdf
-from shapely.geometry import LineString, MultiLineString, Point
+from shapely.geometry import LineString, Point
 from shapely.ops import linemerge, unary_union
 
 from .pdfgeom import PT_PER_IN as IN
+from .pdfgeom import subpaths
 
 # Legend entries for line symbols that are faults (GeMS Type terms on the right).
 FAULT_ENTRY = re.compile(
@@ -109,24 +110,15 @@ def merge_line_legends(legends: list[dict]) -> dict:
 # ---------------------------------------------------------------- strokes
 
 def _path_lines(d) -> list[LineString]:
-    """A drawing's strokes as polylines (consecutive segments joined)."""
-    out, cur = [], []
-    for it in d["items"]:
-        if it[0] == "l":
-            a, b = it[1], it[2]
-        elif it[0] == "c":
-            a, b = it[1], it[4]
-        else:
-            continue
-        if cur and math.dist(cur[-1], (a.x, a.y)) < 0.01:
-            cur.append((b.x, b.y))
-        else:
-            if len(cur) >= 2:
-                out.append(LineString(cur))
-            cur = [(a.x, a.y), (b.x, b.y)]
-    if len(cur) >= 2:
-        out.append(LineString(cur))
-    return [g for g in out if g.length > 0]
+    """A drawing's strokes as polylines, Bézier curves sampled (faults sweep:
+    a chord would straighten a listric fault)."""
+    out = []
+    for pts in subpaths(d):
+        if len(pts) >= 2:
+            g = LineString(pts)
+            if g.length > 0:
+                out.append(g)
+    return out
 
 
 def section_strokes(page: pymupdf.Page, frame: pymupdf.Rect, extent_x: tuple, surface_pt: list,
@@ -445,4 +437,303 @@ def _line(g: LineString, gems_type: str, how: str, fault: dict | None = None) ->
         "FaultName": fault.get("FaultName") if fault else None,
         "LegendText": fault.get("legend_text") if fault else None,
         "MotionArrows": fault.get("motion_arrows", 0) if fault else None,
+        "Notes": f"vision model: {fault['why']}" if fault and fault.get("why") else None,
     }
+
+
+# ---------------------------------------------------------------- faults on scans and strips
+
+def linework(img: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Dark linework of an image and each pixel's stroke thickness (px)."""
+    from scipy import ndimage
+
+    lum = img.mean(axis=2)
+    sat = img.max(axis=2).astype(int) - img.min(axis=2)
+    dark = (lum < np.percentile(lum, 95) - 100) & (sat < 100)
+    return dark, 2 * ndimage.distance_transform_edt(dark)
+
+
+def trace_fault(dark: np.ndarray, thick: np.ndarray, points, dpi: int, half_in: float = 0.08) -> list | None:
+    """The printed fault line along a model-given guide polyline, as image-pixel
+    points; None if no printed line follows the guide.
+
+    Faults sweep (listric faults flatten with depth, thrusts curve), so the
+    line is traced, not fitted: stations every couple of pixels along the
+    guide (extended a little past its ends), offsets across it within a
+    corridor, and a dynamic-programming path that stays on dark ink (thicker
+    ink weighs more: scans draw faults heavier than contacts) while moving at
+    most two pixels sideways per station. The fault is the longest stretch of
+    that path that stays on ink, allowing short breaks (dashes, crossings)."""
+    from scipy import ndimage
+
+    h, w = dark.shape
+    P = np.asarray(points, float)
+    if len(P) < 2:
+        return None
+    seg = np.hypot(*np.diff(P, axis=0).T)
+    P = np.vstack([P[0], P[1:][seg > 0]])
+    if len(P) < 2 or seg.sum() < 0.1 * dpi:
+        return None
+    ext = 0.15 * dpi
+    t0 = (P[1] - P[0]) / np.linalg.norm(P[1] - P[0])
+    t1 = (P[-1] - P[-2]) / np.linalg.norm(P[-1] - P[-2])
+    P = np.vstack([P[0] - ext * t0, P, P[-1] + ext * t1])
+    cum = np.r_[0.0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+    step = max(1.0, dpi / 150.0)
+    s = np.arange(0.0, cum[-1], step)
+    xs, ys = np.interp(s, cum, P[:, 0]), np.interp(s, cum, P[:, 1])
+    # tangents, smoothed over ~0.05 in so the guide's corners don't kink the normals
+    win = max(3, int(0.05 * dpi / step) | 1)
+    kern = np.ones(win) / win
+    tx = np.convolve(np.gradient(xs), kern, mode="same")
+    ty = np.convolve(np.gradient(ys), kern, mode="same")
+    tn = np.hypot(tx, ty)
+    tn[tn == 0] = 1.0
+    nx, ny = -ty / tn, tx / tn
+    K = max(3, int(half_in * dpi))
+    ks = np.arange(-K, K + 1)
+    X = xs[:, None] + ks[None, :] * nx[:, None]
+    Y = ys[:, None] + ks[None, :] * ny[:, None]
+    inside = (X >= 0) & (X <= w - 1) & (Y >= 0) & (Y <= h - 1)
+    D = ndimage.map_coordinates(dark.astype(np.float32), [Y, X], order=1, mode="constant")
+    T = ndimage.map_coordinates(thick.astype(np.float32), [Y, X], order=1, mode="constant")
+    score = D * (1.0 + np.minimum(T, 0.03 * dpi) / (0.01 * dpi))
+    score[~inside] = 0.0
+    # a mild preference for the model's guide, so a continuous contact beside
+    # a dashed fault doesn't win on ink alone
+    score -= 0.4 * (np.abs(ks)[None, :] / K)
+    # Viterbi: the best path across offsets, at most 2 px sideways per station
+    n, m = score.shape
+    V = score[0].copy()
+    back = np.zeros((n, m), dtype=np.int32)
+    idx = np.arange(m)
+    lam = 0.15
+    for i in range(1, n):
+        best = np.full(m, -np.inf)
+        arg = np.zeros(m, dtype=np.int32)
+        for dk in (-2, -1, 0, 1, 2):
+            shifted = np.roll(V, dk) - lam * abs(dk)        # V[k - dk]
+            if dk > 0:
+                shifted[:dk] = -np.inf
+            elif dk < 0:
+                shifted[dk:] = -np.inf
+            better = shifted > best
+            best[better] = shifted[better]
+            arg[better] = (idx - dk)[better]
+        V = best + score[i]
+        back[i] = arg
+    path = np.empty(n, dtype=np.int32)
+    path[-1] = int(np.argmax(V))
+    for i in range(n - 1, 0, -1):
+        path[i - 1] = back[i, path[i]]
+    rows = np.arange(n)
+    px, py = X[rows, path], Y[rows, path]
+    on = D[rows, path] > 0.5
+    # the longest stretch on ink, allowing breaks of up to 0.03 in
+    gap_max = max(1, int(0.03 * dpi / step))
+    best_run, start, last_on = (0, -1), None, None
+    for i in range(n):
+        if on[i]:
+            if start is None or i - last_on > gap_max:
+                start = i
+            last_on = i
+            if last_on - start > best_run[1] - best_run[0]:
+                best_run = (start, last_on)
+    a, b = best_run
+    if b < 0 or (b - a) * step < 0.15 * dpi or on[a:b + 1].mean() < 0.75:
+        return None
+    pts = np.c_[px[a:b + 1], py[a:b + 1]]
+    # A few guide points can cut a fault's corners (a listric fault turning
+    # steep near the surface), leaving part of it outside the corridor, where
+    # the path slides along whatever ink is left (a contact). Cut that back,
+    # then follow the ink on from both ends.
+    cut = min(int(0.1 * dpi / step), len(pts) // 4)
+    if cut:
+        pts = pts[cut:len(pts) - cut]
+    guide = LineString(np.asarray(points, float))
+    span = max(2, min(int(0.04 * dpi / step), len(pts) // 3))
+    head = _walk(dark, thick, pts[-1], pts[-1] - pts[max(0, len(pts) - 1 - span)], guide, dpi)
+    tail = _walk(dark, thick, pts[0], pts[0] - pts[min(len(pts) - 1, span)], guide, dpi)
+    pts = np.vstack([tail[::-1], pts, head]) if len(tail) or len(head) else pts
+    return [tuple(p) for p in _trim_hooks(pts, dpi).tolist()]
+
+
+def _trim_hooks(pts: np.ndarray, dpi: int) -> np.ndarray:
+    """Cut a hook off either end: where a fault meets a contact the trace can
+    turn onto it for a short way. Faults curve gradually; a turn of more than
+    ~50° within the last 0.15 in (or quarter of the trace) is the contact."""
+    def heading(a, b):
+        v = b - a
+        n = np.linalg.norm(v)
+        return v / n if n else v
+
+    for _ in range(2):
+        if len(pts) < 6:
+            return pts
+        cum = np.r_[0.0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
+        total = cum[-1]
+        look = min(0.15 * dpi, total / 4)
+        if look < 0.02 * dpi:
+            return pts
+        body = heading(pts[np.searchsorted(cum, look)], pts[np.searchsorted(cum, total - look)])
+        # from the end: the last point still heading the body's way
+        for end in (0, 1):
+            idx = range(len(pts) - 1, 0, -1) if end else range(0, len(pts) - 1)
+            cut = None
+            for i in idx:
+                if (cum[i] if not end else total - cum[i]) > look:
+                    break
+                j = i + 1 if not end else i - 1
+                seg = heading(pts[i], pts[j]) if not end else heading(pts[j], pts[i])
+                if float(np.dot(seg, body)) < math.cos(math.radians(50)):
+                    cut = i
+            if cut is not None:
+                pts = pts[cut + 1:] if not end else pts[:cut]
+    return pts
+
+
+def band_edge(dark: np.ndarray, pts, dpi: int) -> bool:
+    """Whether a traced line is one edge of a thin rock band (Roan gneiss in the
+    folios is drawn as two parallel dark lines): along most of its length a
+    second dark line runs beside it at a steady offset, on the same side."""
+    P = np.asarray(pts, float)
+    if len(P) < 6:
+        return False
+    h, w = dark.shape
+    d = np.gradient(P, axis=0)
+    n = np.linalg.norm(d, axis=1)
+    n[n == 0] = 1.0
+    nrm = np.c_[-d[:, 1] / n, d[:, 0] / n]
+    offs = np.arange(1, int(0.08 * dpi) + 1)
+    hits = []
+    for side in (1, -1):
+        found = []
+        for p, v in zip(P[::2], nrm[::2]):
+            q = p[None, :] + side * offs[:, None] * v[None, :]
+            xs = np.clip(q[:, 0].round().astype(int), 0, w - 1)
+            ys = np.clip(q[:, 1].round().astype(int), 0, h - 1)
+            ray = dark[ys, xs]
+            # step off the line's own ink (heavy faults are ~6 px wide), cross a
+            # gap of paper, then look for a second line within 0.06 in
+            off_ink = np.nonzero(~ray)[0]
+            if not len(off_ink):
+                found.append(-1)
+                continue
+            i0 = off_ink[0]
+            nxt = np.nonzero(ray[i0 + 2:])[0]
+            gap = (nxt[0] + 2) if len(nxt) else None
+            found.append(offs[i0] + gap if gap is not None and gap <= 0.06 * dpi else -1)
+        found = np.array(found)
+        ok = found > 0
+        if ok.mean() >= 0.6 and np.std(found[ok]) <= 0.01 * dpi:
+            hits.append(side)
+    return bool(hits)
+
+
+def _walk(dark: np.ndarray, thick: np.ndarray, p, d, guide: LineString, dpi: int) -> np.ndarray:
+    """Follow ink from p in direction d, a pen-length at a time: of the
+    directions within 35° of the heading, the one along most ink, with a small
+    cost for turning (so a crossing contact doesn't divert it); short breaks
+    are stepped over. Stops where the ink ends, where the path strays more than
+    0.3 in from the model's guide, or 0.08 in past the guide's ends."""
+    h, w = dark.shape
+    p = np.asarray(p, float)
+    d = np.asarray(d, float)
+    n = np.linalg.norm(d)
+    if n == 0:
+        return np.empty((0, 2))
+    d /= n
+    r = max(3.0, 0.02 * dpi)
+    out = []
+    angles = np.radians(np.arange(-35, 36, 5))
+    for _ in range(int(3.0 * dpi / r)):
+        best, best_score, best_dir = None, 0.0, None
+        for reach in (r, 2 * r, 3 * r):            # breaks up to ~0.06 in
+            for a in angles:
+                c, s = math.cos(a), math.sin(a)
+                v = np.array([c * d[0] - s * d[1], s * d[0] + c * d[1]])
+                q = p + reach * v
+                if not (0 <= q[0] < w - 1 and 0 <= q[1] < h - 1):
+                    continue
+                ts = np.linspace(0.2, 1.0, 6) if reach == r else np.linspace(0.85, 1.0, 3)
+                xs = np.clip((p[0] + ts * reach * v[0]).round().astype(int), 0, w - 1)
+                ys = np.clip((p[1] + ts * reach * v[1]).round().astype(int), 0, h - 1)
+                ink = dark[ys, xs].mean()
+                if ink < 0.6:
+                    continue
+                score = ink * (1.0 + min(float(thick[ys, xs].mean()), 0.03 * dpi) / (0.01 * dpi)) - 0.3 * abs(a)
+                if score > best_score:
+                    best, best_score, best_dir = q, score, v
+            if best is not None:
+                break
+        if best is None or guide.distance(Point(*best)) > 0.3 * dpi:
+            break
+        # nor run on past the guide's ends (onto a contact the fault meets)
+        at = guide.project(Point(*best))
+        if at <= 0.5 or at >= guide.length - 0.5:
+            end = Point(*(guide.coords[0] if at <= 0.5 else guide.coords[-1]))
+            if end.distance(Point(*best)) > 0.08 * dpi:
+                break
+        out.append(best)
+        d = 0.7 * d + 0.3 * best_dir
+        d /= np.linalg.norm(d)
+        p = best
+    return np.array(out) if out else np.empty((0, 2))
+
+
+def _merge_guides(found: list[dict], dpi: int) -> list[dict]:
+    """Stacked pieces overlap, so one fault can come back once per piece. Join
+    guides whose ends lie near each other's lines, ordering the joined points
+    along their main direction."""
+    guides = [dict(f, points=np.asarray(f["points"], float)) for f in found]
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(guides)):
+            for j in range(i + 1, len(guides)):
+                a, b = guides[i], guides[j]
+                la, lb = LineString(a["points"]), LineString(b["points"])
+                near = min(la.distance(Point(*b["points"][0])), la.distance(Point(*b["points"][-1])),
+                           lb.distance(Point(*a["points"][0])), lb.distance(Point(*a["points"][-1])))
+                if near > 0.06 * dpi:
+                    continue
+                pts = np.vstack([a["points"], b["points"]])
+                c = pts.mean(axis=0)
+                axis = np.linalg.svd(pts - c)[2][0]
+                pts = pts[np.argsort((pts - c) @ axis)]
+                guides[i] = {"points": pts, "arrows": a["arrows"] or b["arrows"], "why": a["why"] or b["why"]}
+                del guides[j]
+                merged = True
+                break
+            if merged:
+                break
+    return guides
+
+
+def vision_faults(img: np.ndarray, dpi: int, to_xy, model: str) -> list[dict]:
+    """Faults in a section image found by a vision model (vision.find_faults),
+    traced along the printed line, in output coordinates via `to_xy(x, y)`."""
+    from . import vision
+
+    found = vision.find_faults(img) or []
+    if not found:
+        return []
+    dark, thick = linework(img)
+    out = []
+    for k, g in enumerate(_merge_guides(found, dpi)):
+        # A fault the model can't be matched to a printed line is left out:
+        # wrong geometry is worse than a missed fault.
+        pts = trace_fault(dark, thick, g["points"], dpi)
+        if pts is None:   # the model's line can sit a little further off
+            pts = trace_fault(dark, thick, g["points"], dpi, half_in=0.14)
+        # a band's edge looks like a fault with a parallel line beside it; a line
+        # the model saw movement arrows on is a fault (dragged beds run beside
+        # faults too)
+        if pts is None or (not g["arrows"] and band_edge(dark, pts, dpi)):
+            continue
+        line = LineString(pts).simplify(0.01 * dpi)
+        out.append({"geom": LineString([to_xy(x, y) for x, y in line.coords]), "Type": "fault",
+                    "TypeAssignment": f"vision model ({model})", "legend_text": None, "width": 0.0,
+                    "pattern": "solid", "chain": k, "motion_arrows": 1 if g["arrows"] else 0,
+                    "FaultName": None, "queried": False, "why": g["why"]})
+    return out

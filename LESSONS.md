@@ -261,3 +261,40 @@
   band around the fault also catches the stubs of every contact meeting it.
 - Polygons traced from pixels sit a pixel apart, so their outlines duplicate
   every shared edge; take each shared edge once, from one side.
+
+## Faults (scans and folio strips)
+
+- Folio strips draw faults at contact weight, not heavy: a fault is a straight
+  line cutting across the layering, running past the section's base, often
+  with half-arrows above the land surface (Asheville S1). Line weight can't
+  find them; their dark linework is mostly thin units (Roan gneiss bands).
+- A folio's legend says whether to look: Pisgah's has no fault symbol, and a
+  vision model asked about its strips "found" two (a blank notch and a
+  granite's intrusive contact). Mount Mitchell's and Asheville's have one.
+- A vision model's first listing confirms straight contacts and blank edges
+  as faults. Drawing the candidates back on the image, numbered, and asking
+  it to judge each against what makes a fault (offset layers, half-arrows,
+  running past the section) drops most of those.
+- The model's end points can be a tenth of an inch off. Snap each fault to the
+  straight printed line in a corridor around it (Hough, scored by length x
+  stroke thickness, since scans draw faults heavier), retry once wider, and
+  drop what doesn't snap: wrong geometry is worse than a missed fault.
+- OpenCV's HoughLinesP returns (N, 4) here, not (N, 1, 4); reshape.
+- Faults aren't straight lines (listric faults flatten with depth, thrusts
+  sweep). Ask the model for points along each fault, not two end points, and
+  trace the printed line along them: a dynamic-programming path across a
+  corridor that stays on ink (thicker ink weighs more) and moves a pixel or
+  two sideways per step. A straight fit between a listric fault's ends was off
+  by 0.7 in on a synthetic test; the trace stays within a pixel.
+- A few guide points cut a curving fault's corners; where the curve leaves the
+  corridor the path slides along whatever ink is left (a contact). Trim the
+  trace's ends back, then follow the ink on from each end a pen-length at a
+  time, never far past the guide's ends.
+- Where a fault meets a contact, the trace can turn onto it: cut a turn of
+  more than ~50° in the last stretch (scaled to short traces).
+- PDF curve items were being read as their chords. Sample the Bézier (the
+  fill reader already did; the stroke reader didn't).
+- Thin rock bands are pairs of parallel lines and the model calls their edges
+  faults. Ask it to class each candidate (fault, band, contact, blank edge),
+  and drop traced lines with a second line beside them at a steady gap, unless
+  the model saw movement arrows: dragged beds run beside faults too.

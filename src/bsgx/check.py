@@ -30,11 +30,13 @@ import matplotlib.pyplot as plt  # noqa: E402
 from . import plate as plate_mod  # noqa: E402
 from .config import OUT_DIR  # noqa: E402
 from .dem import sample_ft  # noqa: E402
-from .folio import find_strips, is_structure_sheet, legend_columns, strip_units  # noqa: E402
+from .folio import _sea_row, find_strips, is_mirrored, legend_columns, rectify, strip_units  # noqa: E402
+from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
-                    section_strokes)
+                    section_strokes, vision_faults)
+from . import vision as vision_mod  # noqa: E402
 from .units import attribute, canonical_symbol, decoded_words, read_legend, read_text_legend  # noqa: E402
 from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in,  # noqa: E402
@@ -357,7 +359,7 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
 
 
 def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, snap: float,
-                       n_samples: int, log, legend: list[dict]) -> list[dict]:
+                       n_samples: int, log, legend: list[dict], faults_on_legend: bool = False) -> list[dict]:
     """A folio structure-section sheet: every strip is a section with its own line."""
     face = _face(pl, bounds, m["scale"], exclude=[])
     if not face:
@@ -421,7 +423,22 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         ft = 0.3048
         polys_m = [shapely_scale(r["geom"], 1.0, ft, origin=(0, 0)) for r in su["regions"]]
         surface_m = LineString(np.c_[np.array(s["profile_t"]) * length_m, np.array(s["profile_ft"]) * ft])
-        cf = contacts_and_faults(polys_m, surface_m, [], 0.015 * m["scale"] * 0.0254, distinguished=False)
+        faults = []
+        if faults_on_legend and su["regions"]:
+            dpi_v = 300
+            mirror = is_mirrored(s["trace_pt"][0], s["trace_pt"][1], s["sealevel_pt"][0])
+            img_v = rectify(pl.page, s, dpi_v, mirror=mirror)
+            hv, wv = img_v.shape[:2]
+            sea = _sea_row(s, hv)
+
+            def to_m(x, y, wv=wv, mirror=mirror, sea=sea, L=length_m):
+                t_ = x / (wv - 1)
+                return ((1 - t_) if mirror else t_) * L, (sea - y) / dpi_v * m["scale"] / 12.0 * ft
+
+            faults = vision_faults(img_v, dpi_v, to_m, f"{vision_mod.BACKEND}:{vision_mod.MODEL}")
+            if faults:
+                log(f"  {label}: {len(faults)} fault(s) by vision model")
+        cf = contacts_and_faults(polys_m, surface_m, faults, 0.015 * m["scale"] * 0.0254, distinguished=False)
         line_recs = _line_records(cf, lambda x, y: (np.asarray(x), np.asarray(y) / ft))
         named = sum(1 for a in su["attribution"] if a and a["symbol"])
         log(f"  {label}: {len(fills)} region(s), {len(su['labels'])} label(s), {named} named")
@@ -504,6 +521,16 @@ def _line_records(lines: list[dict], to_m_ft) -> list[dict]:
     return out
 
 
+def _faults_on_legend(plates: list, cache: dict) -> bool:
+    """Whether the map's legend has a fault symbol: a vector line legend entry,
+    or the word in a plate's text (text layer or OCR)."""
+    if "faults_on_legend" not in cache:
+        found = bool(_map_line_legend(plates, cache)["faults"]) or any(
+            re.search(r"\bfaults?\b", w[4], re.I) for p in plates for w in p.words)
+        cache["faults_on_legend"] = found
+    return cache["faults_on_legend"]
+
+
 def _map_line_legend(plates: list, cache: dict) -> dict:
     """Line symbols from every vector plate of the map, read once."""
     if "lines" not in cache:
@@ -511,12 +538,15 @@ def _map_line_legend(plates: list, cache: dict) -> dict:
     return cache["lines"]
 
 
-def _folio_legend(plates: list, bounds: dict, scale: int, log) -> list[dict]:
+def _folio_legend(plates: list, bounds: dict, scale: int, log) -> tuple[list[dict], bool]:
     """A folio's legend: the columns beside the areal-geology sheet's map face,
-    read by a vision model (the swatch symbols are pixels in old type)."""
+    read by a vision model (the swatch symbols are pixels in old type). Also
+    whether it has a fault symbol: no fault symbol, no faults to look for
+    (Pisgah's legend has none, and a model asked anyway finds some)."""
     from . import vision
 
     entries: dict[str, dict] = {}
+    has_faults = False
     for p in plates:
         if is_structure_sheet(p.words, p.member):
             continue
@@ -526,13 +556,15 @@ def _folio_legend(plates: list, bounds: dict, scale: int, log) -> list[dict]:
         for col in legend_columns(p.page, face["corners_pt"]):
             for e in vision.legend_entries(col) or []:
                 entries.setdefault(e["symbol"], e)
+            has_faults = has_faults or bool(vision.legend_has_faults(col))
     log(f"folio legend: {len(entries)} unit(s)" + (f" via vision ({vision.BACKEND}:{vision.MODEL})"
                                                    if entries else "") +
         f", {sum(1 for e in entries.values() if e.get('fill'))} with swatch colours")
     for e in entries.values():
         if e.get("symbol_first_read"):
             log(f"  {e['name']}: symbol {e['symbol_first_read']} re-read as {e['symbol']}")
-    return list(entries.values())
+    log(f"folio legend {'has' if has_faults else 'has no'} fault symbol")
+    return list(entries.values()), has_faults
 
 
 def _word_lines(words: list) -> list[dict]:
@@ -622,9 +654,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     records = []
     folio_sheets = [pl for pl in plates if is_structure_sheet(pl.words, pl.member)]
     if folio_sheets:
-        folio_legend = _folio_legend(plates, bounds, m["scale"], log) or _map_legend(plates, [], {})
+        folio_legend, folio_faults = _folio_legend(plates, bounds, m["scale"], log)
+        folio_legend = folio_legend or _map_legend(plates, [], {})
         for pl in folio_sheets:
-            records += _check_folio_plate(conn, c, ngmdb_id, m, pl, bounds, snap, n_samples, log, folio_legend)
+            records += _check_folio_plate(conn, c, ngmdb_id, m, pl, bounds, snap, n_samples, log, folio_legend,
+                                          folio_faults)
     taken = {s["label"] for _, s in found if s["label"] != "?"}
     if only:
         found = [(pl, s) for pl, s in found if s["label"] == only]
@@ -767,6 +801,13 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             faults = chain_faults(classify_faults(strokes, _map_line_legend(plates, legends)))
             faults = drop_motion_arrows(faults_in_body(faults, polys_pt, 1.5 if vector_fills else 2.5))
             annotate_faults(pl.page, frame, faults)
+        elif s.get("surface_method", "").startswith("pixels") and polys_pt and _faults_on_legend(plates, legends):
+            # scans: a vision model finds faults on the section image
+            dpi_v = 300
+            img_v = render(pl.page, dpi_v, clip=frame)
+            k_v = dpi_v / 72.0
+            faults = vision_faults(img_v, dpi_v, lambda x, y: (frame.x0 + x / k_v, frame.y0 + y / k_v),
+                                   f"{vision_mod.BACKEND}:{vision_mod.MODEL}")
         # the surface without any drop at the section's ends, which are boundary
         surf_in = [p for p in s["surface_pt"] if sx0 + 0.5 < p[0] < sx1 - 0.5]
         cf = contacts_and_faults(polys_pt, LineString(surf_in) if len(surf_in) >= 2 else None, faults,

@@ -510,14 +510,17 @@ depth and isn't stated on most maps.
 |---|---|---|
 | `legend style` | the legend's fault kind | A stroke with the weight, colour and dash of the legend's fault symbol (vector plates) |
 | `line weight` | `fault` | A near-black stroke clearly heavier than the plate's contacts (≥ 0.9 pt and ≥ 1.8× the contact weight), inside the section body; sections don't always use the legend's exact weight |
+| `vision model (<backend>:<model>)` | `fault` | Scans and folio strips: a vision model listed the line as a fault (as points along it) and, shown it again, classed it as a fault rather than a band, contact or blank edge; the geometry is the printed line traced along the model's points, curves included. Lines that are one edge of a thin band are dropped unless the model saw movement arrows. Only where the map's legend has a fault symbol. `Notes` gives the model's reason |
 | `polygon boundary, no fault stroke` | `contact` | An edge between units on a vector plate with no fault stroke along it |
-| `polygon boundary` | `contact or fault, not distinguished` | An edge between units where the plate has no usable line data (scans, folio strips, scans with a publisher-made vector layer) |
+| `polygon boundary` | `contact or fault, not distinguished` | An edge between units where the plate has no usable line data (scans, folio strips, scans with a publisher-made vector layer); faults found there by a vision model are marked, but it can miss some |
 | `land surface` | `topographic profile` | The top of the section |
 | `section outline` | `cross section boundary` | The section's base and ends, and the edges of blank (undrawn) areas |
 
 A fault is its drawn stroke clipped to the section: it may run along unit
 edges or end inside a unit (GeMS allows dangling faults); contacts end where
-they meet it. Strokes that run along the section's outline (frame, axes, base,
+they meet it. Faults are not assumed straight: PDF curves are sampled, and on
+images the line is traced (listric faults flattening with depth, sweeping
+thrusts), so their geometry is a polyline following the drawing. Strokes that run along the section's outline (frame, axes, base,
 land-surface profile) are never faults, nor are half-arrows beside a fault
 (counted in `MotionArrows`).
 
@@ -571,11 +574,12 @@ has, and what this spec adds.
 
 ## 15. Open questions
 
-1. **Faults on scans and folio strips.** Vector plates distinguish faults
-   from contacts by line style (§10.4); scans and folio strips still give
-   `contact or fault, not distinguished`. Line thickness measured from pixels,
-   checked by a vision model, is the likely route; folio strips also draw
-   thin dark units that a weight rule would mistake for faults.
+1. **Fault recall on scans and folio strips.** A vision model finds faults
+   there (§10.4) with good precision but misses some (OF-97-04: 5 of 7;
+   dashed faults are the weakest case). Heavy lines measured from pixels
+   could add candidates for the model to check on scans that draw faults
+   heavier; folio strips draw faults at contact weight, so there it has to
+   stay the model.
 2. **Fault motion.** Half-arrows and bar-and-ball marks give the sense of
    movement; they are counted, not read.
 3. **GeMS shapefile version.** GeMS submissions require an open shapefile
