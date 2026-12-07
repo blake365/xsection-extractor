@@ -12,18 +12,20 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 94 sections on 35 maps, 39 pass, 27 need review, 8 have no trace and 20
+Of 120 sections on 43 maps, 43 pass, 39 need review, 15 have no trace and 23
 fail. The counts rose on 2026-12-07 when a vision model began pointing out
 section drawings the plates' own words hadn't given (`section.add_located`):
 twelve more were found on Bulletin 863 and GMS-13, none placed correctly yet,
 and they are not diagnosed below. Death Valley's are in
-DEATHVALLEY_BASELINE.md, not here.
+DEATHVALLEY_BASELINE.md and the New Jersey and New York set's in
+NJNY_BASELINE.md, not here.
 
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
 | Tuned areas (38 sections) | 21 | 10 | 0 | 7 |
 | Moab held-out (32 found of 33 printed and more on Bulletin 863) | 14 | 4 | 5 | 9 |
 | Death Valley held-out (24 found of 28 printed) | 4 | 13 | 3 | 4 |
+| New Jersey and New York held-out (23 found of 34 printed, and 3 mine drawings) | 4 | 12 | 7 | 3 |
 
 Three of the fails were reviews until a review had to fit within 10 mm of
 map along its line and short of the end of the search: GMS-13 D (+800 m),
@@ -36,7 +38,7 @@ smaller), a best along-line offset within 2.5 mm of map (±60 m at 1:24k,
 1:125k) or 5% of the relief. Review takes r ≥ 0.85, or low relief (under
 0.25 in of paper: 500 ft at 1:24k, 2,600 ft at 1:125k) with RMSE in limits;
 either way the offset must be within 10 mm of map and short of the ±800 m
-search's end.
+search's end (unless the fit there is under a tenth better than in place).
 Where over half the squared error is one constant offset, the record's
 reasons say so and give the RMSE without it ("bias" below, at the best
 offset).

@@ -110,3 +110,45 @@ Not diagnosed yet beyond what the logs and plots show.
 16.7 minutes for the ten maps, four at a time (PP 287, with fourteen plates,
 took 12.5). 379 vision calls. A second run asked nothing new and changed
 nothing, so no call failed.
+
+## After the folio sea-level fix (2026-12-07)
+
+The first fix, for failure 1. Scored on all four sets; nothing outside these
+three folios changed.
+
+| | Baseline | Now |
+|---|---|---|
+| Found, of 34 printed | 24 | 23 |
+| Pass | 1 | 4 |
+| Review | 5 | 12 |
+| Fail | 14 | 3 |
+| Needs trace | 4 | 4 |
+
+(and PP 287's three mine drawings, untraced, in both columns)
+
+| Folio | Baseline | Now |
+|---|---|---|
+| 157 Passaic | 5 fail | 4 review; the fifth strip is no longer read |
+| 161 Franklin Furnace | 1 pass, 2 review, 2 fail | 2 pass, 3 review |
+| 191 Raritan | 2 review, 4 fail | 2 pass, 4 review |
+
+What was wrong: these folios draw their sections to about 1,600 ft below sea
+level and mark sea level with a short rule past each end of the strip. The
+rule was searched for only below the land surface's lowest point. Where a
+strip reaches the coast (every Passaic strip does, at New York Bay or the
+Hackensack meadows) the lowest ground is sea level, the rule lines up with
+it, and it was never found: sea level went to the drawing's base. The search
+now starts just above the lowest ground; the sheet's depth is the median of
+the rules that agree, and a strip with no rule, or one read elsewhere, takes
+it.
+
+Most of the reviews are honest ones: on 200 to 900 ft of relief at
+1:125,000 the shape test says little (r 0.16 to 0.89), and they are in on
+RMSE alone (60 to 290 ft against a limit of 410). A fit at the end of the
+along-line search no longer fails a section unless it is a tenth better
+there than in place; a flat profile fits anywhere.
+
+Still to do: sections not found (I-2540-A's four, PP 287's three, three of
+PP 237's, and now Passaic's fifth strip); the two born-digital sheets; mine
+drawings read as sections.
+

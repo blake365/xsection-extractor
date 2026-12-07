@@ -693,3 +693,22 @@
   fixed (which way round, which end). A free slide along the line would make
   the along-line offset test pass by construction.
 
+## Folios beyond Asheville (New Jersey)
+
+- Sea level on a folio strip is not always inside the drawing. A strip that
+  reaches the coast has its lowest ground at sea level, and the "Sea level"
+  rule past its end lines up with the land surface there. Search for the
+  rule from just above the lowest ground, not from below it.
+- "Sits N ft high everywhere, shape right" on a folio strip is a sea level
+  taken at the drawing's base. Three folios, 11 strips, 500 to 1,800 ft.
+- Don't judge whether a strip is a section by its height above sea level. A
+  lowland section is all below it. Measure the drawing from its base.
+- One misread rule shouldn't veto a sheet's consensus. Take the median of
+  the rules that agree and give the odd one the sheet's depth.
+- On flat ground the along-line offset is noise: RMSE barely changes over
+  800 m, and its minimum lands at the end of the search. Only call a section
+  misplaced when the end of the search is clearly better than in place.
+- A tuned set of mountain folios (1,200 ft of relief and up) said nothing
+  about lowland ones. Held-out maps of the same kind as tuned ones are still
+  worth running.
+

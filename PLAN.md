@@ -818,3 +818,22 @@ Next: a third held-out region.
 
 Next: these four, in that order, scoring every change on all four sets.
 
+### 2026-12-07 (late, later): New Jersey folios, sea level
+
+- Folio strips that reach the coast: the sea-level rule search starts above
+  the lowest ground; the sheet's depth is a consensus of its rules; the
+  sliver test measures the drawing from its base. Folios 157, 161, 191: 4
+  pass, 11 review, 0 fail of 15 strips (1, 4, 11 of 16).
+- `verdict`: a fit at the end of the search is "misplaced" only when a tenth
+  better there than in place (flat profiles).
+- All 43 maps, 120 sections: 43 pass, 39 review, 23 fail, 15 untraced. The
+  New Jersey and New York set: 4 pass, 12 review, 3 fail, 4 untraced of 34
+  printed (1, 5, 14, 4 at its baseline). Nothing outside the three folios
+  changed.
+
+Next: sections not found on this set (I-2540-A's sheet of four, PP 287's
+three, three of PP 237's, Passaic's fifth strip); then the two 2020s
+born-digital sheets (SIM 3491, SIM 3542); then keeping mine drawings out.
+The release hasn't been rebuilt since the review rule; it would gain these
+folios' strips.
+
