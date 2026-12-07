@@ -39,7 +39,7 @@ distinguished".
 
 ## Held out: sections with no identified unit
 
-18 of the 47 sections that pass or need review have no map unit on any
+13 of the 47 sections that pass or need review have no map unit on any
 polygon. They are placed on the ground and checked against 3DEP, but what
 they hold is shapes: every polygon is an unidentified unit of its own colour.
 `bsgx release` holds them out (`--include-unidentified` adds them; the
@@ -49,23 +49,27 @@ B. In the local build:
 
 | Section | Kind | QA | Polygons | Unidentified units | Raggedness |
 |---|---|---|---|---|---|
-| I-2088 A, B, C | colour scan | review | 171, 118, 91 | 141, 101, 89 | 135, 79, 57 |
+| I-2088 A, B, C | colour scan | review | 172, 130, 91 | 150, 100, 89 | 127, 97, 57 |
 | Map 74 A | colour scan | review | 145 | 143 | 187 |
-| M-171 A, B | colour scan | review | 108, 49 | 104, 49 | 98, 43 |
-| M-169 A, B | colour scan | pass, review | 26, 9 | 24, 9 | 53, 28 |
-| C-97-A A, B | line scan, 1:100k | review, pass | 9, 4 | 9, 4 | 29, 16 |
-| Black Mountain, Skyland, Fruitland A | line scans | pass, pass, review | 10, 8, 13 | 10, 5, 12 | 17, 15, 16 |
-| M-180 A–E | vector fills | pass | 65, 152, 148, 222, 60 | 8–13 | 48–74 |
+| M-171 A, B | colour scan | review | 138, 59 | 128, 57 | 102, 58 |
+| M-169 A, B | colour scan | pass, review | 34, 35 | 30, 30 | 77, 55 |
+| C-97-A A, B | line scan, 1:100k | review, pass | 12, 9 | 11, 9 | 33, 36 |
+| Black Mountain, Skyland, Fruitland A | line scans | pass, pass, review | 10, 8, 13 | 10, 6, 12 | 17, 15, 16 |
 
-Two different failures. On the scans no legend is read and no label matched,
-and patterned units (I-2088's hatching, Map 74's stipples) are cut into a
-hundred slivers: these need a legend read (as the folios get from the vision
-model) and segmentation that survives patterns (issue 3). On M-180 the
-polygons are the plate's own fills (8–13 colours a section) and only the
-legend is missing: the legend reader finds no entry on any of its three
-plates, so there is nothing to match colours or labels to. The other UGS
-vector quads (M-181, M-183, M-240) are 98–100% named, from their legend fill
-colours.
+On these scans no legend is read and no label matched, and patterned units
+(I-2088's hatching, Map 74's stipples) are cut into a hundred slivers: they
+need a legend read (as the folios and M-180 get from the vision model) and
+segmentation that survives patterns (issue 3).
+
+M-180's five vector sections were in this list. Its legend is boxes with
+exact fill colours but type that isn't text; a vision model now reads the
+symbol, name and age heading at each box (81 units), and printed labels
+choose between legend units that share a colour. All five are 100% named by
+area: 67–80% by `printed label and legend colour` on A, B and C (labels read
+by Tesseract and a vision model), the rest by fill colour. The lettering on
+that plate is drawn as filled outlines, and 515 of the 637 polygons it had
+were letters; they are no longer taken as fills. The other UGS vector quads
+(M-181, M-183, M-240) are 98–100% named, from their legend fill colours.
 
 ## Issues, most serious first
 
@@ -112,8 +116,8 @@ Pisgah S3 between 20 and 32 km is broken into irregular blobs inside the
 Henderson granite. Raggedness (perimeter per square-root area, on paper) is
 highest among folio strips for Pisgah S3 (38) and Mount Mitchell S3 (36),
 against 16–30 for the rest; on scans in the local build it reaches 71
-(OF-14-14) and 60 (MS-36), and 98–187 on the held-out colour scans (M-171 A,
-I-2088 A, Map 74). The measure also grows with the number of units
+(OF-14-14) and 60 (MS-36), and 97–187 on the held-out colour scans (I-2088 A
+and B, M-171 A, Map 74). The measure also grows with the number of units
 (vector plates, whose edges are exact, range 13–45), so compare like with
 like. Contacts on these sections are polygon edges, so they
 are ragged too.
@@ -154,10 +158,10 @@ fault symbol, so its strips aren't searched. Vector plates (local build) do dist
 ### 7. Polygons in the JSON records can be invalid
 
 The JSON records round coordinates to 0.1 m, which can make a thin ring cross
-itself: 19 polygons in the local build's vector sections (M-180 A–E 8, M-181 A
-and C 4, MS-38 A and B 5, MS-35 1, GMS-14 B 1), none in the public release.
-The GeoPackages store full precision and all section polygons there are valid
-(259 in the public release, 2,271 in the local build). Fix: validate after rounding (or
+itself: 22 polygons in the local build (M-180 A–E 7, M-181 A and C 4, MS-38 A
+and B 5, I-2088 A 3, MS-35 1, GMS-14 B 1, M-171 A 1), none in the public
+release. The GeoPackages store full precision and all section polygons there
+are valid (259 in the public release, 1,844 in the local build). Fix: validate after rounding (or
 round less) in `release.py`.
 
 ### 8. Review sections are in the release
@@ -202,9 +206,8 @@ asks again and can name units and find faults differently
 
 ## Ranked fixes
 
-1. Units on the held-out sections: read M-180's legend (five passing vector
-   sections whose fills are exact, the cheapest gain), then a legend read and
-   labels for scanned quads. 18 sections wait on this.
+1. Units on the held-out scans: a legend read and labels for scanned quads
+   (M-180's legend is read now). 13 sections wait on this.
 2. Choose the clustering among several seeds by agreement with the labels
    (issue 1). Largest effect on named area, unidentified units and contacts.
 3. Validate JSON polygons after rounding (issue 7). Small.

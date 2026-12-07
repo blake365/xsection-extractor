@@ -467,12 +467,54 @@
   of 435). A profile that is the right shape at the wrong height is a
   different fault from a wrong shape (sea level, a tick misread, a trace
   beside the ridge instead of over it), so the QA reasons say which.
-- The left axis often reads fewer ticks than the right, and a pixel-read
-  section's body is cut at the left axis's lowest read tick: I-2088 A stops at
-  1,000 ft where the right axis runs to sea level, M-169 B at 1,000 ft where
-  the drawing runs to −14,000 (11 sections; not fixed yet).
-- A QA pass says where a section is, not what is in it. 18 of the 47 passing
-  or review sections have no unit on any polygon: every Moab section read
-  from pixels, M-180's five vector sections, C-97-A's two and the NCGS
-  scanned quads. Unit naming was built on the Glenwood CGS plates and the
-  folios and hasn't been taken further. The release holds such sections out.
+- The left axis often reads fewer ticks than the right, and a section's body
+  was cut at the left axis's lowest read tick: I-2088 A stopped at 1,000 ft
+  where the right axis runs to sea level, M-169 B at 1,000 ft where the
+  drawing runs to −14,000 (11 pixel-read sections). The base is the lower of
+  the two axes' lowest ticks, when they are one scale.
+- "One scale" can't mean "the same elevation at the same height on the page":
+  a scan is skewed, and a section's two axes sit 6 pt apart on M-171 A.
+  Compare feet per point (within 2%) and allow 0.2 in of offset.
+- A QA pass says where a section is, not what is in it. After the Moab work
+  18 of the 47 passing or review sections had no unit on any polygon: every
+  Moab section read from pixels, M-180's five vector sections, C-97-A's two
+  and the NCGS scanned quads. Unit naming was built on the Glenwood CGS
+  plates and the folios. The release holds such sections out; 13 remain.
+
+## Legends that aren't text; units that share a colour
+
+- A plate can be vector and still have no text: UGS M-180's description of
+  map units is 33,900 paths and zero characters (its type is outlines). The
+  legend reader, which reads symbols from text spans inside swatch boxes,
+  found no legend, and the map's five passing sections had no units.
+- The boxes are still exact: rectangles with the units' fill colours. Take
+  boxes and colours from the PDF and only the reading from a vision model.
+  Number the boxes on the image so each answer is tied to a box; read a
+  column at a time (two chunks at 150 dpi keep 8 pt type legible) and ask for
+  the age headings in reading order, carrying the last one into the next
+  column. Tesseract read about half the symbols in the coloured boxes.
+- Legend boxes are told from a correlation chart's boxes by the description
+  beside them (OCR words), and by their size: one stray 15 pt box started a
+  "column" that cut the Triassic and Permian entries off from their names.
+- Sections lump units. M-180 draws formations on the map and groups on its
+  1:100,000 sections ("P", "TR", "Jgc", "Km": "shown on cross sections
+  only"), in the same colours as one of their formations: 7 of a section's 8
+  colours are shared by two or three legend units. Taking the first legend
+  entry of a colour (what the nearest-colour fallback did) names them wrong
+  without a sign. A printed label in the polygon decides; labels on the map's
+  other sections vote for the colour; with no label anywhere, no unit.
+- Tesseract can't read the Triassic ligature, so "TR" polygons got no label
+  from OCR words (up to 22% of a section's area); a vision read of the
+  section's labels does. Its positions are approximate, which a label that
+  must also match the polygon's colour forgives.
+- Type set as outlines comes through as fills: 515 of M-180's 637 section
+  "polygons" were letters. Small near-black fills are lettering and
+  arrowheads, not units.
+- `max(set(hits), key=hits.count)` breaks ties by set order, which for
+  strings changes with every Python process (hash randomisation): OF-98-03's
+  region holding a "Jm" and a "Je" label changed name from run to run, three
+  results in three runs. Break ties by something on the page (the label
+  nearest the polygon's middle).
+- Values that reach the release through a `dict.get(how, how)` leak whatever
+  the pipeline calls them: `label+colour` and `section_colour` were in the
+  local build's `UnitAssignment` without being in SPEC.md.

@@ -135,3 +135,8 @@ Counts unchanged: 11 pass, 7 review, 7 fail (4 real, 3 false on Bulletin
   sections are positions without geology, and the release holds them out.
 
 Per-section causes for everything not passing are in FAILED_SECTIONS.md.
+
+Later the same day: M-180's legend is read (boxes from the PDF, type by the
+vision model) and its five sections are 100% named, so 8 of Moab's 18
+passing or review sections are without units, not 13. Bodies reach the
+deeper axis's base on I-2088 A and B, M-169 A and B and M-171 A and B.

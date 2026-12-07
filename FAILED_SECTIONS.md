@@ -1,7 +1,8 @@
 # Failed sections
 
 Why each section that fails QA fails, as of 2026-12-07 (after the review-queue
-work: lettering off scanned surfaces, constant offsets named, section scales;
+work: lettering off scanned surfaces, constant offsets named, section scales,
+units on M-180, bodies taken to the deeper axis;
 the first version of this file, at 3f22d4a, covered 11 failures). It covers
 the tuned areas (Glenwood, Asheville) and the Moab held-out maps; how Moab
 got from its baseline to here is in MOAB_BASELINE.md.
@@ -171,8 +172,8 @@ Moab held-out:
 | I-2088 C | review | r 0.995, RMSE 63 ft, but fits best −230 m along the line (limit ±60) |
 | I-2088 D | needs trace | No D–D′ line placed |
 | Map 74 A | review | r 0.931 (was 0.893 with lettering on the surface); 230 ft high (RMSE 256 ft, 112 without the offset). Georeferenced from labelled outline corners |
-| M-169 B | review | Drawn at 1:37,500, true scale ("reduced to 1:37,500" printed under it). Right shape (r 0.973) but 203 ft above 3DEP, unexplained: RMSE 205 ft, 32 without the offset. Trace 3.5% longer than the section; fits best −110 m; 450 ft of relief. Its body is cut at 1,000 ft where the drawing runs to −14,000 (the left axis's lower ticks weren't read) |
-| M-171 A | review | r 0.975, RMSE 80 ft (limit 79). Two label pockets are still on the surface, and the east third is drawn about 100 ft below 3DEP |
+| M-169 B | review | Drawn at 1:37,500, true scale ("reduced to 1:37,500" printed under it). Right shape (r 0.971) but 206 ft above 3DEP, unexplained: RMSE 208 ft, 32 without the offset. Trace 3.5% longer than the section; fits best −110 m; 450 ft of relief |
+| M-171 A | review | r 0.974, RMSE 81 ft (limit 79). Two label pockets are still on the surface, and the east third is drawn about 100 ft below 3DEP |
 | M-171 B | review | r 0.967, RMSE 154 ft; fits best +180 m (limit ±60); pixel trace 5% shorter than the section |
 
 Fixed since the first version: Skyland A passes (vision trace, r 0.972);
@@ -180,12 +181,12 @@ Black Mountain A passes; C-97-A B passes (r 0.986, +10 m).
 
 ## Wider than any one section
 
-- **No units on most scans.** 18 of the 47 passing or review sections have no
-  map unit on any polygon: the eight Moab sections read from pixels, M-180's
-  five vector sections, C-97-A's two, and the three NCGS scanned quads that
-  are placed. They pass QA on position and are held out of the release
-  (DATA_QUALITY.md).
-- **Bodies cut short.** On 11 pixel-read sections the right axis reads
-  deeper than the left, and the body is cut at the left axis's lowest read
-  tick (I-2088 A and B stop at 1,000 ft where the right axis runs to sea
-  level; M-169 B above).
+- **No units on scans.** 13 of the 47 passing or review sections have no
+  map unit on any polygon: the eight Moab sections read from pixels,
+  C-97-A's two, and the three NCGS scanned quads that are placed. They pass
+  QA on position and are held out of the release (DATA_QUALITY.md). (M-180's
+  five vector sections were among them until its legend was read.)
+- **Was: bodies cut short.** On 11 pixel-read sections the right axis reads
+  deeper than the left, and the body was cut at the left axis's lowest read
+  tick. The base now comes from the deeper axis: I-2088 A and B run to sea
+  level (were cut at 1,000 ft), M-169 B to −14,000 ft.

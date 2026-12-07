@@ -581,3 +581,37 @@ legend (five passing vector sections); the deeper-axis fix for cut-off
 bodies; then the earlier list (vision-read axis ticks and township-and-range
 georeferencing for the Bulletins, Bat Cave A's 456 ft, GMS-13 D at +800 m).
 
+### 2026-12-07 (later): units on M-180; bodies to the deeper axis
+
+- M-180's five passing vector sections had no unit on any polygon: the
+  plate with its description of map units has no text layer (outlined
+  type), so the legend reader found nothing. `units.read_swatch_legend`
+  takes the legend boxes and their fill colours from the PDF and has a
+  vision model read the symbol, name and age heading at each (81 units).
+- Its sections lump formations into groups drawn in a formation's colour,
+  so most colours match two or three legend units. Printed labels (OCR
+  words, and a vision read of the section for what Tesseract can't read)
+  break the tie, labels on the map's other sections vote for a colour, and
+  a tie with no label is left unassigned instead of taking the first match.
+  A-E are 100% named by area. Type drawn as filled outlines is no longer
+  taken as unit fills (515 of that map's 637 polygons were letters).
+- The choice between two equally common labels in one polygon depended on
+  string hashing and changed between runs (OF-98-03); it is now the label
+  nearest the polygon's middle.
+- A section's base is the lower of its two axes' lowest ticks when they are
+  one scale, allowing for scan skew. Bodies reach their base on I-2088 A and
+  B (sea level, were cut at 1,000 ft), M-169 A and B (B to -14,000 ft),
+  M-171 A and B, C-97-A A and B, M-180 A and the Bulletins.
+- Every map rechecked after each change: 30 pass, 17 review, 9 fail, 3
+  untraced, unchanged. Local build: 47 sections, 13 with no unit (was 18);
+  public release unchanged at 14.
+- SPEC.md 10.2 lists the unit-assignment values that were missing
+  (`printed label and legend colour`, `section fill colour`, `map fill
+  colour`).
+
+Next options: a legend read and labels for the 13 scanned sections without
+units (five of them USGS and releasable: I-2088 A-C, C-97-A A and B), which
+also needs segmentation that survives hatching; then the earlier list
+(vision-read axis ticks and township-and-range georeferencing for the
+Bulletins, Bat Cave A's 456 ft, GMS-13 D at +800 m, M-169 B's 206 ft).
+
