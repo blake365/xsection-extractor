@@ -23,6 +23,7 @@ import matplotlib
 import numpy as np
 import pymupdf
 from shapely.affinity import scale as shapely_scale
+from shapely.ops import substring
 from shapely.geometry import LineString, Point, Polygon
 
 matplotlib.use("Agg")
@@ -519,6 +520,42 @@ def _datum_slant_ft(sec: dict, length_pt: float) -> float:
     if not 0.1 * IN <= abs(diff) / ax.ft_per_pt <= 0.025 * length_pt:
         return 0.0
     return diff
+
+
+PART_OF_LINE = (0.85, 0.97)    # a drawing this share of its line's length may cover one end of it
+
+
+def _part_of_line(t: np.ndarray, drawn_ft: np.ndarray, dem_ft: np.ndarray, length_m: float,
+                  section_m: float, undirected: bool, whole: dict) -> tuple | None:
+    """Whether a drawing shorter than the line found for it covers one end of
+    that line, not all of it: (which end, from, to, r, r over the whole line)
+    with from and to as shares of the line, or None.
+
+    A drawing is laid along the whole of its line, stretched to fit. SIM-3151
+    C is 28.9 km on a line of 30.8 km: stretched, its ridges fall 0.5 to
+    1.1 km past the ground's, more the further along (r 0.981 at the end of
+    the 800 m search); at its own length from the line's start they fall on
+    them. The two ends are tried, both ways round when the direction isn't
+    known, against the ground already sampled along the line. An end is taken
+    only if it fits better than the whole line on both counts: a higher
+    correlation and an RMSE at least a fifth lower, each at its best
+    along-line offset. A drawing that fits stretched (OF-14-14 A, 7% short,
+    passes at +40 m) stays as it is."""
+    share = section_m / length_m
+    if not PART_OF_LINE[0] <= share < PART_OF_LINE[1]:
+        return None
+    best = None
+    for name, start in (("start", 0.0), ("end", 1.0 - share)):
+        ground = np.interp(start + t * share, t, dem_ft)
+        for sec in ((drawn_ft, drawn_ft[::-1]) if undirected else (drawn_ft,)):
+            got = compare(t, sec, ground, section_m)
+            if best is None or got["corr_at_best_offset"] > best[0]["corr_at_best_offset"]:
+                best = (got, name, start)
+    got, name, start = best
+    if got["corr_at_best_offset"] <= whole["corr_at_best_offset"] or \
+            got["rmse_at_best_offset_ft"] > 0.8 * whole["rmse_at_best_offset_ft"]:
+        return None
+    return name, start, start + share, got["corr_at_best_offset"], whole["corr_at_best_offset"]
 
 
 def _with_size_check(face: dict, bounds: dict, scale: int) -> dict:
@@ -1208,18 +1245,6 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             epsg, datum_note = 4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)"
 
         ax = axis_from_dict(s["axis"])
-        trace_arr = np.array(tpts, dtype=float)
-        seg = np.hypot(np.diff(trace_arr[:, 0]), np.diff(trace_arr[:, 1]))
-        cum = np.concatenate([[0.0], np.cumsum(seg)])
-        t = np.linspace(0.0, 1.0, n_samples)
-        px = np.interp(t * cum[-1], cum, trace_arr[:, 0])
-        py = np.interp(t * cum[-1], cum, trace_arr[:, 1])
-        lon_src, lat_src = to_ll(px, py)
-        lon, lat, xform = to_nad83(lon_src, lat_src, epsg)
-        dist_m = _cumdist_m(lon, lat)
-        length_m = float(dist_m[-1])
-        dem_ft = sample_ft(c, lon, lat)
-
         surf = np.array(s["surface_pt"], dtype=float)
         sx0, sx1 = s["extent_x_pt"]
         ts = (surf[:, 0] - sx0) / (sx1 - sx0)
@@ -1228,18 +1253,49 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         def elev_ft(x, y, ax=ax, sx0=sx0, sx1=sx1, slant_ft=slant_ft):
             return ax.elev_ft(y) + slant_ft * (np.asarray(x, dtype=float) - sx0) / (sx1 - sx0)
 
-        sec_ft = np.interp(t, ts, elev_ft(surf[:, 0], surf[:, 1]))
-        metrics = compare(t, sec_ft, dem_ft, length_m)
-        if tmethod.startswith("line_length") or s.get("label_source") != "labels":
-            # No letters on the map, or not both letters read on the section
-            # (found from its axes; a targeted read can miss a prime): no
-            # direction, so the ground picks the orientation.
-            rev = compare(t, sec_ft[::-1], dem_ft, length_m)
-            if rev["corr_at_best_offset"] > metrics["corr_at_best_offset"]:
-                metrics, sec_ft = rev, sec_ft[::-1].copy()
-                tmethod += "+reversed_by_dem"
-            else:
-                tmethod += "+oriented_by_dem"
+        t = np.linspace(0.0, 1.0, n_samples)
+        drawn_ft = np.interp(t, ts, elev_ft(surf[:, 0], surf[:, 1]))
+        section_m = (sx1 - sx0) / IN * sec_scale * 0.0254
+        # No letters on the map, or not both letters read on the section
+        # (found from its axes; a targeted read can miss a prime): no
+        # direction, so the ground picks the orientation.
+        undirected = tmethod.startswith("line_length") or s.get("label_source") != "labels"
+        part = None
+        while True:
+            trace_arr = np.array(tpts, dtype=float)
+            seg = np.hypot(np.diff(trace_arr[:, 0]), np.diff(trace_arr[:, 1]))
+            cum = np.concatenate([[0.0], np.cumsum(seg)])
+            px = np.interp(t * cum[-1], cum, trace_arr[:, 0])
+            py = np.interp(t * cum[-1], cum, trace_arr[:, 1])
+            lon_src, lat_src = to_ll(px, py)
+            lon, lat, xform = to_nad83(lon_src, lat_src, epsg)
+            dist_m = _cumdist_m(lon, lat)
+            length_m = float(dist_m[-1])
+            dem_ft = sample_ft(c, lon, lat)
+
+            sec_ft = drawn_ft
+            metrics = compare(t, sec_ft, dem_ft, length_m)
+            turned = False
+            if undirected:
+                rev = compare(t, sec_ft[::-1], dem_ft, length_m)
+                if rev["corr_at_best_offset"] > metrics["corr_at_best_offset"]:
+                    metrics, sec_ft, turned = rev, sec_ft[::-1].copy(), True
+            if part is None:
+                part = _part_of_line(t, drawn_ft, dem_ft, length_m, section_m, undirected, metrics)
+                if part:
+                    # The drawing covers one end of the line found: go again
+                    # on that part of it.
+                    whole_m = length_m
+                    tpts = [list(q) for q in substring(LineString(tpts), part[1], part[2], normalized=True).coords]
+                    continue
+            break
+        if undirected:
+            tmethod += "+reversed_by_dem" if turned else "+oriented_by_dem"
+        if part:
+            tmethod += f"+{part[0]}_part_by_dem"
+            log(f"  {letter}: the drawing is {section_m / 1000:.2f} km on a line of {whole_m / 1000:.2f} km; "
+                f"laid along the {part[0]} of it, where it fits the ground "
+                f"(r {part[3]:.3f} against {part[4]:.3f} over the whole line)")
         status = verdict(metrics, m["scale"])
         # Against the section's own scale: the map's, unless one is printed under it.
         scales = {
