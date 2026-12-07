@@ -12,16 +12,18 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 59 sections on 28 maps, 32 pass, 16 need review, 2 have no trace and 9
-fail. The Death Valley held-out maps, run once and not worked on yet, add 13
-more (none pass, 3 review, 5 no trace, 5 fail); why is in
+Of 94 sections on 35 maps, 34 pass, 25 need review, 12 have no trace and 23
+fail. The counts rose on 2026-12-07 when a vision model began pointing out
+section drawings the plates' own words hadn't given (`section.add_located`):
+twelve more were found on Bulletin 863 and GMS-13, none placed correctly yet,
+and they are not diagnosed below. Death Valley's are in
 DEATHVALLEY_BASELINE.md, not here.
 
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
-| Tuned areas (33 sections) | 21 | 9 | 1 | 2 |
-| Moab held-out (26 found of 33 printed) | 11 | 7 | 1 | 7 |
-| Death Valley held-out, baseline (13 found of 28 printed) | 0 | 3 | 5 | 5 |
+| Tuned areas (38 sections) | 21 | 9 | 1 | 7 |
+| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 12 | 6 | 5 | 9 |
+| Death Valley held-out (24 found of 28 printed) | 1 | 10 | 6 | 7 |
 
 QA recap (`check.py`): the section's land surface is compared with 3DEP along
 its trace. A pass needs shape correlation r ≥ 0.97 (0.90 at 1:100k and

@@ -581,9 +581,13 @@ having no identified unit (`SkippedUnidentifiedSections`).
 | `folio strip` | A Geologic Atlas folio structure-section strip, read from the image |
 
 `GeoreferenceMethod` (how the line was placed on the ground): `vector stroke`,
-`dark-pixel line`, `line of section length`, `label positions`,
-`folio strip on map face`, each with `+clipped` when cut at the map's edge
-and `+oriented by elevation` when the A/A′ order came from 3DEP.
+`dark-pixel line`, `line between section letters`, `line of section length
+with OCR'd end letters`, `line traced between end letters read by a vision
+model`, `straight line between end letters read by a vision model` (the
+letters are the section's length apart, within 5%, and the drawn line
+between them couldn't be followed), `line of section length`, `label
+positions`, `folio strip on map face`, each with `+clipped` when cut at the
+map's edge and `+oriented by elevation` when the A/A′ order came from 3DEP.
 
 ### 10.2 Unit assignment and legend reading
 

@@ -124,3 +124,55 @@ further; the causes in italics are guesses.
 OF-64-108 679 s, OF-90-25 553 s: first-time OCR of large plates), and 361
 vision-model calls. A rerun took 2.9 minutes, asked the model nothing new and
 changed no record, so no call had failed.
+
+## After the section locator (2026-12-07)
+
+The first fix, for failure 1 (sections not found on the plate). Scored on all
+three sets.
+
+| | Baseline | Now |
+|---|---|---|
+| Found, of 28 printed | 13 | 24 |
+| Pass | 0 | 1 (SIM-3151 A: r 0.997, RMSE 97 ft, -110 m) |
+| Review | 3 | 10 |
+| Fail | 5 | 7 |
+| Needs trace | 5 | 6 |
+
+| Map | Printed | Found | Now |
+|---|---|---|---|
+| PP 413 | 5 | 4 | A fail, B, C, D review: all four fit best at the +800 m search limit (r 0.61 to 0.94). Plate 2's section, with two ticks on each axis, isn't read |
+| OF-64-108 | 5 | 2 | A, B: no map face |
+| PP 454-J | 4 | 4 | plate 1: A and C fail (r 0.22, 0.76), B no map face; plate 4: A no trace |
+| Bulletin 1181-L | 5 | 5 | A, B, C review at +360 to +450 m (limit ±156), D review (low relief), E fail |
+| OF-90-25 | 2 | 2 | both fail (r 0.55, 0.61) |
+| I-2201 | 2 | 2 | both: no map face |
+| SIM-3151 | 5 | 5 | A pass; B review (r 0.998 at -250 m), D review (r 0.998, RMSE 195 ft), C review at +800 m, E fail |
+
+What changed:
+
+- A vision model boxes every cross section on each plate from a 45 dpi
+  image (`vtrace.section_frames`, about four calls a plate). A boxed drawing
+  that the plate's own words didn't give is read where it was pointed out
+  (`section.add_located`): its ticks are OCR'd again at each end at 500 dpi,
+  one axis is enough, three ticks 0.3 in apart are enough. The plate's own
+  readings, with their fallbacks, run first and stand.
+- Plates with type of ordinary size are no longer re-laid on the strength of
+  where content stops (seven plates here were).
+- A section's own plate is searched for its line before the map's other
+  plates (PP 413's plate 2 has its own A-A′; the baseline's one PP 413
+  "review" was plate 1's section on plate 2's line).
+- Two end letters read by the vision model, the section's length apart
+  within 5%, are a trace where the line between them can't be followed
+  (PP 413: a thin line over dense colour is a quarter covered).
+- One section to a letter on a plate.
+
+Still to do, in the order it costs sections: maps of irregular areas get no
+map face (OF-64-108, I-2201, OF-90-25: 6); PP 413's four at the +800 m limit
+and Bulletin 1181-L's three at +400 m (*on 1181-L the trace runs letter to
+letter, a tenth longer than a 2 km section*); PP 454-J; SIM-3151 C and E.
+
+On the other two sets the locator found twelve sections that had been
+missed (Bulletin 863 seven, GMS-13 five), all placed wrongly or not at all;
+no section that passed or needed review got worse, and I-2088 A went from
+review to pass.
+

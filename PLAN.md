@@ -704,3 +704,20 @@ Next: work the Death Valley failures in the order they cost sections
 irregular areas, no re-laying of plates that hold no quadrangle; duplicate
 letters), scoring every change on all three sets with tools/recheck.py.
 
+### 2026-12-07 (late night): Death Valley, sections found
+
+- Failure 1 of the baseline, sections not found on the plate. A vision model
+  boxes every section on each plate (`vtrace.section_frames`); boxed
+  drawings the plate's own words didn't give are read where pointed out
+  (`section.add_located`). Also: no re-laying of plates with ordinary type;
+  a section's own plate first for its line; two letters the section's length
+  apart as a trace; one section to a letter on a plate.
+- Death Valley: 24 of 28 found (13), 1 pass and 10 review (0 and 3). Other
+  sets: twelve more sections found (Bulletin 863, GMS-13), none placed yet;
+  nothing that passed or needed review got worse; I-2088 A passes. All 35
+  maps: 34 pass, 25 review, 23 fail, 12 untraced.
+
+Next: maps of irregular areas with no map face (OF-64-108, I-2201,
+OF-90-25); the offsets on PP 413 (+800 m) and Bulletin 1181-L (+400 m);
+PP 454-J; then the twelve newly found sections on Bulletin 863 and GMS-13.
+

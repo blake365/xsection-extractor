@@ -80,6 +80,81 @@ def section_labels(page: pymupdf.Page, key: str) -> list[dict]:
     return merged
 
 
+FRAMES_PROMPT = (
+    "It is part of a published geologic map sheet, at low resolution. List every geologic CROSS SECTION drawn on "
+    "it: a long, low drawing of rock layers seen from the side, under a land-surface profile, with a vertical "
+    "elevation scale at one or both ends and usually a letter at each end (A and A', B and B'). Do not list the "
+    "map itself, columnar sections (tall narrow columns of rock layers), correlation charts, legends or index "
+    "maps. For each give its bounding box, from the elevation scale at its left end to the one at its right end "
+    "and from its highest ground to its base, and its letter if you can read it (else null). Reply with ONLY a "
+    "JSON array of {\"letter\": str|null, \"x0\": int, \"y0\": int, \"x1\": int, \"y1\": int}, in pixels of "
+    "this image; [] if there are none.")
+FRAMES_DPI = 45
+FRAMES_TILE_PX = 1400
+FRAMES_OVERLAP_PX = 300
+
+
+def section_frames(page: pymupdf.Page) -> list[dict]:
+    """The cross sections drawn on a plate, boxed by a vision model:
+    {"letter": str | None, "rect": [x0, y0, x1, y1]} in page points.
+
+    The plate is shown whole at 45 dpi in a few overlapping tiles: a section
+    is a large thing, and the model sees one where the page's OCR read neither
+    its letters nor enough of its ticks (all five on Bulletin 1181-L, whose
+    sections are an inch and a half wide, and on OF-64-108, a faint print).
+    A section cut by a tile's edge comes back in pieces, which are joined.
+    The boxes are rough; the section reader reads the axes inside them."""
+    if not vision.available():
+        return []
+    k = FRAMES_DPI / 72.0
+    W, H = page.rect.width * k, page.rect.height * k
+    T, step = FRAMES_TILE_PX, FRAMES_TILE_PX - FRAMES_OVERLAP_PX
+    nx = max(1, math.ceil((W - FRAMES_OVERLAP_PX) / step))
+    ny = max(1, math.ceil((H - FRAMES_OVERLAP_PX) / step))
+    clips = []
+    for iy in range(ny):
+        for ix in range(nx):
+            x0 = 0.0 if nx == 1 else ix * (W - T) / (nx - 1)
+            y0 = 0.0 if ny == 1 else iy * (H - T) / (ny - 1)
+            clips.append(pymupdf.Rect(x0 / k, y0 / k, min(W, x0 + T) / k, min(H, y0 + T) / k))
+    found = []
+    for clip, got in _ask_tiles(page, clips, k, FRAMES_PROMPT, "section frames"):
+        for g in got if isinstance(got, list) else []:
+            try:
+                r = pymupdf.Rect(clip.x0 + float(g["x0"]) / k, clip.y0 + float(g["y0"]) / k,
+                                 clip.x0 + float(g["x1"]) / k, clip.y0 + float(g["y1"]) / k)
+            except (KeyError, TypeError, ValueError):
+                continue
+            letter = str(g.get("letter") or "").strip().upper()[:1]
+            if r.width > 4 and r.height > 4:
+                found.append([r, [letter] if letter.isalpha() else []])
+    # Join the pieces of one section: boxes on one row that overlap or touch,
+    # and don't carry different letters.
+    joined = True
+    while joined:
+        joined = False
+        for i in range(len(found)):
+            for j in range(i + 1, len(found)):
+                a, b = found[i][0], found[j][0]
+                rows = min(a.y1, b.y1) - max(a.y0, b.y0)
+                gap = max(a.x0, b.x0) - min(a.x1, b.x1)
+                la, lb = set(found[i][1]), set(found[j][1])
+                if rows >= 0.5 * min(a.height, b.height) and gap <= 0.3 * IN and (not la or not lb or la & lb):
+                    found[i] = [a | b, found[i][1] + found[j][1]]
+                    del found[j]
+                    joined = True
+                    break
+            if joined:
+                break
+    out = []
+    for r, letters in found:
+        if r.width < 1.0 * IN or r.width < 1.5 * r.height:
+            continue    # a section is wide and low
+        letter = max(set(letters), key=lambda c: (letters.count(c), c)) if letters else None
+        out.append({"letter": letter, "rect": [r.x0, r.y0, r.x1, r.y1]})
+    return out
+
+
 GRATICULE_PROMPT = (
     "It is a tile of a scanned geologic map. List every latitude or longitude label printed in it: degree "
     "values such as 35°30' or 82°22'30\", usually at the map's corners and along its edges, often small and "
@@ -642,6 +717,22 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
                 best = (pts, {"coverage": round(score, 3), "labels": [[round(u["x"], 1), round(u["y"], 1)],
                                                                       [round(p["x"], 1), round(p["y"], 1)]],
                               "length_vs_section": round(ratio, 3) if ratio else None})
+    if best is None and expected_len_pt:
+        # Both end letters read, the section's length apart, and no line could
+        # be followed between them: a thin line over dense colour is covered
+        # for a quarter of its length (PP 413: four sections, each pair of
+        # letters within 3% of its section's length). The letters are the
+        # ends, and the 3DEP check judges the result.
+        pairs = [(abs(math.hypot(p["x"] - u["x"], p["y"] - u["y"]) / expected_len_pt - 1), u, p)
+                 for u in un for p in pr]
+        pairs = [q for q in pairs if q[0] <= 0.05]
+        if pairs:
+            miss, u, p = min(pairs, key=lambda q: q[0])
+            dist = math.hypot(p["x"] - u["x"], p["y"] - u["y"])
+            return [[u["x"], u["y"]], [p["x"], p["y"]]], {
+                "coverage": None, "letters_only": True,
+                "labels": [[round(u["x"], 1), round(u["y"], 1)], [round(p["x"], 1), round(p["y"], 1)]],
+                "length_vs_section": round(dist / expected_len_pt, 3)}
     if best is None and expected_len_pt and expected_len_pt >= 3 * IN and len(labs) == 1:
         # One end label: the line of the section's length leaving it, refined
         # at full resolution between the coarse ends.

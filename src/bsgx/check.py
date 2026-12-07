@@ -34,7 +34,7 @@ from .dem import sample_ft  # noqa: E402
 from .folio import _sea_row, find_strips, is_mirrored, legend_columns, rectify, strip_units  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
-from .vtrace import extend_line, vision_trace  # noqa: E402
+from .vtrace import extend_line, section_frames, vision_trace  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
@@ -49,7 +49,7 @@ from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, g
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
 from .raster import content_face, merge_words, ocr_words, render  # noqa: E402
-from .section import axis_from_dict, find_sections, find_trace, labels, trace_label_pairs  # noqa: E402
+from .section import add_located, axis_from_dict, find_sections, find_trace, labels, trace_label_pairs  # noqa: E402
 from .sources import sheet_files  # noqa: E402
 
 # Tolerances are in millimetres on the map, so they scale with the map: a
@@ -210,6 +210,7 @@ class Plate:
     src_number: int | None = None      # the sheet page a rotated copy was made from
     parent: "Plate | None" = None      # the plate as printed, for a rotated copy
     graticule: dict | None = None      # page scale and extent from its own lat/lon labels
+    located: list | None = None        # section drawings a vision model boxed on it (vtrace.section_frames)
 
     def to_printed(self, x: float, y: float) -> tuple[float, float]:
         """A point on this (rotated) copy, on the plate as printed. Measured:
@@ -372,8 +373,19 @@ def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = N
                         plates.append(pl)
                         continue
                     hint = _text_scale_hint(pl.words)
-                    lo, hi = ((0.6 * hint, 1.5 * hint) if hint else (0.25, 1.3))
+                    # The size of the type bounds the search: at 0.6-1.5x the hint,
+                    # plates with type of ordinary size and no quadrangle on them
+                    # (mine plans, an inset map, a map of a strip of country) were
+                    # "found" at 0.51-0.78 and re-laid (seven Death Valley plates).
+                    # Type size is within 30% of the truth on every plate so far.
+                    lo, hi = ((0.75 * hint, 1.3 * hint) if hint else (0.25, 1.3))
                     est = estimate_page_scale(page, expected, max(0.2, lo), min(1.5, hi), hint=hint)
+                    if est and est[1].get("method") == "content_edges" and hint and 0.8 <= hint <= 1.25:
+                        # Type of ordinary size, and no neatline at another size,
+                        # only content that stops somewhere: a map of an irregular
+                        # area (OF-64-108's strip, whose NGMDB bounds are taller
+                        # than its sheet) at its real size, not a shrunken quad.
+                        est = None
                     if est and abs(est[0] - 1) > 0.08:
                         log(f"{pl.name}: page is {est[0]:.2f}× the paper plate; re-laid at real size")
                         pl.normalise(est[0])
@@ -839,6 +851,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     is_folio = "folio" in (m["series"] or "").lower()
     turned = [] if is_folio else [rotated_plate(pl, d) for pl in plates for d in (90, 270)]
     for pl in plates + turned:
+        if not is_folio and not pl.rotation:
+            # the section drawings a vision model sees on the plate as printed
+            pl.located = section_frames(pl.page)
         secs = find_sections(pl.page, pl.words, pl.drawings)
         if pl.rotation:
             secs = [s for s in secs if upright(pl.page, pymupdf.Rect(s["frame_pt"]))]
@@ -851,16 +866,34 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 not is_structure_sheet(pl.words, pl.member, m["series"]):
             pl.add_digits()
             secs = find_sections(pl.page, pl.words, pl.drawings)
+        if pl.located:
+            # after every reading of the plate's own words, so those stand
+            secs = add_located(pl.page, pl.words, pl.drawings, secs, pl.located)
         for s in secs:
             # Letters OCR missed: look again right above the section's ends.
             if s["label"] == "?" or len(s["end_label_boxes"]) < 2:
                 fr = pymupdf.Rect(s["frame_pt"])
                 ends = pymupdf.Rect(s["extent_x_pt"][0], fr.y0, s["extent_x_pt"][1], fr.y1)
                 u, p = section_end_letters(pl.page, ends, s["axis"]["y_top"])
-                if u or p:
+                # a letter the vision model read on the drawing stands; this
+                # read then only says where the letters are
+                if (u or p) and (s["label"] == "?" or (u or p).letter == s["label"]):
                     s["label"] = (u or p).letter
                     s["label_source"] += "+targeted"
                     s["end_label_boxes"] = [[l.x0, l.y0, l.x1, l.y1] for l in (u, p) if l]
+        # One section to a letter on a plate. A located drawing that ends up with
+        # the letter of a section the plate's own words gave (the targeted read
+        # above can give it one) is that section seen again in a rough box, and
+        # its record would overwrite the good one (OF-97-04 A).
+        own_letters = {s["label"] for s in secs if not s["label_source"].startswith("located")} - {"?"}
+        kept = []
+        for s in secs:
+            if s["label_source"].startswith("located") and s["label"] != "?" and \
+                    (s["label"] in own_letters or any(o["label"] == s["label"] for o in kept)):
+                log(f"  {pl.name}: a located drawing read as a second {s['label']}; dropped")
+                continue
+            kept.append(s)
+        secs = kept
         for s in secs:
             ps = printed_section_scale(pl.page, pl.words, s, ocr=pl.prof["kind"] != "vector")
             if ps and abs(ps / m["scale"] - 1) > 0.02:
@@ -905,66 +938,74 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             continue
         s["label"] = letter
         trace = fallback = None
-        printed = ([] if pl.rotation else [pl]) + [o for o in plates if o is not pl]
         # The section's length on the map, in points: its paper length, unless
         # it says it is drawn at another scale than the map.
         sec_scale = s.get("printed_scale") or m["scale"]
         Lp = (s["extent_x_pt"][1] - s["extent_x_pt"][0]) * sec_scale / m["scale"]
         if sec_scale != m["scale"]:
             log(f"  {letter}: drawn at 1:{sec_scale:,} (printed under it), not the map's 1:{m['scale']:,}")
-        for cand in printed:
-            pts, method, score = find_trace(cand.page, cand.words, cand.drawings, letter,
-                                            cand.used_labels, expected_len_pt=Lp)
-            if pts and method != "labels":
-                trace = (cand, pts, method, score)
-                break
-            if pts and fallback is None:
-                fallback = (cand, pts, method, score)
-        if trace and trace[2].startswith("pixels") and Lp > 0 and len(trace[1]) == 2 and \
-                LineString(trace[1]).length < 0.95 * Lp:
-            # A straight dark-pixel line shorter than its section may stop
-            # short of a stretch it can't see: follow its ink on outward.
-            ext = extend_line(trace[0].page, trace[1], Lp - LineString(trace[1]).length)
-            if LineString(ext).length > LineString(trace[1]).length + 0.1 * IN:
-                log(f"  {letter}: pixel trace followed on from "
-                    f"{LineString(trace[1]).length / Lp:.2f}× to {LineString(ext).length / Lp:.2f}× the section")
-                trace = (trace[0], ext, trace[2] + "+extended", trace[3])
-        if trace and trace[2].startswith("pixels") and Lp > 0:
-            # A dark-pixel line between OCR letters that's far from the
-            # section's length is suspect (GMS-13 D: 0.78). If the vision-read
-            # letters give a line of the right length, it wins.
-            r0 = LineString(trace[1]).length / Lp
-            if not 0.8 <= r0 <= 1.25:
+        # The section's own plate first, by every method that finds a drawn
+        # line, and only then the map's other plates: a paper's second plate
+        # can hold another map with a section of the same letter (PP 413's
+        # plate 2 has its own A-A′, which took plate 1's A).
+        own = pl.parent if pl.rotation else pl
+        for printed in ([own], [o for o in plates if o is not own]):
+            for cand in printed:
+                pts, method, score = find_trace(cand.page, cand.words, cand.drawings, letter,
+                                                cand.used_labels, expected_len_pt=Lp)
+                if pts and method != "labels":
+                    trace = (cand, pts, method, score)
+                    break
+                if pts and fallback is None:
+                    fallback = (cand, pts, method, score)
+            if trace and trace[2].startswith("pixels") and Lp > 0 and len(trace[1]) == 2 and \
+                    LineString(trace[1]).length < 0.95 * Lp:
+                # A straight dark-pixel line shorter than its section may stop
+                # short of a stretch it can't see: follow its ink on outward.
+                ext = extend_line(trace[0].page, trace[1], Lp - LineString(trace[1]).length)
+                if LineString(ext).length > LineString(trace[1]).length + 0.1 * IN:
+                    log(f"  {letter}: pixel trace followed on from "
+                        f"{LineString(trace[1]).length / Lp:.2f}× to {LineString(ext).length / Lp:.2f}× the section")
+                    trace = (trace[0], ext, trace[2] + "+extended", trace[3])
+            if trace and trace[2].startswith("pixels") and Lp > 0:
+                # A dark-pixel line between OCR letters that's far from the
+                # section's length is suspect (GMS-13 D: 0.78). If the vision-read
+                # letters give a line of the right length, it wins.
+                r0 = LineString(trace[1]).length / Lp
+                if not 0.8 <= r0 <= 1.25:
+                    for cand in printed:
+                        hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter, Lp,
+                                           exclude=printed_frames(found, cand))
+                        ratio = hit[1]["length_vs_section"] if hit else None
+                        if ratio is not None and 0.9 <= ratio <= 1.1:
+                            log(f"  {letter}: pixel trace {r0:.2f}× the section's length; "
+                                f"vision-read letters give {ratio:.2f}×")
+                            pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
+                            trace = (cand, pts, "vision_letters" if hit[1].get("letters_only") else "vision_labels", hit[1])
+                            break
+            if not trace:
+                # Line first: a straight line of the section's length on a map face,
+                # confirmed by its end letters read by OCR.
+                for cand in printed:
+                    hit = line_first_trace(cand.page, Lp, letter, exclude=printed_frames(found, cand))
+                    if hit:
+                        trace = (cand, hit[0], "line_letters", None)
+                        break
+            if not trace:
+                # The end letters read by a vision model, and the drawn line traced
+                # between them (vtrace.py). Within a factor of two of the section's
+                # length; the 3DEP check judges the rest.
                 for cand in printed:
                     hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter, Lp,
                                        exclude=printed_frames(found, cand))
                     ratio = hit[1]["length_vs_section"] if hit else None
-                    if ratio is not None and 0.9 <= ratio <= 1.1:
-                        log(f"  {letter}: pixel trace {r0:.2f}× the section's length; "
-                            f"vision-read letters give {ratio:.2f}×")
+                    if hit and (ratio is None or 0.5 <= ratio <= 2.0):
                         pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
-                        trace = (cand, pts, "vision_labels", hit[1])
+                        trace = (cand, pts, "vision_letters" if hit[1].get("letters_only") else "vision_labels", hit[1])
                         break
-        if not trace:
-            # Line first: a straight line of the section's length on a map face,
-            # confirmed by its end letters read by OCR.
-            for cand in printed:
-                hit = line_first_trace(cand.page, Lp, letter, exclude=printed_frames(found, cand))
-                if hit:
-                    trace = (cand, hit[0], "line_letters", None)
-                    break
-        if not trace:
-            # The end letters read by a vision model, and the drawn line traced
-            # between them (vtrace.py). Within a factor of two of the section's
-            # length; the 3DEP check judges the rest.
-            for cand in printed:
-                hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter, Lp,
-                                   exclude=printed_frames(found, cand))
-                ratio = hit[1]["length_vs_section"] if hit else None
-                if hit and (ratio is None or 0.5 <= ratio <= 2.0):
-                    pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
-                    trace = (cand, pts, "vision_labels", hit[1])
-                    break
+            if trace:
+                break
+        printed = [own] + [o for o in plates if o is not own]
         if not trace:
             # The only straight line of the section's length (letters unread).
             # A straight line between two OCR'd letters, the weakest evidence,

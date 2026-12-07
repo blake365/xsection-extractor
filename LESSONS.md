@@ -603,3 +603,31 @@
 - Check a rewrite for speed against the old code on real inputs, and then
   on everything: every optimisation here left all 59 records identical.
 
+## Finding sections (Death Valley)
+
+- The section finder needs the page's OCR to read a section's end letters
+  and three of its ticks. On plates it wasn't tuned on it mostly doesn't:
+  15 of 28 sections weren't found (ticks 4 pt high on sections an inch and a
+  half wide, letters in bold italic, a faint diazo print).
+- A vision model shown the whole plate at 45 dpi boxes every section on it,
+  with its letter, in about four calls: a section is a large thing. It can't
+  read the axes, so the boxes only say where to look; the ticks are OCR'd
+  again there, digits only, at 500 dpi.
+- The boxes are rough (a third of an inch): search a strip 0.7 to 0.9 in
+  either side of each end for tick labels, not a narrow one.
+- Let what already works run first. With the located drawings read before
+  the old fallbacks (second OCR, digits pass), the NCGS quads' sections were
+  framed differently and one pass became a review. Add located drawings
+  after, only where nothing covers them.
+- Records are named by letter: two sections with one letter on a plate
+  overwrite each other, silently (GMS-13 D, OF-97-04 A in trials). A located
+  drawing may not take a letter the plate already has.
+- A paper's second plate can hold another map with a section of the same
+  letter. Search a section's own plate for its line first.
+- The size of a plate's type says whether the page is shrunk: 0.54 on the
+  half-size NCGS scans, 1.0 to 1.3 on full-size plates. An estimate from
+  where content stops, on a plate with ordinary type, is a map of an
+  irregular area, not a shrunken quad.
+- Check a source's page size before freezing a held-out set: four of eleven
+  "documents" on pubs.usgs.gov were scans of the map's envelope.
+

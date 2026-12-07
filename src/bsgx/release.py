@@ -62,6 +62,7 @@ GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length":
           "labels": "label positions", "line_first": "line between section letters",
           "line_letters": "line of section length with OCR'd end letters",
           "vision_labels": "line traced between end letters read by a vision model",
+          "vision_letters": "straight line between end letters read by a vision model",
           "folio_strip": "folio strip on map face"}
 
 

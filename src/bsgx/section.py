@@ -104,7 +104,7 @@ def _cluster(items: list, key, tol: float) -> list[list]:
 AXIS_TOL_PT = 3.5  # a tick label's centre may sit this far from the fitted axis
 
 
-def _fit_axes_in_column(column: list) -> list[list]:
+def _fit_axes_in_column(column: list, min_span: float = 0.5 * IN) -> list[list]:
     """RANSAC over one column of numbers: each consistent linear run is an axis.
 
     Tolerates OCR misreads, duplicate readings of one label (text layer and our
@@ -149,7 +149,7 @@ def _fit_axes_in_column(column: list) -> list[list]:
                 if r <= AXIS_TOL_PT and (q[1] not in by_val or r < abs((q[1] - a) / b - by_val[q[1]][0])):
                     by_val[q[1]] = q
             best = list(by_val.values())
-        if len(best) < 3 or max(q[0] for q in best) - min(q[0] for q in best) < 0.5 * IN:
+        if len(best) < 3 or max(q[0] for q in best) - min(q[0] for q in best) < min_span:
             break
         axes.append(sorted((q[2] for q in best), key=lambda nv: (nv[0][1] + nv[0][3]) / 2))
         used = {id(q[2]) for q in best}
@@ -173,8 +173,11 @@ def _round_tick(v: float) -> bool:
     return False
 
 
-def find_axes(words: list) -> list[Axis]:
-    """Vertical runs of evenly spaced numbers whose value falls as y grows."""
+def find_axes(words: list, min_span: float = 0.5 * IN) -> list[Axis]:
+    """Vertical runs of evenly spaced numbers whose value falls as y grows, at
+    least `min_span` from top tick to bottom (half an inch on a whole page,
+    where short runs of numbers are common; less where a section is known to
+    be)."""
     nums = _numeric_words(words)
     axes: list[Axis] = []
     seen: set[frozenset] = set()
@@ -182,7 +185,7 @@ def find_axes(words: list) -> list[Axis]:
         for column in _cluster(nums, key=lambda nv: nv[0][edge], tol=0.08 * IN):
             if len(column) < 3:
                 continue
-            for run in _fit_axes_in_column(column):
+            for run in _fit_axes_in_column(column, min_span):
                 ident = frozenset((round(nv[0][0]), round(nv[0][1])) for nv in run)
                 if ident in seen:
                     continue
@@ -452,15 +455,93 @@ def _same_scale(a: Axis, b: Axis) -> bool:
     return abs(float(a.elev_ft(mid)) - float(b.elev_ft(mid))) <= 0.2 * IN * a.ft_per_pt
 
 
+def _read_section(page: pymupdf.Page, words: list, drawings: list | None, ax: Axis, rax: Axis | None,
+                  left: float, right: float, right_bound: float | None, top: float, n_surface: int) -> dict | None:
+    """A section's frame, base and land surface, between `left` and `right`
+    under `top`. `ax` gives its elevations; `right_bound` is where its drawing
+    must stop (an axis at its right end), if known."""
+    from .raster import surface_from_pixels
+
+    # The section's base is its lowest tick, on whichever axis reads
+    # deeper. The left axis often reads fewer ticks than the right, and a
+    # body cut at the left one lost its lower part (UGS M-169 B stopped at
+    # 1,000 ft on a drawing that runs to -14,000; I-2088 A at 1,000 ft
+    # where the right axis runs to sea level).
+    base = ax.y_bottom
+    if rax is not None and rax.y_bottom > base and _same_scale(ax, rax):
+        base = rax.y_bottom
+    frame = pymupdf.Rect(left, top, right, max(ax.y_bottom + 0.5 * IN, base + 0.1 * IN))
+
+    fills = _vector_fills(drawings, frame) if drawings else []
+    union = unary_union([g for g, _ in fills]) if fills else None
+    sec = None
+    if union is not None and union.area >= 0.2 * frame.width * frame.height:
+        sx0, _, sx1, _ = union.bounds
+        surface = []
+        for x in np.linspace(sx0 + 0.02, sx1 - 0.02, n_surface):
+            hit = union.intersection(LineString([(x, frame.y0 - IN), (x, frame.y1 + IN)]))
+            if not hit.is_empty:
+                surface.append([float(x), float(hit.bounds[1])])
+        sec = {"surface_pt": surface, "extent_x_pt": [sx0, sx1], "surface_method": "vector"}
+    else:
+        px = surface_from_pixels(page, frame, words, left_x=left + 0.03 * IN,
+                                 right_x=(right_bound - 0.03 * IN) if right_bound is not None else None)
+        if px:
+            sec = {"surface_pt": px["surface_pt"], "extent_x_pt": px["extent_x_pt"],
+                   "surface_method": f"pixels/{px['ends']}"}
+        fills = []
+    if not sec or len(sec["surface_pt"]) < 20:
+        return None
+    return {
+        "page": page.number,
+        "frame_pt": [frame.x0, frame.y0, frame.x1, frame.y1],
+        "axis": asdict(ax),
+        "axis_right": asdict(rax) if rax else None,
+        "base_y_pt": float(base),
+        "n_fills": len(fills),
+        "fill_colors": sorted({col for _, col in fills}),
+        **sec,
+        "_fills": fills,  # (shapely geometry, rgb) in page points; not serialized
+    }
+
+
+def _overlap(a: pymupdf.Rect, b: pymupdf.Rect) -> tuple[float, float]:
+    """How much of b's width and of b's height a covers."""
+    w = max(0.0, min(a.x1, b.x1) - max(a.x0, b.x0)) / max(b.width, 1e-6)
+    h = max(0.0, min(a.y1, b.y1) - max(a.y0, b.y0)) / max(b.height, 1e-6)
+    return w, h
+
+
+def _end_axis(page: pymupdf.Page, words: list, box: pymupdf.Rect, side: str) -> Axis | None:
+    """The elevation axis at one end of a section someone has pointed out: its
+    tick labels are read again in a strip round that end, digits only, at
+    500 dpi. The page pass at 300 dpi reads two of four ticks on a section an
+    inch and a half wide (Bulletin 1181-L), too few to fit."""
+    from .labels import ocr_region
+
+    # the box's ends are rough, and tick labels can stand inside them or out
+    edge = box.x0 if side == "left" else box.x1
+    strip = pymupdf.Rect(edge - (0.9 if side == "left" else 0.7) * IN, box.y0 - 0.5 * IN,
+                         edge + (0.7 if side == "left" else 0.9) * IN, box.y1 + 0.5 * IN) & page.rect
+    near = [w for w in words if strip.x0 <= (w[0] + w[2]) / 2 <= strip.x1 and strip.y0 <= (w[1] + w[3]) / 2 <= strip.y1]
+    read = ocr_region(page, strip, dpi=500, whitelist="0123456789,-'’′SEALV")
+    # a small section drawn at true scale has little height: three ticks span
+    # 0.4 in on a 1:62,500 quad
+    axes = find_axes(near + read, min_span=0.3 * IN)
+    axes = [ax for ax in axes if ax.y_bottom > box.y0 and ax.y_top < box.y1]
+    if not axes:
+        return None
+    return max(axes, key=lambda ax: (len(ax.values), -abs((ax.x0 + ax.x1) / 2 - edge)))
+
+
 def find_sections(page: pymupdf.Page, words: list | None = None, drawings: list | None = None,
                   n_surface: int = 600) -> list[dict]:
-    """Every cross section on a plate, with its frame and land surface.
+    """Every cross section on a plate that its own words give away, with its
+    frame and land surface: a letter pair with an axis, or two axes.
 
     The surface comes from vector fills when the section is drawn with them,
     otherwise from pixels (line-only vector sections and scans).
     """
-    from .raster import surface_from_pixels
-
     if words is None:
         words = page.get_text("words")
     labs = labels(words)
@@ -476,50 +557,84 @@ def find_sections(page: pymupdf.Page, words: list | None = None, drawings: list 
         if above:
             top = max(top, max(above) + 0.1 * IN)
         right = rax.x0 if rax else p.x1 + 0.5 * IN
-        # The section's base is its lowest tick, on whichever axis reads
-        # deeper. The left axis often reads fewer ticks than the right, and a
-        # body cut at the left one lost its lower part (UGS M-169 B stopped at
-        # 1,000 ft on a drawing that runs to -14,000; I-2088 A at 1,000 ft
-        # where the right axis runs to sea level).
-        base = ax.y_bottom
-        if rax is not None and rax.y_bottom > base and _same_scale(ax, rax):
-            base = rax.y_bottom
-        frame = pymupdf.Rect(ax.x1, top, right, max(ax.y_bottom + 0.5 * IN, base + 0.1 * IN))
-
-        fills = _vector_fills(drawings, frame) if drawings else []
-        union = unary_union([g for g, _ in fills]) if fills else None
-        sec = None
-        if union is not None and union.area >= 0.2 * frame.width * frame.height:
-            sx0, _, sx1, _ = union.bounds
-            surface = []
-            for x in np.linspace(sx0 + 0.02, sx1 - 0.02, n_surface):
-                hit = union.intersection(LineString([(x, frame.y0 - IN), (x, frame.y1 + IN)]))
-                if not hit.is_empty:
-                    surface.append([float(x), float(hit.bounds[1])])
-            sec = {"surface_pt": surface, "extent_x_pt": [sx0, sx1], "surface_method": "vector"}
-        else:
-            px = surface_from_pixels(page, frame, words, left_x=ax.x1 + 0.03 * IN,
-                                     right_x=(rax.x0 - 0.03 * IN) if rax else None)
-            if px:
-                sec = {"surface_pt": px["surface_pt"], "extent_x_pt": px["extent_x_pt"],
-                       "surface_method": f"pixels/{px['ends']}"}
-            fills = []
-        if not sec or len(sec["surface_pt"]) < 20:
+        sec = _read_section(page, words, drawings, ax, rax, ax.x1, right, rax.x0 if rax else None, top, n_surface)
+        if sec is None:
             continue
-        sections.append({
-            "label": c["letter"],
-            "label_source": c["source"],
-            "page": page.number,
-            "end_label_boxes": [[l.x0, l.y0, l.x1, l.y1] for l in (u, p) if l],
-            "frame_pt": [frame.x0, frame.y0, frame.x1, frame.y1],
-            "axis": asdict(ax),
-            "axis_right": asdict(rax) if rax else None,
-            "base_y_pt": float(base),
-            "n_fills": len(fills),
-            "fill_colors": sorted({col for _, col in fills}),
-            **sec,
-            "_fills": fills,  # (shapely geometry, rgb) in page points; not serialized
-        })
+        sections.append({"label": c["letter"], "label_source": c["source"],
+                         "end_label_boxes": [[l.x0, l.y0, l.x1, l.y1] for l in (u, p) if l]} | sec)
+    return sections
+
+
+def add_located(page: pymupdf.Page, words: list, drawings: list | None, sections: list[dict],
+                located: list[dict], n_surface: int = 600) -> list[dict]:
+    """The plate's sections with those a vision model pointed out added.
+
+    `located` are section drawings boxed on the plate ({"letter", "rect"};
+    vtrace.section_frames). `sections` are what the plate's own words gave,
+    after every fallback (a second OCR, the digits pass): they stand. That
+    misses a section whose letters and ticks no OCR pass read (15 of 28 on the
+    Death Valley maps: small sections, a faint print). A located drawing no
+    section covers is read where it was pointed out: its ticks are OCR'd again
+    at each end, and one axis is enough.
+
+    Two corrections to `sections` on the way. Two axes with no letters between
+    them can be the ends of two different sections (Bulletin 1181-L: A's left
+    axis and B's): such a section goes, and the drawings are read instead. And
+    a located letter settles a section with no letter, or with the same letter
+    as another on the plate (PP 454-J: C read as a second A).
+    """
+    boxes = [(pymupdf.Rect(L["rect"]), L.get("letter")) for L in located]
+    kept = []
+    for s in sections:
+        frame = pymupdf.Rect(s["frame_pt"])
+        mine = max(boxes, key=lambda b: min(_overlap(frame, b[0])), default=None)
+        if s["label_source"].startswith("axes") and mine and min(_overlap(frame, mine[0])) >= 0.5:
+            # an axis nearer the end of another located drawing on the row than
+            # the end of this one (the boxes are rough, a third of an inch)
+            others = [o for o, _ in boxes if o is not mine[0] and _overlap(o, mine[0])[1] > 0.3]
+            if any(abs(o.x0 - frame.x1) < abs(mine[0].x1 - frame.x1) or abs(o.x1 - frame.x0) < abs(mine[0].x0 - frame.x0)
+                   for o in others):
+                continue
+        kept.append(s)
+    sections = kept
+
+    covered = set()
+    wants = {}
+    for s in sections:
+        frame = pymupdf.Rect(s["frame_pt"])
+        hit = [(i, letter) for i, (box, letter) in enumerate(boxes) if min(_overlap(frame, box)) >= 0.5]
+        covered.update(i for i, _ in hit)
+        wants[id(s)] = next((letter for _, letter in hit if letter), None)
+    for s in sections:
+        letter = wants[id(s)]
+        twin = any(o is not s and o["label"] == s["label"] for o in sections)
+        if letter and letter != s["label"] and (s["label"] == "?" or twin) and \
+                not any(o is not s and o["label"] == letter for o in sections):
+            s["label"], s["label_source"] = letter, s["label_source"] + "+located"
+
+    for i, (box, letter) in enumerate(boxes):
+        if i in covered:
+            continue
+        lax, rax = _end_axis(page, words, box, "left"), _end_axis(page, words, box, "right")
+        if lax is None and rax is None:
+            continue
+        if lax is not None and rax is not None:
+            _pair_units(lax, rax)
+        # not into a located drawing above this one
+        above = [o.y1 for o, _ in boxes if o is not box and o.y1 <= box.y0 + 0.1 * IN and _overlap(o, box)[0] > 0.2]
+        top = max([box.y0 - 0.6 * IN] + [y + 0.05 * IN for y in above])
+        if lax is not None:
+            sec = _read_section(page, words, drawings, lax, rax, lax.x1, rax.x0 if rax else box.x1 + 0.1 * IN,
+                                rax.x0 if rax else None, top, n_surface)
+        else:   # an axis at the right end only: it gives the elevations
+            sec = _read_section(page, words, drawings, rax, None, box.x0 - 0.1 * IN, rax.x0, rax.x0, top, n_surface)
+        if sec is None:
+            continue
+        # a letter another section on the plate already has is a misread: two
+        # records of one letter would overwrite each other
+        if letter and any(o["label"] == letter for o in sections):
+            letter = None
+        sections.append({"label": letter or "?", "label_source": "located", "end_label_boxes": []} | sec)
     return sections
 
 
