@@ -425,6 +425,17 @@ def _pair_units(left: Axis, right: Axis | None) -> None:
         left.unit, right.unit = "m", "ft"
 
 
+def _same_scale(a: Axis, b: Axis) -> bool:
+    """Whether two axes are one scale: the same feet per point within 2%, and
+    the same elevation at one height within 0.2 in. Not closer: on a skewed
+    scan the two ends of a section sit at different heights on the page (UGS
+    M-171 A's axes are 6 pt apart)."""
+    if abs(b.ft_per_pt / a.ft_per_pt - 1) > 0.02:
+        return False
+    mid = (a.y_top + a.y_bottom) / 2
+    return abs(float(a.elev_ft(mid)) - float(b.elev_ft(mid))) <= 0.2 * IN * a.ft_per_pt
+
+
 def find_sections(page: pymupdf.Page, words: list | None = None, drawings: list | None = None,
                   n_surface: int = 600) -> list[dict]:
     """Every cross section on a plate, with its frame and land surface.
@@ -449,7 +460,15 @@ def find_sections(page: pymupdf.Page, words: list | None = None, drawings: list 
         if above:
             top = max(top, max(above) + 0.1 * IN)
         right = rax.x0 if rax else p.x1 + 0.5 * IN
-        frame = pymupdf.Rect(ax.x1, top, right, ax.y_bottom + 0.5 * IN)
+        # The section's base is its lowest tick, on whichever axis reads
+        # deeper. The left axis often reads fewer ticks than the right, and a
+        # body cut at the left one lost its lower part (UGS M-169 B stopped at
+        # 1,000 ft on a drawing that runs to -14,000; I-2088 A at 1,000 ft
+        # where the right axis runs to sea level).
+        base = ax.y_bottom
+        if rax is not None and rax.y_bottom > base and _same_scale(ax, rax):
+            base = rax.y_bottom
+        frame = pymupdf.Rect(ax.x1, top, right, max(ax.y_bottom + 0.5 * IN, base + 0.1 * IN))
 
         fills = _vector_fills(drawings, frame) if drawings else []
         union = unary_union([g for g, _ in fills]) if fills else None
@@ -479,6 +498,7 @@ def find_sections(page: pymupdf.Page, words: list | None = None, drawings: list 
             "frame_pt": [frame.x0, frame.y0, frame.x1, frame.y1],
             "axis": asdict(ax),
             "axis_right": asdict(rax) if rax else None,
+            "base_y_pt": float(base),
             "n_fills": len(fills),
             "fill_colors": sorted({col for _, col in fills}),
             **sec,

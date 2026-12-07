@@ -1094,7 +1094,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         elif s.get("surface_method", "").startswith("pixels"):
             # scans, line drawings, patterned plates: segment the section's pixels
             frame = pymupdf.Rect(s["frame_pt"])
-            regs = segment(pl.page, s, pl.words, ax.y_bottom + 0.03 * IN)
+            regs = segment(pl.page, s, pl.words, s.get("base_y_pt", ax.y_bottom) + 0.03 * IN)
             fills = [(r["geom"], r["rgb"]) for r in regs]
             known = {e["symbol"] for e in legend}
             words = (decoded_words(pl.page, frame) if pl.drawings is not None else []) + \
@@ -1118,7 +1118,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         # Only fully vector plates: a scan's publisher-made vector layer (OF-97-04)
         # doesn't reproduce the drawing's line weights.
         if pl.drawings is not None and pl.prof["kind"] == "vector":
-            strokes = section_strokes(pl.page, frame, tuple(s["extent_x_pt"]), s["surface_pt"], ax.y_bottom)
+            strokes = section_strokes(pl.page, frame, tuple(s["extent_x_pt"]), s["surface_pt"],
+                                      s.get("base_y_pt", ax.y_bottom))
             faults = chain_faults(classify_faults(strokes, _map_line_legend(plates, legends)))
             faults = drop_motion_arrows(faults_in_body(faults, polys_pt, 1.5 if vector_fills else 2.5))
             annotate_faults(pl.page, frame, faults)
