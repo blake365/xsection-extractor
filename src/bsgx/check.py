@@ -44,7 +44,7 @@ from .units import (attribute, canonical_symbol, colour_votes, decoded_words, re
 from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
                      graticule_face, graticule_frame, graticule_points,
-                     estimate_page_scale, map_face, raster_face, snap_bounds, stroke_face,
+                     estimate_page_scale, graticule_fit, map_face, raster_face, snap_bounds, stroke_face,
                      to_nad83)
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
@@ -62,6 +62,11 @@ PASS_MAX_RMSE_RELIEF = 0.05
 REVIEW_MIN_CORR = 0.85
 OFFSET_SEARCH_M = 800.0
 QUAD_SCALES = {20_000, 24_000, 25_000}
+SNAP_MAX_DEG = 0.0125          # NGMDB bounds further than this from the 7.5′ grid aren't a quadrangle's
+                               # (quads: 0 to 0.008°; maps of other areas: 0.025° and up)
+POOR_FACE_SIZE_ERROR = 0.006   # a face whose edges are this far from the length its corners give is
+                               # checked against the labels a vision model reads (faces of passing
+                               # sections: 0 to 0.54%; six maps with every section failing: 0.8% to 3.6%)
 
 
 def _cumdist_m(lons, lats) -> np.ndarray:
@@ -451,6 +456,44 @@ def _face(pl: Plate, bounds: dict, scale: int, exclude: list, inside: list | Non
     return _with_size_check(face, bounds, scale)
 
 
+def _label_face(pl: Plate, bounds: dict, scale: int, vision: bool = True) -> dict | None:
+    """A face fitted to the plate's latitude and longitude labels
+    (`georef.graticule_fit`): the labels its own words give, and on a scan,
+    if those don't make a fit and `vision` allows, the ones a vision model
+    reads as well."""
+    face = graticule_fit(pl.words, scale, bounds)
+    if not face and vision and pl.prof["kind"] != "vector":
+        from .vtrace import graticule_words
+        src = pl.orig_page or pl.page
+        f = 1.0 / pl.scale
+        seen = [(w[0] * f, w[1] * f, w[2] * f, w[3] * f, w[4]) for w in graticule_words(src)]
+        face = graticule_fit(pl.words + seen, scale, bounds) if seen else None
+        if face:
+            face["source"] += " (vision model)"
+    if not face:
+        return None
+    ll = face["corners_lonlat"]
+    box = {"west": ll["tl"][0], "east": ll["tr"][0], "north": ll["tl"][1], "south": ll["bl"][1]}
+    return _with_size_check(face, box, scale)
+
+
+def _edge_scale_error(face: dict, bounds: dict, scale: int) -> float:
+    """How far the face's edges are from the lengths its corners' lon/lat
+    give at the map's scale: the largest of the four, as a fraction. Against
+    the corners the face carries (moved by graticule labels, say), else the
+    bounds'."""
+    ll = face.get("corners_lonlat") or {
+        "tl": (bounds["west"], bounds["north"]), "tr": (bounds["east"], bounds["north"]),
+        "br": (bounds["east"], bounds["south"]), "bl": (bounds["west"], bounds["south"])}
+    cn = face["corners_pt"]
+    worst = 0.0
+    for a, b in (("tl", "tr"), ("bl", "br"), ("tl", "bl"), ("tr", "br")):
+        ground_in = GEOD_NAD83.inv(ll[a][0], ll[a][1], ll[b][0], ll[b][1])[2] / scale / 0.0254
+        page_in = math.hypot(cn[a][0] - cn[b][0], cn[a][1] - cn[b][1]) / IN
+        worst = max(worst, abs(page_in / ground_in - 1))
+    return worst
+
+
 def _with_size_check(face: dict, bounds: dict, scale: int) -> dict:
     """The face with its measured size against the size its bounds give."""
     ws, wn, h = expected_face_in(bounds, scale)
@@ -834,6 +877,12 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         raise SystemExit(f"NGMDB {ngmdb_id} isn't in the inventory; run `bsgx inventory` for its area")
     raw = {k: m[k] for k in ("north", "south", "east", "west")}
     bounds, snap = snap_bounds(raw) if m["scale"] in QUAD_SCALES or m["scale"] >= 100_000 else (raw, 0.0)
+    if snap > SNAP_MAX_DEG:
+        # Not a map on the quadrangle grid, whatever its scale: OF-90-25
+        # (1:24,000, Bare Mountain) ends 2.5′ north of a 7.5′ line, and the
+        # snapped bounds sought a face 3/4 the height of the one printed.
+        log(f"bounds are {snap * 60:.1f}′ off the quadrangle grid; kept as NGMDB gives them")
+        bounds, snap = raw, 0.0
 
     if only is None:
         # A rerun replaces the map's sections; readings can change in number, so
@@ -1080,6 +1129,37 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                         faces[key]["graticule_points"] = cp
                         log(f"  {tpl.name}: georeferenced from {len(used)} labelled outline corners "
                             f"(RMS {cp['rms_pt']} pt); the face put them up to {off_m:.0f} m off")
+            # The plate's latitude and longitude labels, wherever they are
+            # printed, against the face: its own words' labels always; on a
+            # scan with no face, or one of the wrong size, the labels a vision
+            # model reads too. They georeference the plate where there is no
+            # face, and in place of a face of the wrong size if their fit is
+            # nearer the map's scale than the face is. A neatline face of the
+            # right size is better than they are (label centres are 2-3 pt
+            # from their ticks): in its place they cost Map 180 three passes.
+            size_err = _edge_scale_error(faces[key], face_bounds, m["scale"]) if faces[key] else None
+            gfit = _label_face(tpl, bounds, m["scale"],
+                               vision=size_err is None or size_err > POOR_FACE_SIZE_ERROR)
+            if gfit and Polygon([gfit["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(
+                    0.5 * IN).contains(Point(mid)):
+                g = gfit["graticule_fit"]
+                what = (f"{gfit['source']} (RMS {g['rms_pt']} pt, page at {g['k']:.3f}×, "
+                        f"turned {g['turn_deg']:+.2f}°)")
+                if not faces[key]:
+                    log(f"  {tpl.name}: georeferenced from {what}")
+                    faces[key] = gfit
+                else:
+                    xs, ys = np.array([q[0] for q in tpts]), np.array([q[1] for q in tpts])
+                    lo1, la1 = PageToLonLat(faces[key]["corners_pt"], face_bounds, faces[key].get("corners_lonlat"))(xs, ys)
+                    lo2, la2 = PageToLonLat(gfit["corners_pt"], bounds, gfit["corners_lonlat"])(xs, ys)
+                    apart_m = max(GEOD_NAD83.inv(a1, b1, a2, b2)[2] for a1, b1, a2, b2 in zip(lo1, la1, lo2, la2))
+                    if apart_m > 0.1 * m["scale"] * 0.0254:
+                        better = size_err > POOR_FACE_SIZE_ERROR and abs(g["k"] - 1) < size_err
+                        log(f"  {tpl.name}: {what} put the line up to {apart_m:.0f} m from where the face found "
+                            f"({100 * size_err:.1f}% off its size) does; " +
+                            ("georeferenced from the labels" if better else "face kept"))
+                        if better:
+                            faces[key] = gfit
         face = faces[key]
         if not face:
             log(f"  {letter}: no map face found around its line on {tpl.name}; queued as needs_trace")
@@ -1091,7 +1171,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         quad = Polygon([face["corners_pt"][k] for k in ("tl", "tr", "br", "bl")])
         line = LineString(tpts)
         clipped = line.intersection(quad.buffer(0.5))
-        if not clipped.is_empty and clipped.geom_type == "LineString" and clipped.length < line.length - 1:
+        # (a face fitted to labels is a box of latitude and longitude, not the map's edge)
+        if face.get("method") != "graticule_fit" and not clipped.is_empty and \
+                clipped.geom_type == "LineString" and clipped.length < line.length - 1:
             tpts = [list(xy) for xy in clipped.coords]
             tmethod = f"{tmethod}+clipped"
         epsg, datum_note = detect_datum(" ".join(w[4] for w in tpl.words))

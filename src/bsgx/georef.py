@@ -331,6 +331,12 @@ def _parse_deg(text: str) -> tuple[float, str | None] | None:
     if not m:
         return None
     d, mi, se, hemi = int(m.group(1)), int(m.group(2) or 0), float(m.group(3) or 0), m.group(4)
+    if m.group(2) is None and m.group(3) is not None:
+        # No label gives seconds without minutes: 36°55" is 36°55' with its
+        # prime read double (I-2201's corner label came out as 36°00'55").
+        if se != int(se):
+            return None
+        mi, se = int(se), 0.0
     if mi >= 60 or se >= 60:
         return None
     return d + mi / 60 + se / 3600, hemi
@@ -652,6 +658,138 @@ def graticule_points(page: pymupdf.Page, words: list, bounds: dict, scale: int) 
             "points": [{"pt": [round(float(p[0][0]), 1), round(float(p[0][1]), 1)],
                         "lonlat": [round(p[1][0], 6), round(p[1][1], 6)], "used": bool(u)}
                        for p, u in zip(pts, inl)]}
+
+
+def graticule_fit(words: list, scale: int, bounds: dict, cover: bool = True) -> dict | None:
+    """A map face from every latitude and longitude label on a plate, wherever
+    it is printed: along a neatline, at the ragged edge of a strip of mapping,
+    beside a tick inside the map.
+
+    `graticule_frame` wants a row of meridian labels and a column of parallel
+    labels, each across 30% of the page. A map of an irregular area has
+    neither: OF-64-108 is a diagonal strip with one label where each 5′ line
+    leaves the mapping, and I-2201's quadrangle is under half of a sheet that
+    is mostly text. Here every label is one equation of a similarity (shift,
+    scale k, rotation t) from the page to the ground:
+
+        lon · P_lon = cE + p·x + q·y       (a meridian label at x, y)
+        lat · P_lat = cN + q·x − p·y       (a parallel label)
+
+    with p = cos t / k, q = sin t / k, and P the paper points to a degree at
+    the map's scale. Every four labels that fix the four unknowns are tried;
+    the fit most labels sit within 12 pt of is kept and refitted by least
+    squares. Labels of an index map or a figure (another scale), and misread
+    ones, fall out. The fit must rest on five labels or more, two values of
+    longitude and two of latitude among them, sit within 8 pt of all of them,
+    be turned under 3°, and put the page within 4% of the map's scale.
+
+    Returns a face like `graticule_face`'s: `corners_pt` are where the
+    corners of the bounds (widened to take in every label used, if `cover`)
+    fall on the page, `corners_lonlat` their values. None without a fit."""
+    import itertools
+
+    mid = math.radians((bounds["north"] + bounds["south"]) / 2)
+    pt_per_m = IN / (scale * M_PER_IN)
+    P_lon = math.radians(1) * EARTH_R_M * math.cos(mid) * pt_per_m
+    P_lat = math.radians(1) * EARTH_R_M * pt_per_m
+    obs: list[list] = []   # x, y, value, is_lat, count
+    for lab in graticule_labels(words):
+        x0, y0, x1, y1 = lab["box"]
+        lon, lat = _signed(lab, bounds)
+        for v, is_lat in ((lon, 0), (lat, 1)):
+            if v is None:
+                continue
+            x, y = (x0 + x1) / 2, (y0 + y1) / 2
+            for o in obs:
+                # one reading per label (two readers, overlapping vision tiles)
+                if o[3] == is_lat and abs(o[2] - v) < 1e-6 and math.hypot(o[0] - x, o[1] - y) < 0.75 * IN:
+                    o[0], o[1], o[4] = (o[0] * o[4] + x) / (o[4] + 1), (o[1] * o[4] + y) / (o[4] + 1), o[4] + 1
+                    break
+            else:
+                obs.append([x, y, v, is_lat, 1])
+    if len(obs) < 5 or len(obs) > 60:
+        return None
+    X = np.array([o[0] for o in obs])
+    Y = np.array([o[1] for o in obs])
+    V = np.array([o[2] for o in obs])
+    is_lat = np.array([bool(o[3]) for o in obs])
+    # rows of the design matrix on (cE, cN, p, q)
+    A = np.where(is_lat[:, None], np.c_[np.zeros_like(X), np.ones_like(X), -Y, X],
+                 np.c_[np.ones_like(X), np.zeros_like(X), X, Y])
+    rhs = V * np.where(is_lat, P_lat, P_lon)
+
+    def resid_pt(sol):
+        return np.abs(A @ sol - rhs) / math.hypot(sol[2], sol[3])   # paper pt → page pt
+
+    def sane(sol):
+        n = math.hypot(sol[2], sol[3])
+        if n < 1e-9:
+            return False
+        k, turn = 1 / n, math.degrees(math.atan2(sol[3], sol[2]))
+        return abs(k - 1) <= 0.04 and abs(turn) <= 3.0
+
+    best = None
+    combos = list(itertools.combinations(range(len(obs)), 4))
+    if len(combos) > 20_000:
+        # OCR of a dense plate reads dips and bearings as degrees too
+        pick = np.random.default_rng(0).choice(len(combos), 20_000, replace=False)
+        combos = [combos[i] for i in sorted(pick)]
+    for idx in combos:
+        A4 = A[list(idx)]
+        if abs(np.linalg.det(A4 / np.array([1.0, 1.0, 72.0, 72.0]))) < 1e-3:
+            continue
+        sol = np.linalg.solve(A4, rhs[list(idx)])
+        if not sane(sol):
+            continue
+        r = resid_pt(sol)
+        inl = r < 12.0
+        key = (int(inl.sum()), -float(r[inl].sum()))
+        if best is None or key > best[0]:
+            best = (key, inl)
+    if best is None:
+        return None
+    inl = best[1]
+    for _ in range(3):
+        if inl.sum() < 5:
+            return None
+        sol = np.linalg.lstsq(A[inl], rhs[inl], rcond=None)[0]
+        if not sane(sol):
+            return None
+        again = resid_pt(sol) < 12.0
+        if (again == inl).all():
+            break
+        inl = again
+    r = resid_pt(sol)
+    lon_vals = sorted({round(float(v), 5) for v in V[inl & ~is_lat]})
+    lat_vals = sorted({round(float(v), 5) for v in V[inl & is_lat]})
+    if inl.sum() < 5 or len(lon_vals) < 2 or len(lat_vals) < 2 or r[inl].max() > 8.0:
+        return None
+    cE, cN, p, q = (float(v) for v in sol)
+    k = 1 / math.hypot(p, q)
+
+    def to_page(lon, lat):
+        """Where a lon/lat sits on the page: the two equations solved for x, y."""
+        e, n = lon * P_lon - cE, lat * P_lat - cN
+        d = p * p + q * q
+        return [(p * e + q * n) / d, (q * e - p * n) / d]
+
+    box = {"west": min(lon_vals), "east": max(lon_vals), "south": min(lat_vals), "north": max(lat_vals)}
+    if cover:
+        box = {"west": min(box["west"], bounds["west"]), "east": max(box["east"], bounds["east"]),
+               "south": min(box["south"], bounds["south"]), "north": max(box["north"], bounds["north"])}
+    ll = {"tl": [box["west"], box["north"]], "tr": [box["east"], box["north"]],
+          "br": [box["east"], box["south"]], "bl": [box["west"], box["south"]]}
+    return {"method": "graticule_fit",
+            "source": f"{int(inl.sum())} latitude and longitude labels",
+            "corners_pt": {c: [round(v, 2) for v in to_page(*ll[c])] for c in ll},
+            "corners_lonlat": ll,
+            "graticule_fit": {"k": round(k, 4), "turn_deg": round(math.degrees(math.atan2(q, p)), 3),
+                              "rms_pt": round(float(np.sqrt((r[inl] ** 2).mean())), 2),
+                              "max_pt": round(float(r[inl].max()), 2),
+                              "labels": [{"pt": [round(float(X[i]), 1), round(float(Y[i]), 1)],
+                                          "lat" if is_lat[i] else "lon": round(float(V[i]), 5),
+                                          "used": bool(inl[i]), "off_pt": round(float(r[i]), 1)}
+                                         for i in range(len(obs))]}}
 
 
 def graticule_face(page: pymupdf.Page, gf: dict, bounds: dict, scale: int) -> dict | None:
