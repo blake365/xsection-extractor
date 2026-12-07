@@ -168,7 +168,11 @@ def _misplaced(m: dict, scale: int) -> str | None:
     fit is at the end of the along-line search, so the true one is further
     and isn't known; or it is over 10 mm of map along the line."""
     off = abs(m["best_offset_m"])
-    if off >= OFFSET_SEARCH_M - 5:
+    # ... if the end of the search is a tenth better than where it was put. A
+    # profile with no shape fits as well anywhere, and its "best" offset
+    # wanders to the end (Passaic folio S1: 470 ft of relief in 30 km, RMSE
+    # 282 ft in place and 264 at the end); that says nothing about its place.
+    if off >= OFFSET_SEARCH_M - 5 and m["rmse_at_best_offset_ft"] <= 0.9 * m["rmse_ft"]:
         return f"fits best at the end of the ±{OFFSET_SEARCH_M:.0f} m search: how far along it belongs isn't known"
     limit = REVIEW_MAX_OFFSET_MM / 1000.0 * scale
     if off > limit:

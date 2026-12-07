@@ -105,9 +105,11 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
         b0 = (c + strip["t0"] * u + strip["d_base"] * nrm) / s   # bottom of the drawn section
         b1 = (c + strip["t1"] * u + strip["d_base"] * nrm) / s
         heights_in = strip["heights_px"] / dpi
-        # A strip whose highest point is under 0.1 in (1,000 ft at 1:125k) is a
-        # margin sliver, not a section.
-        if np.max(heights_in) < 0.1:
+        # A strip whose drawing is under 0.1 in tall at its tallest (1,000 ft at
+        # 1:125k) is a margin sliver, not a section. Measured from the bottom
+        # of the drawing, not from sea level: a section across the Newark
+        # basin never stands 0.1 in above the sea but is drawn 0.15 in below it.
+        if np.max(heights_in) + abs(strip["d0"] - strip["d_base"]) / dpi < 0.1:
             continue
         # The sky band and the thin margin of one strip can both start a read.
         # Group readings of the same line; the caller keeps the best of a group.
@@ -135,22 +137,32 @@ def _apply_sheet_depth(strips: list[dict], scale: int) -> None:
     """A sheet's sections are drawn to one depth. Where two or more strips have
     sea-level rules that agree on how far below sea level the drawing goes,
     strips without rules (their ends cut by a bend or the map edge) get sea
-    level that far above their drawn bottom."""
+    level that far above their drawn bottom.
+
+    The rules that agree are those within 0.015 in of the median depth; there
+    must be two, and they must be most of the rules read. A rule read
+    somewhere else is a misreading (Franklin Furnace: a fragment of one strip
+    read its rule 0.12 in high, and one such reading used to stop the sheet's
+    depth being used at all); that strip gets the sheet's depth too."""
     def depth(s):
         p0, q0, b0 = (np.array(s[k][0], dtype=float) for k in ("trace_pt", "sealevel_pt", "base_pt"))
         return np.linalg.norm(b0 - p0) - np.linalg.norm(q0 - p0)
-    marked = [depth(s) for s in strips if s["sea_level_from"] == "mark"]
-    if len(marked) < 2 or np.ptp(marked) > 0.015 * IN:
+    marked = np.array([depth(s) for s in strips if s["sea_level_from"] == "mark"])
+    if len(marked) < 2:
         return
-    dz = float(np.median(marked))
+    agree = marked[np.abs(marked - np.median(marked)) <= 0.015 * IN]
+    if len(agree) < 2 or len(agree) <= len(marked) / 2:
+        return
+    dz = float(np.median(agree))
     for s in strips:
-        if s["sea_level_from"] != "body_end":
+        was = depth(s)
+        if s["sea_level_from"] == "mark" and abs(was - dz) <= 0.03 * IN:
             continue
         p0, p1 = (np.array(p, dtype=float) for p in s["trace_pt"])
         b0, b1 = (np.array(p, dtype=float) for p in s["base_pt"])
         unit = (p0 - b0) / np.linalg.norm(p0 - b0)
         s["sealevel_pt"] = [(b0 + dz * unit).tolist(), (b1 + dz * unit).tolist()]
-        s["profile_ft"] = (np.array(s["profile_ft"]) - dz / IN * scale / 12.0).tolist()
+        s["profile_ft"] = (np.array(s["profile_ft"]) - (dz - was) / IN * scale / 12.0).tolist()
         s["sea_level_from"] = "sheet_depth"
 
 
@@ -432,7 +444,12 @@ def _sea_level_mark(ends: list[np.ndarray], deepest: int, d0: int, body_dir: int
     """Row of the sea-level rules beside the strip: a dark line along the strip,
     starting at each of its ends (`ends`: darkness beyond each end, stations
     outward x rows), between the land surface's deepest point and the body's end."""
-    start, stop = deepest + body_dir * max(2, int(0.02 * dpi)), d0 - body_dir * int(0.03 * dpi)
+    # From just above the land surface's lowest point: where a section reaches
+    # the coast, its lowest ground is sea level and the rule lines up with it
+    # (Passaic folio: every strip ends at New York Bay or the Hackensack
+    # meadows, and searching only below the lowest ground missed every rule;
+    # the strips sat 500 to 1,800 ft high on a sea level taken at their base).
+    start, stop = deepest - body_dir * max(2, int(0.03 * dpi)), d0 - body_dir * int(0.03 * dpi)
     if (stop - start) * body_dir < 2:
         return None   # no room between the land surface and the body's end
     lo, hi = sorted((start, stop))
