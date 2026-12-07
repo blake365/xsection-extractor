@@ -39,7 +39,9 @@ uv run bsgx inspect --id 87479               # 2. find the plate and its section
 uv run bsgx check --id 87479                 # 3–5. frame, georeference, compare with 3DEP
 uv run bsgx status --area glenwood           # every section and its QA status
 uv run bsgx publish [--pass-only]            # build ~/bsg-cross/publish: products, index, viewer
-uv run bsgx release [--include-unverified]   # the open data release (SPEC.md): GeoPackage per map, JSON, images
+uv run bsgx release [--include-unverified] [--include-unidentified]
+                                             # the open data release (SPEC.md): GeoPackage per map, JSON, images;
+                                             # sections with no identified unit are held out by default
 uv run bsgx near --lat 39.58 --lon -107.19   # sections near a point, and what's beneath it
 ```
 

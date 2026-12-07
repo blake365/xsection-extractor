@@ -601,17 +601,33 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
     return catalog
 
 
-def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False, log=print) -> dict:
+def has_units(rec: dict) -> bool:
+    """Whether any of a section's polygons was given a map unit. A section with
+    none is shapes without geology: every polygon would be an unidentified
+    unit of its own colour."""
+    return any(p.get("symbol") for p in rec.get("polygons", []))
+
+
+def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
+            include_unidentified: bool = False, log=print) -> dict:
     rows = conn.execute("SELECT record_path FROM sections WHERE status IN ('qa_pass', 'qa_review')").fetchall()
     by_map: dict[int, list[dict]] = {}
     skipped = 0
+    held: list[str] = []
     for r in rows:
         rec = json.loads(Path(r["record_path"]).read_text())
         lic = conn.execute("SELECT licence FROM sheets WHERE sha256 = ?", (rec["sheet_sha256"],)).fetchone()
         if not include_unverified and (lic is None or lic["licence"] in UNVERIFIED):
             skipped += 1
             continue
+        if not include_unidentified and not has_units(rec):
+            # Placed on the ground and checked, but no unit was read on it
+            # (most scanned quads so far): not released until it has geology.
+            held.append(f"ngmdb:{rec['ngmdb_id']}:{rec['label']}")
+            continue
         by_map.setdefault(rec["ngmdb_id"], []).append(rec)
+    if held:
+        log(f"held out, no map unit identified on any polygon: {', '.join(sorted(held))}")
     out.mkdir(parents=True, exist_ok=True)
     version = software_version()
     linker = Linker()
@@ -629,6 +645,8 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False, log
         "Licences": sorted({p["Licence"] for p in props}),
         "IncludesUnverifiedLicences": include_unverified,
         "SkippedUnverifiedSections": skipped,
+        "IncludesUnidentifiedSections": include_unidentified,
+        "SkippedUnidentifiedSections": sorted(held),
         "DataLicence": f"{DATA_LICENCE}, with each section's Credit"
                        + ("" if not include_unverified else
                           "; NOT FOR DISTRIBUTION: includes sections whose source licence is unverified"),

@@ -106,7 +106,10 @@ A release is a directory (or zip) per source map, plus a catalog:
 ```
 
 `bsgx release` builds this directory (licence-verified sources only;
-`--include-unverified` builds a local, not-for-distribution copy).
+`--include-unverified` builds a local, not-for-distribution copy). A section
+on which no polygon was given a map unit is held out: it is placed on the
+ground and checked, but carries no geology, only shapes
+(`--include-unidentified` adds such sections).
 
 The JSON records and the GeoPackage carry the same content. A consumer can
 use either.
@@ -561,7 +564,9 @@ title), `Year`, `MapScale`, `LengthMeters`, `QAStatus`, `Licence`,
 `LicenceVerified`, `Record` (relative path to the JSON record), `GeoPackage`.
 
 `manifest.json`: spec version, release date, software version, counts by QA
-status, the list of licences, and the release's own licence.
+status, the list of licences, the release's own licence, how many sections
+were skipped for an unverified licence, and the `SectionUID`s held out for
+having no identified unit (`SkippedUnidentifiedSections`).
 
 ## 10. Provenance, extraction and QA
 

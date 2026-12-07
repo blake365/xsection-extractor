@@ -172,6 +172,9 @@ def release(
     include_unverified: bool = typer.Option(False, "--include-unverified",
                                             help="Also sections whose source licence is unverified (local use "
                                                  "only: such a build is not for distribution)."),
+    include_unidentified: bool = typer.Option(False, "--include-unidentified",
+                                              help="Also sections on which no map unit was identified (every "
+                                                   "polygon an unidentified unit)."),
 ):
     """Build the open data release (SPEC.md): a GeMS-aligned GeoPackage per source
     map, JSON records, images with world files, catalog and manifest."""
@@ -183,7 +186,7 @@ def release(
     target = out or HOME / ("release-local" if include_unverified else "release")
     if target.exists():
         shutil.rmtree(target)
-    manifest = build(db.connect(), target, include_unverified)
+    manifest = build(db.connect(), target, include_unverified, include_unidentified)
     print(json.dumps(manifest, indent=1))
     print(f"release: {target}")
 
