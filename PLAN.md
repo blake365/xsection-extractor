@@ -69,7 +69,9 @@ In `check.py`, in millimetres on the map so they scale with it. At the best
 along-line offset within ±800 m: pass if the offset is within 2.5 mm (60 m at
 1:24k, 312 m at 1:125k), r ≥ 0.97 (0.90 at 1:100k and smaller) and RMSE ≤
 max(1 mm of map, 5% of relief) (79 ft at 1:24k); review if r ≥ 0.85, or if
-relief is under 0.25 in of paper and the RMSE is in limits; otherwise fail.
+relief is under 0.25 in of paper and the RMSE is in limits, and in either
+case the offset is within 10 mm of map and short of the end of the search (a
+best fit at ±800 m is no fit); otherwise fail.
 Still to be tuned by looking at the plots.
 
 ### Pilot
@@ -784,4 +786,17 @@ a class of failure.
 Next: the two review sections still at the search limit (Bulletin 841 C,
 PP 413 D) should be held out of the release or fixed; SIM-3151 B and D's
 200 ft height offsets; then a third held-out region.
+
+### 2026-12-07 (night, later): a review has to be placed
+
+- `check.verdict`: a section whose best fit is at the end of the ±800 m
+  search, or over 10 mm of map along its line, fails; it was a review at
+  r ≥ 0.85 wherever it fitted. Three sections: Bulletin 841 C, PP 413 D,
+  GMS-13 D. All 35 maps: 39 pass, 27 review, 20 fail, 8 untraced.
+- Release rebuilt: 37 public sections from 11 sources (17 pass, 20 review).
+- SIM-3151 B and D (r 0.998, 200 ft off in height): not the map's corners.
+  The neatline's true corners, read off its vector strokes, move A by 10 m
+  and nothing else. Left in review.
+
+Next: a third held-out region.
 

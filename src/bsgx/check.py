@@ -61,6 +61,8 @@ PASS_MAX_OFFSET_MM = 2.5
 PASS_MAX_RMSE_MM = 1.0         # ... or PASS_MAX_RMSE_RELIEF of the relief, whichever is larger
 PASS_MAX_RMSE_RELIEF = 0.05
 REVIEW_MIN_CORR = 0.85
+REVIEW_MAX_OFFSET_MM = 10.0    # review sections fit within 8.8 mm (I-2088 C, r 0.995); the two beyond
+                               # (11.7, 12.8 mm) were a line from letter positions and columnar sections
 OFFSET_SEARCH_M = 800.0
 QUAD_SCALES = {20_000, 24_000, 25_000}
 SNAP_MAX_DEG = 0.0125          # NGMDB bounds further than this from the 7.5′ grid aren't a quadrangle's
@@ -131,6 +133,8 @@ def reasons(m: dict, scale: int = 24_000) -> list[str]:
     out = []
     if abs(m["best_offset_m"]) > off_max:
         out.append(f"profile fits best {m['best_offset_m']:+.0f} m along the line (limit ±{off_max:.0f})")
+        if _misplaced(m, scale):
+            out.append(_misplaced(m, scale))
     if m["corr_at_best_offset"] < corr_min:
         if _low_relief(m, scale):
             out.append(f"low relief ({m['dem_relief_ft']:.0f} ft): correlation is weak evidence here")
@@ -152,9 +156,24 @@ def verdict(m: dict, scale: int = 24_000) -> str:
     rmse_ok = m["rmse_at_best_offset_ft"] <= max(rmse_floor, PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"])
     if m["corr_at_best_offset"] >= corr_min and rmse_ok and abs(m["best_offset_m"]) <= off_max:
         return "qa_pass"
+    if _misplaced(m, scale):
+        return "qa_fail"
     if m["corr_at_best_offset"] >= REVIEW_MIN_CORR or (_low_relief(m, scale) and rmse_ok):
         return "qa_review"
     return "qa_fail"
+
+
+def _misplaced(m: dict, scale: int) -> str | None:
+    """Why a section isn't placed well enough to review, or None. Its best
+    fit is at the end of the along-line search, so the true one is further
+    and isn't known; or it is over 10 mm of map along the line."""
+    off = abs(m["best_offset_m"])
+    if off >= OFFSET_SEARCH_M - 5:
+        return f"fits best at the end of the ±{OFFSET_SEARCH_M:.0f} m search: how far along it belongs isn't known"
+    limit = REVIEW_MAX_OFFSET_MM / 1000.0 * scale
+    if off > limit:
+        return f"over {REVIEW_MAX_OFFSET_MM:.0f} mm of map along the line (review limit ±{limit:.0f} m)"
+    return None
 
 
 def _plot(path: Path, title: str, plate, sec: dict, fills, to_dz, d_km, dem_ft, sec_ft,

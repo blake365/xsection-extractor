@@ -637,7 +637,9 @@ Each section is checked against the 3DEP elevation along its line.
 
 - `pass`: r ≥ 0.97 (≥ 0.90 at 1:100,000 and smaller), |offset| ≤ 2.5 mm of
   map, RMSE ≤ max(1 mm of map, 5% of relief).
-- `review`: r ≥ 0.85, or relief under 0.25 in of map with RMSE in limits.
+- `review`: r ≥ 0.85, or relief under 0.25 in of map with RMSE in limits;
+  and |offset| ≤ 10 mm of map and short of the end of the ±800 m search (a
+  best fit at the end of the search is no fit: the true one is further).
 
 Only `pass` and `review` sections are released. Consumers that need
 reliability SHOULD use `pass` only.

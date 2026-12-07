@@ -297,3 +297,7 @@ Left, by cause:
 - **Close**: SIM-3151 B and D (r 0.998) sit 200 ft off in height, one up and
   one down; not explained.
 
+Since then a review has to fit within 10 mm of map along its line and short
+of the end of the search. PP 413 D (−730 m) fails under it: Death Valley is
+4 pass, 13 review, 4 fail, 3 untraced.
+

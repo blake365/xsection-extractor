@@ -12,7 +12,7 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 94 sections on 35 maps, 39 pass, 30 need review, 8 have no trace and 17
+Of 94 sections on 35 maps, 39 pass, 27 need review, 8 have no trace and 20
 fail. The counts rose on 2026-12-07 when a vision model began pointing out
 section drawings the plates' own words hadn't given (`section.add_located`):
 twelve more were found on Bulletin 863 and GMS-13, none placed correctly yet,
@@ -21,16 +21,22 @@ DEATHVALLEY_BASELINE.md, not here.
 
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
-| Tuned areas (38 sections) | 21 | 11 | 0 | 6 |
-| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 14 | 5 | 5 | 8 |
-| Death Valley held-out (24 found of 28 printed) | 4 | 14 | 3 | 3 |
+| Tuned areas (38 sections) | 21 | 10 | 0 | 7 |
+| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 14 | 4 | 5 | 9 |
+| Death Valley held-out (24 found of 28 printed) | 4 | 13 | 3 | 4 |
+
+Three of the fails were reviews until a review had to fit within 10 mm of
+map along its line and short of the end of the search: GMS-13 D (+800 m),
+Bulletin 841 C (−800 m) and PP 413 D (−730 m at 1:62,500).
 
 QA recap (`check.py`): the section's land surface is compared with 3DEP along
 its trace. A pass needs shape correlation r ≥ 0.97 (0.90 at 1:100k and
 smaller), a best along-line offset within 2.5 mm of map (±60 m at 1:24k,
 ±312 m at 1:125k), and RMSE within 1 mm of map (79 ft at 1:24k, 410 ft at
 1:125k) or 5% of the relief. Review takes r ≥ 0.85, or low relief (under
-0.25 in of paper: 500 ft at 1:24k, 2,600 ft at 1:125k) with RMSE in limits.
+0.25 in of paper: 500 ft at 1:24k, 2,600 ft at 1:125k) with RMSE in limits;
+either way the offset must be within 10 mm of map and short of the ±800 m
+search's end.
 Where over half the squared error is one constant offset, the record's
 reasons say so and give the RMSE without it ("bias" below, at the best
 offset).
@@ -71,16 +77,17 @@ section; what the records show is common to all of them:
 Bulletin 951's four sections and most of Bulletin 863's seven aren't found at
 all.
 
-## Was: GMS-13 D, a trace too short
+## GMS-13 D: a trace that was too short, still misplaced
 
 A regional compilation with five sections stacked tight under the map, and a
 text layer in a font with no Unicode map, so everything is OCR. Section A's
 own ticks aren't read; it used to be framed on D's axis (now refused: another
 section's labelled row sits between). D's dark-pixel trace was the right line
 but stopped 22% short of the face's NW corner (r −0.02). A straight pixel
-trace shorter than its section is now followed on along its ink: D is a
-review (r 0.879, RMSE 201 ft) but fits best at the +800 m search limit, so
-something along the line is still off.
+trace shorter than its section is now followed on along its ink: r 0.878,
+RMSE 200 ft, but it fits best at the +800 m search limit, so something along
+the line is still off. It was a review until a best fit at the end of the
+search stopped counting as one; it fails.
 
 ## Was: Bat Cave A, 450 ft high
 
@@ -163,7 +170,6 @@ Tuned areas:
 | Mount Mitchell (2325) S2 | review | Printed upside down; r 0.793, RMSE 230 ft, low relief (1,285 ft) |
 | Mount Mitchell (2325) S5 | review | r 0.858, RMSE 286 ft, low relief (1,845 ft) |
 | GMS-14 A | review | 222 ft of relief: r 0.865 is weak evidence; RMSE 52 ft |
-| GMS-13 D | review | r 0.878, RMSE 200 ft; fits best at the +800 m search limit, so something along the line is still off |
 | Fruitland A | review | Vision-read trace; r 0.994, RMSE 107 ft (limit 79), nearly all an offset: 94 ft low, 51 ft without it |
 | Bat Cave A | review | r 0.962, RMSE 146 ft, fits best −120 m along the line (limit ±60). Was a fail, 456 ft high: the section is slanted on its sheet |
 | C-97-A A | review | 1:100k scan; bent line followed as a track; r 0.960 at +50 m (was +450 m before renders were made repeatable); 291 ft high (RMSE 352 ft against a limit of 328, 198 without the offset) |
@@ -184,7 +190,8 @@ Map 74 A passes (r 0.988, RMSE 73 ft, −30 m): it was 230 ft high because the
 section is slanted on its sheet (its scales are 350 ft apart), and elevation
 is now read between the two. Bulletin 841 C is a review on the same
 correction (547 ft; r 0.89), though it still fits best at the −800 m limit
-and the plate's "sections" may be columnar sections.
+and the plate's "sections" may be columnar sections; with the offset rule it
+fails again.
 
 Fixed since the first version: Skyland A passes (vision trace, r 0.972);
 Black Mountain A passes; C-97-A B passes (r 0.986, +30 m). With renders that

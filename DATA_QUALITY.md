@@ -3,10 +3,10 @@
 Known quality issues in the data `bsgx release` produces, as of 2026-12-07
 (first written at commit 44ecb4d; remeasured after the Moab maps, the
 review-queue work, units on scans, and the Death Valley maps, at a33467e).
-Measured on the public release (39 sections from twelve USGS sources: the 14
-folio sections, I-2088, C-97-A, Bulletin 841, and seven Death Valley sheets;
+Measured on the public release (37 sections from eleven USGS sources: the 14
+folio sections, I-2088, C-97-A, and seven Death Valley sheets;
 `~/bsg-cross/release`) and, for other kinds of sheet, on the local
-not-for-distribution build with everything in it (69 sections from 32
+not-for-distribution build with everything in it (66 sections from 30
 sources, `bsgx release --include-unverified --include-unidentified`,
 `~/bsg-cross/release-local`). Reproduce the per-section numbers with:
 
@@ -39,7 +39,6 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | C-97-A A | review | 0.960 | 107 | 50 | 88 | 8 | 100 | 0 (0) | 0 |
 | C-97-A B | pass | 0.987 | 53 | −60 | 21 | 8 | 100 | 0 (0) | 0 |
 | C-97-A C | pass | 0.993 | 49 | 20 | 24 | 8 | 90 | 10 (6) | 0 |
-| Bulletin 841 C | review | 0.887 | 82 | −800 | 32 | 2 | 100 | 0 (0) | 0 |
 | I-2201 A | pass | 0.999 | 12 | 30 | 4 | 85 | 95 | 5 (20) | 6 |
 | I-2201 B | pass | 0.992 | 31 | −20 | 9 | 77 | 76 | 24 (26) | 11 |
 | OF-90-25 A | review | 0.953 | 74 | −30 | −11 | 58 | 0 | 5 (20) | 3 |
@@ -51,7 +50,6 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | PP 413 A | review | 0.971 | 112 | −230 | 74 | 42 | 72 | 28 (23) | 8 |
 | PP 413 B | review | 0.976 | 131 | 290 | 61 | 35 | 77 | 23 (17) | 8 |
 | PP 413 C | review | 0.973 | 161 | 160 | 79 | 27 | 75 | 25 (21) | 4 |
-| PP 413 D | review | 0.958 | 198 | −730 | 129 | 35 | 19 | 81 (20) | 3 |
 | PP 454-J A | review | 0.915 | 101 | 70 | 94 | 33 | 36 | 64 (23) | 7 |
 | SIM-3151 A | pass | 0.998 | 27 | −110 | 25 | 49 | 98 | 2 (2) | 3 |
 | SIM-3151 B | review | 0.998 | 71 | −240 | 68 | 44 | 98 | 2 (2) | 10 |
@@ -85,7 +83,7 @@ section area with a named unit, in the local build:
 | Map 74 A | colour scan | 141 (145) | 69 | labels, colour |
 | Black Mountain, Skyland, Fruitland A | line scans | 8, 10, 20 | 100, 88, 91 | labels |
 | I-2201 A, B | colour scan | 85, 77 | 95, 76 | labels |
-| PP 413 A, B, C, D | colour scan, 1:62,500 | 42, 35, 27, 35 | 72, 77, 75, 19 | labels, colour |
+| PP 413 A, B, C | colour scan, 1:62,500 | 42, 35, 27 | 72, 77, 75 | labels, colour |
 | Bulletin 1181-L A, B, C, D | colour scan, sections 1.7 to 3 in long | 12, 17, 11, 3 | 74, 76, 79, 100 | labels |
 | PP 454-J A | colour scan, blurred | 33 | 36 | labels |
 | OF-90-25 A, B | line scan | 58, 59 | 0 (95% with a symbol) | labels; legend not read |
@@ -149,8 +147,8 @@ initialisation.
 ### 2. Unidentified units
 
 Polygons with no unit get `MapUnit` `UNID1`, `UNID2`, … per fill colour.
-In the public release they cover 0–81% of a section's area (PP 413 D 81%,
-PP 454-J A 64%, Asheville S6 45%; median 8%). Each unlabelled fill colour becomes its own
+In the public release they cover 0–64% of a section's area (PP 454-J A 64%,
+Asheville S6 45%, Mount Mitchell S3 42%; median 8%). Each unlabelled fill colour becomes its own
 unit, and a strip's colours vary slightly, so one real unit can appear as
 several: the folio GeoPackages hold 43 (Asheville), 46 (Mount Mitchell) and 12
 (Pisgah) unidentified units. In the local build: GMS-13 D 74%, M-169 A 61%,
@@ -221,19 +219,18 @@ build). GDAL's `validate_gpkg.py` was last run on the five GeoPackages of the
 earlier public release, which passed; the seven new ones haven't been
 checked.
 
-### 8. Review sections are in the release, two of them misplaced
+### 8. Review sections are in the release
 
-22 of the 39 released sections are `review`, not `pass`. Filter on
+20 of the 37 released sections are `review`, not `pass`. Filter on
 `QAStatus` where reliability matters.
 
-Two of the 22 fit the ground best at or near the end of the ±800 m
-along-line search, so how far off they are isn't known: Bulletin 841 C
-(−800 m; its plate's "sections" may be columnar sections) and PP 413 D
-(−730 m, 19% of its area named). `review` takes any section with r ≥ 0.85,
-wherever it fits. They should probably be held out; nothing does that yet.
-SIM-3151 C was a third until its drawing, 1.9 km shorter than its line, was
-laid along the part of the line it covers (`GeoreferenceMethod` ends
-`+part of line by elevation`): it fits at +30 m now.
+A review section fits within 10 mm of map along its line and short of the
+end of the ±800 m search. Before that rule, three sections that fit only at
+or near the end of the search were `review` (Bulletin 841 C, PP 413 D and,
+in the local build, GMS-13 D); they fail now and are not released.
+SIM-3151 C would have been a fourth, but its drawing, 1.9 km shorter than
+its line, is now laid along the part of the line it covers
+(`GeoreferenceMethod` ends `+part of line by elevation`) and fits at +30 m.
 
 ### 9. Section letters can change between releases
 
