@@ -162,7 +162,8 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
     The section is the connected ink component with the widest span, found on
     unmasked ink so labels sitting on the profile line don't cut it in two. Its
     top edge is read with word boxes masked; where the line runs through a label
-    the gap is interpolated, and narrow upward spikes (fault traces drawn above
+    the gap is interpolated, lettering joined to the surface is taken off it
+    (`_under_lettering`), and narrow upward spikes (fault traces drawn above
     ground, well symbols) are closed off. Section ends are the tall vertical end
     lines when there are any.
     """
@@ -218,6 +219,7 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
     for r in np.where(cover >= 0.7)[0]:
         if r + below < h and cover[r + below] < 0.3:
             env[max(0, r - 1):r + 2, :] = False
+    lettered = env.copy()   # grid lines gone, lettering still in
     for wd in words:
         if wd[2] < frame.x0 or wd[0] > frame.x1 or wd[3] < frame.y0 or wd[1] > frame.y1:
             continue
@@ -245,6 +247,13 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
     # Where the profile passes through a label, the top edge under the box falls
     # to a lower line; blank those columns and interpolate across.
     margin = int(0.05 * dpi)
+    # What the sky can't pass (see _under_lettering): the ink with read labels
+    # masked out, except a label lying on or just under the surface line,
+    # whose box would open a way through it. A label held above the ground by
+    # leaders to two spots has paper under it, and stays masked: with it in,
+    # the leaders and the label close the pocket beneath them.
+    barrier = env.copy()
+    under = max(2, int(0.03 * dpi))
     for r0, r1, c0, c1 in boxes:
         i0, i1 = c0 - span_cols[0], c1 - span_cols[0]
         if i1 <= 0 or i0 >= len(top):
@@ -252,10 +261,13 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
         nb = [top[j] for j in (i0 - 2, i1 + 1) if 0 <= j < len(top) and not np.isnan(top[j])]
         if nb and any(r0 - margin <= v <= r1 + margin for v in nb):
             top[max(0, i0):min(len(top), i1)] = np.nan
+            if r1 < h and env[r1:r1 + under, c0:c1].mean() >= 0.2:
+                barrier[r0:r1, c0:c1] = lettered[r0:r1, c0:c1]
     good = ~np.isnan(top)
     if good.sum() < 20:
         return None
     top = np.interp(np.arange(len(top)), np.where(good)[0], top[good])
+    top = _under_lettering(top, barrier[:, span_cols], dpi)
     top = _fill_wells(top, sub, int(0.08 * dpi), int(1.5 * dpi))
     top = ndimage.grey_closing(top, size=max(3, int(0.08 * dpi)))
 
@@ -266,6 +278,47 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
         "extent_x_pt": [float(frame.x0 + (left_end + 0.5) / s), float(frame.x0 + (right_end + 0.5) / s)],
         "ends": "end_lines" if (left_end, right_end) != (c_lo, c_hi) else "component",
     }
+
+
+def _under_lettering(top: np.ndarray, ink: np.ndarray, dpi: int) -> np.ndarray:
+    """The top edge with lettering that touches the surface taken off it.
+
+    A unit label joined to the land surface by its leader line, or an arrow
+    pointing at it, is part of the section's connected ink, so the top edge
+    climbs over it (UGS M-171 A: eight bumps of 100-300 ft). Unlike a hill,
+    such a thing has sky under it: paper that connects round it to the sky
+    above. Where the sky reaches under the edge, the surface is its floor.
+
+    On an uncoloured drawing the inside of the section is paper too, and a gap
+    in a faint surface line lets the sky in (GM 202-NW: 300 columns dropped
+    onto hatch marks). So the sky is followed only down to just below the
+    lowest ground within 0.3 in, ink is thickened a pixel to close hairline
+    gaps, and a stretch is lowered only if it is narrow and its new floor is
+    ink nearly all the way: under lettering the sky stands on the surface
+    line, inside a section it runs down to the limit."""
+    h = ink.shape[0]
+    width, slack, rise = int(0.6 * dpi), int(0.04 * dpi), int(0.03 * dpi)
+    solid = ndimage.binary_dilation(ink, structure=np.ones((3, 3), bool))
+    rows = np.arange(h)[:, None]
+    out = top.copy()
+    # Labels crowd together, each hiding the ground level beside the next;
+    # every pass uncovers more of it.
+    for _pass in range(4):
+        limit = np.minimum(h - 1, ndimage.grey_dilation(out, size=max(3, width)) + slack).astype(int)
+        lab, _ = ndimage.label(~solid & (rows <= limit[None, :]))
+        sky = np.isin(lab, np.unique(lab[0][lab[0] > 0]))
+        last = h - 1 - np.argmax(sky[::-1], axis=0)          # lowest sky pixel in each column
+        floor = np.where(sky.any(axis=0), last + 2, out)     # the ink under it, less the thickening
+        lower = out.copy()
+        stretches, _ = ndimage.label(floor - out > rise)
+        for sl in ndimage.find_objects(stretches):
+            a, b = sl[0].start, sl[0].stop
+            if b - a <= width and np.mean(last[a:b] < limit[a:b]) >= 0.9:
+                lower[a:b] = floor[a:b]
+        if np.array_equal(lower, out):
+            break
+        out = lower
+    return out
 
 
 def _fill_wells(top: np.ndarray, ink: np.ndarray, jump: int, max_w: int) -> np.ndarray:
