@@ -8,6 +8,7 @@ page→lon/lat transform, which is accurate to well under a line width over a
 7.5-minute polyconic quad.
 """
 
+import math
 import re
 
 import numpy as np
@@ -271,12 +272,16 @@ def map_face(page: pymupdf.Page, exclude: list[pymupdf.Rect],
 
 
 class PageToLonLat:
-    """Bilinear map from page points to lon/lat, fitted on the four face corners."""
+    """Bilinear map from page points to lon/lat, fitted on the four face corners.
 
-    def __init__(self, corners_pt: dict, bounds: dict):
+    The corners' lon/lat are the map's bounds unless the face carries its own
+    (`corners_lonlat`, read from the map's graticule labels)."""
+
+    def __init__(self, corners_pt: dict, bounds: dict, corners_lonlat: dict | None = None):
         order = ["tl", "tr", "br", "bl"]
-        lonlat = {"tl": (bounds["west"], bounds["north"]), "tr": (bounds["east"], bounds["north"]),
-                  "br": (bounds["east"], bounds["south"]), "bl": (bounds["west"], bounds["south"])}
+        lonlat = corners_lonlat or {
+            "tl": (bounds["west"], bounds["north"]), "tr": (bounds["east"], bounds["north"]),
+            "br": (bounds["east"], bounds["south"]), "bl": (bounds["west"], bounds["south"])}
         A = np.array([[1, x, y, x * y] for x, y in (corners_pt[k] for k in order)])
         self.lon = np.linalg.solve(A, [lonlat[k][0] for k in order])
         self.lat = np.linalg.solve(A, [lonlat[k][1] for k in order])
@@ -312,3 +317,145 @@ def to_nad83(lons, lats, src_epsg: int) -> tuple[np.ndarray, np.ndarray, str]:
     except Exception:  # noqa: BLE001 - older PROJ: report the pipeline instead
         used = t.definition
     return np.asarray(x), np.asarray(y), used
+
+
+# --- graticule labels -------------------------------------------------------
+
+_DEG_RE = re.compile(r"^(\d{2,3})[°º˚](?:(\d{1,2})['’′‘`])?(?:(\d{1,2}(?:\.\d+)?)(?:[\"”″]|''|’’))?([NSEW])?$")
+EARTH_R_M = 6_371_000.0
+
+
+def _parse_deg(text: str) -> tuple[float, str | None] | None:
+    m = _DEG_RE.match(text)
+    if not m:
+        return None
+    d, mi, se, hemi = int(m.group(1)), int(m.group(2) or 0), float(m.group(3) or 0), m.group(4)
+    if mi >= 60 or se >= 60:
+        return None
+    return d + mi / 60 + se / 3600, hemi
+
+
+def graticule_labels(words: list) -> list[dict]:
+    """Degree labels on a plate ("110°00' W", "39° 00' N", "38°30'"), joined
+    across the words a text layer or OCR splits them into: {"value", "hemi",
+    "box"} with the value unsigned."""
+    ws = sorted((w for w in words if len(w) >= 5 and w[4]), key=lambda w: (w[0]))
+    out = []
+    for i, w in enumerate(ws):
+        if not re.match(r"^\d{2,3}[°º˚]", w[4]):
+            continue
+        h = max(w[3] - w[1], 1.0)
+        cy = (w[1] + w[3]) / 2
+        text, box, best = w[4], list(w[:4]), None
+        got = _parse_deg(text)
+        if got:
+            best = (got, list(box))
+        x1 = w[2]
+        for v in ws[i + 1:]:
+            if v[0] - x1 > 1.2 * h:
+                break
+            if abs((v[1] + v[3]) / 2 - cy) > 0.6 * h or v[0] < x1 - 0.5 * h:
+                continue
+            text += v[4]
+            box = [min(box[0], v[0]), min(box[1], v[1]), max(box[2], v[2]), max(box[3], v[3])]
+            x1 = v[2]
+            got = _parse_deg(text)
+            if got:
+                best = (got, list(box))
+            if len(text) > 14:
+                break
+        if best:
+            (value, hemi), box = best
+            out.append({"value": value, "hemi": hemi, "box": box})
+    return out
+
+
+def graticule_corners(words: list, corners_pt: dict, bounds: dict, scale: int) -> dict | None:
+    """The face corners' lon/lat from the graticule labels printed around it.
+
+    A face found from where the geology stops is a rectangle; a map whose
+    geology stops at a river or county line has no corner there, and the bounds'
+    west (say) lands on the wrong part of the page (UGS M-180: its 110° meridian
+    sat 1.7 km east of where it is printed). Meridian labels above or below the
+    face and parallel labels beside it fix that: two distinct values along an
+    edge give that coordinate along the edge, extrapolated to the corners. A
+    label within 0.35 in of a face corner labels the corner (corner labels sit
+    beside it, not centred on it); others mark the tick at their centre. A fit
+    must imply the map's scale within 4%, which catches misread labels.
+
+    Returns {"corners_lonlat", "graticule"} or None when no edge has two labels."""
+    cn = corners_pt
+    fx0, fx1 = min(cn["tl"][0], cn["bl"][0]), max(cn["tr"][0], cn["br"][0])
+    fy0, fy1 = min(cn["tl"][1], cn["tr"][1]), max(cn["bl"][1], cn["br"][1])
+    margin, snap = 0.6 * IN, 0.35 * IN
+    lon_lo, lon_hi = min(bounds["west"], bounds["east"]) - 0.35, max(bounds["west"], bounds["east"]) + 0.35
+    lat_lo, lat_hi = bounds["south"] - 0.35, bounds["north"] + 0.35
+    lon_sign = -1 if bounds["west"] < 0 else 1
+    lat_sign = -1 if bounds["south"] < 0 else 1
+    edges: dict[str, list] = {"top": [], "bottom": [], "left": [], "right": []}
+    for lab in graticule_labels(words):
+        x0, y0, x1, y1 = lab["box"]
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        lon = lab["value"] * (-1 if lab["hemi"] == "W" else 1 if lab["hemi"] == "E" else lon_sign)
+        lat = lab["value"] * (-1 if lab["hemi"] == "S" else 1 if lab["hemi"] == "N" else lat_sign)
+        if lab["hemi"] not in ("N", "S") and lon_lo <= lon <= lon_hi and fx0 - margin <= cx <= fx1 + margin:
+            side = ("top" if y1 <= fy0 + 2 and cy >= fy0 - margin else
+                    "bottom" if y0 >= fy1 - 2 and cy <= fy1 + margin else None)
+            if side:
+                along = cx
+                for k in (("tl", "tr") if side == "top" else ("bl", "br")):
+                    if abs(cx - cn[k][0]) < snap:
+                        along = cn[k][0]
+                edges[side].append((along, lon, lab))
+        if lab["hemi"] not in ("E", "W") and lat_lo <= lat <= lat_hi and fy0 - margin <= cy <= fy1 + margin:
+            side = ("left" if x1 <= fx0 + 2 and cx >= fx0 - margin else
+                    "right" if x0 >= fx1 - 2 and cx <= fx1 + margin else None)
+            if side:
+                along = cy
+                for k in (("tl", "bl") if side == "left" else ("tr", "br")):
+                    if abs(cy - cn[k][1]) < snap:
+                        along = cn[k][1]
+                edges[side].append((along, lat, lab))
+
+    m_per_pt = scale * M_PER_IN / IN
+    mid_lat = math.radians((bounds["north"] + bounds["south"]) / 2)
+    fits, used = {}, []
+    for side, pts in edges.items():
+        vals = {round(v, 4) for _, v, _ in pts}
+        if len(vals) < 2:
+            continue
+        a = np.array([p[0] for p in pts])
+        v = np.array([p[1] for p in pts])
+        if np.ptp(a) < 0.25 * ((fx1 - fx0) if side in ("top", "bottom") else (fy1 - fy0)):
+            continue
+        slope, icpt = np.polyfit(a, v, 1)
+        if side in ("top", "bottom"):
+            ground = abs(slope) * math.radians(1) * EARTH_R_M * math.cos(mid_lat)
+        else:
+            ground = abs(slope) * math.radians(1) * EARTH_R_M
+        if abs(ground / m_per_pt - 1) > 0.04:
+            continue
+        if np.max(np.abs(slope * a + icpt - v)) * (1 / abs(slope)) > 4.0:   # pt off the line
+            continue
+        fits[side] = (float(slope), float(icpt))
+        used += [{"edge": side, "value": round(val, 5), "at_pt": round(float(al), 1),
+                  "text_box": [round(t, 1) for t in lab["box"]]} for al, val, lab in pts]
+    if not fits:
+        return None
+
+    def lon_at(k):
+        side = "top" if k in ("tl", "tr") else "bottom"
+        fit = fits.get(side) or fits.get("bottom" if side == "top" else "top")
+        if not fit:
+            return bounds["west"] if k in ("tl", "bl") else bounds["east"]
+        return fit[0] * cn[k][0] + fit[1]
+
+    def lat_at(k):
+        side = "left" if k in ("tl", "bl") else "right"
+        fit = fits.get(side) or fits.get("right" if side == "left" else "left")
+        if not fit:
+            return bounds["north"] if k in ("tl", "tr") else bounds["south"]
+        return fit[0] * cn[k][1] + fit[1]
+
+    corners = {k: [round(float(lon_at(k)), 6), round(float(lat_at(k)), 6)] for k in ("tl", "tr", "br", "bl")}
+    return {"corners_lonlat": corners, "graticule": {"edges_fitted": sorted(fits), "labels": used}}

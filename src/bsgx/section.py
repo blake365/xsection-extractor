@@ -23,7 +23,7 @@ from .pdfgeom import fill_geometry, is_whiteish, subpaths
 FT_PER_M = 3.280839895
 
 LABEL_RE = re.compile(r"^([A-H])(['′’‘`´]?)$")
-NUM_RE = re.compile(r"^-?(\d{1,2}[,.]\d{3}|\d{1,5})(['′’`]|ft|m)?$")
+NUM_RE = re.compile(r"^([-−–]?)(\d{1,2}[,.]\d{3}|\d{1,5})(['′’`]|ft|m)?$")
 NUM_UNIT = {"'": "ft", "′": "ft", "’": "ft", "`": "ft", "ft": "ft", "m": "m"}
 UNIT_WORDS = {"FEET": "ft", "FT": "ft", "FT.": "ft", "METERS": "m", "METRES": "m", "M": "m"}
 
@@ -82,7 +82,9 @@ def _numeric_words(words: list) -> list[tuple[tuple, float]]:
         t = w[4]
         m = NUM_RE.match(t)
         if m:
-            out.append((w, float(re.sub(r"[,.]", "", m.group(1)))))
+            # keep the sign: sections drawn below sea level label -1,000, -2,000 …
+            v = float(re.sub(r"[,.]", "", m.group(2)))
+            out.append((w, -v if m.group(1) else v))
         elif t.upper() == "SEA" and i + 1 < len(words) and words[i + 1][4].upper() == "LEVEL":
             out.append((w, 0.0))
     return out
@@ -140,6 +142,21 @@ def _fit_axes_in_column(column: list) -> list[list]:
     return axes
 
 
+def _round_tick(v: float) -> bool:
+    """An elevation tick value: a multiple of 50 (feet or metres), or a round
+    value converted to the other unit and rounded (a metre axis beside a feet
+    one reads 3048, 2438, 1829 for 10,000, 8,000, 6,000 ft: Coal Map C-97-A)."""
+    if v % 50 == 0:
+        return True
+    if abs(v) < 50:
+        return False
+    for k in (FT_PER_M, 1 / FT_PER_M):   # rounded or truncated: within one unit
+        c = v * k
+        if abs(c - 50 * round(c / 50)) <= max(k, 1.0):
+            return True
+    return False
+
+
 def find_axes(words: list) -> list[Axis]:
     """Vertical runs of evenly spaced numbers whose value falls as y grows."""
     nums = _numeric_words(words)
@@ -154,8 +171,17 @@ def find_axes(words: list) -> list[Axis]:
                 if ident in seen:
                     continue
                 seen.add(ident)
+                # An end tick OCR'd with a stray digit ("20004" for 4000 on
+                # GMS-13) fits the line only by luck; tick values are round.
+                run = sorted(run, key=lambda nv: (nv[0][1] + nv[0][3]) / 2)
+                while len(run) > 3 and not _round_tick(run[0][1]):
+                    run = run[1:]
+                while len(run) > 3 and not _round_tick(run[-1][1]):
+                    run = run[:-1]
                 ys = np.array([(nv[0][1] + nv[0][3]) / 2 for nv in run])
                 vals = np.array([nv[1] for nv in run])
+                if not all(_round_tick(v) for v in vals):
+                    continue
                 # Elevation ticks step by hundreds of feet or metres; grid-tick
                 # labels in the collar (UTM 4385, 4384, ...) step by one. Interior
                 # steps are multiples of one base step (OCR may drop a tick); the end
@@ -167,6 +193,17 @@ def find_axes(words: list) -> list[Axis]:
                 if len(inner) >= 2:
                     base = inner.min()
                     if np.any(np.abs(inner / base - np.round(inner / base)) > 0.05):
+                        continue
+                # Runs too short for the interior test still have to look like
+                # ticks: falling down the page, round interior values, and steps
+                # that differ only by a skipped tick. A digits-only OCR pass over a
+                # map face found "axes" of 2000, 299, 4 and 4300, 0, 50 (UGS M-169).
+                by_y = vals[np.argsort(ys)]
+                if np.any(np.diff(by_y) >= 0):
+                    continue
+                if len(steps) == 2:
+                    r = steps.max() / steps.min()
+                    if r > 3.05 or abs(r - round(r)) > 0.05:
                         continue
                 if np.ptp(ys) > 10 * IN:
                     continue
@@ -248,7 +285,13 @@ def find_trace(page: pymupdf.Page, words: list, drawings: list | None, letter: s
     """
     from .raster import trace_from_pixels
 
-    cands = [l for l in labels(words) if (l.x0, l.y0, l.x1, l.y1) not in exclude]
+    def used(l) -> bool:
+        # by position, not exact box: boxes mapped back from a rotated copy
+        # don't match the printed word's box to the last decimal
+        cx, cy = (l.x0 + l.x1) / 2, (l.y0 + l.y1) / 2
+        return any(b[0] - 2 <= cx <= b[2] + 2 and b[1] - 2 <= cy <= b[3] + 2 for b in exclude)
+
+    cands = [l for l in labels(words) if not used(l)]
     pairs = trace_label_pairs(cands, letter, expected_len_pt)
     if not pairs:
         return None, None, None
@@ -285,12 +328,17 @@ def _vector_fills(drawings: list, frame: pymupdf.Rect) -> list:
             fills.append((g, tuple(round(c, 4) for c in d["fill"][:3])))
     if not fills:
         return fills
-    # Keep the section body: fills touching the largest connected block. Shaded
-    # label panels and legend boxes inside the frame float free of it.
+    # Keep the section body. Shaded label panels and legend boxes inside the
+    # frame float free of it, and are small; but a body can also be split into
+    # blocks that don't touch (a fault drawn as a gap: UGS M-183 kept only its
+    # left 9 of 23 inches). Keep every block at least a fifth of the main
+    # block's area or half its height.
     body = unary_union([g.buffer(0.75) for g, _ in fills])
     parts = list(getattr(body, "geoms", [body]))
     main = max(parts, key=lambda g: g.area)
-    return [(g, c) for g, c in fills if g.intersects(main)]
+    main_h = main.bounds[3] - main.bounds[1]
+    keep = [p for p in parts if p.area >= 0.2 * main.area or (p.bounds[3] - p.bounds[1]) >= 0.5 * main_h]
+    return [(g, c) for g, c in fills if any(g.intersects(p) for p in keep)]
 
 
 def _candidates(labs: list[Label], axes: list[Axis]) -> list[dict]:
@@ -300,13 +348,25 @@ def _candidates(labs: list[Label], axes: list[Axis]) -> list[dict]:
     axes over the same height range has to count as a section by itself.
     """
     out = []
+
+    def paired(o: Label) -> bool:
+        """A letter that labels a section: its primed partner on the same row."""
+        return any(q.primed and q.letter == o.letter and abs(q.yc - o.yc) <= 0.35 * IN and q.xc - o.xc >= 3 * IN
+                   for q in labs)
+
     for u in [l for l in labs if not l.primed]:
         for p in [l for l in labs if l.primed and l.letter == u.letter]:
             if abs(p.yc - u.yc) > 0.35 * IN or p.xc - u.xc < 3 * IN:
                 continue
+            # The axis below the letter, unless another section's letter sits
+            # between them: sections stacked tight share a column of axes, and
+            # one whose own ticks OCR missed would take the next one's
+            # (NCGS GMS-13: A framed on D's axis).
             left = [ax for ax in axes
                     if u.x0 - 2.5 * IN <= ax.x1 <= u.x1 + 1.0 * IN
-                    and u.yc - 0.3 * IN <= ax.y_top <= u.yc + 3.0 * IN]
+                    and u.yc - 0.3 * IN <= ax.y_top <= u.yc + 3.0 * IN
+                    and not any(o.letter != u.letter and not o.primed and u.yc + 0.2 * IN < o.yc < ax.y_top
+                                and abs(o.xc - u.xc) < 1.5 * IN and paired(o) for o in labs)]
             if not left:
                 continue
             left.sort(key=lambda ax: (ax.unit != "ft", abs(ax.x1 - u.x0)))
@@ -377,6 +437,12 @@ def find_sections(page: pymupdf.Page, words: list | None = None, drawings: list 
     for c in _candidates(labs, axes):
         u, p, ax, rax = c["u"], c["p"], c["ax"], c["rax"]
         top = min(l.y0 for l in (u, p) if l) - 0.5 * IN if (u or p) else ax.y_top - 0.8 * IN
+        # Sections stacked closely: don't reach into the one above (its lowest
+        # tick marks where it ends). UGS M-171 B took A's bottom unit for its sky.
+        above = [o.y_bottom for o in axes if o is not ax and o.y_bottom < ax.y_top - 0.1 * IN
+                 and abs(o.x0 - ax.x0) < 1.0 * IN]
+        if above:
+            top = max(top, max(above) + 0.1 * IN)
         right = rax.x0 if rax else p.x1 + 0.5 * IN
         frame = pymupdf.Rect(ax.x1, top, right, ax.y_bottom + 0.5 * IN)
 

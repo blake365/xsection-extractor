@@ -59,6 +59,8 @@ UNIT_ASSIGNMENT = {"legend_colour": "legend fill colour", "near_legend_colour": 
 EXTRACTION = {"vector": "vector fills", "folio_strip": "folio strip"}
 GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length": "line of section length",
           "labels": "label positions", "line_first": "line between section letters",
+          "line_letters": "line of section length with OCR'd end letters",
+          "vision_labels": "line traced between end letters read by a vision model",
           "folio_strip": "folio strip on map face"}
 
 

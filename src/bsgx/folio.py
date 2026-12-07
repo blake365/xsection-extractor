@@ -22,7 +22,13 @@ from .pdfgeom import PT_PER_IN as IN
 from .raster import render
 
 
-def is_structure_sheet(words: list, member: str | None) -> bool:
+def is_structure_sheet(words: list, member: str | None, series: str | None = None) -> bool:
+    """A Geologic Atlas folio's structure-section sheet. Only folios: other maps
+    say "structure section" too (UGS plates, USGS I-maps), and their sections,
+    rotated 90 degrees, look like folio strips (16 bogus strips on the Moab
+    baseline)."""
+    if series is not None and "folio" not in series.lower():
+        return False
     if member and "structure" in member.lower():
         return True
     text = " ".join(w[4].upper() for w in words)

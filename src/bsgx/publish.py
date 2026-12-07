@@ -39,22 +39,33 @@ UNVERIFIED = {"unverified", "", None}
 
 
 def _page(conn: sqlite3.Connection, rec: dict) -> pymupdf.Page:
-    """The plate page the record's coordinates refer to (re-laid if it was rescaled)."""
+    """The plate page the record's coordinates refer to: re-laid if it was
+    rescaled, then turned if the section was found on a rotated copy (the same
+    steps, in the same order, as check.load_plates and check.rotated_plate)."""
     row = conn.execute("SELECT path FROM sheets WHERE sha256 = ?", (rec["sheet_sha256"],)).fetchone()
     src = pymupdf.open(row["path"])[rec["page"]]
+    page, keep = src, [src]
     k = rec.get("plate", {}).get("page_scale")
-    if not k:
-        return src
-    doc = pymupdf.open()
-    page = doc.new_page(width=src.rect.width / k, height=src.rect.height / k)
-    page.show_pdf_page(page.rect, src.parent, src.number)
-    page._bsgx_keep = (doc, src)  # keep both documents alive with the page
+    if k:
+        doc = pymupdf.open()
+        page = doc.new_page(width=src.rect.width / k, height=src.rect.height / k)
+        page.show_pdf_page(page.rect, src.parent, src.number)
+        keep.append(doc)
+    rot = rec.get("plate", {}).get("rotation")
+    if rot:
+        doc = pymupdf.open()
+        turned = doc.new_page(width=page.rect.height, height=page.rect.width)
+        turned.show_pdf_page(turned.rect, page.parent, page.number, rotate=rot)
+        keep.append(doc)
+        page = turned
+    page._bsgx_keep = keep  # keep every document alive with the page
     return page
 
 
 def _line_lonlat(rec: dict) -> list[list[float]]:
     pts = np.array(rec["trace"]["trace_pt"], dtype=float)
-    lon, lat = PageToLonLat(rec["map_face"]["corners_pt"], rec["bounds"])(pts[:, 0], pts[:, 1])
+    lon, lat = PageToLonLat(rec["map_face"]["corners_pt"], rec["bounds"],
+                            rec["map_face"].get("corners_lonlat"))(pts[:, 0], pts[:, 1])
     lon, lat, _ = to_nad83(lon, lat, rec["datum"]["epsg"] or 4267)
     line = [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon, lat)]
     return line[::-1] if _reversed(rec) else line

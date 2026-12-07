@@ -178,6 +178,13 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
     if n == 0:
         return None
     spans = [(sl[1].stop - sl[1].start if sl else 0) for sl in ndimage.find_objects(lab)]
+    # Ink running in across the frame's top edge belongs to whatever is above:
+    # a section stacked close above this one (UGS M-171: A's bottom unit became
+    # B's "land surface"). Skip it, unless nothing wide is left without it.
+    from_above = set(np.unique(lab[0][lab[0] > 0]).tolist())
+    rest = [sp if (i + 1) not in from_above else 0 for i, sp in enumerate(spans)]
+    if max(rest, default=0) >= 0.3 * (rc - lc):
+        spans = rest
     k = int(np.argmax(spans)) + 1
     comp = lab == k
     cols = np.where(comp.any(axis=0))[0]
@@ -199,8 +206,25 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
 
     boxes = []
     env = comp.copy()
+    # A thin straight line across most of the span with paper under it (a box
+    # around the section, an elevation grid line in the sky) is not the land
+    # surface: UGS M-171's section read as flat at the top of its frame.
+    span = max(1, right_end - left_end)
+    below = max(2, int(0.03 * dpi))
+    cover = env[:, left_end:right_end + 1].mean(axis=1)
+    for r in np.where(cover >= 0.7)[0]:
+        if r + below < h and cover[r + below] < 0.3:
+            env[max(0, r - 1):r + 2, :] = False
     for wd in words:
         if wd[2] < frame.x0 or wd[0] > frame.x1 or wd[3] < frame.y0 or wd[1] > frame.y1:
+            continue
+        # Only text-shaped words: OCR reads hatch patterns as "SSS", "SRS",
+        # "Sees" (often at confidence 100), boxes too tall or too wide for their
+        # letters, and masking those erased GM 202-NW's land surface.
+        wh, ww = wd[3] - wd[1], wd[2] - wd[0]
+        nch = max(1, len(wd[4]))
+        texty = (wh <= 0.2 * 72 and ww / nch <= 1.2 * wh) or (ww <= 0.2 * 72 and wh / nch <= 1.2 * ww)
+        if not texty or (len(wd) > 5 and isinstance(wd[5], (int, float)) and wd[5] < 50):
             continue
         c0 = max(0, int((wd[0] - frame.x0) * s) - 2)
         c1 = min(w, int((wd[2] - frame.x0) * s) + 3)
@@ -229,6 +253,7 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
     if good.sum() < 20:
         return None
     top = np.interp(np.arange(len(top)), np.where(good)[0], top[good])
+    top = _fill_wells(top, sub, int(0.08 * dpi), int(1.5 * dpi))
     top = ndimage.grey_closing(top, size=max(3, int(0.08 * dpi)))
 
     xs = frame.x0 + (span_cols + 0.5) / s
@@ -238,6 +263,34 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
         "extent_x_pt": [float(frame.x0 + (left_end + 0.5) / s), float(frame.x0 + (right_end + 0.5) / s)],
         "ends": "end_lines" if (left_end, right_end) != (c_lo, c_hi) else "component",
     }
+
+
+def _fill_wells(top: np.ndarray, ink: np.ndarray, jump: int, max_w: int) -> np.ndarray:
+    """Interpolate across stretches where the top edge drops abruptly onto a
+    lower line and comes back up: the profile line is broken or too light
+    there, and the edge fell onto a fault or contact below (GM 202-NW: 1,700
+    ft deep for 1.5 km at Cane Creek). A canyon wall is drawn, so a drop with
+    ink running down it is kept."""
+    t = top.copy()
+    n = len(t)
+
+    def drawn(c: int, r0: float, r1: float) -> bool:
+        lo, hi = int(min(r0, r1)), int(max(r0, r1))
+        cols = ink[lo:hi + 1, max(0, c - 2):min(n, c + 3)]
+        return cols.size > 0 and cols.any(axis=1).mean() >= 0.7
+
+    i = 0
+    while i < n - 1:
+        if t[i + 1] - t[i] > jump and not drawn(i, t[i], t[i + 1]):
+            level = t[i]
+            for j in range(i + 1, min(n - 1, i + max_w)):
+                if t[j + 1] <= level + 0.5 * jump and t[j] - t[j + 1] > 0.6 * jump:
+                    if not drawn(j, t[j], t[j + 1]):
+                        t[i + 1:j + 1] = np.interp(np.arange(i + 1, j + 1), [i, j + 1], [t[i], t[j + 1]])
+                    i = j
+                    break
+        i += 1
+    return t
 
 
 # ---------------------------------------------------------------- neatline

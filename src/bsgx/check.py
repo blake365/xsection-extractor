@@ -33,13 +33,14 @@ from .dem import sample_ft  # noqa: E402
 from .folio import _sea_row, find_strips, is_mirrored, legend_columns, rectify, strip_units  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
+from .vtrace import vision_trace  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
 from . import vision as vision_mod  # noqa: E402
 from .units import attribute, canonical_symbol, decoded_words, read_legend, read_text_legend  # noqa: E402
 from .regions import label_regions, segment  # noqa: E402
-from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in,  # noqa: E402
+from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
                      estimate_page_scale, map_face, raster_face, snap_bounds, stroke_face,
                      to_nad83)
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
@@ -190,10 +191,30 @@ class Plate:
     scale: float = 1.0                 # page points per real point
     orig_page: pymupdf.Page | None = None
     _doc: pymupdf.Document | None = None
+    rotation: int = 0                  # a copy of a plate turned this many degrees (sections drawn up the page)
+    src_number: int | None = None      # the sheet page a rotated copy was made from
+    parent: "Plate | None" = None      # the plate as printed, for a rotated copy
+
+    def to_printed(self, x: float, y: float) -> tuple[float, float]:
+        """A point on this (rotated) copy, on the plate as printed. Measured:
+        show_pdf_page(rotate=90) puts printed (x, y) at (y, W - x); 270 at (H - y, x)."""
+        if not self.rotation:
+            return x, y
+        W, H = self.parent.page.rect.width, self.parent.page.rect.height
+        return (W - y, x) if self.rotation == 90 else (y, H - x)
+
+    def rect_to_printed(self, r) -> list[float]:
+        xs, ys = zip(*(self.to_printed(x, y) for x, y in ((r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3]))))
+        return [min(xs), min(ys), max(xs), max(ys)]
+
+    @property
+    def number(self) -> int:
+        """The page in the sheet file (not in a re-laid or rotated copy)."""
+        return self.src_number if self.src_number is not None else (self.orig_page or self.page).number
 
     @property
     def name(self) -> str:
-        return f"{self.member or self.pdf.name} p{(self.orig_page or self.page).number + 1}"
+        return f"{self.member or self.pdf.name} p{self.number + 1}" + (f" rotated {self.rotation}°" if self.rotation else "")
 
     def add_ocr(self, keep_both: bool = False) -> None:
         """Merge Tesseract words in. OCR runs on the original page (cached).
@@ -248,6 +269,40 @@ class Plate:
         self.prof = self.prof | {"page_scale": round(k, 4)}
 
 
+def rotated_plate(pl: Plate, deg: int) -> Plate:
+    """A copy of a plate turned `deg` degrees, for sections drawn running up the
+    page (UGS quads print long sections that way). Its coordinates are those of
+    the turned page; records carry the rotation so publish can rebuild it."""
+    src = pl.page
+    doc = pymupdf.open()
+    page = doc.new_page(width=src.rect.height, height=src.rect.width)
+    page.show_pdf_page(page.rect, src.parent, src.number, rotate=deg)
+    words = [tuple(w[:5]) for w in page.get_text("words")]
+    rp = Plate(pl.pdf, pl.sha, pl.member, page, pl.prof | {"rotation": deg}, words,
+               page.get_drawings() if pl.drawings is not None else None, scale=pl.scale,
+               rotation=deg, src_number=pl.number, parent=pl)
+    rp._doc = doc
+    if pl.prof["kind"] != "vector":
+        # OCR the turned page: text that ran up the page now reads across.
+        key = f"{pl.sha}:p{pl.number}:rot{deg}:k{pl.scale:.4f}"
+        rp.words = merge_words(words, ocr_words(page, key, 300), keep_both=pl.prof.get("text_layer") == "ocr")
+        rp.ocr = True
+    return rp
+
+
+def upright(page: pymupdf.Page, frame: pymupdf.Rect) -> bool:
+    """Whether the text-layer lines in a frame mostly read left to right. A
+    rotated copy turned the wrong way holds the other copy's sections upside
+    down, and their number columns can still fit an axis."""
+    fwd = back = 0
+    for b in page.get_text("dict", clip=frame)["blocks"]:
+        for ln in b.get("lines", []):
+            dx = ln.get("dir", (1, 0))[0]
+            fwd += dx > 0.9
+            back += dx < -0.9
+    return fwd >= back
+
+
 def _text_scale_hint(words: list) -> float | None:
     """Rough page scale from OCR word heights (full-size scans read about 5.8 pt)."""
     hs = [w[3] - w[1] for w in words if len(w) > 5 and w[5] < 100 and len(w[4]) >= 3 and w[4].isalpha()]
@@ -271,7 +326,12 @@ def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = N
                        page.get_drawings() if prof["kind"] != "raster" else None)
             if prof["kind"] != "vector":
                 pl.add_ocr()
-                if bounds and scale:
+                # Only scans get wrapped in a page of the wrong size. A drawn
+                # page (vector paths, no image) is at its authored size, and the
+                # search would find a face-sized box in its section frames: UGS
+                # M-180's section plate was enlarged 1.27× that way (VE 1.27
+                # instead of 1.00, every section 800 m off).
+                if bounds and scale and prof["image_cover"] >= 0.5:
                     ws, wn, h = expected_face_in(bounds, scale)
                     expected = ((ws + wn) / 2 * IN, h * IN)
                     # Most PDFs are at true size; only search when the face isn't
@@ -346,14 +406,14 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
     rec_path.write_text(json.dumps({
         "ngmdb_id": ngmdb_id, "sheet_sha256": pl.sha, "sheet_member": pl.member,
         "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
-        "label": s["label"], "page": pl.page.number, "plate": pl.prof | {"ocr": pl.ocr},
+        "label": s["label"], "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr},
         "section": s, "qa": {"status": "needs_trace"},
     }, indent=1))
     conn.execute(
         """INSERT OR REPLACE INTO sections
            (ngmdb_id, sha256, label, page, record_path, status, rmse_ft, corr, updated_at)
            VALUES (?,?,?,?,?,?,NULL,NULL, datetime('now'))""",
-        (ngmdb_id, pl.sha, s["label"], pl.page.number, str(rec_path), "needs_trace"),
+        (ngmdb_id, pl.sha, s["label"], pl.number, str(rec_path), "needs_trace"),
     )
     conn.commit()
 
@@ -447,7 +507,7 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         record = {
             "ngmdb_id": ngmdb_id, "sheet_sha256": pl.sha, "sheet_member": pl.member,
             "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
-            "label": label, "page": pl.page.number, "plate": pl.prof | {"ocr": pl.ocr},
+            "label": label, "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr},
             "bounds": bounds, "bounds_snap_deg": snap,
             "datum": {"epsg": 4267, "note": "folio; assumed NAD27-equivalent", "transform": xform},
             "map_face": face | {"plate": pl.name},
@@ -470,7 +530,7 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
             """INSERT OR REPLACE INTO sections
                (ngmdb_id, sha256, label, page, record_path, status, rmse_ft, corr, updated_at)
                VALUES (?,?,?,?,?,?,?,?, datetime('now'))""",
-            (ngmdb_id, pl.sha, label, pl.page.number, str(rec_path), status, metrics["rmse_ft"], metrics["corr"]),
+            (ngmdb_id, pl.sha, label, pl.number, str(rec_path), status, metrics["rmse_ft"], metrics["corr"]),
         )
         conn.commit()
         records.append(record)
@@ -534,6 +594,18 @@ def _faults_on_legend(plates: list, cache: dict) -> bool:
     return cache["faults_on_legend"]
 
 
+def printed_frames(found: list, plate: "Plate") -> list:
+    """Frames of the sections on a plate as printed, including those found on
+    its rotated copies (mapped back)."""
+    out = []
+    for p2, x in found:
+        if p2 is plate:
+            out.append(pymupdf.Rect(x["frame_pt"]))
+        elif p2.rotation and p2.parent is plate:
+            out.append(pymupdf.Rect(p2.rect_to_printed(x["frame_pt"])))
+    return out
+
+
 def _map_line_legend(plates: list, cache: dict) -> dict:
     """Line symbols from every vector plate of the map, read once."""
     if "lines" not in cache:
@@ -551,7 +623,7 @@ def _folio_legend(plates: list, bounds: dict, scale: int, log) -> tuple[list[dic
     entries: dict[str, dict] = {}
     has_faults = False
     for p in plates:
-        if is_structure_sheet(p.words, p.member):
+        if is_structure_sheet(p.words, p.member, "folio"):
             continue
         face = _face(p, bounds, scale, exclude=[])
         if not face:
@@ -629,14 +701,22 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         conn.commit()
     plates = load_plates(conn, ngmdb_id, bounds, m["scale"], log=log)
     found: list[tuple[Plate, dict]] = []
-    for pl in plates:
+    # Every plate is also read turned both ways: sections drawn running up the
+    # page are found only there. The copies are for finding sections; maps,
+    # legends and traces are always read on the plates as printed.
+    is_folio = "folio" in (m["series"] or "").lower()
+    turned = [] if is_folio else [rotated_plate(pl, d) for pl in plates for d in (90, 270)]
+    for pl in plates + turned:
         secs = find_sections(pl.page, pl.words, pl.drawings)
-        if not secs and not pl.ocr:
+        if pl.rotation:
+            secs = [s for s in secs if upright(pl.page, pymupdf.Rect(s["frame_pt"]))]
+        if not secs and not pl.ocr and not pl.rotation:
             # Nothing from the text layer; it may be garbled (fonts without a
             # Unicode map), so keep both readings rather than letting it win.
             pl.add_ocr(keep_both=True)
             secs = find_sections(pl.page, pl.words, pl.drawings)
-        if not secs and pl.prof["kind"] != "vector" and not is_structure_sheet(pl.words, pl.member):
+        if not secs and pl.prof["kind"] != "vector" and not pl.rotation and \
+                not is_structure_sheet(pl.words, pl.member, m["series"]):
             pl.add_digits()
             secs = find_sections(pl.page, pl.words, pl.drawings)
         for s in secs:
@@ -651,11 +731,16 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     s["end_label_boxes"] = [[l.x0, l.y0, l.x1, l.y1] for l in (u, p) if l]
         for s in secs:
             pl.used_labels.update(tuple(b) for b in s["end_label_boxes"])
+            if pl.rotation:
+                # the section's own letters and frame, where they are on the plate
+                # as printed: not to be taken for a line on the map there
+                pl.parent.used_labels.update(tuple(pl.rect_to_printed(b)) for b in s["end_label_boxes"])
             found.append((pl, s))
-        log(f"{pl.name}: {pl.prof['kind']}, {len(secs)} section(s)"
-            f"{' ' + ', '.join(s['label'] + '/' + s['surface_method'] for s in secs) if secs else ''}")
+        if secs or not pl.rotation:
+            log(f"{pl.name}: {pl.prof['kind']}, {len(secs)} section(s)"
+                f"{' ' + ', '.join(s['label'] + '/' + s['surface_method'] for s in secs) if secs else ''}")
     records = []
-    folio_sheets = [pl for pl in plates if is_structure_sheet(pl.words, pl.member)]
+    folio_sheets = [pl for pl in plates if is_structure_sheet(pl.words, pl.member, m["series"])]
     if folio_sheets:
         folio_legend, folio_faults = _folio_legend(plates, bounds, m["scale"], log)
         folio_legend = folio_legend or _map_legend(plates, [], {})
@@ -675,7 +760,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             continue
         s["label"] = letter
         trace = fallback = None
-        for cand in [pl] + [o for o in plates if o is not pl]:
+        printed = ([] if pl.rotation else [pl]) + [o for o in plates if o is not pl]
+        for cand in printed:
             pts, method, score = find_trace(cand.page, cand.words, cand.drawings, letter,
                                             cand.used_labels,
                                             expected_len_pt=s["extent_x_pt"][1] - s["extent_x_pt"][0])
@@ -684,19 +770,33 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 break
             if pts and fallback is None:
                 fallback = (cand, pts, method, score)
+        Lp = s["extent_x_pt"][1] - s["extent_x_pt"][0]
         if not trace:
             # Line first: a straight line of the section's length on a map face,
-            # confirmed by its end letters, or failing that the only such line.
-            # (A straight line between two OCR'd letters is the weakest evidence
-            # and only used after these.)
-            Lp = s["extent_x_pt"][1] - s["extent_x_pt"][0]
-            for cand in [pl] + [o for o in plates if o is not pl]:
-                frames = [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is cand]
-                hit = line_first_trace(cand.page, Lp, letter, exclude=frames)
+            # confirmed by its end letters read by OCR.
+            for cand in printed:
+                hit = line_first_trace(cand.page, Lp, letter, exclude=printed_frames(found, cand))
                 if hit:
                     trace = (cand, hit[0], "line_letters", None)
                     break
-                hit = length_only_trace(cand.page, Lp, exclude=frames)
+        if not trace:
+            # The end letters read by a vision model, and the drawn line traced
+            # between them (vtrace.py). Within a factor of two of the section's
+            # length; the 3DEP check judges the rest.
+            for cand in printed:
+                hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter, Lp,
+                                   exclude=printed_frames(found, cand))
+                ratio = hit[1]["length_vs_section"] if hit else None
+                if hit and (ratio is None or 0.5 <= ratio <= 2.0):
+                    pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
+                    trace = (cand, pts, "vision_labels", hit[1])
+                    break
+        if not trace:
+            # The only straight line of the section's length (letters unread).
+            # A straight line between two OCR'd letters, the weakest evidence,
+            # is the fallback after this.
+            for cand in printed:
+                hit = length_only_trace(cand.page, Lp, exclude=printed_frames(found, cand))
                 if hit:
                     trace = (cand, hit[0], "line_length", None)
                     break
@@ -709,14 +809,21 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         key = id(tpl)
         mid = list(LineString(tpts).interpolate(0.5, normalized=True).coords[0])
         if key not in faces:
-            faces[key] = _face(tpl, bounds, m["scale"],
-                               [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is tpl], inside=[mid])
+            faces[key] = _face(tpl, bounds, m["scale"], printed_frames(found, tpl), inside=[mid])
+            grat = graticule_corners(tpl.words, faces[key]["corners_pt"], bounds, m["scale"]) if faces[key] else None
+            if grat:
+                faces[key] |= grat
+                moved = max(abs(a - b) for k, (lo, la) in grat["corners_lonlat"].items()
+                            for a, b in zip((lo, la), (bounds["west" if k in ("tl", "bl") else "east"],
+                                                       bounds["north" if k in ("tl", "tr") else "south"])))
+                log(f"  {tpl.name}: corners from graticule labels on the {', '.join(grat['graticule']['edges_fitted'])} "
+                    f"edge(s); up to {moved * 60:.1f}′ from the bounds")
         face = faces[key]
         if not face:
             log(f"  {letter}: no map face found around its line on {tpl.name}; queued as needs_trace")
             _record_untraced(conn, ngmdb_id, m, pl, s)
             continue
-        to_ll = PageToLonLat(face["corners_pt"], bounds)
+        to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
         # A line found from its labels can run on past the neatline to a label in
         # the margin; the section only covers the part on the map.
         quad = Polygon([face["corners_pt"][k] for k in ("tl", "tr", "br", "bl")])
@@ -747,8 +854,10 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         ts = (surf[:, 0] - sx0) / (sx1 - sx0)
         sec_ft = np.interp(t, ts, ax.elev_ft(surf[:, 1]))
         metrics = compare(t, sec_ft, dem_ft, length_m)
-        if tmethod.startswith("line_length"):
-            # No letters, so no direction: the ground picks the orientation.
+        if tmethod.startswith("line_length") or s.get("label_source") != "labels":
+            # No letters on the map, or not both letters read on the section
+            # (found from its axes; a targeted read can miss a prime): no
+            # direction, so the ground picks the orientation.
             rev = compare(t, sec_ft[::-1], dem_ft, length_m)
             if rev["corr_at_best_offset"] > metrics["corr_at_best_offset"]:
                 metrics, sec_ft = rev, sec_ft[::-1].copy()
@@ -771,7 +880,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             # vector fills: the plate's own legend colours
             key = id(pl)
             if key not in legends:
-                legends[key] = read_legend(pl.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is pl])
+                legends[key] = [] if pl.rotation else \
+                    read_legend(pl.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is pl])
             attribution = attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key] or legend)
         elif s.get("surface_method", "").startswith("pixels"):
             # scans, line drawings, patterned plates: segment the section's pixels
@@ -833,7 +943,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             "sheet_member": pl.member,
             "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
             "label": letter,
-            "page": pl.page.number,
+            "page": pl.number,
             "plate": pl.prof | {"ocr": pl.ocr},
             "bounds": bounds,
             "bounds_snap_deg": snap,
@@ -864,7 +974,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             """INSERT OR REPLACE INTO sections
                (ngmdb_id, sha256, label, page, record_path, status, rmse_ft, corr, updated_at)
                VALUES (?,?,?,?,?,?,?,?, datetime('now'))""",
-            (ngmdb_id, pl.sha, letter, pl.page.number, str(rec_path), status,
+            (ngmdb_id, pl.sha, letter, pl.number, str(rec_path), status,
              metrics["rmse_ft"], metrics["corr"]),
         )
         conn.commit()
