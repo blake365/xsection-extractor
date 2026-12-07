@@ -89,6 +89,39 @@ hand-traced sections; review minutes per section.
 - Bent sections (multi-vertex traces), multiple sections per plate, sections
   with vertical exaggeration, sections that extend past the map edge.
 
+### Follow-ups
+
+- **Which vision model, and what checks its answers** (raised 2026-12-07).
+  Every vision read is Claude Sonnet 5.5 through `claude -p`
+  (`BSGX_VISION_MODEL` unset). Opus hasn't been tried; the only comparison
+  on record is Haiku against Sonnet on one folio strip. The 3DEP check
+  catches a wrong read where it moves a section (end letters, corner
+  labels), but nothing checks what a section holds: unit names, legend
+  names and ages, faults found or missed. To do:
+  1. A hand-checked answer set of 20-30 images where the plate settles the
+     answer (M-171's legend, where the IPp box was missed; section labels on
+     I-2088 and M-171; the NCGS symbols; the fault candidates checked by eye
+     on OF-97-04), and score Sonnet and Opus on it. Replies are cached per
+     model, so nothing already read is disturbed. Expect a gain where the
+     task is judgment (fault or contact, which unit a label on a leader
+     points at) and little where the model sees a shrunken image (small
+     symbols, ligatures).
+  2. Try reading twice with Sonnet and sending only disagreements to Opus:
+     a stronger model on the uncertain cases, at a fraction of the usage.
+     Untried.
+  3. The same answer set then stands as the missing check on unit naming
+     and faults (DATA_QUALITY.md issues 4 and 6, FAULT_DETECTION.md
+     weakness 8).
+- **Usage limits and failed vision calls.** The CLI runs on a subscription:
+  about 1,600 reads in a day, each a full `claude -p` session. A failed or
+  timed-out call is no longer cached, but it still degrades that run
+  without a word: a section can come out untraced or unnamed because a call
+  failed. To do: count failed vision calls and print the count in `check`
+  and `tools/recheck.py`. Until then, rerun the maps; if the rerun asks the
+  model nothing new and changes nothing, no call had failed. A backend that
+  calls the API directly would avoid the per-session overhead, with an API
+  key.
+
 ## Status log
 
 ### 2026-12-06: repo created; steps 1–5 working on CGS MS-35

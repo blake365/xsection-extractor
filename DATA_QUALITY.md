@@ -252,5 +252,8 @@ gives the same records run after run.
 4. Find the source of the folio strips' +48 m bias (issue 5): sea-level
    placement and the strips' line widths are the first suspects.
 5. Fault detection fixes in `FAULT_DETECTION.md` (issue 6).
-6. A hand-checked set of unit names for a few strips, to measure how often the
+6. A hand-checked answer set for vision reads (legends, labels, faults), to
+   score Sonnet against Opus and to check unit naming at all: PLAN.md,
+   "Follow-ups".
+7. A hand-checked set of unit names for a few strips, to measure how often the
    vision-read labels and legends are wrong (issue 4).
