@@ -108,9 +108,9 @@ further; the causes in italics are guesses.
    a 1:50,000 map. This is Moab's fourth failure mode again, and here it is
    most of the set.
 5. **Pages re-laid that shouldn't be.** The search for the map face at its
-   expected size "found" a scale of 0.51 to 0.78 on six plates that hold no
-   quadrangle (mine plans, a large-scale inset map, the strip map), and
-   re-laid them.
+   expected size "found" a scale of 0.51 to 0.78 on seven plates that hold no
+   quadrangle (four of mine plans and tables, the caldera map, a large-scale
+   inset map, the strip map), and re-laid them.
 6. **SIM-3151's sections sit far above the ground.** *They may draw geology
    above the land surface (projected structure), which the union of fills
    takes as the surface.* Not checked.
