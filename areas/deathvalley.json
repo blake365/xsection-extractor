@@ -1,0 +1,11 @@
+{
+  "slug": "deathvalley",
+  "name": "Death Valley and the Amargosa (CA-190, US-95), California-Nevada",
+  "bbox": [
+    -117.2,
+    36.2,
+    -116.5,
+    36.75
+  ],
+  "notes": "Second held-out test area, chosen 2026-12-07 from a survey of seven areas in California and New York for having the most USGS maps with cross sections (19 distinct, of 22). Basin and Range: tilted fault blocks, low-angle normal faults, Proterozoic to Tertiary rocks, volcanics around Bare Mountain and Yucca Mountain. Run once with the code as it stands before any fix is tuned on it. USGS maps only (public domain), from pubs.usgs.gov; eight more USGS maps here have no openly downloadable plate (MF-177, MF-239, I-782, I-1361, I-1519, I-1767, I-2046, I-2305) and I-2755 is published as GIS files only."
+}

@@ -278,5 +278,110 @@
   "publisher": "Utah Geological Survey",
   "licence": "unverified",
   "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. 1:50,000. Free PDF from the UGS publications server."
+ },
+ {
+  "ngmdb_id": 606,
+  "label": "USGS GQ-157, Geology of the Bare Mountain quadrangle, Nevada (1961)",
+  "url": "https://pubs.usgs.gov/gq/0157/report.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse document (the map sheet). 1:62,500."
+ },
+ {
+  "ngmdb_id": 247,
+  "label": "USGS PP 413, Geology of the Funeral Peak quadrangle, California (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0413/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0413/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates. 1:62,500."
+ },
+ {
+  "ngmdb_id": 8050,
+  "label": "USGS OF-64-108, Preliminary geologic map of the Furnace Creek borate area (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1964/0108/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1964/0108/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates. 1:24,000."
+ },
+ {
+  "ngmdb_id": 4458,
+  "label": "USGS PP 454-J, Geology of Bullfrog quadrangle and ore deposits related to Bullfrog Hills caldera (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0454j/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0454j/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0454j/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0454j/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0454j/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0454j/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0454j/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0454j/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0454j/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0454j/plate-10.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates, all ten as listed. 1:48,000."
+ },
+ {
+  "ngmdb_id": 906,
+  "label": "USGS GQ-439, Geologic map of the Topopah Spring SW quadrangle, Nevada (1965)",
+  "url": "https://pubs.usgs.gov/gq/0439/report.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse document (the map sheet). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20953,
+  "label": "USGS Bulletin 1181-L, Geology of the Ash Meadows quadrangle, Nevada-California (1965)",
+  "url": "https://pubs.usgs.gov/bul/1181l/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plate. 1:62,500."
+ },
+ {
+  "ngmdb_id": 2185,
+  "label": "USGS GQ-883, Geologic map of the Lathrop Wells quadrangle, Nevada (1970)",
+  "url": "https://pubs.usgs.gov/gq/0883/report.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse document (the map sheet). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3,
+  "label": "USGS GQ-1532, Geologic map of the Telescope Peak quadrangle, California (1981)",
+  "url": "https://pubs.usgs.gov/gq/1532/report.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse document (the map sheet). 1:62,500."
+ },
+ {
+  "ngmdb_id": 17841,
+  "label": "USGS OF-90-25, Geologic map of Bare Mountain, Nevada (1990)",
+  "url": "https://pubs.usgs.gov/of/1990/0025/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plate. 1:24,000. The open-file edition of I-2201 (same map, drafted separately)."
+ },
+ {
+  "ngmdb_id": 10183,
+  "label": "USGS I-2201, Geologic map of Bare Mountain, Nevada (1992)",
+  "url": "https://pubs.usgs.gov/imap/2201/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plate. 1:24,000."
+ },
+ {
+  "ngmdb_id": 97960,
+  "label": "USGS SIM-3151, Geologic map of the southern Funeral Mountains (2012)",
+  "url": "https://pubs.usgs.gov/sim/3151/SIM3151_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plate. 1:50,000; expected to be born-digital."
  }
 ]
