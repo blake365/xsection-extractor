@@ -481,14 +481,17 @@ def _units_used(attribution: list, legend: list[dict]) -> dict[str, dict]:
     """The legend entries of the symbols a section's polygons carry (bare symbols
     for ones the legend lacks)."""
     by_symbol = {e["symbol"]: e for e in legend}
+    order = {e["symbol"]: i for i, e in enumerate(legend)}   # legend order, as read
     used: dict[str, dict] = {}
     for a in attribution:
         if a and a["symbol"] in by_symbol:
             e = by_symbol[a["symbol"]]
-            used[a["symbol"]] = {k: e.get(k) for k in ("symbol", "name", "age", "description", "fill")}
+            used[a["symbol"]] = {k: e.get(k) for k in ("symbol", "name", "age", "description", "fill")} | \
+                {"legend_index": order[a["symbol"]], "legend_source": e.get("source")}
         elif a and a["symbol"]:
             used.setdefault(a["symbol"], {"symbol": a["symbol"], "name": None, "age": None,
-                                          "description": None, "fill": None})
+                                          "description": None, "fill": None, "legend_index": None,
+                                          "legend_source": None})
     return used
 
 

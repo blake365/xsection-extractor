@@ -166,6 +166,29 @@ def publish(
 
 
 @app.command()
+def release(
+    out: Path = typer.Option(None, help="Output directory (default ~/bsg-cross/release, or release-local "
+                                       "with --include-unverified)."),
+    include_unverified: bool = typer.Option(False, "--include-unverified",
+                                            help="Also sections whose source licence is unverified (local use "
+                                                 "only: such a build is not for distribution)."),
+):
+    """Build the open data release (SPEC.md): a GeMS-aligned GeoPackage per source
+    map, JSON records, images with world files, catalog and manifest."""
+    import shutil
+
+    from .config import HOME
+    from .release import release as build
+
+    target = out or HOME / ("release-local" if include_unverified else "release")
+    if target.exists():
+        shutil.rmtree(target)
+    manifest = build(db.connect(), target, include_unverified)
+    print(json.dumps(manifest, indent=1))
+    print(f"release: {target}")
+
+
+@app.command()
 def near(
     lat: float = typer.Option(..., help="Latitude."),
     lon: float = typer.Option(..., help="Longitude."),

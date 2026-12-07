@@ -76,6 +76,9 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
     if len(pix) < 500:
         return []
     sample = pix[np.random.default_rng(0).choice(len(pix), min(len(pix), 60_000), replace=False)]
+    # k-means++ draws from OpenCV's global RNG: unseeded, a section's regions
+    # depended on how many k-means calls ran before it in the process.
+    cv2.setRNGSeed(0)
     _, _, centers = cv2.kmeans(sample, k, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.5),
                                3, cv2.KMEANS_PP_CENTERS)
     # merge near-identical clusters

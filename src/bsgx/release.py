@@ -1,0 +1,635 @@
+"""Release: the open data package described in SPEC.md (§4–§9).
+
+    <release>/
+      catalog.geojson                every section line (§9)
+      manifest.json
+      <source-id>/                   e.g. ngmdb-2349
+        <source-id>.gpkg             GeMS-aligned GeoPackage (§5)
+        sections/<uid>.json          one JSON record per section (§6)
+        images/<uid>.png, .pgw       the printed section and its world file (§7)
+
+Built from the pipeline records (full resolution, not the app products).
+Only sections from licence-verified sources are released unless asked
+otherwise; those builds say so in their manifest and catalog.
+"""
+
+import json
+import re
+import subprocess
+import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+from pyproj import Geod
+from shapely.geometry import LineString, Polygon
+from shapely.ops import unary_union
+
+from .config import CACHE_DIR, HOME
+from .gpkg import GeoPackage
+from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image
+from .units import OLD_AGE_NAMES
+
+SPEC_VERSION = "xsection/1.0-draft"
+RELEASE_DIR = HOME / "release"
+DATA_LICENCE = "CC-BY-4.0"
+GEOD = Geod(ellps="GRS80")
+SRS_BASE = 900000
+FAULT_TYPES = {"fault", "thrust fault", "normal fault", "reverse fault", "strike-slip fault", "oblique-slip fault",
+               "detachment fault", "right-lateral fault", "left-lateral fault", "shear zone"}
+
+# ---------------------------------------------------------------- vocabularies (SPEC §8, §10)
+
+GLOSSARY = {
+    "cross section line": "The line on the map along which a cross section is drawn.",
+    "topographic profile": "The land surface as drawn on the cross section.",
+    "cross section boundary": "The edge of the drawn cross section: its base, its ends, and the edges of areas the "
+                              "source left blank.",
+    "contact": "A boundary between two map units, as drawn on the cross section.",
+    "fault": "A surface along which rocks have been displaced, as drawn on the cross section.",
+    "contact or fault, not distinguished": "A boundary between map units whose kind (contact or fault) was not "
+                                           "determined by the extraction.",
+    "unspecified": "Confidence not stated by the source, or not determined by the extraction.",
+    "questionable": "The source queries the feature (prints a '?' with it).",
+    "DMUUnit1": "A map-unit entry in the Description of Map Units.",
+}
+
+UNIT_ASSIGNMENT = {"legend_colour": "legend fill colour", "near_legend_colour": "nearest legend colour",
+                   "region_colour": "adjacent colour", "unmatched": "none"}
+EXTRACTION = {"vector": "vector fills", "folio_strip": "folio strip"}
+GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length": "line of section length",
+          "labels": "label positions", "line_first": "line between section letters",
+          "folio_strip": "folio strip on map face"}
+
+
+def software_version() -> str:
+    repo = Path(__file__).resolve().parents[2]
+    try:
+        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=repo, capture_output=True,
+                             text=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True,
+                               text=True).stdout.strip()
+    except OSError:
+        sha, dirty = "unknown", ""
+    return f"xsection-extractor 0.1 ({sha}{'+changes' if dirty else ''})"
+
+
+def ascii_map_unit(symbol: str) -> str:
+    """GeMS MapUnit is ASCII (SPEC §8.1): Ꞓ → C, then Unicode decomposition."""
+    s = symbol.replace("?", "").replace("Ꞓ", "C").replace("ᴚ", "R")
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
+    return re.sub(r"[^A-Za-z0-9_-]", "", s) or "unit"
+
+
+def rgb_text(rgb) -> str | None:
+    """GeMS AreaFillRGB: 'rrr,ggg,bbb'."""
+    if rgb is None:
+        return None
+    return ",".join(f"{int(round(float(c) * 255)):03d}" for c in rgb[:3])
+
+
+def georeference_method(method: str) -> str:
+    parts = (method or "").split("+")
+    out = GEOREF.get(parts[0], parts[0].replace("_", " "))
+    if "clipped" in parts:
+        out += "+clipped"
+    if any(p in ("oriented_by_dem", "reversed_by_dem") for p in parts):
+        out += "+oriented by elevation"
+    return out
+
+
+# ---------------------------------------------------------------- unit links (SPEC §5.5 MapUnitLinks)
+
+class Linker:
+    """Links for a unit: Macrostrat intervals and strat names, Geolex, and the
+    ICS chart (URIs checked once, cached)."""
+
+    def __init__(self):
+        from .http import client, get_json
+        self.units = UnitLinks()
+        data = get_json(client(), "https://macrostrat.org/api/v2/defs/intervals?all", "macrostrat")["success"]["data"]
+        self.intervals: dict[str, dict] = {}
+        for it in sorted(data, key=lambda x: "international" not in str(x.get("timescales"))):
+            self.intervals.setdefault(it["name"], it)
+        self._ics_cache = CACHE_DIR / "ics_uris.json"
+        self._ics = json.loads(self._ics_cache.read_text()) if self._ics_cache.exists() else {}
+
+    def _ics_uri(self, name: str) -> str | None:
+        local = re.sub(r"^Early ", "Lower ", re.sub(r"^Late ", "Upper ", name)).replace(" ", "")
+        uri = f"http://resource.geosciml.org/classifier/ics/ischart/{local}"
+        if uri not in self._ics:
+            import httpx
+
+            from .config import USER_AGENT
+            try:
+                r = httpx.get(uri, headers={"User-Agent": USER_AGENT, "Accept": "text/html"},
+                              follow_redirects=True, timeout=30)
+                self._ics[uri] = r.status_code == 200 and "Object Viewer" in r.text
+            except httpx.HTTPError:
+                return None
+            self._ics_cache.write_text(json.dumps(self._ics, indent=1))
+        return uri if self._ics[uri] else None
+
+    def _interval_parts(self, age: str):
+        """Each age term in the printed age, with the Macrostrat interval it maps to
+        and whether the mapping is exact or close (SPEC §8.4)."""
+        for part in re.split(r"\band\b|\bto\b|,|/", age.replace("?", "")):
+            p = part.strip()
+            if not p:
+                continue
+            q = re.sub(r"(?i)^lower\b", "Early", p)
+            q = re.sub(r"(?i)^upper\b", "Late", q)
+            q = re.sub(r"(?i)^(early|middle|late|latest|earliest)\b", lambda m: m[1].capitalize(), q)
+            q = q.replace("Latest ", "Late ").replace("Earliest ", "Early ")
+            q = OLD_AGE_NAMES.get(q, q)
+            hit = self.intervals.get(q)
+            if hit is None and q.split():
+                hit = self.intervals.get(q.split()[-1])
+            if hit:
+                exact = hit["name"].lower() == p.lower()
+                yield p, hit, "exact" if exact else "close"
+
+    def __call__(self, name: str | None, age: str | None) -> list[dict]:
+        links = []
+        for printed, it, rel in self._interval_parts(age or ""):
+            links.append({"Scheme": "macrostrat:interval", "Identifier": str(it["int_id"]),
+                          "URI": f"https://macrostrat.org/api/v2/defs/intervals?int_id={it['int_id']}",
+                          "Relation": rel, "Method": f"age text match ('{printed}' → {it['name']}, "
+                                                     f"{it['t_age']}–{it['b_age']} Ma)", "_src": "macrostrat"})
+            if "international" in str(it.get("timescales")):
+                uri = self._ics_uri(it["name"])
+                if uri:
+                    links.append({"Scheme": "ics", "Identifier": uri.rsplit("/", 1)[1], "URI": uri,
+                                  "Relation": rel, "Method": f"age text match via Macrostrat ({it['name']})",
+                                  "_src": "ics"})
+        info = self.units(name, age)
+        if info.get("macrostrat"):
+            for sid in info["macrostrat"]["strat_name_ids"]:
+                links.append({"Scheme": "macrostrat:strat_name", "Identifier": str(sid),
+                              "URI": f"https://macrostrat.org/api/v2/defs/strat_names?strat_name_id={sid}",
+                              "Relation": "close", "Method": "Macrostrat strat_name search on the unit name",
+                              "_src": "macrostrat"})
+        if info.get("geolex"):
+            g = info["geolex"]
+            links.append({"Scheme": "geolex", "Identifier": str(g["id"]), "URI": g["url"], "Relation": "exact",
+                          "Method": "exact name match", "_src": "geolex"})
+        return links
+
+
+# ---------------------------------------------------------------- one section
+
+def _along(line: list, d: np.ndarray, length_m: float) -> tuple[np.ndarray, np.ndarray]:
+    """Lon/lat of points d metres along a lon/lat polyline, on the geodesic of
+    each segment (scaled so the record's length lands on the line's end)."""
+    lon = np.array([p[0] for p in line], float)
+    lat = np.array([p[1] for p in line], float)
+    az, _, seg = GEOD.inv(lon[:-1], lat[:-1], lon[1:], lat[1:])
+    seg, az = np.atleast_1d(seg), np.atleast_1d(az)
+    cum = np.r_[0.0, np.cumsum(seg)]
+    s = np.asarray(d, float) / length_m * cum[-1]
+    i = np.clip(np.searchsorted(cum, s, side="right") - 1, 0, len(seg) - 1)
+    out_lon, out_lat, _ = GEOD.fwd(lon[i], lat[i], az[i], s - cum[i])
+    return np.atleast_1d(out_lon), np.atleast_1d(out_lat)
+
+
+def _densify(line: list, length_m: float, step_m: float = 250.0) -> list:
+    """The section line with a vertex every ~step_m along its geodesics, so GIS
+    software drawing straight lon/lat segments follows the same path as the
+    3-D layers (a 60 km line otherwise bows ~50 m away)."""
+    lon = np.array([p[0] for p in line], float)
+    lat = np.array([p[1] for p in line], float)
+    _, _, seg = GEOD.inv(lon[:-1], lat[:-1], lon[1:], lat[1:])
+    total = float(np.sum(seg))
+    n = max(2, int(np.ceil(total / step_m)) + 1)
+    d = np.linspace(0.0, length_m, n)
+    keep = sorted(set(np.r_[d, np.r_[0.0, np.cumsum(seg)] / total * length_m].round(3)))
+    lo, la = _along(line, np.array(keep), length_m)
+    return [[round(float(a), 7), round(float(b), 7)] for a, b in zip(lo, la)]
+
+
+def _readers(rec: dict) -> tuple[str, str]:
+    """(how labels were read, how the legend was read) for a record (SPEC §10.2)."""
+    if rec["section"].get("surface_method") == "folio_strip":
+        r = (rec.get("strip_labels") or {}).get("reader") or "vision model"
+        return r, r
+    prof = rec.get("plate", {})
+    if prof.get("kind") == "vector":
+        return "text layer", "text layer"
+    if prof.get("text_layer") in ("none", None):
+        return "tesseract", "tesseract"
+    return "text layer or tesseract", "text layer or tesseract"
+
+
+def _clean_polygons(polys: list[tuple[Polygon, dict]]) -> tuple[list[tuple[Polygon, dict]], float, float]:
+    """No overlaps (GeMS). Pixel regions are traced by their outer boundary only,
+    so a unit that surrounds another covers it; taking polygons smallest first,
+    each minus those already placed, cuts the holes back into the surrounding
+    unit. Returns the polygons, the overlap area removed and the area of
+    interior gaps (areas the source left blank), m²."""
+    out, acc, removed = [], None, 0.0
+    for g, attrs in sorted(polys, key=lambda pa: pa[0].area):
+        if acc is not None and g.intersects(acc):
+            before = g.area
+            g = g.difference(acc)
+            removed += before - g.area
+        acc = g if acc is None else unary_union([acc, g])
+        for piece in getattr(g, "geoms", [g]):
+            if piece.geom_type == "Polygon" and piece.area >= 1.0:
+                out.append((piece, attrs))
+    gaps = 0.0
+    if acc is not None:
+        for part in getattr(acc, "geoms", [acc]):
+            gaps += sum(Polygon(r).area for r in part.interiors)
+    return out, removed, gaps
+
+
+def section_model(rec: dict) -> dict:
+    """Everything the encodings need from one pipeline record, in the section
+    frame (metres along the line from A, metres elevation)."""
+    label_reader, legend_reader = _readers(rec)
+    q = rec["qa"]
+    rmse_m = round(q["rmse_at_best_offset_ft"] * FT, 1)
+    polys = []
+    for p in rec.get("polygons", []):
+        ring = [(x, z * FT) for x, z in p["exterior"]]
+        if len(ring) < 3:
+            continue
+        g = Polygon(ring).buffer(0)
+        sym = p.get("symbol")
+        how = p.get("symbol_how") or "unmatched"
+        if how == "label":
+            assignment = {"folio_strip": "printed label (vision model)"}.get(
+                rec["section"].get("surface_method"),
+                "printed label (OCR)" if label_reader == "tesseract" else "printed label")
+            reader = label_reader
+        else:
+            assignment, reader = UNIT_ASSIGNMENT.get(how, how), None
+        attrs = {"symbol": sym, "fill": p["fill_rgb"], "UnitAssignment": assignment,
+                 "UnitAssignmentReader": reader}
+        for piece in getattr(g, "geoms", [g]):
+            if piece.geom_type == "Polygon" and not piece.is_empty:
+                polys.append((piece, attrs))
+    polys, overlap_m2, gaps_m2 = _clean_polygons(polys)
+    lines = []
+    for ln in rec.get("contacts_and_faults", []):
+        coords = [(d, z * FT) for d, z in ln["coordinates"]]
+        if len(coords) >= 2:
+            lines.append((LineString(coords), {k: v for k, v in ln.items() if k != "coordinates"} |
+                          {"ExtractionErrorMeters": rmse_m}))
+    surface, _ = _profiles(rec)
+    return {"rec": rec, "polys": polys, "lines": lines, "surface": surface, "line_lonlat": _line_lonlat(rec),
+            "length_m": float(rec["trace"]["length_m"]), "rmse_m": rmse_m, "overlap_m2": overlap_m2,
+            "gaps_m2": gaps_m2, "legend_reader": legend_reader}
+
+
+def section_letters(labels: list[str]) -> dict[str, str]:
+    """GeMS dataset letters (SPEC §5.1): printed letters kept, others (folio
+    strips S1, S2, …) take the next free letters in their order."""
+    taken = {lb for lb in labels if re.fullmatch(r"[A-Z]", lb)}
+    free = (c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if c not in taken)
+    out = {lb: lb for lb in labels if lb in taken}
+    for lb in sorted((x for x in labels if x not in taken), key=lambda s: (len(s), s)):
+        out[lb] = next(free)
+    return out
+
+
+def _engineering_wkt(uid: str) -> tuple[str, str]:
+    wkt2 = (f'ENGCRS["section {uid}",EDATUM["section {uid}"],CS[Cartesian,2],'
+            'AXIS["distance along section line (x)",unspecified,ORDER[1],LENGTHUNIT["metre",1]],'
+            'AXIS["elevation (h)",up,ORDER[2],LENGTHUNIT["metre",1]]]')
+    wkt1 = (f'LOCAL_CS["section {uid}",LOCAL_DATUM["section {uid}",32767],UNIT["metre",1],'
+            'AXIS["distance along section line",OTHER],AXIS["elevation",UP]]')
+    return wkt1, wkt2
+
+
+def _world_file(png: Path, extent: dict) -> None:
+    from PIL import Image
+    w, h = Image.open(png).size
+    a = (extent["d1"] - extent["d0"]) / w
+    e = -(extent["z_top"] - extent["z_bottom"]) / h
+    png.with_suffix(".pgw").write_text("\n".join(f"{v:.6f}" for v in (a, 0.0, 0.0, e, extent["d0"] + a / 2,
+                                                                       extent["z_top"] + e / 2)) + "\n")
+
+
+# ---------------------------------------------------------------- one source map
+
+POLY_FIELDS = [("MapUnit", str), ("IdentityConfidence", str), ("Label", str), ("Symbol", str),
+               ("DataSourceID", str), ("Notes", str), ("UnitAssignment", str), ("UnitAssignmentReader", str),
+               ("FillRGB", str)]
+LINE_FIELDS = [("Type", str), ("IsConcealed", str), ("LocationConfidenceMeters", float),
+               ("ExistenceConfidence", str), ("IdentityConfidence", str), ("Label", str), ("Symbol", str),
+               ("DataSourceID", str), ("Notes", str), ("TypeAssignment", str), ("LineStyle", str),
+               ("FaultName", str), ("LegendText", str), ("MotionArrows", int), ("ExtractionErrorMeters", float)]
+XS_FIELDS = [("CrossSections_ID", str), ("CrossSection", str), ("SectionUID", str), ("Label", str), ("SrsID", int),
+             ("CartographicLinesID", str), ("LengthMeters", float), ("MapScale", int), ("VerticalDatum", str),
+             ("PrintedVerticalExaggeration", float), ("SheetSHA256", str), ("SheetPage", int),
+             ("ExtractionMethod", str), ("GeoreferenceMethod", str), ("DatumTransformation", str),
+             ("QAStatus", str), ("QACorrelation", float), ("QARmseMeters", float), ("QABiasMeters", float),
+             ("QAOffsetMeters", float), ("QAReliefMeters", float), ("ImageFile", str), ("ImageXMin", float),
+             ("ImageXMax", float), ("ImageYMin", float), ("ImageYMax", float), ("Licence", str),
+             ("LicenceVerified", bool), ("Credit", str), ("SoftwareVersion", str), ("SpecVersion", str)]
+DMU_FIELDS = [("DescriptionOfMapUnits_ID", str), ("MapUnit", str), ("Name", str), ("FullName", str), ("Age", str),
+              ("Description", str), ("HierarchyKey", str), ("ParagraphStyle", str), ("Label", str), ("Symbol", str),
+              ("AreaFillRGB", str), ("AreaFillPatternDescription", str), ("DescriptionSourceID", str),
+              ("GeoMaterial", str), ("GeoMaterialConfidence", str), ("LegendReader", str)]
+
+
+def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, version: str, log=print) -> list:
+    m = conn.execute("SELECT * FROM maps WHERE ngmdb_id = ?", (ngmdb_id,)).fetchone()
+    sheet = conn.execute("SELECT url, licence, publisher FROM sheets WHERE sha256 = ?",
+                         (recs[0]["sheet_sha256"],)).fetchone()
+    source_id = f"ngmdb-{ngmdb_id}"
+    root = out / source_id
+    (root / "sections").mkdir(parents=True, exist_ok=True)
+    (root / "images").mkdir(parents=True, exist_ok=True)
+    authors = (m["authors"] or "").strip()
+    credit = f"{authors}{', ' if authors else ''}{m['year']}, {m['title']}. {m['publisher'] or sheet['publisher']}"
+    if m["series"]:
+        credit += f", {m['series']}"
+    licence = sheet["licence"]
+    verified = licence not in UNVERIFIED
+
+    letters = section_letters([r["label"] for r in recs])
+    models = sorted((section_model(r) for r in recs), key=lambda s: letters[s["rec"]["label"]])
+
+    # units across the map: MapUnit identifiers, unidentified units by fill colour
+    units: dict[str, dict] = {}
+    for s in models:
+        for sym, u in (s["rec"].get("units") or {}).items():
+            units.setdefault(sym, u | {"legend_reader": s["legend_reader"]})
+    map_unit: dict[str, str] = {}
+    used_ids: set[str] = set()
+    for sym in units:
+        base = ascii_map_unit(sym)
+        mu, k = base, 2
+        while mu in used_ids:
+            mu, k = f"{base}_{k}", k + 1
+        used_ids.add(mu)
+        map_unit[sym] = mu
+    unidentified: dict[str, str] = {}
+    for s in models:
+        for _, a in s["polys"]:
+            if not a["symbol"] or a["symbol"] not in map_unit:
+                key = rgb_text(a["fill"])
+                unidentified.setdefault(key, f"UNID{len(unidentified) + 1}")
+
+    def mu_of(a):
+        if a["symbol"] and a["symbol"] in map_unit:
+            return map_unit[a["symbol"]]
+        return unidentified[rgb_text(a["fill"])]
+
+    # DMU in legend order (as read), then units the legend lacks, then unidentified
+    named = sorted(units.items(), key=lambda kv: (kv[1].get("legend_index") is None,
+                                                   kv[1].get("legend_index") or 0, kv[0]))
+    dmu, links = [], []
+    sources_used = set()
+    for i, (sym, u) in enumerate(named, start=1):
+        name, age = u.get("name"), u.get("age")
+        dmu.append({"MapUnit": map_unit[sym], "Name": name,
+                    "FullName": f"{name} ({age})" if name and age else name, "Age": age,
+                    "Description": u.get("description"), "HierarchyKey": f"{i:03d}", "ParagraphStyle": "DMUUnit1",
+                    "Label": sym, "Symbol": None, "AreaFillRGB": rgb_text(u.get("fill")),
+                    "AreaFillPatternDescription": None, "DescriptionSourceID": "DAS2", "GeoMaterial": None,
+                    "GeoMaterialConfidence": None,
+                    "LegendReader": u["legend_reader"] if u.get("name") else None})
+        for ln in linker(name, age):
+            sources_used.add(ln["_src"])
+            links.append({"MapUnit": map_unit[sym]} | {k: v for k, v in ln.items() if k != "_src"})
+    for j, (rgb, mu) in enumerate(unidentified.items(), start=len(dmu) + 1):
+        dmu.append({"MapUnit": mu, "Name": "Unidentified unit", "FullName": "Unidentified unit", "Age": None,
+                    "Description": f"A unit the extraction did not identify; fill colour {rgb} on the sheet.",
+                    "HierarchyKey": f"{j:03d}", "ParagraphStyle": "DMUUnit1", "Label": None, "Symbol": None,
+                    "AreaFillRGB": rgb, "AreaFillPatternDescription": None, "DescriptionSourceID": "DAS1",
+                    "GeoMaterial": None, "GeoMaterialConfidence": None, "LegendReader": None})
+
+    # data sources (SPEC §5.5)
+    das = [{"DataSources_ID": "DAS1", "Source": "this report",
+            "Notes": f"xsection-extractor release, {SPEC_VERSION}, {version}. Cross sections extracted "
+                     f"automatically from the source map; see CrossSections for method and QA.", "URL": None},
+           {"DataSources_ID": "DAS2", "Source": f"{authors or m['publisher']}, {m['year']}", "Notes": credit,
+            "URL": sheet["url"]},
+           {"DataSources_ID": "DAS3", "Source": "USGS 3D Elevation Program (3DEP)",
+            "Notes": "1 m DEM sampled along each section line for QA (ImageServer getSamples).",
+            "URL": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer"}]
+    vocab_sources = {"macrostrat": ("Macrostrat", "Macrostrat API v2 (CC-BY 4.0).", "https://macrostrat.org/api/v2"),
+                     "geolex": ("Geolex", "USGS National Geologic Map Database Geolex.",
+                                "https://ngmdb.usgs.gov/Geolex/search"),
+                     "ics": ("International Chronostratigraphic Chart", "ICS chart concepts (CGI vocabulary).",
+                             "http://resource.geosciml.org/classifier/ics/ischart/")}
+    src_id = {}
+    for key in ("macrostrat", "geolex", "ics"):
+        if key in sources_used:
+            src_id[key] = f"DAS{len(das) + 1}"
+            name, notes, url = vocab_sources[key]
+            das.append({"DataSources_ID": src_id[key], "Source": name, "Notes": notes, "URL": url})
+    for ln in links:
+        scheme = ln["Scheme"].split(":")[0]
+        ln["DataSourceID"] = src_id.get({"macrostrat": "macrostrat", "geolex": "geolex", "ics": "ics"}[scheme])
+
+    # GeoPackage
+    gp = GeoPackage(root / f"{source_id}.gpkg")
+    gp.add_epsg(4269)
+    gp.add_epsg(5498)
+    gp.feature_table("CartographicLines", "LINESTRING", 4269,
+                     [("CartographicLines_ID", str), ("Type", str), ("Symbol", str), ("Label", str),
+                      ("DataSourceID", str), ("Notes", str), ("CrossSection", str)],
+                     description="Cross-section lines on the map (GeMS CartographicLines)")
+    gp.feature_table("MapUnitPolys3D", "POLYGON", 5498, [("CrossSection", str), ("MapUnitPolys_ID", str)] + POLY_FIELDS,
+                     z=True, description="Unit polygons as vertical sheets in space (NAD83 + NAVD88 height)")
+    gp.feature_table("ContactsAndFaults3D", "LINESTRING", 5498,
+                     [("CrossSection", str), ("ContactsAndFaults_ID", str)] + LINE_FIELDS, z=True,
+                     description="Contacts and faults as vertical sheets in space (NAD83 + NAVD88 height)")
+    gp.attribute_table("CrossSections", XS_FIELDS, "One row per section: metadata, provenance, QA")
+    gp.attribute_table("DescriptionOfMapUnits", DMU_FIELDS, "Units used in the sections (GeMS DMU)")
+    gp.attribute_table("MapUnitLinks", [("MapUnitLinks_ID", str), ("MapUnit", str), ("Scheme", str),
+                                        ("Identifier", str), ("URI", str), ("Relation", str), ("Method", str),
+                                        ("DataSourceID", str)], "Links from units to outside vocabularies")
+    gp.attribute_table("DataSources", [("DataSources_ID", str), ("Source", str), ("Notes", str), ("URL", str)])
+    gp.attribute_table("Glossary", [("Glossary_ID", str), ("Term", str), ("Definition", str),
+                                    ("DefinitionSourceID", str)])
+
+    terms: dict[str, tuple[str, str]] = {"cross section line": (GLOSSARY["cross section line"], "DAS1"),
+                                         "DMUUnit1": (GLOSSARY["DMUUnit1"], "DAS1")}
+
+    def term(value: str, legend_text: str | None = None):
+        if value in terms:
+            return
+        if value in GLOSSARY:
+            terms[value] = (GLOSSARY[value], "DAS1")
+        elif legend_text:
+            terms[value] = (legend_text, "DAS2")
+        else:
+            terms[value] = (f"{value} (term used by the source map).", "DAS2")
+
+    catalog, records = [], []
+    for idx, s in enumerate(models, start=1):
+        rec = s["rec"]
+        letter = letters[rec["label"]]
+        uid = f"ngmdb:{ngmdb_id}:{rec['label']}"
+        fid = uid.replace(":", "-")
+        srs = SRS_BASE + idx
+        wkt1, wkt2 = _engineering_wkt(uid)
+        gp.add_srs(srs, f"section {uid}", "xsection", srs, wkt1,
+                   f"Section frame of {uid}: x metres along the section line from its first-named end, "
+                   f"y metres elevation; true scale", wkt2)
+        L = s["length_m"]
+        line = _densify(s["line_lonlat"], L)
+        cal = f"CAL{idx}"
+        gp.insert("CartographicLines", {"CartographicLines_ID": cal, "Type": "cross section line", "Symbol": None,
+                                        "Label": f"{rec['label']}–{rec['label']}′", "DataSourceID": "DAS2",
+                                        "Notes": None, "CrossSection": letter},
+                  LineString(line), 4269)
+
+        # image and world file
+        page = _page(conn, rec)
+        png = root / "images" / f"{fid}.png"
+        img = _strip_image(page, rec, png) if "sealevel_pt" in rec["section"] else _axis_image(page, rec, png)
+        _world_file(png, img["extent"])
+
+        p_tab, l_tab = f"CS{letter}MapUnitPolys", f"CS{letter}ContactsAndFaults"
+        gp.feature_table(p_tab, "POLYGON", srs, [(f"{p_tab}_ID", str)] + POLY_FIELDS,
+                         description=f"Unit polygons of section {uid} in its section frame")
+        gp.feature_table(l_tab, "LINESTRING", srs, [(f"{l_tab}_ID", str)] + LINE_FIELDS,
+                         description=f"Contacts and faults of section {uid} in its section frame")
+        poly_rows, line_rows = [], []
+        for k, (g, a) in enumerate(s["polys"], start=1):
+            sym = a["symbol"]
+            row = {"MapUnit": mu_of(a), "IdentityConfidence": "questionable" if sym and "?" in sym else "unspecified",
+                   "Label": sym, "Symbol": None, "DataSourceID": "DAS2", "Notes": None,
+                   "UnitAssignment": a["UnitAssignment"], "UnitAssignmentReader": a["UnitAssignmentReader"],
+                   "FillRGB": rgb_text(a["fill"])}
+            term(row["IdentityConfidence"])
+            gp.insert(p_tab, {f"{p_tab}_ID": f"CS{letter}MUP{k}"} | row, g, srs)
+            poly_rows.append((f"CS{letter}MUP{k}", row, g))
+        for k, (g, a) in enumerate(s["lines"], start=1):
+            row = {"Type": a["Type"], "IsConcealed": a.get("IsConcealed", "N"),
+                   "LocationConfidenceMeters": float(a.get("LocationConfidenceMeters", -9)),
+                   "ExistenceConfidence": a.get("ExistenceConfidence", "unspecified"),
+                   "IdentityConfidence": a.get("IdentityConfidence", "unspecified"), "Label": None, "Symbol": None,
+                   "DataSourceID": "DAS2", "Notes": a.get("Notes"), "TypeAssignment": a.get("TypeAssignment"),
+                   "LineStyle": a.get("LineStyle"), "FaultName": a.get("FaultName"),
+                   "LegendText": a.get("LegendText"), "MotionArrows": a.get("MotionArrows"),
+                   "ExtractionErrorMeters": a["ExtractionErrorMeters"]}
+            term(row["Type"], a.get("LegendText"))
+            term(row["ExistenceConfidence"])
+            term(row["IdentityConfidence"])
+            gp.insert(l_tab, {f"{l_tab}_ID": f"CS{letter}CAF{k}"} | row, g, srs)
+            line_rows.append((f"CS{letter}CAF{k}", row, g))
+
+        # 3-D: each (x, y) at x metres along the line, elevation y
+        def to3d(coords):
+            c = np.asarray(coords, float)
+            lon, lat = _along(line, c[:, 0], L)
+            return list(zip(lon, lat, c[:, 1]))
+
+        for pid, row, g in poly_rows:
+            g3 = Polygon(to3d(g.exterior.coords), [to3d(r.coords) for r in g.interiors])
+            gp.insert("MapUnitPolys3D", {"CrossSection": letter, "MapUnitPolys_ID": pid} | row, g3, 5498)
+        for lid, row, g in line_rows:
+            gp.insert("ContactsAndFaults3D", {"CrossSection": letter, "ContactsAndFaults_ID": lid} | row,
+                      LineString(to3d(g.coords)), 5498)
+
+        status = {"qa_pass": "pass", "qa_review": "review"}.get(q := rec["qa"]["status"], q)
+        qa = rec["qa"]
+        xs = {"CrossSections_ID": f"XS{idx}", "CrossSection": letter, "SectionUID": uid,
+              "Label": f"{rec['label']}–{rec['label']}′", "SrsID": srs, "CartographicLinesID": cal,
+              "LengthMeters": round(L, 1), "MapScale": int(m["scale"]), "VerticalDatum": "source sea level",
+              "PrintedVerticalExaggeration": round(float(rec.get("scales", {}).get("vertical_exaggeration", 1.0)), 2),
+              "SheetSHA256": rec["sheet_sha256"], "SheetPage": int(rec["page"]),
+              "ExtractionMethod": EXTRACTION.get(rec["section"].get("surface_method"), "pixel segmentation"),
+              "GeoreferenceMethod": georeference_method(rec["trace"]["method"]),
+              "DatumTransformation": rec["datum"].get("transform"), "QAStatus": status,
+              "QACorrelation": round(qa["corr_at_best_offset"], 3), "QARmseMeters": s["rmse_m"],
+              "QABiasMeters": round(qa["bias_ft"] * FT, 1), "QAOffsetMeters": float(qa["best_offset_m"]),
+              "QAReliefMeters": round(qa["dem_relief_ft"] * FT, 1), "ImageFile": f"images/{fid}.png",
+              "ImageXMin": img["extent"]["d0"], "ImageXMax": img["extent"]["d1"],
+              "ImageYMin": img["extent"]["z_bottom"], "ImageYMax": img["extent"]["z_top"],
+              "Licence": licence, "LicenceVerified": verified, "Credit": credit, "SoftwareVersion": version,
+              "SpecVersion": SPEC_VERSION}
+        gp.insert("CrossSections", xs)
+
+        # JSON record (SPEC §6): the same content for one section
+        used_units = {r["MapUnit"] for _, r, _ in poly_rows}
+        record = {
+            "SpecVersion": SPEC_VERSION, "SectionUID": uid, "CrossSection": letter, "Label": xs["Label"],
+            "Line": {"type": "LineString", "coordinates": line}, "LengthMeters": xs["LengthMeters"],
+            "MapScale": xs["MapScale"], "VerticalDatum": xs["VerticalDatum"],
+            "PrintedVerticalExaggeration": xs["PrintedVerticalExaggeration"],
+            "SectionFrame": {"x": "metres along Line from its first vertex", "y": "metres above VerticalDatum"},
+            "LandSurface": {"frame": "section", "coordinates": s["surface"]},
+            "MapUnitPolys": [{"MapUnitPolys_ID": pid} | r | {"frame": "section", "coordinates": [
+                [[round(x, 1), round(y, 1)] for x, y in g.exterior.coords]] +
+                [[[round(x, 1), round(y, 1)] for x, y in ring.coords] for ring in g.interiors]}
+                for pid, r, g in poly_rows],
+            "ContactsAndFaults": [{"ContactsAndFaults_ID": lid} | r | {
+                "frame": "section", "coordinates": [[round(x, 1), round(y, 1)] for x, y in g.coords]}
+                for lid, r, g in line_rows],
+            "DescriptionOfMapUnits": [d for d in dmu if d["MapUnit"] in used_units],
+            "MapUnitLinks": [ln for ln in links if ln["MapUnit"] in used_units],
+            "DataSources": das,
+            "Image": {"file": f"images/{fid}.png", "worldFile": f"images/{fid}.pgw",
+                      "extent": {"xMin": xs["ImageXMin"], "xMax": xs["ImageXMax"], "yMin": xs["ImageYMin"],
+                                 "yMax": xs["ImageYMax"]}},
+            "Provenance": {k: xs[k] for k in ("SheetSHA256", "SheetPage", "ExtractionMethod", "GeoreferenceMethod",
+                                              "DatumTransformation", "SoftwareVersion")},
+            "QA": {k: xs[k] for k in ("QAStatus", "QACorrelation", "QARmseMeters", "QABiasMeters", "QAOffsetMeters",
+                                      "QAReliefMeters")} | {"Reference": "DAS3"},
+            "Licence": licence, "LicenceVerified": verified, "Credit": credit,
+        }
+        (root / "sections" / f"{fid}.json").write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")))
+        records.append(record)
+        catalog.append({"type": "Feature", "geometry": record["Line"], "properties": {
+            "SectionUID": uid, "Label": xs["Label"], "Title": m["title"], "Year": m["year"],
+            "MapScale": xs["MapScale"], "LengthMeters": xs["LengthMeters"], "QAStatus": status,
+            "Licence": licence, "LicenceVerified": verified, "Record": f"{source_id}/sections/{fid}.json",
+            "GeoPackage": f"{source_id}/{source_id}.gpkg"}})
+        log(f"  {uid} → CS{letter}: {len(poly_rows)} polygons, {len(line_rows)} lines; overlaps removed "
+            f"{s['overlap_m2']:.0f} m², interior gaps {s['gaps_m2']:.0f} m²")
+
+    for i, d in enumerate(dmu, start=1):
+        gp.insert("DescriptionOfMapUnits", {"DescriptionOfMapUnits_ID": f"DMU{i}"} | d)
+    for i, ln in enumerate(links, start=1):
+        gp.insert("MapUnitLinks", {"MapUnitLinks_ID": f"MUL{i}"} | ln)
+    for d in das:
+        gp.insert("DataSources", d)
+    for i, (t, (definition, src)) in enumerate(sorted(terms.items()), start=1):
+        gp.insert("Glossary", {"Glossary_ID": f"GLO{i}", "Term": t, "Definition": definition,
+                               "DefinitionSourceID": src})
+    gp.close()
+    return catalog
+
+
+def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False, log=print) -> dict:
+    rows = conn.execute("SELECT record_path FROM sections WHERE status IN ('qa_pass', 'qa_review')").fetchall()
+    by_map: dict[int, list[dict]] = {}
+    skipped = 0
+    for r in rows:
+        rec = json.loads(Path(r["record_path"]).read_text())
+        lic = conn.execute("SELECT licence FROM sheets WHERE sha256 = ?", (rec["sheet_sha256"],)).fetchone()
+        if not include_unverified and (lic is None or lic["licence"] in UNVERIFIED):
+            skipped += 1
+            continue
+        by_map.setdefault(rec["ngmdb_id"], []).append(rec)
+    out.mkdir(parents=True, exist_ok=True)
+    version = software_version()
+    linker = Linker()
+    catalog = []
+    for nid in sorted(by_map):
+        log(f"ngmdb-{nid}: {len(by_map[nid])} section(s)")
+        catalog += build_map(conn, nid, by_map[nid], out, linker, version, log)
+    (out / "catalog.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": catalog},
+                                                    ensure_ascii=False))
+    props = [f["properties"] for f in catalog]
+    manifest = {
+        "SpecVersion": SPEC_VERSION, "ReleaseDate": datetime.now(timezone.utc).date().isoformat(),
+        "SoftwareVersion": version, "Sources": len(by_map), "Sections": len(catalog),
+        "ByQAStatus": {k: sum(1 for p in props if p["QAStatus"] == k) for k in ("pass", "review")},
+        "Licences": sorted({p["Licence"] for p in props}),
+        "IncludesUnverifiedLicences": include_unverified,
+        "SkippedUnverifiedSections": skipped,
+        "DataLicence": f"{DATA_LICENCE}, with each section's Credit"
+                       + ("" if not include_unverified else
+                          "; NOT FOR DISTRIBUTION: includes sections whose source licence is unverified"),
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    return manifest

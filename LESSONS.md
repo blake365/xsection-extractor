@@ -298,3 +298,27 @@
   faults. Ask it to class each candidate (fault, band, contact, blank edge),
   and drop traced lines with a second line beside them at a steady gap, unless
   the model saw movement arrows: dragged beds run beside faults too.
+
+## Release / GeoPackage
+
+- OpenCV's k-means (k-means++ init) draws from a global RNG that numpy seeding
+  doesn't touch. Unseeded, a section's regions depended on how many k-means
+  calls ran earlier in the process: Asheville S1 gave 22 regions in one run
+  and 14 in another. `cv2.setRNGSeed(0)` before each call.
+- Writing GeoPackage directly with sqlite3 is enough, and gives full control
+  of custom engineering CRSs. GDAL's `validate_gpkg.py --extra
+  --warning-as-error` (Homebrew GDAL ships it) is the check: the CRS WKT
+  extension column takes no default, and every row, including the built-in
+  WGS 84 one, needs a real WKT2 definition there.
+- Pixel regions are traced by their outer boundary, so a unit surrounding
+  another covers it. Resolving overlaps in record order can delete the inner
+  unit; smallest first cuts it back out as a hole.
+- Interpolating lon/lat linearly along a 60 km section line bows ~55 m off
+  its geodesic. Place points along the geodesic and densify the map line
+  (every 250 m) so GIS straight segments follow the same path.
+- ICS chart concept URIs use Lower/Upper for epochs (LowerCretaceous);
+  Macrostrat uses Early/Late. A made-up name still redirects (302), so check
+  the target page, not the status.
+- Section letters are assigned among the sections in a release: Pisgah S3 is
+  `CSB` because S2 doesn't pass QA. They can change between releases; the
+  stable key is SectionUID.

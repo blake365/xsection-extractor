@@ -102,8 +102,11 @@ A release is a directory (or zip) per source map, plus a catalog:
     sections/<section-uid>.json   one JSON record per section (§6)
     images/<section-uid>.png      the printed section, straightened (§7)
     images/<section-uid>.pgw      its world file, in the section frame
-    3d/<section-uid>.geojson      3-D polygons and boundaries (§3.3)
+    3d/<section-uid>.geojson      3-D polygons and boundaries (§3.3; not yet produced, see §14)
 ```
+
+`bsgx release` builds this directory (licence-verified sources only;
+`--include-unverified` builds a local, not-for-distribution copy).
 
 The JSON records and the GeoPackage carry the same content. A consumer can
 use either.
@@ -114,7 +117,9 @@ use either.
   `ngmdb:87479:A`. Stable across releases for the same source and label. The
   file name form replaces `:` with `-`.
 - Within a GeoPackage, GeMS IDs (`CSAMapUnitPolys_ID` = `CSAMUP1`, …) are
-  unique within that file only.
+  unique within that file only, and section letters (§5.1) are assigned among
+  the sections in that release: they can change between releases. Join on
+  `SectionUID`.
 
 ## 5. GeoPackage encoding (GeMS-aligned)
 
@@ -143,14 +148,19 @@ get letters in reading order. The printed label is kept in
 - `4269` (NAD83) for map-frame tables; `5498` (NAD83 + NAVD88 height) for 3-D
   tables.
 - One engineering CRS per section, `srs_id` 900001, 900002, … with
-  `organization` = `xsection` and a WKT2 `ENGCRS` definition: Cartesian, axes
-  "distance along section line" (metre) and "elevation" (metre), datum
-  "section <SectionUID>".
+  `organization` = `xsection` and a WKT2 `ENGCRS` definition (GeoPackage CRS
+  WKT extension, `definition_12_063`): Cartesian, axes "distance along section
+  line" (metre) and "elevation" (metre), datum "section <SectionUID>". The
+  WKT1 `definition` is the equivalent `LOCAL_CS`.
+- The files are GeoPackage 1.2 (the version the CRS WKT extension belongs to)
+  and pass GDAL's `validate_gpkg.py --extra --warning-as-error`.
 
 ### 5.3 Map-frame tables
 
 **CartographicLines** (LineString, NAD83). GeMS as-needed class; one row per
-section line.
+section line. The line has a vertex every ~250 m along its geodesics, so GIS
+software that draws straight lon/lat segments follows the same path as the
+3-D layers.
 
 | Field | GeMS | Value |
 |---|---|---|
@@ -166,7 +176,11 @@ section line.
 
 **CSAMapUnitPolys** (Polygon, section frame). GeMS rules apply: no overlaps,
 no gaps within the section body, every boundary covered by a
-CSAContactsAndFaults line.
+CSAContactsAndFaults line. Overlaps from the extraction (polygons traced from
+pixels by their outer boundary cover the units inside them) are resolved
+smallest polygon first, which cuts the inner units back out as holes. Areas
+the source left blank (folio strips often leave depths undrawn) are not units
+and stay as gaps; their edges are `cross section boundary` lines.
 
 | Field | GeMS | Value |
 |---|---|---|
@@ -218,21 +232,22 @@ rows from the legend when known.
 | FullName | name with age as printed, e.g. `Shady limestone (Cambrian)` |
 | Age | the age as printed (legend text or bracket), not normalised |
 | Description | the legend description as printed |
-| HierarchyKey | legend order, `nnn` or `nnn-nnn` (GeMS format) |
+| HierarchyKey | legend order as read, `nnn` (GeMS format); units the legend lacks follow, then unidentified units |
 | ParagraphStyle | `DMUUnit1`, `DMUHeading1`, … (Glossary terms) |
 | Label | symbol as printed (Unicode) |
 | Symbol | null |
 | AreaFillRGB | legend swatch colour, GeMS format `rrr,ggg,bbb`; null if not sampled |
 | AreaFillPatternDescription | short description of the swatch pattern, if read |
-| DescriptionSourceID | the source map's DataSources_ID |
+| DescriptionSourceID | the source map's DataSources_ID (DAS1 for unidentified units) |
 | GeoMaterial | null unless assigned (GeMS appendix 1 terms) |
 | GeoMaterialConfidence | null unless assigned |
 | LegendReader | extension: how the legend entry was read (§10.2) |
 
-Units that appear in a section but not in the legend (the plate's legend is
-partial, or the symbol couldn't be read) get a DMU row with `Name` =
-`Unidentified unit` and their fill colour, so every polygon still has a valid
-`MapUnit`.
+Polygons with no unit get a DMU row per fill colour, `MapUnit` = `UNID1`,
+`UNID2`, …, `Name` = `Unidentified unit`, `AreaFillRGB` = that colour, so
+every polygon still has a valid `MapUnit`. A symbol read on the section but
+missing from the legend (the plate's legend is partial) gets a row with its
+symbol and no name.
 
 **MapUnitLinks** (extension table). Links from a unit to outside
 vocabularies; any number per unit.
@@ -248,9 +263,14 @@ vocabularies; any number per unit.
 | Method | how the link was made, e.g. `exact name match`, `age text match` |
 | DataSourceID | DataSources_ID of the vocabulary |
 
-Numeric age bounds belong in links, not in `Age`: the interval link carries
-Macrostrat's `t_age`/`b_age` in its source data; ICS links use
-`http://resource.geosciml.org/classifier/ics/ischart/<Name>` URIs.
+Numeric age bounds belong in links, not in `Age`: the interval link's
+`Method` states the printed term, the Macrostrat interval it was matched to and
+its bounds in Ma. ICS links use
+`http://resource.geosciml.org/classifier/ics/ischart/<Name>` URIs, emitted only
+for intervals in Macrostrat's international timescales, with Early/Late
+translated to the chart's Lower/Upper (`LowerCretaceous`), and only after the
+URI is checked to resolve. Strat-name links come from a Macrostrat name search
+and are `close`, not `exact`: a name can match several units.
 
 **DataSources.** GeMS table: `DataSources_ID`, `Source` (short citation),
 `Notes` (full citation), `URL` (URL or DOI). Required rows:
@@ -264,8 +284,9 @@ Macrostrat's `t_age`/`b_age` in its source data; ICS links use
 
 **Glossary.** GeMS table: `Term`, `Definition`, `DefinitionSourceID`,
 `Glossary_ID`. Every value used in a `Type`, confidence or `ParagraphStyle`
-field MUST be defined here. GeMS terms cite GeMS; terms this spec introduces
-(§8.2) cite DAS1.
+field MUST be defined here. Definitions are this release's wording and cite
+DAS1 (GeMS terms are used in the GeMS sense); a fault kind taken from a
+source's legend is defined by that legend entry and cites the source (DAS2).
 
 **CrossSections** (extension table). One row per section: the section's
 metadata, provenance and QA.
@@ -288,6 +309,7 @@ metadata, provenance and QA.
 | GeoreferenceMethod | how the line was placed on the map (§10.1) |
 | DatumTransformation | e.g. `NAD27 to NAD83 (7)`, or null |
 | QAStatus | `pass` or `review` (§10.3) |
+| ImageXMin, ImageXMax, ImageYMin, ImageYMax | the image's extent in the section frame (also in its world file) |
 | QACorrelation, QARmseMeters, QABiasMeters, QAOffsetMeters, QAReliefMeters | §10.3 |
 | ImageFile | `images/<SectionUID file name>.png` |
 | Licence, LicenceVerified, Credit | §11 |
@@ -296,72 +318,169 @@ metadata, provenance and QA.
 
 The 3-D layers (§3.3) are **MapUnitPolys3D** (PolygonZ) and
 **ContactsAndFaults3D** (LineStringZ), in EPSG:5498. Each has a
-`CrossSection` field and otherwise mirrors its section-frame table.
+`CrossSection` field and the section-frame feature's ID (`MapUnitPolys_ID`,
+`ContactsAndFaults_ID`), and otherwise mirrors its section-frame table. A
+vertex at x metres along the section is placed on the section line's
+geodesic, x metres from its first end, at height y.
 
 ## 6. JSON record
 
 One file per section, for consumers who don't want a database (web maps,
 scripts). Same content and field names as the GeoPackage.
 
-Example: Pisgah folio structure section S3 (values from the current
-pipeline's output; arrays shortened with `…`).
+Example: Pisgah folio structure section S3, from the release (`ngmdb-2349/sections/ngmdb-2349-S3.json`;
+arrays shortened with "…"). Its letter is B: letters are assigned among the released
+sections of a map (S2 doesn't pass QA), so join on `SectionUID`.
 
 ```json
 {
   "SpecVersion": "xsection/1.0-draft",
   "SectionUID": "ngmdb:2349:S3",
-  "CrossSection": "C",
-  "Label": "S3",
+  "CrossSection": "B",
+  "Label": "S3–S3′",
   "Line": {
     "type": "LineString",
-    "coordinates": [[-82.504172, 35.002245], [-82.998764, 35.372275]]
+    "coordinates": [[-82.504172, 35.002245], [-82.5061899, 35.0037657], "…"]
   },
   "LengthMeters": 60947.3,
   "MapScale": 125000,
   "VerticalDatum": "source sea level",
-  "PrintedVerticalExaggeration": 1,
-  "SectionFrame": {"x": "metres along Line from its first vertex", "y": "metres above VerticalDatum"},
-  "LandSurface": {"frame": "section", "coordinates": [[0.0, 396.9], [305.5, 396.9], "…"]},
+  "PrintedVerticalExaggeration": 1.0,
+  "SectionFrame": {
+    "x": "metres along Line from its first vertex",
+    "y": "metres above VerticalDatum"
+  },
+  "LandSurface": {
+    "frame": "section",
+    "coordinates": [[0.0, 396.9], [305.5, 396.9], "…"]
+  },
   "MapUnitPolys": [
     {
-      "MapUnitPolys_ID": "CSCMUP1",
-      "MapUnit": "Cbv",
-      "Label": "Ꞓbv",
+      "MapUnitPolys_ID": "CSBMUP4",
+      "MapUnit": "ARh",
       "IdentityConfidence": "unspecified",
-      "UnitAssignment": "printed label (vision model)",
-      "UnitAssignmentReader": "vision:claude-cli:sonnet",
-      "FillRGB": "171,147,129",
+      "Label": "ARh",
+      "Symbol": null,
+      "DataSourceID": "DAS2",
+      "Notes": null,
+      "UnitAssignment": "adjacent colour",
+      "UnitAssignmentReader": null,
+      "FillRGB": "208,176,160",
       "frame": "section",
-      "coordinates": [["…"]]
-    }
+      "coordinates": [
+        [[32290.0, 692.6], [32623.1, 708.4], "…"]
+      ]
+    },
+    "…"
   ],
   "ContactsAndFaults": [
-    {"ContactsAndFaults_ID": "CSCCAF1", "Type": "topographic profile", "IsConcealed": "N",
-     "LocationConfidenceMeters": -9, "ExistenceConfidence": "unspecified", "IdentityConfidence": "unspecified",
-     "ExtractionErrorMeters": 80.8, "frame": "section", "coordinates": [[0.0, 396.9], [305.5, 396.9], "…"]}
+    {
+      "ContactsAndFaults_ID": "CSBCAF1",
+      "Type": "topographic profile",
+      "IsConcealed": "N",
+      "LocationConfidenceMeters": -9.0,
+      "ExistenceConfidence": "unspecified",
+      "IdentityConfidence": "unspecified",
+      "Label": null,
+      "Symbol": null,
+      "DataSourceID": "DAS2",
+      "Notes": null,
+      "TypeAssignment": "land surface",
+      "LineStyle": null,
+      "FaultName": null,
+      "LegendText": null,
+      "MotionArrows": null,
+      "ExtractionErrorMeters": 80.8,
+      "frame": "section",
+      "coordinates": [[7.9, 325.4], [7.9, 358.6], "…"]
+    },
+    "…"
   ],
   "DescriptionOfMapUnits": [
-    {"MapUnit": "Cbv", "Name": "Brevard schist", "FullName": "Brevard schist (Cambrian)", "Age": "Cambrian",
-     "Label": "Ꞓbv", "AreaFillRGB": "236,183,172", "LegendReader": "vision:claude-cli:sonnet"}
+    {
+      "MapUnit": "ARh",
+      "Name": "Henderson granite",
+      "FullName": "Henderson granite (Archean)",
+      "Age": "Archean",
+      "Description": "porphyritic granite and gneissoid granite",
+      "HierarchyKey": "003",
+      "ParagraphStyle": "DMUUnit1",
+      "Label": "ARh",
+      "Symbol": null,
+      "AreaFillRGB": "211,169,158",
+      "AreaFillPatternDescription": null,
+      "DescriptionSourceID": "DAS2",
+      "GeoMaterial": null,
+      "GeoMaterialConfidence": null,
+      "LegendReader": "vision:claude-cli:sonnet"
+    },
+    "…"
   ],
   "MapUnitLinks": [
-    {"MapUnit": "Cbv", "Scheme": "ics", "Identifier": "Cambrian",
-     "URI": "http://resource.geosciml.org/classifier/ics/ischart/Cambrian", "Relation": "exact",
-     "Method": "age text match"}
+    {
+      "MapUnit": "ARh",
+      "Scheme": "macrostrat:interval",
+      "Identifier": "132",
+      "URI": "https://macrostrat.org/api/v2/defs/intervals?int_id=132",
+      "Relation": "exact",
+      "Method": "age text match ('Archean' → Archean, 2500–4031 Ma)",
+      "DataSourceID": "DAS4"
+    },
+    {
+      "MapUnit": "ARh",
+      "Scheme": "ics",
+      "Identifier": "Archean",
+      "URI": "http://resource.geosciml.org/classifier/ics/ischart/Archean",
+      "Relation": "exact",
+      "Method": "age text match via Macrostrat (Archean)",
+      "DataSourceID": "DAS5"
+    },
+    "…"
   ],
   "DataSources": [
-    {"DataSources_ID": "DAS2", "Source": "Keith, 1907, Pisgah folio",
-     "Notes": "Keith, Arthur, 1907, Pisgah folio, North Carolina-South Carolina. U.S. Geological Survey, Geologic Atlas of the United States Folio GF-147",
-     "URL": "https://pubs.usgs.gov/gf/147/quad-structure.pdf"}
+    {
+      "DataSources_ID": "DAS1",
+      "Source": "this report",
+      "Notes": "xsection-extractor release, xsection/1.0-draft, xsection-extractor 0.1 (0ee895f+changes). Cross sections extracted automatically from the source map; see CrossSections for method and QA.",
+      "URL": null
+    },
+    {
+      "DataSources_ID": "DAS2",
+      "Source": "Keith, Arthur, 1907",
+      "Notes": "Keith, Arthur, 1907, Pisgah folio, North Carolina-South Carolina. U.S. Geological Survey, Geologic Atlas of the United States Folio GF-147",
+      "URL": "https://pubs.usgs.gov/gf/147/quad-structure.pdf"
+    },
+    "…"
   ],
-  "Image": {"file": "images/ngmdb-2349-S3.png", "worldFile": "images/ngmdb-2349-S3.pgw",
-            "extent": {"xMin": 0.0, "xMax": 60947.3, "yMin": -331.4, "yMax": 2272.1}},
-  "Provenance": {"SheetSHA256": "502b581073d5f51f…", "SheetPage": 0, "ExtractionMethod": "folio strip",
-                 "GeoreferenceMethod": "folio strip on map face", "DatumTransformation": "NAD27 to NAD83 (7)",
-                 "SoftwareVersion": "xsection-extractor 0.1 (c128376)"},
-  "QA": {"QAStatus": "pass", "QACorrelation": 0.993, "QARmseMeters": 80.8, "QABiasMeters": 64.3,
-         "QAOffsetMeters": -200, "QAReliefMeters": 1646.5, "Reference": "DAS3"},
-  "Licence": "public domain (USGS)", "LicenceVerified": true,
+  "Image": {
+    "file": "images/ngmdb-2349-S3.png",
+    "worldFile": "images/ngmdb-2349-S3.pgw",
+    "extent": {
+      "xMin": 0.0,
+      "xMax": 60947.3,
+      "yMin": -331.4,
+      "yMax": 2272.1
+    }
+  },
+  "Provenance": {
+    "SheetSHA256": "502b581073d5f51fa8edcba6606f2e5b5c3f40d32459489b757a7a2d37d9a79c",
+    "SheetPage": 0,
+    "ExtractionMethod": "folio strip",
+    "GeoreferenceMethod": "folio strip on map face",
+    "DatumTransformation": "NAD27 to NAD83 (7) (with axis order normalized for visualization)",
+    "SoftwareVersion": "xsection-extractor 0.1 (0ee895f+changes)"
+  },
+  "QA": {
+    "QAStatus": "pass",
+    "QACorrelation": 0.993,
+    "QARmseMeters": 80.8,
+    "QABiasMeters": 64.2,
+    "QAOffsetMeters": -200.0,
+    "QAReliefMeters": 1646.6,
+    "Reference": "DAS3"
+  },
+  "Licence": "public domain (USGS)",
+  "LicenceVerified": true,
   "Credit": "Keith, Arthur, 1907, Pisgah folio, North Carolina-South Carolina. U.S. Geological Survey, Geologic Atlas of the United States Folio GF-147"
 }
 ```
@@ -409,10 +528,11 @@ Archean `AR`. Rules:
 | contact or fault, not distinguished | A boundary between units whose kind (contact or fault) was not determined by the extraction |
 | cross section line | (GeMS example term) the line of a cross section on the map |
 
-GeMS terms used as-is (`contact`, `fault`, `certain`, `questionable`,
-`unspecified`, `DMUUnit1`, `DMUHeading1`, …) cite GeMS. Fault kinds taken from
-a source's legend (`thrust fault`, `shear zone`, …) are defined from that
-legend entry and cite the source map.
+GeMS terms are used in the GeMS sense (`contact`, `fault`, `questionable`,
+`unspecified`, `DMUUnit1`, …); their Glossary definitions are this release's
+wording and cite DAS1. Fault kinds taken from a source's legend (`thrust
+fault`, `shear zone`, …) are defined by that legend entry and cite the source
+map.
 
 ### 8.3 Vertical datum
 
@@ -467,6 +587,7 @@ and `+oriented by elevation` when the A/A′ order came from 3DEP.
 | Value | Meaning |
 |---|---|
 | `legend fill colour` | Fill colour equals a legend swatch (vector plates) |
+| `nearest legend colour` | Fill colour closest to a legend swatch, without an exact match (vector plates) |
 | `printed label` | A label from the PDF text layer lies in or on the polygon |
 | `printed label (OCR)` | Same, read by OCR; accepted only if it matches the legend |
 | `printed label (vision model)` | Same, read by a vision model |
@@ -474,7 +595,8 @@ and `+oriented by elevation` when the A/A′ order came from 3DEP.
 | `none` | Not assigned; `MapUnit` is an unidentified unit |
 
 `LegendReader` (DMU) and `UnitAssignmentReader` (polygons): `text layer`,
-`tesseract <version>`, or `vision:<backend>:<model>`.
+`tesseract`, `text layer or tesseract` (plates with both, where the reading
+isn't recorded per label), or `vision:<backend>:<model>`.
 
 ### 10.3 QA
 
@@ -557,20 +679,15 @@ meaning of anything is a major version. Drafts carry `-draft`.
 
 ## 14. Against the current output
 
-What the extractor's current publish step (its interim JSON format) already
-has, and what this spec adds.
+`bsgx release` (`release.py`, `gpkg.py`) builds the GeoPackage, the JSON
+records, the images with world files, the catalog and the manifest as
+specified here. Not yet built:
 
-| Already produced | To build |
-|---|---|
-| Section line in NAD83 lon/lat, A→A′, all vertices | GeoPackage writer: GeMS tables, one engineering CRS per section |
-| Land surface and unit polygons in (m along line, m elevation), true scale | GeoPackage CSAContactsAndFaults tables (the lines themselves are produced: profile, outline, contacts, faults on vector plates with names, queries and dash style) |
-| Units with printed symbol, name, age, description; legend swatch colour | DMU fields: ASCII `MapUnit`, `HierarchyKey`, `ParagraphStyle`, `FullName`; unidentified-unit rows |
-| Macrostrat interval and strat-name links, exact-match Geolex | `MapUnitLinks` table; ICS URIs |
-| QA metrics and status; credit, licence, licence-verified flag | `CrossSections` table; `SectionUID`; `SoftwareVersion`; DataSources and Glossary tables |
-| Printed image with its extent (folio strips straightened) | World files |
-| `index.geojson`, `manifest.json` | `catalog.geojson` with the §9 properties; 3-D layers (EPSG:5498 and ellipsoidal GeoJSON) |
-| How each polygon was named (`symbol_how`) | Renamed to `UnitAssignment` values (§10.2); `?` in printed labels → `IdentityConfidence` |
-| | JSON Schema |
+- `3d/<uid>.geojson`: RFC 7946 wants ellipsoidal heights, which needs the
+  GEOID18 grid. The GeoPackage's 3-D layers (NAVD88 heights) carry the same
+  geometry.
+- The JSON Schema for the record (§6).
+- Orientation points and other optional GeMS classes; heading rows in the DMU.
 
 ## 15. Open questions
 

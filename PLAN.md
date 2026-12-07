@@ -472,3 +472,30 @@ vision check), or the GeoPackage/GeMS exporter.
   published: 18 by legend style, 5 by line weight, 14 by vision model.
 - Outreach: Blake won't approach Macrostrat; the open release is for anyone.
 
+### 2026-12-06 (late night): GeoPackage exporter, `bsgx release`
+
+- `gpkg.py`: a GeoPackage writer on sqlite3 (no GDAL dependency): feature
+  tables in any SRS, 3-D, per-section engineering CRSs via the CRS WKT
+  extension, attribute tables. Output passes GDAL's `validate_gpkg.py --extra
+  --warning-as-error`.
+- `release.py` builds SPEC.md §4–§9: per source map a GeMS-aligned GeoPackage
+  (CartographicLines; CSxMapUnitPolys and CSxContactsAndFaults per section in
+  its own section frame; MapUnitPolys3D / ContactsAndFaults3D in EPSG:5498;
+  CrossSections, DescriptionOfMapUnits in legend order, MapUnitLinks to
+  Macrostrat intervals and strat names, Geolex and the ICS chart, DataSources,
+  Glossary), a JSON record per section with the same field names, images with
+  world files, catalog.geojson and manifest.json.
+- Licence-verified sources only by default: 14 sections from the three USGS
+  folios (9 pass, 5 review). `--include-unverified` builds a local,
+  not-for-distribution copy of all 24 into ~/bsg-cross/release-local.
+- Checked by reading back through GDAL: polygons and faults land on the
+  printed image placed only by its world file; 3-D vertices sit on the
+  section line at the right distance (within 8 m at the ends) and at their
+  frame elevation.
+- Found on the way: OpenCV k-means wasn't seeded, so a section's regions
+  depended on earlier k-means calls in the process (Asheville S1: 22 vs 14
+  regions). Seeded; all maps rerun; QA statuses unchanged.
+
+Not built: 3-D GeoJSON (needs GEOID18 for ellipsoidal heights), the JSON
+Schema, a README for the open repo, renaming the `bsgx` package.
+
