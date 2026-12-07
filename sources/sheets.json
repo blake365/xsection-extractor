@@ -1,159 +1,282 @@
 [
-  {
-    "ngmdb_id": 87479,
-    "label": "CGS MS-35, Geologic map of the Shoshone quadrangle (2008)",
-    "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/MS-35-all.pdf",
-    "publisher": "Colorado Geological Survey",
-    "licence": "unverified",
-    "notes": "Free download from the CGS site. Born-digital: page 30 is the 35.5 x 36 in plate with vector geology and a text layer; the topo base is a 1-bit raster."
-  },
-  {
-    "ngmdb_id": 94638,
-    "label": "CGS MS-36, Geologic map of the Carbondale quadrangle (2008)",
-    "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/MS-36-all.pdf",
-    "publisher": "Colorado Geological Survey",
-    "licence": "unverified",
-    "notes": "Free download from the CGS site."
-  },
-  {
-    "ngmdb_id": 94610,
-    "label": "CGS MS-38, Geologic map of the Glenwood Springs quadrangle (2009)",
-    "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/MS-38-all.pdf",
-    "publisher": "Colorado Geological Survey",
-    "licence": "unverified",
-    "notes": "Free download from the CGS site."
-  },
-  {
-    "ngmdb_id": 101352,
-    "label": "CGS OF-14-14, Geologic map of the Cattle Creek quadrangle (2014)",
-    "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/OF-14-14.zip",
-    "format": "zip",
-    "publisher": "Colorado Geological Survey",
-    "licence": "unverified",
-    "notes": "ZIP with two plates (map; cross section and 3-D oblique view) plus GIS data."
-  },
-  {
-    "ngmdb_id": 41271,
-    "label": "CGS OF-97-04, Geologic map of the Cottonwood Pass quadrangle (1997)",
-    "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/OF-97-04.pdf",
-    "publisher": "Colorado Geological Survey",
-    "licence": "unverified",
-    "notes": "Free download from the CGS site. 1990s open-file report; expected to be a scan."
-  },
-  {
-    "ngmdb_id": 41269,
-    "label": "CGS OF-98-03, Geologic map of the Leon quadrangle (1998)",
-    "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/OF-98-03.pdf",
-    "publisher": "Colorado Geological Survey",
-    "licence": "unverified",
-    "notes": "Free download from the CGS site. 1990s open-file report; expected to be a scan."
-  },
-  {
-    "ngmdb_id": 19665,
-    "label": "USGS C-97-A, Geologic map and cross sections of the Carbondale 30' x 60' quadrangle (1984)",
-    "url": "https://pubs.usgs.gov/coal/097a/plate-1.pdf",
-    "publisher": "U.S. Geological Survey",
-    "licence": "public domain (USGS)",
-    "notes": "Plate 1 from pubs.usgs.gov. 1:100,000; expected to be a scan."
-  },
-  {
-    "ngmdb_id": 87154,
-    "label": "NCGS GMS-14, Geologic map of the Asheville 7.5-minute quadrangle (2008)",
-    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/gms/ncgs-geologic-map-series-14-geologic-map-asheville-75-minute-quadrangle/open",
-    "publisher": "North Carolina Geological Survey",
-    "licence": "unverified",
-    "notes": "Free download from NC DEQ."
-  },
-  {
-    "ngmdb_id": 87152,
-    "label": "NCGS GMS-13, Bedrock geologic map of the western half of the Asheville 1:100,000 quadrangle (2008)",
-    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/gms/nc-geologic-map-series-13-bedrock-geologic-map-western-half-asheville-1100000-scale-quadrangle-nc-tn/open",
-    "publisher": "North Carolina Geological Survey",
-    "licence": "unverified",
-    "notes": "Free download from NC DEQ."
-  },
-  {
-    "ngmdb_id": 55047,
-    "label": "NCGS geologic map and mineral resources summary, Skyland (GQ 193-NE) (1981)",
-    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-skyland-quadrangle-nc/open",
-    "publisher": "North Carolina Geological Survey",
-    "licence": "unverified",
-    "notes": "Free download from NC DEQ (discontinued GQ series)."
-  },
-  {
-    "ngmdb_id": 55040,
-    "label": "NCGS geologic map and mineral resources summary, Black Mountain (GQ 201-SE) (1972)",
-    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-black-mountain-quad-nc/open",
-    "publisher": "North Carolina Geological Survey",
-    "licence": "unverified",
-    "notes": "Free download from NC DEQ (discontinued GQ series)."
-  },
-  {
-    "ngmdb_id": 55062,
-    "label": "NCGS geologic map and mineral resources summary, Oteen (GQ 201-SW) (1972)",
-    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-oteen-quadrangle-nc/open",
-    "publisher": "North Carolina Geological Survey",
-    "licence": "unverified",
-    "notes": "Free download from NC DEQ (discontinued GQ series)."
-  },
-  {
-    "ngmdb_id": 55053,
-    "label": "NCGS geologic map and mineral resources summary, Bat Cave (GQ 202-NE) (1973)",
-    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-bat-cave-quadrangle-nc/open",
-    "publisher": "North Carolina Geological Survey",
-    "licence": "unverified",
-    "notes": "Free download from NC DEQ (discontinued GQ series)."
-  },
-  {
-    "ngmdb_id": 55054,
-    "label": "NCGS geologic map and mineral resources summary, Fruitland (GQ 202-NW) (1973)",
-    "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-fruitland-quad-nc/open",
-    "publisher": "North Carolina Geological Survey",
-    "licence": "unverified",
-    "notes": "Free download from NC DEQ (discontinued GQ series)."
-  },
-  {
-    "ngmdb_id": 2316,
-    "label": "USGS Geologic Atlas Folio 116, Asheville (1904)",
-    "urls": [
-      "https://pubs.usgs.gov/gf/116/quad-area.pdf",
-      "https://pubs.usgs.gov/gf/116/quad-structure.pdf"
-    ],
-    "publisher": "U.S. Geological Survey",
-    "licence": "public domain (USGS)",
-    "notes": "Areal-geology sheet (map) and structure-section sheet published as separate PDFs; 1:125,000."
-  },
-  {
-    "ngmdb_id": 2325,
-    "label": "USGS Geologic Atlas Folio 124, Mount Mitchell (1905)",
-    "urls": [
-      "https://pubs.usgs.gov/gf/124/quad-area.pdf",
-      "https://pubs.usgs.gov/gf/124/quad-structure.pdf"
-    ],
-    "publisher": "U.S. Geological Survey",
-    "licence": "public domain (USGS)",
-    "notes": "Areal-geology sheet (map) and structure-section sheet published as separate PDFs; 1:125,000."
-  },
-  {
-    "ngmdb_id": 2349,
-    "label": "USGS Geologic Atlas Folio 147, Pisgah (1907)",
-    "urls": [
-      "https://pubs.usgs.gov/gf/147/quad-area.pdf",
-      "https://pubs.usgs.gov/gf/147/quad-structure.pdf"
-    ],
-    "publisher": "U.S. Geological Survey",
-    "licence": "public domain (USGS)",
-    "notes": "Areal-geology sheet (map) and structure-section sheet published as separate PDFs; 1:125,000."
-  },
-  {
-    "ngmdb_id": 92862,
-    "label": "USGS PP 274-F, Middle Ordovician rocks of the Tellico-Sevier belt (1955)",
-    "urls": [
-      "https://pubs.usgs.gov/pp/0274f/plate-1.pdf",
-      "https://pubs.usgs.gov/pp/0274f/plate-2.pdf"
-    ],
-    "publisher": "U.S. Geological Survey",
-    "licence": "public domain (USGS)",
-    "notes": "Two plates from pubs.usgs.gov."
-  }
+ {
+  "ngmdb_id": 87479,
+  "label": "CGS MS-35, Geologic map of the Shoshone quadrangle (2008)",
+  "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/MS-35-all.pdf",
+  "publisher": "Colorado Geological Survey",
+  "licence": "unverified",
+  "notes": "Free download from the CGS site. Born-digital: page 30 is the 35.5 x 36 in plate with vector geology and a text layer; the topo base is a 1-bit raster."
+ },
+ {
+  "ngmdb_id": 94638,
+  "label": "CGS MS-36, Geologic map of the Carbondale quadrangle (2008)",
+  "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/MS-36-all.pdf",
+  "publisher": "Colorado Geological Survey",
+  "licence": "unverified",
+  "notes": "Free download from the CGS site."
+ },
+ {
+  "ngmdb_id": 94610,
+  "label": "CGS MS-38, Geologic map of the Glenwood Springs quadrangle (2009)",
+  "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/MS-38-all.pdf",
+  "publisher": "Colorado Geological Survey",
+  "licence": "unverified",
+  "notes": "Free download from the CGS site."
+ },
+ {
+  "ngmdb_id": 101352,
+  "label": "CGS OF-14-14, Geologic map of the Cattle Creek quadrangle (2014)",
+  "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/OF-14-14.zip",
+  "format": "zip",
+  "publisher": "Colorado Geological Survey",
+  "licence": "unverified",
+  "notes": "ZIP with two plates (map; cross section and 3-D oblique view) plus GIS data."
+ },
+ {
+  "ngmdb_id": 41271,
+  "label": "CGS OF-97-04, Geologic map of the Cottonwood Pass quadrangle (1997)",
+  "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/OF-97-04.pdf",
+  "publisher": "Colorado Geological Survey",
+  "licence": "unverified",
+  "notes": "Free download from the CGS site. 1990s open-file report; expected to be a scan."
+ },
+ {
+  "ngmdb_id": 41269,
+  "label": "CGS OF-98-03, Geologic map of the Leon quadrangle (1998)",
+  "url": "https://coloradogeologicalsurvey.org/wp-content/uploads/woocommerce_uploads/OF-98-03.pdf",
+  "publisher": "Colorado Geological Survey",
+  "licence": "unverified",
+  "notes": "Free download from the CGS site. 1990s open-file report; expected to be a scan."
+ },
+ {
+  "ngmdb_id": 19665,
+  "label": "USGS C-97-A, Geologic map and cross sections of the Carbondale 30' x 60' quadrangle (1984)",
+  "url": "https://pubs.usgs.gov/coal/097a/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Plate 1 from pubs.usgs.gov. 1:100,000; expected to be a scan."
+ },
+ {
+  "ngmdb_id": 87154,
+  "label": "NCGS GMS-14, Geologic map of the Asheville 7.5-minute quadrangle (2008)",
+  "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/gms/ncgs-geologic-map-series-14-geologic-map-asheville-75-minute-quadrangle/open",
+  "publisher": "North Carolina Geological Survey",
+  "licence": "unverified",
+  "notes": "Free download from NC DEQ."
+ },
+ {
+  "ngmdb_id": 87152,
+  "label": "NCGS GMS-13, Bedrock geologic map of the western half of the Asheville 1:100,000 quadrangle (2008)",
+  "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/gms/nc-geologic-map-series-13-bedrock-geologic-map-western-half-asheville-1100000-scale-quadrangle-nc-tn/open",
+  "publisher": "North Carolina Geological Survey",
+  "licence": "unverified",
+  "notes": "Free download from NC DEQ."
+ },
+ {
+  "ngmdb_id": 55047,
+  "label": "NCGS geologic map and mineral resources summary, Skyland (GQ 193-NE) (1981)",
+  "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-skyland-quadrangle-nc/open",
+  "publisher": "North Carolina Geological Survey",
+  "licence": "unverified",
+  "notes": "Free download from NC DEQ (discontinued GQ series)."
+ },
+ {
+  "ngmdb_id": 55040,
+  "label": "NCGS geologic map and mineral resources summary, Black Mountain (GQ 201-SE) (1972)",
+  "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-black-mountain-quad-nc/open",
+  "publisher": "North Carolina Geological Survey",
+  "licence": "unverified",
+  "notes": "Free download from NC DEQ (discontinued GQ series)."
+ },
+ {
+  "ngmdb_id": 55062,
+  "label": "NCGS geologic map and mineral resources summary, Oteen (GQ 201-SW) (1972)",
+  "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-oteen-quadrangle-nc/open",
+  "publisher": "North Carolina Geological Survey",
+  "licence": "unverified",
+  "notes": "Free download from NC DEQ (discontinued GQ series)."
+ },
+ {
+  "ngmdb_id": 55053,
+  "label": "NCGS geologic map and mineral resources summary, Bat Cave (GQ 202-NE) (1973)",
+  "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-bat-cave-quadrangle-nc/open",
+  "publisher": "North Carolina Geological Survey",
+  "licence": "unverified",
+  "notes": "Free download from NC DEQ (discontinued GQ series)."
+ },
+ {
+  "ngmdb_id": 55054,
+  "label": "NCGS geologic map and mineral resources summary, Fruitland (GQ 202-NW) (1973)",
+  "url": "https://www.deq.nc.gov/energy-mineral-and-land-resources/geological-survey/assorted-maps/geologic-map-and-mineral-resources-summary-fruitland-quad-nc/open",
+  "publisher": "North Carolina Geological Survey",
+  "licence": "unverified",
+  "notes": "Free download from NC DEQ (discontinued GQ series)."
+ },
+ {
+  "ngmdb_id": 2316,
+  "label": "USGS Geologic Atlas Folio 116, Asheville (1904)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/116/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/116/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Areal-geology sheet (map) and structure-section sheet published as separate PDFs; 1:125,000."
+ },
+ {
+  "ngmdb_id": 2325,
+  "label": "USGS Geologic Atlas Folio 124, Mount Mitchell (1905)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/124/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/124/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Areal-geology sheet (map) and structure-section sheet published as separate PDFs; 1:125,000."
+ },
+ {
+  "ngmdb_id": 2349,
+  "label": "USGS Geologic Atlas Folio 147, Pisgah (1907)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/147/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/147/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Areal-geology sheet (map) and structure-section sheet published as separate PDFs; 1:125,000."
+ },
+ {
+  "ngmdb_id": 92862,
+  "label": "USGS PP 274-F, Middle Ordovician rocks of the Tellico-Sevier belt (1955)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0274f/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0274f/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Two plates from pubs.usgs.gov."
+ },
+ {
+  "ngmdb_id": 10118,
+  "label": "USGS I-2088, Geologic map of the northwestern part of the Uncompahgre uplift (1991)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2088/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/2088/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates."
+ },
+ {
+  "ngmdb_id": 20507,
+  "label": "USGS Bulletin 841, Geology and oil possibilities of the Moab district (1933)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0841/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0841/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates."
+ },
+ {
+  "ngmdb_id": 21035,
+  "label": "USGS Bulletin 863, Geology of the Salt Valley anticline and adjacent areas (1935)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0863/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0863/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/0863/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates."
+ },
+ {
+  "ngmdb_id": 21089,
+  "label": "USGS Bulletin 908, Geology of area between Green and Colorado Rivers (1940)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0908/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0908/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/0908/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates."
+ },
+ {
+  "ngmdb_id": 21210,
+  "label": "USGS Bulletin 951, Geology of the Green River Desert-Cataract Canyon region (1946)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0951/plate-1_north.pdf",
+   "https://pubs.usgs.gov/bul/0951/plate-1_south.pdf",
+   "https://pubs.usgs.gov/bul/0951/plate-2_north.pdf",
+   "https://pubs.usgs.gov/bul/0951/plate-2_south.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates (north and south halves)."
+ },
+ {
+  "ngmdb_id": 4525,
+  "label": "USGS PP 508, Geology and uranium-vanadium deposits of the La Sal quadrangle (1965)",
+  "url": "https://pubs.usgs.gov/pp/0508/report.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. Report only on Pubs Warehouse; plates, if any, are inside it."
+ },
+ {
+  "ngmdb_id": 67427,
+  "label": "UGS M-181, Geologic map of the Moab 7.5' quadrangle (2002)",
+  "url": "https://ugspub.nr.utah.gov/publications/geologicmaps/7-5quadrangles/m-181.pdf",
+  "publisher": "Utah Geological Survey",
+  "licence": "unverified",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. Free PDF from the UGS publications server."
+ },
+ {
+  "ngmdb_id": 67403,
+  "label": "UGS M-183, Geologic map of the Fisher Towers quadrangle (2002)",
+  "url": "https://ugspub.nr.utah.gov/publications/geologicmaps/7-5quadrangles/m-183.pdf",
+  "publisher": "Utah Geological Survey",
+  "licence": "unverified",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. Free PDF from the UGS publications server."
+ },
+ {
+  "ngmdb_id": 67366,
+  "label": "UGS M-171, Geologic map of the Big Bend quadrangle (1997)",
+  "url": "https://ugspub.nr.utah.gov/publications/geologicmaps/7-5quadrangles/m-171.pdf",
+  "publisher": "Utah Geological Survey",
+  "licence": "unverified",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. Free PDF from the UGS publications server."
+ },
+ {
+  "ngmdb_id": 67308,
+  "label": "UGS M-169, Geologic map of the Dewey quadrangle (1996)",
+  "url": "https://ugspub.nr.utah.gov/publications/geologicmaps/7-5quadrangles/m-169.pdf",
+  "publisher": "Utah Geological Survey",
+  "licence": "unverified",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. Free PDF from the UGS publications server."
+ },
+ {
+  "ngmdb_id": 87713,
+  "label": "UGS M-240, Geologic map of the Sagers Flat quadrangle (2009)",
+  "url": "https://ugspub.nr.utah.gov/publications/geologicmaps/7-5quadrangles/m-240.pdf",
+  "publisher": "Utah Geological Survey",
+  "licence": "unverified",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. Free PDF from the UGS publications server."
+ },
+ {
+  "ngmdb_id": 67394,
+  "label": "UGS M-180, Geologic map of the Moab and eastern San Rafael Desert 30x60 (2001)",
+  "url": "https://ugspub.nr.utah.gov/publications/geologicmaps/30x60quadrangles/m-180.pdf",
+  "publisher": "Utah Geological Survey",
+  "licence": "unverified",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. 1:100,000. Free PDF from the UGS publications server."
+ },
+ {
+  "ngmdb_id": 66697,
+  "label": "UGMS Map 74, Geologic map of Arches National Park and vicinity (1985)",
+  "url": "https://ugspub.nr.utah.gov/publications/maps/m-74.pdf",
+  "publisher": "Utah Geological Survey",
+  "licence": "unverified",
+  "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. 1:50,000. Free PDF from the UGS publications server."
+ }
 ]

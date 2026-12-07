@@ -1,0 +1,6 @@
+{
+  "slug": "moab",
+  "name": "Moab, Utah (Arches, Castle Valley, UT-128, Spanish Valley)",
+  "bbox": [-109.9, 38.4, -109.2, 38.95],
+  "notes": "Held-out test area, chosen 2026-12-06 after tuning on Glenwood and Asheville. Flat-lying Colorado Plateau sedimentary rocks, salt anticlines and their faults. Run once with the code as it stands before any fix is tuned on it. Public release candidates: USGS maps only (public domain), from pubs.usgs.gov."
+}
