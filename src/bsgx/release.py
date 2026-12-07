@@ -216,6 +216,12 @@ def _readers(rec: dict) -> tuple[str, str]:
         r = (rec.get("strip_labels") or {}).get("reader") or "vision model"
         return r, r
     prof = rec.get("plate", {})
+    legend = "text layer" if prof.get("kind") == "vector" else \
+        "tesseract" if prof.get("text_layer") in ("none", None) else "text layer or tesseract"
+    if rec["section"].get("label_reader"):
+        # labels read by OCR and by a vision model, not recorded per label
+        return rec["section"]["label_reader"], legend
+    prof = rec.get("plate", {})
     if prof.get("kind") == "vector":
         return "text layer", "text layer"
     if prof.get("text_layer") in ("none", None):

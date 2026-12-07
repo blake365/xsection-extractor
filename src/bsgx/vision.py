@@ -110,6 +110,15 @@ STRIP_LABELS = (
     "each label's centre in pixels of that image. If the text is upside down, still give positions in "
     "the image as shown.")
 
+POINTED_LABELS = (
+    "It is part of a geologic cross section, with the land surface near the top. List every map-unit label "
+    "printed in it: short symbols such as 'Jk', 'TRc', 'Xfg', 'Qal' (keep the exact letters; write the Triassic "
+    "ligature as 'TR', the Pennsylvanian one as 'IP' and the Cambrian glyph as 'Ꞓ'). For each give the point in "
+    "the rock unit it names: where a leader line runs from the label, the far end of the leader; where the "
+    "label is printed inside the unit, the label's centre; where it stands just above the land surface with "
+    "no leader, the point on the land surface right under it. Ignore place names, words and numbers. Reply "
+    "with ONLY a JSON array of {\"text\": str, \"x\": int, \"y\": int}, in pixels of that image.")
+
 LEGEND = (
     "It is the legend of a geologic map. List every map unit (a coloured or patterned box with a symbol in "
     "it and a name under or beside it): its symbol exactly as printed, its name, the short description in "
@@ -168,7 +177,7 @@ def _png(img: np.ndarray) -> bytes:
     return buf.tobytes()
 
 
-def strip_labels(img: np.ndarray) -> list[dict] | None:
+def strip_labels(img: np.ndarray, ask: str = STRIP_LABELS) -> list[dict] | None:
     """Unit labels on a straightened strip, as {"text", "x", "y"} in `img` pixels.
     None when no vision backend is available."""
     if not available():
@@ -178,8 +187,8 @@ def strip_labels(img: np.ndarray) -> list[dict] | None:
     packed, back, n = _pack(img, piece, overlap=min(160, piece // 4), along_x=True)
     ph, pw = packed.shape[:2]
     prompt = (f"The image ({pw}x{ph} px) shows one long strip cut into {n} piece(s), stacked top to bottom "
-              f"with white gaps; pieces overlap a little. " + STRIP_LABELS) if n > 1 else \
-        f"The image is {pw}x{ph} px. " + STRIP_LABELS
+              f"with white gaps; pieces overlap a little. " + ask) if n > 1 else \
+        f"The image is {pw}x{ph} px. " + ask
     got = ask_image(_png(packed), prompt)
     if not isinstance(got, list):
         return []
@@ -196,11 +205,14 @@ def strip_labels(img: np.ndarray) -> list[dict] | None:
     return out
 
 
-def section_labels(img: np.ndarray) -> list[dict] | None:
+def section_labels(img: np.ndarray, pointed: bool = False) -> list[dict] | None:
     """Unit labels on a section's frame image, as {"text", "x", "y"} in `img`
     pixels. A frame is taller than a folio strip, so few pieces stack before
     the model shrinks them: it is read in chunks, each as many full-size
-    pieces as fit. None without a backend."""
+    pieces as fit. With `pointed`, each label's position is the point in the
+    unit it names (the far end of its leader line, or the surface under a
+    label standing above the ground), not where the letters are. None without
+    a backend."""
     if not available():
         return None
     h, w = img.shape[:2]
@@ -209,7 +221,7 @@ def section_labels(img: np.ndarray) -> list[dict] | None:
     chunk = n * (piece - overlap) + overlap
     out: list[dict] = []
     for a in range(0, max(1, w - overlap), chunk - overlap):
-        got = strip_labels(img[:, a:a + chunk])
+        got = strip_labels(img[:, a:a + chunk], POINTED_LABELS if pointed else STRIP_LABELS)
         for g in got or []:
             x = g["x"] + a
             if not any(o["text"] == g["text"] and abs(o["x"] - x) < 40 and abs(o["y"] - g["y"]) < 30 for o in out):
@@ -344,7 +356,7 @@ SWATCH_LEGEND = (
     "the box has no name of its own beside it). Reply with ONLY a JSON array.")
 
 
-def swatch_legend(img: np.ndarray, boxes: list[tuple], dpi: int = 150) -> dict | None:
+def swatch_legend(img: np.ndarray, boxes: list[tuple], dpi: int = 150, under: bool = False) -> dict | None:
     """What a model reads at known legend boxes in a legend column image: for
     each box (x0, y0, x1, y1 in `img` pixels) its symbol and name, and the
     age heading it stands under, as {"i", "symbol", "name", "heading"} with
@@ -363,7 +375,7 @@ def swatch_legend(img: np.ndarray, boxes: list[tuple], dpi: int = 150) -> dict |
         cv2.putText(vis, str(i), (max(0, int(x0) - 16 - 12 * len(str(i))), int((y0 + y1) / 2) + 6),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.55, (215, 0, 0), 2)
     h = vis.shape[0]
-    chunk, overlap = int(12 * dpi), int(1.0 * dpi)
+    chunk, overlap = int((12 if dpi <= 150 else 9) * dpi), int(1.0 * dpi)   # as tall as two full-size pieces
     out: dict[int, dict] = {}
     heading = None
     for a in range(0, max(1, h - overlap), chunk - overlap):
@@ -371,6 +383,8 @@ def swatch_legend(img: np.ndarray, boxes: list[tuple], dpi: int = 150) -> dict |
         packed, _, n = _pack(part, int(np.ceil(part.shape[0] / 2)) + 100, overlap=100, along_x=False)
         prompt = (f"The image shows one tall column cut into {n} piece(s), laid left to right in reading order; "
                   f"pieces overlap a little, so list each numbered box once. " if n > 1 else "") + SWATCH_LEGEND
+        if under:   # NCGS quads: the name is centred under its box, not beside it
+            prompt += " In this legend each unit's name is printed under its box, centred, with the description under that."
         got = ask_image(_png(packed), prompt)
         for g in got if isinstance(got, list) else []:
             if not isinstance(g, dict):

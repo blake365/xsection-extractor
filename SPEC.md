@@ -604,7 +604,15 @@ and `+oriented by elevation` when the A/A′ order came from 3DEP.
 
 `LegendReader` (DMU) and `UnitAssignmentReader` (polygons): `text layer`,
 `tesseract`, `text layer or tesseract` (plates with both, where the reading
-isn't recorded per label), or `vision:<backend>:<model>`.
+isn't recorded per label), `vision:<backend>:<model>`, or `tesseract and
+vision:<backend>:<model>` (scans and plates without a text layer, whose
+labels are read both ways; not recorded per label).
+
+On scans a label counts for a region it lies in, or, read by a vision model,
+for a region within 0.35 in whose colour is nearest the unit's legend swatch:
+printed labels there stand above the land surface or on leader lines.
+`nearest legend colour` on a scan means the region's colour is within a
+small distance of one legend swatch and of no other.
 
 ### 10.3 QA
 

@@ -159,6 +159,37 @@ def _paper_colour(img: np.ndarray) -> np.ndarray:
     return np.median(bright, axis=0)
 
 
+def swatch_boxes(page: pymupdf.Page, dpi: int = 150) -> list[tuple]:
+    """Legend-swatch-sized boxes on a scanned plate, as (rect in points, fill
+    rgb): rectangles standing alone on the paper, outlined or filled.
+
+    A box is a connected patch of anything that isn't paper (its outline, its
+    fill, the symbol in it) whose filled-in shape is a rectangle of swatch
+    size. Looking for a dark outline round a light inside missed every box
+    with a dull fill (half of UGS M-171's legend): olive and grey fills are as
+    dark as linework. Boxes that touch each other (a correlation chart, a
+    table) are one patch of another shape, and are left out. The fill colour
+    is the box's middle without the symbol's ink."""
+    img = render(page, dpi)
+    ink = np.abs(img.astype(int) - _paper_colour(img)).sum(axis=2) > 60
+    lab, _ = ndimage.label(ink)
+    k = 72.0 / dpi
+    m = max(2, int(0.03 * dpi))
+    out = []
+    for i, sl in enumerate(ndimage.find_objects(lab), start=1):
+        h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+        if not (0.2 * dpi < w < 0.9 * dpi and 0.1 * dpi < h < 0.6 * dpi and w >= 0.9 * h):
+            continue
+        if ndimage.binary_fill_holes(lab[sl] == i).sum() < 0.9 * w * h:
+            continue
+        y0, x0 = sl[0].start, sl[1].start
+        inner = img[y0 + m:y0 + h - m, x0 + m:x0 + w - m].reshape(-1, 3)
+        lum = inner.mean(axis=1)
+        fill = np.median(inner[lum > np.percentile(lum, 35)], axis=0) / 255.0
+        out.append((pymupdf.Rect(x0 * k, y0 * k, (x0 + w) * k, (y0 + h) * k), tuple(round(float(c), 4) for c in fill)))
+    return out
+
+
 def _vertical_run_max(mask: np.ndarray) -> np.ndarray:
     """Longest run of True in each column."""
     h, w = mask.shape

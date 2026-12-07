@@ -40,7 +40,7 @@ from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and
                     section_strokes, vision_faults)
 from . import vision as vision_mod  # noqa: E402
 from .units import (attribute, canonical_symbol, colour_votes, decoded_words, read_legend,  # noqa: E402
-                    read_swatch_legend, read_text_legend)
+                    read_swatch_legend, read_symbol, read_text_legend)
 from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
                      graticule_face, graticule_frame, graticule_points,
@@ -705,6 +705,22 @@ def _folio_legend(plates: list, bounds: dict, scale: int, log) -> tuple[list[dic
     return list(entries.values()), has_faults
 
 
+def _seen_labels(pl: "Plate", sec: dict, cache: dict, pointed: bool = False) -> list:
+    """What a vision model reads as unit labels on a section's frame, as
+    (x, y, text) in page points; [] without a backend. Marks the section as
+    read that way."""
+    key = ("seen", id(pl), tuple(sec["frame_pt"]), pointed)
+    if key not in cache:
+        frame = pymupdf.Rect(sec["frame_pt"])
+        dpi = 150
+        seen = vision_mod.section_labels(render(pl.page, dpi, clip=frame), pointed=pointed)
+        k = 72.0 / dpi
+        cache[key] = [(frame.x0 + g["x"] * k, frame.y0 + g["y"] * k, g["text"]) for g in seen or []]
+    if cache[key]:
+        sec["label_reader"] = f"tesseract and vision:{vision_mod.BACKEND}:{vision_mod.MODEL}"
+    return cache[key]
+
+
 def _printed_labels(pl: "Plate", sec: dict, cache: dict) -> list | None:
     """Unit labels on a section whose plate has no text layer, as word tuples:
     the OCR words, and what a vision model reads on the section's frame
@@ -712,18 +728,8 @@ def _printed_labels(pl: "Plate", sec: dict, cache: dict) -> list | None:
     had no label). Both count only where they match a legend symbol."""
     if pl.prof.get("text_layer") != "none":
         return None
-    key = ("labels", id(pl), tuple(sec["frame_pt"]))
-    if key not in cache:
-        words = [w for w in pl.words if len(w) > 5]
-        frame = pymupdf.Rect(sec["frame_pt"])
-        dpi = 150
-        seen = vision_mod.section_labels(render(pl.page, dpi, clip=frame))
-        k = 72.0 / dpi
-        for g in seen or []:
-            x, y = frame.x0 + g["x"] * k, frame.y0 + g["y"] * k
-            words.append((x - 3, y - 3, x + 3, y + 3, g["text"], 99.0))
-        cache[key] = words
-    return cache[key]
+    return [w for w in pl.words if len(w) > 5] + \
+        [(x - 3, y - 3, x + 3, y + 3, text, 99.0) for x, y, text in _seen_labels(pl, sec, cache)]
 
 
 def _word_lines(words: list) -> list[dict]:
@@ -775,25 +781,34 @@ def printed_section_scale(page: pymupdf.Page, words: list, sec: dict, ocr: bool)
 
 
 def _map_legend(plates: list, found: list, cache: dict) -> list[dict]:
-    """Every legend entry on any vector plate of the map (a section and its
-    legend can be on different plates)."""
+    """Every legend entry on any plate of the map (a section and its legend
+    can be on different plates)."""
     if "map" not in cache:
         merged: dict[str, dict] = {}
         for p in plates:
             if id(p) not in cache:
                 frames = [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is p]
                 cache[id(p)] = read_legend(p.page, frames) if p.drawings is not None else []
-                if not cache[id(p)] and p.drawings is not None and p.prof.get("text_layer") == "none":
-                    # swatches drawn as boxes, type that isn't text (UGS M-180):
-                    # the boxes from the PDF, what is printed at them by vision
-                    cache[id(p)] = read_swatch_legend(p.page, p.words, frames)
+                if not cache[id(p)] and p.prof.get("text_layer") == "none":
+                    # Type that isn't text. Swatches drawn as boxes (UGS M-180):
+                    # the boxes from the PDF; on a scan, from its pixels. What is
+                    # printed at them is read by a vision model.
+                    if p.drawings is not None:
+                        cache[id(p)] = read_swatch_legend(p.page, p.words, frames)
+                    if not cache[id(p)]:
+                        cache[id(p)] = read_swatch_legend(p.page, p.words, frames, pixels=True, fine=p.scale < 0.9)
             entries = list(cache[id(p)])
             if not entries:
-                # scans: swatches are pixels, so read the legend from text (layer or OCR)
+                # no swatches found: read the legend from text (layer or OCR)
                 entries = read_text_legend(_word_lines(p.words))
             for e in entries:
                 prev = merged.get(e["symbol"])
-                if prev is None or len(e["description"] or "") > len(prev["description"] or ""):
+                if prev is None:
+                    merged[e["symbol"]] = e
+                elif (prev["fill"] is None and e["fill"] is not None) or \
+                        (bool(prev["fill"] is None) == bool(e["fill"] is None)
+                         and len(e["description"] or "") > len(prev["description"] or "")):
+                    # the entry with a swatch colour; between two alike, the fuller description
                     merged[e["symbol"]] = e
         cache["map"] = list(merged.values())
     return cache["map"]
@@ -1099,9 +1114,17 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             known = {e["symbol"] for e in legend}
             words = (decoded_words(pl.page, frame) if pl.drawings is not None else []) + \
                 [w for w in pl.words if len(w) > 5 and w[5] < 100]
+            near = None
+            if pl.prof.get("text_layer") == "none":
+                # A scan: its labels stand above the land surface or on leader
+                # lines, and Tesseract reads few of them. A vision model reads
+                # them; each names a region near it (label_regions).
+                near = [(Point(x, y), sym) for x, y, text in _seen_labels(pl, s, legends, pointed=True)
+                        if (sym := read_symbol(text, known))]
             # OCR words (they carry a confidence) must match the legend; text-layer labels needn't.
             attribution = label_regions(regs, words, frame, known,
-                                        lambda w: canonical_symbol(w[4], known, strict=len(w) > 5))
+                                        lambda w: canonical_symbol(w[4], known, strict=len(w) > 5),
+                                        near=near, legend_fill={e["symbol"]: e["fill"] for e in legend})
         units_used = _units_used(attribution, legend)
 
         def to_m_ft(x, y, to_dz=to_dz):

@@ -234,68 +234,108 @@ def _swatch_boxes(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[tuple
     return out
 
 
-def read_swatch_legend(page: pymupdf.Page, words: list, exclude: list[pymupdf.Rect], dpi: int = 150) -> list[dict]:
-    """Legend entries on a plate whose swatches are vector boxes but whose type
-    is not text (UGS M-180: no text layer on the plate with the description
-    of map units, and Tesseract reads about half the symbols in its boxes).
+def read_swatch_legend(page: pymupdf.Page, words: list, exclude: list[pymupdf.Rect], pixels: bool = False,
+                       fine: bool = False) -> list[dict]:
+    """Legend entries on a plate whose type is not text: a vector plate set in
+    outlines (UGS M-180: no text layer on the plate with the description of
+    map units, and Tesseract reads about half the symbols in its boxes), or,
+    with `pixels`, a scan.
 
-    The boxes and their fill colours come from the PDF, exactly; a vision
-    model reads each box's symbol, the unit's name beside it and the age
-    heading it stands under, a column at a time. `words` (OCR) only tell
-    legend boxes, which have a description beside them, from the boxes of a
-    correlation chart. Descriptions aren't read."""
+    The boxes and their fill colours come from the PDF, exactly, or from the
+    scan's pixels (`raster.swatch_boxes`); a vision model reads each box's
+    symbol, the unit's name and the age heading it stands under, a column at
+    a time. `words` (OCR) tell legend boxes, which have a name beside them or
+    (NCGS quads) centred under them, from the boxes of a correlation chart; a
+    plate with both layouts (a chart of units and their descriptions) is read
+    both ways. `fine` reads at 200 dpi, for scans made at half size.
+    Descriptions aren't read."""
     from . import vision
-    from .raster import render
+    from .raster import render, swatch_boxes
 
-    boxes = _swatch_boxes(page, exclude)
+    if pixels:
+        boxes = [(r, f) for r, f in swatch_boxes(page) if not any(ex.intersects(r) for ex in exclude)]
+    else:
+        boxes = _swatch_boxes(page, exclude)
+    dpi = 200 if fine else 150
 
-    def described(r: pymupdf.Rect) -> bool:
-        beside = [w for w in words if r.x1 < (w[0] + w[2]) / 2 < r.x1 + 1.5 * IN
-                  and r.y0 - 3 <= (w[1] + w[3]) / 2 <= r.y1 + 3 and len(w[4]) >= 3 and w[4][:1].isalpha()
-                  and not any(o is not r and o.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2))
-                              for o, _ in boxes)]
-        return len(beside) >= 2
+    def free(w) -> bool:
+        return len(w[4]) >= 3 and w[4][:1].isalpha() and not any(
+            o.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2)) for o, _ in boxes)
 
-    legend = [(r, f) for r, f in boxes if described(r)]
-    if len(legend) < 3:
-        return []
-    # Legend boxes are one width (a unit drawn in two patterns can be taller);
-    # other described boxes are a chart's, and would cut the columns short.
-    wide = float(np.median([r.width for r, _ in legend]))
-    tall = float(np.median([r.height for r, _ in legend]))
-    legend = [(r, f) for r, f in legend if abs(r.width / wide - 1) < 0.1 and 0.9 * tall < r.height < 2.2 * tall]
-    # Columns of boxes, left to right; each column's text runs to the next.
-    cols: list[list] = []
-    for r, f in sorted(legend, key=lambda b: b[0].x0):
-        if cols and abs(r.x0 - cols[-1][0][0].x0) < 0.1 * IN:
-            cols[-1].append((r, f))
-        else:
-            cols.append([(r, f)])
-    pitch = float(np.median(np.diff([c[0][0].x0 for c in cols]))) if len(cols) > 1 else 3.0 * IN
+    def described(r: pymupdf.Rect) -> str | None:
+        for where, band in (("beside", pymupdf.Rect(r.x1, r.y0 - 3, r.x1 + 1.5 * IN, r.y1 + 3)),
+                            ("under", pymupdf.Rect(r.x0 - 1.0 * IN, r.y1, r.x1 + 1.0 * IN, r.y1 + 0.3 * IN))):
+            got = [w for w in words if band.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2)) and free(w)]
+            if len(got) >= 2 or any(len(w[4]) >= 5 for w in got):   # "ALLUVIUM" is a whole name
+                return where
+        return None
+
+    placed = [(r, f, described(r)) for r, f in boxes]
     entries: dict[str, dict] = {}
-    heading = None
-    for k, col in enumerate(cols):
-        col.sort(key=lambda b: b[0].y0)
-        x0 = col[0][0].x0 - 0.3 * IN
-        nxt = cols[k + 1][0][0].x0 if k + 1 < len(cols) else col[0][0].x0 + pitch
-        clip = pymupdf.Rect(x0, page.rect.y0, min(nxt, col[0][0].x0 + 1.5 * pitch) - 0.3 * IN, page.rect.y1) & page.rect
-        img = render(page, dpi, clip=clip)
-        s = dpi / 72.0
-        px = [((r.x0 - clip.x0) * s, (r.y0 - clip.y0) * s, (r.x1 - clip.x0) * s, (r.y1 - clip.y0) * s) for r, _ in col]
-        got = vision.swatch_legend(img, px, dpi)
-        if got is None:
-            return []
-        for g in got["boxes"]:
-            heading = g["heading"] or heading
-            r, fill = col[g["i"]]
-            if not g["name"]:
-                continue
-            for sym in re.split(r"[,;/]", g["symbol"]):   # one box for two units: "Qes, Qed"
-                if SYMBOL_RE.match(sym) and sym not in entries:
-                    entries[sym] = {"symbol": sym, "fill": fill, "name": g["name"],
-                                    "age": _heading_age(heading), "description": None,
-                                    "source": f"vision:{vision.BACKEND}:{vision.MODEL}"}
-        heading = got["heading"] or heading
+    for under in (False, True):
+        legend = [(r, f) for r, f, where in placed if where == ("under" if under else "beside")]
+        if len(legend) < 3:
+            continue
+        # Legend boxes are one width (a unit drawn in two patterns can be
+        # taller); other described boxes are a chart's, and would cut the
+        # columns short.
+        wide = float(np.median([r.width for r, _ in legend]))
+        tall = float(np.median([r.height for r, _ in legend]))
+        legend = [(r, f) for r, f in legend if abs(r.width / wide - 1) < 0.1 and 0.9 * tall < r.height < 2.2 * tall]
+        # Columns of boxes, left to right; each column's text runs to the next.
+        cols: list[list] = []
+        for r, f in sorted(legend, key=lambda b: b[0].x0):
+            if cols and abs(r.x0 - cols[-1][0][0].x0) < 0.1 * IN:
+                cols[-1].append((r, f))
+            else:
+                cols.append([(r, f)])
+        pitch = float(np.median(np.diff([c[0][0].x0 for c in cols]))) if len(cols) > 1 else 3.0 * IN
+        heading = None
+        for k, col in enumerate(cols):
+            col.sort(key=lambda b: b[0].y0)
+            if under:
+                # names centred under the boxes: the column is centred on them
+                mid, half = (col[0][0].x0 + col[0][0].x1) / 2, min(pitch, 4.0 * IN) / 2
+                clip = pymupdf.Rect(mid - half, page.rect.y0, mid + half, page.rect.y1) & page.rect
+            else:
+                x0 = col[0][0].x0 - 0.3 * IN
+                nxt = cols[k + 1][0][0].x0 if k + 1 < len(cols) else col[0][0].x0 + pitch
+                clip = pymupdf.Rect(x0, page.rect.y0, min(nxt, col[0][0].x0 + 1.5 * pitch) - 0.3 * IN,
+                                    page.rect.y1) & page.rect
+            img = render(page, dpi, clip=clip)
+            s = dpi / 72.0
+            px = [((r.x0 - clip.x0) * s, (r.y0 - clip.y0) * s, (r.x1 - clip.x0) * s, (r.y1 - clip.y0) * s)
+                  for r, _ in col]
+            got = vision.swatch_legend(img, px, dpi, under=under)
+            if got is None:
+                return []
+            for g in got["boxes"]:
+                heading = g["heading"] or heading
+                r, fill = col[g["i"]]
+                if not g["name"]:
+                    continue
+                name, age = g["name"], _heading_age(heading)
+                if age is None:
+                    # no age heading over it: the age may follow the name in
+                    # parentheses ("Entrada Sandstone (Middle Jurassic)"), and a
+                    # heading that isn't an age is the formation a member
+                    # belongs to ("Chinle Formation" over "Upper member")
+                    parsed = _parse(name)
+                    if parsed["age"]:
+                        name, age = parsed["name"] or name, parsed["age"]
+                    if heading and not AGE_WORDS.search(heading) and heading.lower() not in name.lower() \
+                            and re.search(r"(?i)\b(member|tongue|part)\b", name):
+                        name = f"{name} of {heading}"
+                for sym in re.split(r"[,;/]", g["symbol"]):   # one box for two units: "Qes, Qed"
+                    sym = sym.rstrip("?")
+                    if not SYMBOL_RE.match(sym):
+                        continue
+                    if sym not in entries:
+                        entries[sym] = {"symbol": sym, "fill": fill, "name": name, "age": age, "description": None,
+                                        "source": f"vision:{vision.BACKEND}:{vision.MODEL}"}
+                    elif entries[sym]["age"] is None and age:
+                        entries[sym]["age"] = age     # the chart of units gives the age its description lacks
+            heading = got["heading"] or heading
     return list(entries.values())
 
 
@@ -337,6 +377,35 @@ def canonical_symbol(text: str, known: set[str], strict: bool = False) -> str | 
     if not strict and SYMBOL_RE.match(sym) and len(sym) <= 6 and sym[0] in AGE_LETTERS \
             and (len(sym) <= 3 or not sym[1:].islower() or sym[:2] in ("Kd", "Km", "Jm", "Je", "Tb", "Ts")):
         return sym
+    return None
+
+
+LIGATURES = ("TR", "IP", "pꞒ", "Ꞓ")
+LIGATURE_READINGS = ("TR", "Tr", "Ƭr", "Ƭ", "T", "IP", "lP", "pꞒ", "Ꞓ", "C", "P", "p")
+
+
+def read_symbol(text: str, known: set[str]) -> str | None:
+    """The legend symbol a label read by a vision model stands for.
+
+    The age ligatures come out many ways: the Triassic TR as 'Tr', 'T', 'Ƭr'
+    or the Cambrian glyph (USGS I-2088's 'TRk' was read 'Trk', 'Tk' and
+    'Ꞓk'). A label that is one of those readings and a tail is the legend's
+    ligature symbol with that tail, when there is exactly one. With no legend
+    to go by, any symbol-shaped label counts."""
+    t = text.strip(".,:;()[]{}'’ ").rstrip("?")
+    if not t or len(t) > 8:
+        return None
+    if t in known:
+        return t
+    c = canonical_symbol(t, known, strict=bool(known))
+    if c:
+        return c
+    for pre in LIGATURE_READINGS:
+        if t.startswith(pre) and len(t) > len(pre):
+            tail = t[len(pre):]
+            hits = [k for k in known if any(k.startswith(lig) and k[len(lig):] == tail for lig in LIGATURES)]
+            if len(hits) == 1:
+                return hits[0]
     return None
 
 

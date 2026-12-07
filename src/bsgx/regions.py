@@ -36,6 +36,46 @@ def _body_mask(h: int, w: int, frame: pymupdf.Rect, s: float, surface_pt: list, 
     return (rows > top_px[None, :] + 1) & (rows < bottom_px - 1) & inside_x[None, :]
 
 
+THIN_IN = 0.035              # mean width under which an enclosed region is a form line, not a unit
+
+
+def _absorb_thin(labels: np.ndarray, dpi: int) -> np.ndarray:
+    """Thin regions lying inside one other region join it.
+
+    Form lines drawn in a darker shade of their unit (foliation in a gneiss,
+    bedding in a fold) each come out as a region: USGS I-2088 A was 171
+    polygons, most of them slivers in one brown gneiss. A thin real unit lies
+    between two different units, and stays; a dike wider than the limit stays."""
+    out = labels.copy()
+    box = np.ones((3, 3), bool)
+    for _pass in range(3):
+        changed = False
+        slices = ndimage.find_objects(out)
+        order = sorted((i for i, sl in enumerate(slices, start=1) if sl is not None),
+                       key=lambda i: (slices[i - 1][0].stop - slices[i - 1][0].start) * (slices[i - 1][1].stop - slices[i - 1][1].start))
+        for rid in order:
+            sl = slices[rid - 1]
+            pad = (slice(max(0, sl[0].start - 3), sl[0].stop + 3), slice(max(0, sl[1].start - 3), sl[1].stop + 3))
+            mask = out[pad] == rid
+            area = int(mask.sum())
+            if area == 0:
+                continue
+            edge = mask & ~ndimage.binary_erosion(mask, structure=box, border_value=0)
+            if 2.0 * area / max(1, int(edge.sum())) >= THIN_IN * dpi:
+                continue
+            ring = out[pad][ndimage.binary_dilation(mask, structure=box, iterations=2) & ~mask]
+            ring = ring[ring > 0]
+            if len(ring) == 0:
+                continue
+            ids, counts = np.unique(ring, return_counts=True)
+            if counts.max() >= 0.7 * len(ring):
+                out[pad][mask] = ids[counts.argmax()]
+                changed = True
+        if not changed:
+            break
+    return out
+
+
 def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float) -> list[dict]:
     """Regions of one section: shapely polygon (page points), median colour, cluster."""
     frame = pymupdf.Rect(sec["frame_pt"])
@@ -50,11 +90,13 @@ def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float) -> list
         c0, c1 = int((wd[0] - frame.x0) * s) - 2, int((wd[2] - frame.x0) * s) + 3
         r0, r1 = int((wd[1] - frame.y0) * s) - 2, int((wd[3] - frame.y0) * s) + 3
         text[max(0, r0):r1, max(0, c0):c1] = True
-    return segment_image(img, body, text, lambda x, y: (frame.x0 + x / s, frame.y0 + y / s), s * s)
+    return segment_image(img, body, text, lambda x, y: (frame.x0 + x / s, frame.y0 + y / s), s * s,
+                         absorb_thin=True)
 
 
 def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px_per_unit2: float,
-                  dpi: int = DPI, merge_delta_e: float = MERGE_DELTA_E, k: int = 10) -> list[dict]:
+                  dpi: int = DPI, merge_delta_e: float = MERGE_DELTA_E, k: int = 10,
+                  absorb_thin: bool = False) -> list[dict]:
     """The segmentation itself, on any image: body mask in, regions out.
 
     `to_xy(col, row)` maps pixel coordinates to the output coordinates;
@@ -123,6 +165,8 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
     # Everything else in the body (lines, text, slivers) joins its nearest region.
     _, (iy, ix) = ndimage.distance_transform_edt(labels == 0, return_indices=True)
     labels = np.where(body, labels[iy, ix], 0)
+    if absorb_thin:
+        labels = _absorb_thin(labels, dpi)
 
     out = []
     for rid in range(1, next_id):
@@ -151,12 +195,25 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
     return out
 
 
+LABEL_REACH_IN = 0.35        # how far from its letters a label's unit can be
+LABEL_REACH_DELTA_E = 40.0   # an inch of distance weighs this much colour difference
+LEGEND_DELTA_E = 6.0         # a region this near one legend colour, and no other, is that unit
+
+
 def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: set[str] | None,
-                  canon) -> list[dict]:
+                  canon, near: list | None = None, legend_fill: dict | None = None) -> list[dict]:
     """A symbol for each region: the unit label inside it, else (when the region's
     colour cluster carries exactly one label elsewhere) that label.
 
     `canon(word) -> symbol | None` decides what counts as a unit label.
+
+    `near` are labels as (Point, symbol) that needn't lie in their unit: on a
+    scanned section a label stands above the land surface over its unit, or
+    beside it on a leader line. Each names a region within 0.35 in: the one
+    whose colour is nearest the unit's legend swatch (`legend_fill`: symbol →
+    rgb), nearer regions preferred; without a swatch colour, the nearest.
+    With `legend_fill`, regions still unnamed take the unit whose swatch
+    colour they match, where one swatch is near and no other is.
     """
     labelled = []
     for wd in words:
@@ -165,14 +222,33 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
         sym = canon(wd)
         if sym:
             labelled.append((Point((wd[0] + wd[2]) / 2, (wd[1] + wd[3]) / 2), sym))
-    out = []
-    for r in regions:
-        hits = [(pt, sym) for pt, sym in labelled if r["geom"].contains(pt)]
-        if hits:
-            out.append({"symbol": pick_label(hits, r["geom"]), "how": "label"})
+    hits: list[list] = [[(pt, sym) for pt, sym in labelled if r["geom"].contains(pt)] for r in regions]
+    labs = [_lab(r["rgb"]) for r in regions]
+    swatch = {sym: _lab(rgb) for sym, rgb in (legend_fill or {}).items() if rgb is not None}
+    for pt, sym in near or []:
+        cands = [(d, i) for i, r in enumerate(regions) if (d := r["geom"].distance(pt)) < LABEL_REACH_IN * 72]
+        if not cands:
+            continue
+        if sym in swatch:
+            _, i = min(cands, key=lambda c: float(np.linalg.norm(labs[c[1]] - swatch[sym]))
+                       + LABEL_REACH_DELTA_E * c[0] / 72)
         else:
-            out.append(None)
-    return borrow_labels(regions, out)
+            _, i = min(cands)
+        hits[i].append((pt, sym))
+    out = [({"symbol": pick_label(h, r["geom"]), "how": "label"} if h else None) for r, h in zip(regions, hits)]
+    out = borrow_labels(regions, out)
+    # Swatch colours name regions only on a coloured map. A line drawing's
+    # swatches are all paper: with one of them read, every blank region
+    # "matched" it (Bat Cave's two regions both came out Qal).
+    pairs = [float(np.linalg.norm(a - b)) for i, a in enumerate(swatch.values()) for b in list(swatch.values())[i + 1:]]
+    if len(swatch) >= 3 and float(np.median(pairs)) > 2 * LEGEND_DELTA_E:
+        for i, o in enumerate(out):
+            if o["symbol"]:
+                continue
+            d = sorted((float(np.linalg.norm(labs[i] - l)), sym) for sym, l in swatch.items())
+            if d[0][0] < LEGEND_DELTA_E and (len(d) == 1 or d[1][0] > d[0][0] + LEGEND_DELTA_E):
+                out[i] = {"symbol": d[0][1], "how": "near_legend_colour"}
+    return out
 
 
 def pick_label(hits: list, geom) -> str:
