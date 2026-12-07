@@ -383,5 +383,119 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plate. 1:50,000; expected to be born-digital."
+ },
+ {
+  "ngmdb_id": 4225,
+  "label": "USGS PP 237, Geology of Clinton County magnetite district, New York (1952)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0237/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0237/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0237/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey-New York held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates, all three as listed (31x45, 14x22, 12x10 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 113783,
+  "label": "USGS SIM 3491, Bedrock geologic map of the Crown Point quadrangle, New York and Vermont (2022)",
+  "url": "https://pubs.usgs.gov/sim/3491/sim3491_sheet1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey-New York held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse sheet (62x41 in, 187 MB). 1:24,000; expected to be born-digital."
+ },
+ {
+  "ngmdb_id": 119158,
+  "label": "USGS SIM 3542, Bedrock geologic map of the Eagle Lake quadrangle, Essex County, New York (2026)",
+  "url": "https://pubs.usgs.gov/sim/3542/sim3542_sheet.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey-New York held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse sheet (63x35 in). 1:24,000; expected to be born-digital."
+ },
+ {
+  "ngmdb_id": 17943,
+  "label": "USGS OF-90-467, Preliminary geologic map and cross section of the Ellenville, Kerhonkson and Napanoch quadrangles, New York (1990)",
+  "url": "https://pubs.usgs.gov/of/1990/0467/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey-New York held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plate (35x42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4965,
+  "label": "USGS PP 638, Geology and magnetite deposits of the Franklin quadrangle and part of the Hamburg quadrangle, New Jersey (1970)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0638/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0638/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey-New York held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates, both as listed (25x38, 23x17 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4261,
+  "label": "USGS PP 287, Geology and magnetite deposits of Dover district, Morris County, New Jersey (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0287/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-8.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-9.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0287/plate-14.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey-New York held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates, all fourteen as listed (plate 1 is the district map, 31x38 in; most of the rest are mine maps and sections). 1:31,680."
+ },
+ {
+  "ngmdb_id": 2359,
+  "label": "USGS Geologic Atlas Folio 157, Passaic (1908)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/157/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/157/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey-New York held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Areal-geology sheet and structure-section sheet, as for the Asheville folios. 1:125,000."
+ },
+ {
+  "ngmdb_id": 2364,
+  "label": "USGS Geologic Atlas Folio 161, Franklin Furnace (1908)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/161/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/161/quad-1_structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey-New York held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Areal-geology sheet and structure-section sheet, as for the Asheville folios. 1:62,500."
+ },
+ {
+  "ngmdb_id": 2394,
+  "label": "USGS Geologic Atlas Folio 191, Raritan (1914)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/191/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/191/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey-New York held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Areal-geology sheet and structure-section sheet, as for the Asheville folios. 1:125,000."
+ },
+ {
+  "ngmdb_id": 13025,
+  "label": "USGS I-2540-A, Bedrock geologic map of northern New Jersey (1996)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2540/a/i2540a_sheet1.pdf",
+   "https://pubs.usgs.gov/imap/2540/a/i2540a_sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey-New York held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse sheets, both as listed (58x41, 56x40 in). 1:100,000."
  }
 ]

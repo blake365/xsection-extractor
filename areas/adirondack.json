@@ -1,0 +1,11 @@
+{
+  "slug": "adirondack",
+  "name": "Adirondack High Peaks and Lake Champlain (I-87), New York",
+  "bbox": [
+    -74.3,
+    43.9,
+    -73.5,
+    44.45
+  ],
+  "notes": "Third held-out set (New Jersey and New York), chosen 2026-12-07 after Death Valley. Run once with the code as it stands before any fix is tuned on it. USGS maps only (public domain), from pubs.usgs.gov. Grenville basement: anorthosite, gneiss, marble, magnetite ore. Three USGS maps with cross sections, all with plates on Pubs Warehouse; the state survey's maps here are not in the set (licence unverified)."
+}

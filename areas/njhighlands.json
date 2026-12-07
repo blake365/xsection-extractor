@@ -1,0 +1,11 @@
+{
+  "slug": "njhighlands",
+  "name": "New Jersey Highlands and Kittatinny Valley (I-80, I-287)",
+  "bbox": [
+    -75.05,
+    40.7,
+    -74.4,
+    41.15
+  ],
+  "notes": "Third held-out set (New Jersey and New York), chosen 2026-12-07 after Death Valley. Run once with the code as it stands before any fix is tuned on it. USGS maps only (public domain), from pubs.usgs.gov. Proterozoic gneiss and magnetite districts of the Highlands, folded Paleozoic rocks of the Great Valley, the Newark basin's edge. 87 maps with cross sections here (67 distinct), 24 of them USGS; eleven USGS geologic quadrangle maps (GQ-595, 908, 1585, 1671, 1700, 1703, 1707, 1717, 1741, and I-552, I-1530) have only a scan of the envelope or nothing on Pubs Warehouse, and the surficial maps (I-2540-C, OF-95-543-B) only pamphlets. Bulletin 982-G is left out: the same district as Professional Paper 287, which replaced it."
+}
