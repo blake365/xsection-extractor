@@ -196,6 +196,27 @@ def strip_labels(img: np.ndarray) -> list[dict] | None:
     return out
 
 
+def section_labels(img: np.ndarray) -> list[dict] | None:
+    """Unit labels on a section's frame image, as {"text", "x", "y"} in `img`
+    pixels. A frame is taller than a folio strip, so few pieces stack before
+    the model shrinks them: it is read in chunks, each as many full-size
+    pieces as fit. None without a backend."""
+    if not available():
+        return None
+    h, w = img.shape[:2]
+    piece, overlap = 1400, 160
+    n = max(1, MAX_SIDE // (h + GAP))                 # pieces that stack without shrinking
+    chunk = n * (piece - overlap) + overlap
+    out: list[dict] = []
+    for a in range(0, max(1, w - overlap), chunk - overlap):
+        got = strip_labels(img[:, a:a + chunk])
+        for g in got or []:
+            x = g["x"] + a
+            if not any(o["text"] == g["text"] and abs(o["x"] - x) < 40 and abs(o["y"] - g["y"]) < 30 for o in out):
+                out.append({"text": g["text"], "x": x, "y": g["y"]})
+    return out
+
+
 def legend_entries(img: np.ndarray, dpi: int = 200) -> list[dict] | None:
     """Legend entries read from a (tall) legend column image.
 
@@ -310,6 +331,61 @@ LEGEND_BOXES = (
     "glyph as 'Ꞓ' and the Archean ligature as 'AR'), the unit name printed under or beside the box, and the "
     "centre of the box in pixels of this image. Skip boxes cut off by the image's top or bottom edge. Reply "
     "with ONLY a JSON array of {\"symbol\": str, \"name\": str, \"x\": int, \"y\": int}.")
+
+
+SWATCH_LEGEND = (
+    "It is part of the description of map units of a geologic map. Each map unit has a coloured or patterned "
+    "box with its symbol printed in it and, beside the box, its name (in bold) followed by a description. A "
+    "red number is printed just left of each box. Headings between the units give their age ('Quaternary "
+    "Deposits', 'Cretaceous Rocks'). List, in reading order, every heading and every numbered box: a heading "
+    "as {\"heading\": str}; a box as {\"n\": int, \"symbol\": str, \"name\": str|null}, with the symbol "
+    "exactly as printed inside the box (write the Triassic ligature as 'TR', the Pennsylvanian one as 'IP' and "
+    "the Cambrian glyph as 'Ꞓ') and the unit's name as printed beside it, without its description (null if "
+    "the box has no name of its own beside it). Reply with ONLY a JSON array.")
+
+
+def swatch_legend(img: np.ndarray, boxes: list[tuple], dpi: int = 150) -> dict | None:
+    """What a model reads at known legend boxes in a legend column image: for
+    each box (x0, y0, x1, y1 in `img` pixels) its symbol and name, and the
+    age heading it stands under, as {"i", "symbol", "name", "heading"} with
+    `i` the box's index, and the last heading read (the next column carries
+    on under it). For legends whose boxes are vector rectangles but
+    whose text is not a text layer (UGS M-180: outlined type), where
+    Tesseract reads about half the symbols in the boxes.
+
+    The boxes are numbered on the image so the model's answers can be tied to
+    them; the column is read in chunks at full resolution. None without a
+    backend."""
+    if not available():
+        return None
+    vis = img.copy()
+    for i, (x0, y0, x1, y1) in enumerate(boxes, start=1):
+        cv2.putText(vis, str(i), (max(0, int(x0) - 16 - 12 * len(str(i))), int((y0 + y1) / 2) + 6),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, (215, 0, 0), 2)
+    h = vis.shape[0]
+    chunk, overlap = int(12 * dpi), int(1.0 * dpi)
+    out: dict[int, dict] = {}
+    heading = None
+    for a in range(0, max(1, h - overlap), chunk - overlap):
+        part = vis[a:a + chunk]
+        packed, _, n = _pack(part, int(np.ceil(part.shape[0] / 2)) + 100, overlap=100, along_x=False)
+        prompt = (f"The image shows one tall column cut into {n} piece(s), laid left to right in reading order; "
+                  f"pieces overlap a little, so list each numbered box once. " if n > 1 else "") + SWATCH_LEGEND
+        got = ask_image(_png(packed), prompt)
+        for g in got if isinstance(got, list) else []:
+            if not isinstance(g, dict):
+                continue
+            if g.get("heading"):
+                heading = str(g["heading"]).strip()
+                continue
+            try:
+                i = int(g["n"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            sym = symbol(g.get("symbol"))
+            if 1 <= i <= len(boxes) and sym and i not in out:
+                out[i] = {"i": i - 1, "symbol": sym, "name": (g.get("name") or None), "heading": heading}
+    return {"boxes": [out[i] for i in sorted(out)], "heading": heading}
 
 
 # ---------------------------------------------------------------- faults

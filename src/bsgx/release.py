@@ -55,7 +55,8 @@ GLOSSARY = {
 }
 
 UNIT_ASSIGNMENT = {"legend_colour": "legend fill colour", "near_legend_colour": "nearest legend colour",
-                   "region_colour": "adjacent colour", "unmatched": "none"}
+                   "label+colour": "printed label and legend colour", "section_colour": "section fill colour",
+                   "map_colour": "map fill colour", "region_colour": "adjacent colour", "unmatched": "none"}
 EXTRACTION = {"vector": "vector fills", "folio_strip": "folio strip"}
 GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length": "line of section length",
           "labels": "label positions", "line_first": "line between section letters",
@@ -265,7 +266,8 @@ def section_model(rec: dict) -> dict:
                 "printed label (OCR)" if label_reader == "tesseract" else "printed label")
             reader = label_reader
         else:
-            assignment, reader = UNIT_ASSIGNMENT.get(how, how), None
+            # a label that chose between units of one colour was read the same way
+            assignment, reader = UNIT_ASSIGNMENT.get(how, how), (label_reader if how == "label+colour" else None)
         attrs = {"symbol": sym, "fill": p["fill_rgb"], "UnitAssignment": assignment,
                  "UnitAssignmentReader": reader}
         for piece in getattr(g, "geoms", [g]):
@@ -358,7 +360,8 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
     units: dict[str, dict] = {}
     for s in models:
         for sym, u in (s["rec"].get("units") or {}).items():
-            units.setdefault(sym, u | {"legend_reader": s["legend_reader"]})
+            src = u.get("legend_source") or ""
+            units.setdefault(sym, u | {"legend_reader": src if src.startswith("vision:") else s["legend_reader"]})
     map_unit: dict[str, str] = {}
     used_ids: set[str] = set()
     for sym in units:

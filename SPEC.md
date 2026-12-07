@@ -593,6 +593,9 @@ and `+oriented by elevation` when the A/A′ order came from 3DEP.
 |---|---|
 | `legend fill colour` | Fill colour equals a legend swatch (vector plates) |
 | `nearest legend colour` | Fill colour closest to a legend swatch, without an exact match (vector plates) |
+| `printed label and legend colour` | Several legend units share the fill colour (a formation and the group it is lumped into on sections); a printed label in the polygon says which |
+| `section fill colour` | Same fill colour as a polygon of this section assigned by its label |
+| `map fill colour` | Same fill colour as a polygon assigned by its label on another section of the same map |
 | `printed label` | A label from the PDF text layer lies in or on the polygon |
 | `printed label (OCR)` | Same, read by OCR; accepted only if it matches the legend |
 | `printed label (vision model)` | Same, read by a vision model |

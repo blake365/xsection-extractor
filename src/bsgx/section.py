@@ -323,6 +323,11 @@ def _vector_fills(drawings: list, frame: pymupdf.Rect) -> list:
     for d in drawings:
         if d.get("fill") is None or is_whiteish(d["fill"]) or not grown.contains(d["rect"]):
             continue
+        # Type set as outlines (UGS M-180: no text layer, every letter a black
+        # filled path) and arrowheads are not units: 515 of that map's 637
+        # "polygons" were letters.
+        if max(d["fill"][:3]) < 0.25 and d["rect"].width < 0.3 * IN and d["rect"].height < 0.3 * IN:
+            continue
         g = fill_geometry(d)
         if g is not None and not g.is_empty:
             fills.append((g, tuple(round(c, 4) for c in d["fill"][:3])))

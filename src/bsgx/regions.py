@@ -167,12 +167,25 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             labelled.append((Point((wd[0] + wd[2]) / 2, (wd[1] + wd[3]) / 2), sym))
     out = []
     for r in regions:
-        hits = [sym for pt, sym in labelled if r["geom"].contains(pt)]
+        hits = [(pt, sym) for pt, sym in labelled if r["geom"].contains(pt)]
         if hits:
-            out.append({"symbol": max(set(hits), key=hits.count), "how": "label"})
+            out.append({"symbol": pick_label(hits, r["geom"]), "how": "label"})
         else:
             out.append(None)
     return borrow_labels(regions, out)
+
+
+def pick_label(hits: list, geom) -> str:
+    """The symbol for a polygon holding several labels: the commonest; between
+    equally common ones, the one printed nearest the polygon's middle. (It was
+    `max(set(...))`, whose ties fall by string hash: OF-98-03's Jm/Je region
+    changed name from run to run.)"""
+    count: dict[str, int] = {}
+    for _, sym in hits:
+        count[sym] = count.get(sym, 0) + 1
+    top = max(count.values())
+    mid = geom.representative_point()
+    return min((mid.distance(pt), sym) for pt, sym in hits if count[sym] == top)[1]
 
 
 def borrow_labels(regions: list[dict], out: list) -> list[dict]:

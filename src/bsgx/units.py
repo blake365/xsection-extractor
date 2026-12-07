@@ -147,18 +147,7 @@ def _is_box(d: dict) -> bool:
 
 def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
     """Legend entries: symbol, swatch fill, and the parsed description beside it."""
-    swatches = []
-    for d in page.get_drawings():
-        r = d["rect"]
-        if not d["items"] or not _is_box(d):
-            continue
-        if not (0.15 * IN < r.width < 0.8 * IN and 0.08 * IN < r.height < 0.65 * IN):
-            continue
-        if any(ex.intersects(r) for ex in exclude):
-            continue
-        # Outline-only boxes (line-drawing maps) have no colour to match on.
-        fill = tuple(round(c, 4) for c in d["fill"][:3]) if d.get("fill") is not None else None
-        swatches.append((r, fill))
+    swatches = _swatch_boxes(page, exclude)
     spans = _spans(page)
     lines = _lines(page)
     blocks = page.get_text("blocks")
@@ -228,6 +217,98 @@ def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
     return list(entries.values())
 
 
+def _swatch_boxes(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[tuple]:
+    """Legend-swatch-sized rectangles drawn on a page, as (rect, fill or None)."""
+    out = []
+    for d in page.get_drawings():
+        r = d["rect"]
+        if not d["items"] or not _is_box(d):
+            continue
+        if not (0.15 * IN < r.width < 0.8 * IN and 0.08 * IN < r.height < 0.65 * IN):
+            continue
+        if any(ex.intersects(r) for ex in exclude):
+            continue
+        # Outline-only boxes (line-drawing maps) have no colour to match on.
+        fill = tuple(round(c, 4) for c in d["fill"][:3]) if d.get("fill") is not None else None
+        out.append((r, fill))
+    return out
+
+
+def read_swatch_legend(page: pymupdf.Page, words: list, exclude: list[pymupdf.Rect], dpi: int = 150) -> list[dict]:
+    """Legend entries on a plate whose swatches are vector boxes but whose type
+    is not text (UGS M-180: no text layer on the plate with the description
+    of map units, and Tesseract reads about half the symbols in its boxes).
+
+    The boxes and their fill colours come from the PDF, exactly; a vision
+    model reads each box's symbol, the unit's name beside it and the age
+    heading it stands under, a column at a time. `words` (OCR) only tell
+    legend boxes, which have a description beside them, from the boxes of a
+    correlation chart. Descriptions aren't read."""
+    from . import vision
+    from .raster import render
+
+    boxes = _swatch_boxes(page, exclude)
+
+    def described(r: pymupdf.Rect) -> bool:
+        beside = [w for w in words if r.x1 < (w[0] + w[2]) / 2 < r.x1 + 1.5 * IN
+                  and r.y0 - 3 <= (w[1] + w[3]) / 2 <= r.y1 + 3 and len(w[4]) >= 3 and w[4][:1].isalpha()
+                  and not any(o is not r and o.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2))
+                              for o, _ in boxes)]
+        return len(beside) >= 2
+
+    legend = [(r, f) for r, f in boxes if described(r)]
+    if len(legend) < 3:
+        return []
+    # Legend boxes are one width (a unit drawn in two patterns can be taller);
+    # other described boxes are a chart's, and would cut the columns short.
+    wide = float(np.median([r.width for r, _ in legend]))
+    tall = float(np.median([r.height for r, _ in legend]))
+    legend = [(r, f) for r, f in legend if abs(r.width / wide - 1) < 0.1 and 0.9 * tall < r.height < 2.2 * tall]
+    # Columns of boxes, left to right; each column's text runs to the next.
+    cols: list[list] = []
+    for r, f in sorted(legend, key=lambda b: b[0].x0):
+        if cols and abs(r.x0 - cols[-1][0][0].x0) < 0.1 * IN:
+            cols[-1].append((r, f))
+        else:
+            cols.append([(r, f)])
+    pitch = float(np.median(np.diff([c[0][0].x0 for c in cols]))) if len(cols) > 1 else 3.0 * IN
+    entries: dict[str, dict] = {}
+    heading = None
+    for k, col in enumerate(cols):
+        col.sort(key=lambda b: b[0].y0)
+        x0 = col[0][0].x0 - 0.3 * IN
+        nxt = cols[k + 1][0][0].x0 if k + 1 < len(cols) else col[0][0].x0 + pitch
+        clip = pymupdf.Rect(x0, page.rect.y0, min(nxt, col[0][0].x0 + 1.5 * pitch) - 0.3 * IN, page.rect.y1) & page.rect
+        img = render(page, dpi, clip=clip)
+        s = dpi / 72.0
+        px = [((r.x0 - clip.x0) * s, (r.y0 - clip.y0) * s, (r.x1 - clip.x0) * s, (r.y1 - clip.y0) * s) for r, _ in col]
+        got = vision.swatch_legend(img, px, dpi)
+        if got is None:
+            return []
+        for g in got["boxes"]:
+            heading = g["heading"] or heading
+            r, fill = col[g["i"]]
+            if not g["name"]:
+                continue
+            for sym in re.split(r"[,;/]", g["symbol"]):   # one box for two units: "Qes, Qed"
+                if SYMBOL_RE.match(sym) and sym not in entries:
+                    entries[sym] = {"symbol": sym, "fill": fill, "name": g["name"],
+                                    "age": _heading_age(heading), "description": None,
+                                    "source": f"vision:{vision.BACKEND}:{vision.MODEL}"}
+        heading = got["heading"] or heading
+    return list(entries.values())
+
+
+def _heading_age(heading: str | None) -> str | None:
+    """'Cretaceous-Jurassic Rocks' → 'Cretaceous and Jurassic'; None if the
+    heading names no geologic time."""
+    if not heading or not AGE_WORDS.search(heading):
+        return None
+    age = re.sub(r"(?i)\b(rocks?|deposits?|units?|strata)\b", "", heading)
+    age = re.sub(r"\s*[-–—/]\s*", " and ", age)
+    return re.sub(r"\s+", " ", age).strip(" ,.:") or None
+
+
 def canonical_symbol(text: str, known: set[str], strict: bool = False) -> str | None:
     """A map-unit symbol from a label's text, tolerant of how age glyphs come out.
 
@@ -287,8 +368,14 @@ def _colour_dist(a, b) -> float:
     return float(np.abs(np.array(a) - np.array(b)).sum())
 
 
-def attribute(page: pymupdf.Page, frame: pymupdf.Rect, fills: list, legend: list[dict]) -> list[dict]:
+def attribute(page: pymupdf.Page, frame: pymupdf.Rect, fills: list, legend: list[dict],
+              words: list | None = None, prior: dict | None = None) -> list[dict]:
     """A unit for each section polygon: by a label inside it, else by colour.
+
+    `words` are OCR words, for a plate whose labels aren't in a text layer;
+    they count only when they match a legend symbol. `prior` is what labels
+    on the map's other sections say a fill colour is (`colour_votes`), for
+    colours several legend units share.
 
     Returns one dict per fill, in order: {"symbol", "how"}.
     """
@@ -300,6 +387,11 @@ def attribute(page: pymupdf.Page, frame: pymupdf.Rect, fills: list, legend: list
             c = _canonical(sym, known)
             if c:
                 labels.append((Point((s["bbox"].x0 + s["bbox"].x1) / 2, (s["bbox"].y0 + s["bbox"].y1) / 2), c))
+    for w in words or []:
+        if frame.x0 <= (w[0] + w[2]) / 2 <= frame.x1 and frame.y0 <= (w[1] + w[3]) / 2 <= frame.y1:
+            c = canonical_symbol(w[4], known, strict=True)
+            if c:
+                labels.append((Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2), c))
     by_colour: dict[tuple, list[str]] = {}
     for e in legend:
         if e["fill"] is not None:
@@ -311,16 +403,18 @@ def attribute(page: pymupdf.Page, frame: pymupdf.Rect, fills: list, legend: list
     # 1. A fill that is exactly a legend swatch's colour is that unit (labels can
     #    sit beside a thin unit rather than in it); a label only breaks ties
     #    between units that share a colour.
+    from .regions import pick_label
+
     out: list[dict | None] = []
     for geom, rgb in fills:
-        hits = [c for pt, c in labels if geom.contains(pt)]
+        hits = [(pt, c) for pt, c in labels if geom.contains(pt)]
         cands = exact(rgb)
         if len(cands) == 1:
             out.append({"symbol": cands[0], "how": "legend_colour"})
-        elif cands and any(h in cands for h in hits):
-            out.append({"symbol": max((h for h in hits if h in cands), key=hits.count), "how": "label+colour"})
+        elif cands and any(c in cands for _, c in hits):
+            out.append({"symbol": pick_label([h for h in hits if h[1] in cands], geom), "how": "label+colour"})
         elif hits and not cands:
-            out.append({"symbol": max(set(hits), key=hits.count), "how": "label"})
+            out.append({"symbol": pick_label(hits, geom), "how": "label"})
         else:
             out.append(None)
     # 2. Unresolved polygons take the unit of a resolved one with the same fill,
@@ -336,12 +430,32 @@ def attribute(page: pymupdf.Page, frame: pymupdf.Rect, fills: list, legend: list
         if rgb in votes:
             out[i] = {"symbol": max(votes[rgb], key=votes[rgb].get), "how": "section_colour"}
             continue
+        if prior and rgb in prior:
+            out[i] = {"symbol": max(prior[rgb], key=prior[rgb].get), "how": "map_colour"}
+            continue
+        if len(exact(rgb)) > 1:
+            # Several units share this colour (a formation and the group it is
+            # lumped into on sections) and no label on the map says which:
+            # don't guess.
+            out[i] = {"symbol": None, "how": "unmatched"}
+            continue
         best = min(legend, key=lambda e: _colour_dist(e["fill"], rgb), default=None)
         if best and _colour_dist(best["fill"], rgb) < 0.06:
             out[i] = {"symbol": best["symbol"], "how": "near_legend_colour"}
         else:
             out[i] = {"symbol": None, "how": "unmatched"}
     return out
+
+
+def colour_votes(fills: list, attribution: list, into: dict | None = None) -> dict:
+    """Fill colour → {symbol: polygons} for polygons a printed label named,
+    added to `into`: evidence one section's labels give the others."""
+    votes = into if into is not None else {}
+    for (_, rgb), a in zip(fills, attribution):
+        if a and a["symbol"] and a["how"] in ("label", "label+colour"):
+            votes.setdefault(rgb, {}).setdefault(a["symbol"], 0)
+            votes[rgb][a["symbol"]] += 1
+    return votes
 
 
 # ---------------------------------------------------------------- publish-time links

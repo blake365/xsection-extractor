@@ -39,7 +39,8 @@ from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
 from . import vision as vision_mod  # noqa: E402
-from .units import attribute, canonical_symbol, decoded_words, read_legend, read_text_legend  # noqa: E402
+from .units import (attribute, canonical_symbol, colour_votes, decoded_words, read_legend,  # noqa: E402
+                    read_swatch_legend, read_text_legend)
 from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
                      graticule_face, graticule_frame, graticule_points,
@@ -704,6 +705,27 @@ def _folio_legend(plates: list, bounds: dict, scale: int, log) -> tuple[list[dic
     return list(entries.values()), has_faults
 
 
+def _printed_labels(pl: "Plate", sec: dict, cache: dict) -> list | None:
+    """Unit labels on a section whose plate has no text layer, as word tuples:
+    the OCR words, and what a vision model reads on the section's frame
+    (Tesseract can't read the Triassic ligature, so UGS M-180's "TR" polygons
+    had no label). Both count only where they match a legend symbol."""
+    if pl.prof.get("text_layer") != "none":
+        return None
+    key = ("labels", id(pl), tuple(sec["frame_pt"]))
+    if key not in cache:
+        words = [w for w in pl.words if len(w) > 5]
+        frame = pymupdf.Rect(sec["frame_pt"])
+        dpi = 150
+        seen = vision_mod.section_labels(render(pl.page, dpi, clip=frame))
+        k = 72.0 / dpi
+        for g in seen or []:
+            x, y = frame.x0 + g["x"] * k, frame.y0 + g["y"] * k
+            words.append((x - 3, y - 3, x + 3, y + 3, g["text"], 99.0))
+        cache[key] = words
+    return cache[key]
+
+
 def _word_lines(words: list) -> list[dict]:
     """Group words into text lines (for scans, where there's no line structure)."""
     rows: list[list] = []
@@ -759,8 +781,12 @@ def _map_legend(plates: list, found: list, cache: dict) -> list[dict]:
         merged: dict[str, dict] = {}
         for p in plates:
             if id(p) not in cache:
-                cache[id(p)] = (read_legend(p.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is p])
-                                if p.drawings is not None else [])
+                frames = [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is p]
+                cache[id(p)] = read_legend(p.page, frames) if p.drawings is not None else []
+                if not cache[id(p)] and p.drawings is not None and p.prof.get("text_layer") == "none":
+                    # swatches drawn as boxes, type that isn't text (UGS M-180):
+                    # the boxes from the PDF, what is printed at them by vision
+                    cache[id(p)] = read_swatch_legend(p.page, p.words, frames)
             entries = list(cache[id(p)])
             if not entries:
                 # scans: swatches are pixels, so read the legend from text (layer or OCR)
@@ -846,6 +872,16 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
 
     faces: dict[int, dict | None] = {}
     legends: dict[int, list] = {}
+    # What printed labels say each fill colour is, over all the map's vector
+    # sections: sections lump units, so several legend units share a colour,
+    # and a section with no label on a colour takes the others' word for it.
+    colour_prior: dict = {}
+    if any(s.get("_fills") for _, s in found):
+        legend_all = _map_legend(plates, found, legends)
+        for pl, s in found:
+            if s.get("_fills"):
+                colour_votes(s["_fills"], attribute(pl.page, pymupdf.Rect(s["frame_pt"]), s["_fills"], legend_all,
+                                                    _printed_labels(pl, s, legends)), colour_prior)
     for pl, s in found:
         letter = _resolve_letter(s, plates, taken)
         if not letter:
@@ -1053,7 +1089,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             if key not in legends:
                 legends[key] = [] if pl.rotation else \
                     read_legend(pl.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is pl])
-            attribution = attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key] or legend)
+            attribution = attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key] or legend,
+                                    _printed_labels(pl, s, legends), colour_prior)
         elif s.get("surface_method", "").startswith("pixels"):
             # scans, line drawings, patterned plates: segment the section's pixels
             frame = pymupdf.Rect(s["frame_pt"])
