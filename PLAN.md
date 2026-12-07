@@ -615,3 +615,35 @@ also needs segmentation that survives hatching; then the earlier list
 (vision-read axis ticks and township-and-range georeferencing for the
 Bulletins, Bat Cave A's 456 ft, GMS-13 D at +800 m, M-169 B's 206 ft).
 
+### 2026-12-07 (evening): units on scans; repeatable renders; fast rechecks
+
+- Units on scanned sections. Legend boxes are found in a scan's pixels
+  (`raster.swatch_boxes`) and read like M-180's (names beside or under the
+  box); section labels are read by the vision model and each names the
+  nearby region whose colour is nearest its legend swatch; thin regions
+  inside one other region (form lines) are merged into it. All 18 sections
+  that had no unit have units: I-2088 99, 99, 83% of area named, C-97-A 100,
+  100, 90%, M-171 76, 80%, Map 74 69%, M-169 39, 71%, the NCGS scans 87-100%.
+- Renders didn't repeat: MuPDF reuses an image decoded earlier at another
+  resolution, so a clip's pixels depended on what had been rendered before.
+  A new legend render flipped C-97-A B's trace. Every render now starts from
+  an empty store (`raster.pixmap`), tiles are rendered in order, and the
+  pipeline gives the same records every run. With the fresh renders C-97-A C
+  has a trace and passes, OF-14-14 A passes, C-97-A A fits at +50 m: 32
+  pass, 16 review, 9 fail, 2 untraced (was 30, 17, 9, 3).
+- `tools/recheck.py` checks every map in parallel (five at a time) and
+  prints each section that changed. With the profile-led fixes (axis fit in
+  numpy, drawings read once per page, indexes so cached OCR and vision
+  answers aren't re-rendered) a full recheck is 3.5 minutes; it was 33.
+  Every one of those changes left all 59 records identical.
+- Public release: 20 sections from five USGS sources (the folios, I-2088
+  A-C, C-97-A A-C); its GeoPackages pass GDAL's validator; JSON polygons
+  that crossed themselves after rounding are written finer. Local build: 48.
+
+Next options: the weak scans (M-169's pale units merge in the segmentation;
+Map 74's similar colours; labels the legend lacks, like M-171's IPp; ages
+for UGS legends from their correlation charts); then the earlier list
+(vision-read axis ticks and township-and-range georeferencing for the
+Bulletins, Bat Cave A's 456 ft, GMS-13 D at +800 m, M-169 B's 206 ft). The
+three state surveys' licences still keep 28 sections out of the release.
+

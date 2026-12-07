@@ -43,7 +43,13 @@ uv run bsgx release [--include-unverified] [--include-unidentified]
                                              # the open data release (SPEC.md): GeoPackage per map, JSON, images;
                                              # sections with no identified unit are held out by default
 uv run bsgx near --lat 39.58 --lon -107.19   # sections near a point, and what's beneath it
+
+uv run python tools/recheck.py [--area moab] # check every map in parallel (~4 min) and print what changed
 ```
+
+After any change to the pipeline, run `tools/recheck.py`: it rechecks every
+map, passing ones included, and lists each section whose status, fit,
+polygons, named area or faults moved. No change means no line.
 
 `publish/index.html` is a static viewer over the published files (open it from
 disk). Product schema: `bsgx.section/1`, documented in `publish.py`.

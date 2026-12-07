@@ -518,3 +518,88 @@
 - Values that reach the release through a `dict.get(how, how)` leak whatever
   the pipeline calls them: `label+colour` and `section_colour` were in the
   local build's `UnitAssignment` without being in SPEC.md.
+
+## Rendering
+
+- MuPDF keeps decoded images in a store, and a render at one resolution
+  reuses an image decoded for a finer one, scaled down, where a fresh render
+  decodes it coarser. The same page, clip and dpi come out a level or two
+  different in a few pixels depending on what was rendered before, and on
+  thread timing if tiles are rendered in threads. (This is the "±1 in 5,713
+  pixels" of FAULT_DETECTION.md §4.)
+- It moves results. A legend render added before a trace search turned
+  C-97-A B's bent section line into a straight one (pass to review). And
+  vision replies are cached by image bytes, so a shifted image is asked
+  about again and answered differently.
+- Empty the store before every render (`raster.pixmap`) and render tiles one
+  after another. Then the whole pipeline is repeatable: `tools/recheck.py`
+  on 28 maps gives the same 59 records run after run, in parallel or not.
+- The fresh renders were also better: C-97-A C got a trace and passes, A
+  fits at +50 m instead of +450, OF-14-14 A passes at +40 m instead of
+  reviewing at -110. Nothing got worse. Borderline traces had been sitting
+  on whichever pixels the history gave them.
+- A clip rendered directly is not the same pixels as that clip cut from a
+  whole-page render, except at the scan's own resolution (differences up to
+  140 levels at 100 and 200 dpi on a 141 dpi scan): the scaler's phase
+  follows the clip. So "render the page once and crop" is not a free
+  speed-up; it would change results.
+
+## Units on scans
+
+- Legend boxes on a scan: look for patches of anything that isn't paper whose
+  filled-in shape is a swatch-sized rectangle. "A dark outline round a light
+  inside" missed half of M-171's legend: olive and grey fills are as dark as
+  linework. Boxes that touch each other (a correlation chart, a table) are
+  one patch of another shape, which leaves them out for free.
+- Legends differ in where the name is: beside the box (most), or centred
+  under it (NCGS quads), and one plate can have both (a chart of units with
+  names under the boxes, and their descriptions with names beside). Read
+  each layout as its own set of columns.
+- Where a legend has no age headings, the age is often in parentheses after
+  the name (I-2088), and a heading that isn't an age is the formation a
+  member belongs to ("Chinle Formation" over "Upper member"). UGS legends
+  give ages only in the correlation chart.
+- Labels on scanned sections aren't in their units: they stand above the
+  land surface over them, or beside them on leader lines. Asked to say where
+  each label points, the model mostly gave the letters' own positions. What
+  works: the label names the region within 0.35 in whose colour is nearest
+  the unit's legend swatch, nearer regions preferred. With labels inside
+  regions only, 4-10 of 46 labels landed (I-2088 A).
+- The vision model reads the Triassic ligature as Tr, T, Ƭr and as the
+  Cambrian glyph, on one section. Match a label to the legend by its tail
+  when exactly one ligature symbol has that tail.
+- Form lines drawn in a darker shade of their unit (foliation in gneiss)
+  each become a region. Thin regions lying inside one other region can be
+  merged into it (I-2088 A: 172 polygons to 70); a thin unit between two
+  different units stays.
+- Legend colours name regions only on a coloured legend printed on the same
+  sheet (M-171: the nearest swatch is within ΔE 6 of the region). Across
+  sheets it agrees with the labels about half the time (I-2088), and a line
+  drawing's swatches are all paper: with one read, every blank region
+  "matched" it (Bat Cave), so the fallback needs three swatches that differ.
+- Small symbols on half-size scans read differently from call to call
+  (Skyland's `gms`, `lgn`, `Ꞓhg` came back `gr`, `lg`, `Ꞓh` from a different
+  crop). Read them at 200 dpi.
+- A vision call that fails or times out must not be cached as an empty
+  answer.
+
+## Speed
+
+- A full recheck was 33 minutes one map after another, on one core of
+  fifteen. Five `bsgx check` processes at once: 6.3 minutes, the same
+  records. Then, from profiles, 3.5 minutes. Don't skip maps that pass:
+  three regressions in one day were on passing maps.
+- Memory per check is 1-5 GB (I-2088's scans: 4.9 GB), not the 2 GB one
+  folio suggested; five at once peaked at 12.9 GB.
+- Profile before guessing. The four slowest maps were slow for four
+  different reasons: a triple Python loop fitting axes over columns of
+  numbers (90% of GMS-14: a plate with tables), a page's drawings read 19
+  times (M-180), crops rendered only to compute the key of an OCR reading
+  already cached (a third of a large scan's time), and tiles rendered only
+  to look up a vision reply.
+- Caches keyed by pixels need an index keyed by place (page fingerprint,
+  region, settings), or every warm run pays for the render it was meant to
+  save.
+- Check a rewrite for speed against the old code on real inputs, and then
+  on everything: every optimisation here left all 59 records identical.
+

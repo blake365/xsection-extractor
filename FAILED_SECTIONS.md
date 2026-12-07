@@ -2,7 +2,8 @@
 
 Why each section that fails QA fails, as of 2026-12-07 (after the review-queue
 work: lettering off scanned surfaces, constant offsets named, section scales,
-units on M-180, bodies taken to the deeper axis;
+units on M-180 and on scans, bodies taken to the deeper axis, renders that
+don't depend on history;
 the first version of this file, at 3f22d4a, covered 11 failures). It covers
 the tuned areas (Glenwood, Asheville) and the Moab held-out maps; how Moab
 got from its baseline to here is in MOAB_BASELINE.md.
@@ -11,12 +12,12 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 59 sections on 28 maps, 30 pass, 17 need review, 3 have no trace and 9
+Of 59 sections on 28 maps, 32 pass, 16 need review, 2 have no trace and 9
 fail.
 
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
-| Tuned areas (33 sections) | 19 | 10 | 2 | 2 |
+| Tuned areas (33 sections) | 21 | 9 | 1 | 2 |
 | Moab held-out (26 found of 33 printed) | 11 | 7 | 1 | 7 |
 
 QA recap (`check.py`): the section's land surface is compared with 3DEP along
@@ -155,12 +156,10 @@ Tuned areas:
 | Asheville (2316) S6 | review | No sea-level rule at either end, so it sits 1,309 ft high (RMSE 1,315 ft, 123 ft without the offset); r 0.886 keeps it in review. Asheville's strips are drawn to different depths (0.035–0.105 in below sea level), so none can be borrowed |
 | Mount Mitchell (2325) S2 | review | Printed upside down; r 0.793, RMSE 230 ft, low relief (1,285 ft) |
 | Mount Mitchell (2325) S5 | review | r 0.858, RMSE 286 ft, low relief (1,845 ft) |
-| Cattle Creek OF-14-14 A | review | r 0.998, RMSE 93 ft, but fits best −110 m along the line (limit ±60). Plate 2 is printed at ~94% |
 | GMS-14 A | review | 222 ft of relief: r 0.865 is weak evidence; RMSE 52 ft |
 | GMS-13 D | review | r 0.878, RMSE 200 ft; fits best at the +800 m search limit, so something along the line is still off |
 | Fruitland A | review | Vision-read trace; r 0.994, RMSE 107 ft (limit 79), nearly all an offset: 94 ft low, 51 ft without it |
-| C-97-A A | review | 1:100k scan; bent line followed as a track; r 0.963 at +450 m (limit ±250); 301 ft high (RMSE 357 ft, 192 without the offset) |
-| C-97-A C | needs trace | The polyline tracer doesn't reach C′ from C |
+| C-97-A A | review | 1:100k scan; bent line followed as a track; r 0.960 at +50 m (was +450 m before renders were made repeatable); 291 ft high (RMSE 352 ft against a limit of 328, 198 without the offset) |
 | Oteen E | needs trace | No E–E′ line found on the face |
 
 Moab held-out:
@@ -177,15 +176,20 @@ Moab held-out:
 | M-171 B | review | r 0.967, RMSE 154 ft; fits best +180 m (limit ±60); pixel trace 5% shorter than the section |
 
 Fixed since the first version: Skyland A passes (vision trace, r 0.972);
-Black Mountain A passes; C-97-A B passes (r 0.986, +10 m).
+Black Mountain A passes; C-97-A B passes (r 0.986, +30 m). With renders that
+no longer depend on what was rendered before (LESSONS.md, "Rendering"), the
+bent-line tracer reaches C′ on C-97-A C, which passes (r 0.993, +20 m, RMSE
+160 ft), and OF-14-14 A passes (r 0.995, +40 m; it had fitted best at
+−110 m).
 
 ## Wider than any one section
 
-- **No units on scans.** 13 of the 47 passing or review sections have no
-  map unit on any polygon: the eight Moab sections read from pixels,
-  C-97-A's two, and the three NCGS scanned quads that are placed. They pass
-  QA on position and are held out of the release (DATA_QUALITY.md). (M-180's
-  five vector sections were among them until its legend was read.)
+- **Was: no units on scans.** 18 passing or review sections had no map unit
+  on any polygon: M-180's five vector sections, the eight Moab sections read
+  from pixels, C-97-A's, and the three NCGS scanned quads. All have units
+  now (legends read from the plate, labels by a vision model); how well is
+  in DATA_QUALITY.md. M-169 A (39% of its area named) and Map 74 A (69%) are
+  the weak ones.
 - **Was: bodies cut short.** On 11 pixel-read sections the right axis reads
   deeper than the left, and the body was cut at the left axis's lowest read
   tick. The base now comes from the deeper axis: I-2088 A and B run to sea

@@ -140,3 +140,10 @@ Later the same day: M-180's legend is read (boxes from the PDF, type by the
 vision model) and its five sections are 100% named, so 8 of Moab's 18
 passing or review sections are without units, not 13. Bodies reach the
 deeper axis's base on I-2088 A and B, M-169 A and B and M-171 A and B.
+
+Units on scans (same day): every Moab section that passes or needs review now
+has units, from a legend read off the scanned plate and labels read by the
+vision model. Area named: I-2088 A, B, C 99, 99, 83%; M-171 A, B 76, 80%;
+M-169 A, B 39, 71%; Map 74 A 69%. I-2088's three sections are in the public
+release. Counts are unchanged (11 pass, 7 review, 7 fail, 1 untraced).
+
