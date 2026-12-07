@@ -668,3 +668,19 @@
   a fault, and its axis line can scan as a row of dashes. The widest
   connected component is not the section, and the longest unbroken run is
   not the axis.
+- The follower runs 0.3 in past each end letter in case the line drifts, and
+  a letter set in line with the line is ink. Cut a traced line back at its
+  letters. On a 1.7 in section that was a third of its length.
+- Don't require a vector fill to lie inside the section's frame. The frame
+  ends under the lowest tick that was read; the drawing can go deeper, and a
+  fill that does was dropped whole, with whatever part of the surface it
+  carried.
+- A fold crease across a section is a band of paper a shade darker, from end
+  to end, with clean paper under it. It is the widest connected thing in the
+  frame, so it must go before the section's component is picked.
+- Sections drawn end to end put two scales back to back in the gap. "The
+  scale with the most ticks read" picks the neighbour's half the time; the
+  section's own is the one toward its drawing.
+- A vision model's box round a section can start an inch before the
+  section does. Search for its scale well inside the box as well as outside.
+

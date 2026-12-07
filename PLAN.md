@@ -744,3 +744,22 @@ positions); SIM-3151 C and E, where the labels and the neatline face
 disagree; PP 454-J; OF-64-108's letters; then the twelve newly found
 sections on Bulletin 863 and GMS-13. The public release hasn't been rebuilt
 since before Death Valley.
+
+### 2026-12-07 (evening): Death Valley, lines and surfaces
+
+- Traced lines stop at their letters; axis edges ignore joined words; vector
+  sections keep deep units; fold creases aren't ink; a section takes the
+  scale toward its own drawing; followed lines lose detour corners.
+- Death Valley: 4 pass, 14 review, 3 fail, 3 untraced (0, 3, 5, 5 at the
+  baseline, of 13 found then and 24 now). All 35 maps: 39 pass, 30 review,
+  17 fail, 8 untraced. Oteen E has a line (review); I-2088 B passes. No
+  section's status got worse in any step.
+- Not done: the public release and DATA_QUALITY.md are still from before
+  Death Valley.
+
+Next, in what it would buy: placing a section along part of a longer line
+(SIM-3151 C); the 200 ft height offsets on SIM-3151 B and D; PP 413's lines
+from letter positions; then a third held-out region, since most of what is
+left on Death Valley is single maps (a blurred scan, a faint print) and not
+a class of failure.
+

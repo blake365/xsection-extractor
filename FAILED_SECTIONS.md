@@ -12,7 +12,7 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 94 sections on 35 maps, 37 pass, 29 need review, 9 have no trace and 19
+Of 94 sections on 35 maps, 39 pass, 30 need review, 8 have no trace and 17
 fail. The counts rose on 2026-12-07 when a vision model began pointing out
 section drawings the plates' own words hadn't given (`section.add_located`):
 twelve more were found on Bulletin 863 and GMS-13, none placed correctly yet,
@@ -21,9 +21,9 @@ DEATHVALLEY_BASELINE.md, not here.
 
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
-| Tuned areas (38 sections) | 21 | 10 | 1 | 6 |
-| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 13 | 6 | 5 | 8 |
-| Death Valley held-out (24 found of 28 printed) | 3 | 13 | 3 | 5 |
+| Tuned areas (38 sections) | 21 | 11 | 0 | 6 |
+| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 14 | 5 | 5 | 8 |
+| Death Valley held-out (24 found of 28 printed) | 4 | 14 | 3 | 3 |
 
 QA recap (`check.py`): the section's land surface is compared with 3DEP along
 its trace. A pass needs shape correlation r ≥ 0.97 (0.90 at 1:100k and
@@ -167,20 +167,20 @@ Tuned areas:
 | Fruitland A | review | Vision-read trace; r 0.994, RMSE 107 ft (limit 79), nearly all an offset: 94 ft low, 51 ft without it |
 | Bat Cave A | review | r 0.962, RMSE 146 ft, fits best −120 m along the line (limit ±60). Was a fail, 456 ft high: the section is slanted on its sheet |
 | C-97-A A | review | 1:100k scan; bent line followed as a track; r 0.960 at +50 m (was +450 m before renders were made repeatable); 291 ft high (RMSE 352 ft against a limit of 328, 198 without the offset) |
-| Oteen E | needs trace | No E–E′ line found on the face |
+| Oteen E | review | Has a line now (a traced line is cut back at its letters, which brought it within the section's length): r 0.991, RMSE 92 ft (limit 79), +20 m |
 
 Moab held-out:
 
 | Section | Status | Why |
 |---|---|---|
 | I-2088 A | review | r 0.984, RMSE 79.4 ft against a limit of 78.7; fits at +10 m. A pass in all but the last foot |
-| I-2088 B | review | r 0.976, RMSE 80 ft (limit 79); between 10.4 and 11.5 km the section sits about 300 ft below 3DEP (misread or drawn so: not checked) |
 | I-2088 C | review | r 0.995, RMSE 63 ft, but fits best −230 m along the line (limit ±60) |
 | I-2088 D | needs trace | No D–D′ line placed |
 | M-169 B | review | Drawn at 1:37,500, true scale ("reduced to 1:37,500" printed under it). Right shape (r 0.971) but 206 ft above 3DEP, unexplained: RMSE 208 ft, 32 without the offset. Trace 3.5% longer than the section; fits best −110 m; 450 ft of relief |
 | M-171 A | review | r 0.974, RMSE 81 ft (limit 79). Two label pockets are still on the surface, and the east third is drawn about 100 ft below 3DEP |
 | M-171 B | review | r 0.967, RMSE 154 ft; fits best +180 m (limit ±60); pixel trace 5% shorter than the section |
 
+I-2088 B passes (r 0.978, RMSE 76 ft; it had been a foot over the limit).
 Map 74 A passes (r 0.988, RMSE 73 ft, −30 m): it was 230 ft high because the
 section is slanted on its sheet (its scales are 350 ft apart), and elevation
 is now read between the two. Bulletin 841 C is a review on the same

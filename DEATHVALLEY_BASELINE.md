@@ -244,3 +244,51 @@ Still failing or unplaced, and why:
 - Bulletin 1181-L A, B, C at +360 to +450 m; PP 454-J; SIM-3151 C and E: not
   worked yet. On SIM-3151 the label fit and the neatline face disagree by
   up to 960 m along the lines (the fit is turned 1.09°), which wants a look.
+
+## After the rest of the day's fixes (2026-12-07)
+
+| | Baseline | After the locator | After labels | Now |
+|---|---|---|---|---|
+| Found, of 28 printed | 13 | 24 | 24 | 24 |
+| Pass | 0 | 1 | 3 | 4 |
+| Review | 3 | 10 | 13 | 14 |
+| Fail | 5 | 7 | 5 | 3 |
+| Needs trace | 5 | 6 | 3 | 3 |
+
+| Map | Now |
+|---|---|
+| I-2201 | A, B pass (r 0.999 at +30 m; r 0.992 at −20 m) |
+| OF-90-25 | B passes; A review (r 0.953) |
+| SIM-3151 | A passes; B, D review at r 0.998 (−240 m; 195 ft RMSE); E review (r 0.989 at +90 m, was a fail); C review (r 0.981) but at the +800 m limit |
+| PP 413 | A to D review, r 0.958 to 0.976 |
+| Bulletin 1181-L | A to D review; A, B, C now +130, +280, +190 m along (were +450, +360, +400). E fails |
+| PP 454-J | Plate 1's A review (r 0.915 at +70 m, was r 0.21); C fails (r 0.50); B and plate 4's A have no trace |
+| OF-64-108 | A fails, B no trace; C, D, E not found |
+
+What changed since the table above:
+
+- A traced line is cut back where it runs into its end letters (1181-L's
+  three short lines were 17 to 33% too long; I-2201 A went from +80 m to
+  +30 m and passes).
+- A tick label with something joined to it doesn't set its axis's edge.
+- Vector sections keep units drawn deeper than their lowest tick: SIM-3151
+  E had lost its last 2.7 in.
+- A fold's shadow across a section isn't ink (PP 454-J: all four surfaces
+  ran along a crease).
+- Of two scales back to back between two sections, each section takes the
+  one toward its own drawing (PP 454-J A and C had each other's).
+
+Left, by cause:
+
+- **Lines not found or not followable**: PP 454-J C (a blurred scan; the
+  follower leaves the line near C′), B and plate 4's A; OF-64-108 (a faint
+  print, letters misread, three drawings not found); 1181-L E.
+- **A section shorter than its line**: SIM-3151 C is 28.9 km on a 30.8 km
+  line, and fits the first 28.9 km of it. Nothing yet places a section along
+  part of a line.
+- **Small sections**: 1181-L's A, B, C are 1.7 in long with a third of an
+  inch of relief; they fit at r 0.90 to 0.99 but 130 to 280 m along.
+- **Lines from letter positions**: PP 413.
+- **Close**: SIM-3151 B and D (r 0.998) sit 200 ft off in height, one up and
+  one down; not explained.
+
