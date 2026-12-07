@@ -8,9 +8,8 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 33 sections, 19 pass, 9 need review, 2 have no trace, 2 fail and 1 is
-skipped (Bat Cave A: no letter once its page scale came out wrong). Both
-failures are in the Asheville area.
+Of 33 sections, 19 pass, 9 need review, 2 have no trace and 3 fail. All
+three failures are in the Asheville area.
 
 QA recap (`check.py`): the section's land surface is compared with 3DEP along
 its trace. A pass needs shape correlation r ≥ 0.97 (0.90 at 1:100k and
@@ -22,6 +21,7 @@ at 1:24k, 2,600 ft at 1:125k) with RMSE in limits.
 | Section | r raw / at best offset | Best offset | RMSE | Bias | Relief | Cause |
 |---|---|---|---|---|---|---|
 | GMS-13 (87152) D | 0.00 / −0.02 | +780 m | 493 ft | −15 ft | 1,840 ft | Wrong trace |
+| Bat Cave (55053) A | 0.82 / 0.84 | −90 m | 533 ft | +453 ft | 1,661 ft | Sits high; trace off the ridges? |
 | Pisgah (2349) S2 | 0.78 / 0.79 | +670 m | 435 ft | +415 ft | 1,189 ft | Low relief, high, coarse |
 
 ## GMS-13 D: a wrong trace
@@ -34,6 +34,19 @@ line between two OCR letters that is 1.28× shorter than the section. A
 length check would catch it, but sections on a separate shrunken plate
 legitimately differ in length from their line (M-169 B: 0.64), so one isn't
 applied to these traces yet.
+
+## Bat Cave A: read now, but 450 ft high
+
+Its plate is a scan wrapped at half size; the face-size search put the page
+at 0.36 (0.29 before the OCR fix) and the section lost its letter. Its corner
+labels are too faint for Tesseract but a vision model reads them, which puts
+the page at 0.50; the content rectangle had also taken in the section under
+the map, so the face now comes from the labels (moved 6.7 in), snapped to
+the skewed, faint neatline where that keeps the face's size. Shapes agree
+(r 0.84) but the section sits 450 ft above 3DEP, more toward the east, the
+same with any face tried. The drawing's ridges (3,650 ft at Marshall Ridge)
+stand higher than any ground along the trace, so the trace may run beside
+the ridges rather than over them.
 
 ## Was: the trace in the wrong place (Black Mountain A, Fruitland A)
 
@@ -100,7 +113,6 @@ Pisgah S1 also went from review to pass on the trimming (r 0.896 → 0.946).
 | Fruitland A | review | Vision-read trace; r 0.994, RMSE 107 ft (limit 5% of 1,342 ft relief), 96 ft low |
 | C-97-A A | review | 1:100k scan; bent line followed as a track; r 0.963 at +450 m (limit ±250), 299 ft high |
 | C-97-A C | needs trace | The polyline tracer doesn't reach C′ from C |
-| Bat Cave A | skipped | Page scale 0.36 (it is 0.50): the neatline is faint and Tesseract can't read the corner labels; the section then has no letter |
 | Oteen E | needs trace | No E–E′ line found on the face |
 
 Fixed since the first version: Skyland A passes (vision trace, r 0.971);

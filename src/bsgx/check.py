@@ -12,6 +12,7 @@ been reviewed by eye.
 """
 
 import json
+import math
 import re
 import sqlite3
 from dataclasses import dataclass, field
@@ -41,7 +42,7 @@ from . import vision as vision_mod  # noqa: E402
 from .units import attribute, canonical_symbol, decoded_words, read_legend, read_text_legend  # noqa: E402
 from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
-                     graticule_frame,
+                     graticule_face, graticule_frame, graticule_points,
                      estimate_page_scale, map_face, raster_face, snap_bounds, stroke_face,
                      to_nad83)
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
@@ -376,6 +377,21 @@ def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = N
                             pl.normalise(k)
                             gf = graticule_frame(pl.words, scale, bounds, pl.page.rect) or gf
                         pl.graticule = gf
+                if bounds and scale and prof["image_cover"] >= 0.5 and pl.graticule is None:
+                    # Labels Tesseract can't read (small, faint corner labels):
+                    # ask the vision model, on the sheet's own page.
+                    from .vtrace import graticule_words
+                    src = pl.orig_page or pl.page
+                    vw = graticule_words(src)
+                    gf = graticule_frame(vw, scale, bounds, src.rect) if vw else None
+                    if gf:
+                        if abs(gf["k"] / pl.scale - 1) > 0.08:
+                            log(f"{pl.name}: graticule labels (vision) put the page at {gf['k']:.2f}× the "
+                                f"paper plate, not {pl.scale:.2f}; re-laid at real size")
+                            pl.normalise(gf["k"])
+                        f = 1.0 / pl.scale
+                        pl.words = pl.words + [(w[0] * f, w[1] * f, w[2] * f, w[3] * f, w[4]) for w in vw]
+                        pl.graticule = graticule_frame(pl.words, scale, bounds, pl.page.rect) or gf
             plates.append(pl)
     return plates
 
@@ -407,6 +423,12 @@ def _face(pl: Plate, bounds: dict, scale: int, exclude: list, inside: list | Non
         break
     if face is None:
         return None
+    return _with_size_check(face, bounds, scale)
+
+
+def _with_size_check(face: dict, bounds: dict, scale: int) -> dict:
+    """The face with its measured size against the size its bounds give."""
+    ws, wn, h = expected_face_in(bounds, scale)
     cn = face["corners_pt"]
     measured = {"width_south": (cn["br"][0] - cn["bl"][0]) / IN,
                 "width_north": (cn["tr"][0] - cn["tl"][0]) / IN,
@@ -847,6 +869,21 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 faces[key] = _face(tpl, face_bounds, m["scale"], printed_frames(found, tpl), inside=[mid])
                 if faces[key]:
                     log(f"  {tpl.name}: map face found at the size of its graticule labels")
+            if tpl.graticule and face_bounds is bounds:
+                # Where the labels put the bounds' corners: if the face found is
+                # elsewhere (Bat Cave's content rectangle took in the section
+                # under the map), the labels' face replaces it.
+                gface = graticule_face(tpl.page, tpl.graticule, bounds, m["scale"])
+                if gface:
+                    off = max(math.hypot(gface["corners_pt"][c][0] - faces[key]["corners_pt"][c][0],
+                                         gface["corners_pt"][c][1] - faces[key]["corners_pt"][c][1])
+                              for c in ("tl", "tr", "br", "bl")) if faces[key] else None
+                    holds = Polygon([gface["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(
+                        0.5 * IN).contains(Point(mid))
+                    if holds and (off is None or off > 0.25 * IN):
+                        log(f"  {tpl.name}: map face from its graticule labels" +
+                            (f" ({off / IN:.1f} in from the face found)" if off is not None else ""))
+                        faces[key] = _with_size_check(gface, bounds, m["scale"])
             grat = graticule_corners(tpl.words, faces[key]["corners_pt"], face_bounds, m["scale"]) if faces[key] else None
             if grat:
                 faces[key] |= grat
@@ -860,6 +897,25 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 faces[key]["corners_lonlat"] = {
                     "tl": [face_bounds["west"], face_bounds["north"]], "tr": [face_bounds["east"], face_bounds["north"]],
                     "br": [face_bounds["east"], face_bounds["south"]], "bl": [face_bounds["west"], face_bounds["south"]]}
+            if faces[key] and not grat:
+                # Labelled outline corners (a park's stepped boundary): if they
+                # disagree with the face by over 0.1 in, they georeference it.
+                cp = graticule_points(tpl.page, tpl.words, bounds, m["scale"])
+                if cp:
+                    t0 = PageToLonLat(faces[key]["corners_pt"], face_bounds, faces[key].get("corners_lonlat"))
+                    used = [q for q in cp["points"] if q["used"]]
+                    lo0, la0 = t0(np.array([q["pt"][0] for q in used]), np.array([q["pt"][1] for q in used]))
+                    off_m = max(GEOD_NAD83.inv(a, b, q["lonlat"][0], q["lonlat"][1])[2]
+                                for a, b, q in zip(lo0, la0, used))
+                    if off_m > 0.1 * m["scale"] * 0.0254:
+                        def aff(x, y, cp=cp):
+                            return [cp["lon"][0] + cp["lon"][1] * x + cp["lon"][2] * y,
+                                    cp["lat"][0] + cp["lat"][1] * x + cp["lat"][2] * y]
+                        faces[key]["corners_lonlat"] = {c: aff(*faces[key]["corners_pt"][c])
+                                                        for c in ("tl", "tr", "br", "bl")}
+                        faces[key]["graticule_points"] = cp
+                        log(f"  {tpl.name}: georeferenced from {len(used)} labelled outline corners "
+                            f"(RMS {cp['rms_pt']} pt); the face put them up to {off_m:.0f} m off")
         face = faces[key]
         if not face:
             log(f"  {letter}: no map face found around its line on {tpl.name}; queued as needs_trace")

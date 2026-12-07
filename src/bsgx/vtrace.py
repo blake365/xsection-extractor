@@ -81,6 +81,55 @@ def section_labels(page: pymupdf.Page, key: str) -> list[dict]:
     return merged
 
 
+GRATICULE_PROMPT = (
+    "It is a tile of a scanned geologic map. List every latitude or longitude label printed in it: degree "
+    "values such as 35°30' or 82°22'30\", usually at the map's corners and along its edges, often small and "
+    "faint. Do not list other numbers (elevations, section numbers, grid or township labels). Reply with ONLY "
+    "a JSON array of {\"text\": str, \"x\": int, \"y\": int} giving each label's centre in pixels of this "
+    "tile, or [] if there are none.")
+
+
+def _tiles(page: pymupdf.Page) -> list[pymupdf.Rect]:
+    k = TILE_DPI / 72.0
+    W, H = page.rect.width * k, page.rect.height * k
+    step = TILE_PX - OVERLAP_PX
+    clips = []
+    y = 0.0
+    while y < H:
+        x = 0.0
+        while x < W:
+            clips.append(pymupdf.Rect(x / k, y / k, min(W, x + TILE_PX) / k, min(H, y + TILE_PX) / k))
+            x += step
+        y += step
+    return clips
+
+
+def graticule_words(page: pymupdf.Page) -> list[tuple]:
+    """Lat/lon labels on a scanned plate read by a vision model, as word
+    tuples (x0, y0, x1, y1, text) in page points with a nominal box around the
+    model's centre. For corner labels too small or faint for Tesseract (Bat
+    Cave's, whose page scale then came out 0.36 instead of 0.50). Replies are
+    cached on disk by image."""
+    if not vision.available():
+        return []
+    k = TILE_DPI / 72.0
+
+    def ask(clip):
+        pix = page.get_pixmap(matrix=pymupdf.Matrix(k, k), clip=clip, alpha=False)
+        got = vision.ask_image(pix.tobytes("png"), f"The tile is {pix.width}x{pix.height} px. " + GRATICULE_PROMPT)
+        out = []
+        for g in got if isinstance(got, list) else []:
+            try:
+                x, y = clip.x0 + float(g["x"]) / k, clip.y0 + float(g["y"]) / k
+                out.append((x - 15, y - 4, x + 15, y + 4, str(g["text"]).replace(" ", "")))
+            except (KeyError, TypeError, ValueError):
+                continue
+        return out
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        return [w for ws in pool.map(ask, _tiles(page)) for w in ws]
+
+
 def thin_linework(img: np.ndarray, dpi: int) -> tuple[np.ndarray, np.ndarray]:
     """Thin dark lines by local contrast: darker than their neighbourhood's
     median by 30 grey levels and unsaturated (brown contours and red lines drop
@@ -367,6 +416,17 @@ def polyline_between(page: pymupdf.Page, a: tuple, b: tuple, dpi: int = 100,
         x = _meet(a0, a1, b0, b1)
         res.append(list(x) if x is not None else [(a1[0] + b0[0]) / 2, (a1[1] + b0[1]) / 2])
     res.append(list(fitted[-1][1]))
+    # Drop a bend the ink doesn't need: a jog onto a contour adds length, and
+    # length shifts the section along its line (C-97-A A: +450 m).
+    changed = True
+    while changed and len(res) > 2:
+        changed = False
+        for i in range(1, len(res) - 1):
+            pts, cov = straight_between(page, tuple(res[i - 1]), tuple(res[i + 1]), shift_in=0.04)
+            if pts and cov >= 0.85:
+                del res[i]
+                changed = True
+                break
     return res
 
 

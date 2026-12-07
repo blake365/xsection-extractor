@@ -407,3 +407,17 @@
 - "Another section's letter sits between this letter and the axis" must
   mean a labelled row (letter and primed partner): a stray "E" took M-181's
   C axis and the section was renamed E.
+- A park or district map with a stepped outline labels each step's corner
+  with a longitude and a latitude printed together. Paired, snapped to the
+  nearest crossing of long straight runs, and fitted affine with a
+  three-point consensus (one label was misread "109°00′"), four of Map 74's
+  six pairs agree within 2 pt and imply its 1:50,000 scale within 0.4%. The
+  content rectangle had put them up to 6.8 km off.
+- Corner labels on 1970s NCGS quads are too small and faint for Tesseract
+  at any resolution, but a vision model reads them (Bat Cave: page scale
+  0.50, where the face-size search said 0.36). Overlapping tiles report a
+  label twice a few points apart: merge same-value labels before fitting.
+- A scanned neatline is skewed (Bat Cave: about 1°, 29 pt over the face's
+  height), so no pixel column holds it: fit a tilted line. A snap can land on
+  a road or scale bar inside the margin; keep the set of snapped edges whose
+  face has the size the bounds give.

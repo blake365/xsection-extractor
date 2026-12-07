@@ -497,6 +497,22 @@ def graticule_frame(words: list, scale: int, bounds: dict, page_rect: pymupdf.Re
         if lat is not None:
             lats.append(((x0 + x1) / 2, (y0 + y1) / 2, lat))
 
+    def dedupe(pts):
+        """One reading per label: two readers (or overlapping vision tiles)
+        report the same label up to 0.7 in apart. Labels sharing a value
+        otherwise sit at opposite ends of the face, inches apart."""
+        out: list[list] = []
+        for x, y, v in pts:
+            for o in out:
+                if abs(o[2] - v) < 1e-6 and math.hypot(o[0] - x, o[1] - y) < 0.75 * IN:
+                    o[0], o[1], o[3] = (o[0] * o[3] + x) / (o[3] + 1), (o[1] * o[3] + y) / (o[3] + 1), o[3] + 1
+                    break
+            else:
+                out.append([x, y, v, 1])
+        return [(x, y, v) for x, y, v, _ in out]
+
+    lons, lats = dedupe(lons), dedupe(lats)
+
     def groups(pts, axis):
         pts = sorted(pts, key=lambda p: p[axis])
         out, cur = [], []
@@ -521,7 +537,9 @@ def graticule_frame(words: list, scale: int, bounds: dict, page_rect: pymupdf.Re
             if len({round(v, 4) for v in vals}) < 2 or np.ptp(along) < span:
                 continue
             a, b = np.polyfit(along, vals, 1)
-            if np.max(np.abs(a * along + b - vals)) / abs(a) > 6.0:
+            # 10 pt: vision positions wander that much; a misread value is off
+            # by a hundred or more
+            if np.max(np.abs(a * along + b - vals)) / abs(a) > 10.0:
                 continue
             k = m_per_true_pt / (abs(a) * per_deg[kind])   # page pt per paper pt
             out.append({"at": float(np.mean([p[1 - axis] for p in g])), "a": float(a), "b": float(b),
@@ -541,3 +559,199 @@ def graticule_frame(words: list, scale: int, bounds: dict, page_rect: pymupdf.Re
     return {"k": k, "bounds": {"west": min(lon_vals), "east": max(lon_vals),
                                "south": min(lat_vals), "north": max(lat_vals)},
             "rows": rows, "cols": cols}
+
+
+def graticule_points(page: pymupdf.Page, words: list, bounds: dict, scale: int) -> dict | None:
+    """An affine page→lon/lat fit from labelled points: a longitude label and a
+    latitude label printed together mark a corner of the map's outline (Map
+    74, a park with a stepped boundary, labels every step). Each pair is
+    snapped to the nearest crossing of long dark straight runs (the outline's
+    corner) within 0.8 in, else taken at the pair's centre.
+
+    Fitted by trying every three points and keeping the largest set that
+    agrees within 15 pt (a misread label falls out), then least squares. The
+    fit must rest on four points or more, sit within 6 pt of them, and imply
+    the map's scale within 4% on both axes. Returns {"lon", "lat"} (affine
+    coefficients on [1, x, y]), "points" and "rms_pt", or None."""
+    import itertools
+
+    from .raster import dark_segments
+
+    lons, lats = [], []
+    for lab in graticule_labels(words):
+        lon, lat = _signed(lab, bounds)
+        if lon is not None:
+            lons.append((lab, lon))
+        if lat is not None:
+            lats.append((lab, lat))
+
+    def gap(a, b):
+        dx = max(0.0, max(a[0], b[0]) - min(a[2], b[2]))
+        dy = max(0.0, max(a[1], b[1]) - min(a[3], b[3]))
+        return math.hypot(dx, dy)
+
+    pairs, used = [], set()
+    for la_lab, la in lats:
+        cands = [(gap(la_lab["box"], lo_lab["box"]), i, lo_lab, lo) for i, (lo_lab, lo) in enumerate(lons)
+                 if i not in used and lo_lab is not la_lab and gap(la_lab["box"], lo_lab["box"]) < 0.3 * IN]
+        if not cands:
+            continue
+        _, i, lo_lab, lo = min(cands, key=lambda c: c[0])
+        used.add(i)
+        b1, b2 = la_lab["box"], lo_lab["box"]
+        pairs.append(([min(b1[0], b2[0]), min(b1[1], b2[1]), max(b1[2], b2[2]), max(b1[3], b2[3])], lo, la))
+    if len(pairs) < 4:
+        return None
+
+    vs, hs = dark_segments(page, min_len_in=0.4)
+    pts = []
+    for bx, lo, la in pairs:
+        cx, cy = (bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2
+        near_v = vs[np.abs(vs[:, 0] - cx) <= 0.8 * IN] if len(vs) else vs
+        near_h = hs[np.abs(hs[:, 0] - cy) <= 0.8 * IN] if len(hs) else hs
+        best = None
+        for v in near_v:
+            for h in near_h:
+                x, y = v[0], h[0]
+                if v[1] - 4 <= y <= v[2] + 4 and h[1] - 4 <= x <= h[2] + 4:
+                    d = math.hypot(x - cx, y - cy)
+                    if best is None or d < best[0]:
+                        best = (d, x, y)
+        pts.append(((best[1], best[2]) if best else (cx, cy), (lo, la)))
+    P = np.array([p[0] for p in pts], dtype=float)
+    L = np.array([p[1] for p in pts], dtype=float)
+    mid = math.radians((bounds["north"] + bounds["south"]) / 2)
+    true_pt_per_deg = {"lon": math.radians(1) * EARTH_R_M * math.cos(mid) / (scale * M_PER_IN / IN),
+                       "lat": math.radians(1) * EARTH_R_M / (scale * M_PER_IN / IN)}
+    A = np.c_[np.ones(len(P)), P]
+
+    def resid(cl, ca):
+        return np.hypot((A @ cl - L[:, 0]) * true_pt_per_deg["lon"], (A @ ca - L[:, 1]) * true_pt_per_deg["lat"])
+
+    best = None
+    for idx in itertools.combinations(range(len(P)), 3):
+        A3 = A[list(idx)]
+        if abs(np.linalg.det(A3)) < 1e-6:
+            continue
+        r = resid(np.linalg.solve(A3, L[list(idx), 0]), np.linalg.solve(A3, L[list(idx), 1]))
+        inl = r < 15
+        if best is None or inl.sum() > best[0].sum() or (inl.sum() == best[0].sum() and r[inl].sum() < best[1]):
+            best = (inl, float(r[inl].sum()))
+    if best is None or best[0].sum() < 4:
+        return None
+    inl = best[0]
+    cl = np.linalg.lstsq(A[inl], L[inl, 0], rcond=None)[0]
+    ca = np.linalg.lstsq(A[inl], L[inl, 1], rcond=None)[0]
+    r = resid(cl, ca)[inl]
+    k_lon = (1 / math.hypot(cl[1], cl[2])) / true_pt_per_deg["lon"]
+    k_lat = (1 / math.hypot(ca[1], ca[2])) / true_pt_per_deg["lat"]
+    if r.max() > 6 or abs(k_lon - 1) > 0.04 or abs(k_lat - 1) > 0.04:
+        return None
+    return {"lon": cl.tolist(), "lat": ca.tolist(), "rms_pt": round(float(np.sqrt((r ** 2).mean())), 2),
+            "points": [{"pt": [round(float(p[0][0]), 1), round(float(p[0][1]), 1)],
+                        "lonlat": [round(p[1][0], 6), round(p[1][1], 6)], "used": bool(u)}
+                       for p, u in zip(pts, inl)]}
+
+
+def graticule_face(page: pymupdf.Page, gf: dict, bounds: dict, scale: int) -> dict | None:
+    """A map face from a plate's graticule fits (`graticule_frame`): each
+    edge where its row or column puts the bounds' longitude or latitude, then
+    moved onto the longest straight dark run within 0.3 in, if any (the
+    neatline). For faces the content rectangle gets wrong (Bat Cave's took in
+    the section below the map). Corners as `corners_pt`, with the bounds'
+    lon/lat as `corners_lonlat`."""
+    rows, cols = gf["rows"], gf["cols"]
+
+    def lon_x(lon, y):
+        r = min(rows, key=lambda f: abs(f["at"] - y))
+        return (lon - r["b"]) / r["a"]
+
+    def lat_y(lat, x):
+        c = min(cols, key=lambda f: abs(f["at"] - x))
+        return (lat - c["b"]) / c["a"]
+
+    y_n0 = lat_y(bounds["north"], 0.0)
+    y_s0 = lat_y(bounds["south"], 0.0)
+    x_w = (lon_x(bounds["west"], y_n0) + lon_x(bounds["west"], y_s0)) / 2
+    x_e = (lon_x(bounds["east"], y_n0) + lon_x(bounds["east"], y_s0)) / 2
+    y_n = (lat_y(bounds["north"], x_w) + lat_y(bounds["north"], x_e)) / 2
+    y_s = (lat_y(bounds["south"], x_w) + lat_y(bounds["south"], x_e)) / 2
+    if not (x_e - x_w > 2 * IN and y_s - y_n > 2 * IN):
+        return None
+    from .raster import render
+    from .vtrace import thin_linework
+
+    snapped = []
+    dpi = 150
+    k = dpi / 72.0
+
+    def snap(pos, lo, hi, vertical):
+        """The neatline near `pos` as (m, c), across = m * along + c: the
+        straight line within 0.3 in, tilted up to 3% (scans are skewed), with
+        the most thin dark line along the edge's middle 80%, if over half
+        inked. Bat Cave's neatline is too faint for the dark-run finder and
+        skewed about 1°. None if no line qualifies."""
+        span = 0.3 * IN
+        a, b = lo + 0.1 * (hi - lo), hi - 0.1 * (hi - lo)
+        clip = (pymupdf.Rect(pos - span, a, pos + span, b) if vertical else
+                pymupdf.Rect(a, pos - span, b, pos + span)) & page.rect
+        if clip.is_empty:
+            return None
+        mask, _ = thin_linework(render(page, dpi, clip=clip), dpi)
+        rr, cc = np.nonzero(mask)
+        along, across = (rr, cc) if vertical else (cc, rr)
+        n_along = mask.shape[0] if vertical else mask.shape[1]
+        n_across = mask.shape[1] if vertical else mask.shape[0]
+        best = (0.0, 0.0, 0.0)
+        for m in np.arange(-0.03, 0.03001, 0.0005):
+            c = np.round(across - m * along).astype(int)
+            ok = (c >= 0) & (c < n_across)
+            hist = np.bincount(c[ok], minlength=n_across).astype(float)
+            hist = np.convolve(hist, np.ones(3), mode="same")   # a line 2-3 px wide
+            i = int(np.argmax(hist))
+            if hist[i] > best[0]:
+                best = (float(hist[i]), float(m), float(i))
+        if best[0] / n_along < 0.5:
+            return None
+        snapped.append(1)
+        m, c_px = best[1], best[2]
+        # back to page points: across_pt = across0 + (m * along_px + c_px) / k
+        along0, across0 = (clip.y0, clip.x0) if vertical else (clip.x0, clip.y0)
+        mm = m
+        cc_pt = across0 + c_px / k - mm * along0
+        return mm, cc_pt
+
+    def meet(v, h):
+        """x = mv*y + cv meets y = mh*x + ch."""
+        mv, cv = v
+        mh, ch = h
+        y = (mh * cv + ch) / (1 - mh * mv)
+        return [mv * y + cv, y]
+
+    label_edges = {"W": (0.0, x_w), "E": (0.0, x_e), "N": (0.0, y_n), "S": (0.0, y_s)}
+    lines = {"W": snap(x_w, y_n, y_s, True), "E": snap(x_e, y_n, y_s, True),
+             "N": snap(y_n, x_w, x_e, False), "S": snap(y_s, x_w, x_e, False)}
+    # A snap can land on a road or a scale bar just inside the margin: keep the
+    # set of snapped edges whose face is nearest the size the bounds give.
+    import itertools
+
+    ws, wn, h = expected_face_in(bounds, scale)
+    best = None
+    for use in itertools.product([False, True], repeat=4):
+        if any(u and lines[e] is None for u, e in zip(use, "WENS")):
+            continue
+        ed = {e: (lines[e] if u else label_edges[e]) for u, e in zip(use, "WENS")}
+        cn = {"tl": meet(ed["W"], ed["N"]), "tr": meet(ed["E"], ed["N"]),
+              "br": meet(ed["E"], ed["S"]), "bl": meet(ed["W"], ed["S"])}
+        err = max(abs((cn["br"][0] - cn["bl"][0]) / IN / ws - 1), abs((cn["tr"][0] - cn["tl"][0]) / IN / wn - 1),
+                  abs((cn["bl"][1] - cn["tl"][1]) / IN / h - 1))
+        key = (round(err / 0.005), -sum(use))
+        if best is None or key < best[0]:
+            best = (key, cn, sum(use))
+    _, corners, n_snapped = best
+    snapped[:] = [1] * n_snapped
+    return {"method": "graticule", "source": "graticule labels" + (f", {len(snapped)} edge(s) on neatlines"
+                                                                  if snapped else ""),
+            "corners_pt": corners,
+            "corners_lonlat": {"tl": [bounds["west"], bounds["north"]], "tr": [bounds["east"], bounds["north"]],
+                               "br": [bounds["east"], bounds["south"]], "bl": [bounds["west"], bounds["south"]]}}

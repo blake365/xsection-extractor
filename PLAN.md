@@ -528,7 +528,14 @@ the 13 held-out maps and the 18 tuned ones.
   1); tuned maps 19 pass, 9 review, 2 fail, 2 untraced, 1 skipped (before:
   16, 8, 3, 6). Details in MOAB_BASELINE.md and FAILED_SECTIONS.md.
 
-Next: georeference maps whose labels mark the corners of a stepped outline
-(Map 74) as control points; read graticule labels and axis ticks with the
-vision model where Tesseract can't (Bat Cave's corners, Bulletin 863's
-ticks); a length check for pixel traces that knows about separate plates.
+- Later the same night: labelled outline corners as control points (Map 74:
+  fail → review); graticule labels read by the vision model where Tesseract
+  can't, and a face built from them, snapped to a faint, skewed neatline
+  (Bat Cave: page scale 0.36 → 0.50, skipped → fail at r 0.84, 450 ft high).
+  Moab 11 pass and 7 review; tuned maps 19 pass, 9 review, 3 fail, 2
+  untraced.
+
+Next: axis ticks read with the vision model where Tesseract can't (Bulletin
+863); township-and-range georeferencing for the Bulletins; a length check
+for pixel traces that knows about separate plates (GMS-13 D); why Bat Cave A
+sits 450 ft high.

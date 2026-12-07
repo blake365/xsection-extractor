@@ -72,13 +72,13 @@ section. Every change was also scored on the 18 tuned maps.
 | | Baseline | Now |
 |---|---|---|
 | Pass | 1 | 11 |
-| Review | 1 | 6 |
-| Fail | 11 real + 16 bogus strips | 5 real + 3 false (Bulletin 841) |
+| Review | 1 | 7 |
+| Fail | 11 real + 16 bogus strips | 4 real + 3 false (Bulletin 841) |
 | Needs trace | 6 | 1 |
 
-**17 of the 33 printed sections pass or need review** (baseline 2). On the
-tuned maps the same code gives 19 pass, 9 review, 2 fail, 2 untraced and one
-section skipped (before tonight: 16, 8, 3, 6).
+**18 of the 33 printed sections pass or need review** (baseline 2). On the
+tuned maps the same code gives 19 pass, 9 review, 3 fail and 2 untraced
+(before tonight: 16, 8, 3, 6).
 
 | Map | Printed | Now |
 |---|---|---|
@@ -93,7 +93,7 @@ section skipped (before tonight: 16, 8, 3, 6).
 | UGS M-169 | 2 | A passes; B review (r 0.972; drawn ~200 ft above 3DEP) |
 | UGS M-240 | 1 | A passes |
 | UGS M-180 | 5 | A–E pass |
-| UGS Map 74 | 1 | traced, fails at −780 m: the park's stepped outline isn't georeferenced |
+| UGS Map 74 | 1 | review (r 0.893 at −40 m, RMSE 281 ft): georeferenced from its labelled outline corners |
 
 What fixed the failure modes above:
 
@@ -105,15 +105,16 @@ What fixed the failure modes above:
    line of the section's length leaving it.
 4. Irregular areas: graticule labels set a face's corners (M-180) and a
    plate's scale and extent (I-2088, whose NGMDB bounds are the
-   publication's). Not yet: maps whose labels mark the corners of a stepped
-   outline (Map 74), and the Bulletins, whose plates have few lat/lon labels.
+   publication's); paired lon/lat labels at a stepped outline's corners
+   georeference it as control points (Map 74, 6.8 km off before). Not yet:
+   the Bulletins, gridded by township and range with few lat/lon labels.
 5. Old plates: not addressed. Tesseract reads Bulletin 863's ticks as
    "$,000" and "40007"; reading axes with the vision model is the next step.
 
 Also found: the Tesseract TSV parser lost every row after a word that is a
 '"' (79 of 137 cached pages); fixed and all pages re-OCR'd.
 
-Still failing on the tuned maps: Pisgah S2 (unchanged, see FAILED_SECTIONS.md)
-and GMS-13 D (a pixel trace 1.28× the section's length). Bat Cave A is
-skipped: its page-scale estimate is wrong (0.36; the plate is at 0.50) because
-its neatline is faint and Tesseract can't read its corner labels.
+Still failing on the tuned maps: Pisgah S2 (unchanged), GMS-13 D (a pixel
+trace 1.28× the section's length) and Bat Cave A (now read at the right page
+scale from vision-read corner labels, but 450 ft high); see
+FAILED_SECTIONS.md.
