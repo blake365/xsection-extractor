@@ -292,6 +292,18 @@ def section_model(rec: dict) -> dict:
             "gaps_m2": gaps_m2, "legend_reader": legend_reader}
 
 
+def _json_rings(g: Polygon) -> list:
+    """A polygon's rings for the JSON record, rounded to 0.1 m. Rounding can
+    make a thin ring cross itself (22 polygons of 1,600); those are written
+    to the centimetre, or the millimetre, whichever first leaves them valid."""
+    rings = []
+    for nd in (1, 2, 3):
+        rings = [[[round(x, nd), round(y, nd)] for x, y in ring.coords] for ring in (g.exterior, *g.interiors)]
+        if Polygon(rings[0], rings[1:]).is_valid:
+            break
+    return rings
+
+
 def section_letters(labels: list[str]) -> dict[str, str]:
     """GeMS dataset letters (SPEC §5.1): printed letters kept, others (folio
     strips S1, S2, …) take the next free letters in their order."""
@@ -568,10 +580,8 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
             "PrintedVerticalExaggeration": xs["PrintedVerticalExaggeration"],
             "SectionFrame": {"x": "metres along Line from its first vertex", "y": "metres above VerticalDatum"},
             "LandSurface": {"frame": "section", "coordinates": s["surface"]},
-            "MapUnitPolys": [{"MapUnitPolys_ID": pid} | r | {"frame": "section", "coordinates": [
-                [[round(x, 1), round(y, 1)] for x, y in g.exterior.coords]] +
-                [[[round(x, 1), round(y, 1)] for x, y in ring.coords] for ring in g.interiors]}
-                for pid, r, g in poly_rows],
+            "MapUnitPolys": [{"MapUnitPolys_ID": pid} | r | {"frame": "section", "coordinates": _json_rings(g)}
+                             for pid, r, g in poly_rows],
             "ContactsAndFaults": [{"ContactsAndFaults_ID": lid} | r | {
                 "frame": "section", "coordinates": [[round(x, 1), round(y, 1)] for x, y in g.coords]}
                 for lid, r, g in line_rows],
