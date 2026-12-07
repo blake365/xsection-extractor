@@ -178,6 +178,54 @@ def _paper_colour(img: np.ndarray) -> np.ndarray:
     return np.median(bright, axis=0)
 
 
+def _crease(img: np.ndarray, ink: np.ndarray, lc: int, rc: int, dpi: int) -> np.ndarray:
+    """The pixels of a fold's shadow across a section: a band of darker paper
+    from one end of the drawing to the other, up to 0.3 in thick, with clean
+    paper under it. PP 454-J's plate was folded just above its sections; the
+    crease was "ink", the widest thing in each frame, and the land surface
+    of all four ran along it, 2,500 ft up.
+
+    A shade of the paper is the paper's hue (each channel's share within
+    0.02) at 75% of its brightness or more. A row is in the band when such
+    pixels, counted as ink, are 70% of the strip between the section's ends
+    (columns lc to rc); only those pixels are returned, so a peak or a label
+    that crosses the crease stays."""
+    out = np.zeros(ink.shape, bool)
+    if rc - lc < 10:
+        return out
+    paper = _paper_colour(img)
+    px = img.astype(float)
+    total = np.maximum(px.sum(axis=2), 1.0)
+    shade = ink & (total >= 0.75 * paper.sum()) & \
+        (np.abs(px / total[..., None] - paper / paper.sum()).max(axis=2) <= 0.02)
+    n_shade = shade[:, lc:rc].sum(axis=1)
+    n_ink = ink[:, lc:rc].sum(axis=1)
+    in_band = n_shade >= 0.7 * (rc - lc)
+    # A crease fades out over a tenth of an inch or more on each side: rows
+    # whose ink is still nearly all shade belong to it.
+    fringe = (n_shade >= 0.8 * np.maximum(n_ink, 1)) & (n_ink > 0)
+    h = len(in_band)
+    thick = int(0.3 * dpi)
+    r = 0
+    while r < h:
+        if not in_band[r]:
+            r += 1
+            continue
+        r1 = r
+        while r1 < h and in_band[r1]:
+            r1 += 1
+        top, end = r, r1
+        while top > 0 and r - top < thick and fringe[top - 1]:
+            top -= 1
+        while end < h and end - r1 < thick and fringe[end]:
+            end += 1
+        # clean paper under it: the rows after the fringe hold little ink
+        if r1 - r <= thick and end < h and n_ink[end:end + max(2, int(0.03 * dpi))].mean() < 0.3 * (rc - lc):
+            out[top:end] = shade[top:end]
+        r = r1
+    return out
+
+
 def _drawing_ink(img: np.ndarray, dpi: int) -> np.ndarray:
     """What is drawn in a section's frame: every pixel that isn't paper.
 
@@ -303,6 +351,7 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
     rc = min(w, int(((right_x if right_x is not None else frame.x1) - frame.x0) * s))
     ink[:, :lc] = False
     ink[:, rc:] = False
+    ink &= ~_crease(img, ink, lc, rc, dpi)
 
     lab, n = ndimage.label(ink, structure=np.ones((3, 3)))
     if n == 0:

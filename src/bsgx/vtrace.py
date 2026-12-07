@@ -681,6 +681,42 @@ def anchored_line(page: pymupdf.Page, anchor: tuple, length_pt: float, exclude: 
     return [[float(p0[0]), float(p0[1])], [float(p1[0]), float(p1[1])]], best[0]
 
 
+def _without_spurs(page: pymupdf.Page, pts: list) -> list:
+    """A followed line without the corners it took onto other linework. Near
+    a letter the follower can step out along a contact and come back (PP
+    454-J C: 1.4 in added to a 9.9 in line, by way of two corners).
+
+    A section line bends by tens of degrees. A corner over 90° is a doubling
+    back and goes. A corner over 45° goes if the line is drawn straight
+    between its neighbours (ink on 80% of the chord): then the corner was a
+    detour, where at a real bend the chord crosses open map."""
+    pts = [list(p) for p in pts]
+    kept: set[tuple] = set()
+    while len(pts) > 2:
+        worst, at = 45.0, None
+        for i in range(1, len(pts) - 1):
+            if tuple(pts[i]) in kept:
+                continue
+            a = np.subtract(pts[i], pts[i - 1])
+            b = np.subtract(pts[i + 1], pts[i])
+            na, nb = float(np.hypot(*a)), float(np.hypot(*b))
+            if na < 1e-6 or nb < 1e-6:
+                worst, at = 181.0, i
+                break
+            turn = math.degrees(math.acos(max(-1.0, min(1.0, float(a @ b) / (na * nb)))))
+            if turn > worst:
+                worst, at = turn, i
+        if at is None:
+            break
+        if worst <= 90.0:
+            chord, cov = straight_between(page, tuple(pts[at - 1]), tuple(pts[at + 1]), shift_in=0.05)
+            if not chord or cov < 0.8:
+                kept.add(tuple(pts[at]))
+                continue
+        del pts[at]
+    return pts
+
+
 def _short_of_letters(pts: list, a: tuple, b: tuple) -> list:
     """A straight traced line cut back where it runs into or past its end
     letters. The ink is followed 0.3 in beyond each letter in case the line
@@ -776,6 +812,8 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
                 pts = pts[::-1]
             if len(pts) == 2:
                 pts = _short_of_letters(pts, (u["x"], u["y"]), (p["x"], p["y"]))
+            else:
+                pts = _without_spurs(page, pts)
             score = covered / dist
             if best is None or score > best[1]["coverage"]:
                 best = (pts, {"coverage": round(score, 3), "labels": [[round(u["x"], 1), round(u["y"], 1)],

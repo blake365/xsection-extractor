@@ -535,8 +535,10 @@ def _end_axis(page: pymupdf.Page, words: list, box: pymupdf.Rect, side: str) -> 
 
     # the box's ends are rough, and tick labels can stand inside them or out
     edge = box.x0 if side == "left" else box.x1
-    strip = pymupdf.Rect(edge - (0.9 if side == "left" else 0.7) * IN, box.y0 - 0.5 * IN,
-                         edge + (0.7 if side == "left" else 0.9) * IN, box.y1 + 0.5 * IN) & page.rect
+    # (1.2 in toward the drawing: the box of PP 454-J's C starts an inch
+    # before its scale, over the next section's)
+    strip = pymupdf.Rect(edge - (0.9 if side == "left" else 1.2) * IN, box.y0 - 0.5 * IN,
+                         edge + (1.2 if side == "left" else 0.9) * IN, box.y1 + 0.5 * IN) & page.rect
     near = [w for w in words if strip.x0 <= (w[0] + w[2]) / 2 <= strip.x1 and strip.y0 <= (w[1] + w[3]) / 2 <= strip.y1]
     read = ocr_region(page, strip, dpi=500, whitelist="0123456789,-'’′SEALV")
     # a small section drawn at true scale has little height: three ticks span
@@ -545,7 +547,20 @@ def _end_axis(page: pymupdf.Page, words: list, box: pymupdf.Rect, side: str) -> 
     axes = [ax for ax in axes if ax.y_bottom > box.y0 and ax.y_top < box.y1]
     if not axes:
         return None
-    return max(axes, key=lambda ax: (len(ax.values), -abs((ax.x0 + ax.x1) / 2 - edge)))
+    # Two sections drawn end to end have their scales back to back in the gap
+    # between them, and both are in the strip: the section's own is the one
+    # toward its drawing. (PP 454-J: A took C's left scale for its right one
+    # and C took A's, so each ran 0.5 in into the gap, over the other's
+    # labels.) Readings of one scale (within 0.2 in) count as one: the one
+    # with most ticks.
+    cols: list[list[Axis]] = []
+    for ax in sorted(axes, key=lambda a: (a.x0 + a.x1) / 2):
+        if cols and (ax.x0 + ax.x1) / 2 - (cols[-1][-1].x0 + cols[-1][-1].x1) / 2 <= 0.2 * IN:
+            cols[-1].append(ax)
+        else:
+            cols.append([ax])
+    own = cols[-1] if side == "left" else cols[0]
+    return max(own, key=lambda ax: (len(ax.values), -abs((ax.x0 + ax.x1) / 2 - edge)))
 
 
 def find_sections(page: pymupdf.Page, words: list | None = None, drawings: list | None = None,
