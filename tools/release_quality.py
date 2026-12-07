@@ -40,7 +40,9 @@ def section_row(r: dict) -> dict:
     for g, p in polys:
         how[p["UnitAssignment"]] += 100 * g.area / total
     union = unary_union([g for g, _ in polys])
-    gaps = sum(Polygon(ring).area for part in getattr(union, "geoms", [union]) for ring in part.interiors)
+    # make_valid can leave a line or point beside the polygons; only polygons have gaps
+    gaps = sum(Polygon(ring).area for part in getattr(union, "geoms", [union])
+               for ring in getattr(part, "interiors", []))
     lines = collections.Counter(ln["Type"] for ln in r["ContactsAndFaults"])
     q = r["QA"]
     return {
