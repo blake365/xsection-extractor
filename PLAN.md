@@ -772,3 +772,16 @@ a class of failure.
   800 m search (Bulletin 841 C, SIM-3151 C, PP 413 D): DATA_QUALITY.md,
   issue 8. Nothing holds such sections out yet.
 
+### 2026-12-07 (night): a drawing along part of its line
+
+- `check._part_of_line`: a drawing 3% to 15% shorter than its line is tried
+  at its own length from each end, and laid there if that beats the whole
+  line. SIM-3151 C: r 0.990 at +30 m (was at the 800 m limit). No other
+  section changed. SPEC: `GeoreferenceMethod` `+part of line by elevation`.
+- Release rebuilt at a33467e (39 public sections, 17 pass and 22 review);
+  DATA_QUALITY.md updated.
+
+Next: the two review sections still at the search limit (Bulletin 841 C,
+PP 413 D) should be held out of the release or fixed; SIM-3151 B and D's
+200 ft height offsets; then a third held-out region.
+

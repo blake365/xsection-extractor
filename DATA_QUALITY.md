@@ -2,7 +2,7 @@
 
 Known quality issues in the data `bsgx release` produces, as of 2026-12-07
 (first written at commit 44ecb4d; remeasured after the Moab maps, the
-review-queue work, units on scans, and the Death Valley maps, at 0b686b2).
+review-queue work, units on scans, and the Death Valley maps, at a33467e).
 Measured on the public release (39 sections from twelve USGS sources: the 14
 folio sections, I-2088, C-97-A, Bulletin 841, and seven Death Valley sheets;
 `~/bsg-cross/release`) and, for other kinds of sheet, on the local
@@ -55,7 +55,7 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | PP 454-J A | review | 0.915 | 101 | 70 | 94 | 33 | 36 | 64 (23) | 7 |
 | SIM-3151 A | pass | 0.998 | 27 | −110 | 25 | 49 | 98 | 2 (2) | 3 |
 | SIM-3151 B | review | 0.998 | 71 | −240 | 68 | 44 | 98 | 2 (2) | 10 |
-| SIM-3151 C | review | 0.981 | 146 | 800 | 106 | 98 | 95 | 5 (3) | 11 |
+| SIM-3151 C | review | 0.990 | 115 | 30 | 94 | 98 | 95 | 5 (3) | 11 |
 | SIM-3151 D | review | 0.998 | 60 | 90 | −54 | 79 | 99 | 1 (1) | 9 |
 | SIM-3151 E | review | 0.989 | 95 | 90 | 84 | 148 | 88 | 12 (2) | 24 |
 
@@ -221,17 +221,19 @@ build). GDAL's `validate_gpkg.py` was last run on the five GeoPackages of the
 earlier public release, which passed; the seven new ones haven't been
 checked.
 
-### 8. Review sections are in the release, three of them misplaced
+### 8. Review sections are in the release, two of them misplaced
 
 22 of the 39 released sections are `review`, not `pass`. Filter on
 `QAStatus` where reliability matters.
 
-Three of the 22 fit the ground best at or near the end of the ±800 m
+Two of the 22 fit the ground best at or near the end of the ±800 m
 along-line search, so how far off they are isn't known: Bulletin 841 C
-(−800 m; its plate's "sections" may be columnar sections), SIM-3151 C
-(+800 m; the drawing is 1.9 km shorter than its line) and PP 413 D (−730 m,
-19% of its area named). `review` takes any section with r ≥ 0.85, wherever
-it fits. They should probably be held out; nothing does that yet.
+(−800 m; its plate's "sections" may be columnar sections) and PP 413 D
+(−730 m, 19% of its area named). `review` takes any section with r ≥ 0.85,
+wherever it fits. They should probably be held out; nothing does that yet.
+SIM-3151 C was a third until its drawing, 1.9 km shorter than its line, was
+laid along the part of the line it covers (`GeoreferenceMethod` ends
+`+part of line by elevation`): it fits at +30 m now.
 
 ### 9. Section letters can change between releases
 

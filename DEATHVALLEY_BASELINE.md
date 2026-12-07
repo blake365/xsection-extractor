@@ -259,7 +259,7 @@ Still failing or unplaced, and why:
 |---|---|
 | I-2201 | A, B pass (r 0.999 at +30 m; r 0.992 at −20 m) |
 | OF-90-25 | B passes; A review (r 0.953) |
-| SIM-3151 | A passes; B, D review at r 0.998 (−240 m; 195 ft RMSE); E review (r 0.989 at +90 m, was a fail); C review (r 0.981) but at the +800 m limit |
+| SIM-3151 | A passes; B, D review at r 0.998 (−240 m; 195 ft RMSE); E review (r 0.989 at +90 m, was a fail); C review (r 0.990 at +30 m, was at the +800 m limit) |
 | PP 413 | A to D review, r 0.958 to 0.976 |
 | Bulletin 1181-L | A to D review; A, B, C now +130, +280, +190 m along (were +450, +360, +400). E fails |
 | PP 454-J | Plate 1's A review (r 0.915 at +70 m, was r 0.21); C fails (r 0.50); B and plate 4's A have no trace |
@@ -283,9 +283,14 @@ Left, by cause:
 - **Lines not found or not followable**: PP 454-J C (a blurred scan; the
   follower leaves the line near C′), B and plate 4's A; OF-64-108 (a faint
   print, letters misread, three drawings not found); 1181-L E.
-- **A section shorter than its line**: SIM-3151 C is 28.9 km on a 30.8 km
-  line, and fits the first 28.9 km of it. Nothing yet places a section along
-  part of a line.
+- **Was: a section shorter than its line.** SIM-3151 C is 28.9 km on a
+  30.8 km line. A drawing 3% to 15% shorter than its line is now tried along
+  each end of it at its own length, and laid there if that beats the whole
+  line on correlation and by a fifth on RMSE (`check._part_of_line`): C went
+  from r 0.981 at the +800 m limit to r 0.990 at +30 m. It stays in review
+  on RMSE (377 ft against about 250): from 19 km on, the drawing's valley
+  floor is 500 ft above 3DEP's. PP 454-J C took the other end of its line
+  (r 0.50 to 0.71) and still fails.
 - **Small sections**: 1181-L's A, B, C are 1.7 in long with a third of an
   inch of relief; they fit at r 0.90 to 0.99 but 130 to 280 m along.
 - **Lines from letter positions**: PP 413.

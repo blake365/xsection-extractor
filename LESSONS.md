@@ -683,4 +683,13 @@
   section's own is the one toward its drawing.
 - A vision model's box round a section can start an inch before the
   section does. Search for its scale well inside the box as well as outside.
+- A drawing can be shorter than the line printed for it. Stretched over the
+  whole line, its features drift further out the further along they are,
+  which looks like a bad scale and pins the offset search at its limit. Try
+  it at its own length from each end of the line, and take an end only when
+  it clearly beats the stretch: most short drawings (seven of nine here) are
+  short because the line was found a little long, and fit best stretched.
+- Choosing a placement by the ground is fair when the choices are few and
+  fixed (which way round, which end). A free slide along the line would make
+  the along-line offset test pass by construction.
 
