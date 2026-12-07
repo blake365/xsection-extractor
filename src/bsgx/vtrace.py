@@ -681,6 +681,35 @@ def anchored_line(page: pymupdf.Page, anchor: tuple, length_pt: float, exclude: 
     return [[float(p0[0]), float(p0[1])], [float(p1[0]), float(p1[1])]], best[0]
 
 
+def _short_of_letters(pts: list, a: tuple, b: tuple) -> list:
+    """A straight traced line cut back where it runs into or past its end
+    letters. The ink is followed 0.3 in beyond each letter in case the line
+    drifts, and a letter set in line with the line is ink too: Bulletin
+    1181-L's A-A′ ran through its A′ and on along a contact, 0.3 in too far
+    on a line 1.75 in long. An end stops at the letter's centre, or 0.06 in
+    (half a letter) before it when the letter lies on the line."""
+    p0, p1 = np.asarray(pts[0], dtype=float), np.asarray(pts[1], dtype=float)
+    d = p1 - p0
+    n = float(np.hypot(*d))
+    if n < 1e-6:
+        return pts
+    u = d / n
+    nrm = np.array([-u[1], u[0]])
+
+    def limit(letter):
+        v = np.asarray(letter, dtype=float) - p0
+        on_line = abs(float(v @ nrm)) < 0.08 * IN
+        return float(v @ u), (0.06 * IN if on_line else 0.0)
+
+    t0, back0 = limit(a)
+    t1, back1 = limit(b)
+    start = max(0.0, t0 + back0)
+    end = min(n, t1 - back1)
+    if end - start < 0.5 * n:      # letters nowhere near the ends: leave it
+        return pts
+    return [list(p0 + u * start), list(p0 + u * end)]
+
+
 def _to_section_length(pts: list, a: tuple, b: tuple, length_pt: float) -> tuple[list, list | None]:
     """A straight traced line that stops short of its end letters, run on to
     the section's length: (points, inches added at each end or None).
@@ -745,6 +774,8 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
             # orient from the unprimed end
             if math.hypot(arr[0][0] - u["x"], arr[0][1] - u["y"]) > math.hypot(arr[-1][0] - u["x"], arr[-1][1] - u["y"]):
                 pts = pts[::-1]
+            if len(pts) == 2:
+                pts = _short_of_letters(pts, (u["x"], u["y"]), (p["x"], p["y"]))
             score = covered / dist
             if best is None or score > best[1]["coverage"]:
                 best = (pts, {"coverage": round(score, 3), "labels": [[round(u["x"], 1), round(u["y"], 1)],

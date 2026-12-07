@@ -228,8 +228,15 @@ def find_axes(words: list, min_span: float = 0.5 * IN) -> list[Axis]:
                     continue
                 b, a = np.polyfit(ys, vals, 1)
                 resid = float(np.max(np.abs(a + b * ys - vals)))
-                x0 = min(nv[0][0] for nv in run)
-                x1 = max(nv[0][2] for nv in run)
+                # The labels' common edges: a word that runs a letter-height
+                # past the others on one side has something joined to it (a
+                # digits-only read of "Tul 1000'" is "11000'", and put Bulletin
+                # 1181-L A's right axis 0.2 in inside the section).
+                reach = float(np.median([nv[0][3] - nv[0][1] for nv in run]))
+                lefts = np.array([nv[0][0] for nv in run])
+                rights = np.array([nv[0][2] for nv in run])
+                x0 = float(lefts[lefts >= np.median(lefts) - reach].min())
+                x1 = float(rights[rights <= np.median(rights) + reach].max())
                 unit, best_d = "ft", None
                 for w in words:
                     u = UNIT_WORDS.get(w[4].upper().strip(".,()"))
