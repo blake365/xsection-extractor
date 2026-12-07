@@ -1,10 +1,12 @@
 # Release data quality
 
-Known quality issues in the data `bsgx release` produces, as of commit 44ecb4d
-(2026-12-06). Measured on the public release (14 sections from three USGS
-folios, `~/bsg-cross/release`) and, for other kinds of sheet, on the local
-not-for-distribution build (24 sections, `~/bsg-cross/release-local`).
-Reproduce the per-section numbers with:
+Known quality issues in the data `bsgx release` produces, as of 2026-12-07
+(first written at commit 44ecb4d; remeasured after the Moab maps and the
+review-queue work). Measured on the public release (14 sections from three
+USGS folios, `~/bsg-cross/release`) and, for other kinds of sheet, on the
+local not-for-distribution build with everything in it (47 sections,
+`bsgx release --include-unverified --include-unidentified`,
+`~/bsg-cross/release-local`). Reproduce the per-section numbers with:
 
     uv run python tools/release_quality.py ~/bsg-cross/release
 
@@ -34,6 +36,36 @@ Named % is the share of polygon area whose unit has a name from the legend.
 Bias is the mean of section elevation minus 3DEP. Faults are lines typed as
 faults; every other boundary on these strips is "contact or fault, not
 distinguished".
+
+## Held out: sections with no identified unit
+
+18 of the 47 sections that pass or need review have no map unit on any
+polygon. They are placed on the ground and checked against 3DEP, but what
+they hold is shapes: every polygon is an unidentified unit of its own colour.
+`bsgx release` holds them out (`--include-unidentified` adds them; the
+manifest lists them). Five are from licence-verified USGS sheets and had been
+in the public release built after the Moab work: I-2088 A, B, C and C-97-A A,
+B. In the local build:
+
+| Section | Kind | QA | Polygons | Unidentified units | Raggedness |
+|---|---|---|---|---|---|
+| I-2088 A, B, C | colour scan | review | 171, 118, 91 | 141, 101, 89 | 135, 79, 57 |
+| Map 74 A | colour scan | review | 145 | 143 | 187 |
+| M-171 A, B | colour scan | review | 108, 49 | 104, 49 | 98, 43 |
+| M-169 A, B | colour scan | pass, review | 26, 9 | 24, 9 | 53, 28 |
+| C-97-A A, B | line scan, 1:100k | review, pass | 9, 4 | 9, 4 | 29, 16 |
+| Black Mountain, Skyland, Fruitland A | line scans | pass, pass, review | 10, 8, 13 | 10, 5, 12 | 17, 15, 16 |
+| M-180 A–E | vector fills | pass | 65, 152, 148, 222, 60 | 8–13 | 48–74 |
+
+Two different failures. On the scans no legend is read and no label matched,
+and patterned units (I-2088's hatching, Map 74's stipples) are cut into a
+hundred slivers: these need a legend read (as the folios get from the vision
+model) and segmentation that survives patterns (issue 3). On M-180 the
+polygons are the plate's own fills (8–13 colours a section) and only the
+legend is missing: the legend reader finds no entry on any of its three
+plates, so there is nothing to match colours or labels to. The other UGS
+vector quads (M-181, M-183, M-240) are 98–100% named, from their legend fill
+colours.
 
 ## Issues, most serious first
 
@@ -65,8 +97,9 @@ In the public release they cover 0–45% of a section's area (Asheville S6 45%,
 Mount Mitchell S3 42%; median 10%). Each unlabelled fill colour becomes its own
 unit, and a strip's colours vary slightly, so one real unit can appear as
 several: the folio GeoPackages hold 43 (Asheville), 46 (Mount Mitchell) and 12
-(Pisgah) unidentified units. In the local build: Skyland 100% (no labels read from the
-scan), OF-97-04 58%. Causes: no label was read inside the region (labels sit
+(Pisgah) unidentified units. In the local build, among sections with any
+unit identified: GMS-13 D 74%, OF-97-04 57%, MS-36 24% (the sections with
+none are held out, above). Causes: no label was read inside the region (labels sit
 above the surface over the unit they name, and thin units carry the label);
 the region is a fragment from issue 1 or 3; thin units drawn as hatched bands
 aren't regions of their own (`LESSONS.md`).
@@ -78,8 +111,9 @@ drawn with coarse patterns region edges follow the pattern, not the contact:
 Pisgah S3 between 20 and 32 km is broken into irregular blobs inside the
 Henderson granite. Raggedness (perimeter per square-root area, on paper) is
 highest among folio strips for Pisgah S3 (38) and Mount Mitchell S3 (36),
-against 16–30 for the rest; on scans in the local build it reaches 72
-(OF-14-14) and 60 (MS-36). The measure also grows with the number of units
+against 16–30 for the rest; on scans in the local build it reaches 71
+(OF-14-14) and 60 (MS-36), and 98–187 on the held-out colour scans (M-171 A,
+I-2088 A, Map 74). The measure also grows with the number of units
 (vector plates, whose edges are exact, range 13–45), so compare like with
 like. Contacts on these sections are polygon edges, so they
 are ragged too.
@@ -120,9 +154,10 @@ fault symbol, so its strips aren't searched. Vector plates (local build) do dist
 ### 7. Polygons in the JSON records can be invalid
 
 The JSON records round coordinates to 0.1 m, which can make a thin ring cross
-itself: 7 polygons in the local build's vector sections (MS-35, MS-38 A and B,
-GMS-14 B), none in the public release. The GeoPackages store full precision
-and all 957 section polygons there are valid. Fix: validate after rounding (or
+itself: 19 polygons in the local build's vector sections (M-180 A–E 8, M-181 A
+and C 4, MS-38 A and B 5, MS-35 1, GMS-14 B 1), none in the public release.
+The GeoPackages store full precision and all section polygons there are valid
+(259 in the public release, 2,271 in the local build). Fix: validate after rounding (or
 round less) in `release.py`.
 
 ### 8. Review sections are in the release
@@ -167,11 +202,14 @@ asks again and can name units and find faults differently
 
 ## Ranked fixes
 
-1. Choose the clustering among several seeds by agreement with the labels
+1. Units on the held-out sections: read M-180's legend (five passing vector
+   sections whose fills are exact, the cheapest gain), then a legend read and
+   labels for scanned quads. 18 sections wait on this.
+2. Choose the clustering among several seeds by agreement with the labels
    (issue 1). Largest effect on named area, unidentified units and contacts.
-2. Validate JSON polygons after rounding (issue 7). Small.
-3. Find the source of the folio strips' +48 m bias (issue 5): sea-level
+3. Validate JSON polygons after rounding (issue 7). Small.
+4. Find the source of the folio strips' +48 m bias (issue 5): sea-level
    placement and the strips' line widths are the first suspects.
-4. Fault detection fixes in `FAULT_DETECTION.md` (issue 6).
-5. A hand-checked set of unit names for a few strips, to measure how often the
+5. Fault detection fixes in `FAULT_DETECTION.md` (issue 6).
+6. A hand-checked set of unit names for a few strips, to measure how often the
    vision-read labels and legends are wrong (issue 4).

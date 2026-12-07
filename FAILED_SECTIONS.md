@@ -1,27 +1,70 @@
 # Failed sections
 
-Why each section that fails QA fails, as of 2026-12-07 (after the overnight
-work on the Moab held-out maps; the first version of this file, at 3f22d4a,
-covered 11 failures). Moab's failures are in MOAB_BASELINE.md.
+Why each section that fails QA fails, as of 2026-12-07 (after the review-queue
+work: lettering off scanned surfaces, constant offsets named, section scales;
+the first version of this file, at 3f22d4a, covered 11 failures). It covers
+the tuned areas (Glenwood, Asheville) and the Moab held-out maps; how Moab
+got from its baseline to here is in MOAB_BASELINE.md.
 Numbers come from `bsgx status` and the records in
 `~/bsg-cross/out/<ngmdb_id>/<sha16>/<label>.json`; each record has its QA plot
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 33 sections, 19 pass, 10 need review, 2 have no trace and 2 fail. Both
-failures are in the Asheville area.
+Of 59 sections on 28 maps, 30 pass, 17 need review, 3 have no trace and 9
+fail.
+
+| | Pass | Review | No trace | Fail |
+|---|---|---|---|---|
+| Tuned areas (33 sections) | 19 | 10 | 2 | 2 |
+| Moab held-out (26 found of 33 printed) | 11 | 7 | 1 | 7 |
 
 QA recap (`check.py`): the section's land surface is compared with 3DEP along
 its trace. A pass needs shape correlation r ≥ 0.97 (0.90 at 1:100k and
 smaller), a best along-line offset within 2.5 mm of map (±60 m at 1:24k,
-±312 m at 1:125k), and RMSE within 1 mm of map (410 ft at 1:125k) or 5% of the
-relief. Review takes r ≥ 0.85, or low relief (under 0.25 in of paper: 500 ft
-at 1:24k, 2,600 ft at 1:125k) with RMSE in limits.
+±312 m at 1:125k), and RMSE within 1 mm of map (79 ft at 1:24k, 410 ft at
+1:125k) or 5% of the relief. Review takes r ≥ 0.85, or low relief (under
+0.25 in of paper: 500 ft at 1:24k, 2,600 ft at 1:125k) with RMSE in limits.
+Where over half the squared error is one constant offset, the record's
+reasons say so and give the RMSE without it ("bias" below, at the best
+offset).
 
-| Section | r raw / at best offset | Best offset | RMSE | Bias | Relief | Cause |
+| Section | r at best offset | Best offset | RMSE | Bias | Relief | Cause |
 |---|---|---|---|---|---|---|
-| Bat Cave (55053) A | 0.82 / 0.84 | −90 m | 533 ft | +453 ft | 1,661 ft | Sits high; trace off the ridges? |
-| Pisgah (2349) S2 | 0.78 / 0.79 | +670 m | 435 ft | +415 ft | 1,189 ft | Low relief, high, coarse |
+| Bat Cave (55053) A | 0.845 | −90 m | 529 ft | +456 ft | 1,661 ft | Sits high; trace off the ridges? |
+| Pisgah (2349) S2 | 0.787 | +670 m | 435 ft | +400 ft | 1,189 ft | Low relief, high, coarse |
+| Bulletin 841 (20507) A, C, C | 0.02–0.80 | −760 to −800 m | 397–1,243 ft | −194 to −1,053 ft | 2,530 ft | Not sections: columnar sections on a turned copy |
+| Bulletin 863 (21035) B | −0.152 | +800 m | 310 ft | +80 ft | 555 ft | Map not georeferenced; low relief |
+| Bulletin 908 (21089) A | 0.077 | −700 m | 284 ft | −129 ft | 484 ft | Map not georeferenced; trace by line length |
+| Bulletin 908 (21089) C | 0.347 | +720 m | 798 ft | −534 ft | 2,110 ft | Map not georeferenced; trace by line length |
+| Bulletin 908 (21089) E | 0.401 | −610 m | 585 ft | −63 ft | 1,976 ft | Map not georeferenced; trace by letter positions |
+
+## The Moab Bulletins (841, 863, 908): maps the georeferencing can't place
+
+All seven Moab failures are on three USGS Bulletins of the 1930s–40s, each
+mapping a district (not a quadrangle) at 1:62,500 on a township-and-range
+grid with few latitude and longitude labels. Not re-diagnosed section by
+section; what the records show is common to all of them:
+
+- **No map face.** Every one is georeferenced from `content_edges`: the
+  rectangle where dense content stops, sized to the NGMDB bounds. For a map
+  of an irregular district that rectangle is not the bounds' rectangle. None
+  has graticule labels read (`graticule` is empty in all seven records).
+  Township-and-range georeferencing is the missing piece (PLAN.md).
+- **Weak traces.** Four of the seven are traced by the only straight line of
+  the section's length or by two letter positions (841 A; 908 A, C, E), the
+  rest by vision-read letters. With the map misplaced, none can be judged.
+- **Bulletin 841's three are not sections.** The plate prints columnar
+  sections; on the copy turned 270° their number columns fit as elevation
+  axes. They should be rejected before QA, not fail it.
+- **Axes.** Tesseract misreads these plates' ticks (Bulletin 863: "$,000",
+  "40007"); the axes that are read skip ticks (908 C: 6000, 3000, 2000,
+  1000).
+- Bulletin 908's scan has a darker strip (a fold) that reads as ink joined to
+  the section: a tower thousands of feet high on its sections' surfaces,
+  lower since lettering came off the surface but still there on A and C.
+
+Bulletin 951's four sections and most of Bulletin 863's seven aren't found at
+all.
 
 ## Was: GMS-13 D, a trace too short
 
@@ -42,8 +85,9 @@ labels are too faint for Tesseract but a vision model reads them, which puts
 the page at 0.50; the content rectangle had also taken in the section under
 the map, so the face now comes from the labels (moved 6.7 in), snapped to
 the skewed, faint neatline where that keeps the face's size. Shapes agree
-(r 0.84) but the section sits 450 ft above 3DEP, more toward the east, the
-same with any face tried. The drawing's ridges (3,650 ft at Marshall Ridge)
+(r 0.845) but the section sits 456 ft above 3DEP, more toward the east, the
+same with any face tried: 456 of its 529 ft RMSE is that offset (269 ft
+without it). The drawing's ridges (3,650 ft at Marshall Ridge)
 stand higher than any ground along the trace, so the trace may run beside
 the ridges rather than over them.
 
@@ -80,7 +124,8 @@ pair whose spacing is off, but now only after every other trace finder.
 A real strip, read the right way round, with sea level from its own rule. It
 has 1,189 ft of relief over 20 km, is drafted coarser than the ground (it has
 no peak where 3DEP has one at 5.7 km), and sits about 400 ft high (every
-Pisgah strip runs high: S1 +315, S3 +211, S4 +158 ft). Low relief would send it
+Pisgah strip runs high: S1 +315, S3 +211, S4 +158 ft); without that offset
+its RMSE is 170 ft. Low relief would send it
 to review, but its RMSE, 435 ft, is 25 ft over the 410 ft limit, and the
 best-offset search, with so flat a profile to work on, ends at +670 m.
 
@@ -100,19 +145,47 @@ Pisgah S1 also went from review to pass on the trimming (r 0.896 → 0.946).
 
 ## Not failing, not passing
 
+Tuned areas:
+
 | Section | Status | Why |
 |---|---|---|
 | Asheville (2316) S1 | review | r 0.896, just under 0.90; RMSE 192 ft; low relief (1,860 ft) |
 | Asheville (2316) S2 | review | Printed upside down; r 0.878, RMSE 268 ft, low relief (1,778 ft) |
-| Asheville (2316) S6 | review | No sea-level rule at either end, so it sits 1,309 ft high (RMSE 1,315 ft); r 0.886 keeps it in review. Asheville's strips are drawn to different depths (0.035–0.105 in below sea level), so none can be borrowed |
+| Asheville (2316) S6 | review | No sea-level rule at either end, so it sits 1,309 ft high (RMSE 1,315 ft, 123 ft without the offset); r 0.886 keeps it in review. Asheville's strips are drawn to different depths (0.035–0.105 in below sea level), so none can be borrowed |
 | Mount Mitchell (2325) S2 | review | Printed upside down; r 0.793, RMSE 230 ft, low relief (1,285 ft) |
 | Mount Mitchell (2325) S5 | review | r 0.858, RMSE 286 ft, low relief (1,845 ft) |
-| Cattle Creek OF-14-14 A | review | r 0.995, RMSE 126 ft, but fits best 70 m along the line (limit ±60). Plate 2 is printed at ~94% |
+| Cattle Creek OF-14-14 A | review | r 0.998, RMSE 93 ft, but fits best −110 m along the line (limit ±60). Plate 2 is printed at ~94% |
 | GMS-14 A | review | 222 ft of relief: r 0.865 is weak evidence; RMSE 52 ft |
-| Fruitland A | review | Vision-read trace; r 0.994, RMSE 107 ft (limit 5% of 1,342 ft relief), 96 ft low |
-| C-97-A A | review | 1:100k scan; bent line followed as a track; r 0.963 at +450 m (limit ±250), 299 ft high |
+| GMS-13 D | review | r 0.878, RMSE 200 ft; fits best at the +800 m search limit, so something along the line is still off |
+| Fruitland A | review | Vision-read trace; r 0.994, RMSE 107 ft (limit 79), nearly all an offset: 94 ft low, 51 ft without it |
+| C-97-A A | review | 1:100k scan; bent line followed as a track; r 0.963 at +450 m (limit ±250); 301 ft high (RMSE 357 ft, 192 without the offset) |
 | C-97-A C | needs trace | The polyline tracer doesn't reach C′ from C |
 | Oteen E | needs trace | No E–E′ line found on the face |
 
-Fixed since the first version: Skyland A passes (vision trace, r 0.971);
-Black Mountain A passes; C-97-A B passes (r 0.986, −30 m).
+Moab held-out:
+
+| Section | Status | Why |
+|---|---|---|
+| I-2088 A | review | r 0.984, RMSE 79.4 ft against a limit of 78.7; fits at +10 m. A pass in all but the last foot |
+| I-2088 B | review | r 0.976, RMSE 80 ft (limit 79); between 10.4 and 11.5 km the section sits about 300 ft below 3DEP (misread or drawn so: not checked) |
+| I-2088 C | review | r 0.995, RMSE 63 ft, but fits best −230 m along the line (limit ±60) |
+| I-2088 D | needs trace | No D–D′ line placed |
+| Map 74 A | review | r 0.931 (was 0.893 with lettering on the surface); 230 ft high (RMSE 256 ft, 112 without the offset). Georeferenced from labelled outline corners |
+| M-169 B | review | Drawn at 1:37,500, true scale ("reduced to 1:37,500" printed under it). Right shape (r 0.973) but 203 ft above 3DEP, unexplained: RMSE 205 ft, 32 without the offset. Trace 3.5% longer than the section; fits best −110 m; 450 ft of relief. Its body is cut at 1,000 ft where the drawing runs to −14,000 (the left axis's lower ticks weren't read) |
+| M-171 A | review | r 0.975, RMSE 80 ft (limit 79). Two label pockets are still on the surface, and the east third is drawn about 100 ft below 3DEP |
+| M-171 B | review | r 0.967, RMSE 154 ft; fits best +180 m (limit ±60); pixel trace 5% shorter than the section |
+
+Fixed since the first version: Skyland A passes (vision trace, r 0.972);
+Black Mountain A passes; C-97-A B passes (r 0.986, +10 m).
+
+## Wider than any one section
+
+- **No units on most scans.** 18 of the 47 passing or review sections have no
+  map unit on any polygon: the eight Moab sections read from pixels, M-180's
+  five vector sections, C-97-A's two, and the three NCGS scanned quads that
+  are placed. They pass QA on position and are held out of the release
+  (DATA_QUALITY.md).
+- **Bodies cut short.** On 11 pixel-read sections the right axis reads
+  deeper than the left, and the body is cut at the left axis's lowest read
+  tick (I-2088 A and B stop at 1,000 ft where the right axis runs to sea
+  level; M-169 B above).

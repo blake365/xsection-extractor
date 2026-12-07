@@ -424,3 +424,55 @@
 - A dark-pixel trace between OCR letters can be the right line but stop
   short where the line crosses dark units (GMS-13 D: 0.78 of the section).
   Follow a short straight trace on along its ink before trusting its length.
+
+## Lettering on scanned surfaces, section scales, bias
+
+- Unit labels joined to the land surface by leader lines, and arrows pointing
+  at it, are part of the section's connected ink, so the top edge climbs over
+  them (M-171 A: eight bumps of 100–300 ft; I-2088 C: a "BEND IN SECTION"
+  marker read as a 1,250 ft tower). Masking the words OCR read doesn't cure
+  it: the leader stays, and half the labels aren't read. What sets lettering
+  apart from a hill is sky under it: paper that connects round it to the sky
+  above. The surface is that sky's floor.
+- Following the sky needs guards. An uncoloured drawing is paper inside, and
+  a faint surface line has gaps (GM 202-NW dropped 300 columns onto hatch
+  marks in a trial): follow the sky only down to just below the lowest ground
+  within 0.3 in, and lower a stretch only when it is narrow and its new floor
+  is ink. Under lettering the sky stands on the surface line; inside a section
+  it runs down to the limit.
+- A masked label lying on the surface line opens a way through it (a trial
+  that masked every read label cost OF-97-04, MS-36 and OF-98-03 their fit).
+  Put such a label back as ink, unless there is paper under its box: that is a
+  label held above the ground by two leaders, and left in it closes the pocket
+  beneath them.
+- Pale units pass for paper. "Any paper under the edge is sky" would drop the
+  surface through a thin pale surficial unit; the paper has to connect to the
+  sky. So a pocket closed by an unread label and its two leaders stays (M-171
+  A's "Jms").
+- A correct reading can score worse. M-171 A's east third is drawn about
+  100 ft below 3DEP, and the label bumps there stood nearer the ground than
+  the surface does: one version of the fix scored 76 ft, the more complete one
+  80. Judge a change to the surface reader on the images and across every
+  section, not on one section's RMSE.
+- A section can be drawn at another scale than its map. M-169 B says "This
+  cross-section reduced to 1:37,500. Vertical and horizontal scales are
+  equal." on a 1:24,000 quad; measured against the map's scale its vertical
+  exaggeration read 0.65 and its length 0.62 of its trace. A non-round VE
+  means a wrong scale somewhere, not only a wrong page scale: look for a note
+  under the section. The note is set too small for the page OCR at 300 dpi
+  (it read "to", "scales equal."); the strip under the section at 400 dpi
+  reads it.
+- In eight non-passing sections more than half the squared error is one
+  constant offset (M-169 B: 204 of 206 ft; Bat Cave 453 of 533; Pisgah S2 415
+  of 435). A profile that is the right shape at the wrong height is a
+  different fault from a wrong shape (sea level, a tick misread, a trace
+  beside the ridge instead of over it), so the QA reasons say which.
+- The left axis often reads fewer ticks than the right, and a pixel-read
+  section's body is cut at the left axis's lowest read tick: I-2088 A stops at
+  1,000 ft where the right axis runs to sea level, M-169 B at 1,000 ft where
+  the drawing runs to −14,000 (11 sections; not fixed yet).
+- A QA pass says where a section is, not what is in it. 18 of the 47 passing
+  or review sections have no unit on any polygon: every Moab section read
+  from pixels, M-180's five vector sections, C-97-A's two and the NCGS
+  scanned quads. Unit naming was built on the Glenwood CGS plates and the
+  folios and hasn't been taken further. The release holds such sections out.

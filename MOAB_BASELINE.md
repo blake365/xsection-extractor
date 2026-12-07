@@ -117,3 +117,21 @@ Also found: the Tesseract TSV parser lost every row after a word that is a
 Still failing on the tuned maps: Pisgah S2 (unchanged) and Bat Cave A (now
 read at the right page scale from vision-read corner labels, but 450 ft
 high); see FAILED_SECTIONS.md.
+
+## After the review-queue work (2026-12-07, day)
+
+Counts unchanged: 11 pass, 7 review, 7 fail (4 real, 3 false on Bulletin
+841), 1 untraced. What moved inside them:
+
+- Lettering joined to the land surface is taken off scanned sections: I-2088
+  C RMSE 100 → 63 ft (a "BEND IN SECTION" marker had read as a tower), Map 74
+  A r 0.893 → 0.931, M-171 A 82 → 80 ft, I-2088 A 81 → 79 ft and B 83 → 80 ft
+  (limit 79: all three still review, by a foot).
+- M-169 B is drawn at 1:37,500 ("reduced to 1:37,500" under it), which is now
+  read: its vertical exaggeration is 1.01, not 0.65. It still sits 203 ft
+  above 3DEP.
+- None of the eight Moab sections read from pixels, nor M-180's five vector
+  sections, has a unit on any polygon: 13 of Moab's 18 passing or review
+  sections are positions without geology, and the release holds them out.
+
+Per-section causes for everything not passing are in FAILED_SECTIONS.md.

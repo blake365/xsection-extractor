@@ -65,9 +65,12 @@ re-editions of the same quad.
 
 ### QA thresholds (provisional)
 
-At the best along-line offset within ±800 m: pass if offset ≤ 60 m (2.5 mm at
-1:24k), r ≥ 0.97 and RMSE ≤ max(80 ft, 5% of relief); review if r ≥ 0.85;
-otherwise fail. Tune these on the Glenwood pilot by looking at the plots.
+In `check.py`, in millimetres on the map so they scale with it. At the best
+along-line offset within ±800 m: pass if the offset is within 2.5 mm (60 m at
+1:24k, 312 m at 1:125k), r ≥ 0.97 (0.90 at 1:100k and smaller) and RMSE ≤
+max(1 mm of map, 5% of relief) (79 ft at 1:24k); review if r ≥ 0.85, or if
+relief is under 0.25 in of paper and the RMSE is in limits; otherwise fail.
+Still to be tuned by looking at the plots.
 
 ### Pilot
 
@@ -540,3 +543,41 @@ Next: axis ticks read with the vision model where Tesseract can't (Bulletin
 863); township-and-range georeferencing for the Bulletins; a length check
 for pixel traces that knows about separate plates; why Bat Cave A sits 450
 ft high and GMS-13 D fits best 800 m along its line.
+
+### 2026-12-07 (day): the review queue: lettering, offsets, section scales, release gate
+
+Worked from a read of LESSONS.md, FAILED_SECTIONS.md and DATA_QUALITY.md
+against the records. Every map rechecked; statuses unchanged at 30 pass, 17
+review, 9 fail, 3 untraced (tuned 19, 10, 2, 2; Moab 11, 7, 7, 1).
+
+- Lettering on scanned surfaces (`raster._under_lettering`): unit labels on
+  leader lines and arrows touching the land surface were read as ground.
+  Where the sky reaches under the top edge, the surface is the sky's floor;
+  guarded against gaps in a faint surface line and labels lying on it. All 25
+  pixel-read sections equal or better against 3DEP (I-2088 C RMSE 100 → 63
+  ft, Map 74 r 0.893 → 0.931); M-171 A, I-2088 A and B end within a foot or
+  two of the 79 ft pass limit and stay in review.
+- QA reasons name a constant offset when it is over half the squared error
+  (eight sections), with the RMSE left without it.
+- A section's own scale is read when printed under it (M-169 B: "reduced to
+  1:37,500"; VE 0.65 → 1.01) and used for the trace's expected length.
+- `bsgx release` holds out sections with no unit on any polygon
+  (`--include-unidentified` adds them). The public release is back to 14
+  sections from the three folios; five USGS scan sections that had got in
+  after the Moab work (I-2088 A–C, C-97-A A and B) are held.
+- Found, not fixed: 18 of the 47 passing or review sections have no unit at
+  all (every Moab pixel section, M-180's five vector sections, C-97-A, the
+  NCGS scanned quads; M-180's legend isn't read on any plate). On 11
+  pixel-read sections the body is cut at the left axis's lowest read tick
+  though the right axis reads deeper. M-169 B's 203 ft offset is unexplained.
+- Docs: FAILED_SECTIONS.md now covers Moab's failures (all seven on the
+  three Bulletins, none georeferenced); DATA_QUALITY.md remeasured on the
+  rebuilt releases (local build 47 sections); LESSONS.md has the new ones.
+  `tools/release_quality.py` no longer stops on a section whose repaired
+  polygons leave a stray line.
+
+Next options: units for the 18 held-out sections, starting with M-180's
+legend (five passing vector sections); the deeper-axis fix for cut-off
+bodies; then the earlier list (vision-read axis ticks and township-and-range
+georeferencing for the Bulletins, Bat Cave A's 456 ft, GMS-13 D at +800 m).
+
