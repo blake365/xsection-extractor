@@ -763,3 +763,12 @@ from letter positions; then a third held-out region, since most of what is
 left on Death Valley is single maps (a blurred scan, a faint print) and not
 a class of failure.
 
+### 2026-12-07 (evening, later): release rebuilt
+
+- `bsgx release` rebuilt at 0b686b2: 39 sections from 12 USGS sources in the
+  public build (20 from 5), 17 pass and 22 review; 69 from 32 in the local
+  build. DATA_QUALITY.md remeasured.
+- Three review sections in the public build fit at or near the end of the
+  800 m search (Bulletin 841 C, SIM-3151 C, PP 413 D): DATA_QUALITY.md,
+  issue 8. Nothing holds such sections out yet.
+

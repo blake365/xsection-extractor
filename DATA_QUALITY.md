@@ -2,11 +2,12 @@
 
 Known quality issues in the data `bsgx release` produces, as of 2026-12-07
 (first written at commit 44ecb4d; remeasured after the Moab maps, the
-review-queue work and units on scans). Measured on the public release (20
-sections from five USGS sources: the 14 folio sections, I-2088 A-C and C-97-A
-A-C; `~/bsg-cross/release`) and, for other kinds of sheet, on the local
-not-for-distribution build with everything in it (48 sections,
-`bsgx release --include-unverified --include-unidentified`,
+review-queue work, units on scans, and the Death Valley maps, at 0b686b2).
+Measured on the public release (39 sections from twelve USGS sources: the 14
+folio sections, I-2088, C-97-A, Bulletin 841, and seven Death Valley sheets;
+`~/bsg-cross/release`) and, for other kinds of sheet, on the local
+not-for-distribution build with everything in it (69 sections from 32
+sources, `bsgx release --include-unverified --include-unidentified`,
 `~/bsg-cross/release-local`). Reproduce the per-section numbers with:
 
     uv run python tools/release_quality.py ~/bsg-cross/release
@@ -32,12 +33,34 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | Pisgah S1 | pass | 0.946 | 114 | −80 | 96 | 14 | 95 | 5 (4) | 0 |
 | Pisgah S3 | pass | 0.993 | 81 | −200 | 64 | 25 | 80 | 20 (8) | 0 |
 | Pisgah S4 | pass | 0.935 | 93 | −230 | 48 | 7 | 100 | 0 (0) | 0 |
-| I-2088 A | review | 0.984 | 24 | 10 | 12 | 70 | 99 | 1 (9) | 2 |
-| I-2088 B | review | 0.976 | 24 | −10 | 0 | 78 | 99 | 1 (8) | 1 |
-| I-2088 C | review | 0.995 | 19 | −230 | 7 | 75 | 83 | 17 (34) | 4 |
+| I-2088 A | pass | 0.987 | 21 | −20 | 9 | 54 | 99 | 1 (9) | 2 |
+| I-2088 B | pass | 0.978 | 23 | −10 | −1 | 70 | 99 | 1 (7) | 1 |
+| I-2088 C | review | 0.995 | 19 | −210 | 8 | 54 | 84 | 16 (27) | 2 |
 | C-97-A A | review | 0.960 | 107 | 50 | 88 | 8 | 100 | 0 (0) | 0 |
-| C-97-A B | pass | 0.986 | 56 | 30 | 22 | 8 | 100 | 0 (0) | 0 |
+| C-97-A B | pass | 0.987 | 53 | −60 | 21 | 8 | 100 | 0 (0) | 0 |
 | C-97-A C | pass | 0.993 | 49 | 20 | 24 | 8 | 90 | 10 (6) | 0 |
+| Bulletin 841 C | review | 0.887 | 82 | −800 | 32 | 2 | 100 | 0 (0) | 0 |
+| I-2201 A | pass | 0.999 | 12 | 30 | 4 | 85 | 95 | 5 (20) | 6 |
+| I-2201 B | pass | 0.992 | 31 | −20 | 9 | 77 | 76 | 24 (26) | 11 |
+| OF-90-25 A | review | 0.953 | 74 | −30 | −11 | 58 | 0 | 5 (20) | 3 |
+| OF-90-25 B | pass | 0.996 | 22 | −10 | −6 | 59 | 0 | 5 (19) | 10 |
+| Bulletin 1181-L A | review | 0.898 | 56 | 130 | 39 | 12 | 74 | 26 (3) | 3 |
+| Bulletin 1181-L B | review | 0.984 | 36 | 280 | 64 | 17 | 76 | 24 (5) | 7 |
+| Bulletin 1181-L C | review | 0.989 | 22 | 190 | 47 | 11 | 79 | 21 (3) | 4 |
+| Bulletin 1181-L D | review | 0.924 | 21 | −10 | 14 | 3 | 100 | 0 (0) | 7 |
+| PP 413 A | review | 0.971 | 112 | −230 | 74 | 42 | 72 | 28 (23) | 8 |
+| PP 413 B | review | 0.976 | 131 | 290 | 61 | 35 | 77 | 23 (17) | 8 |
+| PP 413 C | review | 0.973 | 161 | 160 | 79 | 27 | 75 | 25 (21) | 4 |
+| PP 413 D | review | 0.958 | 198 | −730 | 129 | 35 | 19 | 81 (20) | 3 |
+| PP 454-J A | review | 0.915 | 101 | 70 | 94 | 33 | 36 | 64 (23) | 7 |
+| SIM-3151 A | pass | 0.998 | 27 | −110 | 25 | 49 | 98 | 2 (2) | 3 |
+| SIM-3151 B | review | 0.998 | 71 | −240 | 68 | 44 | 98 | 2 (2) | 10 |
+| SIM-3151 C | review | 0.981 | 146 | 800 | 106 | 98 | 95 | 5 (3) | 11 |
+| SIM-3151 D | review | 0.998 | 60 | 90 | −54 | 79 | 99 | 1 (1) | 9 |
+| SIM-3151 E | review | 0.989 | 95 | 90 | 84 | 148 | 88 | 12 (2) | 24 |
+
+OF-90-25's units have symbols read from the section (95% of its area) but no
+names: its legend is an uncoloured correlation chart that isn't read.
 
 Named % is the share of polygon area whose unit has a name from the legend.
 Bias is the mean of section elevation minus 3DEP. Faults are lines typed as
@@ -55,12 +78,17 @@ section area with a named unit, in the local build:
 
 | Section | Kind | Polygons (were) | Named % | How |
 |---|---|---|---|---|
-| I-2088 A, B, C | colour scan | 70, 78, 75 (172, 130, 91) | 99, 99, 83 | labels 77-88%, same colour as a labelled region 4-16% |
+| I-2088 A, B, C | colour scan | 54, 70, 54 (172, 130, 91) | 99, 99, 84 | labels 81-92%, same colour as a labelled region 0-13% |
 | C-97-A A, B, C | line scan, 1:100k | 8, 8, 8 | 100, 100, 90 | labels |
 | M-171 A, B | colour scan | 128, 52 (138, 59) | 76, 80 | labels, colour |
 | M-169 A, B | pale colour scan | 29, 31 | 39, 71 | labels, colour |
 | Map 74 A | colour scan | 141 (145) | 69 | labels, colour |
-| Skyland, Black Mountain, Fruitland A | line scans | 8, 10, 14 | 100, 88, 87 | labels |
+| Black Mountain, Skyland, Fruitland A | line scans | 8, 10, 20 | 100, 88, 91 | labels |
+| I-2201 A, B | colour scan | 85, 77 | 95, 76 | labels |
+| PP 413 A, B, C, D | colour scan, 1:62,500 | 42, 35, 27, 35 | 72, 77, 75, 19 | labels, colour |
+| Bulletin 1181-L A, B, C, D | colour scan, sections 1.7 to 3 in long | 12, 17, 11, 3 | 74, 76, 79, 100 | labels |
+| PP 454-J A | colour scan, blurred | 33 | 36 | labels |
+| OF-90-25 A, B | line scan | 58, 59 | 0 (95% with a symbol) | labels; legend not read |
 
 How, and how far to trust it:
 
@@ -121,8 +149,8 @@ initialisation.
 ### 2. Unidentified units
 
 Polygons with no unit get `MapUnit` `UNID1`, `UNID2`, … per fill colour.
-In the public release they cover 0–45% of a section's area (Asheville S6 45%,
-Mount Mitchell S3 42%; median 10%). Each unlabelled fill colour becomes its own
+In the public release they cover 0–81% of a section's area (PP 413 D 81%,
+PP 454-J A 64%, Asheville S6 45%; median 8%). Each unlabelled fill colour becomes its own
 unit, and a strip's colours vary slightly, so one real unit can appear as
 several: the folio GeoPackages hold 43 (Asheville), 46 (Mount Mitchell) and 12
 (Pisgah) unidentified units. In the local build: GMS-13 D 74%, M-169 A 61%,
@@ -161,8 +189,8 @@ would carry into every unit name on that map.
 
 ### 5. Vertical position: the folio strips sit high
 
-Every released section passed or nearly passed the shape test against 3DEP,
-but the folio strips sit above the ground: bias median +48 m, positive on 11
+The folio strips pass or nearly pass the shape test against 3DEP,
+but they sit above the ground: bias median +48 m, positive on 11
 of 13 strips (Asheville S6 excluded), from −63 to +97 m. Asheville S6 is
 +399 m: it has no sea-level rule at either end and Asheville's strips are drawn
 to different depths, so its sea level is the body's end (it is in review).
@@ -184,20 +212,26 @@ fault symbol, so its strips aren't searched. Vector plates (local build) do dist
 ### 7. Polygons in the JSON records can be invalid
 
 The JSON records round coordinates to 0.1 m, which can make a thin ring cross
-itself: it did for 20 polygons of 1,642 in the local build and one in the
-public release (I-2088 A). Fixed: such a polygon is now written to 0.01 m, or
-0.001 m, whichever first leaves it valid; one polygon (M-181 C, local build)
-is still invalid in JSON. The GeoPackages store full precision and all
-section polygons there are valid (506 in the public release, 1,642 in the
-local build); the five public GeoPackages pass GDAL's `validate_gpkg.py
---extra --warning-as-error`. Fix: validate after rounding (or
-round less) in `release.py`.
+itself: it did for 20 polygons of 1,642 in an earlier local build. Such a
+polygon is now written to 0.01 m, or 0.001 m, whichever first leaves it
+valid. Three polygons are still invalid in JSON: one each on SIM-3151 B and
+D (public release) and M-181 C (local build). The GeoPackages store full
+precision (1,375 section polygons in the public release, 2,541 in the local
+build). GDAL's `validate_gpkg.py` was last run on the five GeoPackages of the
+earlier public release, which passed; the seven new ones haven't been
+checked.
 
-### 8. Review sections are in the release
+### 8. Review sections are in the release, three of them misplaced
 
-9 of the 20 released sections are `review`, not `pass` (Asheville S1, S2, S6;
-Mount Mitchell S2, S5; I-2088 A, B, C; C-97-A A). Filter on `QAStatus` where
-reliability matters.
+22 of the 39 released sections are `review`, not `pass`. Filter on
+`QAStatus` where reliability matters.
+
+Three of the 22 fit the ground best at or near the end of the ±800 m
+along-line search, so how far off they are isn't known: Bulletin 841 C
+(−800 m; its plate's "sections" may be columnar sections), SIM-3151 C
+(+800 m; the drawing is 1.9 km shorter than its line) and PP 413 D (−730 m,
+19% of its area named). `review` takes any section with r ≥ 0.85, wherever
+it fits. They should probably be held out; nothing does that yet.
 
 ### 9. Section letters can change between releases
 
@@ -217,7 +251,7 @@ between two samples).
 Until 2026-12-07 the images themselves weren't stable: a render's pixels
 depended on what had been rendered before it (LESSONS.md, "Rendering"), so
 adding a step could re-ask the model about an image it had already answered.
-Renders are now the same every time, and `tools/recheck.py` on all 28 maps
+Renders are now the same every time, and `tools/recheck.py` on all 35 maps
 gives the same records run after run.
 
 ### 11. Smaller issues
