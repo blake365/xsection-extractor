@@ -421,3 +421,6 @@
   height), so no pixel column holds it: fit a tilted line. A snap can land on
   a road or scale bar inside the margin; keep the set of snapped edges whose
   face has the size the bounds give.
+- A dark-pixel trace between OCR letters can be the right line but stop
+  short where the line crosses dark units (GMS-13 D: 0.78 of the section).
+  Follow a short straight trace on along its ink before trusting its length.

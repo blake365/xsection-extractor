@@ -34,7 +34,7 @@ from .dem import sample_ft  # noqa: E402
 from .folio import _sea_row, find_strips, is_mirrored, legend_columns, rectify, strip_units  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
-from .vtrace import vision_trace  # noqa: E402
+from .vtrace import extend_line, vision_trace  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
@@ -822,6 +822,31 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             if pts and fallback is None:
                 fallback = (cand, pts, method, score)
         Lp = s["extent_x_pt"][1] - s["extent_x_pt"][0]
+        if trace and trace[2].startswith("pixels") and Lp > 0 and len(trace[1]) == 2 and \
+                LineString(trace[1]).length < 0.95 * Lp:
+            # A straight dark-pixel line shorter than its section may stop
+            # short of a stretch it can't see: follow its ink on outward.
+            ext = extend_line(trace[0].page, trace[1], Lp - LineString(trace[1]).length)
+            if LineString(ext).length > LineString(trace[1]).length + 0.1 * IN:
+                log(f"  {letter}: pixel trace followed on from "
+                    f"{LineString(trace[1]).length / Lp:.2f}× to {LineString(ext).length / Lp:.2f}× the section")
+                trace = (trace[0], ext, trace[2] + "+extended", trace[3])
+        if trace and trace[2].startswith("pixels") and Lp > 0:
+            # A dark-pixel line between OCR letters that's far from the
+            # section's length is suspect (GMS-13 D: 0.78). If the vision-read
+            # letters give a line of the right length, it wins.
+            r0 = LineString(trace[1]).length / Lp
+            if not 0.8 <= r0 <= 1.25:
+                for cand in printed:
+                    hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter, Lp,
+                                       exclude=printed_frames(found, cand))
+                    ratio = hit[1]["length_vs_section"] if hit else None
+                    if ratio is not None and 0.9 <= ratio <= 1.1:
+                        log(f"  {letter}: pixel trace {r0:.2f}× the section's length; "
+                            f"vision-read letters give {ratio:.2f}×")
+                        pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
+                        trace = (cand, pts, "vision_labels", hit[1])
+                        break
         if not trace:
             # Line first: a straight line of the section's length on a map face,
             # confirmed by its end letters read by OCR.

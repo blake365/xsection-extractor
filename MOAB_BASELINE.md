@@ -77,7 +77,7 @@ section. Every change was also scored on the 18 tuned maps.
 | Needs trace | 6 | 1 |
 
 **18 of the 33 printed sections pass or need review** (baseline 2). On the
-tuned maps the same code gives 19 pass, 9 review, 3 fail and 2 untraced
+tuned maps the same code gives 19 pass, 10 review, 2 fail and 2 untraced
 (before tonight: 16, 8, 3, 6).
 
 | Map | Printed | Now |
@@ -114,7 +114,6 @@ What fixed the failure modes above:
 Also found: the Tesseract TSV parser lost every row after a word that is a
 '"' (79 of 137 cached pages); fixed and all pages re-OCR'd.
 
-Still failing on the tuned maps: Pisgah S2 (unchanged), GMS-13 D (a pixel
-trace 1.28× the section's length) and Bat Cave A (now read at the right page
-scale from vision-read corner labels, but 450 ft high); see
-FAILED_SECTIONS.md.
+Still failing on the tuned maps: Pisgah S2 (unchanged) and Bat Cave A (now
+read at the right page scale from vision-read corner labels, but 450 ft
+high); see FAILED_SECTIONS.md.

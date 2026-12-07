@@ -8,8 +8,8 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 33 sections, 19 pass, 9 need review, 2 have no trace and 3 fail. All
-three failures are in the Asheville area.
+Of 33 sections, 19 pass, 10 need review, 2 have no trace and 2 fail. Both
+failures are in the Asheville area.
 
 QA recap (`check.py`): the section's land surface is compared with 3DEP along
 its trace. A pass needs shape correlation r ≥ 0.97 (0.90 at 1:100k and
@@ -20,20 +20,19 @@ at 1:24k, 2,600 ft at 1:125k) with RMSE in limits.
 
 | Section | r raw / at best offset | Best offset | RMSE | Bias | Relief | Cause |
 |---|---|---|---|---|---|---|
-| GMS-13 (87152) D | 0.00 / −0.02 | +780 m | 493 ft | −15 ft | 1,840 ft | Wrong trace |
 | Bat Cave (55053) A | 0.82 / 0.84 | −90 m | 533 ft | +453 ft | 1,661 ft | Sits high; trace off the ridges? |
 | Pisgah (2349) S2 | 0.78 / 0.79 | +670 m | 435 ft | +415 ft | 1,189 ft | Low relief, high, coarse |
 
-## GMS-13 D: a wrong trace
+## Was: GMS-13 D, a trace too short
 
 A regional compilation with five sections stacked tight under the map, and a
 text layer in a font with no Unicode map, so everything is OCR. Section A's
 own ticks aren't read; it used to be framed on D's axis (now refused: another
-section's labelled row sits between). D is found, but its trace is a dark-pixel
-line between two OCR letters that is 1.28× shorter than the section. A
-length check would catch it, but sections on a separate shrunken plate
-legitimately differ in length from their line (M-169 B: 0.64), so one isn't
-applied to these traces yet.
+section's labelled row sits between). D's dark-pixel trace was the right line
+but stopped 22% short of the face's NW corner (r −0.02). A straight pixel
+trace shorter than its section is now followed on along its ink: D is a
+review (r 0.879, RMSE 201 ft) but fits best at the +800 m search limit, so
+something along the line is still off.
 
 ## Bat Cave A: read now, but 450 ft high
 

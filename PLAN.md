@@ -532,10 +532,11 @@ the 13 held-out maps and the 18 tuned ones.
   fail → review); graticule labels read by the vision model where Tesseract
   can't, and a face built from them, snapped to a faint, skewed neatline
   (Bat Cave: page scale 0.36 → 0.50, skipped → fail at r 0.84, 450 ft high).
-  Moab 11 pass and 7 review; tuned maps 19 pass, 9 review, 3 fail, 2
-  untraced.
+  A straight pixel trace shorter than its section is followed on along its
+  ink (GMS-13 D: fail → review). Moab 11 pass and 7 review; tuned maps 19
+  pass, 10 review, 2 fail, 2 untraced.
 
 Next: axis ticks read with the vision model where Tesseract can't (Bulletin
 863); township-and-range georeferencing for the Bulletins; a length check
-for pixel traces that knows about separate plates (GMS-13 D); why Bat Cave A
-sits 450 ft high.
+for pixel traces that knows about separate plates; why Bat Cave A sits 450
+ft high and GMS-13 D fits best 800 m along its line.

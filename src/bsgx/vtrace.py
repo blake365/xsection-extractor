@@ -223,6 +223,36 @@ def straight_between(page: pymupdf.Page, a: tuple, b: tuple, dpi: int = TRACE_DP
     return [to_pt(E0), to_pt(E1)], cov
 
 
+def extend_line(page: pymupdf.Page, pts: list, extra_pt: float, dpi: int = TRACE_DPI) -> list:
+    """A straight trace followed outward from both ends along its ink, each by
+    up to `extra_pt` (for a trace shorter than its section: GMS-13 D's pixel
+    trace stopped 0.22 of the way short of the face's corner). Returns the
+    new ends, or the old ones where no ink continues."""
+    from scipy import ndimage
+
+    from .lines import linework
+    from .raster import render
+
+    a, b = np.asarray(pts[0], float), np.asarray(pts[-1], float)
+    L = float(np.hypot(*(b - a)))
+    if L < 1 or extra_pt <= 0:
+        return pts
+    u = (b - a) / L
+    pad = extra_pt + 0.5 * IN
+    clip = pymupdf.Rect(min(a[0], b[0]) - pad, min(a[1], b[1]) - pad,
+                        max(a[0], b[0]) + pad, max(a[1], b[1]) + pad) & page.rect
+    img = render(page, dpi, clip=clip)
+    k = dpi / 72.0
+    thin, _ = thin_linework(img, dpi)
+    heavy, _ = linework(img)
+    dark = ndimage.binary_dilation(thin | heavy, iterations=1)
+    to_px = lambda p: np.array([(p[0] - clip.x0) * k, (p[1] - clip.y0) * k])  # noqa: E731
+    to_pt = lambda q: [clip.x0 + float(q[0]) / k, clip.y0 + float(q[1]) / k]  # noqa: E731
+    a2 = _follow(dark, to_px(a), -u, extra_pt * k, dpi)
+    b2 = _follow(dark, to_px(b), u, extra_pt * k, dpi)
+    return [to_pt(a2)] + [list(p) for p in pts[1:-1]] + [to_pt(b2)]
+
+
 def _follow(dark: np.ndarray, end: np.ndarray, d: np.ndarray, limit: float, dpi: int) -> np.ndarray:
     """Walk from a line's end along direction d while ink continues (half of
     each 0.1 in step), drifting at most 1.5 px sideways per step and bridging
