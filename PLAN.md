@@ -800,3 +800,21 @@ PP 413 D) should be held out of the release or fixed; SIM-3151 B and D's
 
 Next: a third held-out region.
 
+### 2026-12-07 (late): New Jersey and New York, the third held-out set
+
+- Three areas (`njhighlands`, `adirondack`, `catskill`) and ten USGS sources
+  frozen in d70c63d, page sizes checked first; one baseline run with the
+  code as it stood. NJNY_BASELINE.md has the tables.
+- 24 of 34 printed sections found: 1 pass, 5 review, 14 fail, 4 untraced
+  (Death Valley's baseline: 13 of 28, 0 and 3). 379 vision calls, 16.7
+  minutes; a rerun asked nothing and changed nothing.
+- What cost sections: folio strips over low ground (Passaic and Raritan, 11
+  fails: a wrong sea level with no relief to place them by); ten sections
+  not found (I-2540-A's sheet of sections, PP 287, PP 237); the two 2020s
+  born-digital sheets (no line for three sections, two 2,200 ft high); mine
+  sections read as sections on PP 287.
+- What held: label georeferencing placed OF-90-467 (review, r 0.993) and
+  PP 237; no envelope scans in the set.
+
+Next: these four, in that order, scoring every change on all four sets.
+
