@@ -79,7 +79,7 @@ def compare(t: np.ndarray, sec_ft: np.ndarray, dem_ft: np.ndarray, length_m: flo
         "dem_relief_ft": float(np.ptp(dem_ft[ok])),
     }
     # How far toward A′ the section's profile sits relative to the ground.
-    best = (out["rmse_ft"], 0.0, out["corr"])
+    best = (out["rmse_ft"], 0.0, out["corr"], out["bias_ft"])
     for shift_m in np.arange(-OFFSET_SEARCH_M, OFFSET_SEARCH_M + 1, 10.0):
         shifted = np.interp(t + shift_m / length_m, t, sec_ft, left=np.nan, right=np.nan)
         m = ok & ~np.isnan(shifted)
@@ -87,10 +87,15 @@ def compare(t: np.ndarray, sec_ft: np.ndarray, dem_ft: np.ndarray, length_m: flo
             continue
         e = float(np.sqrt(np.mean((shifted[m] - dem_ft[m]) ** 2)))
         if e < best[0]:
-            best = (e, float(shift_m), float(np.corrcoef(shifted[m], dem_ft[m])[0, 1]))
+            best = (e, float(shift_m), float(np.corrcoef(shifted[m], dem_ft[m])[0, 1]),
+                    float(np.mean(shifted[m] - dem_ft[m])))
     out["best_offset_m"] = best[1]
     out["rmse_at_best_offset_ft"] = best[0]
     out["corr_at_best_offset"] = best[2]
+    # How much of the misfit is the whole profile sitting high or low: a wrong
+    # datum, sea level or tick reading shifts it without changing its shape.
+    out["bias_at_best_offset_ft"] = best[3]
+    out["rmse_unbiased_at_best_offset_ft"] = float(np.sqrt(max(0.0, best[0] ** 2 - best[3] ** 2)))
     return out
 
 
@@ -124,7 +129,13 @@ def reasons(m: dict, scale: int = 24_000) -> list[str]:
         else:
             out.append(f"shape match r={m['corr_at_best_offset']:.3f} below {corr_min}")
     if m["rmse_at_best_offset_ft"] > max(rmse_floor, PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"]):
-        out.append(f"RMSE {m['rmse_at_best_offset_ft']:.0f} ft")
+        why = f"RMSE {m['rmse_at_best_offset_ft']:.0f} ft"
+        bias = m.get("bias_at_best_offset_ft")
+        if bias is not None and bias ** 2 >= 0.5 * m["rmse_at_best_offset_ft"] ** 2:
+            # most of it is one constant offset: say so, it has different causes
+            why += (f", mostly a constant offset: {abs(bias):.0f} ft {'above' if bias > 0 else 'below'} the ground "
+                    f"({m['rmse_unbiased_at_best_offset_ft']:.0f} ft without it)")
+        out.append(why)
     return out
 
 
@@ -713,6 +724,34 @@ def _word_lines(words: list) -> list[dict]:
     return out
 
 
+REDUCED_RE = re.compile(r"reduced\s+(?:to\s+)?1\s*:\s*(\d{1,3}(?:[,.]\d{3})+|\d{4,7})", re.I)
+
+
+def printed_section_scale(page: pymupdf.Page, words: list, sec: dict, ocr: bool) -> int | None:
+    """The scale printed under a section drawn at another scale than its map
+    (UGS M-169 B: "This cross-section reduced to 1:37,500", on a 1:24,000
+    quad). Looked for from the section's top to an inch below its deeper axis.
+    Such notes are set small: on a scan the strip under the section is read
+    again at 400 dpi (the page pass at 300 dpi read "to ... scales equal.")."""
+    from .labels import ocr_region
+
+    f = pymupdf.Rect(sec["frame_pt"])
+    base = max(a["y_bottom"] for a in (sec["axis"], sec.get("axis_right")) if a)
+    near = [w for w in words if f.x0 - IN <= (w[0] + w[2]) / 2 <= f.x1 + IN and f.y0 <= (w[1] + w[3]) / 2 <= base + IN]
+    readings = [near]
+    if ocr:
+        readings.append(lambda: ocr_region(page, pymupdf.Rect(f.x0 - 0.5 * IN, base, f.x1 + 0.75 * IN, base + 0.75 * IN),
+                                           dpi=400))
+    for ws in readings:
+        for ln in _word_lines(ws() if callable(ws) else ws):
+            hit = REDUCED_RE.search(ln["text"])
+            if hit:
+                scale = int(re.sub(r"[,.]", "", hit.group(1)))
+                if 5_000 <= scale <= 1_000_000:
+                    return scale
+    return None
+
+
 def _map_legend(plates: list, found: list, cache: dict) -> list[dict]:
     """Every legend entry on any vector plate of the map (a section and its
     legend can be on different plates)."""
@@ -781,6 +820,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     s["label_source"] += "+targeted"
                     s["end_label_boxes"] = [[l.x0, l.y0, l.x1, l.y1] for l in (u, p) if l]
         for s in secs:
+            ps = printed_section_scale(pl.page, pl.words, s, ocr=pl.prof["kind"] != "vector")
+            if ps and abs(ps / m["scale"] - 1) > 0.02:
+                s["printed_scale"] = ps
             pl.used_labels.update(tuple(b) for b in s["end_label_boxes"])
             if pl.rotation:
                 # the section's own letters and frame, where they are on the plate
@@ -812,16 +854,20 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         s["label"] = letter
         trace = fallback = None
         printed = ([] if pl.rotation else [pl]) + [o for o in plates if o is not pl]
+        # The section's length on the map, in points: its paper length, unless
+        # it says it is drawn at another scale than the map.
+        sec_scale = s.get("printed_scale") or m["scale"]
+        Lp = (s["extent_x_pt"][1] - s["extent_x_pt"][0]) * sec_scale / m["scale"]
+        if sec_scale != m["scale"]:
+            log(f"  {letter}: drawn at 1:{sec_scale:,} (printed under it), not the map's 1:{m['scale']:,}")
         for cand in printed:
             pts, method, score = find_trace(cand.page, cand.words, cand.drawings, letter,
-                                            cand.used_labels,
-                                            expected_len_pt=s["extent_x_pt"][1] - s["extent_x_pt"][0])
+                                            cand.used_labels, expected_len_pt=Lp)
             if pts and method != "labels":
                 trace = (cand, pts, method, score)
                 break
             if pts and fallback is None:
                 fallback = (cand, pts, method, score)
-        Lp = s["extent_x_pt"][1] - s["extent_x_pt"][0]
         if trace and trace[2].startswith("pixels") and Lp > 0 and len(trace[1]) == 2 and \
                 LineString(trace[1]).length < 0.95 * Lp:
             # A straight dark-pixel line shorter than its section may stop
@@ -988,9 +1034,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             else:
                 tmethod += "+oriented_by_dem"
         status = verdict(metrics, m["scale"])
+        # Against the section's own scale: the map's, unless one is printed under it.
         scales = {
-            "section_length_vs_trace": ((sx1 - sx0) / IN * m["scale"] * 0.0254) / length_m,
-            "vertical_exaggeration": (m["scale"] / IN / 12.0) / ax.ft_per_pt,
+            "section_length_vs_trace": ((sx1 - sx0) / IN * sec_scale * 0.0254) / length_m,
+            "vertical_exaggeration": (sec_scale / IN / 12.0) / ax.ft_per_pt,
+            "section_scale": sec_scale,
         }
 
         def to_dz(x, y, sx0=sx0, sx1=sx1, L=length_m, ax=ax):
