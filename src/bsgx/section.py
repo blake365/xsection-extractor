@@ -346,8 +346,15 @@ def find_trace(page: pymupdf.Page, words: list, drawings: list | None, letter: s
 def _vector_fills(drawings: list, frame: pymupdf.Rect) -> list:
     fills = []
     grown = frame + (-0.2 * IN, -0.2 * IN, 0.2 * IN, 0.2 * IN)
+    # The frame's bottom is half an inch under the lowest tick read. A unit
+    # drawn deeper than that starts in the frame and runs out below it, and is
+    # still the section's: SIM-3151 E lost 35 fills that way, its last 2.7 in
+    # among them (9% short of its line). Up to the frame's height below.
+    deep = pymupdf.Rect(grown.x0, grown.y0, grown.x1, frame.y1 + frame.height)
     for d in drawings:
-        if d.get("fill") is None or is_whiteish(d["fill"]) or not grown.contains(d["rect"]):
+        if d.get("fill") is None or is_whiteish(d["fill"]):
+            continue
+        if not grown.contains(d["rect"]) and not (deep.contains(d["rect"]) and d["rect"].y0 < frame.y1 - 0.2 * IN):
             continue
         # Type set as outlines (UGS M-180: no text layer, every letter a black
         # filled path) and arrowheads are not units: 515 of that map's 637
