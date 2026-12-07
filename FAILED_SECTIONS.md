@@ -173,14 +173,13 @@ Moab held-out:
 
 | Section | Status | Why |
 |---|---|---|
-| I-2088 A | review | r 0.984, RMSE 79.4 ft against a limit of 78.7; fits at +10 m. A pass in all but the last foot |
 | I-2088 C | review | r 0.995, RMSE 63 ft, but fits best −230 m along the line (limit ±60) |
-| I-2088 D | needs trace | No D–D′ line placed |
+| I-2088 D | fail | Placed on plate 2 from two letter positions, georeferenced from that plate's labels; r 0.73, 1,330 ft high. Not diagnosed |
 | M-169 B | review | Drawn at 1:37,500, true scale ("reduced to 1:37,500" printed under it). Right shape (r 0.971) but 206 ft above 3DEP, unexplained: RMSE 208 ft, 32 without the offset. Trace 3.5% longer than the section; fits best −110 m; 450 ft of relief |
 | M-171 A | review | r 0.974, RMSE 81 ft (limit 79). Two label pockets are still on the surface, and the east third is drawn about 100 ft below 3DEP |
 | M-171 B | review | r 0.967, RMSE 154 ft; fits best +180 m (limit ±60); pixel trace 5% shorter than the section |
 
-I-2088 B passes (r 0.978, RMSE 76 ft; it had been a foot over the limit).
+I-2088 A and B pass (r 0.987 and 0.978, RMSE 69 and 76 ft; each had been a foot over the limit).
 Map 74 A passes (r 0.988, RMSE 73 ft, −30 m): it was 230 ft high because the
 section is slanted on its sheet (its scales are 350 ft apart), and elevation
 is now read between the two. Bulletin 841 C is a review on the same
