@@ -1,13 +1,15 @@
 # Failed sections
 
-Why each section that fails QA fails, as of 2026-12-06 (the commit after
-3f22d4a; the first version of this file, at 3f22d4a, covered 11 failures).
+Why each section that fails QA fails, as of 2026-12-07 (after the overnight
+work on the Moab held-out maps; the first version of this file, at 3f22d4a,
+covered 11 failures). Moab's failures are in MOAB_BASELINE.md.
 Numbers come from `bsgx status` and the records in
 `~/bsg-cross/out/<ngmdb_id>/<sha16>/<label>.json`; each record has its QA plot
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 33 sections, 16 pass, 8 need review, 6 have no trace and 3 fail. All three
+Of 33 sections, 19 pass, 9 need review, 2 have no trace, 2 fail and 1 is
+skipped (Bat Cave A: no letter once its page scale came out wrong). Both
 failures are in the Asheville area.
 
 QA recap (`check.py`): the section's land surface is compared with 3DEP along
@@ -19,11 +21,26 @@ at 1:24k, 2,600 ft at 1:125k) with RMSE in limits.
 
 | Section | r raw / at best offset | Best offset | RMSE | Bias | Relief | Cause |
 |---|---|---|---|---|---|---|
-| Black Mountain (55040) A | 0.42 / 0.70 | +800 m | 366 ft | +144 ft | 1,194 ft | Wrong trace |
-| Fruitland (55054) A | −0.41 / −0.19 | +730 m | 803 ft | −369 ft | 1,248 ft | Wrong trace |
+| GMS-13 (87152) D | 0.00 / −0.02 | +780 m | 493 ft | −15 ft | 1,840 ft | Wrong trace |
 | Pisgah (2349) S2 | 0.78 / 0.79 | +670 m | 435 ft | +415 ft | 1,189 ft | Low relief, high, coarse |
 
-## The trace is in the wrong place (Black Mountain A, Fruitland A)
+## GMS-13 D: a wrong trace
+
+A regional compilation with five sections stacked tight under the map, and a
+text layer in a font with no Unicode map, so everything is OCR. Section A's
+own ticks aren't read; it used to be framed on D's axis (now refused: another
+section's labelled row sits between). D is found, but its trace is a dark-pixel
+line between two OCR letters that is 1.28× shorter than the section. A
+length check would catch it, but sections on a separate shrunken plate
+legitimately differ in length from their line (M-169 B: 0.64), so one isn't
+applied to these traces yet.
+
+## Was: the trace in the wrong place (Black Mountain A, Fruitland A)
+
+Fixed: both are now traced by the vision-read letters (Black Mountain A
+passes, r 0.994; Fruitland A is a review, r 0.994, RMSE 107 ft). Fruitland
+also needed hatch-pattern OCR words kept out of the surface masks (see
+LESSONS.md). What they were:
 
 Both are 1972–73 NCGS 7.5′ quads, scanned. No drawn line was matched to the
 section, so the trace fell back to the positions of two letters (`labels`), and
@@ -43,10 +60,8 @@ under them is the wrong ground.
   trace has a letter. The letter pair's spacing happened to match the section's
   length (ratio 0.996), so the length check didn't catch it.
 
-To fix: find out why `line_first_trace` and `length_only_trace` miss a drawn
-line of the right length (Fruitland's is thin, grey, and ends on the face's
-edges); don't let the `labels` fallback accept a pair whose spacing is off by
-19%; a vision model could point at A and A′.
+The vision-read letters were the fix; the `labels` fallback still accepts a
+pair whose spacing is off, but now only after every other trace finder.
 
 ## Pisgah S2: low relief, drawn coarse, sitting high
 
@@ -80,10 +95,13 @@ Pisgah S1 also went from review to pass on the trimming (r 0.896 → 0.946).
 | Asheville (2316) S6 | review | No sea-level rule at either end, so it sits 1,309 ft high (RMSE 1,315 ft); r 0.886 keeps it in review. Asheville's strips are drawn to different depths (0.035–0.105 in below sea level), so none can be borrowed |
 | Mount Mitchell (2325) S2 | review | Printed upside down; r 0.793, RMSE 230 ft, low relief (1,285 ft) |
 | Mount Mitchell (2325) S5 | review | r 0.858, RMSE 286 ft, low relief (1,845 ft) |
-| Cattle Creek OF-14-14 A | review | r 0.997, RMSE 95 ft, but fits best 100 m along the line (limit ±60). Plate 2 is printed at ~94% |
+| Cattle Creek OF-14-14 A | review | r 0.995, RMSE 126 ft, but fits best 70 m along the line (limit ±60). Plate 2 is printed at ~94% |
 | GMS-14 A | review | 222 ft of relief: r 0.865 is weak evidence; RMSE 52 ft |
-| Skyland A | review | Trace by line length, oriented by 3DEP; r 0.966 at −180 m (limit ±60) |
-| C-97-A A, B, C | needs trace | 1:100k scan; the sections follow bent lines through drill holes, not straight A–A′ lines; C has no map face around its line |
-| Bat Cave A | needs trace | No map face found: the page scale came out 0.29 against ~0.41 |
+| Fruitland A | review | Vision-read trace; r 0.994, RMSE 107 ft (limit 5% of 1,342 ft relief), 96 ft low |
+| C-97-A A | review | 1:100k scan; bent line followed as a track; r 0.963 at +450 m (limit ±250), 299 ft high |
+| C-97-A C | needs trace | The polyline tracer doesn't reach C′ from C |
+| Bat Cave A | skipped | Page scale 0.36 (it is 0.50): the neatline is faint and Tesseract can't read the corner labels; the section then has no letter |
 | Oteen E | needs trace | No E–E′ line found on the face |
-| GMS-13 A | needs trace | No A–A′ line found on the 1:100k face (garbled text layer) |
+
+Fixed since the first version: Skyland A passes (vision trace, r 0.971);
+Black Mountain A passes; C-97-A B passes (r 0.986, −30 m).

@@ -61,7 +61,7 @@ def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int 
     buf = io.BytesIO()
     Image.fromarray(binary).save(buf, format="PNG")
     png = buf.getvalue()
-    key = hashlib.sha1(png + f"{psm}:{whitelist}".encode()).hexdigest()[:24]
+    key = hashlib.sha1(png + f"{psm}:{whitelist}{':tsv2' if not whitelist else ''}".encode()).hexdigest()[:24]
     cache = CACHE_DIR / "ocr_region" / f"{key}.json"
     if cache.exists():
         rows = json.loads(cache.read_text())
@@ -73,7 +73,8 @@ def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int 
             if whitelist:
                 cmd += ["-c", f"tessedit_char_whitelist={whitelist}"]
             out = subprocess.run(cmd + ["tsv"], capture_output=True, text=True, check=True).stdout
-        rows = [r for r in csv.DictReader(io.StringIO(out), delimiter="\t") if (r.get("text") or "").strip()]
+        rows = [r for r in csv.DictReader(io.StringIO(out), delimiter="\t", quoting=csv.QUOTE_NONE)
+                if (r.get("text") or "").strip()]
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(rows))
     scale = 72.0 / dpi

@@ -322,3 +322,88 @@
 - Section letters are assigned among the sections in a release: Pisgah S3 is
   `CSB` because S2 doesn't pass QA. They can change between releases; the
   stable key is SectionUID.
+
+## Held-out maps (Moab)
+
+- The first run on untuned maps gave 1 pass of 33 printed sections. Most of the
+  failures were kinds of sheet the tuned areas never showed, not bad luck.
+- UGS quads draw long sections running up plate 2 (rotated 90°). Read every
+  plate turned both ways too. A copy turned the wrong way holds the other
+  copy's sections upside down, and their number columns can still fit an
+  axis: keep only sections whose text-layer lines read left to right.
+- `show_pdf_page(rotate=90)` puts printed (x, y) at (y, W − x); 270 at
+  (H − y, x). Measure it; don't assume.
+- A rotated section's own end letters sit on the printed plate; map them back
+  and exclude them from trace searches there, or the letter-position fallback
+  pairs them (or the legend's "A—A′ line of cross section" sample) as a line.
+- The OCR cache was keyed on sheet + page number + dpi; a rotated or re-laid
+  copy is page 0 of a new document. Records also stored that page number:
+  M-180's sections on page 3 would have published page 1's image.
+- "Structure section" appears on non-folio plates (UGS, USGS I-maps): only
+  Geologic Atlas folios get the folio strip reader (16 bogus strips before).
+- The axis reader dropped the minus sign: "-1,000" read as 1,000, so axes ended
+  at sea level and sections drawn deeper were cut off (M-183 kept 9 of 23 in).
+- A section body can be split by a fault drawn as a gap; keep every
+  substantial block, not just the largest.
+- A digits-only OCR pass over a map face finds "axes" in unrelated numbers
+  (2000, 299, 4): even three-tick runs must fall, be round, and step evenly.
+- Section letters read from the axes or by targeted OCR don't fix the
+  direction (a prime is easily missed); let 3DEP choose (M-169 A: r −0.39 →
+  0.96).
+- Closely stacked sections: ink entering the frame across its top edge is the
+  section above (M-171 B read A's bottom unit as its land surface).
+- Section lines on scanned quads are thin grey lines: an absolute darkness cut
+  misses them; local contrast (30 below the neighbourhood median, unsaturated)
+  finds them.
+- A vision model reads section end letters on map plates reliably (tiles at
+  110 dpi, ~10 s a plate). Between a letter pair, search straight lines (ends
+  within 0.2 in of the labels) scored by ink coverage: thin lines crossing dark
+  units break an ink-following trace but still cover 97–100% of a straight
+  line.
+- Re-lay only scans. A drawn page (vector paths, no image) is at its authored
+  size, and the face-size search finds a face-sized box among section frames:
+  M-180's section plate was enlarged 1.27× that way. Its vertical exaggeration
+  read 1.27 instead of 1.00 and every section sat ~800 m off. A non-round VE
+  is a sign the page scale is wrong.
+- Maps of irregular areas end at a river or a county line, so the rectangle
+  around the content is not the face. The printed graticule labels are: on
+  M-180 a "110°00′ W" at the top and bottom edges put the 110° meridian 1.7 km
+  from where the content rectangle and the bounds put it. Fitting longitude
+  along each edge from its labelled ticks moved the corners 1.6′, and all five
+  sections went from review (±800 m) to pass.
+- Corner labels sit beside the corner (a right-aligned "109°00′ W" ending at
+  it); interior labels are centred on their tick. Snap a label near a corner
+  to the corner.
+- OCR reads hatch patterns as words ("SSS", "SRS", "Sees"), often at
+  confidence 100. Their boxes are too tall or too wide for their letters.
+  Masked as labels, they erased GM 202-NW's land surface for 1.5 km (r 0.78 →
+  0.994 once only text-shaped words are masked).
+- Tick values are round, but a metre axis beside a feet one reads 3048, 2438,
+  1829 (C-97-A): count a converted round value as round. Drop a non-round end
+  tick ("20004" for 4000) rather than the whole axis.
+- Sections stacked in a column share an axis column: an axis belongs to the
+  nearest letter above it. With another section's letter in between it is
+  that section's (GMS-13: A was framed on D's axis).
+- Scans aren't flat. A ruled section line drifts 2–3 px off its best straight
+  fit over an inch, which the fit reads as no ink (GM 202-NW lost 1.9 in).
+  Follow the ink out from each end, allowing the drift, as far as the label.
+- Tesseract TSV through `csv.DictReader` with default quoting: a word that is
+  a '"' (seconds marks, ditto marks) opens a quoted field and swallows every
+  row to the next one. 79 of 137 cached pages had lost rows (~99,000 rows).
+  Use `quoting=csv.QUOTE_NONE`.
+- NGMDB bounds can be the publication's, not the plate's: I-2088's are
+  0.25° × 0.375° (after snapping to the 7.5′ grid, which a non-quad map isn't
+  on), its map 0.21° × 0.17°. A face sought at the bounds' size re-laid the
+  plate at 0.75× when it is at real size. The plate's own lat/lon labels give
+  both the scale and the extent.
+- Section lines bend (C-97-A runs through drill holes) and long scanned lines
+  bow, so no straight ray stays on them: a ray a fraction of a degree off ends
+  beside the line and the next leg starts from nowhere. Follow the ink in
+  0.05 in steps, refitting the heading to the last inch; at a dead end, try
+  headings by short trial tracks; then simplify to legs and fit each leg.
+- Section frames are padded above the letters, so a map's own letter just
+  above a section drawing falls inside one (Map 74's A). With only one end
+  letter left, search the straight line of the section's length leaving it.
+- "Another section's letter sits between this letter and the axis" must
+  mean a labelled row (letter and primed partner): a stray "E" took M-181's
+  C axis and the section was renamed E.

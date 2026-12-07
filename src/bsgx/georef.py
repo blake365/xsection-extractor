@@ -321,7 +321,7 @@ def to_nad83(lons, lats, src_epsg: int) -> tuple[np.ndarray, np.ndarray, str]:
 
 # --- graticule labels -------------------------------------------------------
 
-_DEG_RE = re.compile(r"^(\d{2,3})[°º˚](?:(\d{1,2})['’′‘`])?(?:(\d{1,2}(?:\.\d+)?)(?:[\"”″]|''|’’))?([NSEW])?$")
+_DEG_RE = re.compile(r"^(\d{2,3})[°º˚](?:(\d{1,2})(?:['’′‘`]|$|(?=[NSEW]$)))?(?:(\d{1,2}(?:\.\d+)?)(?:[\"”″]|''|’’))?([NSEW])?$")
 EARTH_R_M = 6_371_000.0
 
 
@@ -459,3 +459,85 @@ def graticule_corners(words: list, corners_pt: dict, bounds: dict, scale: int) -
 
     corners = {k: [round(float(lon_at(k)), 6), round(float(lat_at(k)), 6)] for k in ("tl", "tr", "br", "bl")}
     return {"corners_lonlat": corners, "graticule": {"edges_fitted": sorted(fits), "labels": used}}
+
+
+def _signed(lab: dict, bounds: dict) -> tuple[float | None, float | None]:
+    """(lon, lat) readings of a label: either may be None. Hemisphere letters
+    decide; unlettered values go by which of the bounds' ranges (±1°) they fit."""
+    v, hemi = lab["value"], lab["hemi"]
+    lon_sign = -1 if bounds["west"] < 0 else 1
+    lat_sign = -1 if bounds["south"] < 0 else 1
+    lon = v * (-1 if hemi == "W" else 1 if hemi == "E" else lon_sign) if hemi not in ("N", "S") else None
+    lat = v * (-1 if hemi == "S" else 1 if hemi == "N" else lat_sign) if hemi not in ("E", "W") else None
+    if lon is not None and not (min(bounds["west"], bounds["east"]) - 1 <= lon <= max(bounds["west"], bounds["east"]) + 1):
+        lon = None
+    if lat is not None and not (bounds["south"] - 1 <= lat <= bounds["north"] + 1):
+        lat = None
+    return lon, lat
+
+
+def graticule_frame(words: list, scale: int, bounds: dict, page_rect: pymupdf.Rect) -> dict | None:
+    """The page's scale from its own graticule labels: a row of meridian labels
+    (two values at least 30% of the page width apart) and a column of parallel
+    labels (30% of its height) that imply the same page scale within 4%.
+
+    NGMDB's bounds can be the publication's, not the plate's: I-2088's are
+    0.25° x 0.375° but its map is 0.21° x 0.17°, and a face sought at the
+    bounds' size re-laid the plate at 0.75x when it is at real size.
+
+    Returns {"k", "bounds", "rows", "cols"}: k is the page's size relative to the
+    paper plate; bounds are the labelled extremes. None without a consistent
+    row and column."""
+    lons, lats = [], []
+    for lab in graticule_labels(words):
+        x0, y0, x1, y1 = lab["box"]
+        lon, lat = _signed(lab, bounds)
+        if lon is not None:
+            lons.append(((x0 + x1) / 2, (y0 + y1) / 2, lon))
+        if lat is not None:
+            lats.append(((x0 + x1) / 2, (y0 + y1) / 2, lat))
+
+    def groups(pts, axis):
+        pts = sorted(pts, key=lambda p: p[axis])
+        out, cur = [], []
+        for p in pts:
+            if cur and p[axis] - cur[-1][axis] > 0.5 * IN:
+                out.append(cur)
+                cur = []
+            cur.append(p)
+        if cur:
+            out.append(cur)
+        return out
+
+    m_per_true_pt = scale * M_PER_IN / IN
+    mid = math.radians((bounds["north"] + bounds["south"]) / 2)
+    per_deg = {"lon": math.radians(1) * EARTH_R_M * math.cos(mid), "lat": math.radians(1) * EARTH_R_M}
+
+    def fits(pts, axis, kind, span):
+        out = []
+        for g in groups(pts, 1 - axis):
+            along = np.array([p[axis] for p in g])
+            vals = np.array([p[2] for p in g])
+            if len({round(v, 4) for v in vals}) < 2 or np.ptp(along) < span:
+                continue
+            a, b = np.polyfit(along, vals, 1)
+            if np.max(np.abs(a * along + b - vals)) / abs(a) > 6.0:
+                continue
+            k = m_per_true_pt / (abs(a) * per_deg[kind])   # page pt per paper pt
+            out.append({"at": float(np.mean([p[1 - axis] for p in g])), "a": float(a), "b": float(b),
+                        "k": float(k), "n": len(g)})
+        return out
+
+    rows = fits(lons, 0, "lon", 0.3 * page_rect.width)
+    cols = fits(lats, 1, "lat", 0.3 * page_rect.height)
+    if not rows or not cols:
+        return None
+    ks = np.array([f["k"] for f in rows + cols])
+    k = float(np.median(ks))
+    if not (0.15 <= k <= 1.6) or np.any(np.abs(ks / k - 1) > 0.04):
+        return None
+    lon_vals = [p[2] for p in lons]
+    lat_vals = [p[2] for p in lats]
+    return {"k": k, "bounds": {"west": min(lon_vals), "east": max(lon_vals),
+                               "south": min(lat_vals), "north": max(lat_vals)},
+            "rows": rows, "cols": cols}

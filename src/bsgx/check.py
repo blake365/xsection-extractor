@@ -41,6 +41,7 @@ from . import vision as vision_mod  # noqa: E402
 from .units import attribute, canonical_symbol, decoded_words, read_legend, read_text_legend  # noqa: E402
 from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
+                     graticule_frame,
                      estimate_page_scale, map_face, raster_face, snap_bounds, stroke_face,
                      to_nad83)
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
@@ -194,6 +195,7 @@ class Plate:
     rotation: int = 0                  # a copy of a plate turned this many degrees (sections drawn up the page)
     src_number: int | None = None      # the sheet page a rotated copy was made from
     parent: "Plate | None" = None      # the plate as printed, for a rotated copy
+    graticule: dict | None = None      # page scale and extent from its own lat/lon labels
 
     def to_printed(self, x: float, y: float) -> tuple[float, float]:
         """A point on this (rotated) copy, on the plate as printed. Measured:
@@ -258,12 +260,14 @@ class Plate:
         self.add_ocr()
 
     def normalise(self, k: float) -> None:
-        """Re-lay the page at real size, so every inch-based threshold holds."""
-        src = self.page
+        """Re-lay the page at real size, so every inch-based threshold holds.
+        Again on a re-laid page, it starts over from the sheet's page."""
+        src = self.orig_page or self.page
+        f = self.scale / k   # words are in the current page's points
         doc = pymupdf.open()
         page = doc.new_page(width=src.rect.width / k, height=src.rect.height / k)
         page.show_pdf_page(page.rect, src.parent, src.number)
-        self.words = [(w[0] / k, w[1] / k, w[2] / k, w[3] / k) + tuple(w[4:]) for w in self.words]
+        self.words = [(w[0] * f, w[1] * f, w[2] * f, w[3] * f) + tuple(w[4:]) for w in self.words]
         self.drawings = page.get_drawings() if self.drawings is not None else None
         self.orig_page, self.page, self._doc, self.scale = src, page, doc, k
         self.prof = self.prof | {"page_scale": round(k, 4)}
@@ -331,6 +335,20 @@ def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = N
                 # search would find a face-sized box in its section frames: UGS
                 # M-180's section plate was enlarged 1.27× that way (VE 1.27
                 # instead of 1.00, every section 800 m off).
+                gf = graticule_frame(pl.words, scale, bounds, page.rect) if bounds and scale and \
+                    prof["image_cover"] >= 0.5 else None
+                if gf:
+                    # The plate's own lat/lon labels fix its scale; NGMDB's bounds
+                    # can be the publication's, not the plate's (I-2088).
+                    if abs(gf["k"] - 1) > 0.08:
+                        log(f"{pl.name}: graticule labels put the page at {gf['k']:.2f}× the paper plate; "
+                            "re-laid at real size")
+                        pl.normalise(gf["k"])
+                        if gf["k"] < 0.9:
+                            pl.redo_ocr()
+                    pl.graticule = graticule_frame(pl.words, scale, bounds, pl.page.rect) or gf
+                    plates.append(pl)
+                    continue
                 if bounds and scale and prof["image_cover"] >= 0.5:
                     ws, wn, h = expected_face_in(bounds, scale)
                     expected = ((ws + wn) / 2 * IN, h * IN)
@@ -347,6 +365,17 @@ def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = N
                         pl.normalise(est[0])
                         if est[0] < 0.9:
                             pl.redo_ocr()
+                    # Small graticule labels are often legible only in the finer
+                    # OCR a re-lay brings; they overrule the face-size estimate.
+                    gf = graticule_frame(pl.words, scale, bounds, pl.page.rect)
+                    if gf:
+                        if abs(gf["k"] - 1) > 0.08:
+                            k = pl.scale * gf["k"]
+                            log(f"{pl.name}: graticule labels put the page at {k:.2f}× the paper plate; " +
+                                ("re-laid at real size" if abs(k - 1) > 0.02 else "back at its printed size"))
+                            pl.normalise(k)
+                            gf = graticule_frame(pl.words, scale, bounds, pl.page.rect) or gf
+                        pl.graticule = gf
             plates.append(pl)
     return plates
 
@@ -809,8 +838,16 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         key = id(tpl)
         mid = list(LineString(tpts).interpolate(0.5, normalized=True).coords[0])
         if key not in faces:
+            face_bounds = bounds
             faces[key] = _face(tpl, bounds, m["scale"], printed_frames(found, tpl), inside=[mid])
-            grat = graticule_corners(tpl.words, faces[key]["corners_pt"], bounds, m["scale"]) if faces[key] else None
+            if not faces[key] and tpl.graticule:
+                # The face at the size its labelled extremes give (I-2088's
+                # bounds are the publication's, a third larger than its map).
+                face_bounds = tpl.graticule["bounds"]
+                faces[key] = _face(tpl, face_bounds, m["scale"], printed_frames(found, tpl), inside=[mid])
+                if faces[key]:
+                    log(f"  {tpl.name}: map face found at the size of its graticule labels")
+            grat = graticule_corners(tpl.words, faces[key]["corners_pt"], face_bounds, m["scale"]) if faces[key] else None
             if grat:
                 faces[key] |= grat
                 moved = max(abs(a - b) for k, (lo, la) in grat["corners_lonlat"].items()
@@ -818,6 +855,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                                                        bounds["north" if k in ("tl", "tr") else "south"])))
                 log(f"  {tpl.name}: corners from graticule labels on the {', '.join(grat['graticule']['edges_fitted'])} "
                     f"edge(s); up to {moved * 60:.1f}′ from the bounds")
+            elif faces[key] and face_bounds is not bounds:
+                # no edge with two labels: the labelled extremes are the corners
+                faces[key]["corners_lonlat"] = {
+                    "tl": [face_bounds["west"], face_bounds["north"]], "tr": [face_bounds["east"], face_bounds["north"]],
+                    "br": [face_bounds["east"], face_bounds["south"]], "bl": [face_bounds["west"], face_bounds["south"]]}
         face = faces[key]
         if not face:
             log(f"  {letter}: no map face found around its line on {tpl.name}; queued as needs_trace")

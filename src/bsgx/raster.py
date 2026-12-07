@@ -53,7 +53,10 @@ def _ocr_tile(png: bytes) -> list[dict]:
             ["tesseract", str(img), "stdout", "--psm", "11", "tsv"],
             capture_output=True, text=True, check=True,
         ).stdout
-    return [r for r in csv.DictReader(io.StringIO(out), delimiter="\t")
+    # QUOTE_NONE: Tesseract reads seconds marks and ditto marks as '"', which
+    # the csv default takes for an opening quote, swallowing every row up to
+    # the next one (about a tenth of all words, 79 of 137 pages).
+    return [r for r in csv.DictReader(io.StringIO(out), delimiter="\t", quoting=csv.QUOTE_NONE)
             if (r.get("text") or "").strip()]
 
 
@@ -62,7 +65,7 @@ def ocr_words(page: pymupdf.Page, sheet_sha: str, dpi: int = OCR_DPI) -> list[tu
 
     Tiled so a 44 x 34 in plate at 300 dpi stays tractable; cached per sheet page.
     """
-    key = hashlib.sha1(f"{sheet_sha}:{page.number}:{dpi}".encode()).hexdigest()[:20]
+    key = hashlib.sha1(f"{sheet_sha}:{page.number}:{dpi}:tsv2".encode()).hexdigest()[:20]
     cache = CACHE_DIR / "ocr" / f"{key}.json"
     if cache.exists():
         return [tuple(w) for w in json.loads(cache.read_text())]

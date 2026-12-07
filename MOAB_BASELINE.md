@@ -63,3 +63,57 @@ sheet, not bad luck.
 38 minutes for 13 maps (5–10 minutes each for large scans, which are OCR'd
 at 300 dpi; 1–4 minutes for vector maps). 71 new vision-model calls: legend
 reads and fault searches, many on the bogus strips.
+
+## After the overnight fixes (2026-12-07)
+
+Same 13 maps, same sources, rerun with the code at the commit that adds this
+section. Every change was also scored on the 18 tuned maps.
+
+| | Baseline | Now |
+|---|---|---|
+| Pass | 1 | 11 |
+| Review | 1 | 6 |
+| Fail | 11 real + 16 bogus strips | 5 real + 3 false (Bulletin 841) |
+| Needs trace | 6 | 1 |
+
+**17 of the 33 printed sections pass or need review** (baseline 2). On the
+tuned maps the same code gives 19 pass, 9 review, 2 fail, 2 untraced and one
+section skipped (before tonight: 16, 8, 3, 6).
+
+| Map | Printed | Now |
+|---|---|---|
+| USGS I-2088 | 4 | A, B, C review (r 0.97–0.99, RMSE 82–152 ft); D no trace |
+| USGS Bulletin 841 | 0 | 3 false sections from the rotated copies (columnar sections), all fail |
+| USGS Bulletin 863 | ~7 | B fails (r −0.15, low relief); the rest not found |
+| USGS Bulletin 908 | 3 | all fail (traces by line length or letter positions) |
+| USGS Bulletin 951 | ~4 | none found |
+| UGS M-181 | 3 | A, B, C pass |
+| UGS M-183 | 1 | A passes |
+| UGS M-171 | 2 | A review (r 0.972, −20 m, RMSE 82 ft); B review (r 0.967, +190 m) |
+| UGS M-169 | 2 | A passes; B review (r 0.972; drawn ~200 ft above 3DEP) |
+| UGS M-240 | 1 | A passes |
+| UGS M-180 | 5 | A–E pass |
+| UGS Map 74 | 1 | traced, fails at −780 m: the park's stepped outline isn't georeferenced |
+
+What fixed the failure modes above:
+
+1. Rotated sections: every non-folio plate is also read turned 90° and 270°.
+2. False folio strips: the strip reader runs only on Geologic Atlas folios.
+3. Section lines not found: a vision model reads the end letters; the line
+   between them is the straight line with the most ink, its ends followed
+   with drift. Bent lines are followed as a track; a lone letter gets the
+   line of the section's length leaving it.
+4. Irregular areas: graticule labels set a face's corners (M-180) and a
+   plate's scale and extent (I-2088, whose NGMDB bounds are the
+   publication's). Not yet: maps whose labels mark the corners of a stepped
+   outline (Map 74), and the Bulletins, whose plates have few lat/lon labels.
+5. Old plates: not addressed. Tesseract reads Bulletin 863's ticks as
+   "$,000" and "40007"; reading axes with the vision model is the next step.
+
+Also found: the Tesseract TSV parser lost every row after a word that is a
+'"' (79 of 137 cached pages); fixed and all pages re-OCR'd.
+
+Still failing on the tuned maps: Pisgah S2 (unchanged, see FAILED_SECTIONS.md)
+and GMS-13 D (a pixel trace 1.28× the section's length). Bat Cave A is
+skipped: its page-scale estimate is wrong (0.36; the plate is at 0.50) because
+its neatline is faint and Tesseract can't read its corner labels.

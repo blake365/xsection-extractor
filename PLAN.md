@@ -499,3 +499,36 @@ vision check), or the GeoPackage/GeMS exporter.
 Not built: 3-D GeoJSON (needs GEOID18 for ellipsoidal heights), the JSON
 Schema, a README for the open repo, renaming the `bsgx` package.
 
+### 2026-12-07 (overnight): the Moab held-out maps
+
+Worked from the failures in MOAB_BASELINE.md, scoring every change on both
+the 13 held-out maps and the 18 tuned ones.
+
+- Rotated sections: every non-folio plate is also read turned 90° and 270°;
+  a copy keeps only sections whose text reads left to right, and its letters
+  are mapped back to the printed plate (M-181 B, C; M-183 A; M-171 A, B;
+  M-169 A; M-240 A).
+- Folio strip reader only for Geologic Atlas folios (16 bogus strips gone).
+- Section lines read by a vision model (`vtrace.py`): it lists the end
+  letters on a plate in tiles; the line between a letter pair is the
+  straight line with the most ink, its ends followed outward with drift.
+  Bent lines are followed as a track and refitted leg by leg; a lone letter
+  gets the straight line of the section's length leaving it.
+- Page scale: only scans are re-laid (M-180's drawn section plate had been
+  enlarged 1.27×); a plate's own graticule labels set its scale and extent
+  when they are legible (I-2088: bounds are the publication's).
+- Georeferencing: graticule labels around a face set its corners' lon/lat
+  (M-180's irregular west edge had its 110° meridian 1.7 km off).
+- Section reading: signed axis values, unit-converted round ticks, end-tick
+  trimming, axis validation, stacked-section frames, split vector bodies,
+  hatch-pattern OCR words no longer masked, broken surface lines bridged.
+- OCR: the Tesseract TSV parser lost rows after any '"' word (79 of 137
+  pages, ~99,000 rows); fixed and every page re-OCR'd.
+- Result: Moab 11 pass and 6 review of 33 printed sections (baseline 1 and
+  1); tuned maps 19 pass, 9 review, 2 fail, 2 untraced, 1 skipped (before:
+  16, 8, 3, 6). Details in MOAB_BASELINE.md and FAILED_SECTIONS.md.
+
+Next: georeference maps whose labels mark the corners of a stepped outline
+(Map 74) as control points; read graticule labels and axis ticks with the
+vision model where Tesseract can't (Bat Cave's corners, Bulletin 863's
+ticks); a length check for pixel traces that knows about separate plates.

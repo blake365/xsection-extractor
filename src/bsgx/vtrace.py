@@ -203,6 +203,188 @@ def _follow(dark: np.ndarray, end: np.ndarray, d: np.ndarray, limit: float, dpi:
     return last
 
 
+def _ray_run(dark: np.ndarray, start: np.ndarray, u: np.ndarray, n: int, gap: int) -> int:
+    """How far ink runs from `start` along u: the last inked sample before a
+    gap longer than `gap` px, if the run is at least 75% ink; else 0."""
+    h, w = dark.shape
+    t = np.arange(2, n)
+    P = start[None, :] + t[:, None] * u[None, :]
+    xi, yi = P[:, 0].round().astype(int), P[:, 1].round().astype(int)
+    inside = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
+    if not inside.any():
+        return 0
+    stop = int(np.argmin(inside)) if not inside.all() else len(t)
+    on = np.zeros(len(t), bool)
+    on[:stop] = dark[yi[:stop], xi[:stop]]
+    idx = np.where(on)[0]
+    if len(idx) == 0:
+        return 0
+    cut = np.where(np.diff(idx) > gap)[0]
+    last = idx[cut[0]] if len(cut) else idx[-1]
+    if idx[0] > gap or on[:last + 1].mean() < 0.75:
+        return 0
+    return int(t[last])
+
+
+def _track(strict: np.ndarray, start: np.ndarray, u: np.ndarray, max_len: float, dpi: int) -> list:
+    """Follow a line from `start` along u: 0.05 in steps, each landing within
+    2 px across of where the line was heading; the heading is refitted to the
+    last inch of track (scans bow). Bridges up to 0.25 in without ink. Returns
+    the tracked points (start first)."""
+    h, w = strict.shape
+    step = max(2, int(0.05 * dpi))
+    ts = np.arange(step)
+    pts = [start.copy()]
+    pos, d, travelled, missed = start.copy(), u / np.hypot(*u), 0, 0
+    while travelled < max_len:
+        nn = np.array([-d[1], d[0]])
+        best_c, best_o = -1.0, 0.0
+        for o in np.arange(-2.0, 2.01, 0.5):
+            P = (pos + o * nn)[None, :] + ts[:, None] * d[None, :]
+            xi, yi = P[:, 0].round().astype(int), P[:, 1].round().astype(int)
+            if xi.min() < 0 or yi.min() < 0 or xi.max() >= w or yi.max() >= h:
+                return pts
+            c = float(strict[yi, xi].mean())
+            if c > best_c or (c == best_c and abs(o) < abs(best_o)):
+                best_c, best_o = c, o
+        if best_c >= 0.5:
+            pos = pos + best_o * nn + step * d
+            missed = 0
+            pts.append(pos.copy())
+            recent = np.array(pts[-int(1.0 * dpi / step):])
+            if len(recent) >= 6:
+                c0 = recent.mean(axis=0)
+                d2 = np.linalg.svd(recent - c0)[2][0]
+                d = d2 if d2 @ d > 0 else -d2
+        else:
+            missed += step
+            if missed > 0.25 * dpi:
+                break
+            pos = pos + step * d
+        travelled += step
+    while len(pts) > 1 and np.hypot(*(pts[-1] - pts[-2])) < 1e-6:
+        pts.pop()
+    return pts
+
+
+def polyline_between(page: pymupdf.Page, a: tuple, b: tuple, dpi: int = 100,
+                     max_turn: float = 60.0, max_segs: int = 8) -> list | None:
+    """A section line with bends, from near label a to near label b. From a
+    start within 0.25 in of a, take the direction (within `max_turn` of the
+    way to b) along which ink runs furthest toward b, follow the ink that way
+    (it drifts: scans bow), and at its end look for the next direction, until
+    the track ends within 0.4 in of b. Returns page points (bend points and
+    ends) or None. C-97-A's lines bend; a straight fit covered a third of A."""
+    from scipy import ndimage
+
+    from .lines import linework
+    from .raster import render
+
+    pad = 1.0 * IN
+    clip = pymupdf.Rect(min(a[0], b[0]) - pad, min(a[1], b[1]) - pad,
+                        max(a[0], b[0]) + pad, max(a[1], b[1]) + pad) & page.rect
+    img = render(page, dpi, clip=clip)
+    k = dpi / 72.0
+    thin, _ = thin_linework(img, dpi)
+    heavy, _ = linework(img)
+    strict = ndimage.binary_dilation(thin | heavy, iterations=1)
+    loose = ndimage.binary_dilation(strict, iterations=1)
+    A = np.array([(a[0] - clip.x0) * k, (a[1] - clip.y0) * k])
+    B = np.array([(b[0] - clip.x0) * k, (b[1] - clip.y0) * k])
+    gap = int(0.2 * dpi)
+
+    def direction(start):
+        """(progress toward b, unit vector) of the best straight start."""
+        to_b = B - start
+        base = math.atan2(to_b[1], to_b[0])
+        n = int(np.hypot(*to_b) * 1.15) + gap
+        best = (0.0, None)
+        for ang in np.arange(-max_turn, max_turn + 0.25, 0.5):
+            th = base + math.radians(ang)
+            u = np.array([math.cos(th), math.sin(th)])
+            run = min(_ray_run(loose, start, u, n, gap), int(0.6 * dpi) * 4)
+            prog = run * math.cos(math.radians(ang))
+            if prog > best[0]:
+                best = (prog, u)
+        return best
+
+    R = int(0.25 * dpi)
+    starts = [A + [dx, dy] for dx in range(-R, R + 1, 2) for dy in range(-R, R + 1, 2)]
+    scored = [(direction(s0), s0) for s0 in starts]
+    (prog, u), cur = max(scored, key=lambda r: r[0][0])
+    if u is None or prog < 0.3 * dpi:
+        return None
+    def turn(start):
+        """(progress, unit vector) of the direction a short track gets furthest
+        toward b: at a bend the new leg starts where the last one ended."""
+        to_b = B - start
+        dist = float(np.hypot(*to_b))
+        base = math.atan2(to_b[1], to_b[0])
+        best = (0.0, None)
+        for ang in np.arange(-max_turn, max_turn + 0.5, 1.0):
+            th = base + math.radians(ang)
+            v = np.array([math.cos(th), math.sin(th)])
+            tr = _track(strict, start, v, min(1.0 * dpi, dist), dpi)
+            prog = float((tr[-1] - start) @ to_b) / dist
+            if prog > best[0]:
+                best = (prog, v)
+        return best
+
+    verts = [cur]
+    for _ in range(max_segs):
+        track = _track(strict, cur, u, float(np.hypot(*(B - cur))) * 1.2, dpi)
+        # stop where the track passes b (a line can run on past its label)
+        dists = [float(np.hypot(*(B - q))) for q in track]
+        near = int(np.argmin(dists))
+        if dists[near] < 0.4 * dpi:
+            track = track[:near + 1]
+        if len(track) < 3:
+            return None
+        cur = track[-1]
+        verts.extend(track[1:])
+        if np.hypot(*(B - cur)) < 0.4 * dpi:
+            break
+        prog, u = turn(cur)
+        if u is None or prog < 0.15 * dpi:
+            return None
+    else:
+        return None
+    from shapely.geometry import LineString as _LS
+    # A section line is a few straight legs: keep the bends (0.1 in tolerance
+    # drops jogs onto contours the track took), then fit each leg to its ink.
+    legs = list(_LS([tuple(v) for v in verts]).simplify(0.1 * dpi).coords)
+    out = [[clip.x0 + float(x) / k, clip.y0 + float(y) / k] for x, y in legs]
+    fitted = []
+    for p0, p1 in zip(out, out[1:]):
+        if math.hypot(p1[0] - p0[0], p1[1] - p0[1]) < 0.5 * IN:
+            fitted.append((p0, p1))
+            continue
+        pts, cov = straight_between(page, tuple(p0), tuple(p1), shift_in=0.1)
+        fitted.append((pts[0], pts[1]) if pts and cov >= 0.6 else (p0, p1))
+    # join legs at the meeting of consecutive fitted lines
+    res = [list(fitted[0][0])]
+    for (a0, a1), (b0, b1) in zip(fitted, fitted[1:]):
+        x = _meet(a0, a1, b0, b1)
+        res.append(list(x) if x is not None else [(a1[0] + b0[0]) / 2, (a1[1] + b0[1]) / 2])
+    res.append(list(fitted[-1][1]))
+    return res
+
+
+def _meet(a0, a1, b0, b1):
+    """Where lines a0-a1 and b0-b1 cross, or None if nearly parallel or the
+    crossing is far (over 0.3 in) from the legs' shared end."""
+    d1 = np.subtract(a1, a0)
+    d2 = np.subtract(b1, b0)
+    den = d1[0] * d2[1] - d1[1] * d2[0]
+    if abs(den) < 1e-6 * np.hypot(*d1) * np.hypot(*d2):
+        return None
+    t = ((b0[0] - a0[0]) * d2[1] - (b0[1] - a0[1]) * d2[0]) / den
+    x = np.asarray(a0) + t * d1
+    if np.hypot(*(x - np.asarray(a1))) > 0.3 * IN:
+        return None
+    return x
+
+
 def trace_between(page: pymupdf.Page, a: tuple, b: tuple, dpi: int = TRACE_DPI) -> list | None:
     """The drawn line from near label a to near label b, as page points, or None:
     a straight line when one runs between them (most section lines), else the
@@ -214,6 +396,9 @@ def trace_between(page: pymupdf.Page, a: tuple, b: tuple, dpi: int = TRACE_DPI) 
     dist = math.hypot(b[0] - a[0], b[1] - a[1])
     if pts and cov >= 0.85 and math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) >= 0.6 * dist:
         return pts
+    poly = polyline_between(page, a, b)
+    if poly:
+        return poly
     pad = 0.4 * IN
     clip = pymupdf.Rect(min(a[0], b[0]) - pad, min(a[1], b[1]) - pad,
                         max(a[0], b[0]) + pad, max(a[1], b[1]) + pad) & page.rect
@@ -226,6 +411,56 @@ def trace_between(page: pymupdf.Page, a: tuple, b: tuple, dpi: int = TRACE_DPI) 
         if traced:
             return [[clip.x0 + x / k, clip.y0 + y / k] for x, y in traced]
     return None
+
+
+def anchored_line(page: pymupdf.Page, anchor: tuple, length_pt: float, exclude: list[pymupdf.Rect],
+                  dpi: int = 50, jitter_in: float = 0.25) -> tuple[list, float] | None:
+    """The straight line of a known length that leaves one end label: (ends,
+    coverage), the end near the label first. Every direction is tried (0.5°
+    steps) from points within `jitter_in` of the label, at low resolution,
+    scored by ink coverage; section frames are blanked so a section drawing
+    can't supply the ink. For a line whose other label the model missed or
+    that sits inside a section's frame (Map 74: its A is just above the
+    section drawing)."""
+    from scipy import ndimage
+
+    from .lines import linework
+    from .raster import render
+
+    k = dpi / 72.0
+    img = render(page, dpi)
+    thin, _ = thin_linework(img, dpi)
+    heavy, _ = linework(img)
+    dark = ndimage.binary_dilation(thin | heavy, iterations=1)
+    for r in exclude:
+        dark[max(0, int(r.y0 * k)):int(r.y1 * k) + 1, max(0, int(r.x0 * k)):int(r.x1 * k) + 1] = False
+    h, w = dark.shape
+    A = np.array([anchor[0] * k, anchor[1] * k])
+    L = length_pt * k
+    J = int(jitter_in * dpi)
+    t = np.linspace(0, 1, max(2, int(L)))
+    angs = np.radians(np.arange(0, 360, 0.5))
+    U = np.stack([np.cos(angs), np.sin(angs)], axis=1)
+    best = (-1.0, None)
+    for dx in range(-J, J + 1, 2):
+        for dy in range(-J, J + 1, 2):
+            P0 = A + [dx, dy]
+            if not (0 <= P0[0] < w - 1 and 0 <= P0[1] < h - 1):
+                continue
+            P1 = P0[None, :] + L * U
+            ok = (P1[:, 0] >= 0) & (P1[:, 0] < w - 1) & (P1[:, 1] >= 0) & (P1[:, 1] < h - 1)
+            if not ok.any():
+                continue
+            xs = (P0[0] + t[None, :] * (P1[ok, 0:1] - P0[0])).round().astype(int)
+            ys = (P0[1] + t[None, :] * (P1[ok, 1:2] - P0[1])).round().astype(int)
+            cov = dark[ys, xs].mean(axis=1)
+            i = int(np.argmax(cov))
+            if cov[i] > best[0]:
+                best = (float(cov[i]), (P0 / k, P1[ok][i] / k))
+    if best[1] is None:
+        return None
+    (p0, p1) = best[1]
+    return [[float(p0[0]), float(p0[1])], [float(p1[0]), float(p1[1])]], best[0]
 
 
 def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: float | None,
@@ -264,4 +499,22 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
                 best = (pts, {"coverage": round(score, 3), "labels": [[round(u["x"], 1), round(u["y"], 1)],
                                                                       [round(p["x"], 1), round(p["y"], 1)]],
                               "length_vs_section": round(ratio, 3) if ratio else None})
+    if best is None and expected_len_pt and expected_len_pt >= 3 * IN and len(labs) == 1:
+        # One end label: the line of the section's length leaving it, refined
+        # at full resolution between the coarse ends.
+        lb = labs[0]
+        hit = anchored_line(page, (lb["x"], lb["y"]), expected_len_pt, exclude or [])
+        if hit and hit[1] >= 0.5:
+            pts, cov = straight_between(page, tuple(hit[0][0]), tuple(hit[0][1]))
+            if pts and cov >= 0.8:
+                length = math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1])
+                ratio = length / expected_len_pt
+                if 0.85 <= ratio <= 1.15:
+                    near0 = math.hypot(pts[0][0] - lb["x"], pts[0][1] - lb["y"]) < \
+                        math.hypot(pts[1][0] - lb["x"], pts[1][1] - lb["y"])
+                    if near0 == lb["prime"]:   # run from the unprimed end
+                        pts = pts[::-1]
+                    best = (pts, {"coverage": round(cov, 3), "labels": [[round(lb["x"], 1), round(lb["y"], 1)]],
+                                  "anchored": "prime" if lb["prime"] else "unprimed",
+                                  "length_vs_section": round(ratio, 3)})
     return best
