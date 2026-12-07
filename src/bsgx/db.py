@@ -65,7 +65,7 @@ MIGRATIONS = [
 
 def connect() -> sqlite3.Connection:
     ensure_dirs()
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=120)   # several `check` processes write at once (tools/recheck.py)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
     for stmt in MIGRATIONS:

@@ -13,11 +13,14 @@ image hash + prompt + model, so re-runs cost nothing.
 """
 
 import base64
+import contextlib
+import fcntl
 import hashlib
 import json
 import os
 import re
 import subprocess
+import time
 import unicodedata
 
 import cv2
@@ -66,14 +69,46 @@ def ask_image(png: bytes, prompt: str):
     if cache.exists():
         return json.loads(cache.read_text())["parsed"]
     cache.parent.mkdir(parents=True, exist_ok=True)
-    if BACKEND == "openrouter":
-        text, cost = _openrouter(png, prompt), None
-    else:
-        text, cost = _claude_cli(png, prompt, cache.with_suffix(".png"))
-    parsed = _extract_json(text or "")
+    with _slot():
+        if BACKEND == "openrouter":
+            text, cost = _openrouter(png, prompt), None
+        else:
+            text, cost = _claude_cli(png, prompt, cache.with_suffix(".png"))
+    if text is None:
+        # The call failed or timed out: not an answer, so not cached. (It
+        # used to be cached as "nothing found", for good.)
+        return None
+    parsed = _extract_json(text)
     cache.write_text(json.dumps({"backend": BACKEND, "model": MODEL, "cost_usd": cost, "raw": text,
                                  "parsed": parsed}))
     return parsed
+
+
+@contextlib.contextmanager
+def _slot():
+    """One of BSGX_VISION_SLOTS (default 6) places to ask the model from,
+    shared by every bsgx process on the machine: maps checked in parallel
+    each ask from several threads, and an unbounded burst times calls out."""
+    slots = max(1, int(os.environ.get("BSGX_VISION_SLOTS", "6")))
+    folder = CACHE_DIR / "vision" / "slots"
+    folder.mkdir(parents=True, exist_ok=True)
+    held = None
+    while held is None:
+        for i in range(slots):
+            f = open(folder / f"{i}.lock", "w")
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                held = f
+                break
+            except OSError:
+                f.close()
+        else:
+            time.sleep(0.5)
+    try:
+        yield
+    finally:
+        fcntl.flock(held, fcntl.LOCK_UN)
+        held.close()
 
 
 def _claude_cli(png: bytes, prompt: str, path) -> tuple[str | None, float | None]:
