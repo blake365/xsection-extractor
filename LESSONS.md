@@ -233,3 +233,31 @@
   as a rule 0.04 in up.
 - Low relief has to be judged on paper: an absolute 500 ft is 0.25 in at
   1:24k but 0.05 in at 1:125k, so it never covered the folios.
+
+## Faults (vector plates)
+
+- The legend gives the fault symbol exactly: the line sample beside
+  "Fault—Dashed where approximately located; dotted where concealed" (1.25 pt
+  on CGS plates, 1.5 pt on OF-98-03, against 0.25–0.65 pt contacts). Prefer
+  "Name—description" entries: plates also carry bare "FAULT" labels in
+  diagrams drawn at other weights (MS-38).
+- Sections don't always use the legend's weight (MS-36 draws faults at 1.0 pt
+  against a 1.25 pt legend), so "clearly heavier than this plate's contacts"
+  is needed as a fallback, recorded as `line weight`.
+- Heavy is not fault: GMS-14 draws its frame and axes at 1.5 pt and its
+  profile at 1.0 pt. Drop strokes that run along the section's outline, and
+  tall narrow strokes at its ends (axes are one path with their ticks, and
+  fills can run under them, so "vertical" and "on the outline" both miss).
+- A scan with a publisher-made vector layer (OF-97-04) has strokes that don't
+  match the drawing (a long heavy horizontal with nothing under it). Use
+  strokes only on fully vector plates.
+- Dashed faults are separate short strokes, and the gap before a queried
+  fault's dashes can be 0.16 in: chain collinear pieces across longer gaps.
+  The "?" sits between the solid part and the dashes, so it belongs to the
+  dashed run, not to an end of the line.
+- Half-arrows showing motion can be drawn at the fault's weight (MS-36): a
+  short stroke alongside a longer fault is its arrow.
+- Take the fault from its drawn stroke, not from the polygon edges near it: a
+  band around the fault also catches the stubs of every contact meeting it.
+- Polygons traced from pixels sit a pixel apart, so their outlines duplicate
+  every shared edge; take each shared edge once, from one side.

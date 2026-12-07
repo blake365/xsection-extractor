@@ -186,15 +186,20 @@ CSAContactsAndFaults line.
 | Field | GeMS | Value |
 |---|---|---|
 | CSAContactsAndFaults_ID | required key | `CSACAF1`, … |
-| Type | required, Glossary term | `topographic profile`, `cross section boundary`, `contact`, `fault`, or `contact or fault, not distinguished` (§8.2) |
-| IsConcealed | required, Y/N | `N` |
+| Type | required, Glossary term | `topographic profile`, `cross section boundary`, `contact`, `fault` or the legend's fault kind (`thrust fault`, `shear zone`, …), or `contact or fault, not distinguished` (§8.2, §10.4) |
+| IsConcealed | required, Y/N | `Y` where the line is drawn dotted (legends: "dotted where concealed"), else `N` |
 | LocationConfidenceMeters | required, float | `-9` (unknown: the source states no uncertainty; see `ExtractionErrorMeters`) |
-| ExistenceConfidence | required, Glossary term | `unspecified` |
+| ExistenceConfidence | required, Glossary term | `questionable` where the source queries the line ("?" beside it), else `unspecified` |
 | IdentityConfidence | required, Glossary term | `unspecified` |
 | Label | GeMS | null |
 | Symbol | GeMS | null |
 | DataSourceID | required | the source map's DataSources_ID |
 | Notes | GeMS | null |
+| TypeAssignment | extension | how the Type was decided (§10.4) |
+| LineStyle | extension | the line as printed: `solid`, `dashed`, `dotted` (faults; a fault drawn solid above and dashed at depth is two lines) |
+| FaultName | extension | the fault's name printed on the section, e.g. `GRIZZLY CREEK FAULT` |
+| LegendText | extension | the legend entry whose symbol the line matched, verbatim |
+| MotionArrows | extension | number of motion arrows (half-arrows) drawn beside the fault; their sense is not yet read |
 | ExtractionErrorMeters | extension | estimated half-width of the extraction's positional error, from the section's QA (§10.3) |
 
 Optional, when extracted: **CSAOrientationPoints**, **CSAGeologicLines**
@@ -405,7 +410,9 @@ Archean `AR`. Rules:
 | cross section line | (GeMS example term) the line of a cross section on the map |
 
 GeMS terms used as-is (`contact`, `fault`, `certain`, `questionable`,
-`unspecified`, `DMUUnit1`, `DMUHeading1`, …) cite GeMS.
+`unspecified`, `DMUUnit1`, `DMUHeading1`, …) cite GeMS. Fault kinds taken from
+a source's legend (`thrust fault`, `shear zone`, …) are defined from that
+legend entry and cite the source map.
 
 ### 8.3 Vertical datum
 
@@ -495,6 +502,25 @@ metres, as an estimate of how far a line may be from where the source drew
 it. It says nothing about the geologist's own uncertainty, which grows with
 depth and isn't stated on most maps.
 
+### 10.4 Line types
+
+`TypeAssignment`, per CSAContactsAndFaults line:
+
+| Value | Type it gives | Meaning |
+|---|---|---|
+| `legend style` | the legend's fault kind | A stroke with the weight, colour and dash of the legend's fault symbol (vector plates) |
+| `line weight` | `fault` | A near-black stroke clearly heavier than the plate's contacts (≥ 0.9 pt and ≥ 1.8× the contact weight), inside the section body; sections don't always use the legend's exact weight |
+| `polygon boundary, no fault stroke` | `contact` | An edge between units on a vector plate with no fault stroke along it |
+| `polygon boundary` | `contact or fault, not distinguished` | An edge between units where the plate has no usable line data (scans, folio strips, scans with a publisher-made vector layer) |
+| `land surface` | `topographic profile` | The top of the section |
+| `section outline` | `cross section boundary` | The section's base and ends, and the edges of blank (undrawn) areas |
+
+A fault is its drawn stroke clipped to the section: it may run along unit
+edges or end inside a unit (GeMS allows dangling faults); contacts end where
+they meet it. Strokes that run along the section's outline (frame, axes, base,
+land-surface profile) are never faults, nor are half-arrows beside a fault
+(counted in `MotionArrows`).
+
 ## 11. Licences and attribution
 
 - Each section carries the source's licence (`Licence`), whether it has been
@@ -534,7 +560,7 @@ has, and what this spec adds.
 | Already produced | To build |
 |---|---|
 | Section line in NAD83 lon/lat, A→A′, all vertices | GeoPackage writer: GeMS tables, one engineering CRS per section |
-| Land surface and unit polygons in (m along line, m elevation), true scale | CSAContactsAndFaults: polygon boundaries, profile and frame lines, with Glossary Types |
+| Land surface and unit polygons in (m along line, m elevation), true scale | GeoPackage CSAContactsAndFaults tables (the lines themselves are produced: profile, outline, contacts, faults on vector plates with names, queries and dash style) |
 | Units with printed symbol, name, age, description; legend swatch colour | DMU fields: ASCII `MapUnit`, `HierarchyKey`, `ParagraphStyle`, `FullName`; unidentified-unit rows |
 | Macrostrat interval and strat-name links, exact-match Geolex | `MapUnitLinks` table; ICS URIs |
 | QA metrics and status; credit, licence, licence-verified flag | `CrossSections` table; `SectionUID`; `SoftwareVersion`; DataSources and Glossary tables |
@@ -545,17 +571,22 @@ has, and what this spec adds.
 
 ## 15. Open questions
 
-1. **Contacts vs faults.** Boundaries are currently `contact or fault, not
-   distinguished`; telling faults apart needs line-style reading.
-2. **GeMS shapefile version.** GeMS submissions require an open shapefile
+1. **Faults on scans and folio strips.** Vector plates distinguish faults
+   from contacts by line style (§10.4); scans and folio strips still give
+   `contact or fault, not distinguished`. Line thickness measured from pixels,
+   checked by a vision model, is the likely route; folio strips also draw
+   thin dark units that a weight rule would mistake for faults.
+2. **Fault motion.** Half-arrows and bar-and-ball marks give the sense of
+   movement; they are counted, not read.
+3. **GeMS shapefile version.** GeMS submissions require an open shapefile
    copy (10-character field names). This spec uses GeoPackage; a shapefile
    export with GeMS's renaming can be added if a survey wants a submission.
-3. **Macrostrat legend IDs.** Macrostrat's v2 map API returns `source_id` and
+4. **Macrostrat legend IDs.** Macrostrat's v2 map API returns `source_id` and
    `map_id` but no legend ID; linking a section's units to the legend entries
    of the same map in Macrostrat needs their input.
-4. **GeoMaterial.** Not assigned; it could come from Macrostrat lithologies or
+5. **GeoMaterial.** Not assigned; it could come from Macrostrat lithologies or
    the description text, with a confidence.
-5. **Section frame origin for sections printed B′–B.** The frame always runs
+6. **Section frame origin for sections printed B′–B.** The frame always runs
    from the first-named end; whether to keep the printed left-to-right order
    instead is open.
 

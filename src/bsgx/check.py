@@ -21,6 +21,7 @@ import httpx
 import matplotlib
 import numpy as np
 import pymupdf
+from shapely.affinity import scale as shapely_scale
 from shapely.geometry import LineString, Point, Polygon
 
 matplotlib.use("Agg")
@@ -31,6 +32,9 @@ from .config import OUT_DIR  # noqa: E402
 from .dem import sample_ft  # noqa: E402
 from .folio import find_strips, is_structure_sheet, legend_columns, strip_units  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
+from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
+                    drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
+                    section_strokes)
 from .units import attribute, canonical_symbol, decoded_words, read_legend, read_text_legend  # noqa: E402
 from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in,  # noqa: E402
@@ -412,6 +416,13 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         fills = [(r["geom"], r["rgb"]) for r in su["regions"]]
         polygons = _polygon_records(fills, su["attribution"], lambda x, y: (np.asarray(x), np.asarray(y)))
         units_used = _units_used(su["attribution"], legend)
+        # GeMS lines in isotropic metres; strips carry no stroke data, so shared
+        # edges can't be told apart as contacts or faults.
+        ft = 0.3048
+        polys_m = [shapely_scale(r["geom"], 1.0, ft, origin=(0, 0)) for r in su["regions"]]
+        surface_m = LineString(np.c_[np.array(s["profile_t"]) * length_m, np.array(s["profile_ft"]) * ft])
+        cf = contacts_and_faults(polys_m, surface_m, [], 0.015 * m["scale"] * 0.0254, distinguished=False)
+        line_recs = _line_records(cf, lambda x, y: (np.asarray(x), np.asarray(y) / ft))
         named = sum(1 for a in su["attribution"] if a and a["symbol"])
         log(f"  {label}: {len(fills)} region(s), {len(su['labels'])} label(s), {named} named")
         _plot(out_dir / f"{label}.png", f"{m['series']} strip {label}", pl, s, fills,
@@ -430,6 +441,7 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
             "scales": {"section_length_vs_trace": 1.0, "vertical_exaggeration": 1.0},
             "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
             "polygons": polygons,
+            "contacts_and_faults": line_recs,
             "units": units_used,
             "strip_labels": {"reader": su["label_reader"], "labels": su["labels"]},
             "profile": {"distance_m": dist_m.round(1).tolist(), "dem_ft": np.round(dem_ft, 1).tolist(),
@@ -478,6 +490,25 @@ def _polygon_records(fills: list, attribution: list, to_m_ft) -> list[dict]:
                         "symbol_how": a["how"] if a else None,
                         "exterior": [[round(float(a_), 1), round(float(b), 1)] for a_, b in zip(d, z)]})
     return out
+
+
+def _line_records(lines: list[dict], to_m_ft) -> list[dict]:
+    """GeMS line records, coordinates in (metres along the line, feet)."""
+    out = []
+    for ln in lines:
+        g = ln["geom"].simplify(0.3, preserve_topology=False) if ln["geom"].length > 1 else ln["geom"]
+        xs, ys = g.xy
+        d, z = to_m_ft(xs, ys)
+        out.append({k: v for k, v in ln.items() if k != "geom"} |
+                   {"coordinates": [[round(float(a), 1), round(float(b), 1)] for a, b in zip(d, z)]})
+    return out
+
+
+def _map_line_legend(plates: list, cache: dict) -> dict:
+    """Line symbols from every vector plate of the map, read once."""
+    if "lines" not in cache:
+        cache["lines"] = merge_line_legends([read_line_legend(p.page) for p in plates if p.drawings is not None])
+    return cache["lines"]
 
 
 def _folio_legend(plates: list, bounds: dict, scale: int, log) -> list[dict]:
@@ -724,6 +755,29 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
 
         polygons = _polygon_records(fills, attribution, to_m_ft)
 
+        # Faults from the plate's own linework, then the section's GeMS lines.
+        frame = pymupdf.Rect(s["frame_pt"])
+        polys_pt = [g for geom, _ in fills for g in getattr(geom, "geoms", [geom]) if g.geom_type == "Polygon"]
+        vector_fills = bool(fills) and not s.get("surface_method", "").startswith("pixels")
+        faults, strokes = [], []
+        # Only fully vector plates: a scan's publisher-made vector layer (OF-97-04)
+        # doesn't reproduce the drawing's line weights.
+        if pl.drawings is not None and pl.prof["kind"] == "vector":
+            strokes = section_strokes(pl.page, frame, tuple(s["extent_x_pt"]), s["surface_pt"], ax.y_bottom)
+            faults = chain_faults(classify_faults(strokes, _map_line_legend(plates, legends)))
+            faults = drop_motion_arrows(faults_in_body(faults, polys_pt, 1.5 if vector_fills else 2.5))
+            annotate_faults(pl.page, frame, faults)
+        # the surface without any drop at the section's ends, which are boundary
+        surf_in = [p for p in s["surface_pt"] if sx0 + 0.5 < p[0] < sx1 - 0.5]
+        cf = contacts_and_faults(polys_pt, LineString(surf_in) if len(surf_in) >= 2 else None, faults,
+                                 1.5 if vector_fills else 2.5, distinguished=bool(strokes))
+        line_recs = _line_records(cf, to_m_ft)
+        n_faults = len({f["chain"] for f in faults})
+        if n_faults:
+            names = sorted({f["FaultName"] for f in faults if f.get("FaultName")})
+            log(f"  {letter}: {n_faults} fault(s)" + (f" ({', '.join(names)})" if names else "") +
+                f" by {', '.join(sorted({f['TypeAssignment'] for f in faults}))}")
+
         out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
         out_dir.mkdir(parents=True, exist_ok=True)
         stem = letter
@@ -754,6 +808,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             "scales": scales,
             "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
             "polygons": polygons,
+            "contacts_and_faults": line_recs,
             "units": units_used,
             "profile": {"distance_m": dist_m.round(1).tolist(),
                         "dem_ft": np.round(dem_ft, 1).tolist(),

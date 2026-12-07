@@ -428,3 +428,28 @@ draft format (`xsection/1.0-draft`, working name):
 Next: build the exporters to the spec, then send a sample package (the USGS
 folio strips) to Daven for comment before the app API.
 
+### 2026-12-06 (night): naming, licences, faults on vector plates
+
+- Project name xsection-extractor; code MIT (`LICENSE`), released data
+  CC-BY 4.0. The spec drops the Backseat Geologist framing. The package and
+  CLI are still `bsgx`.
+- Every placed section now has its GeMS line layer (`contacts_and_faults` in
+  the record and the product; `lines.py`): topographic profile, cross section
+  boundary, and the edges between units.
+- On fully vector plates faults are read from the linework: the legend's
+  fault symbol (weight, colour, dash), else a stroke clearly heavier than the
+  plate's contacts; frame, axes, profile and motion arrows excluded. Each fault
+  is its drawn stroke, split into solid and dashed runs; a "?" beside it makes
+  that run `questionable`; dotted is concealed; names printed beside faults are
+  kept. Elsewhere edges are `contact`; on scans and folio strips they stay
+  `contact or fault, not distinguished`.
+- Found: MS-35 3 (Grizzly Creek Fault named), MS-38 A 7 (4 queried at depth)
+  and B 3, MS-36 5 (by line weight, with their motion arrows), OF-98-03 1
+  (Basalt Mountain Fault). GMS-14 and the scans: none, correctly. Checked
+  against the plates.
+- The viewer draws faults (dashed where printed so, with names). SPEC.md
+  §5.4 and §10.4 describe the fields and rules.
+
+Next options: faults on scans and folio strips (pixel line thickness, with a
+vision check), or the GeoPackage/GeMS exporter.
+

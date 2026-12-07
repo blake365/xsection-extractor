@@ -218,6 +218,12 @@ function drawSection(el, p, hit) {
   p.polygons.forEach(pl => s += `<polygon points="${pl.ring.map(r => X(r[0]) + "," + Z(r[1])).join(" ")}"
       fill="${units[pl.unit].fill}" stroke="#555" stroke-width="0.3"/>`);
   const path = pts => pts.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + "," + Z(q[1]).toFixed(1)).join("");
+  (p.contacts_and_faults || []).filter(l => l.fault).forEach(l => {
+    s += `<path d="${path(l.coords)}" fill="none" stroke="#7a1f12" stroke-width="2.2"
+            ${l.LineStyle && l.LineStyle !== "solid" ? 'stroke-dasharray="5 3"' : ""}><title>${l.FaultName || l.Type}${l.ExistenceConfidence === "questionable" ? " (queried)" : ""} · ${l.TypeAssignment}</title></path>`;
+    if (l.FaultName) { const q = l.coords.reduce((a, b) => (b[1] > a[1] ? b : a));
+      s += `<text x="${X(q[0]) + 3}" y="${Z(q[1]) - 3}" style="fill:#7a1f12">${l.FaultName}</text>`; }
+  });
   s += `<path d="${path(p.ground)}" fill="none" stroke="currentColor" stroke-width="1.4" style="color:var(--ink)"/>`;
   s += `<path d="${path(p.surface)}" fill="none" stroke="#d62728" stroke-width="1" stroke-dasharray="4 3"/>`;
   const step = niceStep(zTop - zBot);

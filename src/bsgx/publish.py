@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 import pymupdf
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Polygon
 
 from .config import HOME
 from .georef import PageToLonLat, to_nad83
@@ -109,6 +109,24 @@ def _polygons(rec: dict, links) -> tuple[list, list]:
                 continue
             out.append({"unit": uid, "ring": [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords]})
     return list(units.values()), out
+
+
+FAULT_TYPES = {"fault", "thrust fault", "normal fault", "reverse fault", "strike-slip fault", "oblique-slip fault",
+               "detachment fault", "right-lateral fault", "left-lateral fault", "shear zone"}
+
+
+def _contacts_and_faults(rec: dict) -> list[dict]:
+    """The section's GeMS lines in (d_m, z_m), simplified like the polygons."""
+    out = []
+    for ln in rec.get("contacts_and_faults", []):
+        coords = [(d, z * FT) for d, z in ln["coordinates"]]
+        if len(coords) < 2:
+            continue
+        g = LineString(coords).simplify(SIMPLIFY_M / 2)
+        out.append({k: v for k, v in ln.items() if k != "coordinates"} |
+                   {"fault": ln["Type"] in FAULT_TYPES,
+                    "coords": [[round(x, 1), round(z, 1)] for x, z in g.coords]})
+    return out
 
 
 def _hex(rgb) -> str:
@@ -223,6 +241,7 @@ def build_product(conn: sqlite3.Connection, rec: dict, out: Path, links: "UnitLi
         "ground": ground,
         "units": units,
         "polygons": polygons,
+        "contacts_and_faults": _contacts_and_faults(rec),
         "image": image,
         "source": {
             "ngmdb_id": rec["ngmdb_id"], "title": m["title"], "authors": m["authors"],
