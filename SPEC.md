@@ -689,6 +689,8 @@ specified here. Not yet built:
 - The JSON Schema for the record (§6).
 - Orientation points and other optional GeMS classes; heading rows in the DMU.
 
+Known quality issues in the released data are in `DATA_QUALITY.md`.
+
 ## 15. Open questions
 
 1. **Fault recall on scans and folio strips.** A vision model finds faults
