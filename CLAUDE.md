@@ -96,7 +96,9 @@ numbers. Look at the plot.
 4. `georef.py`: NGMDB bounds snapped to the 7.5′ grid for quads; map-face
    corners by a cascade (geology fills → strokes → dark pixel runs →
    `raster.content_face`), all constrained by the size the map *should* be;
-   bilinear page→lon/lat; NAD27→NAD83 with NADCON via pyproj.
+   bilinear page→lon/lat; NAD27→NAD83 with NADCON via pyproj. Where no face
+   fits (a map of an irregular area), `graticule_fit` georeferences the plate
+   from its latitude and longitude labels.
 5. `check.py` + `dem.py`: 3DEP `getSamples` along the trace vs the section's
    top surface. Verdict at the best along-line offset (≤ 60 m). Sections with
    no placeable trace are kept as `needs_trace`.

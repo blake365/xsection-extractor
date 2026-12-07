@@ -631,3 +631,40 @@
 - Check a source's page size before freezing a held-out set: four of eleven
   "documents" on pubs.usgs.gov were scans of the map's envelope.
 
+## Georeferencing from labels; slanted sections; stained sheets
+
+- A map of an irregular area has no face to find, but it has latitude and
+  longitude labels. Fit a similarity to all of them at once, wherever they
+  are printed (`georef.graticule_fit`); don't ask for a row and a column of
+  them along a neatline. Five labels fix it to 2-3 pt.
+- Labels beat no face and a face of the wrong size. They don't beat a
+  neatline face of the right size: label centres are 2-3 pt from their
+  ticks, and a fit on five labels can be turned a third of a degree. Used
+  everywhere, the fit cost Map 180 three passes and made SIM-3151 and GM
+  202-NW worse.
+- Every face of a passing section is within 0.54% of the size its corners
+  give; every map with all sections failing was 0.8% out or more. Measure
+  the face's edges against its own corners' lon/lat (after graticule labels
+  have moved them), not against the bounds.
+- Don't snap bounds to the quadrangle grid on the strength of the scale. A
+  1:24,000 map of a mountain range ends where the range does.
+- A box of latitude and longitude isn't the map's edge: don't clip a section
+  line to it (PP 413's lines lost 12%).
+- When two letters are the section's length apart, they are its ends. A
+  fully inked line between a wrong pair of letters (a neatline) scores
+  better on coverage than the real line over dense colour.
+- A thin black line over a saturated colour is coloured in a scan, and a
+  thin-linework mask that drops saturated pixels loses it. The section's
+  own length says how far the line runs.
+- Two elevation scales on one section are two measurements. When they
+  disagree at one height on the page by more than their ticks can be misread
+  (0.1 in), the section is slanted on the sheet, and reading from one scale
+  tilts it: "sits N ft high, more toward one end" was this on three maps
+  (Bat Cave A had been put down to the trace missing the ridges).
+- Paper isn't one colour on a folded sheet. Darker across a fold is a shade;
+  yellow along a fold is a hue. On a line drawing, ink is what is dark in
+  the paper's brightest channel; a stain keeps its red.
+- Line drawings come in pieces: a section can stop for a tenth of an inch at
+  a fault, and its axis line can scan as a row of dashes. The widest
+  connected component is not the section, and the longest unbroken run is
+  not the axis.

@@ -721,3 +721,26 @@ Next: maps of irregular areas with no map face (OF-64-108, I-2201,
 OF-90-25); the offsets on PP 413 (+800 m) and Bulletin 1181-L (+400 m);
 PP 454-J; then the twelve newly found sections on Bulletin 863 and GMS-13.
 
+### 2026-12-07 (after the locator): Death Valley, georeferenced from labels
+
+- Maps of irregular areas. `georef.graticule_fit` fits a similarity to every
+  latitude and longitude label on a plate; it georeferences plates with no
+  face, and replaces a face over 0.6% off its size when the fit is nearer
+  the map's scale. Bounds far from the 7.5′ grid aren't snapped to it.
+- Lines: letters the section's length apart are its ends; a traced line that
+  stops short of a letter is run on to the section's length.
+- Surfaces on folded, stained line drawings (`raster._drawing_ink`), drawings
+  in pieces, faint end lines.
+- Slanted sections: elevation is read between a section's two scales when
+  they disagree (`check._datum_slant_ft`). Five sections on four maps.
+- Death Valley: 3 pass, 13 review, 5 fail, 3 untraced (1, 10, 7, 6). I-2201
+  B and OF-90-25 B pass; PP 413's four are off the 800 m limit. Other sets:
+  Map 74 A passes; Bat Cave A and Bulletin 841 C fail → review. All 35 maps:
+  37 pass, 29 review, 19 fail, 9 untraced. No section's status got worse.
+  DEATHVALLEY_BASELINE.md has the table.
+
+Next: Bulletin 1181-L A to C (+400 m) and PP 413 (lines from letter
+positions); SIM-3151 C and E, where the labels and the neatline face
+disagree; PP 454-J; OF-64-108's letters; then the twelve newly found
+sections on Bulletin 863 and GMS-13. The public release hasn't been rebuilt
+since before Death Valley.

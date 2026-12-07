@@ -12,7 +12,7 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 94 sections on 35 maps, 34 pass, 25 need review, 12 have no trace and 23
+Of 94 sections on 35 maps, 37 pass, 29 need review, 9 have no trace and 19
 fail. The counts rose on 2026-12-07 when a vision model began pointing out
 section drawings the plates' own words hadn't given (`section.add_located`):
 twelve more were found on Bulletin 863 and GMS-13, none placed correctly yet,
@@ -21,9 +21,9 @@ DEATHVALLEY_BASELINE.md, not here.
 
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
-| Tuned areas (38 sections) | 21 | 9 | 1 | 7 |
-| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 12 | 6 | 5 | 9 |
-| Death Valley held-out (24 found of 28 printed) | 1 | 10 | 6 | 7 |
+| Tuned areas (38 sections) | 21 | 10 | 1 | 6 |
+| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 13 | 6 | 5 | 8 |
+| Death Valley held-out (24 found of 28 printed) | 3 | 13 | 3 | 5 |
 
 QA recap (`check.py`): the section's land surface is compared with 3DEP along
 its trace. A pass needs shape correlation r ≥ 0.97 (0.90 at 1:100k and
@@ -37,12 +37,10 @@ offset).
 
 | Section | r at best offset | Best offset | RMSE | Bias | Relief | Cause |
 |---|---|---|---|---|---|---|
-| Bat Cave (55053) A | 0.845 | −90 m | 529 ft | +456 ft | 1,661 ft | Sits high; trace off the ridges? |
 | Pisgah (2349) S2 | 0.787 | +670 m | 435 ft | +400 ft | 1,189 ft | Low relief, high, coarse |
-| Bulletin 841 (20507) A, C, C | 0.02–0.80 | −760 to −800 m | 397–1,243 ft | −194 to −1,053 ft | 2,530 ft | Not sections: columnar sections on a turned copy |
 | Bulletin 863 (21035) B | −0.152 | +800 m | 310 ft | +80 ft | 555 ft | Map not georeferenced; low relief |
-| Bulletin 908 (21089) A | 0.077 | −700 m | 284 ft | −129 ft | 484 ft | Map not georeferenced; trace by line length |
-| Bulletin 908 (21089) C | 0.347 | +720 m | 798 ft | −534 ft | 2,110 ft | Map not georeferenced; trace by line length |
+| Bulletin 908 (21089) A | 0.013 | +780 m | 258 ft | −151 ft | 484 ft | Map not georeferenced; trace by line length |
+| Bulletin 908 (21089) C | 0.335 | +800 m | 798 ft | −566 ft | 2,110 ft | Map not georeferenced; trace by line length |
 | Bulletin 908 (21089) E | 0.401 | −610 m | 585 ft | −63 ft | 1,976 ft | Map not georeferenced; trace by letter positions |
 
 ## The Moab Bulletins (841, 863, 908): maps the georeferencing can't place
@@ -84,19 +82,22 @@ trace shorter than its section is now followed on along its ink: D is a
 review (r 0.879, RMSE 201 ft) but fits best at the +800 m search limit, so
 something along the line is still off.
 
-## Bat Cave A: read now, but 450 ft high
+## Was: Bat Cave A, 450 ft high
 
 Its plate is a scan wrapped at half size; the face-size search put the page
 at 0.36 (0.29 before the OCR fix) and the section lost its letter. Its corner
 labels are too faint for Tesseract but a vision model reads them, which puts
 the page at 0.50; the content rectangle had also taken in the section under
 the map, so the face now comes from the labels (moved 6.7 in), snapped to
-the skewed, faint neatline where that keeps the face's size. Shapes agree
-(r 0.845) but the section sits 456 ft above 3DEP, more toward the east, the
-same with any face tried: 456 of its 529 ft RMSE is that offset (269 ft
-without it). The drawing's ridges (3,650 ft at Marshall Ridge)
-stand higher than any ground along the trace, so the trace may run beside
-the ridges rather than over them.
+the skewed, faint neatline where that keeps the face's size. Shapes agreed
+(r 0.845) but the section sat 456 ft above 3DEP, more toward the east, the
+same with any face tried.
+
+The section is on the sheet at a slant: its right-hand elevation scale reads
+776 ft lower than its left one at the same height on the page. Elevation is
+now read between the two scales along the section (`check._datum_slant_ft`):
+r 0.962, RMSE 146 ft (532), 66 ft high. It is a review: it fits best −120 m
+along the line (limit ±60) and r is just under 0.97.
 
 ## Was: the trace in the wrong place (Black Mountain A, Fruitland A)
 
@@ -164,6 +165,7 @@ Tuned areas:
 | GMS-14 A | review | 222 ft of relief: r 0.865 is weak evidence; RMSE 52 ft |
 | GMS-13 D | review | r 0.878, RMSE 200 ft; fits best at the +800 m search limit, so something along the line is still off |
 | Fruitland A | review | Vision-read trace; r 0.994, RMSE 107 ft (limit 79), nearly all an offset: 94 ft low, 51 ft without it |
+| Bat Cave A | review | r 0.962, RMSE 146 ft, fits best −120 m along the line (limit ±60). Was a fail, 456 ft high: the section is slanted on its sheet |
 | C-97-A A | review | 1:100k scan; bent line followed as a track; r 0.960 at +50 m (was +450 m before renders were made repeatable); 291 ft high (RMSE 352 ft against a limit of 328, 198 without the offset) |
 | Oteen E | needs trace | No E–E′ line found on the face |
 
@@ -175,10 +177,15 @@ Moab held-out:
 | I-2088 B | review | r 0.976, RMSE 80 ft (limit 79); between 10.4 and 11.5 km the section sits about 300 ft below 3DEP (misread or drawn so: not checked) |
 | I-2088 C | review | r 0.995, RMSE 63 ft, but fits best −230 m along the line (limit ±60) |
 | I-2088 D | needs trace | No D–D′ line placed |
-| Map 74 A | review | r 0.931 (was 0.893 with lettering on the surface); 230 ft high (RMSE 256 ft, 112 without the offset). Georeferenced from labelled outline corners |
 | M-169 B | review | Drawn at 1:37,500, true scale ("reduced to 1:37,500" printed under it). Right shape (r 0.971) but 206 ft above 3DEP, unexplained: RMSE 208 ft, 32 without the offset. Trace 3.5% longer than the section; fits best −110 m; 450 ft of relief |
 | M-171 A | review | r 0.974, RMSE 81 ft (limit 79). Two label pockets are still on the surface, and the east third is drawn about 100 ft below 3DEP |
 | M-171 B | review | r 0.967, RMSE 154 ft; fits best +180 m (limit ±60); pixel trace 5% shorter than the section |
+
+Map 74 A passes (r 0.988, RMSE 73 ft, −30 m): it was 230 ft high because the
+section is slanted on its sheet (its scales are 350 ft apart), and elevation
+is now read between the two. Bulletin 841 C is a review on the same
+correction (547 ft; r 0.89), though it still fits best at the −800 m limit
+and the plate's "sections" may be columnar sections.
 
 Fixed since the first version: Skyland A passes (vision trace, r 0.972);
 Black Mountain A passes; C-97-A B passes (r 0.986, +30 m). With renders that

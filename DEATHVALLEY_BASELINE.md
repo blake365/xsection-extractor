@@ -176,3 +176,71 @@ missed (Bulletin 863 seven, GMS-13 five), all placed wrongly or not at all;
 no section that passed or needed review got worse, and I-2088 A went from
 review to pass.
 
+## After georeferencing from labels (2026-12-07)
+
+The second fix, for maps that get no map face or one of the wrong size, and
+what it uncovered on the Bare Mountain maps. Scored on all three sets.
+
+| | Baseline | After the locator | Now |
+|---|---|---|---|
+| Found, of 28 printed | 13 | 24 | 24 |
+| Pass | 0 | 1 | 3 |
+| Review | 3 | 10 | 13 |
+| Fail | 5 | 7 | 5 |
+| Needs trace | 5 | 6 | 3 |
+
+| Map | Now |
+|---|---|
+| I-2201 | B passes (r 0.991, RMSE 108 ft, −20 m). A review: r 0.999, RMSE 40 ft, but fits best +80 m along the line (limit ±60) |
+| OF-90-25 | B passes (r 0.995, RMSE 81 ft, −10 m). A review: r 0.955, RMSE 238 ft at +20 m; all of the misfit is 1 km where the drawing has no surface line (below) |
+| PP 413 | A, B, C, D review: r 0.958 to 0.976, off the +800 m limit (−230, +290, +160, −730 m; limit ±156). Lines are the letters' positions, not traced |
+| OF-64-108 | Georeferenced now (10 labels, RMS 2.1 pt). A fails (r 0.63): the drawing read as "A" is D–D′. B: no line found. C, D, E not found |
+| PP 454-J, Bulletin 1181-L, SIM-3151 | unchanged |
+
+What changed:
+
+- **A georeference from the plate's latitude and longitude labels**
+  (`georef.graticule_fit`): a similarity (shift, scale, rotation) fitted to
+  every label on the plate, wherever it is printed, by trying every four
+  labels and keeping the fit most labels agree with. I-2201's quadrangle
+  with its corner cut off by the state line (9 labels, RMS 2.4 pt),
+  OF-64-108's diagonal strip (10, by a vision model, 2.1 pt), OF-90-25 (6),
+  PP 413 (5, 0.35 pt; its face was 2.6 km off). It is used where no face is
+  found, and in place of a face over 0.6% off its size when the fit is
+  nearer the map's scale than the face. Not otherwise: a neatline face of
+  the right size is better (in its place the fit cost Map 180 three passes).
+- NGMDB bounds over 0.0125° from the 7.5′ grid aren't snapped to it. Both
+  Bare Mountain maps end 2.5′ north of a grid line, and the snapped bounds
+  sought a face three quarters the height of the one printed.
+- **Letters the section's length apart are its ends**, ahead of any other
+  pair of letters (I-2201 B: a stray "B" by the neatline had paired with B′
+  along the fully inked neatline). A straight traced line that stops short
+  of a letter is run on to the section's length (I-2201 A starts over solid
+  orange, where a thin black line reads as coloured).
+- **OF-90-25's sheet** is a folded line drawing: darker right of the fold,
+  a yellow stain along another. Ink there is now what is darker than the
+  local paper in its brightest channel (section B's surface had run along
+  the top of its frame for 6 km). Section A's drawing has a break in it and
+  came out 20% short; pieces beside the widest one are now part of it.
+- **Slanted sections.** OF-90-25's sections are pasted up at a slant: A's
+  two elevation scales are 1,029 ft apart at the same height on the page,
+  B's 301 ft, and the ground agrees with each scale at its own end.
+  Elevation is read between the two scales along the section. The same
+  correction moved Map 74 A to a pass and Bat Cave A and Bulletin 841 C from
+  fail to review.
+
+Still failing or unplaced, and why:
+
+- OF-90-25 A: between 15 and 16 km the drawing has no surface line; the
+  ground is the ends of the bedding strokes. The reader follows a contact
+  down instead (1,500 ft low for 1 km).
+- I-2201 A: 80 m along the line against a limit of 60, at r 0.999. The label
+  fit is good to about 20 m; the rest isn't explained.
+- OF-64-108: a faint diazo print. Two of five drawings are found, one under
+  the wrong letter, and the model reads no primed letters on the map.
+- PP 413: the lines are drawn from one letter to the other (a thin line over
+  dense colour can't be followed), so each end is off by the letter's
+  stand-off; plate 2's section isn't read.
+- Bulletin 1181-L A, B, C at +360 to +450 m; PP 454-J; SIM-3151 C and E: not
+  worked yet. On SIM-3151 the label fit and the neatline face disagree by
+  up to 960 m along the lines (the fit is turned 1.09°), which wants a look.
