@@ -494,6 +494,33 @@ def _edge_scale_error(face: dict, bounds: dict, scale: int) -> float:
     return worst
 
 
+def _datum_slant_ft(sec: dict, length_pt: float) -> float:
+    """How much higher the section's right-hand scale reads than its left one
+    at the same height on the page, in feet: 0 with one scale, or two that
+    aren't the same scale.
+
+    A section sits on its sheet at a slant when it was pasted up so, or the
+    sheet was scanned askew, and one height on the page is then two
+    elevations at its two ends. OF-90-25's A-A′ is 0.9° off level: its scales
+    are 1,029 ft apart, the ground agrees with each at its own end, and read
+    from the left one alone the section climbed 1,000 ft above the ground
+    along its 19 km. Elevation is read from the left scale plus this, in
+    proportion to the way along. The two must agree on feet per point within
+    2%, and the slant be under 2.5% (1.4°): more is two different scales. Two
+    scales under 0.1 in apart are level, as far as their ticks can be read
+    (I-2201's are 0.03 in apart, and its sections fit a little worse slanted)."""
+    if not sec.get("axis_right"):
+        return 0.0
+    ax, rax = axis_from_dict(sec["axis"]), axis_from_dict(sec["axis_right"])
+    if abs(rax.ft_per_pt / ax.ft_per_pt - 1) > 0.02:
+        return 0.0
+    mid = (ax.y_top + ax.y_bottom) / 2
+    diff = float(rax.elev_ft(mid)) - float(ax.elev_ft(mid))
+    if not 0.1 * IN <= abs(diff) / ax.ft_per_pt <= 0.025 * length_pt:
+        return 0.0
+    return diff
+
+
 def _with_size_check(face: dict, bounds: dict, scale: int) -> dict:
     """The face with its measured size against the size its bounds give."""
     ws, wn, h = expected_face_in(bounds, scale)
@@ -1196,7 +1223,12 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         surf = np.array(s["surface_pt"], dtype=float)
         sx0, sx1 = s["extent_x_pt"]
         ts = (surf[:, 0] - sx0) / (sx1 - sx0)
-        sec_ft = np.interp(t, ts, ax.elev_ft(surf[:, 1]))
+        slant_ft = _datum_slant_ft(s, sx1 - sx0)
+
+        def elev_ft(x, y, ax=ax, sx0=sx0, sx1=sx1, slant_ft=slant_ft):
+            return ax.elev_ft(y) + slant_ft * (np.asarray(x, dtype=float) - sx0) / (sx1 - sx0)
+
+        sec_ft = np.interp(t, ts, elev_ft(surf[:, 0], surf[:, 1]))
         metrics = compare(t, sec_ft, dem_ft, length_m)
         if tmethod.startswith("line_length") or s.get("label_source") != "labels":
             # No letters on the map, or not both letters read on the section
@@ -1214,10 +1246,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             "section_length_vs_trace": ((sx1 - sx0) / IN * sec_scale * 0.0254) / length_m,
             "vertical_exaggeration": (sec_scale / IN / 12.0) / ax.ft_per_pt,
             "section_scale": sec_scale,
+            "datum_slant_ft": round(slant_ft, 1),
         }
 
-        def to_dz(x, y, sx0=sx0, sx1=sx1, L=length_m, ax=ax):
-            return (x - sx0) / (sx1 - sx0) * L / 1000.0, ax.elev_ft(y)
+        def to_dz(x, y, sx0=sx0, sx1=sx1, L=length_m, elev_ft=elev_ft):
+            return (x - sx0) / (sx1 - sx0) * L / 1000.0, elev_ft(x, y)
 
         fills = s.pop("_fills")
         attribution = [None] * len(fills)

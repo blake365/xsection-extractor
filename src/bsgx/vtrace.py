@@ -681,23 +681,58 @@ def anchored_line(page: pymupdf.Page, anchor: tuple, length_pt: float, exclude: 
     return [[float(p0[0]), float(p0[1])], [float(p1[0]), float(p1[1])]], best[0]
 
 
+def _to_section_length(pts: list, a: tuple, b: tuple, length_pt: float) -> tuple[list, list | None]:
+    """A straight traced line that stops short of its end letters, run on to
+    the section's length: (points, inches added at each end or None).
+
+    The letters stand just past the line's ends. An end over 0.4 in short of
+    its letter (measured along the line) wasn't followed that far: I-2201's
+    A-A′ starts at the neatline over solid orange, where a thin black line
+    reads as coloured, and was picked up 1.3 in on. The shortfall against the
+    section's own length is added at such ends, in proportion to how far short
+    each is, and never past the letter."""
+    p0, p1 = np.asarray(pts[0], dtype=float), np.asarray(pts[1], dtype=float)
+    d = p1 - p0
+    n = float(np.hypot(*d))
+    if n < 1e-6:
+        return pts, None
+    u = d / n
+    short0 = float((p0 - np.asarray(a, dtype=float)) @ u)     # how far the letter is behind the start
+    short1 = float((np.asarray(b, dtype=float) - p1) @ u)     # ... and beyond the end
+    need = length_pt - n
+    gaps = [g if g > 0.4 * IN else 0.0 for g in (short0, short1)]
+    if need <= 0.2 * IN or not sum(gaps):
+        return pts, None
+    add = [min(g, need * g / sum(gaps)) for g in gaps]
+    out = [list(p0 - u * add[0]), list(p1 + u * add[1])]
+    return out, [round(v / IN, 2) for v in add]
+
+
 def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: float | None,
                  exclude: list[pymupdf.Rect] | None = None) -> tuple[list, dict] | None:
     """The section line for `letter` on a plate: (points, evidence) or None.
 
     Pairs the model's unprimed and primed labels for the letter (outside any
-    section frame on the plate); for each pair, traces the drawn line between
-    them; keeps the pair whose traced line covers most of the distance between
-    its labels. The trace must cover 60% of that distance: a line that stops
-    short is something else."""
+    section frame on the plate). Pairs within 5% of the section's length apart
+    come first: the drawn line is traced between them (run on to the section's
+    length where it stops short of a letter), and if none can be followed the
+    letters themselves are the ends. Otherwise, for each pair, the drawn line
+    between them is traced and the pair whose line covers most of the distance
+    between its labels is kept. A trace must cover 60% of that distance: a
+    line that stops short is something else."""
     labs = [lb for lb in section_labels(page, key) if lb["letter"] == letter and
             not any(r.contains(pymupdf.Point(lb["x"], lb["y"])) for r in (exclude or []))]
     un = [lb for lb in labs if not lb["prime"]]
     pr = [lb for lb in labs if lb["prime"]]
-    best = None
-    for u in un:
-        for p in pr:
-            dist = math.hypot(p["x"] - u["x"], p["y"] - u["y"])
+
+    def apart(u, p):
+        return math.hypot(p["x"] - u["x"], p["y"] - u["y"])
+
+    def traced(pairs):
+        """The pair whose traced line covers most of the way between its letters."""
+        best = None
+        for u, p in pairs:
+            dist = apart(u, p)
             if dist < 1.0 * IN:
                 continue
             pts = trace_between(page, (u["x"], u["y"]), (p["x"], p["y"]))
@@ -710,29 +745,47 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
             # orient from the unprimed end
             if math.hypot(arr[0][0] - u["x"], arr[0][1] - u["y"]) > math.hypot(arr[-1][0] - u["x"], arr[-1][1] - u["y"]):
                 pts = pts[::-1]
-            length = float(np.sum(np.hypot(*np.diff(np.asarray(pts), axis=0).T)))
-            ratio = length / expected_len_pt if expected_len_pt else None
             score = covered / dist
             if best is None or score > best[1]["coverage"]:
                 best = (pts, {"coverage": round(score, 3), "labels": [[round(u["x"], 1), round(u["y"], 1)],
-                                                                      [round(p["x"], 1), round(p["y"], 1)]],
-                              "length_vs_section": round(ratio, 3) if ratio else None})
-    if best is None and expected_len_pt:
-        # Both end letters read, the section's length apart, and no line could
-        # be followed between them: a thin line over dense colour is covered
-        # for a quarter of its length (PP 413: four sections, each pair of
-        # letters within 3% of its section's length). The letters are the
-        # ends, and the 3DEP check judges the result.
-        pairs = [(abs(math.hypot(p["x"] - u["x"], p["y"] - u["y"]) / expected_len_pt - 1), u, p)
-                 for u in un for p in pr]
-        pairs = [q for q in pairs if q[0] <= 0.05]
-        if pairs:
-            miss, u, p = min(pairs, key=lambda q: q[0])
-            dist = math.hypot(p["x"] - u["x"], p["y"] - u["y"])
-            return [[u["x"], u["y"]], [p["x"], p["y"]]], {
-                "coverage": None, "letters_only": True,
-                "labels": [[round(u["x"], 1), round(u["y"], 1)], [round(p["x"], 1), round(p["y"], 1)]],
-                "length_vs_section": round(dist / expected_len_pt, 3)}
+                                                                      [round(p["x"], 1), round(p["y"], 1)]]})
+        return best
+
+    def with_ratio(hit):
+        pts, ev = hit
+        length = float(np.sum(np.hypot(*np.diff(np.asarray(pts), axis=0).T)))
+        ev["length_vs_section"] = round(length / expected_len_pt, 3) if expected_len_pt else None
+        return pts, ev
+
+    every = [(u, p) for u in un for p in pr]
+    # Letters the section's length apart are its ends, whatever else is on the
+    # plate: I-2201's B and B′ are, and a third "B" by the neatline made a
+    # pair with a fully inked line between (the neatline) that won on coverage.
+    close = sorted(((abs(apart(u, p) / expected_len_pt - 1), i) for i, (u, p) in enumerate(every)
+                    if abs(apart(u, p) / expected_len_pt - 1) <= 0.05)) if expected_len_pt else []
+    if close:
+        best = traced([every[i] for _, i in close])
+        if best:
+            pts, ev = best
+            u, p = next((u, p) for u, p in every if [round(u["x"], 1), round(u["y"], 1)] == ev["labels"][0]
+                        and [round(p["x"], 1), round(p["y"], 1)] == ev["labels"][1])
+            if len(pts) == 2:
+                pts, grown = _to_section_length(pts, (u["x"], u["y"]), (p["x"], p["y"]), expected_len_pt)
+                if grown:
+                    ev["extended_in"] = grown
+            return with_ratio((pts, ev))
+        # No line could be followed between them: a thin line over dense
+        # colour is covered for a quarter of its length (PP 413: four
+        # sections, each pair of letters within 3% of its section's length).
+        # The letters are the ends, and the 3DEP check judges the result.
+        u, p = every[close[0][1]]
+        return [[u["x"], u["y"]], [p["x"], p["y"]]], {
+            "coverage": None, "letters_only": True,
+            "labels": [[round(u["x"], 1), round(u["y"], 1)], [round(p["x"], 1), round(p["y"], 1)]],
+            "length_vs_section": round(apart(u, p) / expected_len_pt, 3)}
+    best = traced(every)
+    if best:
+        best = with_ratio(best)
     if best is None and expected_len_pt and expected_len_pt >= 3 * IN and len(labs) == 1:
         # One end label: the line of the section's length leaving it, refined
         # at full resolution between the coarse ends.

@@ -178,6 +178,67 @@ def _paper_colour(img: np.ndarray) -> np.ndarray:
     return np.median(bright, axis=0)
 
 
+def _drawing_ink(img: np.ndarray, dpi: int) -> np.ndarray:
+    """What is drawn in a section's frame: every pixel that isn't paper.
+
+    Paper is one colour (`_paper_colour`) and ink anything 60 levels (summed
+    over the channels) from it, except on an uncoloured drawing whose paper
+    is uneven. A folded sheet scans darker on one side of the fold and yellow
+    along it: against one paper colour, OF-90-25's sheet right of its fold
+    was ink from top to bottom, a stain along the top of section B's frame
+    was ink too, and the section's land surface ran along the top of its
+    frame for its last 6 km. There:
+
+    - the paper is estimated in tiles 1.5 in across. A tile whose estimate is
+      a tone of aged paper (cream to tan: red over green over blue, 75% to
+      105% as bright as the whole drawing's paper) is paper, and any other
+      tile takes the whole drawing's;
+    - ink is what is darker than the paper in its brightest channel, by 25
+      levels. A stain keeps its red; a line, however grey, doesn't.
+
+    Uneven means a tile 20 levels (summed) from the whole drawing's paper, or
+    1% of the pixels stained (aged-paper tones, yellower than the paper, that
+    the plain rule calls ink). Only on line drawings (under 2% of the pixels
+    coloured, aged-paper tones aside): on a coloured section a tile can lie
+    inside one pale fill, which would pass for paper, and fills are ink."""
+    whole = _paper_colour(img)
+    plain = np.abs(img.astype(int) - whole).sum(axis=2) > 60
+    h, w = img.shape[:2]
+    step = max(8, int(1.5 * dpi))
+
+    def aged(c):
+        """Cream to tan, at least 75% as bright as the paper (c: (..., 3))."""
+        r, g, b = (c[..., ch].astype(float) for ch in range(3))
+        return (r >= g - 3) & (g >= b - 3) & (r - g <= 25) & (r + g + b >= 0.75 * whole.sum())
+
+    old = aged(img)
+    chroma = img.max(axis=2).astype(int) - img.min(axis=2)
+    if w < 2 * step or ((chroma > (whole.max() - whole.min()) + 40) & ~old).mean() >= 0.02:
+        return plain
+    ys = list(range(0, max(1, h - step // 2), step)) + [h]
+    xs = list(range(0, w - step // 2, step)) + [w]
+    grid = np.empty((len(ys) - 1, len(xs) - 1, 3))
+    for i, (r0, r1) in enumerate(zip(ys[:-1], ys[1:])):
+        for j, (c0, c1) in enumerate(zip(xs[:-1], xs[1:])):
+            c = _paper_colour(img[r0:r1, c0:c1])
+            grid[i, j] = c if aged(c) and c.sum() <= 1.05 * whole.sum() else whole
+    yellower = (img[..., 0].astype(int) - img[..., 2]) >= (whole[0] - whole[2]) + 20
+    stained = (plain & old & yellower).mean() >= 0.01
+    if np.abs(grid - whole).sum(axis=2).max() < 20 and not stained:
+        return plain
+    cy = [(a + b) / 2 for a, b in zip(ys[:-1], ys[1:])]
+    cx = [(a + b) / 2 for a, b in zip(xs[:-1], xs[1:])]
+    # the tiles' brightest channel, bilinear between their centres
+    peak = grid.max(axis=2)
+    rows = np.stack([np.interp(np.arange(w), cx, peak[i]) for i in range(len(cy))])   # (tile rows, w)
+    if len(cy) > 1:
+        f = np.interp(np.arange(h), cy, np.arange(len(cy)))
+        lo = np.floor(f).astype(int).clip(0, len(cy) - 2)
+        t = (f - lo)[:, None]
+        rows = rows[lo] * (1 - t) + rows[lo + 1] * t
+    return (rows - img.max(axis=2)) > 25
+
+
 def swatch_boxes(page: pymupdf.Page, dpi: int = 150) -> list[tuple]:
     """Legend-swatch-sized boxes on a scanned plate, as (rect in points, fill
     rgb): rectangles standing alone on the paper, outlined or filled.
@@ -235,7 +296,7 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
     img = render(page, dpi, clip=frame)
     h, w = img.shape[:2]
     s = dpi / 72.0
-    ink = np.abs(img.astype(int) - _paper_colour(img)).sum(axis=2) > 60
+    ink = _drawing_ink(img, dpi)
 
     # Keep the strip between the axes (tick labels and ticks sit outside it).
     lc = max(0, int((left_x - frame.x0) * s))
@@ -256,6 +317,22 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
         spans = rest
     k = int(np.argmax(spans)) + 1
     comp = lab == k
+    # A drawing with a break in it is two components or more: OF-90-25's A-A′
+    # stops for 0.1 in at a fault and came out 20% short. A piece beside the
+    # widest one (not over or under it), at its height on the page, a tenth
+    # of the strip wide and a quarter as tall as it, is more of the section.
+    objs = ndimage.find_objects(lab)
+    main_r, main_c = objs[k - 1]
+    pieces = [(main_c.start, main_c.stop)]
+    for i, sl in enumerate(objs):
+        if sl is None or i + 1 == k or spans[i] < 0.1 * (rc - lc):
+            continue
+        r, c = sl
+        beside = min(c.stop, main_c.stop) - max(c.start, main_c.start) <= 0.1 * (c.stop - c.start)
+        level = min(r.stop, main_r.stop) - max(r.start, main_r.start) >= 0.5 * (r.stop - r.start)
+        if beside and level and (r.stop - r.start) >= 0.25 * (main_r.stop - main_r.start):
+            comp |= lab == i + 1
+            pieces.append((c.start, c.stop))
     cols = np.where(comp.any(axis=0))[0]
     if len(cols) < 0.3 * (rc - lc):
         return None
@@ -266,12 +343,32 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
     tall = 0.3 * (comp.any(axis=1).sum())
     c_lo, c_hi = int(cols[0]), int(cols[-1])
     left_end, right_end = c_lo, c_hi
+    counts = comp.sum(axis=0)
+
+    def end_line(cols_near: np.ndarray, cols_past: np.ndarray) -> int | None:
+        """The end line among the columns nearest an end: the tallest unbroken
+        run of ink, or on a faint scan, where the line comes out in pieces
+        (OF-90-25: an axis 700 px tall, its longest piece 185), the column
+        with that much ink in all and 2.5 times what the columns past it have
+        (inside a colour fill every column is full, and none stands out)."""
+        if not len(cols_near):
+            return None
+        if runs[cols_near].max() >= tall:
+            return int(cols_near[np.argmax(runs[cols_near])])
+        most = int(cols_near[np.argmax(counts[cols_near])])
+        if len(cols_past) and counts[most] >= tall and \
+                counts[most] >= 2.5 * max(1.0, float(np.median(counts[cols_past]))):
+            return most
+        return None
+
     lw = np.arange(c_lo, min(c_lo + win, c_hi))
-    if len(lw) and runs[lw].max() >= tall:
-        left_end = int(lw[np.argmax(runs[lw])])
     rw = np.arange(max(c_hi - win, c_lo), c_hi + 1)
-    if len(rw) and runs[rw].max() >= tall:
-        right_end = int(rw[np.argmax(runs[rw])])
+    hit = end_line(lw, np.arange(min(c_lo + win, c_hi), min(c_lo + win + dpi, c_hi)))
+    if hit is not None:
+        left_end = hit
+    hit = end_line(rw, np.arange(max(c_hi - win - dpi, c_lo), max(c_hi - win, c_lo)))
+    if hit is not None:
+        right_end = hit
 
     boxes = []
     env = comp.copy()
@@ -308,6 +405,27 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
     has = sub.any(axis=0)
     top = np.full(len(span_cols), np.nan)
     top[has] = np.argmax(sub[:, has], axis=0)
+
+    # At a break between two pieces of the drawing, each piece's side is a
+    # fault or a cut running down from its surface, not ground, and the top
+    # edge there runs down it (OF-90-25 A: to the base of the section). From a
+    # piece's side, columns are left for the interpolation across the break
+    # while the edge still climbs steeper than 56° toward the piece's surface,
+    # for up to 0.5 in.
+    pieces.sort()
+    reach, settle = int(0.5 * dpi), max(4, int(0.1 * dpi))
+    for (_, stop_a), (start_b, _) in zip(pieces[:-1], pieces[1:]):
+        for edge, step in ((start_b - span_cols[0], 1), (stop_a - 1 - span_cols[0], -1)):
+            j, gone = edge, 0
+            while 0 <= j < len(top) and gone < reach:
+                look = top[j + 1:j + 1 + settle] if step > 0 else top[max(0, j - settle):j]
+                look = look[~np.isnan(look)]
+                if not np.isnan(top[j]) and (not len(look) or top[j] - look.min() <= 1.5 * settle):
+                    break
+                j, gone = j + step, gone + 1
+            if 0 < gone < reach:
+                lo_j, hi_j = (edge, j) if step > 0 else (j + 1, edge + 1)
+                top[max(0, lo_j):max(0, hi_j)] = np.nan
 
     # Where the profile passes through a label, the top edge under the box falls
     # to a lower line; blank those columns and interpolate across.
