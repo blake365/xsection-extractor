@@ -189,7 +189,9 @@ def _axis_image(page: pymupdf.Page, rec: dict, path: Path) -> dict:
     """The printed section, cropped at its frame, placed in (d, z)."""
     s = rec["section"]
     frame = pymupdf.Rect(s["frame_pt"])
-    page.get_pixmap(dpi=IMAGE_DPI, clip=frame).save(path)
+    from .raster import pixmap
+
+    pixmap(page, dpi=IMAGE_DPI, clip=frame).save(path)
     ax = axis_from_dict(s["axis"])
     sx0, sx1 = s["extent_x_pt"]
     L = rec["trace"]["length_m"]

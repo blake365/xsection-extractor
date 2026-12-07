@@ -29,12 +29,27 @@ TILE_OVERLAP_PX = 300
 _RENDERS: dict[tuple, np.ndarray] = {}
 
 
+def pixmap(page: pymupdf.Page, **kw) -> pymupdf.Pixmap:
+    """`page.get_pixmap`, with pixels that don't depend on what was rendered
+    before.
+
+    MuPDF keeps decoded images in a store, and a render at one resolution
+    reuses an image decoded for a finer one, scaling it down, where a fresh
+    render decodes it coarser: the same page, clip and dpi come out a level or
+    two different in a few pixels. That was enough to move results: a legend
+    render added before a trace search turned C-97-A B's bent line into a
+    straight one (pass to review), and re-asks a vision model whose replies
+    are cached by image. Emptying the store first makes every render fresh."""
+    pymupdf.TOOLS.store_shrink(100)
+    return page.get_pixmap(**kw)
+
+
 def render(page: pymupdf.Page, dpi: int, clip: pymupdf.Rect | None = None) -> np.ndarray:
     """RGB pixels of a page (or a clip of it). Whole-page renders are memoised."""
     key = (id(page.parent), page.parent.name, page.number, dpi) if clip is None else None
     if key and key in _RENDERS:
         return _RENDERS[key]
-    pix = page.get_pixmap(dpi=dpi, clip=clip, alpha=False, colorspace=pymupdf.csRGB)
+    pix = pixmap(page, dpi=dpi, clip=clip, alpha=False, colorspace=pymupdf.csRGB)
     arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)[:, :, :3]
     if key:
         if len(_RENDERS) > 6:
@@ -81,7 +96,7 @@ def ocr_words(page: pymupdf.Page, sheet_sha: str, dpi: int = OCR_DPI) -> list[tu
             clips.append(pymupdf.Rect(x, y, min(x + tile_pt, page.rect.x1), min(y + tile_pt, page.rect.y1)))
             x += step_pt
         y += step_pt
-    pngs = [page.get_pixmap(dpi=dpi, clip=c, alpha=False).tobytes("png") for c in clips]
+    pngs = [pixmap(page, dpi=dpi, clip=c, alpha=False).tobytes("png") for c in clips]
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(_ocr_tile, pngs))
 

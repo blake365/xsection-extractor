@@ -19,6 +19,7 @@ import pymupdf
 
 from . import vision
 from .pdfgeom import PT_PER_IN as IN
+from .raster import pixmap
 
 TILE_DPI = 110
 TILE_PX = 1400
@@ -55,9 +56,9 @@ def section_labels(page: pymupdf.Page, key: str) -> list[dict]:
             x += step
         y += step
 
-    def ask(clip):
-        pix = page.get_pixmap(matrix=pymupdf.Matrix(k, k), clip=clip, alpha=False)
-        got = vision.ask_image(pix.tobytes("png"), f"The tile is {pix.width}x{pix.height} px. " + PROMPT)
+    def ask(tile):
+        clip, png, w, h = tile
+        got = vision.ask_image(png, f"The tile is {w}x{h} px. " + PROMPT)
         out = []
         for g in got if isinstance(got, list) else []:
             try:
@@ -71,7 +72,7 @@ def section_labels(page: pymupdf.Page, key: str) -> list[dict]:
         return out
 
     with ThreadPoolExecutor(max_workers=6) as pool:
-        found = [lab for labs in pool.map(ask, clips) for lab in labs]
+        found = [lab for labs in pool.map(ask, _tile_pngs(page, clips, k)) for lab in labs]
     merged: list[dict] = []
     for f in found:   # tiles overlap: one label can be reported twice
         if not any(m["letter"] == f["letter"] and m["prime"] == f["prime"] and
@@ -87,6 +88,17 @@ GRATICULE_PROMPT = (
     "faint. Do not list other numbers (elevations, section numbers, grid or township labels). Reply with ONLY "
     "a JSON array of {\"text\": str, \"x\": int, \"y\": int} giving each label's centre in pixels of this "
     "tile, or [] if there are none.")
+
+
+def _tile_pngs(page: pymupdf.Page, clips: list, k: float) -> list[tuple]:
+    """(clip, png bytes, width, height) per tile, rendered one after another:
+    the model is asked in threads, but rendering in threads made the pixels
+    depend on which tile got there first (see raster.pixmap)."""
+    out = []
+    for clip in clips:
+        pix = pixmap(page, matrix=pymupdf.Matrix(k, k), clip=clip, alpha=False)
+        out.append((clip, pix.tobytes("png"), pix.width, pix.height))
+    return out
 
 
 def _tiles(page: pymupdf.Page) -> list[pymupdf.Rect]:
@@ -114,9 +126,9 @@ def graticule_words(page: pymupdf.Page) -> list[tuple]:
         return []
     k = TILE_DPI / 72.0
 
-    def ask(clip):
-        pix = page.get_pixmap(matrix=pymupdf.Matrix(k, k), clip=clip, alpha=False)
-        got = vision.ask_image(pix.tobytes("png"), f"The tile is {pix.width}x{pix.height} px. " + GRATICULE_PROMPT)
+    def ask(tile):
+        clip, png, w, h = tile
+        got = vision.ask_image(png, f"The tile is {w}x{h} px. " + GRATICULE_PROMPT)
         out = []
         for g in got if isinstance(got, list) else []:
             try:
@@ -127,7 +139,7 @@ def graticule_words(page: pymupdf.Page) -> list[tuple]:
         return out
 
     with ThreadPoolExecutor(max_workers=6) as pool:
-        return [w for ws in pool.map(ask, _tiles(page)) for w in ws]
+        return [w for ws in pool.map(ask, _tile_pngs(page, _tiles(page), k)) for w in ws]
 
 
 def thin_linework(img: np.ndarray, dpi: int) -> tuple[np.ndarray, np.ndarray]:

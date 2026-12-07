@@ -55,7 +55,9 @@ def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int 
     rect = rect & page.rect
     if rect.is_empty or rect.width < 4 or rect.height < 4:
         return []
-    pix = page.get_pixmap(dpi=dpi, clip=rect, alpha=False, colorspace=pymupdf.csGRAY)
+    from .raster import pixmap
+
+    pix = pixmap(page, dpi=dpi, clip=rect, alpha=False, colorspace=pymupdf.csGRAY)
     gray = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width)
     binary = np.where(gray <= _otsu(gray), 0, 255).astype(np.uint8)
     buf = io.BytesIO()
