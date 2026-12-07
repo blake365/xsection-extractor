@@ -680,3 +680,27 @@ for UGS legends from their correlation charts); then the earlier list
 Bulletins, Bat Cave A's 456 ft, GMS-13 D at +800 m, M-169 B's 206 ft). The
 three state surveys' licences still keep 28 sections out of the release.
 
+### 2026-12-07 (night): Death Valley, a second held-out set
+
+- Moab is tuned on now, so a new held-out area. Seven areas in California
+  and New York were surveyed through NGMDB; Death Valley and the Amargosa
+  has the most USGS maps with sections (19 distinct of 22). Area and eleven
+  sources frozen in a8eeceb before any download.
+- Four of the eleven (the GQ maps) are scans of the map's envelope on
+  pubs.usgs.gov, not the map. Seven real maps, 28 printed sections.
+- Baseline, one run, code as committed: 13 found, 0 pass, 3 review, 5 fail,
+  5 needs_trace. The first Moab run was 1 pass and 1 review of 33. None of
+  the seven is a 7.5' quadrangle (15' quads, a 1:48,000 quad, irregular
+  areas, a 1:50,000 map): 15 sections weren't found on their plates, and
+  every one that was found is misplaced or unplaced. DEATHVALLEY_BASELINE.md
+  has the table by map and by cause.
+- 15.7 minutes and 361 vision calls; a rerun asked nothing new and changed
+  nothing, so no call failed.
+- PLAN.md has a Follow-ups section: Sonnet against Opus on a hand-checked
+  answer set, and counting failed vision calls.
+
+Next: work the Death Valley failures in the order they cost sections
+(finding sections on these plates; maps that aren't 7.5' quads: 15' grids,
+irregular areas, no re-laying of plates that hold no quadrangle; duplicate
+letters), scoring every change on all three sets with tools/recheck.py.
+

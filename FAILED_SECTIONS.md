@@ -13,12 +13,15 @@ beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
 Of 59 sections on 28 maps, 32 pass, 16 need review, 2 have no trace and 9
-fail.
+fail. The Death Valley held-out maps, run once and not worked on yet, add 13
+more (none pass, 3 review, 5 no trace, 5 fail); why is in
+DEATHVALLEY_BASELINE.md, not here.
 
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
 | Tuned areas (33 sections) | 21 | 9 | 1 | 2 |
 | Moab held-out (26 found of 33 printed) | 11 | 7 | 1 | 7 |
+| Death Valley held-out, baseline (13 found of 28 printed) | 0 | 3 | 5 | 5 |
 
 QA recap (`check.py`): the section's land surface is compared with 3DEP along
 its trace. A pass needs shape correlation r ≥ 0.97 (0.90 at 1:100k and
