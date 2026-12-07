@@ -109,30 +109,46 @@ def _fit_axes_in_column(column: list) -> list[list]:
 
     Tolerates OCR misreads, duplicate readings of one label (text layer and our
     OCR disagreeing), stray numbers, and two sections' axes stacked in one column.
+
+    Every pair of numbers proposes a line; the line with the most tick values
+    on it wins. The count over all pairs is done in numpy: as three nested
+    Python loops it took 4.5 of the 5 minutes NCGS GMS-14 needs (a plate with
+    long columns of numbers, 2.8 billion residuals).
     """
     pts = [((nv[0][1] + nv[0][3]) / 2, nv[1], nv) for nv in column]
     axes = []
     while len(pts) >= 3:
-        best = []
+        ys = np.array([q[0] for q in pts], dtype=float)
+        vs = np.array([q[1] for q in pts], dtype=float)
+        # columns grouped by tick value, to count each value once
+        order = np.argsort(vs, kind="stable")
+        starts = np.flatnonzero(np.r_[True, np.diff(vs[order]) != 0])
+        top, pair = 0, None
         for i in range(len(pts)):
-            for j in range(len(pts)):
-                yi, vi, _ = pts[i]
-                yj, vj, _ = pts[j]
-                if yj - yi < 0.15 * IN or vj >= vi:
-                    continue
-                b = (vj - vi) / (yj - yi)
-                a = vi - b * yi
-                inl = [q for q in pts if abs((q[1] - a) / b - q[0]) <= AXIS_TOL_PT]
-                # one reading per tick value: the text layer and our OCR can both
-                # have read the same label
-                by_val: dict[float, tuple] = {}
-                for q in inl:
-                    r = abs((q[1] - a) / b - q[0])
-                    if q[1] not in by_val or r < abs((q[1] - a) / b - by_val[q[1]][0]):
-                        by_val[q[1]] = q
-                inl = list(by_val.values())
-                if len(inl) > len(best):
-                    best = inl
+            ok = (ys - ys[i] >= 0.15 * IN) & (vs < vs[i])
+            if not ok.any():
+                continue
+            js = np.flatnonzero(ok)
+            b = (vs[js] - vs[i]) / (ys[js] - ys[i])
+            a = vs[i] - b * ys[i]
+            on = np.abs((vs[None, :] - a[:, None]) / b[:, None] - ys[None, :]) <= AXIS_TOL_PT
+            count = np.logical_or.reduceat(on[:, order], starts, axis=1).sum(axis=1)
+            k = int(np.argmax(count))                 # the first pair with the most, as the loops had it
+            if count[k] > top:
+                top, pair = int(count[k]), (i, int(js[k]))
+        best = []
+        if pair:
+            (yi, vi, _), (yj, vj, _) = pts[pair[0]], pts[pair[1]]
+            b = (vj - vi) / (yj - yi)
+            a = vi - b * yi
+            # one reading per tick value: the text layer and our OCR can both
+            # have read the same label
+            by_val: dict[float, tuple] = {}
+            for q in pts:
+                r = abs((q[1] - a) / b - q[0])
+                if r <= AXIS_TOL_PT and (q[1] not in by_val or r < abs((q[1] - a) / b - by_val[q[1]][0])):
+                    by_val[q[1]] = q
+            best = list(by_val.values())
         if len(best) < 3 or max(q[0] for q in best) - min(q[0] for q in best) < 0.5 * IN:
             break
         axes.append(sorted((q[2] for q in best), key=lambda nv: (nv[0][1] + nv[0][3]) / 2))

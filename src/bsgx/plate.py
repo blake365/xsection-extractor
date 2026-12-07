@@ -3,6 +3,7 @@
 import pymupdf
 
 from .pdfgeom import PT_PER_IN
+from .pdfgeom import drawings as page_drawings
 
 # Anything at least tabloid-size on its long side is a plate, not a booklet page.
 PLATE_MIN_LONG_SIDE_IN = 17.0
@@ -16,7 +17,7 @@ def plate_pages(doc: pymupdf.Document) -> list[int]:
     if big:
         return big
     # Fall back to the page with the most vector content.
-    return [max(doc, key=lambda p: len(p.get_drawings())).number]
+    return [max(doc, key=lambda p: len(page_drawings(p))).number]
 
 
 def profile(page: pymupdf.Page) -> dict:
@@ -27,7 +28,7 @@ def profile(page: pymupdf.Page) -> dict:
     """
     area = page.rect.width * page.rect.height
     text_chars = len(page.get_text("text"))
-    n_drawings = len(page.get_drawings())
+    n_drawings = len(page_drawings(page))
     images = page.get_image_info()
     image_cover = sum(
         max(0.0, (pymupdf.Rect(i["bbox"]) & page.rect).width) *

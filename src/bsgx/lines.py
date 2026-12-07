@@ -27,6 +27,7 @@ from shapely.geometry import LineString, Point
 from shapely.ops import linemerge, unary_union
 
 from .pdfgeom import PT_PER_IN as IN
+from .pdfgeom import drawings as page_drawings
 from .pdfgeom import subpaths
 
 # Legend entries for line symbols that are faults (GeMS Type terms on the right).
@@ -67,7 +68,7 @@ def read_line_legend(page: pymupdf.Page) -> dict:
     baseline. Entries written as "Name—description" are preferred: plates also
     carry bare "FAULT" labels in diagrams drawn with other weights.
     """
-    ds = [d for d in page.get_drawings()
+    ds = [d for d in page_drawings(page)
           if d.get("color") is not None and d["rect"].height < 14 and d["rect"].width > 3]
     faults, contacts = [], []
     for b in page.get_text("dict")["blocks"]:
@@ -128,7 +129,7 @@ def section_strokes(page: pymupdf.Page, frame: pymupdf.Rect, extent_x: tuple, su
     surface = LineString(surface_pt) if len(surface_pt) >= 2 else None
     x0, x1 = extent_x
     out = []
-    for d in page.get_drawings():
+    for d in page_drawings(page):
         if d.get("color") is None:
             continue
         if not frame.contains(d["rect"]):

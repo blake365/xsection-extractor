@@ -45,40 +45,72 @@ def _otsu(gray: np.ndarray) -> int:
     return thr
 
 
+_PAGE_PRINTS: dict[tuple, str] = {}
+
+
+def _page_print(page: pymupdf.Page) -> str:
+    """A fingerprint of a page's content and size: a hash of a coarse render.
+    Stable across runs (renders don't depend on history: raster.pixmap), and
+    different for a rotated or re-laid copy of the same sheet page."""
+    from .pdfgeom import page_key
+    from .raster import pixmap
+
+    key = page_key(page)
+    if key not in _PAGE_PRINTS:
+        pix = pixmap(page, dpi=30, alpha=False, colorspace=pymupdf.csGRAY)
+        _PAGE_PRINTS[key] = hashlib.sha1(pix.samples + repr(tuple(page.rect)).encode()).hexdigest()
+    return _PAGE_PRINTS[key]
+
+
 def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int = 11,
                whitelist: str | None = None) -> list[tuple]:
     """Tesseract words in one small region, as (x0, y0, x1, y1, text, conf) in points.
 
     The crop is binarised (Otsu) so dark print stands out from map colours.
-    Cached by the crop's pixels and the OCR settings.
+    Cached by the crop's pixels and the OCR settings; an index from (page,
+    region, settings) to that entry saves rendering the crop just to find it,
+    which was a quarter to a third of a large scan's time (174 crops of
+    I-2088 at 0.3 s each, every run).
     """
     rect = rect & page.rect
     if rect.is_empty or rect.width < 4 or rect.height < 4:
         return []
     from .raster import pixmap
 
-    pix = pixmap(page, dpi=dpi, clip=rect, alpha=False, colorspace=pymupdf.csGRAY)
-    gray = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width)
-    binary = np.where(gray <= _otsu(gray), 0, 255).astype(np.uint8)
-    buf = io.BytesIO()
-    Image.fromarray(binary).save(buf, format="PNG")
-    png = buf.getvalue()
-    key = hashlib.sha1(png + f"{psm}:{whitelist}{':tsv2' if not whitelist else ''}".encode()).hexdigest()[:24]
-    cache = CACHE_DIR / "ocr_region" / f"{key}.json"
-    if cache.exists():
-        rows = json.loads(cache.read_text())
-    else:
-        with tempfile.TemporaryDirectory() as td:
-            img = Path(td) / "crop.png"
-            img.write_bytes(png)
-            cmd = ["tesseract", str(img), "stdout", "--psm", str(psm)]
-            if whitelist:
-                cmd += ["-c", f"tessedit_char_whitelist={whitelist}"]
-            out = subprocess.run(cmd + ["tsv"], capture_output=True, text=True, check=True).stdout
-        rows = [r for r in csv.DictReader(io.StringIO(out), delimiter="\t", quoting=csv.QUOTE_NONE)
-                if (r.get("text") or "").strip()]
-        cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps(rows))
+    settings = f"{psm}:{whitelist}{':tsv2' if not whitelist else ''}"
+    where = hashlib.sha1(f"{_page_print(page)}:{[round(v, 2) for v in rect]}:{dpi}:{settings}:"
+                         f"{pymupdf.VersionBind}".encode()).hexdigest()[:24]
+    index = CACHE_DIR / "ocr_region" / "at" / where
+    rows = None
+    if index.exists():
+        cache = CACHE_DIR / "ocr_region" / f"{index.read_text().strip()}.json"
+        if cache.exists():
+            rows = json.loads(cache.read_text())
+    if rows is None:
+        pix = pixmap(page, dpi=dpi, clip=rect, alpha=False, colorspace=pymupdf.csGRAY)
+        gray = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width)
+        binary = np.where(gray <= _otsu(gray), 0, 255).astype(np.uint8)
+        buf = io.BytesIO()
+        Image.fromarray(binary).save(buf, format="PNG")
+        png = buf.getvalue()
+        key = hashlib.sha1(png + settings.encode()).hexdigest()[:24]
+        cache = CACHE_DIR / "ocr_region" / f"{key}.json"
+        if cache.exists():
+            rows = json.loads(cache.read_text())
+        else:
+            with tempfile.TemporaryDirectory() as td:
+                img = Path(td) / "crop.png"
+                img.write_bytes(png)
+                cmd = ["tesseract", str(img), "stdout", "--psm", str(psm)]
+                if whitelist:
+                    cmd += ["-c", f"tessedit_char_whitelist={whitelist}"]
+                out = subprocess.run(cmd + ["tsv"], capture_output=True, text=True, check=True).stdout
+            rows = [r for r in csv.DictReader(io.StringIO(out), delimiter="\t", quoting=csv.QUOTE_NONE)
+                    if (r.get("text") or "").strip()]
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps(rows))
+        index.parent.mkdir(parents=True, exist_ok=True)
+        index.write_text(key)
     scale = 72.0 / dpi
     words = []
     for r in rows:

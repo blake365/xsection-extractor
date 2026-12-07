@@ -19,6 +19,7 @@ from scipy import ndimage
 
 from .config import CACHE_DIR
 from .pdfgeom import PT_PER_IN as IN
+from .pdfgeom import page_key
 
 OCR_DPI = 300
 OCR_MIN_CONF = 30.0
@@ -27,6 +28,9 @@ TILE_OVERLAP_PX = 300
 
 
 _RENDERS: dict[tuple, np.ndarray] = {}
+
+
+_DARK_SEGMENTS: dict[tuple, tuple] = {}
 
 
 def pixmap(page: pymupdf.Page, **kw) -> pymupdf.Pixmap:
@@ -430,15 +434,21 @@ def dark_segments(page: pymupdf.Page, dpi: int | None = None, min_len_in: float 
     """
     if dpi is None:
         dpi = max(150, native_dpi(page) or 150)
-    img = render(page, dpi).astype(np.int16)
-    lum = img.mean(axis=2)
-    paper = float(np.percentile(lum, 90))
-    dark = (lum < paper - 80) & (img.max(axis=2) - img.min(axis=2) < 70)
-    s = dpi / 72.0
-    m = int(min_len_in * dpi)
-    v = [((c + 0.5) / s, a / s, b / s, (b - a) / s) for c, a, b in _runs_1d(dark.T, m)]
-    hz = [((r + 0.5) / s, a / s, b / s, (b - a) / s) for r, a, b in _runs_1d(dark, m)]
-    return np.array(v).reshape(-1, 4), np.array(hz).reshape(-1, 4)
+    # Once per page: every map-face search asks again (8 times on I-2088,
+    # 5 s each). Copies, since callers filter the arrays.
+    key = (page_key(page), dpi, min_len_in)
+    if key not in _DARK_SEGMENTS:
+        img = render(page, dpi).astype(np.int16)
+        lum = img.mean(axis=2)
+        paper = float(np.percentile(lum, 90))
+        dark = (lum < paper - 80) & (img.max(axis=2) - img.min(axis=2) < 70)
+        s = dpi / 72.0
+        m = int(min_len_in * dpi)
+        v = [((c + 0.5) / s, a / s, b / s, (b - a) / s) for c, a, b in _runs_1d(dark.T, m)]
+        hz = [((r + 0.5) / s, a / s, b / s, (b - a) / s) for r, a, b in _runs_1d(dark, m)]
+        _DARK_SEGMENTS[key] = (np.array(v).reshape(-1, 4), np.array(hz).reshape(-1, 4))
+    v, hz = _DARK_SEGMENTS[key]
+    return v.copy(), hz.copy()
 
 
 def _step_pair(profile: np.ndarray, expected_px: float, win: int, tol: float):

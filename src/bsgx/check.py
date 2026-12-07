@@ -47,6 +47,7 @@ from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, g
                      estimate_page_scale, map_face, raster_face, snap_bounds, stroke_face,
                      to_nad83)
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
+from .pdfgeom import drawings as page_drawings  # noqa: E402
 from .raster import content_face, merge_words, ocr_words, render  # noqa: E402
 from .section import axis_from_dict, find_sections, find_trace, labels, trace_label_pairs  # noqa: E402
 from .sources import sheet_files  # noqa: E402
@@ -281,7 +282,7 @@ class Plate:
         page = doc.new_page(width=src.rect.width / k, height=src.rect.height / k)
         page.show_pdf_page(page.rect, src.parent, src.number)
         self.words = [(w[0] * f, w[1] * f, w[2] * f, w[3] * f) + tuple(w[4:]) for w in self.words]
-        self.drawings = page.get_drawings() if self.drawings is not None else None
+        self.drawings = page_drawings(page) if self.drawings is not None else None
         self.orig_page, self.page, self._doc, self.scale = src, page, doc, k
         self.prof = self.prof | {"page_scale": round(k, 4)}
 
@@ -296,7 +297,7 @@ def rotated_plate(pl: Plate, deg: int) -> Plate:
     page.show_pdf_page(page.rect, src.parent, src.number, rotate=deg)
     words = [tuple(w[:5]) for w in page.get_text("words")]
     rp = Plate(pl.pdf, pl.sha, pl.member, page, pl.prof | {"rotation": deg}, words,
-               page.get_drawings() if pl.drawings is not None else None, scale=pl.scale,
+               page_drawings(page) if pl.drawings is not None else None, scale=pl.scale,
                rotation=deg, src_number=pl.number, parent=pl)
     rp._doc = doc
     if pl.prof["kind"] != "vector":
@@ -340,7 +341,7 @@ def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = N
             page = doc[pno]
             prof = plate_mod.profile(page)
             pl = Plate(pdf, sha, member, page, prof, [tuple(w[:5]) for w in page.get_text("words")],
-                       page.get_drawings() if prof["kind"] != "raster" else None)
+                       page_drawings(page) if prof["kind"] != "raster" else None)
             if prof["kind"] != "vector":
                 pl.add_ocr()
                 # Only scans get wrapped in a page of the wrong size. A drawn

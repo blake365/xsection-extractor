@@ -16,6 +16,7 @@ import pymupdf
 from pyproj import Geod, Transformer, network
 
 from .pdfgeom import PT_PER_IN as IN
+from .pdfgeom import drawings as page_drawings
 from .pdfgeom import is_whiteish, subpaths
 
 GEOD_NAD27 = Geod(ellps="clrk66")
@@ -194,7 +195,7 @@ def estimate_page_scale(page: pymupdf.Page, expected_pt: tuple[float, float],
 def stroke_face(page: pymupdf.Page, expected_pt: tuple[float, float],
                 exclude: list[pymupdf.Rect]) -> dict | None:
     """Neatline from stroked vector lines, for plates whose geology is an image."""
-    strokes = [d for d in page.get_drawings()
+    strokes = [d for d in page_drawings(page)
                if d.get("color") is not None and not any(ex.intersects(d["rect"]) for ex in exclude)]
     vsegs, hsegs = _axis_segments(strokes)
     face = face_from_segments(vsegs, hsegs, expected_pt, tol=0.02, smooth=2, band=3.0)
@@ -210,7 +211,7 @@ def map_face(page: pymupdf.Page, exclude: list[pymupdf.Rect],
     then, given the expected face size, fits each neatline edge as a line.
     """
     fills = []
-    for d in page.get_drawings():
+    for d in page_drawings(page):
         if d.get("fill") is None or is_whiteish(d["fill"]):
             continue
         if all(it[0] == "re" for it in d["items"]):

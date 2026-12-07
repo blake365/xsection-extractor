@@ -6,6 +6,23 @@ from shapely.ops import unary_union
 
 PT_PER_IN = 72.0
 _JOIN_TOL = 0.05  # points; a gap larger than this starts a new subpath
+_DRAWINGS: dict[tuple, list] = {}
+
+
+def page_key(page: pymupdf.Page) -> tuple:
+    """A page's identity within this process, for memoising what is read from it."""
+    return (id(page.parent), page.number, round(page.rect.width, 2), round(page.rect.height, 2))
+
+
+def drawings(page: pymupdf.Page) -> list:
+    """`page.get_drawings()`, read once per page. A plate has tens of
+    thousands of paths and the list takes seconds to build; the legend,
+    line-legend, face and swatch readers each asked for it again (19 times
+    on UGS M-180, 62 s of its 139). Don't modify the list."""
+    key = page_key(page)
+    if key not in _DRAWINGS:
+        _DRAWINGS[key] = page.get_drawings()
+    return _DRAWINGS[key]
 
 
 def _cubic(p0, p1, p2, p3, n: int = 8) -> list[tuple[float, float]]:

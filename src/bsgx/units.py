@@ -19,6 +19,7 @@ import pymupdf
 from shapely.geometry import Point
 
 from .pdfgeom import PT_PER_IN as IN
+from .pdfgeom import drawings as page_drawings
 
 GEO_FONTS = ("geology", "geoage")
 SYMBOL_RE = re.compile(r"^[A-Za-zꞒ]{1,7}\??$")
@@ -34,14 +35,25 @@ def decode(text: str, font: str) -> str:
     return text
 
 
+_SPANS: dict[tuple, list] = {}
+
+
 def _spans(page: pymupdf.Page, clip: pymupdf.Rect | None = None) -> list[dict]:
-    out = []
-    for b in page.get_text("dict", clip=clip)["blocks"]:
-        for line in b.get("lines", []):
-            for s in line["spans"]:
-                if s["text"].strip():
-                    out.append({"bbox": pymupdf.Rect(s["bbox"]), "text": s["text"], "font": s["font"]})
-    return out
+    """Text spans of a page or a clip of it, read once: the text of a plate
+    takes 2 s to extract even for a small clip, and a section's frame is
+    asked for more than once."""
+    from .pdfgeom import page_key
+
+    key = (page_key(page), tuple(clip) if clip is not None else None)
+    if key not in _SPANS:
+        out = []
+        for b in page.get_text("dict", clip=clip)["blocks"]:
+            for line in b.get("lines", []):
+                for s in line["spans"]:
+                    if s["text"].strip():
+                        out.append({"bbox": pymupdf.Rect(s["bbox"]), "text": s["text"], "font": s["font"]})
+        _SPANS[key] = out
+    return _SPANS[key]
 
 
 def _line_text(line: dict) -> str:
@@ -220,7 +232,7 @@ def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
 def _swatch_boxes(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[tuple]:
     """Legend-swatch-sized rectangles drawn on a page, as (rect, fill or None)."""
     out = []
-    for d in page.get_drawings():
+    for d in page_drawings(page):
         r = d["rect"]
         if not d["items"] or not _is_box(d):
             continue
