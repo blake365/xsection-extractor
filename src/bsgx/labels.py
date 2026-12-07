@@ -45,23 +45,6 @@ def _otsu(gray: np.ndarray) -> int:
     return thr
 
 
-_PAGE_PRINTS: dict[tuple, str] = {}
-
-
-def _page_print(page: pymupdf.Page) -> str:
-    """A fingerprint of a page's content and size: a hash of a coarse render.
-    Stable across runs (renders don't depend on history: raster.pixmap), and
-    different for a rotated or re-laid copy of the same sheet page."""
-    from .pdfgeom import page_key
-    from .raster import pixmap
-
-    key = page_key(page)
-    if key not in _PAGE_PRINTS:
-        pix = pixmap(page, dpi=30, alpha=False, colorspace=pymupdf.csGRAY)
-        _PAGE_PRINTS[key] = hashlib.sha1(pix.samples + repr(tuple(page.rect)).encode()).hexdigest()
-    return _PAGE_PRINTS[key]
-
-
 def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int = 11,
                whitelist: str | None = None) -> list[tuple]:
     """Tesseract words in one small region, as (x0, y0, x1, y1, text, conf) in points.
@@ -75,10 +58,10 @@ def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int 
     rect = rect & page.rect
     if rect.is_empty or rect.width < 4 or rect.height < 4:
         return []
-    from .raster import pixmap
+    from .raster import page_print, pixmap
 
     settings = f"{psm}:{whitelist}{':tsv2' if not whitelist else ''}"
-    where = hashlib.sha1(f"{_page_print(page)}:{[round(v, 2) for v in rect]}:{dpi}:{settings}:"
+    where = hashlib.sha1(f"{page_print(page)}:{[round(v, 2) for v in rect]}:{dpi}:{settings}:"
                          f"{pymupdf.VersionBind}".encode()).hexdigest()[:24]
     index = CACHE_DIR / "ocr_region" / "at" / where
     rows = None

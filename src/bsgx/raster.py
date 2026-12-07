@@ -48,6 +48,21 @@ def pixmap(page: pymupdf.Page, **kw) -> pymupdf.Pixmap:
     return page.get_pixmap(**kw)
 
 
+_PAGE_PRINTS: dict[tuple, str] = {}
+
+
+def page_print(page: pymupdf.Page) -> str:
+    """A fingerprint of a page's content and size: a hash of a coarse render.
+    Stable across runs (renders don't depend on history: `pixmap`), and
+    different for a rotated or re-laid copy of the same sheet page. For
+    indexes that find a cached reading of a region without rendering it."""
+    key = page_key(page)
+    if key not in _PAGE_PRINTS:
+        pix = pixmap(page, dpi=30, alpha=False, colorspace=pymupdf.csGRAY)
+        _PAGE_PRINTS[key] = hashlib.sha1(pix.samples + repr(tuple(page.rect)).encode()).hexdigest()
+    return _PAGE_PRINTS[key]
+
+
 def render(page: pymupdf.Page, dpi: int, clip: pymupdf.Rect | None = None) -> np.ndarray:
     """RGB pixels of a page (or a clip of it). Whole-page renders are memoised."""
     key = (id(page.parent), page.parent.name, page.number, dpi) if clip is None else None

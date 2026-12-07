@@ -60,13 +60,37 @@ def _extract_json(text: str):
             return None
 
 
-def ask_image(png: bytes, prompt: str):
+MISSING = object()
+
+
+def _at(where: str, tag: str):
+    return CACHE_DIR / "vision" / "at" / hashlib.sha1(f"{where}:{tag}:{BACKEND}:{MODEL}".encode()).hexdigest()[:24]
+
+
+def cached_at(where: str, tag: str):
+    """The cached reply for the image at `where` (a page fingerprint and a
+    region) asked `tag`, or MISSING: lets a caller skip rendering an image
+    whose answer is already known. Replies are cached by image bytes; this
+    index is filled by `ask_image(..., at=(where, tag))`."""
+    index = _at(where, tag)
+    if index.exists():
+        cache = CACHE_DIR / "vision" / f"{index.read_text().strip()}.json"
+        if cache.exists():
+            return json.loads(cache.read_text())["parsed"]
+    return MISSING
+
+
+def ask_image(png: bytes, prompt: str, at: tuple[str, str] | None = None):
     """Ask the vision model about one image; returns parsed JSON or None."""
     if not available():
         return None
     key = hashlib.sha1(png + prompt.encode() + f"{BACKEND}:{MODEL}".encode()).hexdigest()[:24]
     cache = CACHE_DIR / "vision" / f"{key}.json"
+    index = _at(*at) if at else None
     if cache.exists():
+        if at:
+            index.parent.mkdir(parents=True, exist_ok=True)
+            index.write_text(key)
         return json.loads(cache.read_text())["parsed"]
     cache.parent.mkdir(parents=True, exist_ok=True)
     with _slot():
@@ -81,6 +105,9 @@ def ask_image(png: bytes, prompt: str):
     parsed = _extract_json(text)
     cache.write_text(json.dumps({"backend": BACKEND, "model": MODEL, "cost_usd": cost, "raw": text,
                                  "parsed": parsed}))
+    if at:
+        index.parent.mkdir(parents=True, exist_ok=True)
+        index.write_text(key)
     return parsed
 
 

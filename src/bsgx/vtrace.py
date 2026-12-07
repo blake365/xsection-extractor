@@ -19,7 +19,7 @@ import pymupdf
 
 from . import vision
 from .pdfgeom import PT_PER_IN as IN
-from .raster import pixmap
+from .raster import page_print, pixmap
 
 TILE_DPI = 110
 TILE_PX = 1400
@@ -56,9 +56,8 @@ def section_labels(page: pymupdf.Page, key: str) -> list[dict]:
             x += step
         y += step
 
-    def ask(tile):
-        clip, png, w, h = tile
-        got = vision.ask_image(png, f"The tile is {w}x{h} px. " + PROMPT)
+    def read(tile):
+        clip, got = tile
         out = []
         for g in got if isinstance(got, list) else []:
             try:
@@ -71,8 +70,7 @@ def section_labels(page: pymupdf.Page, key: str) -> list[dict]:
                 continue
         return out
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        found = [lab for labs in pool.map(ask, _tile_pngs(page, clips, k)) for lab in labs]
+    found = [lab for tile in _ask_tiles(page, clips, k, PROMPT, "section letters") for lab in read(tile)]
     merged: list[dict] = []
     for f in found:   # tiles overlap: one label can be reported twice
         if not any(m["letter"] == f["letter"] and m["prime"] == f["prime"] and
@@ -90,15 +88,34 @@ GRATICULE_PROMPT = (
     "tile, or [] if there are none.")
 
 
-def _tile_pngs(page: pymupdf.Page, clips: list, k: float) -> list[tuple]:
-    """(clip, png bytes, width, height) per tile, rendered one after another:
-    the model is asked in threads, but rendering in threads made the pixels
-    depend on which tile got there first (see raster.pixmap)."""
-    out = []
-    for clip in clips:
+def _ask_tiles(page: pymupdf.Page, clips: list, k: float, prompt: str, tag: str) -> list[tuple]:
+    """(clip, the model's reply) for each tile of a page.
+
+    A tile whose reply is cached isn't rendered: the index from (page, tile)
+    to the reply finds it (rendering the tiles of a large scan only to look
+    their answers up took 15-30 s a run). The rest are rendered one after
+    another, since rendering in threads made the pixels depend on which tile
+    got there first (see raster.pixmap), and then asked in threads."""
+    here = page_print(page)
+    replies: dict[int, object] = {}
+    todo = []
+    for i, clip in enumerate(clips):
+        where = f"{here}:{[round(v, 2) for v in clip]}:{k:.5f}"
+        hit = vision.cached_at(where, tag)
+        if hit is not vision.MISSING:
+            replies[i] = hit
+            continue
         pix = pixmap(page, matrix=pymupdf.Matrix(k, k), clip=clip, alpha=False)
-        out.append((clip, pix.tobytes("png"), pix.width, pix.height))
-    return out
+        todo.append((i, where, pix.tobytes("png"), pix.width, pix.height))
+
+    def ask(t):
+        i, where, png, w, h = t
+        return i, vision.ask_image(png, f"The tile is {w}x{h} px. " + prompt, at=(where, tag))
+
+    if todo:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            replies.update(pool.map(ask, todo))
+    return [(clip, replies[i]) for i, clip in enumerate(clips)]
 
 
 def _tiles(page: pymupdf.Page) -> list[pymupdf.Rect]:
@@ -126,9 +143,8 @@ def graticule_words(page: pymupdf.Page) -> list[tuple]:
         return []
     k = TILE_DPI / 72.0
 
-    def ask(tile):
-        clip, png, w, h = tile
-        got = vision.ask_image(png, f"The tile is {w}x{h} px. " + GRATICULE_PROMPT)
+    def read(tile):
+        clip, got = tile
         out = []
         for g in got if isinstance(got, list) else []:
             try:
@@ -138,8 +154,7 @@ def graticule_words(page: pymupdf.Page) -> list[tuple]:
                 continue
         return out
 
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        return [w for ws in pool.map(ask, _tile_pngs(page, _tiles(page), k)) for w in ws]
+    return [w for tile in _ask_tiles(page, _tiles(page), k, GRATICULE_PROMPT, "graticule labels") for w in read(tile)]
 
 
 def thin_linework(img: np.ndarray, dpi: int) -> tuple[np.ndarray, np.ndarray]:
@@ -317,6 +332,35 @@ def _ray_run(dark: np.ndarray, start: np.ndarray, u: np.ndarray, n: int, gap: in
     return int(t[last])
 
 
+def _ray_runs(dark: np.ndarray, start: np.ndarray, U: np.ndarray, n: int, gap: int) -> np.ndarray:
+    """`_ray_run` for many directions at once (rows of U), the same numbers:
+    polyline_between tries 241 directions from each of hundreds of starts,
+    and one call per direction was a third of a large scan's time."""
+    h, w = dark.shape
+    t = np.arange(2, n)
+    if len(t) == 0:
+        return np.zeros(len(U), int)
+    xi = (start[0] + t[None, :] * U[:, 0:1]).round().astype(int)
+    yi = (start[1] + t[None, :] * U[:, 1:2]).round().astype(int)
+    inside = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
+    reach = np.logical_and.accumulate(inside, axis=1)          # up to the first sample off the image
+    on = reach & dark[np.clip(yi, 0, h - 1), np.clip(xi, 0, w - 1)]
+    any_on = on.any(axis=1)
+    cols = np.arange(len(t))[None, :]
+    first = np.argmax(on, axis=1)
+    # consecutive blank samples ending at each position
+    blank = np.cumsum(~on, axis=1)
+    blanks = blank - np.maximum.accumulate(np.where(on, blank, 0), axis=1)
+    # the first gap longer than `gap` after the first ink ends the run
+    broke = (blanks >= gap) & (cols > first[:, None])
+    last_on = len(t) - 1 - np.argmax(on[:, ::-1], axis=1)
+    last = np.where(broke.any(axis=1), np.argmax(broke, axis=1) - gap, last_on)
+    last = np.clip(last, 0, len(t) - 1)
+    inked = np.take_along_axis(np.cumsum(on, axis=1), last[:, None], axis=1)[:, 0] / (last + 1)
+    ok = any_on & (first <= gap) & (inked >= 0.75)
+    return np.where(ok, t[last], 0)
+
+
 def _track(strict: np.ndarray, start: np.ndarray, u: np.ndarray, max_len: float, dpi: int) -> list:
     """Follow a line from `start` along u: 0.05 in steps, each landing within
     2 px across of where the line was heading; the heading is refitted to the
@@ -389,15 +433,12 @@ def polyline_between(page: pymupdf.Page, a: tuple, b: tuple, dpi: int = 100,
         to_b = B - start
         base = math.atan2(to_b[1], to_b[0])
         n = int(np.hypot(*to_b) * 1.15) + gap
-        best = (0.0, None)
-        for ang in np.arange(-max_turn, max_turn + 0.25, 0.5):
-            th = base + math.radians(ang)
-            u = np.array([math.cos(th), math.sin(th)])
-            run = min(_ray_run(loose, start, u, n, gap), int(0.6 * dpi) * 4)
-            prog = run * math.cos(math.radians(ang))
-            if prog > best[0]:
-                best = (prog, u)
-        return best
+        angs = np.arange(-max_turn, max_turn + 0.25, 0.5)
+        U = np.array([[math.cos(base + math.radians(ang)), math.sin(base + math.radians(ang))] for ang in angs])
+        runs = np.minimum(_ray_runs(loose, start, U, n, gap), int(0.6 * dpi) * 4)
+        prog = runs * np.array([math.cos(math.radians(ang)) for ang in angs])
+        i = int(np.argmax(prog))          # the first direction with the most progress
+        return (float(prog[i]), U[i]) if prog[i] > 0 else (0.0, None)
 
     R = int(0.25 * dpi)
     starts = [A + [dx, dy] for dx in range(-R, R + 1, 2) for dy in range(-R, R + 1, 2)]
