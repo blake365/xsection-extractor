@@ -23,6 +23,7 @@ Logs go to ~/bsg-cross/cache/recheck/<time>/<id>.log.
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -109,7 +110,7 @@ def main() -> None:
     log_dir.mkdir(parents=True, exist_ok=True)
     print(f"{len(ids)} map(s), {args.workers} at a time; logs in {log_dir}")
     start = time.time()
-    failed = []
+    failed, limited, unanswered = [], [], 0
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         for done in as_completed([pool.submit(run_one, i, log_dir) for i in ids]):
             ngmdb_id, secs, code = done.result()
@@ -117,6 +118,9 @@ def main() -> None:
             text = (log_dir / f"{ngmdb_id}.log").read_text()
             if code != 0 or "Traceback" in text:
                 failed.append(ngmdb_id)
+            if "vision usage limit" in text:
+                limited.append(ngmdb_id)
+            unanswered += sum(int(n) for n in re.findall(r"^(\d+) vision call\(s\) got no reply", text, re.M))
             print(f"  {ngmdb_id}: {secs:.0f} s" + ("  FAILED, see its log" if ngmdb_id in failed else ""), flush=True)
     times_path.write_text(json.dumps(last, indent=1))
     wall = time.time() - start
@@ -140,6 +144,11 @@ def main() -> None:
     print(f"\n{changed} section(s) changed of {len(after)}; " +
           ", ".join(f"{k}: {v}" for k, v in sorted(counts.items(), key=lambda kv: str(kv[0]))) +
           f"; {wall / 60:.1f} min")
+    if unanswered:
+        print(f"{unanswered} vision call(s) got no reply; they are asked again on the next run")
+    if limited:
+        print(f"vision usage limit hit on {len(limited)} map(s): {', '.join(map(str, limited))}. "
+              "Their records are unchanged; run again after the reset.")
     if failed:
         raise SystemExit(f"checks failed for: {', '.join(map(str, failed))}")
 

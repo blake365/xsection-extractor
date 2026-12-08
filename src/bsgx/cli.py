@@ -102,9 +102,16 @@ def check(
     """Steps 3–5: frame, georeference and compare each section with 3DEP."""
     from .check import check_map
 
+    from . import vision
+
     conn = db.connect()
-    with client() as c:
-        recs = check_map(conn, c, id, n_samples=samples, only=label)
+    try:
+        with client() as c:
+            recs = check_map(conn, c, id, n_samples=samples, only=label)
+    except vision.UsageLimit as e:
+        raise SystemExit(f"vision usage limit: {e}\nNothing was recorded for this map; run it again after the reset.")
+    if vision.failed_calls:
+        print(f"{vision.failed_calls} vision call(s) got no reply; they are asked again on the next run")
     for r in recs:
         q, sc = r["qa"], r["scales"]
         print(f"{r['map']['series']} {r['label']}–{r['label']}′  {q['status']}: r={q['corr']:.3f} "

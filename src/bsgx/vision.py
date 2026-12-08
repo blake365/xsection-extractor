@@ -42,7 +42,22 @@ def available() -> bool:
     return subprocess.run(["which", "claude"], capture_output=True).returncode == 0
 
 
+class UsageLimit(RuntimeError):
+    """The model's account is out of usage. A run can't go on without its
+    answers, and the notice isn't one: nothing is cached and the run stops."""
+
+
+# What `claude -p` prints in place of a reply when the subscription's window
+# is spent ("You've hit your 5-hour limit · resets 6:30pm").
+LIMIT_NOTICE = re.compile(r"\b(hit|reached) your\b.{0,40}\blimit\b|\busage limit\b", re.I)
+
+failed_calls = 0    # calls this process made that got no reply; they are asked again next run
+
+
 def _extract_json(text: str):
+    """The JSON value in a reply: the whole of it, or the last complete value
+    where there are several (a model that corrects itself writes its first
+    answer, then "Wait", then the right one)."""
     text = text.strip()
     m = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
     if m:
@@ -53,11 +68,32 @@ def _extract_json(text: str):
     try:
         return json.loads(text[start:])
     except json.JSONDecodeError:
-        end = max(text.rfind("]"), text.rfind("}"))
+        pass
+    decoder, found, i = json.JSONDecoder(), [], start
+    while 0 <= i < len(text):
         try:
-            return json.loads(text[start:end + 1])
+            value, end = decoder.raw_decode(text, i)
         except json.JSONDecodeError:
-            return None
+            break    # cut short, or prose with a bracket in it: don't take a piece from inside a value
+        found.append(value)
+        nxt = [j for j in (text.find("[", end), text.find("{", end)) if j >= 0]
+        i = min(nxt) if nxt else -1
+    if found:
+        return found[-1]
+    end = max(text.rfind("]"), text.rfind("}"))
+    try:
+        return json.loads(text[start:end + 1])
+    except json.JSONDecodeError:
+        return None
+
+
+def _cached(cache):
+    """A cached reply's parsed value. One that didn't parse when it was
+    cached is parsed again from its text, so a better parser reaches it."""
+    d = json.loads(cache.read_text())
+    if d.get("parsed") is None and d.get("raw"):
+        return _extract_json(d["raw"])
+    return d["parsed"]
 
 
 MISSING = object()
@@ -76,7 +112,7 @@ def cached_at(where: str, tag: str):
     if index.exists():
         cache = CACHE_DIR / "vision" / f"{index.read_text().strip()}.json"
         if cache.exists():
-            return json.loads(cache.read_text())["parsed"]
+            return _cached(cache)
     return MISSING
 
 
@@ -91,16 +127,20 @@ def ask_image(png: bytes, prompt: str, at: tuple[str, str] | None = None):
         if at:
             index.parent.mkdir(parents=True, exist_ok=True)
             index.write_text(key)
-        return json.loads(cache.read_text())["parsed"]
+        return _cached(cache)
     cache.parent.mkdir(parents=True, exist_ok=True)
     with _slot():
         if BACKEND == "openrouter":
             text, cost = _openrouter(png, prompt), None
         else:
             text, cost = _claude_cli(png, prompt, cache.with_suffix(".png"))
+    if text is not None and len(text) < 300 and LIMIT_NOTICE.search(text):
+        raise UsageLimit(text.strip())
     if text is None:
         # The call failed or timed out: not an answer, so not cached. (It
         # used to be cached as "nothing found", for good.)
+        global failed_calls
+        failed_calls += 1
         return None
     parsed = _extract_json(text)
     cache.write_text(json.dumps({"backend": BACKEND, "model": MODEL, "cost_usd": cost, "raw": text,
@@ -140,14 +180,21 @@ def _slot():
 
 def _claude_cli(png: bytes, prompt: str, path) -> tuple[str | None, float | None]:
     path.write_bytes(png)
-    cmd = ["claude", "-p", f"Read the image file {path}. {prompt}", "--allowedTools", "Read",
-           "--output-format", "json", "--model", MODEL]
+    # Only the Read tool, and none of the account's MCP servers, skills or
+    # commands: their descriptions rode along on every call, about 100,000
+    # tokens of context for a one-image question against 10,000 without
+    # them, which is what spent a 5-hour window in the middle of a run.
+    cmd = ["claude", "-p", f"Read the image file {path}. {prompt}", "--allowedTools", "Read", "--tools", "Read",
+           "--strict-mcp-config", "--disable-slash-commands", "--output-format", "json", "--model", MODEL]
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT_S, cwd=str(path.parent))
         reply = json.loads(out.stdout)
-        return reply.get("result"), reply.get("total_cost_usd")
     except (subprocess.TimeoutExpired, json.JSONDecodeError):
         return None, None
+    text = reply.get("result")
+    if reply.get("is_error") and not (isinstance(text, str) and LIMIT_NOTICE.search(text)):
+        return None, None    # an error from the service, not the model's answer
+    return text, reply.get("total_cost_usd")
 
 
 def _openrouter(png: bytes, prompt: str) -> str | None:

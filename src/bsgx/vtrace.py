@@ -127,7 +127,10 @@ def section_frames(page: pymupdf.Page) -> list[dict]:
                 continue
             letter = str(g.get("letter") or "").strip().upper()[:1]
             if r.width > 4 and r.height > 4:
-                found.append([r, [letter] if letter.isalpha() else []])
+                # an end the tile didn't cut is a reading of the section's end
+                ends = ([r.x0] if r.x0 > clip.x0 + 0.3 * IN or clip.x0 <= 0 else [],
+                        [r.x1] if r.x1 < clip.x1 - 0.3 * IN or clip.x1 >= page.rect.width - 1 else [])
+                found.append([r, [letter] if letter.isalpha() else [], ends])
     # Join the pieces of one section: boxes on one row that overlap or touch,
     # and don't carry different letters.
     joined = True
@@ -140,14 +143,22 @@ def section_frames(page: pymupdf.Page) -> list[dict]:
                 gap = max(a.x0, b.x0) - min(a.x1, b.x1)
                 la, lb = set(found[i][1]), set(found[j][1])
                 if rows >= 0.5 * min(a.height, b.height) and gap <= 0.3 * IN and (not la or not lb or la & lb):
-                    found[i] = [a | b, found[i][1] + found[j][1]]
+                    found[i] = [a | b, found[i][1] + found[j][1],
+                                (found[i][2][0] + found[j][2][0], found[i][2][1] + found[j][2][1])]
                     del found[j]
                     joined = True
                     break
             if joined:
                 break
     out = []
-    for r, letters in found:
+    for r, letters, (lefts, rights) in found:
+        # Joined pieces overlap, and each tile gave the section's end where it
+        # saw it, half an inch to an inch and a half out at this resolution.
+        # The union keeps the worst of them (I-2540-A B: 1.4 in past its right
+        # scale, which the strip read at that end then missed); the middle one
+        # is nearer.
+        r = pymupdf.Rect(float(np.median(lefts)) if lefts else r.x0, r.y0,
+                         float(np.median(rights)) if rights else r.x1, r.y1)
         if r.width < 1.0 * IN or r.width < 1.5 * r.height:
             continue    # a section is wide and low
         letter = max(set(letters), key=lambda c: (letters.count(c), c)) if letters else None

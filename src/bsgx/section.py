@@ -87,7 +87,29 @@ def _numeric_words(words: list) -> list[tuple[tuple, float]]:
             out.append((w, -v if m.group(1) else v))
         elif t.upper() == "SEA" and i + 1 < len(words) and words[i + 1][4].upper() == "LEVEL":
             out.append((w, 0.0))
+        elif t.upper() == "SEALEVEL":    # the digits pass reads the two words as one
+            out.append((w, 0.0))
     return out
+
+
+def _depths_below_sea_level(column: list) -> list | None:
+    """A column of tick labels with the numbers under its SEA LEVEL label
+    taken as depths, or None if it has no such label or nothing under it.
+
+    A section drawn far below sea level can count down from it without a
+    sign: 5000, SEA LEVEL, 5,000, 10,000 ... 25,000 (I-2540-A, feet at one end
+    and metres at the other). Read as printed, the values rise down the page
+    and no axis fits."""
+    def yc(nv):
+        return (nv[0][1] + nv[0][3]) / 2
+
+    seas = [yc(nv) for nv in column if nv[1] == 0.0 and nv[0][4].upper().startswith("SEA")]
+    if not seas:
+        return None
+    sea = min(seas)
+    if not any(nv[1] > 0 and yc(nv) > sea for nv in column):
+        return None
+    return [(nv[0], -nv[1]) if nv[1] > 0 and yc(nv) > sea else nv for nv in column]
 
 
 def _cluster(items: list, key, tol: float) -> list[list]:
@@ -148,7 +170,13 @@ def _fit_axes_in_column(column: list, min_span: float = 0.5 * IN) -> list[list]:
                 r = abs((q[1] - a) / b - q[0])
                 if r <= AXIS_TOL_PT and (q[1] not in by_val or r < abs((q[1] - a) / b - by_val[q[1]][0])):
                     by_val[q[1]] = q
-            best = list(by_val.values())
+            # and one per tick: two readings of one label that differ ("20,000"
+            # and "20,060" on I-2540-A) both sit on the line, and the misread
+            # one, not a tick value, had the whole axis thrown out
+            best = []
+            for q in sorted(by_val.values(), key=lambda q: (not _round_tick(q[1]), abs((q[1] - a) / b - q[0]))):
+                if not any(abs(q[0] - o[0]) < 2 for o in best):
+                    best.append(q)
         if len(best) < 3 or max(q[0] for q in best) - min(q[0] for q in best) < min_span:
             break
         axes.append(sorted((q[2] for q in best), key=lambda nv: (nv[0][1] + nv[0][3]) / 2))
@@ -185,7 +213,11 @@ def find_axes(words: list, min_span: float = 0.5 * IN) -> list[Axis]:
         for column in _cluster(nums, key=lambda nv: nv[0][edge], tol=0.08 * IN):
             if len(column) < 3:
                 continue
-            for run in _fit_axes_in_column(column, min_span):
+            # as depths under a SEA LEVEL label first: the longer axis is the
+            # one kept
+            mirrored = _depths_below_sea_level(column)
+            runs = (_fit_axes_in_column(mirrored, min_span) if mirrored else []) + _fit_axes_in_column(column, min_span)
+            for run in runs:
                 ident = frozenset((round(nv[0][0]), round(nv[0][1])) for nv in run)
                 if ident in seen:
                     continue
