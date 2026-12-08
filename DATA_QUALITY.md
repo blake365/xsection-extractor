@@ -4,8 +4,8 @@ Known quality issues in the data `bsgx release` produces, as of 2026-12-07
 (first written at commit 44ecb4d; remeasured after the Moab maps, the
 review-queue work, units on scans, the Death Valley maps and the New Jersey
 folios, at 1703de5).
-**The release was rebuilt at d5db2d2 and the tables below have not been
-remeasured.** It now holds 55 public sections from 17 sources (21 pass, 34
+**The release was rebuilt at d5db2d2, and again at 7455183 with the review
+fields (all null so far), and the tables below have not been remeasured.** It now holds 55 public sections from 17 sources (21 pass, 34
 review) and 87 from 37 in the local build. New in the public build: 11 more New
 Jersey folio strips, 13 in all (their legends had read as 0 units because
 the vision model's replies were usage-limit notices; NJNY_BASELINE.md,

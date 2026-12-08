@@ -957,3 +957,12 @@ The release hasn't been rebuilt with the new fields.
 Next: use it. The 43 reviews first; then the 13 with no line, which need
 one drawn; then fails. Pipeline work left on the New Jersey and New York
 set is as listed in the entry above.
+
+### 2026-12-07 (night, later): release rebuilt with the review fields
+
+- Rebuilt at 7455183: 55 public sections from 17 sources (21 pass, 34
+  review); 87 from 37 in the local build. The same sections as at d5db2d2;
+  every record and every `CrossSections` row now has the review fields, all
+  null, since nothing has been reviewed yet.
+- Held out of the public build for having no unit: OF-90-467 A, Passaic S4,
+  Raritan S6.
