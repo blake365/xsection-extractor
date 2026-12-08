@@ -1117,3 +1117,34 @@ polygons are the weak part even on sections that pass.
   surface at every point of the line, in the same colours, so the map can
   check and name a section's top polygons the way 3DEP checks its surface.
   Not started.
+
+### 2026-12-08 (later still): what exists for vectorizing below the surface
+
+Blake: the map-along-the-line check is welcome as another check, but the
+real problem is the geology below the surface. Looked at Macrostrat's
+GitHub and at what else is published.
+
+- Macrostrat (`UW-Macrostrat/macrostrat`) ingests vector GIS files only;
+  nothing in the organisation vectorizes a raster.
+- `Mapboard/topology-manager` (Apache-2.0) builds polygons from linework:
+  lines are noded into a topology and every face is a polygon, named by an
+  area-weighted vote. `Mapboard-Platform` has a cross-section module on
+  the same model (one project so far). The idea carries without the
+  PostGIS dependency: `shapely.node` and `polygonize`.
+- The CriticalMAAS map extractors work on map faces and are prompted by a
+  legend swatch. Only LOAM (USC, MIT) has both a licence and downloadable
+  weights (median F1 0.81 on maps). UIUC's (0.91) and DIGMAPPER's weights
+  are not published. USGS's training set is CC0, 28 GB, map faces.
+- Nothing open vectorizes printed cross sections. A QGIS plugin
+  (CrossSectionDigitizer, BSD-3) digitizes them by hand.
+- What we have that nobody else does: 25 sections on born-digital plates
+  whose polygons and linework are the publisher's own (1,326 polygons, 10
+  maps). They are ground truth for the scan path, and training data for a
+  contact-line model.
+
+Proposed order, not started: (1) a benchmark: render the 25 vector
+sections as images, run the scan path on them, score its polygons against
+the publisher's; (2) line-first polygons (contacts, faults, surface and
+frame as lines, noded, every face a polygon, colour and labels voting per
+face) scored on it; (3) LOAM's masks as a vote; (4) a learned contact-line
+model trained on the vector plates.
