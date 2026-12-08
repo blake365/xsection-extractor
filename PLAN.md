@@ -1029,3 +1029,32 @@ set is as listed in the entry above.
 Next, on this set, by sections: PP 349-D's lines and faces (11), PP 349-B's
 placement (7 to 9), PP 349-C's turned sections (20, and the hardest), PP
 587's letters and bends (4), folio strips in pieces.
+
+### 2026-12-07 (night, last): PP 349-B's extent from its own labels
+
+- `georef.graticule_fit`: minutes-only labels are a fallback when the full
+  labels give no fit. `check`: an unconfirmed content-edge face is checked
+  against the labels whatever its size error. PP 349-B D and E: fail to
+  review; its other five rose from r under 0.5 to 0.56 to 0.83.
+- All 52 maps, 177 records: 56 pass, 57 review, 36 fail, 28 untraced
+  (9.7 min). Great Smoky Mountains: 6 pass, 14 review, 13 fail, 16
+  untraced, 40 of 63 printed found. The other sets are unchanged: tuned
+  21/10/7/0; Moab 15/4/8/4; Death Valley 5/14/4/3; New Jersey and New York
+  9/15/4/5.
+- The release hasn't been rebuilt since the Smokies came in: it would gain
+  their passes and reviews (20 records, less any without a unit).
+
+Next, on the Smokies, by sections (SMOKIES_BASELINE.md has the diagnoses):
+
+1. PP 587 (4): one section per scale; three-tick scales with SEA LEVEL in
+   them; then its bends.
+2. PP 349-B's lines (5 fails, F, and I read as H).
+3. PP 349-D (11 at map scale): a plate's own scale, and which plate a
+   section's map is on.
+4. Folio strips in pieces (Knoxville C, Nantahala D; three false records).
+5. PP 349-C's 20 sections at 30° to the page. The hardest; last.
+
+Small things found on the way, not done: `bsgx inspect` fails with
+KeyError 'trace_method'; a reply whose first JSON is broken and second is
+right parses to nothing (one of 562); SIM 3542's faults are over-counted;
+blank paper inside a frame becomes a polygon with no unit.

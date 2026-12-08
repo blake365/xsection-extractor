@@ -108,3 +108,58 @@ Not diagnosed yet beyond what the logs and plates show.
 
 22.2 minutes for the eight maps, four at a time (PP 349-B took 14, PP 349-D
 13). 562 vision calls.
+
+## After the first fix: PP 349-B's map extent (2026-12-07)
+
+Scored on all five sets; nothing outside PP 349-B changed.
+
+| | Baseline | Now |
+|---|---|---|
+| Found, of 63 printed | 40 | 40 |
+| Pass | 6 | 6 |
+| Review | 12 | 14 |
+| Fail | 15 | 13 |
+| Needs trace | 16 | 16 |
+
+What was wrong with PP 349-B (failure 3): NGMDB's bounds for it stop at
+35.7739° N and the printed map runs to about 35.82°. The only "face" found
+was where the page's content ends, cut to the size those bounds call for:
+0.57% off, just inside the 0.6% that counts as a good fit, and 3.5 in short
+of the neatline. Every line was 5.7 km out.
+
+The plate's own labels say where the map is, but only its four corners
+carry degrees (one misread as 35°52′30″); the nine between them are minutes
+only: 45′, 37′30″, 22′30″. Two changes:
+
+- `georef.graticule_fit` falls back to minutes-only labels when the full
+  labels give no fit. Each takes its degrees from a full label on the plate
+  and is offered as a latitude and as a longitude; the fit keeps the one
+  that sits on it. Only from a vision model's or a text layer's words:
+  Tesseract drops the seconds. PP 349-B: 19 labels, RMS 3.2 pt, page at
+  1.002×.
+- `check`: a face that is only the edge of the page's content, with no
+  label on its edges confirming it, is checked against the labels whatever
+  its size error.
+
+PP 349-B's D and E went from r 0.07 and 0.34 to review (r 0.977 and 0.877);
+A, B, C, G rose to r 0.56 to 0.83 and still fail, on their lines now, not
+on the map: a straight line between end letters where the section bends or
+a letter is misplaced (H is 1.42 times its line's length).
+
+Tried and taken back: minutes-only labels wherever there are any (Map 180
+and SIM 2997 lost four passes between them to the extra scatter), and
+distrusting every content-edge face (Map 180's has its corners set from
+labels on three edges and is better than the fit).
+
+Diagnosed, not fixed:
+
+- **PP 587.** One scale is read where two sections stand back to back, and
+  every A-A′ pair of letters on the map face is made a section on it: six
+  sections on one axis, five called A. Its scales have three ticks (5000′,
+  SEA LEVEL, 3000′ below), which the axis reader rejects for their uneven
+  steps, so the located drawings get no axis of their own.
+- **PP 349-D.** Plate 4's sections belong to plate 3's map at 1:24,000;
+  the pipeline has one scale for the whole publication (1:62,500), and
+  takes the little index diagram on plate 4 for their map.
+- **PP 349-C.** Sections at 30° to the page: nothing reads a plate at that
+  angle.

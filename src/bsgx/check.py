@@ -1261,8 +1261,17 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 # right size is better than they are (label centres are 2-3 pt
                 # from their ticks): in its place they cost Map 180 three passes.
                 size_err = _edge_scale_error(faces[key], face_bounds, m["scale"]) if faces[key] else None
+                # A face that is only where the page's content ends, of the
+                # size the bounds call for, is no evidence the bounds are
+                # right: PP 349-B's map runs 0.05° north of NGMDB's bounds,
+                # and its "face", 0.57% off, stopped 3.5 in short of the
+                # neatline. Such a face is checked against the labels too,
+                # unless labels along its edges have already set its corners
+                # (Map 180's has, on three edges, and is the better of the two).
+                weak = bool(faces[key]) and faces[key].get("method") == "content_edges" and not grat and \
+                    "graticule_points" not in faces[key]
                 gfit = _label_face(tpl, bounds, m["scale"],
-                                   vision=size_err is None or size_err > POOR_FACE_SIZE_ERROR)
+                                   vision=size_err is None or size_err > POOR_FACE_SIZE_ERROR or weak)
                 if gfit and Polygon([gfit["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(
                         0.5 * IN).contains(Point(mid)):
                     g = gfit["graticule_fit"]
@@ -1277,7 +1286,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                         lo2, la2 = PageToLonLat(gfit["corners_pt"], bounds, gfit["corners_lonlat"])(xs, ys)
                         apart_m = max(GEOD_NAD83.inv(a1, b1, a2, b2)[2] for a1, b1, a2, b2 in zip(lo1, la1, lo2, la2))
                         if apart_m > 0.1 * m["scale"] * 0.0254:
-                            better = size_err > POOR_FACE_SIZE_ERROR and abs(g["k"] - 1) < size_err
+                            better = (size_err > POOR_FACE_SIZE_ERROR or weak) and \
+                                abs(g["k"] - 1) < max(size_err, POOR_FACE_SIZE_ERROR)
                             log(f"  {tpl.name}: {what} put the line up to {apart_m:.0f} m from where the face found "
                                 f"({100 * size_err:.1f}% off its size) does; " +
                                 ("georeferenced from the labels" if better else "face kept"))

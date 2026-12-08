@@ -326,6 +326,9 @@ _DEG_RE = re.compile(r"^(\d{2,3})[°º˚](?:(\d{1,2})(?:['’′‘`]|$|(?=[NSEW
 EARTH_R_M = 6_371_000.0
 
 
+_MIN_RE = re.compile(r"^(\d{1,2})[′'’´`](?:(00|30)[″\"”]|(?:00|30)?[′'’]{2})?$")
+
+
 def _parse_deg(text: str) -> tuple[float, str | None] | None:
     m = _DEG_RE.match(text)
     if not m:
@@ -661,6 +664,14 @@ def graticule_points(page: pymupdf.Page, words: list, bounds: dict, scale: int) 
 
 
 def graticule_fit(words: list, scale: int, bounds: dict, cover: bool = True) -> dict | None:
+    """`_graticule_fit` on the plate's full labels, and only if those give no
+    fit, with its minutes-only labels too. Where the full labels are enough
+    the others add nothing but their own scatter: with them in, Map 180 lost
+    three passes and SIM 2997 one."""
+    return _graticule_fit(words, scale, bounds, cover, False) or _graticule_fit(words, scale, bounds, cover, True)
+
+
+def _graticule_fit(words: list, scale: int, bounds: dict, cover: bool, minutes: bool) -> dict | None:
     """A map face from every latitude and longitude label on a plate, wherever
     it is printed: along a neatline, at the ragged edge of a strip of mapping,
     beside a tick inside the map.
@@ -707,6 +718,29 @@ def graticule_fit(words: list, scale: int, bounds: dict, cover: bool = True) -> 
                     break
             else:
                 obs.append([x, y, v, is_lat, 1])
+    # Labels between the corners give minutes only ("45'", "37′30″"): the
+    # degrees are those of a full label on the plate, and whether it is a
+    # latitude or a longitude isn't known, so each is offered both ways and
+    # the fit takes the one that sits on it. PP 349-B has full labels at its
+    # four corners only, one of them misread, and nine of these. Not from
+    # our OCR's words (six fields, with a confidence): Tesseract reads the
+    # seconds as a word of their own or not at all, and 37′30″ read as 37′ is
+    # a label half a minute out that agrees with the next one read the same.
+    full = [o[:] for o in obs]
+    for w in words if minutes else []:
+        m = _MIN_RE.match(w[4].strip()) if len(w) >= 5 and len(w) != 6 and w[4] else None
+        if not m or int(m.group(1)) >= 60:
+            continue
+        part = int(m.group(1)) / 60 + int(m.group(2) or 0) / 3600
+        x, y = (w[0] + w[2]) / 2, (w[1] + w[3]) / 2
+        for is_lat in (0, 1):
+            lo, hi = (bounds["south"], bounds["north"]) if is_lat else sorted((bounds["west"], bounds["east"]))
+            for deg in sorted({math.floor(abs(o[2])) for o in full if o[3] == is_lat}):
+                v = math.copysign(deg + part, lo)
+                if lo - 0.3 <= v <= hi + 0.3 and not any(
+                        o[3] == is_lat and abs(o[2] - v) < 1e-6 and math.hypot(o[0] - x, o[1] - y) < 0.75 * IN
+                        for o in obs):
+                    obs.append([x, y, v, is_lat, 1])
     if len(obs) < 5 or len(obs) > 60:
         return None
     X = np.array([o[0] for o in obs])

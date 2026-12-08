@@ -817,3 +817,26 @@
   colour being the same on both sides of it. That finds half of one; the
   other half needs something that knows which of several level lines is
   the ground.
+
+## Bounds that are wrong, and labels that are minutes only (Smokies)
+
+- NGMDB's bounds can be short of the printed map. A face found by fitting
+  the page's content to the size those bounds call for then "fits" well and
+  is in the wrong place: its size error says how well it matches the
+  bounds, not whether the bounds are right. Only the plate's own labels
+  can say.
+- Most graticule labels are minutes only. Between the corners a map prints
+  45′, 37′30″, 30′; on PP 349-B that is nine labels of thirteen. Their
+  degrees come from a corner label, and latitude or longitude from which
+  reading sits on the fit.
+- More labels aren't better where a few good ones fit. Minutes-only labels
+  added to plates whose full labels already fitted cost four passes on two
+  maps. Use them when there is no fit without them.
+- Tesseract reads 37′30″ as 37′, or as two words. Two labels both read half
+  a minute short agree with each other and make a fit 900 m out. Minutes
+  from OCR aren't used.
+- One scale, one section. Every pair of same-letter labels above an axis
+  became a section on it: PP 587 got six on one scale, five called A.
+- `pgrep -f pattern` in a wait loop matches every other shell still
+  waiting on the same pattern. Three stale waits kept each other alive
+  after the job had finished. Write the pattern as `[t]ools/recheck.py`.
