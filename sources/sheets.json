@@ -621,6 +621,7 @@
   "ngmdb_id": 49739,
   "label": "USGS I-2749, Geologic map of the Winona quadrangle, Shannon County, Missouri (2001)",
   "url": "https://pubs.usgs.gov/imap/i2749/data/WinonaLayout.zip",
+  "format": "zip",
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (the plate is a PDF inside a ZIP). 1:24,000; born-digital."
@@ -637,6 +638,7 @@
   "ngmdb_id": 54510,
   "label": "USGS I-2767, Geology of the Stegall Mountain 7.5-minute quadrangle, Shannon and Car (2002)",
   "url": "https://pubs.usgs.gov/imap/i2767/data/stm_plate.zip",
+  "format": "zip",
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (the plate is a PDF inside a ZIP). 1:24,000; born-digital."
@@ -653,6 +655,7 @@
   "ngmdb_id": 70448,
   "label": "USGS I-2775, Geologic map of the Fremont quadrangle, Shannon, Carter, and Oregon Co (2003)",
   "url": "https://pubs.usgs.gov/imap/i2775/data/Fremont_plate.zip",
+  "format": "zip",
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (the plate is a PDF inside a ZIP). 1:24,000; born-digital."
@@ -669,6 +672,7 @@
   "ngmdb_id": 73920,
   "label": "USGS I-2802, Geologic map of the Van Buren North quadrangle, Carter, Reynolds, and (2005)",
   "url": "https://pubs.usgs.gov/imap/i2802/data/VBN_map_plate.zip",
+  "format": "zip",
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (the plate is a PDF inside a ZIP). 1:24,000; born-digital."
