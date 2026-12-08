@@ -16,6 +16,7 @@ import numpy as np
 import pymupdf
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
+from shapely.strtree import STRtree
 
 from .pdfgeom import PT_PER_IN as IN
 from .pdfgeom import fill_geometry, is_whiteish, subpaths
@@ -399,6 +400,53 @@ def find_trace(page: pymupdf.Page, words: list, drawings: list | None, letter: s
     return None, None, None
 
 
+PATTERN_MARK_IN2 = 0.004   # a fill smaller than this on paper may be a pattern's mark
+PATTERN_MARKS = 50         # ... if its colour has this many such fills on the section
+
+
+def _without_pattern_marks(fills: list) -> list:
+    """Fills without the marks of fill patterns.
+
+    Some plates draw a unit's pattern (dashes, crosses, stipple) as thousands
+    of tiny filled shapes over the unit's own fill: SIM 3451's one section
+    came out as 42,406 polygons, 37,000 of them one grey and named for the
+    granite they are printed on. A colour is a pattern's ink if it has
+    fifty small fills and either that many of them lie on a larger fill of
+    another colour, or it has no fill that isn't small (marks printed on a
+    unit left white have nothing under them). Its small fills are dropped.
+
+    Small units lie on their hosts too, but not in hundreds (SIM 3400 has 21
+    small fills of one colour that do: dikes); and the slivers a land surface
+    cuts off a unit (SIM 3491 has 163 on one section) lie on nothing and are
+    in the colours of units that have large fills."""
+    def is_small(g) -> bool:      # by area: a pattern's form lines are long, and as thin as its dots
+        return g.area < PATTERN_MARK_IN2 * IN * IN
+
+    small: dict[tuple, list[int]] = {}
+    has_large = set()
+    for i, (g, colour) in enumerate(fills):
+        if is_small(g):
+            small.setdefault(colour, []).append(i)
+        else:
+            has_large.add(colour)
+    many = {c: ids for c, ids in small.items() if len(ids) >= PATTERN_MARKS}
+    if not many:
+        return fills
+    tree = STRtree([g for g, _ in fills])
+    marks: set[int] = set()
+    for colour, ids in many.items():
+        lying = 0
+        if colour in has_large:
+            for i in ids:
+                g = fills[i][0]
+                pt = g.representative_point()
+                lying += any(j != i and fills[j][1] != colour and fills[j][0].area > 20 * g.area and
+                             fills[j][0].contains(pt) for j in tree.query(pt))
+        if colour not in has_large or lying >= PATTERN_MARKS:
+            marks.update(ids)
+    return [f for i, f in enumerate(fills) if i not in marks] if marks else fills
+
+
 def _vector_fills(drawings: list, frame: pymupdf.Rect) -> list:
     fills = []
     grown = frame + (-0.2 * IN, -0.2 * IN, 0.2 * IN, 0.2 * IN)
@@ -422,6 +470,7 @@ def _vector_fills(drawings: list, frame: pymupdf.Rect) -> list:
             fills.append((g, tuple(round(c, 4) for c in d["fill"][:3])))
     if not fills:
         return fills
+    fills = _without_pattern_marks(fills)
     # Keep the section body. Shaded label panels and legend boxes inside the
     # frame float free of it, and are small; but a body can also be split into
     # blocks that don't touch (a fault drawn as a gap: UGS M-183 kept only its

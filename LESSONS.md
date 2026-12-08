@@ -951,4 +951,12 @@
   contact that moved.
 - A recheck's own time limit kills the run, not the map: give one heavy
   sheet a limit of its own or it takes the whole run's report with it.
+- A section that passes can hold 42,000 polygons. A pattern drawn as tiny
+  filled shapes is fills to the PDF. Count polygons per section when a new
+  born-digital map comes in; hundreds of fills in one colour, each a few
+  points across and lying on another fill, are ink.
+- Tiny is not the test for a pattern mark. A land surface cuts slivers off
+  real units, and dikes are small fills lying on their hosts. Marks come in
+  hundreds per colour; slivers lie on nothing and share a colour with large
+  fills.
 

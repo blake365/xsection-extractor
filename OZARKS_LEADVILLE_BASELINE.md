@@ -163,3 +163,14 @@ its area); the rest are the marks of its fill patterns, each drawn as a
 tiny filled shape, 37,733 of them in one grey and named Ygs. A pass on its
 surface, not yet on what it holds.
 
+## After the second fix: pattern marks are not polygons (2026-12-08)
+
+`section._without_pattern_marks`: a colour is a pattern's ink if it has
+fifty fills under 0.004 in² and either that many lie on a larger fill of
+another colour or it has no larger fill of its own; its small fills are
+dropped. SIM 3451 A goes from 42,406 polygons to 351 and its record from
+54 MB to 1.9 MB; its fit is unchanged. Tried on the records of the other
+46 sections drawn with vector fills first: it drops nothing on any, and a
+full recheck moved no other section. A near-black block from 11.3 to 14.7
+km, 15% of the section's area, has no unit; not looked at on the plate.
+

@@ -1543,3 +1543,29 @@ a folio's own sheets; the two plates read as holding no section.
   drawn as tiny filled shapes; `_vector_fills` drops such shapes only when
   they are black (lettering, Map 180). Next.
 
+### 2026-12-08 (late, later): pattern marks are not polygons
+
+- SIM 3451 draws its fill patterns as tiny filled shapes: 41,000 of its
+  one section's 42,406 "polygons", 37,000 of them in one grey and named
+  Ygs. `_vector_fills` dropped such shapes only when they were black
+  (lettering, Map 180).
+- `section._without_pattern_marks`. A colour is a pattern's ink if it has
+  fifty small fills (under 0.004 in² of paper) and either that many lie on
+  a larger fill of another colour, or it has no larger fill at all (marks
+  on a unit left white lie on nothing). Its small fills go.
+- What it must not take, measured on the records before it was written:
+  SIM 3491 B has 163 tiny fills, slivers the land surface cuts off its
+  units, in the colours of units with large fills and lying on nothing;
+  SIM 3400 has 21 small fills of one colour lying on their hosts, which
+  are dikes. A rule by size and count alone would have taken the first.
+- SIM 3451 A: 351 polygons, a 1.9 MB record (54 MB), 400 contacts
+  (37,014); fit unchanged. Full recheck: nothing else moved. 230 records,
+  82 pass, 69 review, 49 fail, 30 untraced.
+
+Not done: SIM 3451 A's near-black block, 15% of its area, has no unit
+(a dark unit, or a dark base under a pattern now gone: look at the plate).
+The scan path has its own form of this (hatched bands, VECTORIZING.md).
+
+Next from the baseline: the two plates read as holding no section (PP
+956, SIM 3073); framed sections on a folio's own sheets (Folio 48).
+
