@@ -75,7 +75,7 @@ before its first run:
 | Printed on the maps, counted by eye | 158 | |
 | Drawing found and read | 127 | 80% |
 | Placed on the ground and checked: pass or review | 80 | 51% |
-| Pass | 35 | 22% |
+| Pass | 37 | 23% |
 
 "Pass" means the section's surface matches 3DEP closely. "Review" means it
 matches well enough to be worth a person's look. Born-digital maps do much
@@ -84,7 +84,7 @@ better than these averages and old scans worse. The baseline documents
 failed; `FAILED_SECTIONS.md` and `DATA_QUALITY.md` keep the current account.
 We would rather publish these numbers than a demo that hides them.
 
-The current release holds 82 sections from 24 USGS maps (33 pass, 49
+The current release holds 82 sections from 24 USGS maps (35 pass, 47
 review). Another 29 from state survey maps are extracted and held back (see
 below).
 

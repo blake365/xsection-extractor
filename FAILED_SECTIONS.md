@@ -24,9 +24,9 @@ SMOKIES_BASELINE.md, not here.
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
 | Tuned areas (38 sections) | 21 | 10 | 0 | 7 |
-| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 15 | 4 | 4 | 8 |
+| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 16 | 3 | 4 | 8 |
 | Death Valley held-out (26 found of 28 printed) | 5 | 14 | 3 | 4 |
-| New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 9 | 15 | 5 | 4 |
+| New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 10 | 14 | 5 | 4 |
 | Great Smoky Mountains held-out (40 found of 63 printed; SMOKIES_BASELINE.md) | 6 | 14 | 16 | 13 |
 
 Three of the fails were reviews until a review had to fit within 10 mm of

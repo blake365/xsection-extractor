@@ -2,19 +2,19 @@
 
 Known quality issues in the data `bsgx release` produces. First written at
 commit 44ecb4d; the per-section table and the counts in this header were
-remeasured at 1b1a7d3 (2026-12-08, after line-first
-became the scan path; VECTORIZING.md). The numbered issues further down were
+remeasured at 2b8ca3e (2026-12-08, after drawings were
+laid along their lines at their own length; PLAN.md). The numbered issues further down were
 each measured when written, on the release as it then was, and say which
 sections they looked at; they have not all been redone on the sections added
 since.
 
-The public release holds 82 sections from 24 USGS sources (33 pass, 49
+The public release holds 82 sections from 24 USGS sources (35 pass, 47
 review): 14 Asheville-area folio strips, 13 New Jersey folio strips, 11
 folio strips from the Great Smoky Mountains set (Nantahala, Knoxville), 9
 other Smokies sections (PP 349-A, PP 349-B, SIM 2997), and 35 sections from
 13 other maps (`~/bsg-cross/release`). For other kinds of
 sheet, numbers come from the local not-for-distribution build with
-everything in it (115 sections from 44 sources, 56 pass, 59 review; `bsgx
+everything in it (115 sections from 44 sources, 58 pass, 57 review; `bsgx
 release --include-unverified --include-unidentified`,
 `~/bsg-cross/release-local`). Reproduce the per-section numbers with:
 
@@ -35,12 +35,12 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | Asheville S5 | pass | 0.954 | 86 | −100 | −63 | 31 | 76 | 24 (14) | 0 |
 | Asheville S6 | review | 0.886 | 401 | 0 | 399 | 10 | 55 | 45 (6) | 0 |
 | Bulletin 1181-L A | review | 0.898 | 56 | 130 | 39 | 24 | 79 | 21 (9) | 3 |
-| Bulletin 1181-L B | review | 0.986 | 34 | 270 | 63 | 14 | 96 | 4 (2) | 7 |
+| Bulletin 1181-L B | review | 0.990 | 30 | 170 | 48 | 14 | 96 | 4 (2) | 7 |
 | Bulletin 1181-L C | review | 0.989 | 21 | 190 | 46 | 7 | 100 | 0 (0) | 4 |
-| Bulletin 1181-L D | review | 0.926 | 21 | 0 | 14 | 8 | 100 | 0 (0) | 7 |
+| Bulletin 1181-L D | review | 0.927 | 21 | −10 | 14 | 8 | 100 | 0 (0) | 7 |
 | C-97-A A | review | 0.960 | 107 | 50 | 88 | 9 | 99 | 1 (1) | 0 |
 | C-97-A B | pass | 0.987 | 53 | −60 | 21 | 5 | 100 | 0 (1) | 0 |
-| C-97-A C | pass | 0.993 | 49 | 20 | 24 | 5 | 92 | 8 (2) | 0 |
+| C-97-A C | pass | 0.993 | 44 | 20 | 21 | 5 | 92 | 8 (2) | 0 |
 | Franklin Furnace S1 | pass | 0.972 | 26 | −100 | 18 | 1 | 100 | 0 (0) | 0 |
 | Franklin Furnace S2 | pass | 0.978 | 17 | −90 | 13 | 7 | 79 | 21 (1) | 0 |
 | Franklin Furnace S3 | review | 0.963 | 40 | −230 | 44 | 6 | 85 | 15 (2) | 0 |
@@ -48,7 +48,7 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | Franklin Furnace S5 | review | 0.911 | 21 | −240 | 5 | 11 | 67 | 33 (4) | 0 |
 | I-2088 A | pass | 0.987 | 21 | −20 | 9 | 61 | 100 | 0 (5) | 2 |
 | I-2088 B | pass | 0.978 | 23 | −10 | −1 | 64 | 100 | 0 (8) | 1 |
-| I-2088 C | review | 0.995 | 19 | −210 | 8 | 78 | 85 | 15 (32) | 2 |
+| I-2088 C | pass | 0.997 | 15 | 10 | 6 | 78 | 85 | 15 (32) | 2 |
 | I-2088 D | pass | 0.998 | 14 | −10 | −0 | 19 | 100 | 0 (2) | 7 |
 | I-2201 A | pass | 0.999 | 12 | 40 | 4 | 117 | 99 | 1 (25) | 3 |
 | I-2201 B | pass | 0.992 | 31 | −20 | 9 | 65 | 97 | 3 (11) | 11 |
@@ -70,10 +70,10 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | Nantahala S5 | review | 0.888 | 31 | −70 | 5 | 11 | 86 | 14 (7) | 2 |
 | OF-64-108 C | pass | 0.992 | 18 | −50 | 14 | 1 | 0 | 0 (0) | 3 |
 | OF-90-25 A | review | 0.953 | 74 | −30 | −11 | 21 | 0 | 0 (7) | 3 |
-| OF-90-25 B | pass | 0.996 | 22 | −10 | −6 | 25 | 0 | 1 (18) | 10 |
+| OF-90-25 B | pass | 0.997 | 23 | −10 | −10 | 25 | 0 | 1 (18) | 10 |
 | PP 237 A | review | 0.982 | 68 | −120 | −50 | 2 | 100 | 0 (0) | 0 |
-| PP 287 A | review | 0.974 | 13 | 120 | 8 | 21 | 99 | 1 (1) | 1 |
-| PP 287 B | review | 0.900 | 34 | 140 | 30 | 32 | 99 | 1 (2) | 2 |
+| PP 287 A | pass | 0.973 | 14 | −10 | 4 | 21 | 99 | 1 (1) | 1 |
+| PP 287 B | review | 0.932 | 34 | 0 | 28 | 32 | 99 | 1 (2) | 2 |
 | PP 349-A A | review | 0.977 | 49 | −10 | 43 | 41 | 0 | 4 (25) | 7 |
 | PP 349-A B | review | 0.951 | 15 | 60 | 4 | 41 | 0 | 9 (24) | 7 |
 | PP 349-A C | pass | 0.990 | 29 | 10 | 22 | 34 | 0 | 20 (15) | 8 |
@@ -86,8 +86,8 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | PP 413 B | review | 0.976 | 133 | 280 | 64 | 55 | 79 | 21 (35) | 11 |
 | PP 413 C | review | 0.973 | 161 | 160 | 79 | 39 | 72 | 28 (27) | 5 |
 | PP 413 D | review | 0.968 | 145 | 160 | 25 | 42 | 56 | 44 (24) | 3 |
-| PP 454-J A | review | 0.941 | 89 | 40 | 83 | 65 | 59 | 41 (36) | 15 |
-| PP 454-J C | review | 0.932 | 62 | −210 | 27 | 90 | 92 | 8 (20) | 13 |
+| PP 454-J A | review | 0.946 | 89 | 10 | 83 | 65 | 59 | 41 (36) | 15 |
+| PP 454-J C | review | 0.936 | 62 | −10 | 31 | 90 | 92 | 8 (20) | 13 |
 | Passaic S1 | review | 0.780 | 80 | 800 | 67 | 25 | 21 | 79 (19) | 0 |
 | Passaic S2 | review | 0.867 | 89 | 800 | 63 | 44 | 47 | 53 (25) | 1 |
 | Passaic S3 | review | 0.458 | 54 | 740 | 41 | 39 | 6 | 94 (37) | 2 |

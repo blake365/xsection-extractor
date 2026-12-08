@@ -1427,3 +1427,33 @@ line; the check in the release (SPEC.md first).
 Next: rebuild the release (it predates I-2088 C and PP 287 A passing),
 then `DATA_QUALITY.md`, `README.md` and the examples.
 
+### 2026-12-08 (evening, later): release rebuilt
+
+- Release at 2b8ca3e: 82 public sections from 24 USGS sources (35 pass,
+  47 review; it was 33 and 49). The same 82 sections: I-2088 C and PP 287
+  A are passes. Local build 115 from 44 (58 pass, 57 review). The four
+  held out for having no unit are the same four.
+- `DATA_QUALITY.md`: header counts and the per-section table remeasured.
+  Nine rows moved, all from laying drawings along their lines at their
+  own length (Bulletin 1181-L B and D, C-97-A C, I-2088 C, OF-90-25 B,
+  PP 287 A and B, PP 454-J A and C). The numbered issues keep the
+  measurements they were written with.
+- `README.md`: the release's counts; the held-out yield's passes go from
+  35 to 37 of 158 printed (23%), pass or review still 80.
+  `FAILED_SECTIONS.md`: Moab is 16 pass and 3 review, New Jersey and New
+  York 10 and 14. `examples/` refreshed: the three sections are as they
+  were, with the new software version in their records.
+- `map_match` and `name_check` are in the records under `out/`, not in
+  the release: `SPEC.md` has no field for either yet.
+
+Where to pick up. Decisions that are Blake's: whether a clear colour
+match should count in a verdict (11 reviews are clear and in place by the
+map, most of them held for a height offset the map can't speak to);
+whether scans should rename on a contradicted colour as born-digital
+plates now do; putting the two measurements in the release. To look at:
+PP 287 A's plot (a pass by the numbers on a stepped surface), C-97-A B
+and PP 349-A F (the map and 3DEP disagree), Bulletin 1181-L (names or
+legend colours off on B, C and D). Still open from this morning's list:
+300 dpi for thin units, folio hatching, the vision answer set, lines
+shorter than their drawing, and the repository has no remote.
+
