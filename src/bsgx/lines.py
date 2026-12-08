@@ -25,6 +25,7 @@ import numpy as np
 import pymupdf
 from shapely.geometry import LineString, Point
 from shapely.ops import linemerge, unary_union
+from shapely.strtree import STRtree
 
 from .pdfgeom import PT_PER_IN as IN
 from .pdfgeom import drawings as page_drawings
@@ -388,11 +389,16 @@ def contacts_and_faults(polys: list, surface: LineString | None, faults: list[di
     body = unary_union([p.buffer(tol / 2) for p in polys]).buffer(-tol / 2)
     outer = body.boundary
     # Each shared edge once: the part of a polygon's boundary that lies along
-    # an earlier polygon.
+    # an earlier polygon. Only earlier polygons within `tol` can lie along it,
+    # so those are found through an index; merging every earlier polygon for
+    # each one is the same answer at a cost that grows with the square of
+    # their number (SIM 3451's section did not finish in 74 minutes).
+    tree = STRtree(polys)
     parts = []
     for i in range(1, len(polys)):
-        earlier = unary_union(polys[:i]).buffer(tol)
-        parts += _lines(polys[i].boundary.intersection(earlier))
+        near = [polys[j] for j in sorted(tree.query(polys[i].buffer(tol))) if j < i and polys[j].distance(polys[i]) <= tol]
+        if near:
+            parts += _lines(polys[i].boundary.intersection(unary_union(near).buffer(tol)))
     shared = unary_union(parts).difference(outer.buffer(tol)) if parts else LineString()
     out = []
 

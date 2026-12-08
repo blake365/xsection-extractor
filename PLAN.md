@@ -1527,3 +1527,19 @@ a real section off along its line); the two extra Ozark records and PP
 Next, from the baseline: why SIM 3451 does not finish; framed sections on
 a folio's own sheets; the two plates read as holding no section.
 
+### 2026-12-08 (late): SIM 3451 finishes; a section of 42,406 polygons
+
+- The first failure from the Ozarks and Leadville baseline. SIM 3451 was
+  not hung: `lines.contacts_and_faults` merged every earlier polygon for
+  each polygon, to find shared edges. With an index over the polygons it
+  looks only at the earlier ones within reach. 74 minutes unfinished to
+  2 min 42 s.
+- Full recheck, 77 maps: no section moved. The lines of all 229 records
+  were compared with a copy taken before the change, by count and length
+  per type: all the same.
+- SIM 3451 A passes (r 0.996, RMSE 49 ft at +50 m). 230 records: 82 pass,
+  69 review, 49 fail, 30 untraced.
+- It has 42,406 polygons. Some 41,000 are the marks of its fill patterns,
+  drawn as tiny filled shapes; `_vector_fills` drops such shapes only when
+  they are black (lettering, Map 180). Next.
+

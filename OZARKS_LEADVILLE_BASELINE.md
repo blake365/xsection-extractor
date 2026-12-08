@@ -141,3 +141,25 @@ Not diagnosed beyond what the records, logs and plate pictures show.
 
 Two hours of wall time, all of the last 74 minutes on SIM 3451. 932 vision
 calls.
+
+## After the first fix: SIM 3451 finishes (2026-12-08)
+
+`lines.contacts_and_faults` merged every earlier polygon for each polygon
+of a section, to find the edges it shares with them: work that grows with
+the square of their number. It now finds the earlier polygons within reach
+through an index. On all 229 records the lines came out the same (15,813
+of them, by count and length per type), and no section moved.
+
+| | Baseline | Now |
+|---|---|---|
+| Found, of 62 printed | 44 | 45 |
+| Pass | 22 | 23 |
+| Review | 12 | 12 |
+| Did not finish | 1 map | 0 |
+
+SIM 3451 A passes in 2 min 42 s: r 0.996, RMSE 49 ft at +50 m. But it has
+42,406 polygons, a 54 MB record. About 200 of them are the section (91% of
+its area); the rest are the marks of its fill patterns, each drawn as a
+tiny filled shape, 37,733 of them in one grey and named Ygs. A pass on its
+surface, not yet on what it holds.
+

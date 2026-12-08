@@ -940,3 +940,15 @@
   database until it is run again. `tools/recheck.py` says "gone"; rerun
   those maps.
 
+## Sheets that don't finish
+
+- A check that runs for an hour at full CPU is not hung. Dump the Python
+  stack after a few minutes (`faulthandler.dump_traceback_later`) and
+  `sample <pid>` for the library under it: SIM 3451 was in one line,
+  merging `polys[:i]` inside a loop over `i`.
+- Before speeding a geometry step up, copy what it writes for every record
+  (counts and lengths are enough) and compare after. Statuses don't show a
+  contact that moved.
+- A recheck's own time limit kills the run, not the map: give one heavy
+  sheet a limit of its own or it takes the whole run's report with it.
+
