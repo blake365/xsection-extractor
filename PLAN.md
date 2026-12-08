@@ -1010,3 +1010,22 @@ set is as listed in the entry above.
   faults on 24 and 28 polygons; the drawing has about a dozen. Foliation
   ticks, a mylonite zone's lines and motion arrows match the legend's fault
   style. Not fixed.
+
+### 2026-12-07 (night, the fourth set): Great Smoky Mountains baseline
+
+- Fourth held-out set: `areas/smokies.json` and eight USGS sources (PP
+  349-A to D, PP 587, SIM 2997, Folios 16 and 143), frozen in 09a23ec
+  before any run, after a survey of seven areas and a check of page sizes.
+- Baseline at that commit (SMOKIES_BASELINE.md): 40 of 63 printed sections
+  found; 6 pass, 12 review, 15 fail, 16 untraced. 562 vision calls, all
+  answered; 22 minutes.
+- What it cost, by sections: 20 drawn at 30° to the page on one plate of PP
+  349-C (none found); 16 found and not placed (PP 349-D's sections are on
+  one plate and their lines on another's map); 10 placed wrongly (PP 349-B,
+  349-D); letters misread on PP 587 and PP 349-B; folio strips read in
+  pieces.
+- All 52 maps, 177 records: 56 pass, 55 review, 38 fail, 28 untraced.
+
+Next, on this set, by sections: PP 349-D's lines and faces (11), PP 349-B's
+placement (7 to 9), PP 349-C's turned sections (20, and the hardest), PP
+587's letters and bends (4), folio strips in pieces.
