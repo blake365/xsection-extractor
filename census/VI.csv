@@ -1,0 +1,6 @@
+state,owner,publisher,series,year,scale,title,ngmdb_id,bedrock_or_surficial,sheets,newest_edition,file,licence,pass,review,fail,no_line,ngmdb_page
+VI,USGS,U.S. Geological Survey,Open-File Report OF-97-472,1997,24000,"Geologic maps of St. John, U.S. Virgin Islands",44693,,1,1,not checked,public domain (USGS),,,,,https://ngmdb.usgs.gov/Prodesc/proddesc_44693.htm
+VI,USGS,U.S. Geological Survey,Professional Paper 1419,2002,200000,Geology and hydrology of the Caribbean Islands aquifer system of the Commonwealth of Puerto Rico and the U.S. Virgin Islands [Puerto Rico],54502,,6,1,not checked,public domain (USGS),,,,,https://ngmdb.usgs.gov/Prodesc/proddesc_54502.htm
+VI,USGS,U.S. Geological Survey,Professional Paper 1631,2002,24000,"Geology of St. John, U.S. Virgin Islands",54594,Bedrock,1,1,not checked,public domain (USGS),,,,,https://ngmdb.usgs.gov/Prodesc/proddesc_54594.htm
+VI,other,Princeton University,Ph.D. Dissertation,1959,40000,"Geology of St. Thomas and St. John, Virgin Islands",45528,Bedrock,3,1,not checked,unverified,,,,,https://ngmdb.usgs.gov/Prodesc/proddesc_45528.htm
+VI,other,Princeton University,Ph.D. Dissertation,1959,40000,"Geology of St. Thomas and St. John, Virgin Islands",115628,Bedrock,3,0,not checked,unverified,,,,,https://ngmdb.usgs.gov/Prodesc/proddesc_115628.htm

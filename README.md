@@ -2,8 +2,8 @@
 
 Geologic maps are published with cross sections drawn in the margin: a slice
 through the ground along a line on the map, showing which rock unit lies where
-at depth. There are thousands of them in the United States and, as far as we
-could find, nobody serves them as data. They exist only as drawings on PDFs.
+at depth. More than nine thousand maps of the United States carry them and, as far as
+we could find, nobody serves them as data. They exist only as drawings on PDFs.
 
 This project reads those drawings. For each section it works out:
 
@@ -91,8 +91,10 @@ below).
 ## What is out there
 
 `CENSUS.md` counts every map in the National Geologic Map Database's MapView
-catalogue that carries a cross section, by state, publisher and series.
-`census/` has a worklist for each state, one row per map.
+catalogue that carries a cross section, by state, publisher and series:
+9,454 maps at 1:250,000 or more detailed, 3,787 of them from the USGS and
+5,519 from state surveys. `census/` has a worklist for each state, one row
+per map.
 
 ## Sources, access and licences
 

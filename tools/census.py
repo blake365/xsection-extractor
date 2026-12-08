@@ -208,6 +208,7 @@ STATES = {
     "OR": "Oregon", "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota",
     "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington",
     "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming", "PR": "Puerto Rico",
+    "VI": "U.S. Virgin Islands", "AS": "American Samoa", "GU": "Guam",
 }
 
 _USGS = re.compile(r"^(U\.? ?S\.? Geological Survey|Geological Survey \(U\.S\.\))", re.I)
@@ -244,7 +245,7 @@ def owner(publisher: str | None) -> str:
 
 def series_kind(series: str | None) -> str:
     """'Geologic Quadrangle Map GQ-595' -> 'Geologic Quadrangle Map'."""
-    s = re.sub(r"\s+\(?[A-Za-z&./]{0,8}[- ]?\d.*$", "", (series or "").strip())
+    s = re.sub(r"\s+(?:[A-Z][A-Za-z]{0,3}[- ]?)?\d.*$", "", (series or "").strip())
     return s.strip(" ,;-") or "(no series)"
 
 

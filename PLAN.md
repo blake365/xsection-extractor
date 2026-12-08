@@ -1186,3 +1186,21 @@ a section-by-section look before it replaces the old method.
 
 Next: rebuild the release; 300 dpi for thin units; folio hatching.
 
+
+### 2026-12-08 (late night): the census is in
+
+- `CENSUS.md` and `census/<state>.csv`, from every one of NGMDB's 29,019
+  maps and the sheet listing of each of the 28,400 at 1:250,000 or more
+  detailed: 9,454 maps carry a cross section (8,996 counting editions of
+  one quadrangle once). 3,787 are USGS and 5,519 state surveys'.
+- The balance turned over in the 1980s. USGS published 1,130 such maps in
+  the 1960s and 31 so far in the 2020s; state surveys 318 and 716. Of the
+  3,862 maps since 2000, 3,498 are state surveys'.
+- 6,578 are at 1:24,000 or more detailed; 7,462 are bedrock maps.
+- Most maps: Utah 660, Kentucky 564 (496 of them USGS quadrangle maps),
+  New Mexico 534, California 474, Colorado 467, Nevada 456.
+- The pipeline holds 60 sheets. The worklists' `file` column says `not
+  checked` for nearly everything else.
+
+So the licence question is most of the question: the modern, born-digital
+maps the pipeline does best on are the state surveys'.
