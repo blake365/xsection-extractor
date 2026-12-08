@@ -46,8 +46,9 @@ over 10 km.
 ### A scanned colour map (1991)
 
 Section D–D′ of the northwestern Uncompahgre uplift, Colorado
-(USGS I-2088, 1:24,000). The plate is a scan, so units are separated by
-colour and their edges are rougher. RMSE 14 m.
+(USGS I-2088, 1:24,000). The plate is a scan, so the shapes are taken
+from the drawn lines and joined by colour; the faults that cut the basement
+are kept as lines, not as polygon edges. RMSE 14 m.
 
 ![Uncompahgre D–D′ as printed](examples/uncompahgre-D-printed.png)
 ![Uncompahgre D–D′ as extracted](examples/uncompahgre-D-extracted.png)
@@ -83,7 +84,7 @@ better than these averages and old scans worse. The baseline documents
 failed; `FAILED_SECTIONS.md` and `DATA_QUALITY.md` keep the current account.
 We would rather publish these numbers than a demo that hides them.
 
-The current release holds 80 sections from 24 USGS maps (33 pass, 47
+The current release holds 82 sections from 24 USGS maps (33 pass, 49
 review). Another 29 from state survey maps are extracted and held back (see
 below).
 
