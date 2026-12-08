@@ -93,6 +93,12 @@ That names the top polygons without reading small labels, scores the
 polygons where they meet the surface, and checks the line on flat ground
 where 3DEP says little. It does nothing below the surface.
 
+Built as a measurement on 2026-12-08 (`mapmatch.py`, `map_match` in every
+record; PLAN.md has the numbers). It finds where along its line a section's
+top colours match the map's. It does not name polygons yet. On folio strips
+it gives the first number for polygons that needs no truth: the strip as
+printed matches the map in place on 28 of 41 strips, its polygons on 19.
+
 ## The benchmark
 
 `tools/polygon_benchmark.py`. For every section the plates' own words find

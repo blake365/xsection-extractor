@@ -36,7 +36,7 @@ from .dem import sample_ft  # noqa: E402
 from .folio import _sea_row, find_strips, is_mirrored, legend_columns, rectify, strip_units  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
-from . import review  # noqa: E402
+from . import mapmatch, review  # noqa: E402
 from .vtrace import extend_line, section_frames, vision_trace  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
@@ -719,6 +719,7 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
                 ([f"line of {len(fix['line_lonlat'])} points"] if fix.get("line_lonlat") else []) +
                 ([f"heights ×{vs:g}, {shift:+.0f} ft"] if (vs, shift) != (1.0, 0.0) else [])) + ")")
         su = strip_units(pl.page, s, m["scale"], length_m, known, canon)
+        read_ft = list(s["profile_ft"])
         if (vs, shift) != (1.0, 0.0):
             # the strip's regions are in (metres along, feet): lift them with its surface
             for r in su["regions"]:
@@ -727,6 +728,10 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         fills = [(r["geom"], r["rgb"]) for r in su["regions"]]
         polygons = _polygon_records(fills, su["attribution"], lambda x, y: (np.asarray(x), np.asarray(y)))
         units_used = _units_used(su["attribution"], legend)
+        map_match = mapmatch.strip(pl.page, s, read_ft, polygons, length_m, m["scale"])
+        if map_match:
+            log(f"  {label}: the map outside its line matches the strip best {map_match['best_offset_m']:+.0f} m along "
+                f"(clearness {map_match['clearness']:.2f})")
         # GeMS lines in isotropic metres; strips carry no stroke data, so shared
         # edges can't be told apart as contacts or faults.
         ft = 0.3048
@@ -769,6 +774,7 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
                       ({"reviewer": {"line": bool(fix.get("line_lonlat")), "vertical_scale": vs, "shift_ft": shift}}
                        if fix else {}),
             "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
+            "map_match": map_match,
             "polygons": polygons,
             "contacts_and_faults": line_recs,
             "units": units_used,
@@ -1448,6 +1454,15 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             return dk * 1000, dz
 
         polygons = _polygon_records(fills, attribution, to_m_ft)
+        # The map along the line against the section's top (not on a reviewer's
+        # line, which is on the ground and not on a plate).
+        map_match = None
+        if tpl is not None and tpts and polygons:
+            map_match = mapmatch.framed(tpl.page, tpts, polygons, length_m, m["scale"],
+                                        turned="reversed_by_dem" in tmethod)
+            if map_match:
+                log(f"  {letter}: the map along its line matches the section's top best "
+                    f"{map_match['best_offset_m']:+.0f} m along (clearness {map_match['clearness']:.2f})")
 
         # Faults from the plate's own linework, then the section's GeMS lines.
         frame = pymupdf.Rect(s["frame_pt"])
@@ -1509,6 +1524,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             } | ({"line_lonlat_nad83": placed} if placed else {}),
             "scales": scales,
             "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
+            "map_match": map_match,
             "polygons": polygons,
             "contacts_and_faults": line_recs,
             "units": units_used,

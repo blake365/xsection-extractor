@@ -1268,3 +1268,72 @@ give I-2088 C as a review. A running `bsgx review` has to be restarted.
 Of the 57 reviews now, 23 name an offset along the line, 25 low relief
 and 15 a constant height offset. Next: the map checks the section (VECTORIZING.md),
 which is the check that works on flat ground.
+
+### 2026-12-08 (afternoon): the map checks the section, as a measurement
+
+The map on a plate shows which unit is at the surface along a section's
+line, in the section's own inks. `mapmatch.py` compares the colours along
+the line on the map with the colours along the section's top, and finds
+where along the line they match best. It is on the page alone: it needs no
+elevation, and says nothing of the georeference or the heights.
+
+- **First look, on the records** (72 framed sections, 45 strips). On a
+  born-digital plate the match has a sharp minimum where the section was
+  placed (SIM 3491 C: the difference is 7 in place and 45 at the end of
+  the search). Scans vary; folio strips match in place more often than
+  chance but shallowly.
+- **A folio strip covers one side of its line only.** The line is the
+  strip's upper cut edge and the map is whole up to it on the other side
+  (Asheville S2: the yellow bands and the green dike on the map stand
+  over the same units in the strip). The map is sampled there, 0.02 to
+  0.09 in out, against the strip as printed just under its surface.
+- **Built in.** `check` writes `map_match` in every placed section's
+  record: the best offset, how clear the minimum is (`clearness`: how much
+  better the best place is than the worst, as a share), how much colour
+  the map has along the line (`map_spread`). Framed sections: both sides
+  of the line, 0.035 to 0.11 in out, the nearer side at each point,
+  against the section's polygons. Strips: the strip as printed, with the
+  polygons' answer beside it. No verdict uses it. `tools/map_match.py`
+  prints the table; `tools/recheck.py` reports a map offset that moves.
+- **Full recheck:** 136 of 177 records gained the measurement and nothing
+  else moved. 58 pass, 57 review, 35 fail, 27 untraced.
+
+Pass and review sections, the map's best place against the pass limit
+(2.5 mm of map); "clear" is a clearness of 0.25 or more on a map with
+colour:
+
+| | Measured | In place | Clear | Clear and in place |
+|---|---|---|---|---|
+| Born-digital | 21 | 21 | 16 | 16 |
+| Scans and mixed | 50 | 30 | 18 | 14 |
+| Folio strips, as printed | 41 | 28 | 3 | 3 |
+| Folio strips, by polygons | 41 | 19 | | |
+
+- **It tells a real offset from a soft one.** It agrees with 3DEP that
+  M-171 B (+220 m against +180) and PP 349-B D (+230 against +160) are
+  off. It says SIM-3151 B (-50 m; 3DEP -200) and Knoxville S7 and S8 (+40
+  and -20 m; 3DEP +320 and -680) are in place: those are sections sitting
+  high, where 3DEP's offset trades height for distance.
+- **Reviews:** 54 measured, 14 clear, 11 clear and in place (Bulletin
+  1181-L A, B and D; Knoxville S7 and S8; PP 287 B; PP 454-J A and C;
+  SIM-3151 B, C and E). Of the 25 held for low relief it is clear on two
+  (Bulletin 1181-L A and D): 21 of the 25 are folio strips, whose curves
+  are shallow.
+- **Two to look at:** C-97-A B passes 3DEP at -60 m and the map says
+  -500 m (a coal map with little colour); PP 349-A F is a review at -10 m
+  and the map says +790 m.
+- **Strip polygons lose what the strip shows:** 19 in place against 28.
+  Part of that is the measure (a polygon's colour has its pattern's ink in
+  it; the map sample leaves ink out), the rest the polygons. It is a
+  number for folio polygons that needs no hand-traced truth.
+
+What it can't see: a map without colour (the NCGS quads, OF-90-25); a
+unit the map leaves white and the section colours (I-2088's basement and
+all its cover); surficial deposits and water on the map over bedrock in
+the section (SIM 3491 A's east half).
+
+Not done: any use of it in a verdict (Blake's to decide, with these
+numbers); naming a section's top polygons from the map; the section as
+printed, not its polygons, for framed sections; pattern as well as colour
+on strips; the measurement in the release (SPEC.md first).
+

@@ -56,6 +56,7 @@ uv run python tools/census.py report         # CENSUS.md and census/<state>.csv 
 uv run python tools/examples.py              # copy the README's example sections from a built release
 uv run python tools/polygon_benchmark.py     # score the scan path's polygons against vector sections (VECTORIZING.md)
 uv run python tools/line_offsets.py          # where the along-line offsets come from: one shift per map, line length, bias
+uv run python tools/map_match.py             # what the map says about where each section lies along its line
 ```
 
 After any change to the pipeline, run `tools/recheck.py`: it rechecks every
@@ -127,6 +128,9 @@ numbers. Look at the plot.
 5. `check.py` + `dem.py`: 3DEP `getSamples` along the trace vs the section's
    top surface. Verdict at the best along-line offset (≤ 60 m). Sections with
    no placeable trace are kept as `needs_trace`.
+6. `mapmatch.py`: the map's colours along the line against the colours along
+   the section's top, and where along the line they match best. Written to
+   the record as `map_match`; a measurement, not a verdict.
 
 ## Rules
 

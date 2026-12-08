@@ -911,3 +911,20 @@
   reading anything into an offset, look at how far it moves with the
   constant difference taken out.
 
+## The map against the section
+
+- A folio strip hides the map on one side of its line only. The line is
+  the strip's upper cut edge; the map runs up to it on the other side.
+- The colour match is on the page. It checks where the drawing lies along
+  its drawn line, not where the line is on the ground: a map misplaced by
+  a kilometre matches perfectly.
+- A ratio of small differences looks like a signal. On a map with no
+  colour every difference is small and the best place is "63% better"
+  than the worst. Ask how much colour there is before reading a minimum.
+- A mismatch is not an error. Maps show surficial deposits and water;
+  sections show the bedrock under them. Some maps leave their commonest
+  unit white.
+- Drop the darkest third of each patch before taking its colour: lines,
+  lettering, contours and pattern are ink, and the tint under them is
+  what the map and the section share.
+

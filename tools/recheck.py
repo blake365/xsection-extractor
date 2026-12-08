@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from bsgx import db  # noqa: E402
 from bsgx.config import CACHE_DIR  # noqa: E402
 
-FIELDS = ("status", "r", "rmse_ft", "offset_m", "polygons", "unit_area_pct", "units", "faults")
+FIELDS = ("status", "r", "rmse_ft", "offset_m", "polygons", "unit_area_pct", "units", "faults", "map_offset_m")
 
 
 def snapshot(conn, ids: list[int]) -> dict[str, dict]:
@@ -68,6 +68,7 @@ def snapshot(conn, ids: list[int]) -> dict[str, dict]:
             "unit_area_pct": round(100 * with_unit / total) if total else None,
             "units": len(d.get("units", {})),
             "faults": sum(1 for ln in d.get("contacts_and_faults", []) if ln.get("Type") == "fault"),
+            "map_offset_m": (d.get("map_match") or {}).get("best_offset_m"),
         }
     return out
 
