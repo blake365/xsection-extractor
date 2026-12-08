@@ -1165,3 +1165,24 @@ back the old method's small regions where line-first found nothing
 (VECTORIZING.md has both); then into `regions.py` with a full recheck and
 a section-by-section look before it replaces the old method.
 
+### 2026-12-08 (night): line-first is the scan path
+
+- Thin units: a thin bed now starts a basin of its own (small regions found
+  42% to 48% on the benchmark). Two other ways were scored and dropped: a
+  pass over pixels the wrong colour for their basin, and adding back the
+  old method's small regions (VECTORIZING.md).
+- `regions.segment_image` is line-first; `segment_image_colour` is the old
+  method, kept as the benchmark's baseline and still used for folio strips.
+  Benchmark through the pipeline's function: 0.93 of the area recovered
+  (was 0.70), 77% of regions found (52%), 1.2 pieces per true region (2.1),
+  contact F1 0.88 (0.73).
+- Full recheck: no status changed. Scans and line drawings: named area
+  73.6% to 81.0% on the 65 sections that moved, polygons 3,548 to 2,813.
+  Folio strips gained nothing from line-first and broke into more pieces,
+  so they stay on the old method; a second recheck confirmed them unchanged.
+- All 52 maps, 177 records: 56 pass, 59 review, 35 fail, 27 untraced. The
+  two that moved since the morning are Blake's line corrections (PP 413 D,
+  PP 349-B B), not this change.
+
+Next: rebuild the release; 300 dpi for thin units; folio hatching.
+

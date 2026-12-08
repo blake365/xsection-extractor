@@ -539,7 +539,7 @@ def strip_regions(page: pymupdf.Page, s: dict, profile_t, profile_ft, scale: int
     above sea level). The body is everything between the land surface (the
     strip's own profile) and sea level. Paper-coloured regions are where the
     section was left blank, not a unit, and are dropped."""
-    from .regions import _lab, segment_image
+    from .regions import _lab, segment_image_colour
 
     img = rectify(page, s, dpi)
     h, w = img.shape[:2]
@@ -558,8 +558,12 @@ def strip_regions(page: pymupdf.Page, s: dict, profile_t, profile_ft, scale: int
     # Folio units come in close tints of one family (pale and darker pinks for
     # two granites, tan gneiss); the scans' default merge of ΔE 12 chains them
     # into one region.
-    regs = segment_image(img, body, np.zeros_like(body), to_dz, 1.0 / (m_per_px * ft_per_px), dpi,
-                         merge_delta_e=STRIP_MERGE_DELTA_E)
+    # Still the colour-first method. Line-first (regions.segment_image) takes
+    # its shapes from drawn lines, and a strip is hatching and stipple from
+    # end to end: tried on the 46 strips it left their named area where it
+    # was and cut them into half as many pieces again (VECTORIZING.md).
+    regs = segment_image_colour(img, body, np.zeros_like(body), to_dz, 1.0 / (m_per_px * ft_per_px), dpi,
+                                merge_delta_e=STRIP_MERGE_DELTA_E)
     paper_lab = _lab(paper)
     regs = [r for r in regs if np.linalg.norm(_lab(r["rgb"]) - paper_lab) > BLANK_DELTA_E]
     lum = img.mean(axis=2)

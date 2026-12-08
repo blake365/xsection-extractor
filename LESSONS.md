@@ -888,4 +888,12 @@
   or give every boundary pixel to the nearest basin.
 - A benchmark of modern plates says nothing about stipple and hatching.
   Look at real scans beside it every time.
+- Line-first needs quiet paper between its lines. A folio strip is hatching
+  and stipple from end to end, and came out in more pieces, not fewer. One
+  method for framed sections and another for strips is the honest state.
+- Named area can fall when the polygons get better: beds that were one
+  region are now several, and the new ones have no label yet. Look at the
+  picture before calling a drop a loss.
+- Score the idea you like against the benchmark before keeping it. Two of
+  three ways to recover thin units made things worse or changed nothing.
 

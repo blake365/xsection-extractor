@@ -2,13 +2,17 @@
 patterned plates.
 
 Inside the section body (below the land surface, above the section's base,
-between its end lines), units are regions: areas of one colour bounded by
-dark contact and fault lines. Colour patterns (dots, dashes) are smoothed
-away first, text is lifted out of the linework so labels don't split units,
-and every pixel the segmentation leaves unassigned (lines, text, slivers)
-goes to its nearest region, so the body is fully partitioned. A line drawing
-is the one-colour case: white regions between lines.
+between its end lines), the shapes come from what is drawn: dark strokes and
+changes of colour bound basins, and every other pixel (a line, a letter, a
+pattern mark) goes to the nearest basin, so the body is fully partitioned.
+Colour then only decides which basins are one unit: touching basins of one
+colour are joined, so a unit cut by a drill hole or a fault is whole again.
+Nothing is blurred. VECTORIZING.md has the benchmark this is scored on
+(`tools/polygon_benchmark.py`); `segment_image_colour` is the method it
+replaced, kept as that benchmark's baseline.
 """
+
+import collections
 
 import cv2
 import numpy as np
@@ -19,8 +23,12 @@ from shapely.geometry import Point, Polygon
 from .raster import render
 
 DPI = 200
-MIN_REGION_IN2 = 0.012       # smaller connected pieces are absorbed by neighbours
-MERGE_DELTA_E = 12.0         # colour clusters closer than this are one colour
+MIN_REGION_IN2 = 0.003       # a region smaller than this joins the neighbour most like it
+SAME_UNIT = 7.0              # two regions whose colours are this close (OpenCV Lab units) are one unit
+THIN_SEED_PX = 12            # quiet pixels a thin bed needs to start a basin (at 200 dpi)
+LINE_IN = 0.03               # a basin no wider than this, and darker than what it lies between, is a drawn line
+COLOUR_MIN_REGION_IN2 = 0.012   # the replaced method's: smaller connected pieces are absorbed by neighbours
+MERGE_DELTA_E = 12.0            # the replaced method's: colour clusters closer than this are one colour
 
 
 def _body_mask(h: int, w: int, frame: pymupdf.Rect, s: float, surface_pt: list, x_range: tuple,
@@ -94,10 +102,230 @@ def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float) -> list
                          absorb_thin=True)
 
 
+def _touching(labels: np.ndarray) -> np.ndarray:
+    """Pairs of different regions that share an edge, each once."""
+    pairs = np.concatenate([
+        np.stack([labels[:, :-1].ravel(), labels[:, 1:].ravel()], axis=1),
+        np.stack([labels[:-1, :].ravel(), labels[1:, :].ravel()], axis=1)])
+    pairs = pairs[(pairs[:, 0] != pairs[:, 1]) & (pairs.min(axis=1) > 0)]
+    pairs.sort(axis=1)
+    return np.unique(pairs, axis=0)
+
+
+def _colours(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Each region's mean colour over its quiet pixels (all of them if it has
+    none), how many those are, and its area."""
+    n = int(labels.max())
+    flat = labels.ravel()
+    area = np.bincount(flat, minlength=n + 1).astype(np.float64)
+    out = []
+    for sel in (quiet.ravel(), np.ones(flat.shape, dtype=bool)):
+        cnt = np.bincount(flat[sel], minlength=n + 1).astype(np.float64)
+        col = np.stack([np.bincount(flat[sel], weights=lab[..., c].ravel()[sel], minlength=n + 1)
+                        for c in range(3)], axis=1) / np.maximum(cnt, 1)[:, None]
+        out.append((cnt, col))
+    (nq, cq), (_, call) = out
+    return np.where(nq[:, None] > 0, cq, call), np.maximum(nq, 1), area
+
+
+def _relabel(labels: np.ndarray, parent: np.ndarray) -> np.ndarray:
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    roots = np.array([root(i) for i in range(len(parent))])
+    roots[0] = 0
+    _, dense = np.unique(roots, return_inverse=True)
+    return dense[labels].astype(np.int32)
+
+
+def _join_same(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit: float) -> np.ndarray:
+    """Touching regions of one colour become one: nearest colours first, each
+    test against what the two have grown into."""
+    colour, weight, _ = _colours(labels, lab, quiet)
+    pairs = _touching(labels)
+    parent = np.arange(int(labels.max()) + 1)
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    gap = np.linalg.norm(colour[pairs[:, 0]] - colour[pairs[:, 1]], axis=1)
+    for i in np.argsort(gap):
+        a, b = root(pairs[i, 0]), root(pairs[i, 1])
+        if a != b and np.linalg.norm(colour[a] - colour[b]) < same_unit:
+            colour[a] = (colour[a] * weight[a] + colour[b] * weight[b]) / (weight[a] + weight[b])
+            weight[a] += weight[b]
+            parent[b] = a
+    return _relabel(labels, parent)
+
+
+def _absorb(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, which: np.ndarray) -> np.ndarray:
+    """Regions flagged in `which` join the touching region most like them."""
+    colour, _, area = _colours(labels, lab, quiet)
+    neighbours = collections.defaultdict(set)
+    for a, b in _touching(labels):
+        neighbours[a].add(b)
+        neighbours[b].add(a)
+    parent = np.arange(int(labels.max()) + 1)
+
+    def root(i):
+        while parent[i] != i:
+            i = parent[i]
+        return i
+    for rid in sorted(np.nonzero(which)[0], key=lambda i: area[i]):
+        around = {root(j) for j in neighbours[rid]} - {rid}
+        keep = [j for j in around if not which[j]] or list(around)
+        if keep:
+            parent[rid] = min(keep, key=lambda j: np.linalg.norm(colour[rid] - colour[j]))
+    return _relabel(labels, parent)
+
+
+def region_labels(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int = DPI,
+                  same_unit: float = SAME_UNIT, thin_seeds: bool = True) -> tuple[np.ndarray, np.ndarray]:
+    """Shapes from the drawn lines, names from colour: (label image, quiet
+    pixels). 0 is outside the body.
+
+    1. A boundary map: thin dark strokes (contacts, faults, pattern marks,
+       any line) and changes of colour, with no blurring of the picture.
+    2. Basins: the quiet places between boundaries, each an area no line or
+       colour edge crosses, grown out to meet in the middle of the lines.
+       Patterns and lines that are not contacts make too many basins on
+       purpose.
+    3. A basin that is a drawn line (thin, and darker than what lies either
+       side) is shared out between its neighbours.
+    4. Join basins that touch and are the same colour. A basin's colour is
+       the mean of its quiet pixels, which is far steadier than a pixel's, so
+       the test can be tight; a unit cut by a drill hole or a fault is joined
+       back, and two pale units with a contact between them are not.
+    5. A basin too small to be a unit joins the neighbour most like it, and
+       what that brings together is joined again."""
+    k = dpi / 200.0
+    h, w = body.shape
+    lab = cv2.cvtColor(cv2.medianBlur(img, 3), cv2.COLOR_RGB2LAB).astype(np.float32)
+    r = 2 * int(round(3 * k)) + 1
+    dark = cv2.morphologyEx(lab[..., 0], cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r)))
+    soft = cv2.GaussianBlur(lab, (0, 0), sigmaX=1.0 * k)
+    grad = np.sqrt(sum(cv2.Sobel(soft[..., c], cv2.CV_32F, 1, 0) ** 2 + cv2.Sobel(soft[..., c], cv2.CV_32F, 0, 1) ** 2
+                       for c in range(3))) / 4.0
+    edge = np.maximum(dark, grad)
+    edge[text] = 0.0
+    quiet = (edge < 6.0) & body & ~text
+    seeds, n = ndimage.label(ndimage.binary_erosion(quiet, iterations=max(1, int(round(k)))))
+    if thin_seeds:
+        # A bed a few pixels wide has quiet pixels but none left after the
+        # erosion that keeps basins from leaking into each other: it starts
+        # a basin of its own, whole.
+        whole, m = ndimage.label(quiet)
+        has_seed = np.zeros(m + 1, dtype=bool)
+        has_seed[np.unique(whole[seeds > 0])] = True
+        size = np.bincount(whole.ravel(), minlength=m + 1)
+        extra = ~has_seed & (size >= THIN_SEED_PX * k * k)
+        extra[0] = False
+        if extra.any():
+            ids = np.zeros(m + 1, dtype=np.int32)
+            ids[extra] = np.arange(n + 1, n + 1 + int(extra.sum()))
+            seeds = np.where(seeds > 0, seeds, ids[whole])
+            n += int(extra.sum())
+    if n == 0:
+        return np.zeros((h, w), dtype=np.int32), quiet
+    # Every other pixel (a line, a pattern mark, a letter) goes to the nearest
+    # basin, so a line is split down its middle. Not a watershed on the
+    # boundary map: scipy's and OpenCV's both price a step by the difference
+    # between two pixels, not by how strong the boundary is, so a basin
+    # creeps up the soft end of a stroke and runs the length of it.
+    _, (iy, ix) = ndimage.distance_transform_edt(seeds == 0, return_indices=True)
+    basins = np.where(body, seeds[iy, ix], 0).astype(np.int32)
+
+    # drawn lines that came out as basins of their own
+    walls = np.zeros((h, w), dtype=bool)
+    walls[:, :-1] |= basins[:, :-1] != basins[:, 1:]
+    walls[:-1, :] |= basins[:-1, :] != basins[1:, :]
+    half_width = ndimage.maximum(ndimage.distance_transform_edt(~walls), basins, index=np.arange(n + 1))
+    colour, _, _ = _colours(basins, lab, quiet)
+    lightest_beside = np.full(n + 1, -np.inf)
+    for a, b in _touching(basins):
+        lightest_beside[a] = max(lightest_beside[a], colour[b, 0])
+        lightest_beside[b] = max(lightest_beside[b], colour[a, 0])
+    thin = half_width <= LINE_IN * dpi / 2
+    line = thin & (colour[:, 0] < lightest_beside - 12)
+    line[0] = False
+    if line.any():
+        gone = line[basins]
+        _, (iy, ix) = ndimage.distance_transform_edt(gone | (basins == 0), return_indices=True)
+        basins = np.where(gone & body, basins[iy, ix], basins)
+
+    labels = _join_same(basins, lab, quiet, same_unit)
+    area = np.bincount(labels.ravel(), minlength=int(labels.max()) + 1)
+    small = area < MIN_REGION_IN2 * dpi * dpi
+    small[0] = False
+    labels = _absorb(labels, lab, quiet, small)
+    labels = _join_same(labels, lab, quiet, same_unit)
+    return labels, quiet
+
+
 def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px_per_unit2: float,
-                  dpi: int = DPI, merge_delta_e: float = MERGE_DELTA_E, k: int = 10,
-                  absorb_thin: bool = False) -> list[dict]:
+                  dpi: int = DPI, same_unit: float = SAME_UNIT, absorb_thin: bool = False) -> list[dict]:
     """The segmentation itself, on any image: body mask in, regions out.
+
+    `to_xy(col, row)` maps pixel coordinates to the output coordinates;
+    `px_per_unit2` converts an output-unit area back to pixels. A region's
+    `cluster` says which regions are one colour, touching or not.
+    """
+    if body.sum() < 1000:
+        return []
+    labels, quiet = region_labels(img, body, text, dpi, same_unit)
+    if absorb_thin:
+        labels = _absorb_thin(labels, dpi)
+    n = int(labels.max())
+    if n == 0:
+        return []
+    lab = cv2.cvtColor(cv2.medianBlur(img, 3), cv2.COLOR_RGB2LAB).astype(np.float32)
+    colour, _, area = _colours(labels, lab, quiet)
+    # regions of one colour, wherever they are
+    ids = [i for i in range(1, n + 1) if area[i] > 0]
+    cluster = {i: i for i in ids}
+    for a in sorted(ids, key=lambda i: -area[i]):
+        for b in ids:
+            if cluster[b] == b and b != a and cluster[a] == a and area[b] <= area[a] and \
+                    np.linalg.norm(colour[a] - colour[b]) < same_unit:
+                cluster[b] = a
+    min_px = MIN_REGION_IN2 * dpi * dpi
+    boxes = ndimage.find_objects(labels)
+    out = []
+    for rid in ids:
+        if area[rid] < min_px:
+            continue
+        sl = boxes[rid - 1]
+        mask = (labels[sl] == rid)
+        m = mask & quiet[sl]
+        px = img[sl][m] if m.any() else img[sl][mask]
+        rgb = np.median(px, axis=0) / 255.0
+        contours, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        for cnt in contours:
+            if cv2.contourArea(cnt) < min_px:
+                continue
+            approx = (cv2.approxPolyDP(cnt, 1.5, True)[:, 0, :] + (sl[1].start, sl[0].start)).astype(float)
+            if len(approx) < 3:
+                continue
+            poly = Polygon([to_xy(x + 0.5, y + 0.5) for x, y in approx]).buffer(0)
+            for piece in getattr(poly, "geoms", [poly]):
+                if piece.is_empty or piece.geom_type != "Polygon" or piece.area * px_per_unit2 < min_px:
+                    continue
+                out.append({"geom": piece, "rgb": tuple(round(float(c), 4) for c in rgb), "cluster": int(cluster[rid]),
+                            "mask_id": int(rid)})
+    for r in out:
+        r["_labels"] = labels
+    return out
+
+
+def segment_image_colour(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px_per_unit2: float,
+                         dpi: int = DPI, merge_delta_e: float = MERGE_DELTA_E, k: int = 10,
+                         absorb_thin: bool = False) -> list[dict]:
+    """The method `segment_image` replaced: blur, cluster colours, take
+    connected areas of one colour. Body mask in, regions out.
 
     `to_xy(col, row)` maps pixel coordinates to the output coordinates;
     `px_per_unit2` converts an output-unit area back to pixels.
@@ -145,7 +373,7 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
 
     labels = np.zeros((h, w), dtype=np.int32)
     next_id = 1
-    min_px = MIN_REGION_IN2 * dpi * dpi
+    min_px = COLOUR_MIN_REGION_IN2 * dpi * dpi
     for c in np.unique(cluster[usable]):
         comp, n = ndimage.label(usable & (cluster == c))
         if n == 0:

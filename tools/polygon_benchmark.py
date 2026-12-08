@@ -1,6 +1,6 @@
 """Score the scan path's unit polygons against sections whose answer is known.
 
-    uv run python tools/polygon_benchmark.py [--images] [--id 113783] [--method regions.py] [--rebuild]
+    uv run python tools/polygon_benchmark.py [--images] [--id 113783] [--method line-first] [--rebuild]
 
 A section on a born-digital plate is drawn with the publisher's own vector
 fills. Rendered to pixels it is a drawing whose right polygons are known, so
@@ -15,7 +15,8 @@ writes the picture, the truth and the prediction, one above the other, for
 every section and condition to ~/bsg-cross/benchmark/.
 
 Another method is scored by adding it to METHODS: a function from (image,
-body mask, text mask, dpi) to a label image.
+body mask, text mask, dpi) to a label image. Try a new one here first; it
+goes into regions.py when it wins.
 """
 
 import collections
@@ -33,7 +34,7 @@ from bsgx.check import QUAD_SCALES, SNAP_MAX_DEG, add_located, load_plates, rota
 from bsgx.config import HOME
 from bsgx.georef import snap_bounds
 from bsgx.raster import render
-from bsgx.regions import DPI, _body_mask, segment_image
+from bsgx.regions import DPI, _body_mask, segment_image, segment_image_colour
 from bsgx.section import find_sections
 
 IN = 72.0
@@ -47,190 +48,26 @@ SPECK_IN2 = 0.0015       # truth regions under this are pattern marks, not units
 
 # ---------------------------------------------------------------- methods
 
-def regions_py(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int) -> np.ndarray:
-    """The pipeline's scan path as it stands, scored on the polygons it
-    returns (simplified outlines, outer rings), not on its internal labels."""
-    h, w = body.shape
-    regs = segment_image(img, body, text, lambda x, y: (x, y), 1.0, dpi=dpi, absorb_thin=True)
-    out = np.zeros((h, w), dtype=np.int32)
+def _released(regs: list[dict], body: np.ndarray) -> np.ndarray:
+    """Regions as they would be released (simplified outlines, outer rings),
+    painted back to pixels, the larger first."""
+    out = np.zeros(body.shape, dtype=np.int32)
     for i, r in enumerate(sorted(regs, key=lambda r: -r["geom"].area), start=1):
         cv2.fillPoly(out, [np.round(np.array(r["geom"].exterior.coords)).astype(np.int32)], i)
     return np.where(body, out, 0)
 
 
-def as_polygons(labels: np.ndarray, body: np.ndarray) -> np.ndarray:
-    """A label image as the polygons it would be released as: each region's
-    outer rings, simplified to 1.5 px, the larger painted first."""
-    out = np.zeros(labels.shape, dtype=np.int32)
-    ids, areas = np.unique(labels[labels > 0], return_counts=True)
-    boxes = ndimage.find_objects(labels)
-    for rid in ids[np.argsort(-areas)]:
-        sl = boxes[rid - 1]
-        mask = (labels[sl] == rid).astype(np.uint8)
-        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        for cnt in contours:
-            if len(cnt) < 3:
-                continue
-            approx = cv2.approxPolyDP(cnt, 1.5, True) + (sl[1].start, sl[0].start)
-            if len(approx) >= 3:
-                cv2.fillPoly(out, [approx.astype(np.int32)], int(rid))
-    return np.where(body, out, 0)
+def line_first(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int) -> np.ndarray:
+    """The pipeline's scan path: shapes from drawn lines, joined by colour."""
+    return _released(segment_image(img, body, text, lambda x, y: (x, y), 1.0, dpi=dpi, absorb_thin=True), body)
 
 
-SAME_UNIT = 7.0          # two regions whose colours are this close (OpenCV Lab units) are one unit
-MIN_REGION_IN2 = 0.006   # a region smaller than this joins the neighbour most like it
-LINE_IN = 0.03           # a basin no wider than this, and darker than what it lies between, is a drawn line
+def colour_first(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int) -> np.ndarray:
+    """The method it replaced: blur, cluster colours, connected areas."""
+    return _released(segment_image_colour(img, body, text, lambda x, y: (x, y), 1.0, dpi=dpi, absorb_thin=True), body)
 
 
-def _touching(labels: np.ndarray) -> np.ndarray:
-    """Pairs of different regions that share an edge, each once."""
-    pairs = np.concatenate([
-        np.stack([labels[:, :-1].ravel(), labels[:, 1:].ravel()], axis=1),
-        np.stack([labels[:-1, :].ravel(), labels[1:, :].ravel()], axis=1)])
-    pairs = pairs[(pairs[:, 0] != pairs[:, 1]) & (pairs.min(axis=1) > 0)]
-    pairs.sort(axis=1)
-    return np.unique(pairs, axis=0)
-
-
-def _colours(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Each region's mean colour over its quiet pixels (all of them if it has
-    none), how many those are, and its area."""
-    n = int(labels.max())
-    flat = labels.ravel()
-    area = np.bincount(flat, minlength=n + 1).astype(np.float64)
-    out = []
-    for sel in (quiet.ravel(), np.ones(flat.shape, dtype=bool)):
-        cnt = np.bincount(flat[sel], minlength=n + 1).astype(np.float64)
-        col = np.stack([np.bincount(flat[sel], weights=lab[..., c].ravel()[sel], minlength=n + 1)
-                        for c in range(3)], axis=1) / np.maximum(cnt, 1)[:, None]
-        out.append((cnt, col))
-    (nq, cq), (_, call) = out
-    return np.where(nq[:, None] > 0, cq, call), np.maximum(nq, 1), area
-
-
-def _relabel(labels: np.ndarray, parent: np.ndarray) -> np.ndarray:
-    def root(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-    roots = np.array([root(i) for i in range(len(parent))])
-    roots[0] = 0
-    _, dense = np.unique(roots, return_inverse=True)
-    return dense[labels].astype(np.int32)
-
-
-def _join_same(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit: float) -> np.ndarray:
-    """Touching regions of one colour become one: nearest colours first, each
-    test against what the two have grown into."""
-    colour, weight, _ = _colours(labels, lab, quiet)
-    pairs = _touching(labels)
-    parent = np.arange(int(labels.max()) + 1)
-
-    def root(i):
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-    gap = np.linalg.norm(colour[pairs[:, 0]] - colour[pairs[:, 1]], axis=1)
-    for i in np.argsort(gap):
-        a, b = root(pairs[i, 0]), root(pairs[i, 1])
-        if a != b and np.linalg.norm(colour[a] - colour[b]) < same_unit:
-            colour[a] = (colour[a] * weight[a] + colour[b] * weight[b]) / (weight[a] + weight[b])
-            weight[a] += weight[b]
-            parent[b] = a
-    return _relabel(labels, parent)
-
-
-def _absorb(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, which: np.ndarray) -> np.ndarray:
-    """Regions flagged in `which` join the touching region most like them."""
-    colour, _, area = _colours(labels, lab, quiet)
-    neighbours = collections.defaultdict(set)
-    for a, b in _touching(labels):
-        neighbours[a].add(b)
-        neighbours[b].add(a)
-    parent = np.arange(int(labels.max()) + 1)
-
-    def root(i):
-        while parent[i] != i:
-            i = parent[i]
-        return i
-    for rid in sorted(np.nonzero(which)[0], key=lambda i: area[i]):
-        around = {root(j) for j in neighbours[rid]} - {rid}
-        keep = [j for j in around if not which[j]] or list(around)
-        if keep:
-            parent[rid] = min(keep, key=lambda j: np.linalg.norm(colour[rid] - colour[j]))
-    return _relabel(labels, parent)
-
-
-def line_first(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int,
-               same_unit: float = SAME_UNIT) -> np.ndarray:
-    """Shapes from the drawn lines, names from colour.
-
-    1. A boundary map: thin dark strokes (contacts, faults, pattern marks,
-       any line) and changes of colour, with no blurring of the picture.
-    2. Basins: the quiet places between boundaries, each an area no line or
-       colour edge crosses, grown out to meet in the middle of the lines.
-       Patterns and lines that are not contacts make too many basins on
-       purpose.
-    3. A basin that is a drawn line (thin, and darker than what lies either
-       side) is shared out between its neighbours.
-    4. Join basins that touch and are the same colour. A basin's colour is
-       the mean of its quiet pixels, which is far steadier than a pixel's, so
-       the test can be tight; a unit cut by a drill hole or a fault is joined
-       back, and two pale units with a contact between them are not.
-    5. A basin too small to be a unit joins the neighbour most like it, and
-       what that brings together is joined again."""
-    k = dpi / 200.0
-    h, w = body.shape
-    lab = cv2.cvtColor(cv2.medianBlur(img, 3), cv2.COLOR_RGB2LAB).astype(np.float32)
-    r = 2 * int(round(3 * k)) + 1
-    dark = cv2.morphologyEx(lab[..., 0], cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r)))
-    soft = cv2.GaussianBlur(lab, (0, 0), sigmaX=1.0 * k)
-    grad = np.sqrt(sum(cv2.Sobel(soft[..., c], cv2.CV_32F, 1, 0) ** 2 + cv2.Sobel(soft[..., c], cv2.CV_32F, 0, 1) ** 2
-                       for c in range(3))) / 4.0
-    edge = np.maximum(dark, grad)
-    edge[text] = 0.0
-    quiet = (edge < 6.0) & body & ~text
-    seeds, n = ndimage.label(ndimage.binary_erosion(quiet, iterations=max(1, int(round(k)))))
-    if n == 0:
-        return np.zeros((h, w), dtype=np.int32)
-    # Every other pixel (a line, a pattern mark, a letter) goes to the nearest
-    # basin, so a line is split down its middle. Not a watershed on the
-    # boundary map: scipy's and OpenCV's both price a step by the difference
-    # between two pixels, not by how strong the boundary is, so a basin
-    # creeps up the soft end of a stroke and runs the length of it.
-    _, (iy, ix) = ndimage.distance_transform_edt(seeds == 0, return_indices=True)
-    basins = np.where(body, seeds[iy, ix], 0).astype(np.int32)
-
-    # drawn lines that came out as basins of their own
-    walls = np.zeros((h, w), dtype=bool)
-    walls[:, :-1] |= basins[:, :-1] != basins[:, 1:]
-    walls[:-1, :] |= basins[:-1, :] != basins[1:, :]
-    half_width = ndimage.maximum(ndimage.distance_transform_edt(~walls), basins, index=np.arange(n + 1))
-    colour, _, _ = _colours(basins, lab, quiet)
-    lightest_beside = np.full(n + 1, -np.inf)
-    for a, b in _touching(basins):
-        lightest_beside[a] = max(lightest_beside[a], colour[b, 0])
-        lightest_beside[b] = max(lightest_beside[b], colour[a, 0])
-    thin = half_width <= LINE_IN * dpi / 2
-    line = thin & (colour[:, 0] < lightest_beside - 12)
-    line[0] = False
-    if line.any():
-        gone = line[basins]
-        _, (iy, ix) = ndimage.distance_transform_edt(gone | (basins == 0), return_indices=True)
-        basins = np.where(gone & body, basins[iy, ix], basins)
-
-    labels = _join_same(basins, lab, quiet, same_unit)
-    area = np.bincount(labels.ravel(), minlength=int(labels.max()) + 1)
-    small = area < MIN_REGION_IN2 * dpi * dpi
-    small[0] = False
-    labels = _absorb(labels, lab, quiet, small)
-    labels = _join_same(labels, lab, quiet, same_unit)
-    return as_polygons(labels, body)
-
-
-METHODS = {"regions.py": regions_py, "line-first": line_first}
+METHODS = {"line-first": line_first, "colour-first (replaced)": colour_first}
 
 
 # ---------------------------------------------------------------- inputs

@@ -264,21 +264,64 @@ scan, the old method and line-first one above the other):
 So the scan result agrees with the benchmark in kind, and the loss is the
 same in both: thin units.
 
+### Step 2, continued: thin units, and into the pipeline (2026-12-08)
+
+Three ways to thin units were scored on the `scan` pictures:
+
+| | Regions found % | Small found % |
+|---|---|---|
+| first version | 76 | 42 |
+| a thin bed starts a basin of its own | 78 | 48 |
+| plus a pass over pixels the wrong colour for their basin | 73 | 43 |
+| plus the old method's small regions where line-first has none | 78 | 49 |
+
+- **Kept: thin-bed seeding.** A connected patch of quiet pixels that the
+  erosion wipes out starts a basin whole, if it has 12 pixels. The least
+  region kept went from 0.006 to 0.003 in².
+- **Dropped: the wrong-colour pass.** On noisy pictures it cut big regions
+  up (recovered 0.94 to 0.86, pieces 1.4 to 2.1).
+- **Dropped: combining with the old method.** It found no more regions and
+  cost contact precision. The old method's blur loses the same thin beds.
+
+Of the small regions still missed, most have almost no quiet pixels at 200
+dpi: the bed is narrower than the lines either side of it. The lever left
+is resolution (segmenting at 300 dpi), not tried.
+
+Line-first is now `regions.segment_image`; the method it replaced is
+`segment_image_colour`, kept as the baseline. Through the pipeline's own
+function, scored on the polygons it returns:
+
+|  | Recovered | Regions found % | Small found % | Unit purity % | Pieces | Contact P % | Contact R % | Contact F1 |
+|---|---|---|---|---|---|---|---|---|
+| line-first, clean | 0.95 | 83 | 55 | 98 | 1.1 | 86 | 94 | 0.90 |
+| line-first, scan | 0.93 | 77 | 44 | 97 | 1.2 | 86 | 90 | 0.88 |
+| line-first, scan, no words | 0.94 | 79 | 45 | 97 | 1.1 | 87 | 91 | 0.89 |
+| colour-first (replaced), clean | 0.69 | 53 | 26 | 94 | 2.3 | 65 | 87 | 0.75 |
+| colour-first (replaced), scan | 0.70 | 52 | 26 | 94 | 2.1 | 64 | 86 | 0.73 |
+| colour-first (replaced), scan, no words | 0.70 | 52 | 22 | 93 | 2.1 | 62 | 87 | 0.72 |
+
+**Full recheck, every map.** No status changed (polygons don't touch the
+3DEP check).
+
+| | Sections changed | Named area, mean | Polygons |
+|---|---|---|---|
+| Scans and line drawings | 65 | 73.6% to 81.0% (47 up, 18 down) | 3,548 to 2,813 |
+| Folio strips | 37 | 76.1% to 75.5% (17 up, 20 down) | 719 to 1,109 |
+
+- Scans: more area named with a fifth fewer polygons. PP 454-J C went from
+  22% named to 92%, OF-97-04 A from 43% to 100%.
+- Named area that fell is not always worse. Bulletin 863 D fell from 100%
+  to 51%: its folded beds are now separate where several used to be one,
+  and the newly separate ones have no label.
+- Folio strips gained nothing and came out in half as many pieces again. A
+  strip is hatching and stipple from end to end, with few quiet places for
+  a basin to start; Knoxville S2 became a row of dark slabs. **Folio strips
+  stay on the colour-first method** (`folio.strip_regions`). A second
+  recheck confirmed every strip is back exactly where it was.
+
 Next, in this order:
 
-1. **Thin units.** Two ways, each scored on the benchmark, and the better
-   one kept (or both, if they find different regions):
-   - *Seeding:* start a basin between two close lines, where there are no
-     quiet pixels to start one now.
-   - *Combining with the old method:* run `regions.py` as well, and where
-     it has a small region that line-first has nothing in the place of
-     (the area lies inside one larger line-first region of another
-     colour), add it back. Line-first keeps every shape it found; the old
-     method only fills in what it missed. The risk is bringing back the
-     old method's false regions, the strips along contacts above all, so
-     a region is added only if it is not a strip lying along a line-first
-     boundary. Contact precision on the benchmark says whether that holds.
-2. **Integration.** Move the result into `regions.py` behind the same
-   interface, run the full recheck, and compare named area, polygon counts
-   and the pictures section by section before it replaces the old method.
+1. **Segmenting at 300 dpi**, for thin units, scored on the benchmark.
+2. **Folio strips**: a way to take hatching and stipple as texture, not as
+   lines, or leave them on the old method.
 3. **Noded lines**, if contacts that stop short turn out to matter.
