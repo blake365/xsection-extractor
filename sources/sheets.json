@@ -592,5 +592,263 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Great Smoky Mountains held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Areal-geology sheet and structure-section sheet, as for the Asheville folios. 1:125,000. The oldest sheet in any set."
+ },
+ {
+  "ngmdb_id": 19221,
+  "label": "USGS I-2618, Geologic map of the Greer quadrangle, Oregon County, Missouri (1998)",
+  "url": "https://pubs.usgs.gov/imap/i-2618/greer.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (greer.pdf 49 x 36 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 23409,
+  "label": "USGS I-2653, Geologic map of the Eminence quadrangle, Shannon County, Missouri (1999)",
+  "url": "https://pubs.usgs.gov/imap/i-2653/i-2653.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (i-2653.pdf 58 x 42 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 34355,
+  "label": "USGS I-2722, Digital data and geologic map of the Powder Mill Ferry quadrangle, Sha (2000)",
+  "url": "https://pubs.usgs.gov/imap/i-2722/i2722.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (i2722.pdf 53 x 32 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 49739,
+  "label": "USGS I-2749, Geologic map of the Winona quadrangle, Shannon County, Missouri (2001)",
+  "url": "https://pubs.usgs.gov/imap/i2749/data/WinonaLayout.zip",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (the plate is a PDF inside a ZIP). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 52730,
+  "label": "USGS I-2719, Geologic map of the Low Wassie quadrangle, Oregon and Shannon Counties (2002)",
+  "url": "https://pubs.usgs.gov/imap/i2719/Data/LowWassie_Layout.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (LowWassie_Layout.pdf 53 x 40 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 54510,
+  "label": "USGS I-2767, Geology of the Stegall Mountain 7.5-minute quadrangle, Shannon and Car (2002)",
+  "url": "https://pubs.usgs.gov/imap/i2767/data/stm_plate.zip",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (the plate is a PDF inside a ZIP). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 68547,
+  "label": "USGS I-2801, Geologic map of the Wilderness and Handy quadrangles, Oregon, Carter, (2003)",
+  "url": "https://pubs.usgs.gov/imap/i2801/Data/i2801.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (i2801.pdf 56 x 40 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 70448,
+  "label": "USGS I-2775, Geologic map of the Fremont quadrangle, Shannon, Carter, and Oregon Co (2003)",
+  "url": "https://pubs.usgs.gov/imap/i2775/data/Fremont_plate.zip",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (the plate is a PDF inside a ZIP). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 70606,
+  "label": "USGS I-2803, Geology of the Van Buren South quadrangle, Carter County, Missouri (2004)",
+  "url": "https://pubs.usgs.gov/imap/i2803/data/VBSMapPrint.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (VBSMapPrint.pdf 56 x 40 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 73920,
+  "label": "USGS I-2802, Geologic map of the Van Buren North quadrangle, Carter, Reynolds, and (2005)",
+  "url": "https://pubs.usgs.gov/imap/i2802/data/VBN_map_plate.zip",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (the plate is a PDF inside a ZIP). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 83318,
+  "label": "USGS SIM 2979, Geologic map of the Piedmont Hollow quadrangle, Oregon County, Missour (2008)",
+  "url": "https://pubs.usgs.gov/sim/2979/pdf/sim2979.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (sim2979.pdf 56 x 40 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 87494,
+  "label": "USGS SIM 2980, Geologic map of the Cedargrove quadrangle, Dent and Shannon Counties, (2008)",
+  "url": "https://pubs.usgs.gov/sim/2980/Cedargrove.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (Cedargrove.pdf 56 x 40 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 87495,
+  "label": "USGS SIM 3073, Geologic map of the Round Spring quadrangle, Shannon County, Missouri (2009)",
+  "url": "https://pubs.usgs.gov/sim/3073/sim3073roundspringquad.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (sim3073roundspringquad.pdf 44 x 32 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 97186,
+  "label": "USGS SIM 3161, Geologic map of the Alley Spring Quadrangle, Shannon County, Missouri (2012)",
+  "url": "https://pubs.usgs.gov/sim/3161/pdf/sim3161_alleyspring_mo.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (sim3161_alleyspring_mo.pdf 55 x 33 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 98628,
+  "label": "USGS SIM 3248, Geologic map of the Jam Up Cave and Pine Crest quadrangles, Shannon, T (2013)",
+  "url": "https://pubs.usgs.gov/sim/3248/pdf/sim3248.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (sim3248.pdf 54 x 40 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 101317,
+  "label": "USGS SIM 3280, Bedrock geologic map of the Spring Valley, West Plains, and parts of t (2015)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3280/pdf/sim3280_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3280/pdf/sim3280_sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse files, page size checked before freezing (sim3280_sheet1.pdf 41 x 57 in; sim3280_sheet2.pdf 40 x 44 in). 1:100,000; born-digital."
+ },
+ {
+  "ngmdb_id": 101799,
+  "label": "USGS SIM 3320, Geologic map of the Montauk quadrangle, Dent, Texas, and Shannon Count (2015)",
+  "url": "https://pubs.usgs.gov/sim/3320/pdf/sim3320.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ozarks held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (sim3320.pdf 52 x 30 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 2454,
+  "label": "USGS Geologic Atlas Folio 48, Tenmile District special folio, Colorado (1898)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/048/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/048/quad-structure_1.pdf",
+   "https://pubs.usgs.gov/gf/048/quad-structure_2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Leadville held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse files, page size checked before freezing (quad-economic.pdf 18 x 22 in; quad-structure_1.pdf 18 x 22 in; quad-structure_2.pdf 18 x 22 in). 1:31,680; scan."
+ },
+ {
+  "ngmdb_id": 4224,
+  "label": "USGS PP 235, Geology and ore deposits of the west slope of the Mosquito Range (1953)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0235/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-15.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-16.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-17.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-18.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-19.pdf",
+   "https://pubs.usgs.gov/pp/0235/plate-20.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Leadville held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse files, page size checked before freezing (plate-01.pdf 41 x 51 in; plate-02.pdf 38 x 39 in; plate-03.pdf 36 x 46 in; plate-04.pdf 19 x 17 in; plate-05.pdf 14 x 10 in; plate-06.pdf 20 x 34 in; plate-07.p). 1:12,000; scan."
+ },
+ {
+  "ngmdb_id": 20920,
+  "label": "USGS Bulletin 1162-D, Geology of the northern part of the Tenmile Range, Summit County, Colo (1963)",
+  "url": "https://pubs.usgs.gov/bul/1162d/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Leadville held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (plate-1.pdf 22 x 39 in). 1:24,000; scan."
+ },
+ {
+  "ngmdb_id": 5020,
+  "label": "USGS PP 726-C, Gravity and magnetic features as related to geology in the Leadville 3 (1972)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0726c/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0726c/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Leadville held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse files, page size checked before freezing (plate-1.pdf 32 x 21 in; plate-2.pdf 19 x 28 in). 1:125,000; scan."
+ },
+ {
+  "ngmdb_id": 9660,
+  "label": "USGS I-830, Geologic map and sections of the Holy Cross quadrangle, Eagle, Lake, P (1974)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/830/downloads/I-830_map.pdf",
+   "https://pubs.usgs.gov/imap/830/downloads/I-830_xsec.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Leadville held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse files, page size checked before freezing (I-830_map.pdf 36 x 50 in; I-830_xsec.pdf 47 x 36 in). 1:24,000; scan."
+ },
+ {
+  "ngmdb_id": 5119,
+  "label": "USGS PP 956, Geology of the Minturn 15-minute quadrangle, Eagle and Summit Counties (1977)",
+  "url": "https://pubs.usgs.gov/pp/0956/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Leadville held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (plate-1.pdf 30 x 40 in). 1:48,000; scan."
+ },
+ {
+  "ngmdb_id": 23046,
+  "label": "USGS I-2656, Geologic map of the Wolcott quadrangle, Eagle County, Colorado (1998)",
+  "url": "https://pubs.usgs.gov/imap/i-2656/i2656.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Leadville held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (i2656.pdf 52 x 35 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 95762,
+  "label": "USGS SIM 3170, Geologic map of the eastern half of the Vail 30' x 60' quadrangle, Eag (2011)",
+  "url": "https://pubs.usgs.gov/sim/3170/downloads/SIM3170_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Leadville held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (SIM3170_map.pdf 45 x 32 in). 1:100,000; born-digital."
+ },
+ {
+  "ngmdb_id": 99272,
+  "label": "USGS SIM 3271, Geologic map of the Mount Sherman 7.5' quadrangle, Lake and Park Count (2013)",
+  "url": "https://pubs.usgs.gov/sim/3271/pdf/sim3271.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Leadville held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (sim3271.pdf 43 x 40 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 107166,
+  "label": "USGS SIM 3400, Geologic map of the Leadville North 7.5’ quadrangle, Eagle and Lake Co (2018)",
+  "url": "https://pubs.usgs.gov/sim/3400/sim3400.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Leadville held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (sim3400.pdf 50 x 40 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 110069,
+  "label": "USGS SIM 3451, Geologic map of the Homestake Reservoir 7.5' quadrangle, Lake, Pitkin, (2020)",
+  "url": "https://pubs.usgs.gov/sim/3451/sim3451.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Leadville held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (sim3451.pdf 54 x 48 in). 1:24,000; born-digital."
  }
 ]

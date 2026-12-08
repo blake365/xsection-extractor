@@ -1,0 +1,11 @@
+{
+  "slug": "ozarks",
+  "name": "Ozark National Scenic Riverways (Current and Jacks Fork Rivers), Missouri",
+  "bbox": [
+    -92.0,
+    36.75,
+    -91.0,
+    37.5
+  ],
+  "notes": "Fifth held-out set, chosen 2026-12-08 with Leadville after a survey of four areas (PLAN.md). Run once with the code as it stands before any fix is tuned on it. USGS maps only (public domain), from pubs.usgs.gov. Flat-lying Cambrian and Ordovician dolomite and sandstone over Precambrian volcanic knobs: low relief, where 3DEP says least and the map's colours along the line (map_match) are the other check. Seventeen USGS maps tagged with cross sections, 1998 to 2015, all born-digital, all with a plate on Pubs Warehouse (four of them a PDF in a ZIP)."
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "leadville",
+  "name": "Leadville, the Tenmile Range and Holy Cross (US-24, I-70), Colorado",
+  "bbox": [
+    -107.0,
+    39.0,
+    -106.0,
+    39.75
+  ],
+  "notes": "Sixth held-out set, chosen 2026-12-08 with the Ozarks after a survey of four areas (PLAN.md). Run once with the code as it stands before any fix is tuned on it. USGS maps only (public domain), from pubs.usgs.gov. Alpine relief on the Sawatch and Mosquito Ranges: Proterozoic basement, Paleozoic cover, Laramide and Rio Grande rift faults. Nineteen USGS maps are tagged with cross sections; eleven have a plate on Pubs Warehouse, from an 1898 special folio and 1950s to 1970s scans to four born-digital maps of 2011 to 2020. Five GQ maps are envelope scans, one open-file report is a pamphlet and two I-maps have no file (sources/unavailable.json)."
+}

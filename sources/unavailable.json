@@ -208,5 +208,61 @@
   "found": "pamphlet or no file",
   "checked": "2026-12-07",
   "note": "The Publications Warehouse has a pamphlet without the plates, or nothing."
+ },
+ {
+  "ngmdb_id": 2090,
+  "series": "GQ-788",
+  "found": "envelope scan",
+  "checked": "2026-12-08",
+  "note": "The only file on the USGS Publications Warehouse is a scan of the map's envelope, 9 x 12 in."
+ },
+ {
+  "ngmdb_id": 9350,
+  "series": "I-563",
+  "found": "pamphlet or no file",
+  "checked": "2026-12-08",
+  "note": "No plate on the USGS Publications Warehouse."
+ },
+ {
+  "ngmdb_id": 2165,
+  "series": "GQ-863",
+  "found": "envelope scan",
+  "checked": "2026-12-08",
+  "note": "The only file on the USGS Publications Warehouse is a scan of the map's envelope, 9 x 12 in."
+ },
+ {
+  "ngmdb_id": 2233,
+  "series": "GQ-933",
+  "found": "envelope scan",
+  "checked": "2026-12-08",
+  "note": "The only file on the USGS Publications Warehouse is a scan of the map's envelope, 9 x 12 in."
+ },
+ {
+  "ngmdb_id": 2232,
+  "series": "GQ-932",
+  "found": "envelope scan",
+  "checked": "2026-12-08",
+  "note": "The only file on the USGS Publications Warehouse is a scan of the map's envelope, 9 x 12 in."
+ },
+ {
+  "ngmdb_id": 2266,
+  "series": "GQ-967",
+  "found": "envelope scan",
+  "checked": "2026-12-08",
+  "note": "The only file on the USGS Publications Warehouse is a scan of the map's envelope, 9 x 12 in."
+ },
+ {
+  "ngmdb_id": 9998,
+  "series": "I-1909",
+  "found": "pamphlet or no file",
+  "checked": "2026-12-08",
+  "note": "No plate on the USGS Publications Warehouse."
+ },
+ {
+  "ngmdb_id": 18844,
+  "series": "OF-97-738",
+  "found": "pamphlet only",
+  "checked": "2026-12-08",
+  "note": "The Publications Warehouse has the pamphlet without the plate."
  }
 ]
