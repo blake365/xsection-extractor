@@ -66,16 +66,17 @@ correlation with 3DEP 0.993.
 
 ## How well it works
 
-Measured on four sets of maps the pipeline was not built on (Moab, Death
-Valley, New Jersey and New York, the Great Smoky Mountains), each frozen
-before its first run:
+Measured on six sets of maps the pipeline was not built on (Moab, Death
+Valley, New Jersey and New York, the Great Smoky Mountains, the Missouri
+Ozarks, Leadville), each frozen before its first run. The first four have
+been worked on since; the last two are as the pipeline first met them:
 
 | | Sections | Share of printed |
 |---|---|---|
-| Printed on the maps, counted by eye | 158 | |
-| Drawing found and read | 127 | 80% |
-| Placed on the ground and checked: pass or review | 80 | 51% |
-| Pass | 37 | 23% |
+| Printed on the maps, counted by eye | 220 | |
+| Drawing found and read | 171 | 78% |
+| Placed on the ground and checked: pass or review | 114 | 52% |
+| Pass | 59 | 27% |
 
 "Pass" means the section's surface matches 3DEP closely. "Review" means it
 matches well enough to be worth a person's look. Born-digital maps do much

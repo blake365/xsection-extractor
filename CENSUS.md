@@ -39,13 +39,13 @@ found no usable open file of. The worklist has one row per map.
 | [Kentucky](census/KY.csv) | 496 | 68 | 0 | 564 | 560 |  |  |
 | [New Mexico](census/NM.csv) | 134 | 400 | 0 | 534 | 524 |  |  |
 | [California](census/CA.csv) | 282 | 124 | 68 | 474 | 467 | 4 | 1 |
-| [Colorado](census/CO.csv) | 338 | 127 | 2 | 467 | 452 | 10 |  |
+| [Colorado](census/CO.csv) | 338 | 127 | 2 | 467 | 452 | 21 | 8 |
 | [Nevada](census/NV.csv) | 253 | 201 | 2 | 456 | 440 | 8 | 5 |
 | [Alaska](census/AK.csv) | 213 | 150 | 1 | 364 | 342 |  |  |
 | [Idaho](census/ID.csv) | 102 | 258 | 1 | 361 | 356 |  |  |
 | [Montana](census/MT.csv) | 142 | 197 | 1 | 340 | 330 |  |  |
 | [Arizona](census/AZ.csv) | 171 | 154 | 3 | 328 | 323 |  |  |
-| [Missouri](census/MO.csv) | 24 | 297 | 0 | 321 | 243 |  |  |
+| [Missouri](census/MO.csv) | 24 | 297 | 0 | 321 | 243 | 17 |  |
 | [Virginia](census/VA.csv) | 92 | 201 | 7 | 300 | 293 |  |  |
 | [Oregon](census/OR.csv) | 98 | 179 | 0 | 277 | 275 |  |  |
 | [Wyoming](census/WY.csv) | 221 | 44 | 1 | 266 | 253 |  |  |
@@ -169,20 +169,20 @@ Each is a separate licence question. Publishers with ten or more maps with secti
 
 | Series | Maps with sections | Years | In pipeline | By hand |
 |---|---|---|---|---|
-| Geologic Quadrangle Map | 1,308 | 1949 to 2013 | 4 | 16 |
-| Open-File Report | 492 | 1949 to 2026 | 3 | 7 |
-| Miscellaneous Investigations Series Map | 340 | 1973 to 2003 | 2 | 3 |
-| Bulletin | 290 | 1896 to 1996 | 5 |  |
-| Professional Paper | 261 | 1904 to 2010 | 12 |  |
-| Miscellaneous Geologic Investigations Map | 218 | 1956 to 1998 | 1 | 2 |
+| Geologic Quadrangle Map | 1,308 | 1949 to 2013 | 4 | 21 |
+| Open-File Report | 492 | 1949 to 2026 | 3 | 8 |
+| Miscellaneous Investigations Series Map | 340 | 1973 to 2003 | 4 | 4 |
+| Bulletin | 290 | 1896 to 1996 | 6 |  |
+| Professional Paper | 261 | 1904 to 2010 | 15 |  |
+| Miscellaneous Geologic Investigations Map | 218 | 1956 to 1998 | 1 | 3 |
 | Miscellaneous Field Studies Map | 163 | 1971 to 2001 |  |  |
-| Geologic Atlas of the United States Folio | 148 | 1894 to 1945 | 8 |  |
-| Scientific Investigations Map | 139 | 2004 to 2025 | 3 |  |
+| Geologic Atlas of the United States Folio | 148 | 1894 to 1945 | 9 |  |
+| Scientific Investigations Map | 139 | 2004 to 2025 | 14 |  |
 | Mineral Investigations Field Studies Map | 116 | 1950 to 1973 |  |  |
 | Water-Supply Paper | 103 | 1915 to 1989 |  |  |
 | Oil and Gas Investigations Map | 82 | 1943 to 1966 |  |  |
 | Coal Investigations Map | 61 | 1951 to 1993 | 1 |  |
-| Geologic Investigations Series Map | 44 | 1998 to 2007 |  | 1 |
+| Geologic Investigations Series Map | 44 | 1998 to 2007 | 10 | 1 |
 
 ## By decade, scale and kind
 
@@ -219,7 +219,7 @@ Each is a separate licence question. Publishers with ten or more maps with secti
 
 ## What we can get
 
-60 of the 9,454 maps are in the pipeline. For the rest the `file` column of the worklists says
+88 of the 9,454 maps are in the pipeline. For the rest the `file` column of the worklists says
 `not checked`: nobody has looked for an open download yet. What we know from the areas worked so far:
 
 - **USGS.** Public domain. The Publications Warehouse (pubs.usgs.gov) has a real plate for recent
@@ -239,6 +239,14 @@ The list is `sources/unavailable.json`; it grows as states are worked through.
 |---|---|---|---|---|---|
 |  | OF-99-175 | 1,999 | Digital geologic map of parts of the Cades Cove and Calderwood quadran | pamphlet or no file | [62512](https://ngmdb.usgs.gov/Prodesc/proddesc_62512.htm) |
 | CA | GQ-1532 | 1,981 | Geologic map of the Telescope Peak quadrangle, California | envelope scan | [3](https://ngmdb.usgs.gov/Prodesc/proddesc_3.htm) |
+| CO | GQ-788 | 1,969 | Geologic map of the Maroon Bells quadrangle, Pitkin and Gunnison Count | envelope scan | [2090](https://ngmdb.usgs.gov/Prodesc/proddesc_2090.htm) |
+| CO | GQ-863 | 1,970 | Geologic map of the Hayden Peak quadrangle, Pitkin and Gunnison Counti | envelope scan | [2165](https://ngmdb.usgs.gov/Prodesc/proddesc_2165.htm) |
+| CO | GQ-932 | 1,972 | Geologic map of the Highland Peak quadrangle, Pitkin County, Colorado | envelope scan | [2232](https://ngmdb.usgs.gov/Prodesc/proddesc_2232.htm) |
+| CO | GQ-933 | 1,971 | Geologic map of the Aspen quadrangle, Pitkin County, Colorado | envelope scan | [2233](https://ngmdb.usgs.gov/Prodesc/proddesc_2233.htm) |
+| CO | GQ-967 | 1,972 | Geologic map of the Woody Creek quadrangle, Pitkin and Eagle Counties, | envelope scan | [2266](https://ngmdb.usgs.gov/Prodesc/proddesc_2266.htm) |
+| CO | I-1909 | 1,989 | Geologic map of the Mount Jackson quadrangle and the eastern part of C | pamphlet or no file | [9998](https://ngmdb.usgs.gov/Prodesc/proddesc_9998.htm) |
+| CO | I-563 | 1,969 | Geologic map and sections of the southwest quarter of the Dillon quadr | pamphlet or no file | [9350](https://ngmdb.usgs.gov/Prodesc/proddesc_9350.htm) |
+| CO | OF-97-738 | 1,997 | Geologic map of the Dillon quadrangle, Summit and Grand Counties, Colo | pamphlet only | [18844](https://ngmdb.usgs.gov/Prodesc/proddesc_18844.htm) |
 | NC | OF-2000-261 | 2,000 | Geology of the Mount Le Conte 7.5-minute quadrangle, Great Smoky Mount | pamphlet or no file | [34292](https://ngmdb.usgs.gov/Prodesc/proddesc_34292.htm) |
 | NC | OF-2004-1075 | 2,004 | Bedrock geology and mineral resources of the Knoxville 1 degree X 2 de | pamphlet or no file | [63783](https://ngmdb.usgs.gov/Prodesc/proddesc_63783.htm) |
 | NC | OF-95-264 | 1,995 | Preliminary geologic map of the Great Smoky Mountains National Park wi | pamphlet or no file | [19335](https://ngmdb.usgs.gov/Prodesc/proddesc_19335.htm) |

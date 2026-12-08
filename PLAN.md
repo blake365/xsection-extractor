@@ -1486,3 +1486,44 @@ could not be reproduced (the database gives 84 for those areas, three of
 them on a reviewer's lines), so only its pass count was changed; the
 baseline documents are records of first runs and are not updated.
 
+### 2026-12-08 (night, the fifth and sixth sets): Ozarks and Leadville baseline
+
+Blake asked whether held-out sets feed the pipeline. They do, as fixes in
+the code, and a set stops being held out once it is worked on: none was
+left untouched, and the day's rules were fitted to the 177 sections in
+hand. So two new sets, frozen before any run.
+
+- Four areas surveyed from the census; plates looked up through the
+  Publications Warehouse's publication service (`pubs-services/publication/
+  <id>` lists a report's plates) and each map's index page. Chosen: the
+  Ozark National Scenic Riverways, Missouri (17 born-digital maps, low
+  relief) and Leadville, Colorado (11 of 19 maps with a plate, an 1898
+  folio to 2020). Frozen in 35d7dee; page sizes checked first; 8 Leadville
+  maps to `sources/unavailable.json`.
+- Baseline at e138979 (OZARKS_LEADVILLE_BASELINE.md): 44 of 62 printed
+  sections found; 22 pass, 12 review, 7 fail, 3 untraced; 8 records that
+  are not a printed section. Pass or review 55% of printed, against 6%,
+  11%, 24% and 29% on the earlier sets' first runs. The Ozarks are easier
+  than any of those.
+- What it cost: 12 on a folio whose sections are framed drawings on their
+  own sheets (Folio 48); 4 on two plates read as holding no section (PP
+  956, SIM 3073); 6 found and not placed; 4 placed wrongly; 1 not found;
+  and SIM 3451 did not finish, 74 minutes into a polygon union when the
+  two-hour limit stopped the run.
+- `map_match` on maps it was never fitted to: all six Ozark reviews have
+  a clear colour match, five within 10 m of their place and one at +70 m
+  (limit 60). On the one Ozark section 3DEP fails for its place along the
+  line (I-2719 A, +320 m) the colours say +350 m.
+- All 56 maps now: 229 records, 81 pass, 69 review, 49 fail, 30 untraced.
+  `CENSUS.md` regenerated (Colorado 21 maps in the pipeline, Missouri 17).
+  `README.md`'s yield table is over six sets: 114 of 220 printed pass or
+  need review.
+
+Not done: the release has not been rebuilt, so none of these sections is
+in it; no plot but two was looked at (SIM 2979 A, a clean pass; I-2719 A,
+a real section off along its line); the two extra Ozark records and PP
+235's mine plates were not looked at.
+
+Next, from the baseline: why SIM 3451 does not finish; framed sections on
+a folio's own sheets; the two plates read as holding no section.
+

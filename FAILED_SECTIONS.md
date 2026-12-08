@@ -15,16 +15,18 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 177 sections, 58 pass, 57 need review, 27 have no trace and 35 fail
-(2026-12-08, all five sets; it was 120 sections on 43 maps before the New
-Jersey and New York and Great Smoky Mountains sets came in). The counts rose
+Of 229 records, 81 pass, 69 need review, 30 have no trace and 49 fail
+(2026-12-08, all seven sets, with the Ozarks and Leadville at their first
+run; it was 120 sections on 43 maps before the New Jersey and New York and
+Great Smoky Mountains sets came in). The counts rose
 on 2026-12-07 when a vision model began pointing out
 section drawings the plates' own words hadn't given (`section.add_located`):
 twelve more were found on Bulletin 863 and GMS-13, none placed correctly yet,
 and they are not diagnosed below. Death Valley's are in
 DEATHVALLEY_BASELINE.md, the New Jersey and New York set's in
-NJNY_BASELINE.md and the Great Smoky Mountains set's in
-SMOKIES_BASELINE.md, not here.
+NJNY_BASELINE.md, the Great Smoky Mountains set's in
+SMOKIES_BASELINE.md and the Ozarks' and Leadville's in
+OZARKS_LEADVILLE_BASELINE.md, not here.
 
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
@@ -33,6 +35,8 @@ SMOKIES_BASELINE.md, not here.
 | Death Valley held-out (26 found of 28 printed) | 5 | 15 | 3 | 3 |
 | New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 10 | 14 | 5 | 4 |
 | Great Smoky Mountains held-out (40 found of 63 printed; SMOKIES_BASELINE.md) | 6 | 15 | 16 | 12 |
+| Ozarks held-out, first run (21 found of 22 printed, and 2 other drawings; OZARKS_LEADVILLE_BASELINE.md) | 13 | 6 | 0 | 4 |
+| Leadville held-out, first run (23 found of 40 printed, and 6 false strips; one map did not finish) | 10 | 6 | 3 | 10 |
 
 Three of these moved on a line a reviewer drew (2026-12-08): PP 413 D (Death
 Valley) and PP 349-B B (Smokies) from fail to review, and Bulletin 908 B
