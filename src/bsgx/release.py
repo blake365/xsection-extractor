@@ -102,7 +102,7 @@ def georeference_method(method: str) -> str:
         out += "+clipped"
     if any(p in ("oriented_by_dem", "reversed_by_dem") for p in parts):
         out += "+oriented by elevation"
-    if any(p in ("start_part_by_dem", "end_part_by_dem") for p in parts):
+    if any(p in ("start_part_by_dem", "middle_part_by_dem", "end_part_by_dem") for p in parts):
         out += "+part of line by elevation"
     return out
 

@@ -183,7 +183,7 @@ Moab held-out:
 
 | Section | Status | Why |
 |---|---|---|
-| I-2088 C | review | r 0.995, RMSE 63 ft, but fits best −230 m along the line (limit ±60) |
+| I-2088 C | pass | Was a review (r 0.995, RMSE 63 ft, fitting best −230 m along the line, limit ±60): its line, from two letters, is 380 m longer than the drawing, which was stretched over it. Slid along the line at its own length (2026-12-08) it sits 280 m in: r 0.997, RMSE 50 ft at +10 m |
 | I-2088 D | pass | Was a fail (r 0.73, 1,330 ft high): its "line" was its own end letters on plate 2, the section's length apart. Letters over a section's ends are no longer taken for a line (`vtrace.vision_trace`); the line found on the map gives r 0.998, RMSE 47 ft at −10 m |
 | M-169 B | review | Drawn at 1:37,500, true scale ("reduced to 1:37,500" printed under it). Right shape (r 0.971) but 206 ft above 3DEP, unexplained: RMSE 208 ft, 32 without the offset. Trace 3.5% longer than the section; fits best −110 m; 450 ft of relief |
 | M-171 A | review | r 0.974, RMSE 81 ft (limit 79). Two label pockets are still on the surface, and the east third is drawn about 100 ft below 3DEP |

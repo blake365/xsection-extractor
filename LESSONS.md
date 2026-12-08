@@ -897,3 +897,17 @@
 - Score the idea you like against the benchmark before keeping it. Two of
   three ways to recover thin units made things worse or changed nothing.
 
+## Along-line offsets
+
+- An offset along the line is usually the line's length, not the map's
+  place. A line between two letters is longer than the drawing, and a
+  drawing stretched over it fits best some way along. Lay the drawing at
+  its own length and slide it (`check._part_of_line`).
+- One shift per map can't be read from a map's sections. They run nearly
+  parallel, across the strike, so their offsets show one part of a shift
+  and say nothing of the other (`tools/line_offsets.py`).
+- The best offset is found on RMSE with the height difference in it. A
+  section sitting high on a slope fits better moved downhill. Before
+  reading anything into an offset, look at how far it moves with the
+  constant difference taken out.
+

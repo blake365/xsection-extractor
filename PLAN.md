@@ -1204,3 +1204,67 @@ Next: rebuild the release; 300 dpi for thin units; folio hatching.
 
 So the licence question is most of the question: the modern, born-digital
 maps the pipeline does best on are the state surveys'.
+
+### 2026-12-08 (after the census): where the along-line offsets come from
+
+"Fits best N m along the line" is the commonest reason a section is not a
+pass: 57 of the 94 reviews and fails name it. Tested whether a map
+misplaced by one shift explains its sections' offsets
+(`tools/line_offsets.py`; it reads the records and asks 3DEP nothing).
+
+- **One shift per map: no.** Fitted from all but one section and tried on
+  the one left out, 29 predictions: 87 m rms as placed, 102 m after. Most
+  maps can't be tested at all, because a map's sections run nearly parallel
+  (across the strike; folio strips within 20° of each other), so only one
+  part of a shift shows. I-2088 has three bearings (10°, 63°, 152°) and
+  offsets of -20, -10 and -200 m: C's offset was its own.
+- **The offsets belong to each section, and most are the line's length.**
+  Of the 10 framed sections over the pass limit, 7 had a line longer or
+  shorter than the drawing by at least 0.6 of the offset. A line from two
+  letters runs past both ends of the drawing, and the drawing was stretched
+  over all of it.
+- **Fix: slide the drawing along its line.** `check._part_of_line` tried a
+  shorter drawing at the line's two ends, for drawings 85% to 97% of the
+  line. It now slides the drawing at its own length in 10 m steps, up to
+  99%, and takes the best place by the rule it had (a higher correlation
+  and an RMSE a fifth lower than over the whole line). Full recheck, 177
+  sections: two moved, none for the worse. I-2088 C is a pass (r 0.995 to
+  0.997, RMSE 62 to 50 ft, -210 m to +10 m; the drawing sits 280 m in on a
+  line 380 m too long). PP 454-J C is still a review (r 0.932 to 0.936,
+  -210 m to -10 m). SIM-3151 C is where it was. With I-2088 C placed,
+  the shift test reads 79 m as placed and 70 m after: still nothing to
+  gain from a shift.
+- **A tie goes to the printed scale** (Blake, the same day). The drawing's
+  scale is printed and the line's ends are a reading, so the rule is now
+  "no worse", not "better": the drawing is laid at its own length if r is
+  at most 0.005 lower and RMSE at most 5% higher than stretched
+  (`PART_OF_LINE_TIE`). Full recheck: 12 sections moved, one status. PP
+  287 A is a pass (r 0.974 to 0.973, RMSE 43 to 45 ft, +120 m to -10 m);
+  its drawn surface is stepped and its hills between 4.5 and 6 km don't
+  sit on the ground's, so it is a pass by the numbers that wants a look.
+  Bulletin 1181-L B comes in from +270 m to +170 m (limit 156), PP 287 B
+  from +140 m to 0, M-169 B from -70 m to -40 m, OF-14-14 A from +40 m to
+  +10 m with RMSE 124 to 104 ft. No pass was lost. Five that fit worse at
+  their own length stay stretched (PP 349-B D, GM 202-NE A, GM 201-SW E,
+  PP 237 A, SIM 2997 A). Three fails with no fit to speak of were also
+  "laid along the start" (Bulletin 1181-L E, Bulletin 908 A, PP 349-D B):
+  a tie between two bad fits means nothing. The place found must now
+  itself reach the review correlation (0.85); a third recheck put those
+  three back exactly as they were and moved nothing else. Twelve sections
+  are laid along part of their line.
+  58 pass, 57 review, 35 fail, 27 untraced.
+- **Not done: lines shorter than the drawing** (M-171 B, PP 413 B). They
+  need 3DEP past the line's ends.
+- **The offset is soft where the section sits high or low.** The search
+  takes the least RMSE with the constant height difference left in, so
+  height trades for distance on a slope: with it taken out, 37 of 150
+  offsets move 50 m or more. Choosing the offset that way changes five
+  verdicts, three of them from pass to review, so it is not a fix. On
+  folio strips and PP 413 the offset is known to 100 to 300 m either way.
+
+The release has not been rebuilt: `DATA_QUALITY.md` and `README.md` still
+give I-2088 C as a review. A running `bsgx review` has to be restarted.
+
+Of the 57 reviews now, 23 name an offset along the line, 25 low relief
+and 15 a constant height offset. Next: the map checks the section (VECTORIZING.md),
+which is the check that works on flat ground.

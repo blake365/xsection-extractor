@@ -547,39 +547,60 @@ def _datum_slant_ft(sec: dict, length_pt: float) -> float:
     return diff
 
 
-PART_OF_LINE = (0.85, 0.97)    # a drawing this share of its line's length may cover one end of it
+PART_OF_LINE = (0.85, 0.99)    # a drawing this share of its line's length may cover part of it
+PART_OF_LINE_STEP_M = 10.0
+PART_OF_LINE_TIE = (0.005, 1.05)   # at its own length a drawing may fit this much worse than stretched
+                                   # (r lower by, RMSE times) and still be laid at its own length
 
 
 def _part_of_line(t: np.ndarray, drawn_ft: np.ndarray, dem_ft: np.ndarray, length_m: float,
                   section_m: float, undirected: bool, whole: dict) -> tuple | None:
-    """Whether a drawing shorter than the line found for it covers one end of
-    that line, not all of it: (which end, from, to, r, r over the whole line)
+    """Whether a drawing shorter than the line found for it covers part of
+    that line, not all of it: (which part, from, to, r, r over the whole line)
     with from and to as shares of the line, or None.
 
     A drawing is laid along the whole of its line, stretched to fit. SIM-3151
     C is 28.9 km on a line of 30.8 km: stretched, its ridges fall 0.5 to
     1.1 km past the ground's, more the further along (r 0.981 at the end of
     the 800 m search); at its own length from the line's start they fall on
-    them. The two ends are tried, both ways round when the direction isn't
-    known, against the ground already sampled along the line. An end is taken
-    only if it fits better than the whole line on both counts: a higher
-    correlation and an RMSE at least a fifth lower, each at its best
-    along-line offset. A drawing that fits stretched (OF-14-14 A, 7% short,
-    passes at +40 m) stays as it is."""
+    them. A line drawn between two letters runs past both ends of the
+    drawing (I-2088 C: 14.5 km for a drawing of 14.1, which sits 280 m in),
+    so the drawing is slid along the line at its own length, both ways round
+    when the direction isn't known, against the ground already sampled along
+    the line. The place that fits best is taken if it fits no worse than
+    the whole line, each at its best along-line offset: the drawing's scale
+    is printed and the line's ends are a reading, so a tie goes to the
+    scale (PP 287 A: r 0.974 stretched and 0.973 at its own length, which
+    needs no offset where stretched needed +120 m). A drawing that fits
+    worse at its own length stays stretched (Oteen E: r 0.991 against
+    0.983), and so does one that fits nowhere: a tie between two bad fits
+    says nothing (Bulletin 908 A: r 0.01 against 0.05)."""
     share = section_m / length_m
     if not PART_OF_LINE[0] <= share < PART_OF_LINE[1]:
         return None
+    spare = 1.0 - share
+    starts = np.append(np.arange(0.0, spare, PART_OF_LINE_STEP_M / length_m), spare)
     best = None
-    for name, start in (("start", 0.0), ("end", 1.0 - share)):
+    for start in starts:
         ground = np.interp(start + t * share, t, dem_ft)
         for sec in ((drawn_ft, drawn_ft[::-1]) if undirected else (drawn_ft,)):
-            got = compare(t, sec, ground, section_m)
-            if best is None or got["corr_at_best_offset"] > best[0]["corr_at_best_offset"]:
-                best = (got, name, start)
-    got, name, start = best
-    if got["corr_at_best_offset"] <= whole["corr_at_best_offset"] or \
-            got["rmse_at_best_offset_ft"] > 0.8 * whole["rmse_at_best_offset_ft"]:
+            ok = ~np.isnan(ground) & ~np.isnan(sec)
+            if ok.sum() < 0.8 * len(t):
+                continue
+            e = float(np.sqrt(np.mean((sec[ok] - ground[ok]) ** 2)))
+            if best is None or e < best[0]:
+                best = (e, float(start), sec, ground)
+    if best is None:
         return None
+    _, start, sec, ground = best
+    got = compare(t, sec, ground, section_m)
+    if got["corr_at_best_offset"] < REVIEW_MIN_CORR:
+        return None
+    if got["corr_at_best_offset"] < whole["corr_at_best_offset"] - PART_OF_LINE_TIE[0] or \
+            got["rmse_at_best_offset_ft"] > PART_OF_LINE_TIE[1] * whole["rmse_at_best_offset_ft"]:
+        return None
+    edge = 1.5 * PART_OF_LINE_STEP_M / length_m
+    name = "start" if start <= edge else "end" if start >= spare - edge else "middle"
     return name, start, start + share, got["corr_at_best_offset"], whole["corr_at_best_offset"]
 
 
@@ -1374,7 +1395,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         if part:
             tmethod += f"+{part[0]}_part_by_dem"
             log(f"  {letter}: the drawing is {section_m / 1000:.2f} km on a line of {whole_m / 1000:.2f} km; "
-                f"laid along the {part[0]} of it, where it fits the ground "
+                f"laid along the {part[0]} of it, {part[1] * whole_m:.0f} m in, where it fits the ground "
                 f"(r {part[3]:.3f} against {part[4]:.3f} over the whole line)")
         status = verdict(metrics, m["scale"])
         # Against the section's own scale: the map's, unless one is printed under it.
