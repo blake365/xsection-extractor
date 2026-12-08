@@ -796,8 +796,19 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
     between them is traced and the pair whose line covers most of the distance
     between its labels is kept. A trace must cover 60% of that distance: a
     line that stops short is something else."""
+    # A section's own end letters stand over its scales: just outside its
+    # frame sideways (the frame runs from scale to scale), and above it when
+    # the frame starts at a top tick that wasn't the scale's highest. On a
+    # sheet that is only sections, I-2540-A's B and C took their own letters,
+    # the section's length apart, for a line on a map. So: 0.4 in to each
+    # side of a frame, and 0.7 in above each of its ends.
+    own = []
+    for r in (exclude or []):
+        own.append(r + (-0.4 * IN, 0, 0.4 * IN, 0))
+        for x in (r.x0, r.x1):
+            own.append(pymupdf.Rect(x - 0.6 * IN, r.y0 - 0.7 * IN, x + 0.6 * IN, r.y0))
     labs = [lb for lb in section_labels(page, key) if lb["letter"] == letter and
-            not any(r.contains(pymupdf.Point(lb["x"], lb["y"])) for r in (exclude or []))]
+            not any(r.contains(pymupdf.Point(lb["x"], lb["y"])) for r in own)]
     un = [lb for lb in labs if not lb["prime"]]
     pr = [lb for lb in labs if lb["prime"]]
 

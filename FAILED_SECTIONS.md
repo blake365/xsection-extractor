@@ -23,9 +23,9 @@ NJNY_BASELINE.md, not here.
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
 | Tuned areas (38 sections) | 21 | 10 | 0 | 7 |
-| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 14 | 4 | 4 | 9 |
+| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 15 | 4 | 4 | 8 |
 | Death Valley held-out (26 found of 28 printed) | 5 | 14 | 3 | 4 |
-| New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 9 | 15 | 4 | 5 |
+| New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 9 | 15 | 5 | 4 |
 
 Three of the fails were reviews until a review had to fit within 10 mm of
 map along its line and short of the end of the search: GMS-13 D (+800 m),
@@ -182,7 +182,7 @@ Moab held-out:
 | Section | Status | Why |
 |---|---|---|
 | I-2088 C | review | r 0.995, RMSE 63 ft, but fits best −230 m along the line (limit ±60) |
-| I-2088 D | fail | Placed on plate 2 from two letter positions, georeferenced from that plate's labels; r 0.73, 1,330 ft high. Not diagnosed |
+| I-2088 D | pass | Was a fail (r 0.73, 1,330 ft high): its "line" was its own end letters on plate 2, the section's length apart. Letters over a section's ends are no longer taken for a line (`vtrace.vision_trace`); the line found on the map gives r 0.998, RMSE 47 ft at −10 m |
 | M-169 B | review | Drawn at 1:37,500, true scale ("reduced to 1:37,500" printed under it). Right shape (r 0.971) but 206 ft above 3DEP, unexplained: RMSE 208 ft, 32 without the offset. Trace 3.5% longer than the section; fits best −110 m; 450 ft of relief |
 | M-171 A | review | r 0.974, RMSE 81 ft (limit 79). Two label pockets are still on the surface, and the east third is drawn about 100 ft below 3DEP |
 | M-171 B | review | r 0.967, RMSE 154 ft; fits best +180 m (limit ±60); pixel trace 5% shorter than the section |

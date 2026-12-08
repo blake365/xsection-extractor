@@ -293,3 +293,33 @@ untraced record on Bulletin 841 that is no longer made.
 
 I-2540-A is the same drawing as a scan: a faint line one pixel wide at 150
 dpi through full colour. Not done.
+
+## I-2540-A: lines, and the surface that wasn't found (2026-12-07, night)
+
+**Lines.** B and C had taken their "lines" from sheet 2, which has no map:
+the vision model's B and B′ there are the section's own end letters, 34 in
+apart, the section's length. A section's own letters stand over its scales,
+just outside its frame, and weren't excluded. They are now (0.4 in to each
+side of a frame, 0.7 in above each end). B's line is found on the map sheet
+at 0.993 of the drawing's length; C and D have no line, which is honest:
+their letters on the map are 30.5 and 16.6 in apart for drawings 35.2 and
+29.7 in long, so the lines bend or a letter is misread. They need drawing
+in `bsgx review`.
+
+The same fix passed I-2088 D on the Moab set (r 0.73 to 0.998, RMSE 47 ft),
+which had failed since its baseline for the same reason, undiagnosed.
+
+**Surface.** A and B fail 2,100 and 2,300 ft high: the top of the colour is
+the rocks in the air. The land surface is a line one pixel wide in a 150
+dpi scan, 45 grey levels darker than the fill under it. A path search for a
+thin line with the same colour on both sides (a contact has different
+colours) follows it for about half of A's length, within 300 ft of 3DEP,
+and leaves it for a bedding line in the Green Pond syncline, for the top of
+the drawing where nothing is drawn above the ground, and at both ends.
+Rewarding the drawing's top as well makes it ride the top throughout. Not
+put in the pipeline. The scan is also turned: sea level is 0.34 in lower on
+the page at the right scale than at the left, which the pipeline already
+corrects for (3,040 ft across the section).
+
+The set: 9 pass, 15 review, 3 fail (I-2540-A A and B, PP 237 B), 2
+untraced (I-2540-A C and D), and PP 287's four mine drawings.

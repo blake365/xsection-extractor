@@ -808,3 +808,12 @@
   the image a vision model is asked about, and it found 1 fault where it
   had found 6 (OF-97-04). Keep the reading that was used before unless
   there is a reason; a fault count is one sample per image.
+- A section's end letters are a pair of the right letter exactly the
+  section's length apart, which is what a line on a map looks like. They
+  stand over the scales, outside the frame that runs from scale to scale.
+  Two sections on two sets had taken their own letters for their line
+  (I-2088 D for months, I-2540-A B and C).
+- A surface line through a colour scan can be told from a contact by the
+  colour being the same on both sides of it. That finds half of one; the
+  other half needs something that knows which of several level lines is
+  the ground.

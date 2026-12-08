@@ -983,3 +983,16 @@ set is as listed in the entry above.
   per-section table.
 - `bsgx inspect` is broken (KeyError: 'trace_method'); found in passing,
   not fixed.
+
+### 2026-12-07 (late night, later): a section's own end letters aren't a line
+
+- `vtrace.vision_trace`: letters just outside a section's frame at its ends
+  are the section's own. I-2088 D (Moab): fail to pass, r 0.998, RMSE 47 ft.
+  I-2540-A B: line from the map sheet now; C and D: no line, where they had
+  a wrong one or none.
+- I-2540-A's surface (a faint line through the colour of a scan): a path
+  search follows it for half its length. Written up in NJNY_BASELINE.md, not
+  in the pipeline.
+- All 44 maps, 128 sections: 50 pass, 43 review, 23 fail, 12 untraced.
+  Tuned 21/10/7/0; Moab 15/4/8/4; Death Valley 5/14/4/3; New Jersey and New
+  York 9/15/4/5 with PP 287's four mine drawings.
