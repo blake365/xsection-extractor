@@ -426,10 +426,13 @@ def segment_image_colour(img: np.ndarray, body: np.ndarray, text: np.ndarray, to
 LABEL_REACH_IN = 0.35        # how far from its letters a label's unit can be
 LABEL_REACH_DELTA_E = 40.0   # an inch of distance weighs this much colour difference
 LEGEND_DELTA_E = 6.0         # a region this near one legend colour, and no other, is that unit
+LABEL_AGAINST_DELTA_E = 10.0 # a label whose unit's swatch is this much further from a region than the
+                             # swatch the region matches is a neighbour's label (namecheck.FAR)
 
 
 def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: set[str] | None,
-                  canon, near: list | None = None, legend_fill: dict | None = None) -> list[dict]:
+                  canon, near: list | None = None, legend_fill: dict | None = None,
+                  own_swatches: bool = False) -> list[dict]:
     """A symbol for each region: the unit label inside it, else (when the region's
     colour cluster carries exactly one label elsewhere) that label.
 
@@ -442,6 +445,15 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     rgb), nearer regions preferred; without a swatch colour, the nearest.
     With `legend_fill`, regions still unnamed take the unit whose swatch
     colour they match, where one swatch is near and no other is.
+
+    `own_swatches`: the swatch colours are the publisher's own fills (a
+    born-digital plate), so a region in one swatch's colour is that unit
+    whatever label lies in it. A label for a unit whose swatch is far from
+    the region's colour is a neighbour's (a thin unit's label printed in the
+    unit under it) and is dropped: MS-36 A had 14% of its named area in the
+    Maroon Formation's blue named Tb, basalt. Without it (a scan, whose
+    swatch colours are read off the scan) labels stand, and `namecheck`
+    reports the contradiction.
     """
     labelled = []
     for wd in words:
@@ -463,13 +475,22 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
         else:
             _, i = min(cands)
         hits[i].append((pt, sym))
-    out = [({"symbol": pick_label(h, r["geom"]), "how": "label"} if h else None) for r, h in zip(regions, hits)]
-    out = borrow_labels(regions, out)
     # Swatch colours name regions only on a coloured map. A line drawing's
     # swatches are all paper: with one of them read, every blank region
     # "matched" it (Bat Cave's two regions both came out Qal).
     pairs = [float(np.linalg.norm(a - b)) for i, a in enumerate(swatch.values()) for b in list(swatch.values())[i + 1:]]
-    if len(swatch) >= 3 and float(np.median(pairs)) > 2 * LEGEND_DELTA_E:
+    coloured = len(swatch) >= 3 and float(np.median(pairs)) > 2 * LEGEND_DELTA_E
+    if own_swatches and coloured:
+        for i, h in enumerate(hits):
+            if not h:
+                continue
+            d = {sym: float(np.linalg.norm(labs[i] - l)) for sym, l in swatch.items()}
+            nearest = min(d.values())
+            if nearest < LEGEND_DELTA_E:
+                hits[i] = [(pt, sym) for pt, sym in h if sym not in d or d[sym] - nearest < LABEL_AGAINST_DELTA_E]
+    out = [({"symbol": pick_label(h, r["geom"]), "how": "label"} if h else None) for r, h in zip(regions, hits)]
+    out = borrow_labels(regions, out)
+    if coloured:
         for i, o in enumerate(out):
             if o["symbol"]:
                 continue

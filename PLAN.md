@@ -1403,3 +1403,27 @@ born-digital plate an exact legend colour is the publisher's own word and
 could simply win; Blake's to decide); reading the map's labels along the
 line; the check in the release (SPEC.md first).
 
+### 2026-12-08 (evening): on a born-digital plate a swatch's colour overrules a stray label
+
+- MS-36 A is a born-digital plate whose section is read from pixels, so
+  its regions are named by `regions.label_regions`, where a label inside a
+  region won whatever the region's colour. Its Maroon Formation polygon
+  held a basalt's label (Tb) and one of its Eagle Valley polygons a
+  Quaternary one (Q).
+- `label_regions(own_swatches=True)`, for plates of kind `vector`: where a
+  region is within 6 (CIELAB) of a legend swatch, a label for a unit whose
+  swatch is 10 or more further off is dropped as a neighbour's. The legend
+  on such a plate is the publisher's own fills. Scans are as they were:
+  their swatch colours are read off the scan, and `name_check` reports a
+  contradiction without acting on it.
+- Full recheck: one section moved. MS-36 A's two polygons are IPPm and
+  IPe; 98% to 99% of its area named, 11 units to 10. No born-digital
+  section now has named area in another unit's colour (MS-36 A had 14%),
+  and the map agrees with its names on 78% of the surface it speaks for
+  (62%); born-digital plates as a whole, 92% (91%).
+- The polygon benchmark does not apply: it scores shapes, and
+  `label_regions` only names them.
+
+Next: rebuild the release (it predates I-2088 C and PP 287 A passing),
+then `DATA_QUALITY.md`, `README.md` and the examples.
+

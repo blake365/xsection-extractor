@@ -1463,7 +1463,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             # OCR words (they carry a confidence) must match the legend; text-layer labels needn't.
             attribution = label_regions(regs, words, frame, known,
                                         lambda w: canonical_symbol(w[4], known, strict=len(w) > 5),
-                                        near=near, legend_fill={e["symbol"]: e["fill"] for e in legend})
+                                        near=near, legend_fill={e["symbol"]: e["fill"] for e in legend},
+                                        own_swatches=pl.prof["kind"] == "vector")
         units_used = _units_used(attribution, legend)
 
         def to_m_ft(x, y, to_dz=to_dz):
