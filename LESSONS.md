@@ -867,3 +867,25 @@
   same strip read the other way named 23 points more of its area, or 29
   fewer. Whatever in the segmentation depends on the direction of reading
   is worth finding.
+
+## Polygons below the surface
+
+- Measure it first. The scan path had no number for what it gets right
+  below the surface. Sections on born-digital plates give one for free:
+  render the publisher's fills as a picture, run the scan method on it,
+  compare. The first run said half the true regions were found.
+- Blurring to smooth patterns is what hurt most. It mixes two units'
+  colours along their contact, and the mix becomes a thin region of its
+  own; it removes thin beds; and it forces a loose colour threshold.
+  A region's mean colour is steady without any blurring.
+- A line is not a wall. Treating every dark line as a boundary and never
+  joining across one cut each bed at every drill hole and fault. Find the
+  shapes from lines, then join the ones of one colour.
+- scipy's `watershed_ift` and OpenCV's `watershed` price a step by the
+  difference between neighbouring pixels, not by the value of a cost image.
+  Fed a boundary map, a basin creeps up the soft end of a stroke and runs
+  its whole length. For flooding by boundary strength use scikit-image's,
+  or give every boundary pixel to the nearest basin.
+- A benchmark of modern plates says nothing about stipple and hatching.
+  Look at real scans beside it every time.
+

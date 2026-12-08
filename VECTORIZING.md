@@ -207,3 +207,66 @@ prediction one above the other):
 
 The first three are what line-first polygons are meant to fix; the second
 is also fixable where it is.
+
+### Step 2: line-first, first version (2026-12-08)
+
+`line_first` in `tools/polygon_benchmark.py`; not in the pipeline yet.
+
+1. A boundary map from the picture as it is, not blurred: thin dark strokes
+   (a black top-hat of lightness) and changes of colour (the Lab gradient).
+2. Basins: the connected quiet areas between boundaries. Every other pixel
+   goes to the nearest basin, so a line is split down its middle.
+3. A basin that is thin and darker than what lies either side is a drawn
+   line, and is shared out.
+4. Touching basins of one colour are joined, nearest colours first. A
+   basin's colour is the mean of its quiet pixels, which is far steadier
+   than any pixel's, so the test is tight (7 Lab units, against the 12 the
+   blurred pixels needed).
+5. A basin under 0.006 in² joins the neighbour most like it, and what that
+   brings together is joined again.
+
+It is not a topology of noded lines yet. It is the same idea at pixel
+level: the drawn lines and colour edges make the shapes, and colour only
+decides which shapes belong together.
+
+|  | Recovered | Regions found % | Small found % | Unit purity % | Pieces | Contact P % | Contact R % | Contact F1 |
+|---|---|---|---|---|---|---|---|---|
+| line-first, clean | 0.95 | 82 | 52 | 98 | 1.1 | 90 | 93 | 0.91 |
+| line-first, scan | 0.93 | 76 | 42 | 98 | 1.1 | 88 | 88 | 0.88 |
+| line-first, scan, no words | 0.94 | 78 | 43 | 98 | 1.1 | 89 | 90 | 0.89 |
+
+Against the baseline, `scan`: recovered 0.70 to 0.93; regions found 52% to
+76%, small ones 26% to 42%; unit purity 94% to 98%; pieces per true region
+2.1 to 1.1; contact F1 0.73 to 0.88. GMS-14 A, which was one region, is
+0.99 recovered. Map 180 B is 0.92, from 0.30.
+
+The one new threshold is not delicate: at 4, 7 and 10 the recovered area is
+0.94, 0.93 and 0.92; at 14 units start to merge (0.88).
+
+Where it is worse or no better:
+
+- Small regions on SIM 3491 A and B and Map 181 B: none found, where the
+  old method found a third to a half. Thin beds a few pixels wide have no
+  quiet pixels to start a basin.
+- Map 240 A: four pieces per true region.
+- Small regions overall are still found less than half the time.
+
+**On real scans** (no truth; pictures in `~/bsg-cross/benchmark/real/`, the
+scan, the old method and line-first one above the other):
+
+- I-2088 D, a colour scan with a cross pattern: the old method leaves a
+  ragged strip down every fault and cuts the basement into six; line-first
+  gives the basement as two clean units and the cover as four. It loses the
+  thin dashed band and the orange sliver at the surface.
+- Pisgah S3, a folio strip: about the same units as before with cleaner
+  edges. Dikes drawn as dark lines are lost by both.
+
+So the scan result agrees with the benchmark in kind, and the loss is the
+same in both: thin units.
+
+Next: (a) thin units, by seeding basins between two close lines; (b) move
+it into `regions.py` behind the same interface, run the full recheck and
+compare named area, polygon counts and the pictures section by section
+before it replaces the old method; (c) then noded lines, if contacts that
+stop short turn out to matter.
+

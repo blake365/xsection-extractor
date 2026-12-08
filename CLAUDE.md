@@ -10,7 +10,9 @@ is the output format (GeMS-aligned, open formats); output work follows it,
 and changes to the format go there first. `FAULT_DETECTION.md` lists the known
 weaknesses of fault detection on scans and folio strips, with measurements. `DATA_QUALITY.md`
 lists the known quality issues in the released data
-(`tools/release_quality.py` reproduces its numbers). `CENSUS.md` counts the
+(`tools/release_quality.py` reproduces its numbers). `VECTORIZING.md` is the
+plan and the benchmark for unit polygons below the surface: score any change
+to `regions.py` with `tools/polygon_benchmark.py` and look at real scans too. `CENSUS.md` counts the
 maps with cross sections in every state and `census/` holds a worklist per
 state (`tools/census.py` writes both; don't edit them by hand). `README.md`
 is the public face: keep its numbers in step with the release. `PLAN.md` holds the goal, the
@@ -52,6 +54,7 @@ uv run python tools/recheck.py [--area moab] # check every map in parallel (~9 m
 uv run python tools/census.py crawl          # every map NGMDB lists and its sheet listing (hours; cached, resumes)
 uv run python tools/census.py report         # CENSUS.md and census/<state>.csv from the crawl
 uv run python tools/examples.py              # copy the README's example sections from a built release
+uv run python tools/polygon_benchmark.py     # score the scan path's polygons against vector sections (VECTORIZING.md)
 ```
 
 After any change to the pipeline, run `tools/recheck.py`: it rechecks every

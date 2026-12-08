@@ -1148,3 +1148,18 @@ the publisher's; (2) line-first polygons (contacts, faults, surface and
 frame as lines, noded, every face a polygon, colour and labels voting per
 face) scored on it; (3) LOAM's masks as a vote; (4) a learned contact-line
 model trained on the vector plates.
+
+### 2026-12-08 (evening): a benchmark for polygons, and line-first
+
+- `VECTORIZING.md` is the plan and the record for polygons below the
+  surface. `tools/polygon_benchmark.py` scores a method against the
+  publisher's own fills on 26 sections (920 true regions).
+- Baseline, `regions.py`, scan-like pictures: 0.70 of the area recovered,
+  52% of regions found, 2.1 pieces per true region, contact F1 0.73.
+- Line-first, first version, in the benchmark tool only: 0.93 recovered,
+  76% found, 1.1 pieces, contact F1 0.88. On real scans (I-2088 D, Pisgah
+  S3) the same gain in kind; thin units are lost by it.
+
+Next: thin units; then into `regions.py` with a full recheck and a
+section-by-section look before it replaces the old method.
+
