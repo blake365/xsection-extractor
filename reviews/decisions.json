@@ -1,4 +1,161 @@
 {
  "version": 1,
- "decisions": []
+ "decisions": [
+  {
+   "ngmdb_id": 247,
+   "sheet_sha256": "80fee003d90357e1e1718fe9dc1d367b11fae595cd181273aca5655dd9df03a4",
+   "sheet_member": "plate-1.pdf",
+   "page": 0,
+   "label": "D",
+   "series": "Professional Paper 413",
+   "where": {
+    "frame_pt": [
+     101.5,
+     1887.8,
+     1263.4,
+     2022.1
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -116.779105,
+      36.004562
+     ],
+     [
+      -116.751725,
+      36.005827
+     ],
+     [
+      -116.707979,
+      36.019503
+     ],
+     [
+      -116.500251,
+      36.000163
+     ]
+    ]
+   },
+   "seen": {
+    "status": "qa_review",
+    "r": 0.968,
+    "rmse_ft": 474.4,
+    "offset_m": 160.0,
+    "bias_ft": 82.9,
+    "ends": [
+     [
+      -116.77911,
+      36.00456
+     ],
+     [
+      -116.50025,
+      36.00016
+     ]
+    ]
+   },
+   "date": "2026-12-08"
+  },
+  {
+   "ngmdb_id": 4345,
+   "sheet_sha256": "9ff02de12d2a4b9604c6ef0352cc75ac2cf66c3cee6688a47feb413aa0bbbb36",
+   "sheet_member": "plate-1.pdf",
+   "page": 0,
+   "label": "B",
+   "series": "Professional Paper 349-B",
+   "where": {
+    "frame_pt": [
+     1124.9,
+     2508.5,
+     2485.9,
+     2757.3
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -83.210609,
+      35.818007
+     ],
+     [
+      -83.152476,
+      35.708332
+     ],
+     [
+      -82.998793,
+      35.627535
+     ]
+    ]
+   },
+   "seen": {
+    "status": "qa_review",
+    "r": 0.981,
+    "rmse_ft": 341.4,
+    "offset_m": 40.0,
+    "bias_ft": 274.9,
+    "ends": [
+     [
+      -83.21061,
+      35.81801
+     ],
+     [
+      -82.99879,
+      35.62754
+     ]
+    ]
+   },
+   "date": "2026-12-08"
+  },
+  {
+   "ngmdb_id": 21089,
+   "sheet_sha256": "5e02e8a9d3d12d69d4b9679dd09812e17a042cb99892a18b6274bd40ad38092f",
+   "sheet_member": "plate-2.pdf",
+   "page": 0,
+   "label": "B",
+   "series": "Bulletin 908",
+   "where": {
+    "frame_pt": [
+     90.5,
+     171.4,
+     2484.9,
+     306.6
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -110.015971,
+      38.364786
+     ],
+     [
+      -109.723887,
+      38.778025
+     ]
+    ]
+   },
+   "seen": {
+    "status": "qa_fail",
+    "r": 0.742,
+    "rmse_ft": 386.9,
+    "offset_m": 460.0,
+    "bias_ft": -176.1,
+    "ends": [
+     [
+      -110.01597,
+      38.36479
+     ],
+     [
+      -109.72389,
+      38.77802
+     ]
+    ]
+   },
+   "date": "2026-12-08"
+  }
+ ]
 }
