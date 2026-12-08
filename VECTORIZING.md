@@ -1,0 +1,209 @@
+# Vectorizing a section below the surface
+
+Placing a section on the ground works and is checked against 3DEP. Turning
+the drawing below the land surface into unit polygons is the weak part, on
+sections that pass as much as on ones that fail (Blake's review,
+2026-12-08). This file is the plan for that work, the benchmark it is scored
+on, and the results as they come. `PLAN.md` keeps the dated log;
+`DATA_QUALITY.md` says what the released polygons are like today.
+
+## The problem
+
+On a born-digital plate the polygons are the publisher's own vector fills
+and need no vectorizing. Everything else (scans, line drawings, plates whose
+geology is an embedded image, folio strips) goes through `regions.py`:
+
+1. blur the section body to smooth fill patterns away;
+2. cluster the colours (k-means in Lab) and take connected areas of one
+   colour as regions;
+3. give lines, text and slivers to the nearest region;
+4. name each region from the legend's colours and from labels read by OCR
+   or a vision model.
+
+It is region-first: colour decides the shapes, and the drawn contacts only
+count as gaps between colours. What goes wrong follows from that:
+
+- a patterned fill (stipple, hatching, crosses, bricks, foliation lines)
+  breaks one unit into many regions or leaves a ragged edge;
+- two units of similar colour become one region;
+- a thin bed is blurred into its neighbours;
+- a fault or a leader line splits a unit, and a label inside it leaves a hole;
+- blank paper inside the frame becomes a polygon;
+- a folio section is all pattern on tinted paper.
+
+There has been no number for any of this. The 3DEP check says nothing about
+what is under the surface.
+
+## What exists elsewhere (looked at 2026-12-08)
+
+- **Macrostrat** (`UW-Macrostrat/macrostrat`) ingests vector GIS files.
+  Nothing in the organisation vectorizes a raster.
+- **Mapboard topology-manager** (`Mapboard/topology-manager`, Apache-2.0, by
+  Macrostrat's developers) builds a map from linework: lines are noded into
+  a topology, every enclosed face is a polygon, and a face takes its unit by
+  an area-weighted vote. `Mapboard-Platform` has a cross-section module on
+  the same model. It needs PostGIS and is made for a person editing; the
+  idea carries without it (`shapely.node`, `shapely.polygonize`).
+- **CriticalMAAS map extractors** take a map and one legend swatch and
+  return that unit's pixels. They were trained on map faces. LOAM (USC, MIT)
+  has downloadable weights and reports a median F1 of 0.81; UIUC's (0.91)
+  and DIGMAPPER's weights are not published. None reports on patterned
+  fills, and none on cross sections.
+- **USGS's AI4CMA training set** (doi.org/10.5066/P9FXSPT1) is CC0, 28 GB,
+  map faces.
+- **Line-first vectorizing of historical maps**
+  (`soduco/Benchmark_historical_map_vectorization`): a learned edge filter,
+  then watershed, then polygons. Shown on city atlases, not geology.
+- **Vision-language models**: no published result of one tracing regions on
+  a geologic drawing. They read legends and labels, which is how this
+  pipeline uses them.
+- Nothing open vectorizes printed cross sections. CrossSectionDigitizer
+  (BSD-3) is a QGIS plugin for digitizing them by hand.
+
+## What we have that others don't
+
+Sections on born-digital plates, where the polygons and the linework are the
+publisher's own: 25 sections on 10 maps, 1,326 polygons, in the local build.
+Rendered to an image, each is a drawing whose right answer is known exactly.
+That is a benchmark for the scan path today, and training data for a
+contact-line model later.
+
+## The plan
+
+Each step is scored on the benchmark before the next begins. A step that
+does not move the score is not kept.
+
+1. **Benchmark.** Render the vector sections as images, run the scan path on
+   them, and score its regions against the publisher's fills. Below.
+2. **Line-first polygons.** Find the contacts, faults, land surface and frame
+   as lines; close their gaps; node them; take every face as a polygon. Then
+   colour, pattern and labels vote on what each face is. Shapes come from the
+   drawn lines, so a pattern can confuse a name but not an outline, and a
+   thin bed between two drawn lines survives.
+3. **Borrowed masks as votes.** Run LOAM on section crops with their legend
+   swatches and let its per-unit masks vote on names and merges.
+4. **A learned contact-line model**, trained on the vector plates (rendered
+   with scan-like damage and overprinted patterns, the vector linework as the
+   answer), if step 2 shows that finding the lines is what limits it.
+
+Apart from these, and not about shapes: **the map checks the section.** The
+map on the same plate shows which unit is at the surface at every point of
+the section's line. A polygon that reaches the surface should be that unit.
+That names the top polygons without reading small labels, scores the
+polygons where they meet the surface, and checks the line on flat ground
+where 3DEP says little. It does nothing below the surface.
+
+## The benchmark
+
+`tools/polygon_benchmark.py`. For every section the plates' own words find
+on a born-digital plate, drawn with vector fills:
+
+- **Truth.** The publisher's fills below the land surface, painted in
+  drawing order onto the section's pixel grid (200 dpi, the scan path's
+  own). A *unit* is a fill colour. A *truth region* is a connected area of
+  one unit, so it does not matter how the artwork happened to be cut into
+  pieces. Pixels no fill covers (linework, blank paper) are not scored.
+- **Prediction.** `regions.segment_image` on a picture of the same section,
+  in three conditions:
+  - `clean`: the page rendered as it is, the text layer's word boxes masked
+    (the best case: a perfect scan and perfect OCR);
+  - `scan`: the render blurred, tinted, given noise and JPEG compression,
+    the same word boxes masked;
+  - `scan, no words`: the same damage and no word boxes (OCR found nothing).
+  Real scans lie between the last two.
+- **Scores**, over the scored pixels:
+  - *recovered*: for each truth region the best intersection-over-union with
+    any predicted region, averaged by area. 1.0 is every region found
+    exactly;
+  - *regions found*: the share of truth regions, by count, whose best IoU is
+    0.5 or more; given for all regions and for small ones (under 0.05 in² of
+    paper), which is where thin beds are;
+  - *unit purity*: the share of predicted area that lies in its region's main
+    unit. Below 1.0 means units merged. It is also the best any naming could
+    do with these shapes;
+  - *pieces*: predicted regions per truth region. Above 1.0 means units
+    broken up;
+  - *boundary F1*: contacts within 0.02 in of paper of a true contact
+    (precision), and true contacts with a predicted one that near (recall).
+
+What it does not measure. Modern plates are flat colour, so the stipple and
+hatching of old scans and folios are under-tested: a method can do well here
+and still fail on a 1905 folio. The damage is synthetic. Naming by the
+pipeline's own legend and labels is not scored yet, only what naming could
+reach (unit purity). A handful of hand-traced old sections would cover the
+first gap; the review tool is where they would come from.
+
+## Results
+
+### Baseline: `regions.py` as it stands (2026-12-08)
+
+26 sections on 11 maps; 920 truth regions, 247 of them small; 960 in² of
+section scored. Three more sections (GMS-13 C, D and E) are left out: their
+frames are rough boxes that take in a neighbouring drawing, and the fills
+cover under 40% of them.
+
+|  | Recovered | Regions found % | Small found % | Unit purity % | Pieces | Contact P % | Contact R % | Contact F1 |
+|---|---|---|---|---|---|---|---|---|
+| regions.py, clean | 0.69 | 53 | 26 | 94 | 2.3 | 65 | 87 | 0.75 |
+| regions.py, scan | 0.70 | 52 | 26 | 94 | 2.1 | 64 | 86 | 0.73 |
+| regions.py, scan, no words | 0.70 | 52 | 22 | 93 | 2.1 | 62 | 87 | 0.72 |
+
+Read it as: seven tenths of the area is in a region of about the right
+shape; half the true regions are found at all, and a quarter of the small
+ones; units are seldom merged (94% pure) but each true region comes out as
+two pieces; and a third of the contacts drawn are not real ones.
+
+Scan-like damage costs almost nothing, and neither does losing the word
+boxes. The method's faults are its own, not the scan's, on these plates.
+
+By section, `scan`, with the number of truth regions:
+
+|  | Recovered | Regions found % | Small found % | Unit purity % | Pieces | Contact P % | Contact R % | Contact F1 |
+|---|---|---|---|---|---|---|---|---|
+| SIM SIM 3491 A (35) | 0.68 | 57 | 50 | 92 | 1.8 | 78 | 93 | 0.85 |
+| SIM SIM 3491 B (41) | 0.68 | 56 | 38 | 93 | 2.3 | 79 | 90 | 0.84 |
+| SIM SIM 3491 C (27) | 0.77 | 78 | 43 | 95 | 1.7 | 53 | 92 | 0.67 |
+| SIM 3542 A (23) | 0.64 | 70 | 67 | 97 | 2.8 | 50 | 92 | 0.65 |
+| SIM 3542 B (26) | 0.56 | 81 | 67 | 97 | 2.4 | 53 | 95 | 0.68 |
+| Map 180 A (16) | 0.37 | 31 | 33 | 84 | 3.4 | 70 | 76 | 0.73 |
+| Map 180 B (18) | 0.30 | 22 | 33 | 90 | 3.8 | 76 | 85 | 0.80 |
+| Map 180 C (27) | 0.53 | 37 | 50 | 90 | 3.3 | 69 | 82 | 0.75 |
+| Map 180 D (38) | 0.46 | 26 | 14 | 93 | 2.6 | 63 | 85 | 0.72 |
+| Map 180 E (22) | 0.65 | 55 | 17 | 88 | 1.5 | 69 | 89 | 0.78 |
+| Map 183 A (34) | 0.95 | 41 | 12 | 98 | 1.8 | 57 | 85 | 0.68 |
+| Map 181 A (22) | 0.81 | 32 | 0 | 96 | 3.5 | 48 | 90 | 0.62 |
+| Map 181 B (21) | 0.92 | 76 | 0 | 97 | 2.0 | 62 | 87 | 0.73 |
+| Map 181 C (31) | 0.83 | 52 | 25 | 96 | 3.4 | 62 | 91 | 0.73 |
+| Geologic Map Series GMS-13 F (77) | 0.57 | 35 | 16 | 80 | 0.6 | 39 | 47 | 0.43 |
+| Geologic Map Series GMS-14 A (11) | 0.28 | 0 | 0 | 85 | 0.1 | 3 | 2 | 0.02 |
+| Geologic Map Series GMS-14 B (7) | 0.33 | 14 | 0 | 72 | 0.4 | 13 | 13 | 0.13 |
+| Map Series MS-35 A (33) | 0.72 | 30 | 9 | 87 | 1.6 | 76 | 76 | 0.76 |
+| Map 240 A (6) | 0.55 | 83 |  | 97 | 4.7 | 85 | 98 | 0.91 |
+| Map Series MS-38 A (29) | 0.52 | 34 | 20 | 86 | 2.1 | 46 | 68 | 0.55 |
+| Map Series MS-38 B (41) | 0.45 | 39 | 42 | 89 | 2.1 | 43 | 77 | 0.55 |
+| SIM SIM-3151 A (43) | 0.76 | 65 | 33 | 94 | 1.9 | 64 | 89 | 0.74 |
+| SIM SIM-3151 B (33) | 0.69 | 61 | 71 | 95 | 2.6 | 51 | 87 | 0.64 |
+| SIM SIM-3151 C (72) | 0.75 | 65 | 35 | 92 | 1.8 | 66 | 88 | 0.76 |
+| SIM SIM-3151 D (75) | 0.65 | 72 | 17 | 94 | 2.3 | 68 | 90 | 0.78 |
+| SIM SIM-3151 E (112) | 0.65 | 62 | 29 | 95 | 2.0 | 66 | 93 | 0.77 |
+
+What the pictures show (`--images`; the picture, the truth and the
+prediction one above the other):
+
+- **Every line cuts a unit.** Map 180 B is flat-lying beds crossed by four
+  drill holes and a graben. Each bed comes out as five pieces, cut at every
+  drill hole. Lines are treated as walls, and nothing joins a unit back
+  together across one. This is most of "pieces 2.1".
+- **A strip along every contact.** Blurring to smooth patterns mixes two
+  units' colours where they meet, and the mix is its own colour: a thin
+  region runs along the contact (Map 180 B, SIM 3491 A). This is much of the
+  contact precision of 64%.
+- **Pale units become one.** GMS-14 A is three greys and a pale green with
+  clear contact lines between them, and it comes out as a single region:
+  the colours are closer than the merge threshold. The lines that separate
+  them are ignored.
+- **Thin beds go.** A quarter of small regions are found. A bed narrower
+  than the blur is not a colour any more.
+
+The first three are what line-first polygons are meant to fix; the second
+is also fixable where it is.
