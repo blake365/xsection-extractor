@@ -840,3 +840,25 @@
 - `pgrep -f pattern` in a wait loop matches every other shell still
   waiting on the same pattern. Three stale waits kept each other alive
   after the job had finished. Write the pattern as `[t]ools/recheck.py`.
+
+## NGMDB's list, and strips read backwards
+
+- NGMDB's MapView list can't be paged through. It is sorted by scale, and
+  maps of one scale come back in a different order on every request, so
+  page 2 of one request overlaps page 1 of the last and skips others. A
+  listing of the country returned 29,019 rows and 19,132 different maps.
+  `count` is right, so read again until that many different maps have
+  turned up; for a long list, cut it by `year=` and by box until each
+  answer fits a page. Moab had 120 maps, not the 114 the inventory found.
+- `page_size` above 50 is ignored without a word. So are parameters the
+  list doesn't know (`ordering`, `state`); `year`, `scale` and `publisher`
+  filter.
+- A folio strip lies along its own line, in whatever direction that runs.
+  Read from the wrong end and straightened, it is a mirror image: the
+  geometry is right and every label is backwards. 31 of 46 strips were
+  released that way, and nobody saw it until one was picked as an example.
+  Look at the released image, not only the check plot.
+- The unit polygons of a strip are not the same on its mirror image: the
+  same strip read the other way named 23 points more of its area, or 29
+  fewer. Whatever in the segmentation depends on the direction of reading
+  is worth finding.

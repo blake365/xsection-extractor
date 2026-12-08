@@ -88,7 +88,7 @@ def ascii_map_unit(symbol: str) -> str:
 
 def rgb_text(rgb) -> str | None:
     """GeMS AreaFillRGB: 'rrr,ggg,bbb'."""
-    if rgb is None:
+    if rgb is None or any(c is None or float(c) != float(c) for c in rgb[:3]):   # none, or NaN: no pixels to average
         return None
     return ",".join(f"{int(round(float(c) * 255)):03d}" for c in rgb[:3])
 

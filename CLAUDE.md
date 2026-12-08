@@ -10,7 +10,10 @@ is the output format (GeMS-aligned, open formats); output work follows it,
 and changes to the format go there first. `FAULT_DETECTION.md` lists the known
 weaknesses of fault detection on scans and folio strips, with measurements. `DATA_QUALITY.md`
 lists the known quality issues in the released data
-(`tools/release_quality.py` reproduces its numbers). `PLAN.md` holds the goal, the
+(`tools/release_quality.py` reproduces its numbers). `CENSUS.md` counts the
+maps with cross sections in every state and `census/` holds a worklist per
+state (`tools/census.py` writes both; don't edit them by hand). `README.md`
+is the public face: keep its numbers in step with the release. `PLAN.md` holds the goal, the
 pipeline stages and their status, and a dated running log; `LESSONS.md` holds
 gotchas found the hard way. When you finish a milestone, append to the `PLAN.md`
 status log in the same dated style rather than editing history.
@@ -46,6 +49,9 @@ uv run bsgx near --lat 39.58 --lon -107.19   # sections near a point, and what's
 uv run bsgx review [--status]                # a local page to accept, reject or correct sections (127.0.0.1:8765)
 
 uv run python tools/recheck.py [--area moab] # check every map in parallel (~9 min) and print what changed
+uv run python tools/census.py crawl          # every map NGMDB lists and its sheet listing (hours; cached, resumes)
+uv run python tools/census.py report         # CENSUS.md and census/<state>.csv from the crawl
+uv run python tools/examples.py              # copy the README's example sections from a built release
 ```
 
 After any change to the pipeline, run `tools/recheck.py`: it rechecks every
@@ -91,7 +97,9 @@ numbers. Look at the plot.
   executed), `cache/` (NGMDB and 3DEP JSON replies), `out/` (records + plots).
 - In the repo, curated: `areas/<slug>.json` (area bboxes), `sources/sheets.json`
   (sheet download URLs with publisher and licence, verified in code on fetch),
-  `reviews/decisions.json` (a reviewer's verdicts and corrections).
+  `reviews/decisions.json` (a reviewer's verdicts and corrections),
+  `sources/unavailable.json` (maps we looked for and found no usable open
+  file of: the list to download by hand).
 
 ## Pipeline (src/bsgx)
 

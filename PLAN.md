@@ -1058,3 +1058,38 @@ Small things found on the way, not done: `bsgx inspect` fails with
 KeyError 'trace_method'; a reply whose first JSON is broken and second is
 right parses to nothing (one of 562); SIM 3542's faults are over-counted;
 blank paper inside a frame becomes a polygon with no unit.
+
+### 2026-12-08: getting ready to be public; a census of what is out there
+
+Blake wants the repository public, with examples, before any state survey
+is asked about its licence, and a count of what there is to work through.
+
+- `README.md`: what this is, three examples (a born-digital map, a colour
+  scan, a folio), the held-out yield, the access and licence rules, how to
+  run it. `examples/` holds the three sections (printed image, check plot,
+  JSON record), all USGS; `tools/examples.py` copies them from a release.
+- Picking a folio example showed 31 of 46 strips released as mirror
+  images. `folio.find_strips` now runs every strip from its printed left
+  end. Full recheck: statuses unchanged (56 pass, 57 review, 36 fail, 28
+  untraced), offsets change sign, named area moves on 19 strips with no
+  net change (DATA_QUALITY.md).
+- Release rebuilt at 608a440 with the Smokies in: 80 public sections from
+  24 USGS sources (33 pass, 47 review); local build 113 from 44. Four
+  sections held out for no unit. `release.rgb_text` no longer fails on a
+  legend swatch with no colour (SIM 2997 A).
+- `tools/census.py`: every map in NGMDB's MapView catalogue (29,019), the
+  sheet listing of each one at 1:250,000 or more detailed, and from those
+  `CENSUS.md` (maps with cross sections by state, owner, series, decade and
+  scale) and a worklist per state in `census/`. `sources/unavailable.json`
+  lists the maps we looked for and found no usable open file of; the
+  census prints them as the list to download by hand.
+- NGMDB's list can't be paged through (LESSONS.md). `ngmdb.maps_in_bbox`
+  rereads until it has as many maps as NGMDB counts. Areas reinventoried:
+  Moab 120 maps (34 with sections, were 114 and 31), New Jersey Highlands
+  154 (84, were 139 and 76), Smokies 61 (24, unchanged), Adirondack 61,
+  Catskill 59. The held-out sets stay as frozen.
+
+Not done: the repository has no remote and nothing is pushed; that is
+Blake's to do. The `file` column of the worklists says `not checked` for
+every map outside the areas already worked: nobody has looked for an open
+download of those yet.
