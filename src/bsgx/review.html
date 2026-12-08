@@ -192,7 +192,7 @@ function draw() {
       <h3>Line on the ground</h3>
       <div class="controls" style="margin:0 0 8px">
         <label>Base <select id="base"><option value="topo">USGS topo</option><option value="img">USGS imagery</option><option value="osm">OpenStreetMap</option></select></label>
-        ${d.overlay ? `<label>Plate <input type="range" id="op" min="0" max="100" value="70"></label>` : `<span class="muted small">No georeferenced plate to lay over the map for this section.</span>`}
+        ${d.overlay ? `<label>Map as printed <input type="range" id="op" min="0" max="100" value="70"></label><button class="btn" id="whole">Whole map</button>${d.overlay.from ? `<span class="muted small">placed by section ${esc(d.overlay.from)}'s georeference</span>` : ""}` : `<span class="muted small">No section of this map has a georeference, so the printed map can't be laid over this one.</span>`}
         <button class="btn" id="flip">Reverse direction</button>
         <button class="btn" id="resetL">Reset line</button>
         <span class="muted small" id="linehint"></span>
@@ -204,7 +204,8 @@ function draw() {
       <h3>The drawing as printed</h3>
       ${dr ? `<a href="${drawingUrl(5000)}" target="_blank"><img class="plate" src="${drawingUrl(1800)}" alt="section drawing"></a>` : `<p class="muted">No drawing position in this record.</p>`}
       ${d.has_plot ? `<details style="margin-top:10px"><summary>The pipeline's own QA plot</summary><img class="plate" style="margin-top:8px" src="/img/plot?key=${encodeURIComponent(d.key)}&t=${Date.now()}"></details>` : ""}
-      ${d.overlay ? `<details style="margin-top:10px"><summary>The map plate round the line</summary><img class="plate" style="margin-top:8px" loading="lazy" src="/img/page?id=${d.ngmdb_id}&plate=${encodeURIComponent(d.overlay.plate)}&rect=${d.overlay.rect.join(",")}&w=2400"></details>` : ""}
+      ${d.overlay && d.overlay.near ? `<details style="margin-top:10px"><summary>The map plate round the pipeline's line</summary><img class="plate" style="margin-top:8px" loading="lazy" src="${plateUrl(d, d.overlay.near, 2400)}"></details>` : ""}
+      ${d.overlay ? `<p class="small" style="margin:10px 0 0"><a href="${plateUrl(d, d.overlay.rect, 9000)}" target="_blank">Open the whole map as printed</a></p>` : ""}
     </section>`;
   $("#bar").hidden = false; $("#note").value = d.note || ""; setVerdict(S.verdict); $("#msg").textContent = "";
   $("#shift").oninput = e => { S.shift = Number(e.target.value) || 0; changed(); };
@@ -302,14 +303,14 @@ function drawMap() {
                {id: "img", type: "raster", source: "img", layout: {visibility: "none"}},
                {id: "osm", type: "raster", source: "osm", layout: {visibility: "none"}}] } });
   map.addControl(new maplibregl.NavigationControl({showCompass: false}));
-  const b = d.bounds, pts = (d.line || []).concat(d.overlay ? d.overlay.corners : []);
+  const b = d.bounds, pts = (d.line && d.line.length ? d.line : (d.overlay ? d.overlay.corners : []));
   if (pts.length) map.fitBounds(pts.reduce((bb, p) => bb.extend(p), new maplibregl.LngLatBounds(pts[0], pts[0])), {padding: 50, animate: false});
   else if (b) map.fitBounds([[b.west, b.south], [b.east, b.north]], {padding: 30, animate: false});
   map.on("load", () => {
-    if (d.overlay) {
-      map.addSource("plate", {type: "image", url: `/img/page?id=${d.ngmdb_id}&plate=${encodeURIComponent(d.overlay.plate)}&rect=${d.overlay.rect.join(",")}&w=2400`, coordinates: d.overlay.corners});
-      map.addLayer({id: "plate", type: "raster", source: "plate", paint: {"raster-opacity": 0.7, "raster-fade-duration": 0}});
-    }
+    if (d.overlay) plateTiles(d).forEach((t, i) => {
+      map.addSource("plate" + i, {type: "image", url: plateUrl(d, t.rect, t.w), coordinates: t.corners});
+      map.addLayer({id: "plate" + i, type: "raster", source: "plate" + i, paint: {"raster-opacity": 0.7, "raster-fade-duration": 0}});
+    });
     if (b) { map.addSource("bounds", {type: "geojson", data: {type: "Feature", geometry: {type: "LineString", coordinates: [[b.west, b.north], [b.east, b.north], [b.east, b.south], [b.west, b.south], [b.west, b.north]]}}});
              map.addLayer({id: "bounds", type: "line", source: "bounds", paint: {"line-color": "#555", "line-width": 1, "line-dasharray": [3, 3]}}); }
     map.addSource("was", {type: "geojson", data: lineGeo(d.line || [])});
@@ -325,8 +326,11 @@ function drawMap() {
     if (hit != null) { S.line.splice(hit + 1, 0, p); S.lineTouched = true; drawLine(); changed(); }
   });
   $("#base").onchange = e => ["topo", "img", "osm"].forEach(id => map.setLayoutProperty(id, "visibility", id === e.target.value ? "visible" : "none"));
-  if ($("#op")) $("#op").oninput = e => map.getLayer("plate") && map.setPaintProperty("plate", "raster-opacity", e.target.value / 100);
+  if ($("#op")) $("#op").oninput = e => plateTiles(d).forEach((t, i) => map.getLayer("plate" + i) && map.setPaintProperty("plate" + i, "raster-opacity", e.target.value / 100));
+  if ($("#whole")) $("#whole").onclick = () => map.fitBounds(d.overlay.corners.reduce((bb, p) => bb.extend(p), new maplibregl.LngLatBounds(d.overlay.corners[0], d.overlay.corners[0])), {padding: 30});
 }
+const plateUrl = (d, rect, w) => `/img/page?id=${d.ngmdb_id}&plate=${encodeURIComponent(d.overlay.plate)}&rect=${rect.join(",")}&w=${w}`;
+const plateTiles = d => d.overlay.tiles || [{rect: d.overlay.rect, w: 2400, corners: d.overlay.corners}];   // one crop, from a server started before the whole map was served
 const round6 = v => Math.round(v * 1e6) / 1e6;
 const lineGeo = pts => ({type: "Feature", geometry: {type: "LineString", coordinates: pts.length > 1 ? pts : []}});
 function nearestSegment(pt) {

@@ -1093,3 +1093,27 @@ Not done: the repository has no remote and nothing is pushed; that is
 Blake's to do. The `file` column of the worklists says `not checked` for
 every map outside the areas already worked: nobody has looked for an open
 download of those yet.
+
+### 2026-12-08 (later): first reviews; the whole map on the review page
+
+Blake reviewed some sections. His findings: placement is good where it
+works; lines that change course are hard for the pipeline to pick up; when
+a line is wrong the page showed only the part of the plate round that wrong
+line, so the right one could not be found (PP 349-B C); and the unit
+polygons are the weak part even on sections that pass.
+
+- `reviewui.overlay` lays the whole map over the base map, in tiles of up
+  to 2,048 px at 150 px/in, each placed by its own four corners. A section
+  with no line, or one whose line a reviewer drew, has no georeference of
+  its own and borrows a sister section's on the same map (the page says
+  whose). The map opens on the line; "Whole map" zooms out; a link opens
+  the whole map as printed. A running server has to be restarted to serve
+  it.
+- Macrostrat has no vectorizing to borrow: its API repository reads maps
+  that are already vector, and its ingestion takes surveys' GIS files. Its
+  maps along a section's line are a coarser map than the section's own
+  (Crown Point: the 1:250,000 state map). The lead worth following is
+  closer to home: the map on the same plate shows which unit is at the
+  surface at every point of the line, in the same colours, so the map can
+  check and name a section's top polygons the way 3DEP checks its surface.
+  Not started.

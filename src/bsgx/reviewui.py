@@ -177,27 +177,86 @@ def _clean(o):
     return o
 
 
-def overlay(rec: dict) -> dict | None:
-    """The part of the map plate round the section's line, and where its
-    corners are on the ground by the pipeline's georeference."""
+OVERLAY_PX_PER_IN = 150      # enough to read a section's end letters
+OVERLAY_TILE_PX = 2048
+OVERLAY_MAX_PX = 40e6
+
+
+def _georeference(rec: dict, recs: dict) -> tuple[dict, str] | None:
+    """The record whose georeference places this section's map: its own, or
+    failing that a sister section's on the same map (a section with no line,
+    or one whose line a reviewer drew, has none of its own). Of several
+    sisters, the map plate most of them use, a passing one first."""
+    def has(r):
+        return bool((r.get("map_face") or {}).get("corners_pt")) and bool((r.get("trace") or {}).get("plate")) \
+            and bool(r.get("bounds"))
+    if has(rec):
+        return rec, rec["label"]
+    sisters = [r for r in recs.values() if r["ngmdb_id"] == rec["ngmdb_id"] and has(r)]
+    if not sisters:
+        return None
+    use = {}
+    for r in sisters:
+        use[r["trace"]["plate"]] = use.get(r["trace"]["plate"], 0) + 1
+    order = {"qa_pass": 0, "qa_review": 1}
+    best = min(sisters, key=lambda r: (-use[r["trace"]["plate"]], order.get(r.get("qa", {}).get("status"), 2),
+                                       r["map_face"].get("size_check", {}).get("max_size_error", 1.0), r["label"]))
+    return best, best["label"]
+
+
+def overlay(rec: dict, recs: dict) -> dict | None:
+    """The whole map, in tiles, with where each tile's corners are on the
+    ground by the pipeline's georeference; and the part of the plate round the
+    section's line, if it has one.
+
+    The whole map and not only the part round the line: when the line is
+    wrong, the right one is somewhere else on the map."""
     from .georef import PageToLonLat, to_nad83
 
-    face, trace = rec.get("map_face") or {}, rec.get("trace") or {}
-    tp = trace.get("trace_pt")
-    if not tp or not face.get("corners_pt") or not trace.get("plate"):
+    found = _georeference(rec, recs)
+    if not found:
         return None
-    xs, ys = [p[0] for p in tp], [p[1] for p in tp]
-    pad = max(1.0 * IN, 0.2 * max(max(xs) - min(xs), max(ys) - min(ys)))
+    src, label = found
+    face, plate = src["map_face"], src["trace"]["plate"]
+    with _render:
+        pl = next((p for p in plates_of(rec["ngmdb_id"]) if p.name == plate), None)
+    if pl is None:
+        return None
+    page = pl.page.rect
+    to_ll = PageToLonLat(face["corners_pt"], src["bounds"], face.get("corners_lonlat"))
+    epsg = src["datum"]["epsg"] or 4267
+
+    def ground(x0, y0, x1, y1):
+        lon, lat = to_ll(np.array([x0, x1, x1, x0]), np.array([y0, y0, y1, y1]))
+        lon, lat, _ = to_nad83(lon, lat, epsg)
+        return [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon, lat)]
+
     cx, cy = zip(*face["corners_pt"].values())
-    x0, y0 = max(min(xs) - pad, min(cx) - 0.3 * IN), max(min(ys) - pad, min(cy) - 0.3 * IN)
-    x1, y1 = min(max(xs) + pad, max(cx) + 0.3 * IN), min(max(ys) + pad, max(cy) + 0.3 * IN)
+    pad = 0.6 * IN     # end letters sit just outside the neatline
+    x0, y0 = max(min(cx) - pad, page.x0), max(min(cy) - pad, page.y0)
+    x1, y1 = min(max(cx) + pad, page.x1), min(max(cy) + pad, page.y1)
     if x1 - x0 < 10 or y1 - y0 < 10:
         return None
-    to_ll = PageToLonLat(face["corners_pt"], rec["bounds"], face.get("corners_lonlat"))
-    lon, lat = to_ll(np.array([x0, x1, x1, x0]), np.array([y0, y0, y1, y1]))
-    lon, lat, _ = to_nad83(lon, lat, rec["datum"]["epsg"] or 4267)
-    return {"plate": trace["plate"], "rect": [round(v, 1) for v in (x0, y0, x1, y1)],
-            "corners": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon, lat)]}
+    k = min(OVERLAY_PX_PER_IN / IN, (OVERLAY_MAX_PX / ((x1 - x0) * (y1 - y0))) ** 0.5)
+    nx = max(1, int(np.ceil((x1 - x0) * k / OVERLAY_TILE_PX)))
+    ny = max(1, int(np.ceil((y1 - y0) * k / OVERLAY_TILE_PX)))
+    xs, ys = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1)
+    tiles = []
+    for j in range(ny):
+        for i in range(nx):
+            r = [float(xs[i]), float(ys[j]), float(xs[i + 1]), float(ys[j + 1])]
+            tiles.append({"rect": [round(v, 2) for v in r], "w": int(round((r[2] - r[0]) * k)), "corners": ground(*r)})
+    out = {"plate": plate, "tiles": tiles, "corners": ground(x0, y0, x1, y1),
+           "rect": [round(v, 1) for v in (x0, y0, x1, y1)],
+           "from": None if src is rec else label, "near": None}
+    tp = (rec.get("trace") or {}).get("trace_pt")
+    if tp and (rec.get("trace") or {}).get("plate") == plate:
+        px, py = [p[0] for p in tp], [p[1] for p in tp]
+        pad = max(1.0 * IN, 0.2 * max(max(px) - min(px), max(py) - min(py)))
+        near = [max(min(px) - pad, x0), max(min(py) - pad, y0), min(max(px) + pad, x1), min(max(py) + pad, y1)]
+        if near[2] - near[0] >= 10 and near[3] - near[1] >= 10:
+            out["near"] = [round(v, 1) for v in near]
+    return out
 
 
 def drawing_rect(rec: dict) -> list | None:
@@ -272,7 +331,7 @@ def summary(rec: dict, entries: list, areas: dict) -> dict:
     }
 
 
-def detail(rec: dict, entries: list, areas: dict) -> dict:
+def detail(rec: dict, entries: list, areas: dict, recs: dict) -> dict:
     q = rec.get("qa", {})
     line = line_of(rec)
     entry = review.find_for(entries, rec)
@@ -293,7 +352,7 @@ def detail(rec: dict, entries: list, areas: dict) -> dict:
         "corrections": {"shift_ft": fixes.get("shift_ft", 0.0), "vertical_scale": fixes.get("vertical_scale", 1.0)},
         "recorded": now, "uncorrected": base, "section_m": section_m(rec),
         "bounds": rec.get("bounds") or _bounds(rec),
-        "overlay": overlay(rec),
+        "overlay": overlay(rec, recs),
         "drawing": {"sha": rec["sheet_sha256"][:16], "member": rec.get("sheet_member") or "", "page": rec["page"],
                     "rot": plate.get("rotation", 0),
                     "rect": [round(v, 1) for v in rect]} if rect else None,
@@ -383,7 +442,7 @@ class Handler(BaseHTTPRequestHandler):
                 recs, entries, areas = self._context()
                 if q.get("key") not in recs:
                     return self._json({"error": "no such section"}, 404)
-                return self._json(detail(recs[q["key"]], entries, areas))
+                return self._json(detail(recs[q["key"]], entries, areas, recs))
             if url.path == "/api/job":
                 return self._json(job_state(q.get("id", "")))
             if url.path == "/img/plot":

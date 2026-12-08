@@ -785,6 +785,11 @@
 - The page asks the pipeline's own functions for a recheck (`compare`,
   `verdict`), on the record's own profile. Its numbers match `check`'s to
   the foot, so what the reviewer sees is what the record will say.
+- Show the reviewer the whole map, not the part round the pipeline's
+  line. The crop is fine while the line is nearly right, which is when the
+  reviewer needs it least. A section with no line and one whose line the
+  reviewer has just drawn had no plate at all, because the georeference
+  was kept with the line; a sister section's on the same map does.
 
 ## Sections drawn above the ground
 
