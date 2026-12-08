@@ -6,7 +6,8 @@
 
 Runs `bsgx check --id <id>` for each map in its own process, several at a
 time, then compares every section's record with what it was before: QA
-status, fit, polygons, share of area with a unit, units, faults. A change
+status, fit, polygons, share of area with a unit, units, faults, and where
+the map says it lies along its line (`map_match`). A change
 anywhere in the pipeline is scored on all maps, passing ones included (three
 of the regressions caught on 2026-12-07 were on maps that passed).
 

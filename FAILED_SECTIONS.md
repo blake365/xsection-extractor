@@ -1,7 +1,10 @@
 # Failed sections
 
-Why each section that fails QA fails, as of 2026-12-07 (after the review-queue
-work: lettering off scanned surfaces, constant offsets named, section scales,
+Why each section that fails QA fails. The diagnoses are as of 2026-12-07; the
+counts, the summary table and the rows marked 2026-12-08 were brought up to
+date on 2026-12-08 (drawings laid along their lines at their own length;
+three lines drawn by a reviewer). Written after the review-queue
+work (lettering off scanned surfaces, constant offsets named, section scales,
 units on M-180 and on scans, bodies taken to the deeper axis, renders that
 don't depend on history;
 the first version of this file, at 3f22d4a, covered 11 failures). It covers
@@ -12,8 +15,10 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 120 sections on 43 maps, 43 pass, 39 need review, 15 have no trace and 23
-fail. The counts rose on 2026-12-07 when a vision model began pointing out
+Of 177 sections, 58 pass, 57 need review, 27 have no trace and 35 fail
+(2026-12-08, all five sets; it was 120 sections on 43 maps before the New
+Jersey and New York and Great Smoky Mountains sets came in). The counts rose
+on 2026-12-07 when a vision model began pointing out
 section drawings the plates' own words hadn't given (`section.add_located`):
 twelve more were found on Bulletin 863 and GMS-13, none placed correctly yet,
 and they are not diagnosed below. Death Valley's are in
@@ -24,14 +29,22 @@ SMOKIES_BASELINE.md, not here.
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
 | Tuned areas (38 sections) | 21 | 10 | 0 | 7 |
-| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 16 | 3 | 4 | 8 |
-| Death Valley held-out (26 found of 28 printed) | 5 | 14 | 3 | 4 |
+| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 16 | 3 | 3 | 9 |
+| Death Valley held-out (26 found of 28 printed) | 5 | 15 | 3 | 3 |
 | New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 10 | 14 | 5 | 4 |
-| Great Smoky Mountains held-out (40 found of 63 printed; SMOKIES_BASELINE.md) | 6 | 14 | 16 | 13 |
+| Great Smoky Mountains held-out (40 found of 63 printed; SMOKIES_BASELINE.md) | 6 | 15 | 16 | 12 |
+
+Three of these moved on a line a reviewer drew (2026-12-08): PP 413 D (Death
+Valley) and PP 349-B B (Smokies) from fail to review, and Bulletin 908 B
+(Moab) from no trace to fail. I-2088 C (Moab) and PP 287 A (New Jersey and
+New York) went from review to pass when drawings were laid along their lines
+at their own length.
 
 Three of the fails were reviews until a review had to fit within 10 mm of
 map along its line and short of the end of the search: GMS-13 D (+800 m),
-Bulletin 841 C (−800 m) and PP 413 D (−730 m at 1:62,500).
+Bulletin 841 C (−800 m) and PP 413 D (−730 m at 1:62,500). PP 413 D is a
+review again on a line a reviewer drew (r 0.968, RMSE 474 ft at +160 m,
+limit ±156).
 
 QA recap (`check.py`): the section's land surface is compared with 3DEP along
 its trace. A pass needs shape correlation r ≥ 0.97 (0.90 at 1:100k and
@@ -50,6 +63,7 @@ offset).
 | Pisgah (2349) S2 | 0.787 | +670 m | 435 ft | +400 ft | 1,189 ft | Low relief, high, coarse |
 | Bulletin 863 (21035) B | −0.152 | +800 m | 310 ft | +80 ft | 555 ft | Map not georeferenced; low relief |
 | Bulletin 908 (21089) A | 0.013 | +780 m | 258 ft | −151 ft | 484 ft | Map not georeferenced; trace by line length |
+| Bulletin 908 (21089) B | 0.742 | +460 m | 387 ft | −172 ft | 1,781 ft | Line drawn by a reviewer (2026-12-08; it had no line); still off along it and in shape. Not diagnosed |
 | Bulletin 908 (21089) C | 0.335 | +800 m | 798 ft | −566 ft | 2,110 ft | Map not georeferenced; trace by line length |
 | Bulletin 908 (21089) E | 0.401 | −610 m | 585 ft | −63 ft | 1,976 ft | Map not georeferenced; trace by letter positions |
 
@@ -185,7 +199,7 @@ Moab held-out:
 |---|---|---|
 | I-2088 C | pass | Was a review (r 0.995, RMSE 63 ft, fitting best −230 m along the line, limit ±60): its line, from two letters, is 380 m longer than the drawing, which was stretched over it. Slid along the line at its own length (2026-12-08) it sits 280 m in: r 0.997, RMSE 50 ft at +10 m |
 | I-2088 D | pass | Was a fail (r 0.73, 1,330 ft high): its "line" was its own end letters on plate 2, the section's length apart. Letters over a section's ends are no longer taken for a line (`vtrace.vision_trace`); the line found on the map gives r 0.998, RMSE 47 ft at −10 m |
-| M-169 B | review | Drawn at 1:37,500, true scale ("reduced to 1:37,500" printed under it). Right shape (r 0.971) but 206 ft above 3DEP, unexplained: RMSE 208 ft, 32 without the offset. Trace 3.5% longer than the section; fits best −110 m; 450 ft of relief |
+| M-169 B | review | Drawn at 1:37,500, true scale ("reduced to 1:37,500" printed under it). Right shape (r 0.971) but 206 ft above 3DEP, unexplained: RMSE 208 ft, 32 without the offset. Trace 3.5% longer than the section; fits best −110 m; 450 ft of relief. Laid at its own length along the end of its line (2026-12-08) it fits at −40 m (limit ±60): r 0.977, RMSE 214 ft, 30 without the offset; the height is what holds it |
 | M-171 A | review | r 0.974, RMSE 81 ft (limit 79). Two label pockets are still on the surface, and the east third is drawn about 100 ft below 3DEP |
 | M-171 B | review | r 0.967, RMSE 154 ft; fits best +180 m (limit ±60); pixel trace 5% shorter than the section |
 
@@ -202,7 +216,8 @@ Black Mountain A passes; C-97-A B passes (r 0.986, +30 m). With renders that
 no longer depend on what was rendered before (LESSONS.md, "Rendering"), the
 bent-line tracer reaches C′ on C-97-A C, which passes (r 0.993, +20 m, RMSE
 160 ft), and OF-14-14 A passes (r 0.995, +40 m; it had fitted best at
-−110 m).
+−110 m). Laid at its own length, 470 m in on a line 870 m too long
+(2026-12-08), OF-14-14 A fits at +10 m with r 0.997 and RMSE 104 ft (124).
 
 ## Wider than any one section
 

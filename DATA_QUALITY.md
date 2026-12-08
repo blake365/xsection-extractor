@@ -316,9 +316,13 @@ checked.
 
 ### 8. Review sections are in the release
 
-34 of the 61 released sections are `review`, not `pass`. Filter on
-`QAStatus` where reliability matters. `bsgx review` is where a person
-gives a verdict on one (`ReviewStatus`); none has been given yet.
+47 of the 82 released sections are `review`, not `pass` (34 of 61 when
+this was written). Filter on `QAStatus` where reliability matters. `bsgx
+review` is where a person gives a verdict on one (`ReviewStatus`); none has
+been given yet. Each record under `out/` now also says where the map's
+colours put the section along its line (`map_match`; `tools/map_match.py`),
+which is in place on 11 of the reviews with a clear match; it is not in the
+release.
 
 A review section fits within 10 mm of map along its line and short of the
 end of the ±800 m search (a flat profile, which fits as well anywhere,

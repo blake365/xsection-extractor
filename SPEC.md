@@ -596,9 +596,12 @@ letters are the section's length apart, within 5%, and the drawn line
 between them couldn't be followed), `line of section length`, `label
 positions`, `folio strip on map face`, each with `+clipped` when cut at the
 map's edge, `+oriented by elevation` when the A/A′ order came from 3DEP, and
-`+part of line by elevation` when the drawing is 3% to 15% shorter than the
-line found on the map and was laid along the part of it starting at one end,
-the end chosen by 3DEP (the section line in the release is then that part).
+`+part of line by elevation` when the drawing is 1% to 15% shorter than the
+line found on the map and was laid at its own length along the part of it
+where it fits 3DEP best, at an end or between the ends (the section line in
+the release is then that part). That is done where the drawing fits there
+no worse than stretched over the whole line, and the fit reaches the review
+correlation.
 `line drawn by a reviewer` is a line a person placed on a map in place of
 any of these (§10.5).
 

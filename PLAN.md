@@ -23,6 +23,7 @@ re-editions of the same quad.
 | 3 | Read each section's frame: end labels, elevation axis, extent, VE | done (text layer and/or Tesseract) |
 | 4 | Put the trace on the ground: map-face corners → lon/lat, datum shift | done; traces on busy 1:100k scans still fail |
 | 5 | Self-check: section top surface vs 3DEP along the trace | done (`check`, `status`) |
+| 5a | Second checks from the page: the map's colours along the line against the section's top; unit names against the legend's colours and the map | recorded in every record as `map_match` and `name_check` (`mapmatch.py`, `namecheck.py`); measurements, no verdict uses them |
 | 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | vector sections done; scans and line drawings by segmentation (`regions.py`); folio strips by segmentation + vision-read labels and legends |
 | 7 | Review by a person; publish | `bsgx review`: a local page over every section, with accept or reject, a line drawn on a map and height corrections, kept in `reviews/decisions.json` and applied by `check` (its own tool, not part of backseat-admin) |
 
@@ -73,6 +74,12 @@ relief is under 0.25 in of paper and the RMSE is in limits, and in either
 case the offset is within 10 mm of map and short of the end of the search (a
 best fit at ±800 m is no fit); otherwise fail.
 Still to be tuned by looking at the plots.
+
+Before the verdict, a drawing 1% to 15% shorter than the line found for it
+is slid along the line at its own length and laid where it fits best, if it
+fits there no worse than stretched over the whole line (r at most 0.005
+lower, RMSE at most 5% higher) and r there is 0.85 or more
+(`check._part_of_line`, 2026-12-08).
 
 ### Pilot
 
@@ -1456,4 +1463,26 @@ and PP 349-A F (the map and 3DEP disagree), Bulletin 1181-L (names or
 legend colours off on B, C and D). Still open from this morning's list:
 300 dpi for thin units, folio hatching, the vision answer set, lines
 shorter than their drawing, and the repository has no remote.
+
+### 2026-12-08 (night): documents brought into step
+
+- `SPEC.md` §10.1: `+part of line by elevation` now says what the code
+  does (1% to 15% shorter, laid where it fits, no worse than stretched).
+- `PLAN.md`: stage 5a in the pipeline table (the two checks from the
+  page) and the own-length rule under the QA thresholds.
+- `README.md`: the two checks in "How it works".
+- `FAILED_SECTIONS.md`: counts for all 177 sections, the summary table
+  (three sections moved on a reviewer's lines, two on the own-length
+  rule), rows for Bulletin 908 B, M-169 B, OF-14-14 A and PP 413 D. Its
+  diagnoses are still those of 2026-12-07; the fails of the New Jersey
+  and New York and Smokies sets are in their baseline documents.
+- `DATA_QUALITY.md` issue 8: 47 of 82 released sections are reviews.
+- `CLAUDE.md`: recheck reports a map offset that moves and what "gone"
+  means; working style is to commit each finished milestone and never
+  push (Blake, 2026-12-08).
+
+Known to be stale and left: `README.md`'s held-out "pass or review: 80"
+could not be reproduced (the database gives 84 for those areas, three of
+them on a reviewer's lines), so only its pass count was changed; the
+baseline documents are records of first runs and are not updated.
 

@@ -130,7 +130,10 @@ left out, or credited differently, please open an issue.
    known size, or the plate is fitted to its latitude and longitude labels.
    The section's line is then traced on the map between its end labels.
 5. **Check.** 3DEP elevations along the line are compared with the section's
-   top edge.
+   top edge. Two more checks come from the sheet itself and are recorded
+   with each section: the map's colours along the line against the colours
+   along the section's top, and each unit name against the legend's colour
+   for it.
 6. **Units.** Polygons are matched to the map's legend by colour and label,
    and the legend's names are linked to Macrostrat, Geolex and the ICS time
    scale.

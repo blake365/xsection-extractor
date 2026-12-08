@@ -62,7 +62,9 @@ uv run python tools/name_check.py            # unit names against the legend's c
 
 After any change to the pipeline, run `tools/recheck.py`: it rechecks every
 map, passing ones included, and lists each section whose status, fit,
-polygons, named area or faults moved. No change means no line.
+polygons, named area, faults or map offset moved. No change means no line.
+A check that fails partway leaves its map with no sections in the database
+(`gone` in the list) until that map is checked again.
 
 `bsgx review` (`review.py`, `reviewui.py`, `review.html`) is how a person
 decides on a section: accept or reject it, draw its line on a map, or shift
@@ -146,5 +148,7 @@ numbers. Look at the plot.
 - **Licences:** record publisher and licence for every sheet. USGS work is
   public domain; state surveys vary. Nothing derived from a sheet whose licence
   is `unverified` gets published.
-- **Working style:** Blake drives milestone by milestone and commits explicitly.
-  Propose the next step; don't run ahead past the current milestone.
+- **Working style:** Blake drives milestone by milestone. Commit each
+  finished milestone on `main` without asking (recheck clean, `PLAN.md`
+  logged; a reviewer's `reviews/decisions.json` in its own commit); never
+  push. Propose the next step; don't run ahead past the current milestone.
