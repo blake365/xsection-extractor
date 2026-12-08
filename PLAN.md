@@ -865,3 +865,51 @@ Open from earlier sets: SIM-3151 B and D 200 ft off in height (not the map's
 corners); OF-90-25 A where the drawing has no surface line; PP 454-J C;
 OF-64-108; the twelve misplaced sections on Bulletin 863 and GMS-13.
 
+### 2026-12-07 (after the pick-up note): the baseline had hit the usage limit
+
+- Step 1 above started with I-2540-A and found the locator had no reply for
+  it at all. The New Jersey and New York baseline ran into the vision
+  model's 5-hour limit: 263 of its 379 replies were the limit notice, cached
+  as answers (NJNY_BASELINE.md, "Correction"). They are deleted.
+- `vision`: the notice raises `UsageLimit`, `bsgx check` exits with it and
+  `tools/recheck.py` names the maps; nothing is cached or recorded. Failed
+  calls are counted and printed. This closes the follow-up "count failed
+  vision calls".
+- `vision`: calls run with only the Read tool and none of the account's MCP
+  servers, skills or commands. About 10,000 tokens a call, from 100,000.
+- The baseline run again at its own code with the calls answered: 26 of 34
+  found, 1 pass, 7 review, 16 fail, 2 untraced (first reported as 24, 1, 5,
+  14, 4).
+- `section`: numbers under a SEA LEVEL label are tried as depths; one
+  reading per tick. I-2540-A's four sections are found. Six maps of the
+  other sets had sections cut off at or above sea level and now reach their
+  printed base (SIM-3151, GM 193-NE, GM 202-NE, GM 202-NW, PP 413, I-2201).
+- `vtrace.section_frames`: a section's ends are the median of the tiles'
+  readings. PP 454-J C fail to review; OF-64-108 C found and passes, E found
+  and fails.
+- All 44 maps, 129 sections: 44 pass, 43 review, 29 fail, 13 untraced
+  (9.3 min). Tuned 21/10/7/0; Moab 14/4/9/5; Death Valley 5/14/4/3 (26 of
+  28 found); New Jersey and New York 4/15/9/5 with PP 287's four mine
+  drawings (29 of 34 found).
+- Release rebuilt at d5db2d2: 55 public sections from 17 sources (21 pass,
+  34 review); 87 from 37 in the local build. The gain is the New Jersey
+  folios (13 strips with units now), PP 287 A and B, PP 237 A, PP 454-J C
+  and OF-64-108 C. DATA_QUALITY.md's per-section table is still the one
+  measured at 1703de5; its header says so.
+
+Next, on the New Jersey and New York set:
+
+1. Sections drawn above the ground: I-2540-A A, B, C colour the eroded
+   rocks above the land surface. Find the surface line inside the drawing.
+   Look at SIM 3491 and SIM 3542 first (2,250 to 3,540 ft high): the same
+   thing, or a scale misread.
+2. I-2540-A B and C take their lines from sheet 2's index map; D has none.
+   The lines are on sheet 1.
+3. Not found: three of PP 237's five, PP 287's third, Passaic's fifth strip.
+4. Mine drawings read as sections on PP 287 (four now).
+5. Blank paper under a drawing, inside its frame, comes out as a polygon
+   with no unit (I-2201 A, PP 413 B).
+6. Remeasure DATA_QUALITY.md's tables on the rebuilt release.
+
+Not checked: OF-64-108 A's RMSE went from 658 to 1,222 ft while its r rose
+from 0.63 to 0.89 (it failed before and fails now).

@@ -44,7 +44,7 @@ uv run bsgx release [--include-unverified] [--include-unidentified]
                                              # sections with no identified unit are held out by default
 uv run bsgx near --lat 39.58 --lon -107.19   # sections near a point, and what's beneath it
 
-uv run python tools/recheck.py [--area moab] # check every map in parallel (~6 min) and print what changed
+uv run python tools/recheck.py [--area moab] # check every map in parallel (~9 min) and print what changed
 ```
 
 After any change to the pipeline, run `tools/recheck.py`: it rechecks every
@@ -65,7 +65,9 @@ end letters and graticule labels on scans, and faults on scans and strips. `BSGX
 `OPENROUTER_API_KEY`), or `off`. `BSGX_VISION_MODEL` picks the model (default
 `sonnet`, or an OpenRouter id). Replies are cached under
 `~/bsg-cross/cache/vision/` by image + prompt + model, so reruns are free;
-changing the model re-asks.
+changing the model re-asks. If the subscription's usage limit is hit, `check`
+stops with "vision usage limit" and records nothing for that map; run it
+again after the reset. Don't edit pipeline code while a recheck is running.
 
 There is no test suite. Correctness is checked against the ground: `check`
 writes a QA plot (`~/bsg-cross/out/<ngmdb_id>/<sha16>/<label>.png`) of the

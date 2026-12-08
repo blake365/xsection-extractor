@@ -712,3 +712,52 @@
   about lowland ones. Held-out maps of the same kind as tuned ones are still
   worth running.
 
+## Vision calls and the usage limit
+
+- An error message is a reply. `claude -p` returns "You've hit your 5-hour
+  limit" as its result text with exit code 0. It was cached like an answer,
+  parsed to nothing, and read ever after as "nothing found": 263 of the 379
+  replies in the New Jersey and New York baseline. Check that a reply is an
+  answer before caching it, and stop the run when it is the limit notice.
+- "A rerun asks nothing new" proves no call failed only if failures aren't
+  cached. It was the check used to clear that baseline, and it passed.
+  Count the cached replies that parse to nothing instead; before this there
+  was 1 in 2,688.
+- Every `claude -p` call carried the account's MCP servers, skills and
+  commands: about 100,000 tokens of context to ask one question of one
+  image. `--tools Read --strict-mcp-config --disable-slash-commands` makes
+  it 10,000. That, not the number of calls, spent the window.
+- A baseline is one only if its questions were answered. A sign that they
+  weren't: every legend on a set reading as 0 units, and a locator finding
+  nothing on a sheet that is nothing but sections.
+- A model that corrects itself writes its first answer, then "Wait", then
+  the right one. Take the last complete JSON value in a reply, not the
+  first.
+- Don't edit pipeline code while `tools/recheck.py` runs. Each map's check
+  imports the code when it starts, so the run mixes two versions and its
+  diff can't be attributed. It cost two extra partial rechecks to separate.
+
+## Scales that count down from sea level
+
+- Many USGS sections label depth below sea level without a sign: 1000,
+  SEA LEVEL, 1000, 2000. Read as printed the values rise down the page, so
+  the axis stopped at sea level or above and the section was cut off there.
+  Six maps already in the tuned and held-out sets had this and nobody had
+  noticed, because the land surface fits either way: SIM-3151 (drawn to
+  −3,000 m, read to 0), GM 193-NE (to −1,500 ft), PP 413, I-2201, GM 202-NE
+  and GM 202-NW.
+- A deeper frame takes in whatever is under the drawing. On I-2201 A the
+  rocks stop at 1,700 ft and the scale runs to sea level; the blank paper
+  between is now a polygon with no unit, a quarter of the section's area.
+  Unit coverage fell on three sections for this reason and not because
+  anything is read worse.
+- Two readings of one tick label that differ (text layer and OCR, or two
+  OCR passes) can both sit on the fitted line. Keep one per tick, the round
+  one, or the misread throws the axis out.
+- A vision model's box for a long section comes back from several tiles,
+  each with its own idea of where the section ends, up to an inch and a
+  half out. Their union keeps the worst. The median of the ends that a tile
+  didn't cut is closer: PP 454-J C went from fail to review, r 0.75 to 0.93.
+- Some sections colour the rocks restored above the ground (I-2540-A). The
+  top of the colour isn't the land surface there; the surface is a line
+  through the drawing.

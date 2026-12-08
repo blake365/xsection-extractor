@@ -4,7 +4,19 @@ Known quality issues in the data `bsgx release` produces, as of 2026-12-07
 (first written at commit 44ecb4d; remeasured after the Moab maps, the
 review-queue work, units on scans, the Death Valley maps and the New Jersey
 folios, at 1703de5).
-Measured on the public release (39 sections from twelve USGS sources: the 14
+**The release was rebuilt at d5db2d2 and the tables below have not been
+remeasured.** It now holds 55 public sections from 17 sources (21 pass, 34
+review) and 87 from 37 in the local build. New in the public build: 11 more New
+Jersey folio strips, 13 in all (their legends had read as 0 units because
+the vision model's replies were usage-limit notices; NJNY_BASELINE.md,
+"Correction"; Raritan S6 has no unit now and is out),
+PP 287 A and B, PP 237 A, PP 454-J C and OF-64-108 C. Changed: sections on
+SIM-3151, PP 413, I-2201, GM 193-NE, GM 202-NE and GM 202-NW are deeper,
+because scales that count down from sea level without a sign are read now;
+unit coverage fell on I-2201 A (95 to 74%) and PP 413 B (77 to 51%), where
+the added depth is blank paper or unlabelled.
+
+The tables were measured on the public release at 1703de5 (39 sections from twelve USGS sources: the 14
 Asheville-area folio sections, two Raritan folio strips, I-2088, C-97-A, and
 seven Death Valley sheets; `~/bsg-cross/release`) and, for other kinds of
 sheet, on the local not-for-distribution build with everything in it (82
@@ -265,6 +277,12 @@ depended on what had been rendered before it (LESSONS.md, "Rendering"), so
 adding a step could re-ask the model about an image it had already answered.
 Renders are now the same every time, and `tools/recheck.py` on all 35 maps
 gives the same records run after run.
+
+A reply could also be no answer at all. Until d5db2d2 a usage-limit notice
+from the model's service was cached like an answer and read as "nothing
+found"; 263 such replies sat in the cache for two hours on 2026-12-07, all
+for the New Jersey and New York maps. None of the other sets' replies were
+affected (LESSONS.md, "Vision calls and the usage limit").
 
 ### 11. Smaller issues
 

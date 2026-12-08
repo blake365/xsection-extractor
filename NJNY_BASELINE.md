@@ -9,6 +9,12 @@ change for them. Moab and Death Valley, the first two held-out sets, have
 been tuned on since (MOAB_BASELINE.md, DEATHVALLEY_BASELINE.md). Later fixes
 are scored against this.
 
+**Correction, found the same evening.** That run hit the vision model's
+5-hour usage limit: 263 of its 379 replies were the limit notice, cached as
+answers. The result table and "what went wrong" below describe that broken
+run. The honest baseline, from the same code with the calls answered, is in
+"Correction" at the end; score later fixes against that.
+
 ## How the set was chosen
 
 New York was surveyed with Death Valley (three areas, 14 USGS maps with
@@ -159,3 +165,101 @@ OF-90-467 A has no unit on any polygon. Fourteen sections that pass or need
 review are held out of the public release for it; only Raritan S4 and S6 are
 in, with symbols and no names.
 
+## Correction: the baseline run had hit the usage limit
+
+The vision model runs on a subscription through `claude -p`. Five
+minutes into the run the 5-hour window was spent, and from 16:53 to
+17:05 every call came back with the text "You've hit your 5-hour limit" in
+place of an answer. The pipeline cached it like any reply: 263 of the run's
+379. It parsed to nothing, so 263 questions (where the sections are on a
+plate, what a legend says, what the strips' labels read, where a line's
+letters are) were answered "nothing here", for good. The second run, which
+"asked nothing new and changed nothing", was reading those from the cache;
+it proved nothing.
+
+Found when I-2540-A's four sections, each 38 in long and plain to see,
+turned out to have no reply from the locator at all.
+
+Fixed in d5db2d2: the notice stops the run and is never cached, and the
+263 were deleted. The same commit cuts each call from about 100,000 tokens
+of context to 10,000 (the account's MCP servers and skills rode along on
+every one), which is why the window ran out.
+
+### The baseline, run again
+
+Code at 9611e3a (the baseline's) with only the vision fix, on the ten maps:
+
+| | As first reported | With the calls answered |
+|---|---|---|
+| Found, of 34 printed | 24 | 26 |
+| Pass | 1 | 1 |
+| Review | 5 | 7 |
+| Fail | 14 | 16 |
+| Needs trace | 4 | 2 |
+| Mine drawings on PP 287, not map sections | 3, untraced | 4: 1 fails, 3 untraced |
+
+What the limit had hidden:
+
+- PP 287's district map: A and B found and in review. The first run found
+  neither.
+- SIM 3542: a line for both sections (both fail, far above the ground).
+- Units: every folio legend had read as 0 units. With answers most folio
+  strips have named units (13 of the 15 read now), and PP 237 B has five.
+- I-2540-A: still nothing found, but for a real reason (below).
+
+What it had not: the folios' sea level (failure 1 above) and the two
+born-digital sheets sitting 2,200 ft high are as reported.
+
+### State at d5db2d2
+
+With the folio fix and the changes below:
+
+| | Baseline, corrected | Now |
+|---|---|---|
+| Found, of 34 printed | 26 | 29 |
+| Pass | 1 | 4 |
+| Review | 7 | 15 |
+| Fail | 16 | 8 |
+| Needs trace | 2 | 2 |
+
+(and PP 287's four mine drawings: 1 fails, 3 untraced)
+
+| Map | Printed | Found | Result |
+|---|---|---|---|
+| PP 237 | 5 | 2 | A review (r 0.982, RMSE 223 ft at −120 m); B fails (r 0.75, +420 m) |
+| SIM 3491 | 3 | 3 | A and C fail, 2,250 and 2,300 ft above the ground; B no line |
+| SIM 3542 | 2 | 2 | both fail, 2,660 and 3,540 ft above the ground |
+| OF-90-467 | 1 | 1 | review (r 0.993); no unit read on it |
+| PP 638 | 0 | 0 | correct |
+| PP 287 | 3 | 2 | A review (r 0.974, RMSE 43 ft), B review (r 0.900); four mine drawings |
+| Folio 157 Passaic | 5 | 4 | 4 review; the fifth strip isn't read |
+| Folio 161 Franklin Furnace | 5 | 5 | 2 pass, 3 review |
+| Folio 191 Raritan | 6 | 6 | 2 pass, 4 review |
+| I-2540-A | 4 | 4 | A, B, C fail, 1,700 to 2,100 ft above the ground; D no line |
+
+I-2540-A's sections are found now. Two things had stopped them:
+
+- Their scales count down from sea level without a sign: 5000, SEA LEVEL,
+  5,000, 10,000 to 25,000 ft at the left end, metres at the right. Read as
+  printed the values rise down the page and no axis fits. Numbers under a
+  SEA LEVEL label are now tried as depths (`section._depths_below_sea_level`).
+- A misread of one label ("20,060" beside "20,000") put a value that isn't
+  a tick on the fitted line and the axis was thrown out. One reading is kept
+  per tick.
+
+They fail on what the drawing is: at 1:100,000 with no vertical
+exaggeration, the rocks eroded off the Highlands are drawn in above the
+ground, in colour, up to 8,000 ft. The top of the colour is not the land
+surface. B and C also took their lines from sheet 2, where the only "map"
+is the index of sources; the lines are on sheet 1.
+
+Left on this set, by how many sections:
+
+1. **Drawn above the ground (3, perhaps 7).** I-2540-A A, B, C. SIM 3491
+   and SIM 3542 sit 2,250 to 3,540 ft high at r 0.04 to 0.61, which looks
+   like the same thing or a scale misread; not looked at yet.
+2. **Not found (5).** Three of PP 237's five, PP 287's third, Passaic's
+   fifth strip.
+3. **No line (2).** SIM 3491 B, I-2540-A D.
+4. **Lines from the wrong sheet (2).** I-2540-A B and C.
+5. **Mine drawings read as sections (4).** PP 287 plates 3, 7, 10, 12.

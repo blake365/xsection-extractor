@@ -301,3 +301,10 @@ Since then a review has to fit within 10 mm of map along its line and short
 of the end of the search. PP 413 D (−730 m) fails under it: Death Valley is
 4 pass, 13 review, 4 fail, 3 untraced.
 
+Later the same day (d5db2d2), from work on the New Jersey and New York set:
+a located section's ends are the median of what the tiles gave, and scales
+that count down from sea level without a sign are read. PP 454-J C went
+from fail to review (r 0.75 to 0.93, RMSE 205 ft at −210 m); OF-64-108 C
+was found and passes, and E was found and fails. Death Valley is 5 pass, 14
+review, 4 fail, 3 untraced, 26 of 28 found. PP 413 B and I-2201 A are drawn
+to sea level or below and were cut off above it; they reach their base now.
