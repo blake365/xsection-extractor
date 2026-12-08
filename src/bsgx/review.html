@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section review</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+  :root { --bg:#f7f5f0; --panel:#fffdf8; --ink:#222; --muted:#6b6b6b; --line:#ddd6c8; --soft:#efeadf;
+          --pass:#2f855a; --review:#c27c0e; --fail:#b4412f; --none:#6b7280; --accent:#b4412f; --ground:#1b1b1b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151515; --panel:#1d1d1d; --ink:#e8e6e1; --muted:#9a968e; --line:#333; --soft:#262626;
+            --pass:#5fbf8a; --review:#e0a33a; --fail:#e06a55; --none:#9ca3af; --accent:#e06a55; --ground:#f0f0f0; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         background:var(--bg); color:var(--ink); }
+  #app { display:grid; grid-template-columns: 330px minmax(0,1fr); height:100vh; }
+  #side { border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; background:var(--panel); }
+  #side header { padding:12px 14px 8px; border-bottom:1px solid var(--line); }
+  #side h1 { font-size:15px; margin:0 0 2px; }
+  .muted { color:var(--muted); } .small { font-size:12px; }
+  #filters { padding:8px 14px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { border:1px solid var(--line); background:none; color:inherit; border-radius:999px; padding:2px 9px;
+          font:inherit; font-size:12px; cursor:pointer; }
+  .chip.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  select, input, textarea, button { font:inherit; color:inherit; }
+  select, input[type=number], textarea { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:4px 6px; }
+  #list { overflow:auto; flex:1; }
+  .row { padding:8px 14px; border-bottom:1px solid var(--line); cursor:pointer; display:grid;
+         grid-template-columns: 1fr auto; gap:2px 8px; }
+  .row:hover { background:var(--soft); } .row.sel { background:var(--soft); box-shadow: inset 3px 0 0 var(--accent); }
+  .row .name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tag { font-size:11px; border-radius:4px; padding:1px 6px; color:#fff; white-space:nowrap; }
+  .qa_pass { background:var(--pass); } .qa_review { background:var(--review); } .qa_fail { background:var(--fail); }
+  .needs_trace, .error { background:var(--none); }
+  .mark { font-size:11px; border:1px solid var(--line); border-radius:4px; padding:0 5px; white-space:nowrap; }
+  .mark.accept { border-color:var(--pass); color:var(--pass); } .mark.reject { border-color:var(--fail); color:var(--fail); }
+  .mark.stale, .mark.pending { border-color:var(--review); color:var(--review); }
+  #main { overflow:auto; padding:16px 20px 90px; }
+  #main h2 { font-size:19px; margin:0 0 2px; }
+  section.card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-top:14px; }
+  section.card h3 { font-size:13px; margin:0 0 8px; text-transform:none; }
+  ul.reasons { margin:6px 0 0; padding-left:18px; }
+  table.fit { border-collapse:collapse; margin-top:8px; }
+  table.fit td, table.fit th { padding:2px 14px 2px 0; text-align:right; font-variant-numeric: tabular-nums; }
+  table.fit th { font-weight:500; color:var(--muted); } table.fit td:first-child, table.fit th:first-child { text-align:left; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; margin-top:10px; }
+  .controls label { display:flex; gap:6px; align-items:center; }
+  button.btn { border:1px solid var(--line); background:var(--bg); border-radius:6px; padding:4px 10px; cursor:pointer; }
+  button.btn:hover { border-color:var(--ink); } button.btn:disabled { opacity:.5; cursor:default; }
+  button.primary { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  #chart { width:100%; height:260px; display:block; }
+  #map { height:440px; border-radius:6px; }
+  .vtx { width:14px; height:14px; border-radius:50%; background:#fff; border:3px solid #b4412f; cursor:grab; }
+  .vtx.end { width:22px; height:22px; font:700 11px/16px sans-serif; text-align:center; color:#b4412f; }
+  img.plate { max-width:100%; max-height:520px; border:1px solid var(--line); border-radius:4px; background:#fff; display:block; }
+  #bar { position:fixed; left:330px; right:0; bottom:0; background:var(--panel); border-top:1px solid var(--line);
+         padding:10px 20px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  #bar textarea { flex:1; min-width:220px; height:34px; resize:vertical; }
+  .verdict { display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .verdict button { border:0; background:none; padding:6px 12px; cursor:pointer; }
+  .verdict button.on[data-v=accept] { background:var(--pass); color:#fff; }
+  .verdict button.on[data-v=reject] { background:var(--fail); color:#fff; }
+  .verdict button.on[data-v=""] { background:var(--soft); }
+  #msg { min-width:120px; }
+  .warn { color:var(--review); } .err { color:var(--fail); }
+  details summary { cursor:pointer; }
+  @media (max-width: 900px) { #app { grid-template-columns: 1fr; height:auto; } #side { max-height:40vh; } #bar { left:0; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <header>
+      <h1>Section review</h1>
+      <div class="muted small" id="counts"></div>
+    </header>
+    <div id="filters"></div>
+    <div id="list"></div>
+  </aside>
+  <main id="main"><p class="muted">Loading…</p></main>
+</div>
+<div id="bar" hidden>
+  <div class="verdict" id="verdict">
+    <button data-v="accept" title="a">Accept</button><button data-v="reject" title="r">Reject</button><button data-v="">No verdict</button>
+  </div>
+  <textarea id="note" placeholder="Note (why, what you compared)"></textarea>
+  <button class="btn primary" id="save">Save</button>
+  <span id="msg" class="small muted"></span>
+</div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const STATUS = {qa_pass: "pass", qa_review: "review", qa_fail: "fail", needs_trace: "no line", error: "error"};
+const ORDER = {qa_review: 0, qa_fail: 1, needs_trace: 2, qa_pass: 3};
+// "Geologic Atlas of the United States Folio GF-157" is "Folio GF-157" in a list
+const short = s => { const w = String(s || "").split(/\s+/); return w.length > 3 ? w.slice(-2).join(" ") : w.join(" "); };
+const fmt = (v, d = 0) => v == null ? "–" : Number(v).toFixed(d);
+const api = async (path, body) => {
+  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  const j = await r.json();
+  if (!r.ok || j.error) throw new Error(j.error || r.statusText);
+  return j;
+};
+
+const S = { items: [], filter: {status: "all", done: "todo", area: "all"}, key: null, d: null,
+            line: null, lineTouched: false, shift: 0, vs: 1, tried: null, verdict: "", dirty: false, timer: null };
+let map = null, markers = [];
+
+// ---------- queue ----------
+async function loadQueue(keep) {
+  const q = await api("/api/queue");
+  S.items = q.items.sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9) || a.series.localeCompare(b.series) || a.label.localeCompare(b.label));
+  S.orphans = q.orphans; S.file = q.file;
+  drawFilters(); drawList();
+  if (!keep) { const first = visible()[0] || S.items[0]; if (first) open(first.key); }
+}
+function decided(it) { return it.verdict || (it.corrected && !it.pending && !it.stale && it.given); }
+function visible() {
+  const f = S.filter;
+  return S.items.filter(it => (f.status === "all" || it.status === f.status) &&
+    (f.area === "all" || it.areas.includes(f.area)) &&
+    (f.done === "all" || (f.done === "todo" ? !it.verdict : f.done === "done" ? !!it.verdict : (it.stale || it.pending))));
+}
+function drawFilters() {
+  const n = k => S.items.filter(it => it.status === k).length;
+  const areas = [...new Set(S.items.flatMap(it => it.areas))].sort();
+  const chip = (group, value, text) => `<button class="chip ${S.filter[group] === value ? "on" : ""}" data-g="${group}" data-v="${value}">${text}</button>`;
+  $("#filters").innerHTML =
+    chip("status", "all", `all ${S.items.length}`) + chip("status", "qa_review", `review ${n("qa_review")}`) +
+    chip("status", "qa_fail", `fail ${n("qa_fail")}`) + chip("status", "needs_trace", `no line ${n("needs_trace")}`) +
+    chip("status", "qa_pass", `pass ${n("qa_pass")}`) + `<span style="flex-basis:100%"></span>` +
+    chip("done", "todo", "to decide") + chip("done", "done", "decided") + chip("done", "attn", "needs another look") + chip("done", "all", "both") +
+    `<span style="flex-basis:100%"></span><select id="area"><option value="all">every area</option>${areas.map(a => `<option ${S.filter.area === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>`;
+  $("#filters").querySelectorAll(".chip").forEach(b => b.onclick = () => { S.filter[b.dataset.g] = b.dataset.v; drawFilters(); drawList(); });
+  $("#area").onchange = e => { S.filter.area = e.target.value; drawList(); };
+  const done = S.items.filter(it => it.verdict).length;
+  $("#counts").textContent = `${done} of ${S.items.length} decided` + (S.orphans.length ? ` · ${S.orphans.length} decision(s) with no section now` : "");
+  $("#counts").title = S.orphans.map(o => `${o.series} ${o.label}: ${o.verdict || "corrections"} (${o.date})`).join("\n");
+}
+function drawList() {
+  const rows = visible();
+  $("#list").innerHTML = rows.map(it => `
+    <div class="row ${it.key === S.key ? "sel" : ""}" data-k="${esc(it.key)}">
+      <div class="name" title="${esc(it.series)}: ${esc(it.title)}">${esc(short(it.series))} ${esc(it.label)}</div>
+      <span class="tag ${it.status}">${STATUS[it.status] || it.status}</span>
+      <div class="muted small">${it.r == null ? "not placed" : `r ${fmt(it.r, 3)} · RMSE ${fmt(it.rmse_ft)} ft · ${fmt(it.offset_m)} m`}</div>
+      <div>${it.verdict ? `<span class="mark ${it.verdict}">${it.verdict}ed</span>` : ""}
+           ${it.stale ? `<span class="mark stale" title="${esc(it.stale)}">changed</span>` : ""}
+           ${it.pending ? `<span class="mark pending">not applied</span>` : it.corrected ? `<span class="mark">corrected</span>` : ""}</div>
+    </div>`).join("") || `<p class="muted" style="padding:14px">Nothing matches these filters.</p>`;
+  $("#list").querySelectorAll(".row").forEach(r => r.onclick = () => open(r.dataset.k));
+}
+
+// ---------- one section ----------
+async function open(key) {
+  if (S.dirty && !confirm("Leave this section without saving your changes?")) return;
+  S.key = key; drawList();
+  $("#main").innerHTML = `<p class="muted">Loading…</p>`; $("#bar").hidden = true;
+  let d;
+  try { d = await api("/api/section?key=" + encodeURIComponent(key)); }
+  catch (e) { $("#main").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  S.d = d; S.line = d.line_edit ? d.line_edit.map(p => p.slice()) : []; S.lineTouched = false;
+  S.shift = d.corrections.shift_ft; S.vs = d.corrections.vertical_scale; S.tried = d.recorded;
+  S.verdict = d.given || ""; S.dirty = false;
+  draw();
+}
+function draw() {
+  const d = S.d, q = new URLSearchParams();
+  const dr = d.drawing;
+  const drawingUrl = w => `/img/page?id=${d.ngmdb_id}&sha=${dr.sha}&member=${encodeURIComponent(dr.member)}&page=${dr.page}&rot=${dr.rot}&rect=${dr.rect.join(",")}&w=${w}`;
+  $("#main").innerHTML = `
+    <h2>${esc(d.series)} ${esc(d.label)}–${esc(d.label)}′ <span class="tag ${d.status}">${STATUS[d.status]}</span></h2>
+    <div class="muted">${esc(d.title)} · ${d.year} · 1:${Number(d.scale).toLocaleString()} · line by ${esc(d.method || "nobody yet")} · surface by ${esc(d.surface_method || "?")}</div>
+    ${d.reasons.length ? `<ul class="reasons">${d.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+    ${d.stale ? `<p class="warn">Reviewed ${esc(d.date)} (${esc(d.given)}ed), but ${esc(d.stale)}. The verdict doesn't count until you save it again.</p>` : ""}
+    ${d.pending ? `<p class="warn">Corrections are saved but this record was made without them. <button class="btn" id="recheck">Run the check now</button></p>` : ""}
+    <section class="card">
+      <h3>Land surface against 3DEP</h3>
+      <svg id="chart"></svg>
+      <div id="fit"></div>
+      <div class="controls">
+        <label>Add to heights <input type="number" id="shift" step="10" style="width:90px" value="${S.shift}"> ft</label>
+        <label>Vertical scale × <input type="number" id="vs" step="0.01" min="0.2" max="5" style="width:80px" value="${S.vs}"></label>
+        <button class="btn" id="unbias" title="Shift heights by the mean difference from 3DEP">Remove the constant offset</button>
+        <button class="btn" id="resetH">Reset heights</button>
+      </div>
+    </section>
+    <section class="card">
+      <h3>Line on the ground</h3>
+      <div class="controls" style="margin:0 0 8px">
+        <label>Base <select id="base"><option value="topo">USGS topo</option><option value="img">USGS imagery</option><option value="osm">OpenStreetMap</option></select></label>
+        ${d.overlay ? `<label>Plate <input type="range" id="op" min="0" max="100" value="70"></label>` : `<span class="muted small">No georeferenced plate to lay over the map for this section.</span>`}
+        <button class="btn" id="flip">Reverse direction</button>
+        <button class="btn" id="resetL">Reset line</button>
+        <span class="muted small" id="linehint"></span>
+      </div>
+      <div id="map"></div>
+      <p class="muted small" style="margin:6px 0 0">Drag a point to move it. Click the line to add a point; double-click a point to remove it. The line runs from the drawing's left end (A) to its right (A′).</p>
+    </section>
+    <section class="card">
+      <h3>The drawing as printed</h3>
+      ${dr ? `<a href="${drawingUrl(5000)}" target="_blank"><img class="plate" src="${drawingUrl(1800)}" alt="section drawing"></a>` : `<p class="muted">No drawing position in this record.</p>`}
+      ${d.has_plot ? `<details style="margin-top:10px"><summary>The pipeline's own QA plot</summary><img class="plate" style="margin-top:8px" src="/img/plot?key=${encodeURIComponent(d.key)}&t=${Date.now()}"></details>` : ""}
+      ${d.overlay ? `<details style="margin-top:10px"><summary>The map plate round the line</summary><img class="plate" style="margin-top:8px" loading="lazy" src="/img/page?id=${d.ngmdb_id}&plate=${encodeURIComponent(d.overlay.plate)}&rect=${d.overlay.rect.join(",")}&w=2400"></details>` : ""}
+    </section>`;
+  $("#bar").hidden = false; $("#note").value = d.note || ""; setVerdict(S.verdict); $("#msg").textContent = "";
+  $("#shift").oninput = e => { S.shift = Number(e.target.value) || 0; changed(); };
+  $("#vs").oninput = e => { S.vs = Number(e.target.value) || 1; changed(); };
+  $("#resetH").onclick = () => { S.shift = 0; S.vs = 1; $("#shift").value = 0; $("#vs").value = 1; changed(); };
+  $("#unbias").onclick = () => {
+    const m = S.tried && S.tried.metrics; if (!m) return;
+    S.shift = Math.round(S.shift - m.bias_at_best_offset_ft); $("#shift").value = S.shift; changed();
+  };
+  $("#flip").onclick = () => { if (S.line.length > 1) { S.line.reverse(); S.lineTouched = true; drawLine(); changed(); } };
+  $("#resetL").onclick = () => { S.line = S.d.line_edit ? S.d.line_edit.map(p => p.slice()) : []; S.lineTouched = false; drawLine(); changed(); };
+  if ($("#recheck")) $("#recheck").onclick = async () => { const r = await api("/api/recheck", {key: d.key}); watch(r.job); };
+  drawFit(); drawChart(); drawMap();
+}
+function setVerdict(v) {
+  S.verdict = v;
+  $("#verdict").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+}
+$("#verdict").querySelectorAll("button").forEach(b => b.onclick = () => { setVerdict(b.dataset.v); S.dirty = true; });
+$("#note").oninput = () => { S.dirty = true; };
+
+function changed() {
+  S.dirty = true;
+  clearTimeout(S.timer);
+  S.timer = setTimeout(tryIt, 350);
+}
+function lineForServer() {
+  // the reviewer's line only if they have one: an untouched pipeline line stays the pipeline's
+  if (S.lineTouched || S.d.line_is_reviewers) return S.line.length >= 2 ? S.line : null;
+  return null;
+}
+async function tryIt() {
+  const d = S.d, line = lineForServer();
+  if (!line && !d.recorded.profile) { S.tried = {status: "needs_trace", reasons: ["no line yet"], profile: null}; drawFit(); drawChart(); return; }
+  $("#msg").textContent = line && S.lineTouched ? "asking 3DEP…" : "";
+  try {
+    S.tried = await api("/api/try", {key: d.key, line, shift_ft: S.shift, vertical_scale: S.vs});
+    $("#msg").textContent = "";
+  } catch (e) { $("#msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  drawFit(); drawChart();
+}
+function drawFit() {
+  const d = S.d, a = d.uncorrected || d.recorded, b = S.tried || {};
+  const row = (name, f) => `<tr><td>${name}</td><td>${f(a)}</td><td>${f(b)}</td></tr>`;
+  const m = (x, k, dg) => x && x.metrics ? fmt(x.metrics[k], dg) : "–";
+  $("#fit").innerHTML = `<table class="fit">
+    <tr><th></th><th>As the pipeline read it</th><th>With your changes</th></tr>
+    ${row("Status", x => x && x.status ? `<span class="tag ${x.status}">${STATUS[x.status] || x.status}</span>` : "–")}
+    ${row("Shape match r", x => m(x, "corr_at_best_offset", 3))}
+    ${row("RMSE, ft", x => m(x, "rmse_at_best_offset_ft"))}
+    ${row("Fits best at, m along", x => m(x, "best_offset_m"))}
+    ${row("Constant offset, ft", x => m(x, "bias_at_best_offset_ft"))}
+    ${row("Without it, ft", x => m(x, "rmse_unbiased_at_best_offset_ft"))}
+    ${row("Relief, ft", x => m(x, "dem_relief_ft"))}
+    ${row("Drawing ÷ line length", x => x && x.length_ratio ? fmt(x.length_ratio, 3) : "–")}
+  </table>` + (b.reasons && b.reasons.length ? `<div class="muted small" style="margin-top:4px">${b.reasons.map(esc).join("; ")}</div>` : "");
+}
+function drawChart() {
+  const svg = $("#chart"), t = S.tried && S.tried.profile, base = (S.d.uncorrected || S.d.recorded).profile;
+  const W = svg.clientWidth || 900, H = 260, L = 58, R = 10, T = 10, B = 28;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const p = t || base;
+  if (!p) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" opacity=".6">Place the line on the map below to compare with the ground.</text>`; return; }
+  const xs = p.distance_m, all = [...p.dem_ft, ...p.section_ft].filter(v => v != null);
+  let lo = Math.min(...all), hi = Math.max(...all); const pad = 0.08 * (hi - lo || 100); lo -= pad; hi += pad;
+  const X = v => L + (v - xs[0]) / (xs[xs.length - 1] - xs[0]) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const path = (dx, ys) => { let s = "", pen = false; ys.forEach((v, i) => { if (v == null) { pen = false; return; } s += (pen ? "L" : "M") + X(dx[i]).toFixed(1) + " " + Y(v).toFixed(1); pen = true; }); return s; };
+  const step = niceStep((hi - lo) / 5), ticks = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
+  const km = xs[xs.length - 1] / 1000, kstep = niceStep(km / 8), kt = [];
+  for (let v = 0; v <= km; v += kstep) kt.push(v);
+  svg.innerHTML =
+    ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".7">${v.toLocaleString()}</text>`).join("") +
+    kt.map(v => `<text x="${X(v * 1000)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${+v.toFixed(2)} km</text>`).join("") +
+    (base && t && base !== t && base.section_ft.length === xs.length ? `<path d="${path(xs, base.section_ft)}" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>` : "") +
+    `<path d="${path(xs, p.dem_ft)}" fill="none" stroke="var(--ground)" stroke-width="1.6"/>` +
+    `<path d="${path(xs, p.section_ft)}" fill="none" stroke="var(--accent)" stroke-width="1.4"/>` +
+    `<g font-size="11" fill="currentColor"><rect x="${L + 8}" y="${T + 4}" width="14" height="2" fill="var(--ground)"/><text x="${L + 26}" y="${T + 9}">3DEP ground</text>
+       <rect x="${L + 108}" y="${T + 4}" width="14" height="2" fill="var(--accent)"/><text x="${L + 126}" y="${T + 9}">drawing's surface${S.dirty ? ", with your changes" : ""}</text>
+       <text x="${L + 6}" y="${T + 24}" opacity=".7">ft</text></g>`;
+}
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = (raw || 1) / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+
+// ---------- map ----------
+const tiles = (id, url, attribution, maxzoom) => ({[id]: {type: "raster", tileSize: 256, tiles: [url], attribution, maxzoom}});
+function drawMap() {
+  const d = S.d;
+  if (map) { map.remove(); map = null; } markers = [];
+  map = new maplibregl.Map({ container: "map", doubleClickZoom: false,
+    style: { version: 8, sources: {
+        ...tiles("topo", "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}", "USGS The National Map", 16),
+        ...tiles("img", "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}", "USGS The National Map", 16),
+        ...tiles("osm", "https://tile.openstreetmap.org/{z}/{x}/{y}.png", "© OpenStreetMap contributors", 19) },
+      layers: [{id: "topo", type: "raster", source: "topo"},
+               {id: "img", type: "raster", source: "img", layout: {visibility: "none"}},
+               {id: "osm", type: "raster", source: "osm", layout: {visibility: "none"}}] } });
+  map.addControl(new maplibregl.NavigationControl({showCompass: false}));
+  const b = d.bounds, pts = (d.line || []).concat(d.overlay ? d.overlay.corners : []);
+  if (pts.length) map.fitBounds(pts.reduce((bb, p) => bb.extend(p), new maplibregl.LngLatBounds(pts[0], pts[0])), {padding: 50, animate: false});
+  else if (b) map.fitBounds([[b.west, b.south], [b.east, b.north]], {padding: 30, animate: false});
+  map.on("load", () => {
+    if (d.overlay) {
+      map.addSource("plate", {type: "image", url: `/img/page?id=${d.ngmdb_id}&plate=${encodeURIComponent(d.overlay.plate)}&rect=${d.overlay.rect.join(",")}&w=2400`, coordinates: d.overlay.corners});
+      map.addLayer({id: "plate", type: "raster", source: "plate", paint: {"raster-opacity": 0.7, "raster-fade-duration": 0}});
+    }
+    if (b) { map.addSource("bounds", {type: "geojson", data: {type: "Feature", geometry: {type: "LineString", coordinates: [[b.west, b.north], [b.east, b.north], [b.east, b.south], [b.west, b.south], [b.west, b.north]]}}});
+             map.addLayer({id: "bounds", type: "line", source: "bounds", paint: {"line-color": "#555", "line-width": 1, "line-dasharray": [3, 3]}}); }
+    map.addSource("was", {type: "geojson", data: lineGeo(d.line || [])});
+    map.addLayer({id: "was", type: "line", source: "was", paint: {"line-color": "#1d4ed8", "line-width": 2, "line-dasharray": [2, 2]}});
+    map.addSource("line", {type: "geojson", data: lineGeo(S.line)});
+    map.addLayer({id: "line", type: "line", source: "line", paint: {"line-color": "#b4412f", "line-width": 3}});
+    drawLine();
+  });
+  map.on("click", e => {
+    const p = [round6(e.lngLat.lng), round6(e.lngLat.lat)];
+    if (S.line.length < 2) { S.line.push(p); S.lineTouched = true; drawLine(); if (S.line.length === 2) changed(); return; }
+    const hit = nearestSegment(e.point);
+    if (hit != null) { S.line.splice(hit + 1, 0, p); S.lineTouched = true; drawLine(); changed(); }
+  });
+  $("#base").onchange = e => ["topo", "img", "osm"].forEach(id => map.setLayoutProperty(id, "visibility", id === e.target.value ? "visible" : "none"));
+  if ($("#op")) $("#op").oninput = e => map.getLayer("plate") && map.setPaintProperty("plate", "raster-opacity", e.target.value / 100);
+}
+const round6 = v => Math.round(v * 1e6) / 1e6;
+const lineGeo = pts => ({type: "Feature", geometry: {type: "LineString", coordinates: pts.length > 1 ? pts : []}});
+function nearestSegment(pt) {
+  let best = null, bd = 10;   // pixels
+  for (let i = 0; i + 1 < S.line.length; i++) {
+    const a = map.project(S.line[i]), b = map.project(S.line[i + 1]);
+    const dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy || 1;
+    const t = Math.max(0, Math.min(1, ((pt.x - a.x) * dx + (pt.y - a.y) * dy) / len2));
+    const dist = Math.hypot(pt.x - (a.x + t * dx), pt.y - (a.y + t * dy));
+    if (dist < bd) { bd = dist; best = i; }
+  }
+  return best;
+}
+function drawLine() {
+  if (!map || !map.getSource("line")) return;
+  map.getSource("line").setData(lineGeo(S.line));
+  markers.forEach(m => m.remove()); markers = [];
+  S.line.forEach((p, i) => {
+    const el = document.createElement("div"), end = i === 0 || i === S.line.length - 1;
+    el.className = "vtx" + (end ? " end" : ""); if (end) el.textContent = i === 0 ? "A" : "A′";
+    const m = new maplibregl.Marker({element: el, draggable: true}).setLngLat(p).addTo(map);
+    m.on("drag", () => { const ll = m.getLngLat(); S.line[i] = [round6(ll.lng), round6(ll.lat)]; map.getSource("line").setData(lineGeo(S.line)); });
+    m.on("dragend", () => { S.lineTouched = true; changed(); });
+    el.addEventListener("dblclick", ev => { ev.stopPropagation(); if (S.line.length > 2) { S.line.splice(i, 1); S.lineTouched = true; drawLine(); changed(); } });
+    el.addEventListener("click", ev => ev.stopPropagation());
+    markers.push(m);
+  });
+  const hint = $("#linehint");
+  if (hint) hint.textContent = S.line.length === 0 ? "Click the map where the drawing's left end (A) is." : S.line.length === 1 ? "Now click its right end (A′)." :
+    S.lineTouched ? "Your line (red). The pipeline's is dashed blue." : S.d.line_is_reviewers ? "A reviewer's line." : "The pipeline's line. Move a point to make it yours.";
+}
+
+// ---------- save ----------
+$("#save").onclick = save;
+async function save() {
+  const d = S.d;
+  $("#save").disabled = true; $("#msg").textContent = "saving…";
+  try {
+    const r = await api("/api/decide", {key: d.key, verdict: S.verdict || null, note: $("#note").value, line: lineForServer(), shift_ft: S.shift, vertical_scale: S.vs});
+    S.dirty = false;
+    if (r.job) { watch(r.job); } else { $("#msg").textContent = "saved"; await loadQueue(true); await open(d.key); $("#msg").textContent = "saved"; }
+  } catch (e) { $("#msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  $("#save").disabled = false;
+}
+async function watch(job) {
+  const key = S.key, id = S.d.ngmdb_id;
+  for (;;) {
+    const j = await api("/api/job?id=" + encodeURIComponent(job));
+    if (j.state === "running") { $("#msg").textContent = `saved; running the check with your corrections (${j.seconds} s)…`; await new Promise(r => setTimeout(r, 2000)); continue; }
+    await loadQueue(true);
+    const again = S.items.find(it => it.key === key) || S.items.find(it => it.ngmdb_id === id);
+    if (again) await open(again.key);
+    $("#msg").innerHTML = j.state === "done" ? "saved and rechecked" : `<span class="err">the check failed: ${esc(j.log)}</span>`;
+    return;
+  }
+}
+document.addEventListener("keydown", e => {
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  const rows = visible(), i = rows.findIndex(it => it.key === S.key);
+  if (e.key === "j" && rows[i + 1]) open(rows[i + 1].key);
+  if (e.key === "k" && rows[i - 1]) open(rows[i - 1].key);
+  if (e.key === "a") { setVerdict("accept"); S.dirty = true; }
+  if (e.key === "r") { setVerdict("reject"); S.dirty = true; }
+  if (e.key === "s") save();
+});
+window.addEventListener("beforeunload", e => { if (S.dirty) { e.preventDefault(); e.returnValue = ""; } });
+loadQueue().catch(e => { $("#main").innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

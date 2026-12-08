@@ -761,3 +761,27 @@
 - Some sections colour the rocks restored above the ground (I-2540-A). The
   top of the colour isn't the land surface there; the surface is a line
   through the drawing.
+
+## The review tool
+
+- A decision belongs to a drawing, not a letter. Letters change between
+  runs ("?" one day, "C" the next), so `reviews/decisions.json` matches an
+  entry by map, sheet, page and where the drawing is on the page (its frame,
+  or a folio strip's ends).
+- A correction and a verdict age differently. A reviewer's line or height
+  is an input: `check` applies it every run, so it survives changes to the
+  code that finds lines. A verdict is about what the reviewer saw: it is
+  stored with the section's numbers and stops counting when the line has
+  moved over a millimetre of map or the RMSE by over 15%.
+- Don't fork from a process that has used pyproj. The review server started
+  `bsgx check` with `subprocess.Popen`, and the child died with a segfault
+  and no output: PROJ registers an at-fork handler that closes its SQLite
+  handles, and it crashes in the child. It only happened after a request
+  that had used PROJ, so the first test passed. `close_fds=False` lets
+  Python use `posix_spawn`, which doesn't fork.
+- A child's output to a file is buffered, so a child that is killed leaves
+  an empty log. Set `PYTHONUNBUFFERED` and report the exit code; "-11 and
+  printed nothing" pointed straight at the crash report.
+- The page asks the pipeline's own functions for a recheck (`compare`,
+  `verdict`), on the record's own profile. Its numbers match `check`'s to
+  the foot, so what the reviewer sees is what the record will say.

@@ -27,6 +27,7 @@ from shapely.ops import unary_union
 
 from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
+from . import review
 from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image
 from .units import OLD_AGE_NAMES
 
@@ -63,7 +64,7 @@ GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length":
           "line_letters": "line of section length with OCR'd end letters",
           "vision_labels": "line traced between end letters read by a vision model",
           "vision_letters": "straight line between end letters read by a vision model",
-          "folio_strip": "folio strip on map face"}
+          "folio_strip": "folio strip on map face", "reviewer": "line drawn by a reviewer"}
 
 
 def software_version() -> str:
@@ -94,6 +95,8 @@ def rgb_text(rgb) -> str | None:
 
 def georeference_method(method: str) -> str:
     parts = (method or "").split("+")
+    if "reviewer" in parts:   # in place of whatever the pipeline found (a folio strip's own line, or none)
+        return GEOREF["reviewer"]
     out = GEOREF.get(parts[0], parts[0].replace("_", " "))
     if "clipped" in parts:
         out += "+clipped"
@@ -350,7 +353,9 @@ XS_FIELDS = [("CrossSections_ID", str), ("CrossSection", str), ("SectionUID", st
              ("PrintedVerticalExaggeration", float), ("SheetSHA256", str), ("SheetPage", int),
              ("ExtractionMethod", str), ("GeoreferenceMethod", str), ("DatumTransformation", str),
              ("QAStatus", str), ("QACorrelation", float), ("QARmseMeters", float), ("QABiasMeters", float),
-             ("QAOffsetMeters", float), ("QAReliefMeters", float), ("ImageFile", str), ("ImageXMin", float),
+             ("QAOffsetMeters", float), ("QAReliefMeters", float), ("ReviewStatus", str), ("ReviewDate", str),
+             ("ReviewNote", str), ("ReviewerHeightShiftMeters", float), ("ReviewerVerticalScale", float),
+             ("ImageFile", str), ("ImageXMin", float),
              ("ImageXMax", float), ("ImageYMin", float), ("ImageYMax", float), ("Licence", str),
              ("LicenceVerified", bool), ("Credit", str), ("SoftwareVersion", str), ("SpecVersion", str)]
 DMU_FIELDS = [("DescriptionOfMapUnits_ID", str), ("MapUnit", str), ("Name", str), ("FullName", str), ("Age", str),
@@ -557,6 +562,8 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
 
         status = {"qa_pass": "pass", "qa_review": "review"}.get(q := rec["qa"]["status"], q)
         qa = rec["qa"]
+        rv = rec.get("_review") or {}
+        fixed = (rec.get("scales") or {}).get("reviewer") or {}
         xs = {"CrossSections_ID": f"XS{idx}", "CrossSection": letter, "SectionUID": uid,
               "Label": f"{rec['label']}–{rec['label']}′", "SrsID": srs, "CartographicLinesID": cal,
               "LengthMeters": round(L, 1), "MapScale": int(m["scale"]), "VerticalDatum": "source sea level",
@@ -567,7 +574,14 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
               "DatumTransformation": rec["datum"].get("transform"), "QAStatus": status,
               "QACorrelation": round(qa["corr_at_best_offset"], 3), "QARmseMeters": s["rmse_m"],
               "QABiasMeters": round(qa["bias_ft"] * FT, 1), "QAOffsetMeters": float(qa["best_offset_m"]),
-              "QAReliefMeters": round(qa["dem_relief_ft"] * FT, 1), "ImageFile": f"images/{fid}.png",
+              "QAReliefMeters": round(qa["dem_relief_ft"] * FT, 1),
+              # what a person decided and changed (SPEC §10.5); null where nobody has looked
+              "ReviewStatus": "accepted" if rv.get("verdict") == "accept" else None,
+              "ReviewDate": rv.get("date") if rv.get("verdict") else None,
+              "ReviewNote": (rv.get("note") or None) if rv.get("verdict") else None,
+              "ReviewerHeightShiftMeters": round(fixed["shift_ft"] * FT, 1) if fixed.get("shift_ft") else None,
+              "ReviewerVerticalScale": fixed["vertical_scale"] if fixed.get("vertical_scale", 1.0) != 1.0 else None,
+              "ImageFile": f"images/{fid}.png",
               "ImageXMin": img["extent"]["d0"], "ImageXMax": img["extent"]["d1"],
               "ImageYMin": img["extent"]["z_bottom"], "ImageYMax": img["extent"]["z_top"],
               "Licence": licence, "LicenceVerified": verified, "Credit": credit, "SoftwareVersion": version,
@@ -598,6 +612,8 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
                                               "DatumTransformation", "SoftwareVersion")},
             "QA": {k: xs[k] for k in ("QAStatus", "QACorrelation", "QARmseMeters", "QABiasMeters", "QAOffsetMeters",
                                       "QAReliefMeters")} | {"Reference": "DAS3"},
+            "Review": {k: xs[k] for k in ("ReviewStatus", "ReviewDate", "ReviewNote", "ReviewerHeightShiftMeters",
+                                          "ReviewerVerticalScale")},
             "Licence": licence, "LicenceVerified": verified, "Credit": credit,
         }
         (root / "sections" / f"{fid}.json").write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")))
@@ -636,8 +652,15 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
     by_map: dict[int, list[dict]] = {}
     skipped = 0
     held: list[str] = []
+    decisions = review.load()
+    rejected: list[str] = []
     for r in rows:
         rec = json.loads(Path(r["record_path"]).read_text())
+        # A reviewer's verdict, while it still describes the section (review.py).
+        rec["_review"] = review.standing(decisions, rec)
+        if rec["_review"]["verdict"] == "reject":
+            rejected.append(f"ngmdb:{rec['ngmdb_id']}:{rec['label']}")
+            continue
         lic = conn.execute("SELECT licence FROM sheets WHERE sha256 = ?", (rec["sheet_sha256"],)).fetchone()
         if not include_unverified and (lic is None or lic["licence"] in UNVERIFIED):
             skipped += 1
@@ -648,6 +671,8 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
             held.append(f"ngmdb:{rec['ngmdb_id']}:{rec['label']}")
             continue
         by_map.setdefault(rec["ngmdb_id"], []).append(rec)
+    if rejected:
+        log(f"left out, rejected by a reviewer: {', '.join(sorted(rejected))}")
     if held:
         log(f"held out, no map unit identified on any polygon: {', '.join(sorted(held))}")
     out.mkdir(parents=True, exist_ok=True)

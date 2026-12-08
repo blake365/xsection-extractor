@@ -63,6 +63,9 @@ def _page(conn: sqlite3.Connection, rec: dict) -> pymupdf.Page:
 
 
 def _line_lonlat(rec: dict) -> list[list[float]]:
+    placed = rec["trace"].get("line_lonlat_nad83")
+    if placed:   # drawn by a reviewer, from the drawing's left end (review.py)
+        return [[round(float(a), 6), round(float(b), 6)] for a, b in placed]
     pts = np.array(rec["trace"]["trace_pt"], dtype=float)
     lon, lat = PageToLonLat(rec["map_face"]["corners_pt"], rec["bounds"],
                             rec["map_face"].get("corners_lonlat"))(pts[:, 0], pts[:, 1])
@@ -281,8 +284,12 @@ def publish(conn: sqlite3.Connection, statuses: tuple[str, ...] = ("qa_pass", "q
     ).fetchall()
     products, features = [], []
     links = UnitLinks()
+    from . import review
+    decisions = review.load()
     for r in rows:
         rec = json.loads(Path(r["record_path"]).read_text())
+        if review.standing(decisions, rec)["verdict"] == "reject":
+            continue    # rejected by a reviewer (review.py)
         prod = build_product(conn, rec, out, links)
         (out / "sections" / f"{prod['id']}.json").write_text(json.dumps(prod, separators=(",", ":")))
         products.append(prod)

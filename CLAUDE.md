@@ -43,6 +43,7 @@ uv run bsgx release [--include-unverified] [--include-unidentified]
                                              # the open data release (SPEC.md): GeoPackage per map, JSON, images;
                                              # sections with no identified unit are held out by default
 uv run bsgx near --lat 39.58 --lon -107.19   # sections near a point, and what's beneath it
+uv run bsgx review [--status]                # a local page to accept, reject or correct sections (127.0.0.1:8765)
 
 uv run python tools/recheck.py [--area moab] # check every map in parallel (~9 min) and print what changed
 ```
@@ -50,6 +51,15 @@ uv run python tools/recheck.py [--area moab] # check every map in parallel (~9 m
 After any change to the pipeline, run `tools/recheck.py`: it rechecks every
 map, passing ones included, and lists each section whose status, fit,
 polygons, named area or faults moved. No change means no line.
+
+`bsgx review` (`review.py`, `reviewui.py`, `review.html`) is how a person
+decides on a section: accept or reject it, draw its line on a map, or shift
+and rescale its heights, with the 3DEP check rerun as they go. Decisions are
+kept in `reviews/decisions.json`, curated like `sources/sheets.json`. A line
+or height correction is an input to the pipeline: `check` applies it on every
+run. A verdict is tied to the numbers it was given on and stops counting when
+the section's line or fit has moved since. `release` and `publish` leave out
+rejected sections.
 
 `publish/index.html` is a static viewer over the published files (open it from
 disk). Product schema: `bsgx.section/1`, documented in `publish.py`.
@@ -80,7 +90,8 @@ numbers. Look at the plot.
   (downloaded PDFs, one directory per NGMDB id; untrusted input, never
   executed), `cache/` (NGMDB and 3DEP JSON replies), `out/` (records + plots).
 - In the repo, curated: `areas/<slug>.json` (area bboxes), `sources/sheets.json`
-  (sheet download URLs with publisher and licence, verified in code on fetch).
+  (sheet download URLs with publisher and licence, verified in code on fetch),
+  `reviews/decisions.json` (a reviewer's verdicts and corrections).
 
 ## Pipeline (src/bsgx)
 

@@ -173,6 +173,40 @@ def publish(
 
 
 @app.command()
+def review(
+    port: int = typer.Option(8765, help="Port on 127.0.0.1."),
+    browser: bool = typer.Option(True, "--open/--no-open", help="Open the page in a browser."),
+    status: bool = typer.Option(False, "--status", help="Print the decisions and how they stand; don't serve."),
+):
+    """Look at sections and decide on them: accept, reject, move the line, fix
+    the heights. Decisions are kept in reviews/decisions.json."""
+    from . import review as rv
+    from . import reviewui
+
+    if not status:
+        reviewui.serve(port, browser)
+        return
+    entries = rv.load()
+    recs = reviewui.records(db.connect())
+    matched = set()
+    for rec in recs.values():
+        e = rv.find_for(entries, rec)
+        if not e:
+            continue
+        matched.add(id(e))
+        st = rv.standing(entries, rec)
+        fixes = ", ".join(k for k in st["corrections"]) or "-"
+        print(f"{rec['map']['series'][:34]:34} {rec['label']:3} {rec['qa']['status']:11} "
+              f"{(st['verdict'] or ('(' + (e.get('verdict') or 'no verdict') + ')')):12} corrections: {fixes}"
+              + (f"  STALE: {st['stale']}" if st["stale"] else ""))
+    for e in entries:
+        if id(e) not in matched:
+            print(f"{(e.get('series') or '')[:34]:34} {e.get('label') or '?':3} no section at that place now "
+                  f"({e.get('verdict') or 'corrections only'}, {e.get('date')})")
+    print(f"{len(entries)} decision(s) in {rv.DECISIONS}")
+
+
+@app.command()
 def release(
     out: Path = typer.Option(None, help="Output directory (default ~/bsg-cross/release, or release-local "
                                        "with --include-unverified)."),

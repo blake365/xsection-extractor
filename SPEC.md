@@ -314,6 +314,7 @@ metadata, provenance and QA.
 | QAStatus | `pass` or `review` (§10.3) |
 | ImageXMin, ImageXMax, ImageYMin, ImageYMax | the image's extent in the section frame (also in its world file) |
 | QACorrelation, QARmseMeters, QABiasMeters, QAOffsetMeters, QAReliefMeters | §10.3 |
+| ReviewStatus, ReviewDate, ReviewNote, ReviewerHeightShiftMeters, ReviewerVerticalScale | what a person decided and changed (§10.5); null where nobody has looked |
 | ImageFile | `images/<SectionUID file name>.png` |
 | Licence, LicenceVerified, Credit | §11 |
 | SoftwareVersion | extraction software and version, e.g. `xsection-extractor 0.1 (c128376)` |
@@ -482,6 +483,13 @@ sections of a map (S2 doesn't pass QA), so join on `SectionUID`.
     "QAReliefMeters": 1646.6,
     "Reference": "DAS3"
   },
+  "Review": {
+    "ReviewStatus": null,
+    "ReviewDate": null,
+    "ReviewNote": null,
+    "ReviewerHeightShiftMeters": null,
+    "ReviewerVerticalScale": null
+  },
   "Licence": "public domain (USGS)",
   "LicenceVerified": true,
   "Credit": "Keith, Arthur, 1907, Pisgah folio, North Carolina-South Carolina. U.S. Geological Survey, Geologic Atlas of the United States Folio GF-147"
@@ -591,6 +599,8 @@ map's edge, `+oriented by elevation` when the A/A′ order came from 3DEP, and
 `+part of line by elevation` when the drawing is 3% to 15% shorter than the
 line found on the map and was laid along the part of it starting at one end,
 the end chosen by 3DEP (the section line in the release is then that part).
+`line drawn by a reviewer` is a line a person placed on a map in place of
+any of these (§10.5).
 
 ### 10.2 Unit assignment and legend reading
 
@@ -673,6 +683,29 @@ thrusts), so their geometry is a polyline following the drawing. Strokes that ru
 land-surface profile) are never faults, nor are half-arrows beside a fault
 (counted in `MotionArrows`).
 
+### 10.5 Review by a person
+
+`QAStatus` is a machine's verdict and stays one. What a person decided about
+a section is beside it:
+
+| Field | Meaning |
+|---|---|
+| ReviewStatus | `accepted` when a reviewer looked at the section as released and accepted it; null when nobody has, or when the section's line or fit has changed since they did |
+| ReviewDate | the day of that verdict (ISO 8601) |
+| ReviewNote | the reviewer's note, if any |
+| ReviewerHeightShiftMeters | metres a reviewer added to every elevation of the section (a sea level read in the wrong place); null if none |
+| ReviewerVerticalScale | factor a reviewer applied to elevations about sea level (a vertical scale read wrong); null if none |
+
+A reviewer's line shows as `GeoreferenceMethod` `line drawn by a reviewer`.
+The QA numbers are always those of the section as released, corrections
+included.
+
+A section a reviewer rejected is not released, whatever its `QAStatus`. A
+section that fails the 3DEP check is not released either, accepted or not:
+acceptance doesn't override the check (open question, §15). Consumers that
+need a person's word SHOULD use `ReviewStatus` = `accepted`; most sections
+have none.
+
 ## 11. Licences and attribution
 
 - Each section carries the source's licence (`Licence`), whether it has been
@@ -739,6 +772,12 @@ Known quality issues in the released data are in `DATA_QUALITY.md`.
 6. **Section frame origin for sections printed B′–B.** The frame always runs
    from the first-named end; whether to keep the printed left-to-right order
    instead is open.
+7. **Sections a reviewer accepts that fail the check.** Some fail for what
+   the drawing is, not for where it was put (I-2540-A colours the rocks
+   eroded off above the ground, so its top isn't the land surface). They
+   are not released now (§10.5). Releasing them on a person's word would
+   need `fail` as a `QAStatus` value, or a way to say the check doesn't
+   apply.
 
 ## References
 

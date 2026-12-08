@@ -24,7 +24,7 @@ re-editions of the same quad.
 | 4 | Put the trace on the ground: map-face corners → lon/lat, datum shift | done; traces on busy 1:100k scans still fail |
 | 5 | Self-check: section top surface vs 3DEP along the trace | done (`check`, `status`) |
 | 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | vector sections done; scans and line drawings by segmentation (`regions.py`); folio strips by segmentation + vision-read labels and legends |
-| 7 | Review queue in backseat-admin; publish | statuses recorded (`needs_trace`, `qa_review`); no UI |
+| 7 | Review by a person; publish | `bsgx review`: a local page over every section, with accept or reject, a line drawn on a map and height corrections, kept in `reviews/decisions.json` and applied by `check` (its own tool, not part of backseat-admin) |
 
 ### How each stage copes with each kind of plate
 
@@ -913,3 +913,47 @@ Next, on the New Jersey and New York set:
 
 Not checked: OF-64-108 A's RMSE went from 658 to 1,222 ft while its r rose
 from 0.63 to 0.89 (it failed before and fails now).
+
+### 2026-12-07 (night): the review tool
+
+Stage 7 was a review queue inside backseat-admin and had no UI. It is its
+own tool now, in this repo: `bsgx review`.
+
+- A local page (127.0.0.1:8765) over every section, 129 now: reviews first,
+  then fails, sections with no line, and passes. For each: the drawing as
+  printed, its land surface against 3DEP, and its line on a USGS topo map
+  with the map plate laid over it by the pipeline's georeference.
+- A reviewer can accept or reject with a note; drag the line's points, add
+  and remove them, reverse it, or draw one where there is none; add feet to
+  the heights or rescale them about sea level. The 3DEP check reruns as
+  they go (`check.compare` and `verdict` on the record's own profile), so
+  the page shows the status the record will have.
+- `reviews/decisions.json` holds the decisions (`review.py`). An entry is
+  matched to a drawing by map, sheet, page and place on the page, not by
+  letter. Corrections are pipeline inputs: `check` applies a reviewer's
+  line (in place of finding one, on both the quadrangle and folio paths)
+  and height on every run; saving one from the page runs `bsgx check` on
+  the map. A verdict is stored with the numbers it was given on and stops
+  counting when the line moves over 1 mm of map or the RMSE over 15%.
+- `release` and `publish` leave out rejected sections. The release carries
+  `ReviewStatus`, `ReviewDate`, `ReviewNote`, `ReviewerHeightShiftMeters`
+  and `ReviewerVerticalScale` (SPEC.md §10.5), and `GeoreferenceMethod`
+  `line drawn by a reviewer`.
+- Tested through the server: a height fix with an accept on Passaic S1
+  (RMSE 264 to 167 ft, verdict holds after the recheck), a drawn line on
+  I-2540-A D (untraced to a checked record and back), an accept and a
+  reject in a test release. All undone: the decisions file is empty.
+  `tools/recheck.py` with no decisions: 0 of 129 sections changed.
+- Not tested: dragging on the map by hand. The page was only looked at in
+  a headless browser (it renders; the plate overlay and line handles show).
+
+Decided here and open to change: a section that fails the 3DEP check isn't
+released even when a reviewer accepts it (SPEC.md §15, question 7), and an
+accepted review keeps `QAStatus` `review` with `ReviewStatus` `accepted`
+beside it.
+
+The release hasn't been rebuilt with the new fields.
+
+Next: use it. The 43 reviews first; then the 13 with no line, which need
+one drawn; then fails. Pipeline work left on the New Jersey and New York
+set is as listed in the entry above.

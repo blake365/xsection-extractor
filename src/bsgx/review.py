@@ -1,0 +1,195 @@
+"""What a person decided about a section: reviews/decisions.json.
+
+The 3DEP check sorts sections into pass, review, fail and untraced, and that
+is as far as a machine's word goes. A reviewer looks at one and does up to
+three things:
+
+- a verdict, `accept` or `reject`, with a note;
+- a line: where the section runs on the ground, drawn on a map (NAD83
+  longitude and latitude, from the drawing's left end to its right);
+- a height: feet to add to every elevation (a sea level read wrong), and a
+  factor on elevations about sea level (a vertical scale read wrong).
+
+The line and the height are corrections. They are inputs to the pipeline:
+`check` applies them every time it runs, so a corrected section stays
+corrected when the code that reads it changes. The verdict is about what the
+reviewer saw: it is kept with the numbers the section had then (`seen`), and
+it stops counting when the section's line or fit has moved since (`stale`),
+until someone looks again.
+
+A decision belongs to a drawing, not a letter. Letters change between runs
+(a section read as "?" one day and "C" the next), so an entry is matched by
+map, sheet, page and where the drawing is on the page.
+
+The file is curated and version-controlled, like sources/sheets.json.
+"""
+
+import datetime
+import json
+import math
+from pathlib import Path
+
+from .config import REPO_ROOT
+
+DECISIONS = REPO_ROOT / "reviews" / "decisions.json"
+IN = 72.0
+VERDICTS = ("accept", "reject")
+
+
+def load(path: Path = DECISIONS) -> list[dict]:
+    if not path.exists():
+        return []
+    return json.loads(path.read_text()).get("decisions", [])
+
+
+def save(entries: list[dict], path: Path = DECISIONS) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    entries = sorted(entries, key=lambda e: (e["ngmdb_id"], e["sheet_sha256"], e["page"], e.get("label") or ""))
+    path.write_text(json.dumps({"version": 1, "decisions": entries}, indent=1, ensure_ascii=False) + "\n")
+
+
+def place(section: dict) -> dict:
+    """Where a section's drawing is on its page: its frame, or for a folio
+    strip (no frame; it lies along its own line) the ends of the strip."""
+    if section.get("frame_pt"):
+        return {"frame_pt": [round(float(v), 1) for v in section["frame_pt"]]}
+    if section.get("trace_pt") and section.get("surface_method") == "folio_strip":
+        return {"ends_pt": [[round(float(v), 1) for v in p] for p in (section["trace_pt"][0], section["trace_pt"][-1])]}
+    return {}
+
+
+def same_place(a: dict, b: dict) -> bool:
+    if a.get("frame_pt") and b.get("frame_pt"):
+        (ax0, ay0, ax1, ay1), (bx0, by0, bx1, by1) = a["frame_pt"], b["frame_pt"]
+        w = min(ax1, bx1) - max(ax0, bx0)
+        h = min(ay1, by1) - max(ay0, by0)
+        if w <= 0 or h <= 0:
+            return False
+        smaller = min((ax1 - ax0) * (ay1 - ay0), (bx1 - bx0) * (by1 - by0))
+        return w * h >= 0.5 * smaller
+    if a.get("ends_pt") and b.get("ends_pt"):
+        def apart(p, q):
+            return math.hypot(p[0] - q[0], p[1] - q[1])
+        (a0, a1), (b0, b1) = a["ends_pt"], b["ends_pt"]
+        return max(apart(a0, b0), apart(a1, b1)) <= 0.3 * IN or max(apart(a0, b1), apart(a1, b0)) <= 0.3 * IN
+    return False
+
+
+def find(entries: list[dict], ngmdb_id: int, sha: str, page: int, where: dict, label: str | None = None,
+         member: str | None = None) -> dict | None:
+    """The entry for the drawing at `where` on a page of a sheet (and, in a
+    sheet that is several files, which file). With nowhere to match on, the
+    letter decides."""
+    mine = [e for e in entries if e["ngmdb_id"] == ngmdb_id and e["sheet_sha256"] == sha and e["page"] == page
+            and (e.get("sheet_member") or None) == (member or None)]
+    for e in mine:
+        if where and e.get("where") and same_place(e["where"], where):
+            return e
+    if not where and label:
+        return next((e for e in mine if e.get("label") == label), None)
+    return None
+
+
+def find_for(entries: list[dict], rec: dict) -> dict | None:
+    return find(entries, rec["ngmdb_id"], rec["sheet_sha256"], rec["page"], place(rec.get("section", {})),
+                rec.get("label"), rec.get("sheet_member"))
+
+
+def corrections(entry: dict | None) -> dict:
+    """The corrections an entry carries, without the ones that change nothing."""
+    c = (entry or {}).get("corrections") or {}
+    out = {}
+    if c.get("line_lonlat") and len(c["line_lonlat"]) >= 2:
+        out["line_lonlat"] = [[float(a), float(b)] for a, b in c["line_lonlat"]]
+    if c.get("shift_ft"):
+        out["shift_ft"] = float(c["shift_ft"])
+    if c.get("vertical_scale") and abs(float(c["vertical_scale"]) - 1.0) > 1e-6:
+        out["vertical_scale"] = float(c["vertical_scale"])
+    return out
+
+
+def fingerprint(rec: dict, line: list | None = None) -> dict:
+    """The numbers a verdict was given on."""
+    q = rec.get("qa", {})
+    ends = line or (rec.get("trace") or {}).get("lonlat_nad83")
+    return {
+        "status": q.get("status"),
+        "r": round(q["corr_at_best_offset"], 3) if "corr_at_best_offset" in q else None,
+        "rmse_ft": round(q["rmse_at_best_offset_ft"], 1) if "rmse_at_best_offset_ft" in q else None,
+        "offset_m": q.get("best_offset_m"),
+        "bias_ft": round(q["bias_ft"], 1) if "bias_ft" in q else None,
+        "ends": [[round(float(a), 5), round(float(b), 5)] for a, b in (ends[0], ends[-1])] if ends else None,
+    }
+
+
+def _metres(p, q) -> float:
+    lat = math.radians((p[1] + q[1]) / 2)
+    return math.hypot((p[0] - q[0]) * 111_320 * math.cos(lat), (p[1] - q[1]) * 110_540)
+
+
+def stale(entry: dict, rec: dict) -> str | None:
+    """Why an entry's verdict no longer describes the section, or None.
+
+    The line may move a millimetre of map (50 m at least) and the RMSE by 15%
+    (15 ft at least) before the verdict needs another look."""
+    seen, now = entry.get("seen") or {}, fingerprint(rec)
+    if not seen:
+        return None
+    if (seen.get("ends") is None) != (now["ends"] is None):
+        return "it had no line when reviewed and has one now" if now["ends"] else "it had a line when reviewed and has none now"
+    if seen.get("ends") and now["ends"]:
+        scale = (rec.get("map") or {}).get("scale") or 24_000
+        limit = max(50.0, 0.001 * scale)
+        a, b = seen["ends"], now["ends"]
+        moved = min(max(_metres(a[0], b[0]), _metres(a[1], b[1])), max(_metres(a[0], b[1]), _metres(a[1], b[0])))
+        if moved > limit:
+            return f"its line has moved {moved:.0f} m since it was reviewed"
+    if seen.get("rmse_ft") is not None and now["rmse_ft"] is not None:
+        if abs(now["rmse_ft"] - seen["rmse_ft"]) > max(15.0, 0.15 * seen["rmse_ft"]):
+            return f"its RMSE was {seen['rmse_ft']:.0f} ft when reviewed and is {now['rmse_ft']:.0f} ft now"
+    return None
+
+
+def standing(entries: list[dict], rec: dict) -> dict:
+    """How a section stands with its reviewer: the verdict if it still holds,
+    why not if it doesn't, and the corrections in force."""
+    e = find_for(entries, rec)
+    if not e:
+        return {"verdict": None, "note": "", "stale": None, "corrections": {}, "date": None}
+    why = stale(e, rec) if e.get("verdict") else None
+    return {"verdict": e.get("verdict") if not why else None, "given": e.get("verdict"), "note": e.get("note", ""),
+            "stale": why, "corrections": corrections(e), "date": e.get("date")}
+
+
+def decide(entries: list[dict], rec: dict, verdict: str | None, note: str, fixes: dict, seen: dict) -> dict:
+    """Record a decision on a section's drawing, replacing any earlier one.
+    An entry with no verdict, note or correction is removed."""
+    if verdict not in VERDICTS + (None,):
+        raise ValueError(f"verdict must be one of {VERDICTS} or None")
+    old = find_for(entries, rec)
+    if old:
+        entries.remove(old)
+    entry = {
+        "ngmdb_id": rec["ngmdb_id"], "sheet_sha256": rec["sheet_sha256"],
+        "sheet_member": rec.get("sheet_member"), "page": rec["page"],
+        "label": rec.get("label"), "series": (rec.get("map") or {}).get("series"),
+        "where": place(rec.get("section", {})),
+        "verdict": verdict, "note": (note or "").strip(),
+        "corrections": corrections({"corrections": fixes}),
+        "seen": seen, "date": datetime.date.today().isoformat(),
+    }
+    if entry["verdict"] or entry["note"] or entry["corrections"]:
+        entries.append(entry)
+    return entry
+
+
+def along(line: list, t) -> tuple:
+    """Longitude and latitude at fractions `t` of a line's length."""
+    import numpy as np
+    from pyproj import Geod
+
+    pts = np.asarray(line, dtype=float)
+    _, _, d = Geod(ellps="GRS80").inv(pts[:-1, 0], pts[:-1, 1], pts[1:, 0], pts[1:, 1])
+    cum = np.concatenate([[0.0], np.cumsum(d)])
+    at = np.asarray(t, dtype=float) * cum[-1]
+    return np.interp(at, cum, pts[:, 0]), np.interp(at, cum, pts[:, 1])

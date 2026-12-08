@@ -23,6 +23,7 @@ import matplotlib
 import numpy as np
 import pymupdf
 from shapely.affinity import scale as shapely_scale
+from shapely.affinity import translate as shapely_translate
 from shapely.ops import substring
 from shapely.geometry import LineString, Point, Polygon
 
@@ -35,6 +36,7 @@ from .dem import sample_ft  # noqa: E402
 from .folio import _sea_row, find_strips, is_mirrored, legend_columns, rectify, strip_units  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
+from . import review  # noqa: E402
 from .vtrace import extend_line, section_frames, vision_trace  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
@@ -612,7 +614,7 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
     rec_path.write_text(json.dumps({
         "ngmdb_id": ngmdb_id, "sheet_sha256": pl.sha, "sheet_member": pl.member,
         "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
-        "label": s["label"], "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr},
+        "label": s["label"], "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr, "rotation": pl.rotation},
         "section": s, "qa": {"status": "needs_trace"},
     }, indent=1))
     conn.execute(
@@ -625,7 +627,8 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
 
 
 def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, snap: float,
-                       n_samples: int, log, legend: list[dict], faults_on_legend: bool = False) -> list[dict]:
+                       n_samples: int, log, legend: list[dict], faults_on_legend: bool = False,
+                       fixes: list | None = None) -> list[dict]:
     """A folio structure-section sheet: every strip is a section with its own line."""
     face = _face(pl, bounds, m["scale"], exclude=[])
     if not face:
@@ -643,10 +646,18 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         px, py = p0[0] + t * (p1[0] - p0[0]), p0[1] + t * (p1[1] - p0[1])
         lon_src, lat_src = to_ll(px, py)
         lon, lat, xform = to_nad83(lon_src, lat_src, 4267)
+        # a reviewer's corrections to this strip (review.py)
+        fix = review.corrections(review.find(fixes or [], ngmdb_id, pl.sha, pl.number,
+                                             review.place(s | {"surface_method": "folio_strip"}), None, pl.member))
+        s["_fix"] = fix
+        if fix.get("line_lonlat"):
+            lon, lat = review.along(fix["line_lonlat"], t)
+            xform = None
         dist_m = _cumdist_m(lon, lat)
         length_m = float(dist_m[-1])
         dem_ft = sample_ft(c, lon, lat)
         sec_ft = np.interp(t, np.array(s["profile_t"]), np.array(s["profile_ft"]))
+        sec_ft = sec_ft * fix.get("vertical_scale", 1.0) + fix.get("shift_ft", 0.0)
         metrics = compare(t, sec_ft, dem_ft, length_m)
         status = verdict(metrics, m["scale"])
         evaluated.append((s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status))
@@ -680,7 +691,18 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = best[g]
         s["readings"] = readings[g]
         label = f"S{i}"
+        fix = s.pop("_fix")
+        vs, shift = fix.get("vertical_scale", 1.0), fix.get("shift_ft", 0.0)
+        if fix:
+            log(f"  {label}: corrected by a reviewer (" + ", ".join(
+                ([f"line of {len(fix['line_lonlat'])} points"] if fix.get("line_lonlat") else []) +
+                ([f"heights ×{vs:g}, {shift:+.0f} ft"] if (vs, shift) != (1.0, 0.0) else [])) + ")")
         su = strip_units(pl.page, s, m["scale"], length_m, known, canon)
+        if (vs, shift) != (1.0, 0.0):
+            # the strip's regions are in (metres along, feet): lift them with its surface
+            for r in su["regions"]:
+                r["geom"] = shapely_translate(shapely_scale(r["geom"], 1.0, vs, origin=(0, 0)), 0.0, shift)
+            s["profile_ft"] = (np.array(s["profile_ft"]) * vs + shift).tolist()
         fills = [(r["geom"], r["rgb"]) for r in su["regions"]]
         polygons = _polygon_records(fills, su["attribution"], lambda x, y: (np.asarray(x), np.asarray(y)))
         units_used = _units_used(su["attribution"], legend)
@@ -697,9 +719,9 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
             hv, wv = img_v.shape[:2]
             sea = _sea_row(s, hv)
 
-            def to_m(x, y, wv=wv, mirror=mirror, sea=sea, L=length_m):
+            def to_m(x, y, wv=wv, mirror=mirror, sea=sea, L=length_m, vs=vs, shift=shift):
                 t_ = x / (wv - 1)
-                return ((1 - t_) if mirror else t_) * L, (sea - y) / dpi_v * m["scale"] / 12.0 * ft
+                return ((1 - t_) if mirror else t_) * L, ((sea - y) / dpi_v * m["scale"] / 12.0 * vs + shift) * ft
 
             faults = vision_faults(img_v, dpi_v, to_m, f"{vision_mod.BACKEND}:{vision_mod.MODEL}")
             if faults:
@@ -713,15 +735,18 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         record = {
             "ngmdb_id": ngmdb_id, "sheet_sha256": pl.sha, "sheet_member": pl.member,
             "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
-            "label": label, "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr},
+            "label": label, "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr, "rotation": pl.rotation},
             "bounds": bounds, "bounds_snap_deg": snap,
             "datum": {"epsg": 4267, "note": "folio; assumed NAD27-equivalent", "transform": xform},
             "map_face": face | {"plate": pl.name},
             "section": {k: v for k, v in s.items() if k not in ("profile_t", "profile_ft")},
-            "trace": {"plate": pl.name, "method": "folio_strip", "score": None, "trace_pt": s["trace_pt"],
+            "trace": {"plate": pl.name, "method": "folio_strip" + ("+reviewer" if fix.get("line_lonlat") else ""),
+                      "score": None, "trace_pt": s["trace_pt"],
                       "lonlat_nad83": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
-                      "length_m": length_m},
-            "scales": {"section_length_vs_trace": 1.0, "vertical_exaggeration": 1.0},
+                      "length_m": length_m} | ({"line_lonlat_nad83": fix["line_lonlat"]} if fix.get("line_lonlat") else {}),
+            "scales": {"section_length_vs_trace": 1.0, "vertical_exaggeration": 1.0} |
+                      ({"reviewer": {"line": bool(fix.get("line_lonlat")), "vertical_scale": vs, "shift_ft": shift}}
+                       if fix else {}),
             "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
             "polygons": polygons,
             "contacts_and_faults": line_recs,
@@ -980,6 +1005,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         conn.execute("DELETE FROM sections WHERE ngmdb_id = ?", (ngmdb_id,))
         conn.commit()
     plates = load_plates(conn, ngmdb_id, bounds, m["scale"], log=log)
+    fixes = review.load()
     found: list[tuple[Plate, dict]] = []
     # Every plate is also read turned both ways: sections drawn running up the
     # page are found only there. The copies are for finding sections; maps,
@@ -1050,7 +1076,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         folio_legend = folio_legend or _map_legend(plates, [], {})
         for pl in folio_sheets:
             records += _check_folio_plate(conn, c, ngmdb_id, m, pl, bounds, snap, n_samples, log, folio_legend,
-                                          folio_faults)
+                                          folio_faults, fixes)
     taken = {s["label"] for _, s in found if s["label"] != "?"}
     if only:
         found = [(pl, s) for pl, s in found if s["label"] == only]
@@ -1080,192 +1106,202 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         Lp = (s["extent_x_pt"][1] - s["extent_x_pt"][0]) * sec_scale / m["scale"]
         if sec_scale != m["scale"]:
             log(f"  {letter}: drawn at 1:{sec_scale:,} (printed under it), not the map's 1:{m['scale']:,}")
-        # The section's own plate first, by every method that finds a drawn
-        # line, and only then the map's other plates: a paper's second plate
-        # can hold another map with a section of the same letter (PP 413's
-        # plate 2 has its own A-A′, which took plate 1's A).
-        own = pl.parent if pl.rotation else pl
-        for printed in ([own], [o for o in plates if o is not own]):
-            for cand in printed:
-                pts, method, score = find_trace(cand.page, cand.words, cand.drawings, letter,
-                                                cand.used_labels, expected_len_pt=Lp)
-                if pts and method != "labels":
-                    trace = (cand, pts, method, score)
-                    break
-                if pts and fallback is None:
-                    fallback = (cand, pts, method, score)
-            if trace and trace[2].startswith("pixels") and Lp > 0 and len(trace[1]) == 2 and \
-                    LineString(trace[1]).length < 0.95 * Lp:
-                # A straight dark-pixel line shorter than its section may stop
-                # short of a stretch it can't see: follow its ink on outward.
-                ext = extend_line(trace[0].page, trace[1], Lp - LineString(trace[1]).length)
-                if LineString(ext).length > LineString(trace[1]).length + 0.1 * IN:
-                    log(f"  {letter}: pixel trace followed on from "
-                        f"{LineString(trace[1]).length / Lp:.2f}× to {LineString(ext).length / Lp:.2f}× the section")
-                    trace = (trace[0], ext, trace[2] + "+extended", trace[3])
-            if trace and trace[2].startswith("pixels") and Lp > 0:
-                # A dark-pixel line between OCR letters that's far from the
-                # section's length is suspect (GMS-13 D: 0.78). If the vision-read
-                # letters give a line of the right length, it wins.
-                r0 = LineString(trace[1]).length / Lp
-                if not 0.8 <= r0 <= 1.25:
+        # A reviewer's corrections to this drawing (review.py): a line drawn on
+        # a map replaces the search for one, and the map face with it.
+        fix = review.corrections(review.find(fixes, ngmdb_id, pl.sha, pl.number, review.place(s), letter, pl.member))
+        placed = fix.get("line_lonlat")
+        if placed:
+            log(f"  {letter}: line placed by a reviewer ({len(placed)} points)")
+            tpl, tpts, tmethod, tscore = None, None, "reviewer", None
+            face = {"method": "reviewer", "source": "line placed by a reviewer", "size_check": {"max_size_error": 0.0}}
+            epsg, datum_note = 4269, "line placed by a reviewer on a NAD83 map"
+        else:
+            # The section's own plate first, by every method that finds a drawn
+            # line, and only then the map's other plates: a paper's second plate
+            # can hold another map with a section of the same letter (PP 413's
+            # plate 2 has its own A-A′, which took plate 1's A).
+            own = pl.parent if pl.rotation else pl
+            for printed in ([own], [o for o in plates if o is not own]):
+                for cand in printed:
+                    pts, method, score = find_trace(cand.page, cand.words, cand.drawings, letter,
+                                                    cand.used_labels, expected_len_pt=Lp)
+                    if pts and method != "labels":
+                        trace = (cand, pts, method, score)
+                        break
+                    if pts and fallback is None:
+                        fallback = (cand, pts, method, score)
+                if trace and trace[2].startswith("pixels") and Lp > 0 and len(trace[1]) == 2 and \
+                        LineString(trace[1]).length < 0.95 * Lp:
+                    # A straight dark-pixel line shorter than its section may stop
+                    # short of a stretch it can't see: follow its ink on outward.
+                    ext = extend_line(trace[0].page, trace[1], Lp - LineString(trace[1]).length)
+                    if LineString(ext).length > LineString(trace[1]).length + 0.1 * IN:
+                        log(f"  {letter}: pixel trace followed on from "
+                            f"{LineString(trace[1]).length / Lp:.2f}× to {LineString(ext).length / Lp:.2f}× the section")
+                        trace = (trace[0], ext, trace[2] + "+extended", trace[3])
+                if trace and trace[2].startswith("pixels") and Lp > 0:
+                    # A dark-pixel line between OCR letters that's far from the
+                    # section's length is suspect (GMS-13 D: 0.78). If the vision-read
+                    # letters give a line of the right length, it wins.
+                    r0 = LineString(trace[1]).length / Lp
+                    if not 0.8 <= r0 <= 1.25:
+                        for cand in printed:
+                            hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter, Lp,
+                                               exclude=printed_frames(found, cand))
+                            ratio = hit[1]["length_vs_section"] if hit else None
+                            if ratio is not None and 0.9 <= ratio <= 1.1:
+                                log(f"  {letter}: pixel trace {r0:.2f}× the section's length; "
+                                    f"vision-read letters give {ratio:.2f}×")
+                                pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
+                                trace = (cand, pts, "vision_letters" if hit[1].get("letters_only") else "vision_labels", hit[1])
+                                break
+                if not trace:
+                    # Line first: a straight line of the section's length on a map face,
+                    # confirmed by its end letters read by OCR.
+                    for cand in printed:
+                        hit = line_first_trace(cand.page, Lp, letter, exclude=printed_frames(found, cand))
+                        if hit:
+                            trace = (cand, hit[0], "line_letters", None)
+                            break
+                if not trace:
+                    # The end letters read by a vision model, and the drawn line traced
+                    # between them (vtrace.py). Within a factor of two of the section's
+                    # length; the 3DEP check judges the rest.
                     for cand in printed:
                         hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter, Lp,
                                            exclude=printed_frames(found, cand))
                         ratio = hit[1]["length_vs_section"] if hit else None
-                        if ratio is not None and 0.9 <= ratio <= 1.1:
-                            log(f"  {letter}: pixel trace {r0:.2f}× the section's length; "
-                                f"vision-read letters give {ratio:.2f}×")
+                        if hit and (ratio is None or 0.5 <= ratio <= 2.0):
                             pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
                             trace = (cand, pts, "vision_letters" if hit[1].get("letters_only") else "vision_labels", hit[1])
                             break
-            if not trace:
-                # Line first: a straight line of the section's length on a map face,
-                # confirmed by its end letters read by OCR.
-                for cand in printed:
-                    hit = line_first_trace(cand.page, Lp, letter, exclude=printed_frames(found, cand))
-                    if hit:
-                        trace = (cand, hit[0], "line_letters", None)
-                        break
-            if not trace:
-                # The end letters read by a vision model, and the drawn line traced
-                # between them (vtrace.py). Within a factor of two of the section's
-                # length; the 3DEP check judges the rest.
-                for cand in printed:
-                    hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter, Lp,
-                                       exclude=printed_frames(found, cand))
-                    ratio = hit[1]["length_vs_section"] if hit else None
-                    if hit and (ratio is None or 0.5 <= ratio <= 2.0):
-                        pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
-                        trace = (cand, pts, "vision_letters" if hit[1].get("letters_only") else "vision_labels", hit[1])
-                        break
-            if trace:
-                break
-        printed = [own] + [o for o in plates if o is not own]
-        if not trace:
-            # The only straight line of the section's length (letters unread).
-            # A straight line between two OCR'd letters, the weakest evidence,
-            # is the fallback after this.
-            for cand in printed:
-                hit = length_only_trace(cand.page, Lp, exclude=printed_frames(found, cand))
-                if hit:
-                    trace = (cand, hit[0], "line_length", None)
+                if trace:
                     break
-        trace = trace or fallback
-        if not trace:
-            log(f"  {letter}: no {letter}/{letter}′ line found on any map face; queued as needs_trace")
-            _record_untraced(conn, ngmdb_id, m, pl, s)
-            continue
-        tpl, tpts, tmethod, tscore = trace
-        key = id(tpl)
-        mid = list(LineString(tpts).interpolate(0.5, normalized=True).coords[0])
-        if key not in faces:
-            face_bounds = bounds
-            faces[key] = _face(tpl, bounds, m["scale"], printed_frames(found, tpl), inside=[mid])
-            if not faces[key] and tpl.graticule:
-                # The face at the size its labelled extremes give (I-2088's
-                # bounds are the publication's, a third larger than its map).
-                face_bounds = tpl.graticule["bounds"]
-                faces[key] = _face(tpl, face_bounds, m["scale"], printed_frames(found, tpl), inside=[mid])
-                if faces[key]:
-                    log(f"  {tpl.name}: map face found at the size of its graticule labels")
-            if tpl.graticule and face_bounds is bounds:
-                # Where the labels put the bounds' corners: if the face found is
-                # elsewhere (Bat Cave's content rectangle took in the section
-                # under the map), the labels' face replaces it.
-                gface = graticule_face(tpl.page, tpl.graticule, bounds, m["scale"])
-                if gface:
-                    off = max(math.hypot(gface["corners_pt"][c][0] - faces[key]["corners_pt"][c][0],
-                                         gface["corners_pt"][c][1] - faces[key]["corners_pt"][c][1])
-                              for c in ("tl", "tr", "br", "bl")) if faces[key] else None
-                    holds = Polygon([gface["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(
-                        0.5 * IN).contains(Point(mid))
-                    if holds and (off is None or off > 0.25 * IN):
-                        log(f"  {tpl.name}: map face from its graticule labels" +
-                            (f" ({off / IN:.1f} in from the face found)" if off is not None else ""))
-                        faces[key] = _with_size_check(gface, bounds, m["scale"])
-            grat = graticule_corners(tpl.words, faces[key]["corners_pt"], face_bounds, m["scale"]) if faces[key] else None
-            if grat:
-                faces[key] |= grat
-                moved = max(abs(a - b) for k, (lo, la) in grat["corners_lonlat"].items()
-                            for a, b in zip((lo, la), (bounds["west" if k in ("tl", "bl") else "east"],
-                                                       bounds["north" if k in ("tl", "tr") else "south"])))
-                log(f"  {tpl.name}: corners from graticule labels on the {', '.join(grat['graticule']['edges_fitted'])} "
-                    f"edge(s); up to {moved * 60:.1f}′ from the bounds")
-            elif faces[key] and face_bounds is not bounds:
-                # no edge with two labels: the labelled extremes are the corners
-                faces[key]["corners_lonlat"] = {
-                    "tl": [face_bounds["west"], face_bounds["north"]], "tr": [face_bounds["east"], face_bounds["north"]],
-                    "br": [face_bounds["east"], face_bounds["south"]], "bl": [face_bounds["west"], face_bounds["south"]]}
-            if faces[key] and not grat:
-                # Labelled outline corners (a park's stepped boundary): if they
-                # disagree with the face by over 0.1 in, they georeference it.
-                cp = graticule_points(tpl.page, tpl.words, bounds, m["scale"])
-                if cp:
-                    t0 = PageToLonLat(faces[key]["corners_pt"], face_bounds, faces[key].get("corners_lonlat"))
-                    used = [q for q in cp["points"] if q["used"]]
-                    lo0, la0 = t0(np.array([q["pt"][0] for q in used]), np.array([q["pt"][1] for q in used]))
-                    off_m = max(GEOD_NAD83.inv(a, b, q["lonlat"][0], q["lonlat"][1])[2]
-                                for a, b, q in zip(lo0, la0, used))
-                    if off_m > 0.1 * m["scale"] * 0.0254:
-                        def aff(x, y, cp=cp):
-                            return [cp["lon"][0] + cp["lon"][1] * x + cp["lon"][2] * y,
-                                    cp["lat"][0] + cp["lat"][1] * x + cp["lat"][2] * y]
-                        faces[key]["corners_lonlat"] = {c: aff(*faces[key]["corners_pt"][c])
-                                                        for c in ("tl", "tr", "br", "bl")}
-                        faces[key]["graticule_points"] = cp
-                        log(f"  {tpl.name}: georeferenced from {len(used)} labelled outline corners "
-                            f"(RMS {cp['rms_pt']} pt); the face put them up to {off_m:.0f} m off")
-            # The plate's latitude and longitude labels, wherever they are
-            # printed, against the face: its own words' labels always; on a
-            # scan with no face, or one of the wrong size, the labels a vision
-            # model reads too. They georeference the plate where there is no
-            # face, and in place of a face of the wrong size if their fit is
-            # nearer the map's scale than the face is. A neatline face of the
-            # right size is better than they are (label centres are 2-3 pt
-            # from their ticks): in its place they cost Map 180 three passes.
-            size_err = _edge_scale_error(faces[key], face_bounds, m["scale"]) if faces[key] else None
-            gfit = _label_face(tpl, bounds, m["scale"],
-                               vision=size_err is None or size_err > POOR_FACE_SIZE_ERROR)
-            if gfit and Polygon([gfit["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(
-                    0.5 * IN).contains(Point(mid)):
-                g = gfit["graticule_fit"]
-                what = (f"{gfit['source']} (RMS {g['rms_pt']} pt, page at {g['k']:.3f}×, "
-                        f"turned {g['turn_deg']:+.2f}°)")
-                if not faces[key]:
-                    log(f"  {tpl.name}: georeferenced from {what}")
-                    faces[key] = gfit
-                else:
-                    xs, ys = np.array([q[0] for q in tpts]), np.array([q[1] for q in tpts])
-                    lo1, la1 = PageToLonLat(faces[key]["corners_pt"], face_bounds, faces[key].get("corners_lonlat"))(xs, ys)
-                    lo2, la2 = PageToLonLat(gfit["corners_pt"], bounds, gfit["corners_lonlat"])(xs, ys)
-                    apart_m = max(GEOD_NAD83.inv(a1, b1, a2, b2)[2] for a1, b1, a2, b2 in zip(lo1, la1, lo2, la2))
-                    if apart_m > 0.1 * m["scale"] * 0.0254:
-                        better = size_err > POOR_FACE_SIZE_ERROR and abs(g["k"] - 1) < size_err
-                        log(f"  {tpl.name}: {what} put the line up to {apart_m:.0f} m from where the face found "
-                            f"({100 * size_err:.1f}% off its size) does; " +
-                            ("georeferenced from the labels" if better else "face kept"))
-                        if better:
-                            faces[key] = gfit
-        face = faces[key]
-        if not face:
-            log(f"  {letter}: no map face found around its line on {tpl.name}; queued as needs_trace")
-            _record_untraced(conn, ngmdb_id, m, pl, s)
-            continue
-        to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
-        # A line found from its labels can run on past the neatline to a label in
-        # the margin; the section only covers the part on the map.
-        quad = Polygon([face["corners_pt"][k] for k in ("tl", "tr", "br", "bl")])
-        line = LineString(tpts)
-        clipped = line.intersection(quad.buffer(0.5))
-        # (a face fitted to labels is a box of latitude and longitude, not the map's edge)
-        if face.get("method") != "graticule_fit" and not clipped.is_empty and \
-                clipped.geom_type == "LineString" and clipped.length < line.length - 1:
-            tpts = [list(xy) for xy in clipped.coords]
-            tmethod = f"{tmethod}+clipped"
-        epsg, datum_note = detect_datum(" ".join(w[4] for w in tpl.words))
-        if epsg is None:
-            epsg, datum_note = 4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)"
+            printed = [own] + [o for o in plates if o is not own]
+            if not trace:
+                # The only straight line of the section's length (letters unread).
+                # A straight line between two OCR'd letters, the weakest evidence,
+                # is the fallback after this.
+                for cand in printed:
+                    hit = length_only_trace(cand.page, Lp, exclude=printed_frames(found, cand))
+                    if hit:
+                        trace = (cand, hit[0], "line_length", None)
+                        break
+            trace = trace or fallback
+            if not trace:
+                log(f"  {letter}: no {letter}/{letter}′ line found on any map face; queued as needs_trace")
+                _record_untraced(conn, ngmdb_id, m, pl, s)
+                continue
+            tpl, tpts, tmethod, tscore = trace
+            key = id(tpl)
+            mid = list(LineString(tpts).interpolate(0.5, normalized=True).coords[0])
+            if key not in faces:
+                face_bounds = bounds
+                faces[key] = _face(tpl, bounds, m["scale"], printed_frames(found, tpl), inside=[mid])
+                if not faces[key] and tpl.graticule:
+                    # The face at the size its labelled extremes give (I-2088's
+                    # bounds are the publication's, a third larger than its map).
+                    face_bounds = tpl.graticule["bounds"]
+                    faces[key] = _face(tpl, face_bounds, m["scale"], printed_frames(found, tpl), inside=[mid])
+                    if faces[key]:
+                        log(f"  {tpl.name}: map face found at the size of its graticule labels")
+                if tpl.graticule and face_bounds is bounds:
+                    # Where the labels put the bounds' corners: if the face found is
+                    # elsewhere (Bat Cave's content rectangle took in the section
+                    # under the map), the labels' face replaces it.
+                    gface = graticule_face(tpl.page, tpl.graticule, bounds, m["scale"])
+                    if gface:
+                        off = max(math.hypot(gface["corners_pt"][c][0] - faces[key]["corners_pt"][c][0],
+                                             gface["corners_pt"][c][1] - faces[key]["corners_pt"][c][1])
+                                  for c in ("tl", "tr", "br", "bl")) if faces[key] else None
+                        holds = Polygon([gface["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(
+                            0.5 * IN).contains(Point(mid))
+                        if holds and (off is None or off > 0.25 * IN):
+                            log(f"  {tpl.name}: map face from its graticule labels" +
+                                (f" ({off / IN:.1f} in from the face found)" if off is not None else ""))
+                            faces[key] = _with_size_check(gface, bounds, m["scale"])
+                grat = graticule_corners(tpl.words, faces[key]["corners_pt"], face_bounds, m["scale"]) if faces[key] else None
+                if grat:
+                    faces[key] |= grat
+                    moved = max(abs(a - b) for k, (lo, la) in grat["corners_lonlat"].items()
+                                for a, b in zip((lo, la), (bounds["west" if k in ("tl", "bl") else "east"],
+                                                           bounds["north" if k in ("tl", "tr") else "south"])))
+                    log(f"  {tpl.name}: corners from graticule labels on the {', '.join(grat['graticule']['edges_fitted'])} "
+                        f"edge(s); up to {moved * 60:.1f}′ from the bounds")
+                elif faces[key] and face_bounds is not bounds:
+                    # no edge with two labels: the labelled extremes are the corners
+                    faces[key]["corners_lonlat"] = {
+                        "tl": [face_bounds["west"], face_bounds["north"]], "tr": [face_bounds["east"], face_bounds["north"]],
+                        "br": [face_bounds["east"], face_bounds["south"]], "bl": [face_bounds["west"], face_bounds["south"]]}
+                if faces[key] and not grat:
+                    # Labelled outline corners (a park's stepped boundary): if they
+                    # disagree with the face by over 0.1 in, they georeference it.
+                    cp = graticule_points(tpl.page, tpl.words, bounds, m["scale"])
+                    if cp:
+                        t0 = PageToLonLat(faces[key]["corners_pt"], face_bounds, faces[key].get("corners_lonlat"))
+                        used = [q for q in cp["points"] if q["used"]]
+                        lo0, la0 = t0(np.array([q["pt"][0] for q in used]), np.array([q["pt"][1] for q in used]))
+                        off_m = max(GEOD_NAD83.inv(a, b, q["lonlat"][0], q["lonlat"][1])[2]
+                                    for a, b, q in zip(lo0, la0, used))
+                        if off_m > 0.1 * m["scale"] * 0.0254:
+                            def aff(x, y, cp=cp):
+                                return [cp["lon"][0] + cp["lon"][1] * x + cp["lon"][2] * y,
+                                        cp["lat"][0] + cp["lat"][1] * x + cp["lat"][2] * y]
+                            faces[key]["corners_lonlat"] = {c: aff(*faces[key]["corners_pt"][c])
+                                                            for c in ("tl", "tr", "br", "bl")}
+                            faces[key]["graticule_points"] = cp
+                            log(f"  {tpl.name}: georeferenced from {len(used)} labelled outline corners "
+                                f"(RMS {cp['rms_pt']} pt); the face put them up to {off_m:.0f} m off")
+                # The plate's latitude and longitude labels, wherever they are
+                # printed, against the face: its own words' labels always; on a
+                # scan with no face, or one of the wrong size, the labels a vision
+                # model reads too. They georeference the plate where there is no
+                # face, and in place of a face of the wrong size if their fit is
+                # nearer the map's scale than the face is. A neatline face of the
+                # right size is better than they are (label centres are 2-3 pt
+                # from their ticks): in its place they cost Map 180 three passes.
+                size_err = _edge_scale_error(faces[key], face_bounds, m["scale"]) if faces[key] else None
+                gfit = _label_face(tpl, bounds, m["scale"],
+                                   vision=size_err is None or size_err > POOR_FACE_SIZE_ERROR)
+                if gfit and Polygon([gfit["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(
+                        0.5 * IN).contains(Point(mid)):
+                    g = gfit["graticule_fit"]
+                    what = (f"{gfit['source']} (RMS {g['rms_pt']} pt, page at {g['k']:.3f}×, "
+                            f"turned {g['turn_deg']:+.2f}°)")
+                    if not faces[key]:
+                        log(f"  {tpl.name}: georeferenced from {what}")
+                        faces[key] = gfit
+                    else:
+                        xs, ys = np.array([q[0] for q in tpts]), np.array([q[1] for q in tpts])
+                        lo1, la1 = PageToLonLat(faces[key]["corners_pt"], face_bounds, faces[key].get("corners_lonlat"))(xs, ys)
+                        lo2, la2 = PageToLonLat(gfit["corners_pt"], bounds, gfit["corners_lonlat"])(xs, ys)
+                        apart_m = max(GEOD_NAD83.inv(a1, b1, a2, b2)[2] for a1, b1, a2, b2 in zip(lo1, la1, lo2, la2))
+                        if apart_m > 0.1 * m["scale"] * 0.0254:
+                            better = size_err > POOR_FACE_SIZE_ERROR and abs(g["k"] - 1) < size_err
+                            log(f"  {tpl.name}: {what} put the line up to {apart_m:.0f} m from where the face found "
+                                f"({100 * size_err:.1f}% off its size) does; " +
+                                ("georeferenced from the labels" if better else "face kept"))
+                            if better:
+                                faces[key] = gfit
+            face = faces[key]
+            if not face:
+                log(f"  {letter}: no map face found around its line on {tpl.name}; queued as needs_trace")
+                _record_untraced(conn, ngmdb_id, m, pl, s)
+                continue
+            to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
+            # A line found from its labels can run on past the neatline to a label in
+            # the margin; the section only covers the part on the map.
+            quad = Polygon([face["corners_pt"][k] for k in ("tl", "tr", "br", "bl")])
+            line = LineString(tpts)
+            clipped = line.intersection(quad.buffer(0.5))
+            # (a face fitted to labels is a box of latitude and longitude, not the map's edge)
+            if face.get("method") != "graticule_fit" and not clipped.is_empty and \
+                    clipped.geom_type == "LineString" and clipped.length < line.length - 1:
+                tpts = [list(xy) for xy in clipped.coords]
+                tmethod = f"{tmethod}+clipped"
+            epsg, datum_note = detect_datum(" ".join(w[4] for w in tpl.words))
+            if epsg is None:
+                epsg, datum_note = 4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)"
 
         ax = axis_from_dict(s["axis"])
         surf = np.array(s["surface_pt"], dtype=float)
@@ -1273,8 +1309,14 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         ts = (surf[:, 0] - sx0) / (sx1 - sx0)
         slant_ft = _datum_slant_ft(s, sx1 - sx0)
 
-        def elev_ft(x, y, ax=ax, sx0=sx0, sx1=sx1, slant_ft=slant_ft):
-            return ax.elev_ft(y) + slant_ft * (np.asarray(x, dtype=float) - sx0) / (sx1 - sx0)
+        # A reviewer's height: a factor on elevations about sea level, then feet added.
+        lift = (fix.get("vertical_scale", 1.0), fix.get("shift_ft", 0.0))
+        if lift != (1.0, 0.0):
+            log(f"  {letter}: heights corrected by a reviewer (×{lift[0]:g}, {lift[1]:+.0f} ft)")
+
+        def elev_ft(x, y, ax=ax, sx0=sx0, sx1=sx1, slant_ft=slant_ft, lift=lift):
+            e = ax.elev_ft(y) + slant_ft * (np.asarray(x, dtype=float) - sx0) / (sx1 - sx0)
+            return e * lift[0] + lift[1]
 
         t = np.linspace(0.0, 1.0, n_samples)
         drawn_ft = np.interp(t, ts, elev_ft(surf[:, 0], surf[:, 1]))
@@ -1282,16 +1324,21 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         # No letters on the map, or not both letters read on the section
         # (found from its axes; a targeted read can miss a prime): no
         # direction, so the ground picks the orientation.
-        undirected = tmethod.startswith("line_length") or s.get("label_source") != "labels"
+        # (a reviewer's line runs from the drawing's left end to its right)
+        undirected = not placed and (tmethod.startswith("line_length") or s.get("label_source") != "labels")
         part = None
         while True:
-            trace_arr = np.array(tpts, dtype=float)
-            seg = np.hypot(np.diff(trace_arr[:, 0]), np.diff(trace_arr[:, 1]))
-            cum = np.concatenate([[0.0], np.cumsum(seg)])
-            px = np.interp(t * cum[-1], cum, trace_arr[:, 0])
-            py = np.interp(t * cum[-1], cum, trace_arr[:, 1])
-            lon_src, lat_src = to_ll(px, py)
-            lon, lat, xform = to_nad83(lon_src, lat_src, epsg)
+            if placed:
+                lon, lat = review.along(placed, t)
+                xform = None
+            else:
+                trace_arr = np.array(tpts, dtype=float)
+                seg = np.hypot(np.diff(trace_arr[:, 0]), np.diff(trace_arr[:, 1]))
+                cum = np.concatenate([[0.0], np.cumsum(seg)])
+                px = np.interp(t * cum[-1], cum, trace_arr[:, 0])
+                py = np.interp(t * cum[-1], cum, trace_arr[:, 1])
+                lon_src, lat_src = to_ll(px, py)
+                lon, lat, xform = to_nad83(lon_src, lat_src, epsg)
             dist_m = _cumdist_m(lon, lat)
             length_m = float(dist_m[-1])
             dem_ft = sample_ft(c, lon, lat)
@@ -1303,7 +1350,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 rev = compare(t, sec_ft[::-1], dem_ft, length_m)
                 if rev["corr_at_best_offset"] > metrics["corr_at_best_offset"]:
                     metrics, sec_ft, turned = rev, sec_ft[::-1].copy(), True
-            if part is None:
+            if part is None and not placed:
                 part = _part_of_line(t, drawn_ft, dem_ft, length_m, section_m, undirected, metrics)
                 if part:
                     # The drawing covers one end of the line found: go again
@@ -1327,6 +1374,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             "section_scale": sec_scale,
             "datum_slant_ft": round(slant_ft, 1),
         }
+        if fix:
+            scales["reviewer"] = {"line": bool(placed), "vertical_scale": lift[0], "shift_ft": lift[1]}
 
         def to_dz(x, y, sx0=sx0, sx1=sx1, L=length_m, elev_ft=elev_ft):
             return (x - sx0) / (sx1 - sx0) * L / 1000.0, elev_ft(x, y)
@@ -1412,21 +1461,21 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
             "label": letter,
             "page": pl.number,
-            "plate": pl.prof | {"ocr": pl.ocr},
+            "plate": pl.prof | {"ocr": pl.ocr, "rotation": pl.rotation},
             "bounds": bounds,
             "bounds_snap_deg": snap,
             "datum": {"epsg": epsg, "note": datum_note, "transform": xform},
-            "map_face": face | {"plate": tpl.name},
+            "map_face": face | {"plate": tpl.name if tpl else None},
             "section": {k: v for k, v in s.items() if k not in ("surface_pt",)},
             "trace": {
-                "plate": tpl.name,
+                "plate": tpl.name if tpl else None,
                 "method": tmethod,
                 "score": tscore,
                 "trace_pt": tpts,
                 "lonlat_nad83": [[round(float(a), 6), round(float(b), 6)]
                                  for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
                 "length_m": length_m,
-            },
+            } | ({"line_lonlat_nad83": placed} if placed else {}),
             "scales": scales,
             "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
             "polygons": polygons,
