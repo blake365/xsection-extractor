@@ -263,3 +263,33 @@ Left on this set, by how many sections:
 3. **No line (2).** SIM 3491 B, I-2540-A D.
 4. **Lines from the wrong sheet (2).** I-2540-A B and C.
 5. **Mine drawings read as sections (4).** PP 287 plates 3, 7, 10, 12.
+
+## The two born-digital sheets (2026-12-07, later)
+
+SIM 3491 and SIM 3542 are the first of "left on this set", and were the
+same thing as I-2540-A after all: the drawing is a box filled to the top of
+its scale, with the rocks eroded off shown above the ground ("projected in
+the air", the sheet says), and the land surface is a line drawn through it,
+labelled SURFACE. The top of the fills is the top of the box.
+
+On a vector plate the line is one stroke from end to end. Where the fills'
+top is one level line for a quarter of the section and exactly one solid
+open stroke crosses the whole section under it, that stroke is the land
+surface and the fills are cut off above it (`section._surface_line`).
+
+SIM 3491 B had no line because the sheet sets A′ as two words, "A" and "'".
+Every letter read unprimed and no pair was found. A prime-only word right
+after a letter now primes it (`section.labels`); all three lines are then
+found as vector strokes.
+
+| | Before | Now |
+|---|---|---|
+| SIM 3491 A, B, C | fail, no line, fail (2,250 and 2,300 ft high) | pass: r 1.000, RMSE 7, 15, 15 ft |
+| SIM 3542 A, B | fail (2,660 and 3,540 ft high) | pass: r 1.000, RMSE 7 and 7 ft |
+
+The set: 29 of 34 found, 9 pass, 15 review, 3 fail, 2 untraced (and PP
+287's four mine drawings). Nothing else moved on any set, bar one stray
+untraced record on Bulletin 841 that is no longer made.
+
+I-2540-A is the same drawing as a scan: a faint line one pixel wide at 150
+dpi through full colour. Not done.

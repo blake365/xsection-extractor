@@ -785,3 +785,26 @@
 - The page asks the pipeline's own functions for a recheck (`compare`,
   `verdict`), on the record's own profile. Its numbers match `check`'s to
   the foot, so what the reviewer sees is what the record will say.
+
+## Sections drawn above the ground
+
+- A section can show the rocks that have been eroded off: the fills run to
+  the top of the scale and the land surface is a line through them. USGS
+  SIM 3491 and SIM 3542 (2022, 2026) label it SURFACE and say the upper
+  units are "projected in the air"; I-2540-A (1996) does the same in a scan.
+  The top of the drawing is then thousands of feet above the ground and the
+  fit is r 0.05.
+- The sign on a vector plate: the top of the fills is one level line for a
+  long stretch (the top of the box), and one stroke crosses the whole
+  section under it. Both are needed. A flat valley floor gives the first
+  and a sea-level line the second; a level stroke is never the surface.
+- Sections drawn from a DEM fit it: r 1.000, RMSE 7 ft. A born-digital
+  section that doesn't pass is being read wrong.
+- A prime can be a word of its own. SIM 3491 sets A′ as "A" and "'" 0.09 in
+  apart, so every letter read unprimed, no pair was a line, and the
+  sections were found by their axes with their direction left to 3DEP.
+- Where a text layer and OCR both read a label, they differ by a point or
+  two. Preferring the other one moved a frame's top 1.8 pt, which changed
+  the image a vision model is asked about, and it found 1 fault where it
+  had found 6 (OF-97-04). Keep the reading that was used before unless
+  there is a reason; a fault count is one sample per image.

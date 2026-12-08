@@ -23,9 +23,9 @@ NJNY_BASELINE.md, not here.
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
 | Tuned areas (38 sections) | 21 | 10 | 0 | 7 |
-| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 14 | 4 | 5 | 9 |
+| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 14 | 4 | 4 | 9 |
 | Death Valley held-out (26 found of 28 printed) | 5 | 14 | 3 | 4 |
-| New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 4 | 15 | 5 | 9 |
+| New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 9 | 15 | 4 | 5 |
 
 Three of the fails were reviews until a review had to fit within 10 mm of
 map along its line and short of the end of the search: GMS-13 D (+800 m),

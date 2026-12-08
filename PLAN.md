@@ -966,3 +966,20 @@ set is as listed in the entry above.
   null, since nothing has been reviewed yet.
 - Held out of the public build for having no unit: OF-90-467 A, Passaic S4,
   Raritan S6.
+
+### 2026-12-07 (late night): sections drawn above the ground, on vector plates
+
+- `section._surface_line`: a vector section filled to the top of its box
+  takes the one stroke that crosses it as its land surface, and its fills
+  are cut off above that. SIM 3491 A, C and SIM 3542 A, B: fail to pass.
+- `section.labels`: a prime set as its own word primes the letter before
+  it. SIM 3491 B: no line to pass; all three of that sheet's lines are now
+  vector strokes.
+- All 44 maps, 128 sections: 49 pass, 43 review, 25 fail, 11 untraced.
+  New Jersey and New York: 9 pass, 15 review, 5 fail, 4 untraced with PP
+  287's mine drawings. Moab has one untraced record fewer (a stray on
+  Bulletin 841).
+- `tools/release_quality.py --markdown` prints DATA_QUALITY.md's
+  per-section table.
+- `bsgx inspect` is broken (KeyError: 'trace_method'); found in passing,
+  not fixed.

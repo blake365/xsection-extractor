@@ -10,6 +10,10 @@ area in interior gaps; boundary raggedness (polygon perimeter in paper inches
 per square-root paper inch of area); faults; boundaries not distinguished as
 contact or fault; polygons invalid as stored in the JSON; and how units were
 assigned (% of area).
+
+    uv run python tools/release_quality.py ~/bsg-cross/release --markdown
+
+prints the per-section table of DATA_QUALITY.md.
 """
 
 import collections
@@ -62,6 +66,37 @@ def section_row(r: dict) -> dict:
     }
 
 
+def short_name(r: dict) -> str:
+    """A section's name as DATA_QUALITY.md gives it: the folio's name, or the
+    map's series number ("PP 413 A", "I-2088 B")."""
+    import re
+
+    credit, letter = r.get("Credit") or "", r["SectionUID"].split(":")[-1]
+    folio = re.search(r", ([A-Z][\w .-]+?) folio,", credit)
+    if folio:
+        return f"{folio.group(1)} {letter}"
+    series = credit.rsplit(", ", 1)[-1].strip()
+    for long, brief in (("Professional Paper", "PP"), ("Scientific Investigations Map", "SIM"), ("Miscellaneous Investigations Series Map", ""),
+                        ("Miscellaneous Geologic Investigations Map", ""), ("Coal Investigations Map", ""),
+                        ("Open-File Report", ""), ("Geologic Map Series", ""),
+                        ("Geologic Map - 7.5-minute quadrangle maps and mineral resource summary", "")):
+        if series.startswith(long):
+            rest = series[len(long):].strip()
+            series = rest if brief and rest.startswith(brief) else (brief + " " + rest).strip()
+            break
+    return f"{series} {letter}"
+
+
+def markdown(root: str) -> None:
+    n = lambda v: f"{v:.0f}".replace("-", "−")  # noqa: E731
+    print("| Section | QA | r | RMSE m | Offset m | Bias m | Polygons | Named % | Unidentified % (units) | Faults |")
+    print("|---|---|---|---|---|---|---|---|---|---|")
+    rows = [(short_name(r), section_row(r)) for r in (json.load(open(f)) for f in sorted(glob.glob(f"{root}/*/sections/*.json")))]
+    for name, x in sorted(rows, key=lambda nx: nx[0]):
+        print(f"| {name} | {x['qa']} | {x['r']:.3f} | {n(x['rmse_m'])} | {n(x['offset_m'])} | {n(x['bias_m'])} | "
+              f"{x['polygons']} | {n(x['named_pct'])} | {n(x['unidentified_pct'])} ({x['unidentified_units']}) | {x['faults']} |")
+
+
 def main(root: str) -> None:
     print(f"{'section':16} {'method':18} {'QA':6} {'r':>5} {'rmse':>5} {'off':>5} {'bias':>5} {'polys':>5} "
           f"{'small':>5} {'named':>5} {'symb':>4} {'unid':>4} {'unidU':>5} {'gap%':>4} {'rag':>5} {'flt':>3} "
@@ -76,4 +111,5 @@ def main(root: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "release")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    (markdown if "--markdown" in sys.argv else main)(args[0] if args else "release")

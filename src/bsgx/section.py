@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 import pymupdf
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
 from .pdfgeom import PT_PER_IN as IN
@@ -67,12 +67,36 @@ class Axis:
         return abs(self.b) * (1.0 if self.unit == "ft" else FT_PER_M)
 
 
+PRIME_ONLY = set("'′’‘`´ʹ")
+
+
 def labels(words: list) -> list[Label]:
+    """Section letters among a page's words, primed or not.
+
+    A prime can be a word of its own: SIM 3491 sets A′ as "A" and "'" 0.09 in
+    apart, so every letter read unprimed and no A-A′ pair was found among
+    them. A prime-only word starting right after a letter, on its line,
+    primes it (and the label takes it in)."""
+    primes = [w for w in words if w[4] and set(w[4]) <= PRIME_ONLY]
     out = []
     for w in words:
         m = LABEL_RE.match(w[4].strip(".,:;()[]"))
         if m:
             out.append(Label(m.group(1), bool(m.group(2)), w[0], w[1], w[2], w[3]))
+    whole = [l for l in out if l.primed]
+    for i, l in enumerate(out):
+        if l.primed:
+            continue
+        h = l.y1 - l.y0
+        # Not where the same label was also read whole: a plate with a text
+        # layer and our OCR has both ("A" and "'", and "A’"), and the one
+        # read whole stands, as it did before primes were joined.
+        if any(o.letter == l.letter and abs(o.xc - l.xc) < 1.5 * h and abs(o.yc - l.yc) < h for o in whole):
+            continue
+        for q in primes:
+            if l.x1 - 0.15 * h <= q[0] <= l.x1 + 0.5 * h and q[1] < l.y1 and q[3] > l.y0:
+                out[i] = Label(l.letter, True, l.x0, l.y0, q[2], l.y1)
+                break
     return out
 
 
@@ -411,6 +435,45 @@ def _vector_fills(drawings: list, frame: pymupdf.Rect) -> list:
     return [(g, c) for g, c in fills if any(g.intersects(p) for p in keep)]
 
 
+def _surface_line(drawings: list, union, top: list) -> tuple | None:
+    """The land surface of a section drawn as a filled box: (xs, ys) of the
+    one stroke that crosses it from end to end, or None.
+
+    Some sections show the rocks eroded off as well as those in the ground:
+    the fills run up to the top of the scale and the land surface is a line
+    drawn through them, labelled SURFACE (USGS SIM 3491 and SIM 3542: "the
+    Iberville Formation is not mapped but is projected in the air"). The top
+    of the fills is then the top of the box, 2,200 to 3,500 ft above the
+    ground. Taken only where both signs are there: the top of the fills is
+    one level line for a quarter of the section's length, and exactly one
+    solid, open stroke that isn't level runs the section's whole length
+    under it."""
+    ys = np.array([q[1] for q in top])
+    if len(ys) < 20 or np.mean(ys <= ys.min() + 0.5) < 0.25:
+        return None
+    x0, y0, x1, y1 = union.bounds
+    found = []
+    for d in drawings:
+        if d.get("color") is None or d.get("fill") is not None or d.get("closePath"):
+            continue
+        if str(d.get("dashes") or "[] 0").strip() not in ("[] 0", ""):
+            continue
+        r = d["rect"]
+        if r.x1 - r.x0 < 0.95 * (x1 - x0) or r.x0 < x0 - 2 or r.x1 > x1 + 2 or r.y0 < y0 - 1 or r.y1 > y1 + 1:
+            continue
+        for pts in subpaths(d):
+            px, py = np.array([q[0] for q in pts]), np.array([q[1] for q in pts])
+            if len(pts) < 8 or np.ptp(px) < 0.95 * (x1 - x0) or np.ptp(py) < 2.0 or np.ptp(py) > 0.9 * (y1 - y0):
+                continue
+            order = np.argsort(px, kind="stable")
+            found.append((px[order], py[order]))
+    if len(found) != 1:
+        return None
+    gx, gy = found[0]
+    below = np.interp([q[0] for q in top], gx, gy) - ys
+    return (gx, gy) if np.mean(below) > 3.0 else None
+
+
 def _candidates(labs: list[Label], axes: list[Axis]) -> list[dict]:
     """Section frames from label pairs with an axis, then from axis pairs alone.
 
@@ -529,6 +592,19 @@ def _read_section(page: pymupdf.Page, words: list, drawings: list | None, ax: Ax
             if not hit.is_empty:
                 surface.append([float(x), float(hit.bounds[1])])
         sec = {"surface_pt": surface, "extent_x_pt": [sx0, sx1], "surface_method": "vector"}
+        ground = _surface_line(drawings, union, surface)
+        if ground is not None:
+            # The drawing is filled above the ground (rocks projected into
+            # the air) and the land surface is a line through it: that line
+            # is the surface, and only what is under it is in the ground.
+            gx, gy = ground
+            surface = [[x, float(np.interp(x, gx, gy))] for x, _ in surface]
+            under = Polygon([(sx0 - 1, frame.y1 + 2 * frame.height)] + [(sx0 - 1, surface[0][1])] +
+                            [tuple(q) for q in surface] + [(sx1 + 1, surface[-1][1]),
+                                                           (sx1 + 1, frame.y1 + 2 * frame.height)])
+            cut = [(g.intersection(under), col) for g, col in fills]
+            fills = [(g, col) for g, col in cut if not g.is_empty and g.area > 0.5]
+            sec |= {"surface_pt": surface, "surface_line": True}
     else:
         px = surface_from_pixels(page, frame, words, left_x=left + 0.03 * IN,
                                  right_x=(right_bound - 0.03 * IN) if right_bound is not None else None)
