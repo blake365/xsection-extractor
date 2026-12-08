@@ -2,13 +2,14 @@
 
 Known quality issues in the data `bsgx release` produces, as of 2026-12-07
 (first written at commit 44ecb4d; remeasured after the Moab maps, the
-review-queue work, units on scans, and the Death Valley maps, at a33467e).
-Measured on the public release (37 sections from eleven USGS sources: the 14
-folio sections, I-2088, C-97-A, and seven Death Valley sheets;
-`~/bsg-cross/release`) and, for other kinds of sheet, on the local
-not-for-distribution build with everything in it (66 sections from 30
-sources, `bsgx release --include-unverified --include-unidentified`,
-`~/bsg-cross/release-local`). Reproduce the per-section numbers with:
+review-queue work, units on scans, the Death Valley maps and the New Jersey
+folios, at 1703de5).
+Measured on the public release (39 sections from twelve USGS sources: the 14
+Asheville-area folio sections, two Raritan folio strips, I-2088, C-97-A, and
+seven Death Valley sheets; `~/bsg-cross/release`) and, for other kinds of
+sheet, on the local not-for-distribution build with everything in it (82
+sections from 34 sources, `bsgx release --include-unverified
+--include-unidentified`, `~/bsg-cross/release-local`). Reproduce the per-section numbers with:
 
     uv run python tools/release_quality.py ~/bsg-cross/release
 
@@ -33,6 +34,8 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | Pisgah S1 | pass | 0.946 | 114 | −80 | 96 | 14 | 95 | 5 (4) | 0 |
 | Pisgah S3 | pass | 0.993 | 81 | −200 | 64 | 25 | 80 | 20 (8) | 0 |
 | Pisgah S4 | pass | 0.935 | 93 | −230 | 48 | 7 | 100 | 0 (0) | 0 |
+| Raritan S4 | review | 0.734 | 54 | −110 | 1 | 10 | 0 | 7 (3) | 0 |
+| Raritan S6 | pass | 0.956 | 14 | 60 | −5 | 2 | 0 | 0 (0) | 0 |
 | I-2088 A | pass | 0.987 | 21 | −20 | 9 | 54 | 99 | 1 (9) | 2 |
 | I-2088 B | pass | 0.978 | 23 | −10 | −1 | 70 | 99 | 1 (7) | 1 |
 | I-2088 C | review | 0.995 | 19 | −210 | 8 | 54 | 84 | 16 (27) | 2 |
@@ -60,6 +63,13 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 OF-90-25's units have symbols read from the section (95% of its area) but no
 names: its legend is an uncoloured correlation chart that isn't read.
 
+The two Raritan strips are the same: symbols from labels on the strip (93%
+and 100% of their area), no names, because the New Jersey folios' legends
+aren't read (0 units from each of the three). Fourteen sections that pass or
+need review are held out of the public build for having no unit on any
+polygon, all from the New Jersey and New York set: the other thirteen
+strips of folios 157, 161 and 191, and OF-90-467 A. The manifest lists them.
+
 Named % is the share of polygon area whose unit has a name from the legend.
 Bias is the mean of section elevation minus 3DEP. Faults are lines typed as
 faults; every other boundary on these strips is "contact or fault, not
@@ -69,9 +79,11 @@ distinguished".
 
 After the Moab work 18 of the sections that pass or need review had no map
 unit on any polygon, and `bsgx release` holds such sections out
-(`--include-unidentified` adds them; the manifest lists them). None is held
-out now: M-180's legend is read (below), and scanned sections are named from
-a legend read off the scan and labels read by a vision model. Share of
+(`--include-unidentified` adds them; the manifest lists them). None of
+those is held out now: M-180's legend is read (below), and scanned sections
+are named from a legend read off the scan and labels read by a vision model.
+(Fourteen from the New Jersey and New York set are held out, above: their
+legends haven't been worked on.) Share of
 section area with a named unit, in the local build:
 
 | Section | Kind | Polygons (were) | Named % | How |
@@ -221,11 +233,12 @@ checked.
 
 ### 8. Review sections are in the release
 
-20 of the 37 released sections are `review`, not `pass`. Filter on
+21 of the 39 released sections are `review`, not `pass`. Filter on
 `QAStatus` where reliability matters.
 
 A review section fits within 10 mm of map along its line and short of the
-end of the ±800 m search. Before that rule, three sections that fit only at
+end of the ±800 m search (a flat profile, which fits as well anywhere,
+excepted). Before that rule, three sections that fit only at
 or near the end of the search were `review` (Bulletin 841 C, PP 413 D and,
 in the local build, GMS-13 D); they fail now and are not released.
 SIM-3151 C would have been a fourth, but its drawing, 1.9 km shorter than

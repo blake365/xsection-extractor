@@ -837,3 +837,31 @@ born-digital sheets (SIM 3491, SIM 3542); then keeping mine drawings out.
 The release hasn't been rebuilt since the review rule; it would gain these
 folios' strips.
 
+### 2026-12-07 (end of day): release rebuilt; where to pick up
+
+- Release rebuilt at 1703de5: 39 public sections from 12 sources (18 pass,
+  21 review); 82 from 34 in the local build. DATA_QUALITY.md updated.
+- Fourteen passing or review sections of the New Jersey and New York set
+  are held out of the public build because no unit is identified on them:
+  the folios' legends read as 0 units and their strips' labels aren't read.
+
+State: all 43 maps, 120 sections: 43 pass, 39 review, 23 fail, 15 untraced.
+`uv run python tools/recheck.py` gives no change at 1703de5 (6.7 min).
+
+Next, on the New Jersey and New York set, in this order:
+
+1. Sections not found (11): I-2540-A's sheet of four 40 in sections (both
+   sheets read as scans with 0 sections; start by looking at what
+   `vtrace.section_frames` boxes on sheet 2 and what `_end_axis` reads at
+   each end), PP 287's three on plate 1, three of PP 237's five on plate 1,
+   and Passaic's fifth strip (lost with the sea-level fix).
+2. The two 2020s born-digital sheets: SIM 3491 A and C sit 2,200 ft high at
+   r 0.05 and B has no line; SIM 3542 A and B have no line.
+3. Units on this set: folio legends (0 units on folios 157, 161, 191), strip
+   labels, OF-90-467.
+4. Mine drawings read as sections on PP 287 (plates 3, 9, 11).
+
+Open from earlier sets: SIM-3151 B and D 200 ft off in height (not the map's
+corners); OF-90-25 A where the drawing has no surface line; PP 454-J C;
+OF-64-108; the twelve misplaced sections on Bulletin 863 and GMS-13.
+

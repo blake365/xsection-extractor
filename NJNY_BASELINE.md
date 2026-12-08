@@ -152,3 +152,10 @@ Still to do: sections not found (I-2540-A's four, PP 287's three, three of
 PP 237's, and now Passaic's fifth strip); the two born-digital sheets; mine
 drawings read as sections.
 
+Also found when the release was rebuilt: no unit is named on these maps. The
+three folios' legends give 0 units each (the Asheville folios' are read by a
+vision model), 13 of their 15 strips have no label read at all, and
+OF-90-467 A has no unit on any polygon. Fourteen sections that pass or need
+review are held out of the public release for it; only Raritan S4 and S6 are
+in, with symbols and no names.
+
