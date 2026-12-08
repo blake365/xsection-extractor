@@ -1,0 +1,11 @@
+{
+  "slug": "smokies",
+  "name": "Great Smoky Mountains (US-441), Tennessee and North Carolina",
+  "bbox": [
+    -83.9,
+    35.4,
+    -83.1,
+    35.8
+  ],
+  "notes": "Fourth held-out set, chosen 2026-12-07 after New Jersey and New York. Run once with the code as it stands before any fix is tuned on it. USGS maps only (public domain), from pubs.usgs.gov. Ocoee Supergroup and its thrust sheets, the Great Smoky fault and the Valley and Ridge at its foot. Eight USGS maps tagged with cross sections have a real plate on Pubs Warehouse and are new to the pipeline: Professional Papers 349-A to D and 587, SIM 2997, and the Knoxville and Nantahala folios. (PP 274-F is in the bbox too, but came in with the Asheville area and isn't held out.)"
+}

@@ -497,5 +497,100 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "New Jersey-New York held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse sheets, both as listed (58x41, 56x40 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 4344,
+  "label": "USGS PP 349-A, Geology of the Richardson Cove and Jones Cove quadrangles, Tennessee (1961)",
+  "url": "https://pubs.usgs.gov/pp/0349a/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Great Smoky Mountains held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plate 1 (54x38 in), the only plate listed. 1:24,000."
+ },
+ {
+  "ngmdb_id": 4345,
+  "label": "USGS PP 349-B, Geology of the eastern Great Smoky Mountains, North Carolina and Tennessee (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0349b/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0349b/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0349b/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Great Smoky Mountains held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates 1 to 3, all that are listed (plate 1 is 42x53 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4346,
+  "label": "USGS PP 349-C, Geology of the central Great Smoky Mountains, Tennessee (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0349c/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0349c/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0349c/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0349c/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0349c/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0349c/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0349c/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0349c/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0349c/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0349c/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0349c/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0349c/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0349c/plate-13.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Great Smoky Mountains held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates 1 to 13, all that are listed (plate 1 is 25x26 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4347,
+  "label": "USGS PP 349-D, Geology of the western Great Smoky Mountains, Tennessee (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0349d/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0349d/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0349d/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0349d/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0349d/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0349d/plate-6.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Great Smoky Mountains held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates 1 to 6, all that are listed (plate 1 is 14x20 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4629,
+  "label": "USGS PP 587, Geology of the Great Smoky Mountains National Park, Tennessee and North Carolina (1968)",
+  "url": "https://pubs.usgs.gov/pp/0587/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Great Smoky Mountains held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plate 1 (44x28 in), the only plate listed. 1:125,000."
+ },
+ {
+  "ngmdb_id": 97702,
+  "label": "USGS SIM 2997, Geologic map of the Great Smoky Mountains National Park region, Tennessee and North Carolina (2012)",
+  "url": "https://pubs.usgs.gov/sim/2997/pdf/GSmokys.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Great Smoky Mountains held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse sheet (55x31 in). 1:100,000; expected to be born-digital."
+ },
+ {
+  "ngmdb_id": 2345,
+  "label": "USGS Geologic Atlas Folio 143, Nantahala (1907)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/143/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/143/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Great Smoky Mountains held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Areal-geology sheet and structure-section sheet, as for the Asheville folios. 1:125,000."
+ },
+ {
+  "ngmdb_id": 2362,
+  "label": "USGS Geologic Atlas Folio 16, Knoxville (1895)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/016/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/016/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Great Smoky Mountains held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Areal-geology sheet and structure-section sheet, as for the Asheville folios. 1:125,000. The oldest sheet in any set."
  }
 ]
