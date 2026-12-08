@@ -163,3 +163,13 @@ folio strips and the three scans and score against them.
 4. Majority of 2–3 samples (4).
 5. A hand-marked fault set for the current sections (8), so each change can
    be scored.
+
+## Over-counted on SIM 3542 (found 2026-12-07, not fixed)
+
+SIM 3542 (Eagle Lake, 2026, vector) A and B come out with 43 and 79 lines
+typed `fault` by `legend style`, on 24 and 28 polygons. The drawing has
+about a dozen faults. The rest are strokes that share the legend's fault
+style: magenta foliation ticks at the surface, the paired lines of a
+mylonitic shear zone, and half-arrows. SIM 3491, by the same authors, has 3,
+5 and 0, which look right. Until this is fixed, don't count faults on SIM
+3542.

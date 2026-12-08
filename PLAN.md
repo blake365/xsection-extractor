@@ -996,3 +996,17 @@ set is as listed in the entry above.
 - All 44 maps, 128 sections: 50 pass, 43 review, 23 fail, 12 untraced.
   Tuned 21/10/7/0; Moab 15/4/8/4; Death Valley 5/14/4/3; New Jersey and New
   York 9/15/4/5 with PP 287's four mine drawings.
+
+### 2026-12-07 (late night, last): release rebuilt, DATA_QUALITY remeasured
+
+- Release at 50f9857: 61 public sections from 19 sources (27 pass, 34
+  review); 93 from 39 in the local build. New since the last build: SIM
+  3491 A, B, C, SIM 3542 A, B and I-2088 D.
+- DATA_QUALITY.md: header and per-section table remeasured (the table is
+  now printed by `tools/release_quality.py --markdown`), with notes on the
+  rows to distrust. The numbered issues keep the measurements they were
+  written with.
+- Found while measuring: SIM 3542 A and B have 43 and 79 lines typed as
+  faults on 24 and 28 polygons; the drawing has about a dozen. Foliation
+  ticks, a mylonite zone's lines and motion arrows match the legend's fault
+  style. Not fixed.

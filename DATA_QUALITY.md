@@ -1,29 +1,22 @@
 # Release data quality
 
-Known quality issues in the data `bsgx release` produces, as of 2026-12-07
-(first written at commit 44ecb4d; remeasured after the Moab maps, the
-review-queue work, units on scans, the Death Valley maps and the New Jersey
-folios, at 1703de5).
-**The release was rebuilt at d5db2d2, and again at 7455183 with the review
-fields (all null so far), and the tables below have not been remeasured.** It now holds 55 public sections from 17 sources (21 pass, 34
-review) and 87 from 37 in the local build. New in the public build: 11 more New
-Jersey folio strips, 13 in all (their legends had read as 0 units because
-the vision model's replies were usage-limit notices; NJNY_BASELINE.md,
-"Correction"; Raritan S6 has no unit now and is out),
-PP 287 A and B, PP 237 A, PP 454-J C and OF-64-108 C. Changed: sections on
-SIM-3151, PP 413, I-2201, GM 193-NE, GM 202-NE and GM 202-NW are deeper,
-because scales that count down from sea level without a sign are read now;
-unit coverage fell on I-2201 A (95 to 74%) and PP 413 B (77 to 51%), where
-the added depth is blank paper or unlabelled.
+Known quality issues in the data `bsgx release` produces. First written at
+commit 44ecb4d; the per-section table and the counts in this header were
+remeasured at 50f9857 (2026-12-07). The numbered issues further down were
+each measured when written, on the release as it then was, and say which
+sections they looked at; they have not all been redone on the sections added
+since.
 
-The tables were measured on the public release at 1703de5 (39 sections from twelve USGS sources: the 14
-Asheville-area folio sections, two Raritan folio strips, I-2088, C-97-A, and
-seven Death Valley sheets; `~/bsg-cross/release`) and, for other kinds of
-sheet, on the local not-for-distribution build with everything in it (82
-sections from 34 sources, `bsgx release --include-unverified
---include-unidentified`, `~/bsg-cross/release-local`). Reproduce the per-section numbers with:
+The public release holds 61 sections from 19 USGS sources (27 pass, 34
+review): 14 Asheville-area folio strips, 13 New Jersey folio strips, and 34
+sections from 13 other maps (`~/bsg-cross/release`). For other kinds of
+sheet, numbers come from the local not-for-distribution build with
+everything in it (93 sections from 39 sources, 50 pass, 43 review; `bsgx
+release --include-unverified --include-unidentified`,
+`~/bsg-cross/release-local`). Reproduce the per-section numbers with:
 
     uv run python tools/release_quality.py ~/bsg-cross/release
+    uv run python tools/release_quality.py ~/bsg-cross/release --markdown   # the table below
 
 Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 `FAULT_DETECTION.md` (fault detection on scans and strips).
@@ -38,54 +31,91 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | Asheville S4 | pass | 0.921 | 111 | −50 | 97 | 34 | 77 | 23 (12) | 0 |
 | Asheville S5 | pass | 0.954 | 86 | 100 | −63 | 28 | 80 | 20 (13) | 0 |
 | Asheville S6 | review | 0.886 | 401 | 0 | 399 | 10 | 55 | 45 (6) | 0 |
+| Bulletin 1181-L A | review | 0.898 | 56 | 130 | 39 | 12 | 74 | 26 (3) | 3 |
+| Bulletin 1181-L B | review | 0.986 | 34 | 270 | 63 | 15 | 81 | 19 (3) | 7 |
+| Bulletin 1181-L C | review | 0.989 | 21 | 190 | 46 | 10 | 79 | 21 (3) | 4 |
+| Bulletin 1181-L D | review | 0.926 | 21 | 0 | 14 | 1 | 100 | 0 (0) | 7 |
+| C-97-A A | review | 0.960 | 107 | 50 | 88 | 8 | 100 | 0 (0) | 0 |
+| C-97-A B | pass | 0.987 | 53 | −60 | 21 | 8 | 100 | 0 (0) | 0 |
+| C-97-A C | pass | 0.993 | 49 | 20 | 24 | 8 | 90 | 10 (6) | 0 |
+| Franklin Furnace S1 | pass | 0.972 | 26 | 100 | 18 | 1 | 100 | 0 (0) | 0 |
+| Franklin Furnace S2 | pass | 0.978 | 17 | 90 | 13 | 8 | 56 | 44 (3) | 0 |
+| Franklin Furnace S3 | review | 0.963 | 40 | 230 | 44 | 7 | 86 | 14 (3) | 0 |
+| Franklin Furnace S4 | review | 0.964 | 32 | 420 | 32 | 13 | 92 | 8 (5) | 0 |
+| Franklin Furnace S5 | review | 0.911 | 21 | 240 | 5 | 8 | 69 | 31 (4) | 0 |
+| I-2088 A | pass | 0.987 | 21 | −20 | 9 | 54 | 99 | 1 (9) | 2 |
+| I-2088 B | pass | 0.978 | 23 | −10 | −1 | 70 | 99 | 1 (7) | 1 |
+| I-2088 C | review | 0.995 | 19 | −210 | 8 | 54 | 84 | 16 (27) | 2 |
+| I-2088 D | pass | 0.998 | 14 | −10 | −0 | 38 | 79 | 21 (16) | 7 |
+| I-2201 A | pass | 0.999 | 12 | 40 | 4 | 80 | 74 | 26 (13) | 3 |
+| I-2201 B | pass | 0.992 | 31 | −20 | 9 | 77 | 76 | 24 (26) | 11 |
 | Mount Mitchell S1 | pass | 0.977 | 79 | −170 | 43 | 29 | 79 | 21 (16) | 0 |
 | Mount Mitchell S2 | review | 0.793 | 70 | −30 | 56 | 7 | 92 | 8 (3) | 0 |
 | Mount Mitchell S3 | pass | 0.985 | 78 | 50 | 26 | 33 | 58 | 42 (19) | 0 |
 | Mount Mitchell S4 | pass | 0.971 | 84 | 150 | 56 | 12 | 93 | 7 (6) | 0 |
 | Mount Mitchell S5 | review | 0.858 | 87 | −50 | 48 | 6 | 98 | 2 (2) | 0 |
+| OF-64-108 C | pass | 0.992 | 18 | −50 | 14 | 8 | 0 | 2 (1) | 3 |
+| OF-90-25 A | review | 0.953 | 74 | −30 | −11 | 58 | 0 | 5 (20) | 3 |
+| OF-90-25 B | pass | 0.996 | 22 | −10 | −6 | 59 | 0 | 5 (19) | 10 |
+| PP 237 A | review | 0.982 | 68 | −120 | −50 | 2 | 100 | 0 (0) | 0 |
+| PP 287 A | review | 0.974 | 13 | 120 | 8 | 18 | 85 | 15 (3) | 1 |
+| PP 287 B | review | 0.900 | 34 | 140 | 30 | 23 | 100 | 0 (0) | 2 |
+| PP 413 A | review | 0.971 | 112 | −230 | 74 | 42 | 72 | 28 (23) | 8 |
+| PP 413 B | review | 0.976 | 133 | 280 | 64 | 46 | 25 | 75 (21) | 11 |
+| PP 413 C | review | 0.973 | 161 | 160 | 79 | 27 | 75 | 25 (21) | 4 |
+| PP 454-J A | review | 0.941 | 89 | 40 | 83 | 35 | 50 | 50 (23) | 15 |
+| PP 454-J C | review | 0.932 | 62 | −210 | 27 | 60 | 22 | 78 (37) | 12 |
+| Passaic S1 | review | 0.780 | 80 | −800 | 67 | 27 | 24 | 76 (20) | 0 |
+| Passaic S2 | review | 0.867 | 89 | −800 | 63 | 42 | 38 | 62 (33) | 2 |
+| Passaic S3 | review | 0.458 | 54 | −740 | 41 | 17 | 4 | 96 (15) | 2 |
 | Pisgah S1 | pass | 0.946 | 114 | −80 | 96 | 14 | 95 | 5 (4) | 0 |
 | Pisgah S3 | pass | 0.993 | 81 | −200 | 64 | 25 | 80 | 20 (8) | 0 |
 | Pisgah S4 | pass | 0.935 | 93 | −230 | 48 | 7 | 100 | 0 (0) | 0 |
-| Raritan S4 | review | 0.734 | 54 | −110 | 1 | 10 | 0 | 7 (3) | 0 |
-| Raritan S6 | pass | 0.956 | 14 | 60 | −5 | 2 | 0 | 0 (0) | 0 |
-| I-2088 A | pass | 0.987 | 21 | −20 | 9 | 54 | 99 | 1 (9) | 2 |
-| I-2088 B | pass | 0.978 | 23 | −10 | −1 | 70 | 99 | 1 (7) | 1 |
-| I-2088 C | review | 0.995 | 19 | −210 | 8 | 54 | 84 | 16 (27) | 2 |
-| C-97-A A | review | 0.960 | 107 | 50 | 88 | 8 | 100 | 0 (0) | 0 |
-| C-97-A B | pass | 0.987 | 53 | −60 | 21 | 8 | 100 | 0 (0) | 0 |
-| C-97-A C | pass | 0.993 | 49 | 20 | 24 | 8 | 90 | 10 (6) | 0 |
-| I-2201 A | pass | 0.999 | 12 | 30 | 4 | 85 | 95 | 5 (20) | 6 |
-| I-2201 B | pass | 0.992 | 31 | −20 | 9 | 77 | 76 | 24 (26) | 11 |
-| OF-90-25 A | review | 0.953 | 74 | −30 | −11 | 58 | 0 | 5 (20) | 3 |
-| OF-90-25 B | pass | 0.996 | 22 | −10 | −6 | 59 | 0 | 5 (19) | 10 |
-| Bulletin 1181-L A | review | 0.898 | 56 | 130 | 39 | 12 | 74 | 26 (3) | 3 |
-| Bulletin 1181-L B | review | 0.984 | 36 | 280 | 64 | 17 | 76 | 24 (5) | 7 |
-| Bulletin 1181-L C | review | 0.989 | 22 | 190 | 47 | 11 | 79 | 21 (3) | 4 |
-| Bulletin 1181-L D | review | 0.924 | 21 | −10 | 14 | 3 | 100 | 0 (0) | 7 |
-| PP 413 A | review | 0.971 | 112 | −230 | 74 | 42 | 72 | 28 (23) | 8 |
-| PP 413 B | review | 0.976 | 131 | 290 | 61 | 35 | 77 | 23 (17) | 8 |
-| PP 413 C | review | 0.973 | 161 | 160 | 79 | 27 | 75 | 25 (21) | 4 |
-| PP 454-J A | review | 0.915 | 101 | 70 | 94 | 33 | 36 | 64 (23) | 7 |
-| SIM-3151 A | pass | 0.998 | 27 | −110 | 25 | 49 | 98 | 2 (2) | 3 |
-| SIM-3151 B | review | 0.998 | 71 | −240 | 68 | 44 | 98 | 2 (2) | 10 |
-| SIM-3151 C | review | 0.990 | 115 | 30 | 94 | 98 | 95 | 5 (3) | 11 |
-| SIM-3151 D | review | 0.998 | 60 | 90 | −54 | 79 | 99 | 1 (1) | 9 |
-| SIM-3151 E | review | 0.989 | 95 | 90 | 84 | 148 | 88 | 12 (2) | 24 |
+| Raritan S1 | pass | 0.921 | 36 | −60 | 21 | 23 | 77 | 23 (14) | 6 |
+| Raritan S2 | review | 0.784 | 28 | 210 | 19 | 4 | 98 | 2 (1) | 1 |
+| Raritan S3 | review | 0.834 | 18 | −180 | 6 | 1 | 100 | 0 (0) | 0 |
+| Raritan S4 | review | 0.734 | 54 | −110 | 1 | 10 | 80 | 20 (5) | 3 |
+| Raritan S5 | review | 0.886 | 33 | 150 | 25 | 7 | 94 | 6 (2) | 0 |
+| SIM 3491 A | pass | 1.000 | 2 | −10 | 1 | 110 | 100 | 0 (0) | 3 |
+| SIM 3491 B | pass | 1.000 | 4 | 10 | 4 | 183 | 100 | 0 (0) | 5 |
+| SIM 3491 C | pass | 1.000 | 4 | 0 | 4 | 48 | 100 | 0 (0) | 0 |
+| SIM 3542 A | pass | 1.000 | 2 | 0 | 2 | 24 | 100 | 0 (0) | 43 |
+| SIM 3542 B | pass | 1.000 | 2 | 0 | 1 | 28 | 100 | 0 (0) | 79 |
+| SIM-3151 A | pass | 0.998 | 23 | −100 | 18 | 57 | 98 | 2 (2) | 12 |
+| SIM-3151 B | review | 0.998 | 68 | −200 | 62 | 56 | 99 | 1 (2) | 24 |
+| SIM-3151 C | review | 0.990 | 115 | 30 | 94 | 111 | 85 | 15 (3) | 21 |
+| SIM-3151 D | review | 0.998 | 64 | 90 | −58 | 116 | 90 | 10 (2) | 20 |
+| SIM-3151 E | review | 0.989 | 95 | 90 | 84 | 176 | 87 | 13 (2) | 37 |
 
-OF-90-25's units have symbols read from the section (95% of its area) but no
-names: its legend is an uncoloured correlation chart that isn't read.
-
-The two Raritan strips are the same: symbols from labels on the strip (93%
-and 100% of their area), no names, because the New Jersey folios' legends
-aren't read (0 units from each of the three). Fourteen sections that pass or
-need review are held out of the public build for having no unit on any
-polygon, all from the New Jersey and New York set: the other thirteen
-strips of folios 157, 161 and 191, and OF-90-467 A. The manifest lists them.
+Three sections that pass or need review are held out of the public build
+for having no unit on any polygon: OF-90-467 A, Passaic S4 and Raritan S6.
+The manifest lists them. No section has a reviewer's verdict yet
+(`ReviewStatus` is null throughout).
 
 Named % is the share of polygon area whose unit has a name from the legend.
 Bias is the mean of section elevation minus 3DEP. Faults are lines typed as
-faults; every other boundary on these strips is "contact or fault, not
+faults; every other boundary on the folio strips is "contact or fault, not
 distinguished".
+
+What to know about particular rows:
+
+- **OF-90-25 and OF-64-108** have symbols read from the section (95% and
+  98% of their area) but no names: their legends aren't read.
+- **Passaic S1 to S3** are 24%, 38% and 4% named, and fit only at or near
+  the end of the along-line search (−740 to −800 m). They are in on RMSE
+  alone, on low relief at 1:125,000 (472 ft on S1). The weakest rows here.
+- **PP 413 B and I-2201 A** dropped in Named % (77 to 25, 95 to 74) when
+  scales that count down from sea level were read: their frames now reach
+  the printed base, and the added depth is unlabelled or blank paper, which
+  comes out as an unidentified polygon.
+- **SIM 3491 and SIM 3542** are drawn from a DEM (r 1.000, RMSE 2 to 4 m).
+  Their sections show rocks above the ground; only what is under the
+  surface line is released. SIM 3542 A and B carry 43 and 79 lines typed as
+  faults on 24 and 28 polygons, which is too many to be right and hasn't
+  been looked at.
+- **PP 454-J C** is 22% named on a blurred scan.
+- **Bulletin 1181-L D, Franklin Furnace S1, Raritan S3, PP 237 A** are one
+  or two polygons each: a correct line and surface with almost no geology.
 
 ## Units on scanned sections
 
@@ -94,8 +124,7 @@ unit on any polygon, and `bsgx release` holds such sections out
 (`--include-unidentified` adds them; the manifest lists them). None of
 those is held out now: M-180's legend is read (below), and scanned sections
 are named from a legend read off the scan and labels read by a vision model.
-(Fourteen from the New Jersey and New York set are held out, above: their
-legends haven't been worked on.) Share of
+(Three are held out now, above.) Share of
 section area with a named unit, in the local build:
 
 | Section | Kind | Polygons (were) | Named % | How |
@@ -245,8 +274,9 @@ checked.
 
 ### 8. Review sections are in the release
 
-21 of the 39 released sections are `review`, not `pass`. Filter on
-`QAStatus` where reliability matters.
+34 of the 61 released sections are `review`, not `pass`. Filter on
+`QAStatus` where reliability matters. `bsgx review` is where a person
+gives a verdict on one (`ReviewStatus`); none has been given yet.
 
 A review section fits within 10 mm of map along its line and short of the
 end of the ±800 m search (a flat profile, which fits as well anywhere,
