@@ -57,6 +57,7 @@ uv run python tools/examples.py              # copy the README's example section
 uv run python tools/polygon_benchmark.py     # score the scan path's polygons against vector sections (VECTORIZING.md)
 uv run python tools/line_offsets.py          # where the along-line offsets come from: one shift per map, line length, bias
 uv run python tools/map_match.py             # what the map says about where each section lies along its line
+uv run python tools/name_check.py            # unit names against the legend's colours and the map: names to look at
 ```
 
 After any change to the pipeline, run `tools/recheck.py`: it rechecks every
@@ -131,6 +132,9 @@ numbers. Look at the plot.
 6. `mapmatch.py`: the map's colours along the line against the colours along
    the section's top, and where along the line they match best. Written to
    the record as `map_match`; a measurement, not a verdict.
+7. `namecheck.py`: each named polygon's colour against the legend's, and the
+   map's colour along the line as a vote for the polygon at the surface.
+   Written to the record as `name_check`; it renames nothing.
 
 ## Rules
 

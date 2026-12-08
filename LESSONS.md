@@ -927,4 +927,16 @@
 - Drop the darkest third of each patch before taking its colour: lines,
   lettering, contours and pattern are ink, and the tint under them is
   what the map and the section share.
+- The map's colour can't name a polygon. It is the polygon's own colour,
+  read off another part of the sheet, and reaches a name through the same
+  legend. It can check a name; to give one, read the map's labels.
+- Ask the map which of the section's own units is at the surface, not
+  which legend unit. Sections lump formations into groups; against the
+  whole legend the map "disagrees" with every lumped polygon.
+- A label wins over a colour it flatly contradicts (a polygon named for
+  alluvium in a Silurian formation's purple). A polygon's colour against
+  the legend is a check on every label-given name.
+- A check that fails partway leaves a map with no sections in the
+  database until it is run again. `tools/recheck.py` says "gone"; rerun
+  those maps.
 

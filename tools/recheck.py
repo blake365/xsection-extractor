@@ -119,7 +119,7 @@ def main() -> None:
             text = (log_dir / f"{ngmdb_id}.log").read_text()
             if code != 0 or "Traceback" in text:
                 failed.append(ngmdb_id)
-            if "vision usage limit" in text:
+            if re.search(r"^vision usage limit", text, re.M):   # the message itself, not a traceback quoting it
                 limited.append(ngmdb_id)
             unanswered += sum(int(n) for n in re.findall(r"^(\d+) vision call\(s\) got no reply", text, re.M))
             print(f"  {ngmdb_id}: {secs:.0f} s" + ("  FAILED, see its log" if ngmdb_id in failed else ""), flush=True)

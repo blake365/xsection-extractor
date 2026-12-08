@@ -36,7 +36,7 @@ from .dem import sample_ft  # noqa: E402
 from .folio import _sea_row, find_strips, is_mirrored, legend_columns, rectify, strip_units  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
-from . import mapmatch, review  # noqa: E402
+from . import mapmatch, namecheck, review  # noqa: E402
 from .vtrace import extend_line, section_frames, vision_trace  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
@@ -732,6 +732,8 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         if map_match:
             log(f"  {label}: the map outside its line matches the strip best {map_match['best_offset_m']:+.0f} m along "
                 f"(clearness {map_match['clearness']:.2f})")
+        name_check = namecheck.check(polygons, legend)
+        _log_name_check(log, label, name_check)
         # GeMS lines in isotropic metres; strips carry no stroke data, so shared
         # edges can't be told apart as contacts or faults.
         ft = 0.3048
@@ -775,6 +777,7 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
                        if fix else {}),
             "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
             "map_match": map_match,
+            "name_check": name_check,
             "polygons": polygons,
             "contacts_and_faults": line_recs,
             "units": units_used,
@@ -793,6 +796,20 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         conn.commit()
         records.append(record)
     return records
+
+
+def _log_name_check(log, label: str, nc: dict | None) -> None:
+    if not nc:
+        return
+    said = []
+    if nc.get("contradicted_share"):
+        said.append(f"{100 * nc['contradicted_share']:.0f}% of its named area is in another unit's legend colour")
+    mp = nc.get("map")
+    if mp and mp.get("spoken"):
+        said.append(f"the map speaks for {100 * mp['spoken']:.0f}% of its named surface and agrees on "
+                    f"{100 * mp['agree']:.0f}% of that")
+    if said:
+        log(f"  {label}: names: " + "; ".join(said))
 
 
 def _units_used(attribution: list, legend: list[dict]) -> dict[str, dict]:
@@ -1463,6 +1480,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             if map_match:
                 log(f"  {letter}: the map along its line matches the section's top best "
                     f"{map_match['best_offset_m']:+.0f} m along (clearness {map_match['clearness']:.2f})")
+        # Its names against the legend's colours and, on a line found on a plate, the map's.
+        on_map = tpl is not None and bool(tpts)
+        name_check = namecheck.check(polygons, (legends.get(id(pl)) or []) + legend, tpl.page if on_map else None,
+                                     tpts if on_map else None, length_m, turned="reversed_by_dem" in tmethod)
+        _log_name_check(log, letter, name_check)
 
         # Faults from the plate's own linework, then the section's GeMS lines.
         frame = pymupdf.Rect(s["frame_pt"])
@@ -1525,6 +1547,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             "scales": scales,
             "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
             "map_match": map_match,
+            "name_check": name_check,
             "polygons": polygons,
             "contacts_and_faults": line_recs,
             "units": units_used,

@@ -1337,3 +1337,69 @@ numbers); naming a section's top polygons from the map; the section as
 printed, not its polygons, for framed sections; pattern as well as colour
 on strips; the measurement in the release (SPEC.md first).
 
+### 2026-12-08 (later afternoon): names checked against colours and the map
+
+Asked whether the map could name a section's top polygons. Measured first,
+on the records:
+
+- **Little at the surface is unnamed:** 7% of the surface on born-digital
+  plates, 5% on mixed, 12% on scans. Labels stand over the surface and name
+  what is there. The map's colour would name about a third of that.
+- **The map's colour can't name what the polygon's own can't.** The map
+  along the line is the section's own tint (that is what `map_match`
+  measures) and both reach a name through the same legend. A new name has
+  to come from the map's printed labels, and on a scan that means reading
+  the map face. Not built.
+- **The same vote checks names.** Where the map speaks it gives the
+  polygon's own unit on 90% of the named surface on born-digital plates,
+  83% on mixed, 74% on scans. Some of the rest are wrong names, each a
+  label taken by a neighbour's region, and in each the polygon's own
+  colour already says so: I-2201 B has a polygon named Qyf (alluvial fan)
+  in exactly the Roberts Mountains Formation's purple; PP 454-J A has
+  polygons named Ꞓcs in Oes's colour; MS-36 A a polygon named Tb in
+  exactly IPPm's.
+
+Built as a check, `namecheck.py`, written to every record as `name_check`.
+It renames nothing.
+
+- **By the polygon's own colour:** the share of named area whose fill is
+  within 6 (CIELAB) of another unit's legend colour and 10 nearer to it
+  than to its own.
+- **By the map** (framed sections): the map's colour at each point of the
+  line, taken to the nearest of the section's own units, votes for the
+  polygon at the surface there. Asked about the whole legend the map
+  disagreed all along Map 180, whose sections draw groups (Jgc) where the
+  map shows formations (Jk).
+- `tools/name_check.py` prints the list. Full recheck: no status, fit or
+  polygon moved. 58 pass, 57 review, 35 fail, 27 untraced.
+
+| | Sections with legend colours | Named area in another unit's colour | Sections at 5% or more | Map speaks for | Map agrees |
+|---|---|---|---|---|---|
+| Born-digital | 20 of 21 | 0.2% | 1 | 64% of named surface | 91% |
+| Scans and mixed | 42 of 53 | 0.7% | 7 | 41% | 74% |
+| Folio strips | 41 of 41 | 9.8% | 14 | | |
+
+- **To look at:** Bulletin 1181-L B, C and D (51%, 48%, 97% of named area
+  in another unit's colour: its names or its legend's colours are off),
+  I-2201 A and B (7% and 19%; the map agrees on 56% and 28%), MS-36 A
+  (14%), Bulletin 1181-L A (14%), I-2088 A (5%).
+- **Folio strips' 9.8% is mostly the legend.** A folio legend's swatch
+  colours are not its strips' colours (LESSONS.md), so on strips this
+  measures the legend more than the names.
+- A disagreement with the map is not always a wrong name: the map shows
+  surficial deposits where the section shows bedrock (MS-36 A: the map
+  says Qa over Tb and QTcd).
+
+Two slips on the way. `namecheck` crashed on a legend with no colours
+and stopped seven maps mid-recheck, which dropped their 16 sections from
+the database until they were rechecked (all back, statuses as before).
+And `tools/recheck.py` called those seven "vision usage limit hit": it
+looked for the phrase anywhere in a log, and a traceback quotes the line
+of code that prints it. It now looks for the message itself. No limit
+was hit.
+
+Not done: renaming a polygon its own colour contradicts (on a
+born-digital plate an exact legend colour is the publisher's own word and
+could simply win; Blake's to decide); reading the map's labels along the
+line; the check in the release (SPEC.md first).
+

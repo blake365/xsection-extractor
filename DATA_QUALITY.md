@@ -273,6 +273,13 @@ were read by a vision model (`LegendReader`); a second, full-resolution read
 corrected the misreads found so far (Ꞓsh read as Ꞓsb), but a legend misread
 would carry into every unit name on that map.
 
+Since 2026-12-08 each record carries a `name_check` (`tools/name_check.py`;
+not in the release yet): the share of a section's named area whose colour
+is another unit's legend colour, and for framed sections how often the map
+along the line shows the polygon's own unit. On born-digital plates the map
+agrees on 91% of the named surface it speaks for, on scans 74%. It is the
+first number on names; PLAN.md lists the sections it points at.
+
 ### 5. Vertical position: the folio strips sit high
 
 The folio strips pass or nearly pass the shape test against 3DEP,
