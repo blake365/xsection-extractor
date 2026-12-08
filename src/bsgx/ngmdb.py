@@ -15,12 +15,31 @@ from .http import get_json
 API = "https://ngmdb.usgs.gov/connect/apiv1/mv/"
 
 
+PAGE = 50   # the most the list returns at once, whatever page_size asks for
+
+
 def maps_in_bbox(c: httpx.Client, west: float, south: float, east: float, north: float) -> Iterator[dict]:
-    url = f"{API}?llb=[{west},{south}],[{east},{north}]&format=json&page_size=100"
-    while url:
-        data = get_json(c, url, "ngmdb")
-        yield from data.get("results", [])
-        url = data.get("next")
+    """Every map whose footprint touches the box.
+
+    The list comes sorted by scale, and maps of one scale come in a different
+    order on every request, so paging through it repeats some maps and skips
+    others. It is read again until as many different maps have turned up as
+    NGMDB counts."""
+    url = f"{API}?llb=[{west},{south}],[{east},{north}]&format=json&page_size={PAGE}"
+    found: dict[int, dict] = {}
+    count = 0
+    for reading in range(40):
+        page = url
+        while page:
+            data = get_json(c, page, "ngmdb", refresh=reading > 0)
+            count = data.get("count") or 0
+            found.update({int(m["id"]): m for m in data.get("results", [])})
+            page = data.get("next")
+        if len(found) >= count:
+            break
+    else:
+        raise RuntimeError(f"NGMDB counts {count} maps in the box; {len(found)} turned up in 40 readings")
+    yield from found.values()
 
 
 def sheet_maptypes(c: httpx.Client, ngmdb_id: int) -> list[str]:

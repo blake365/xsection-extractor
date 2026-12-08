@@ -105,6 +105,15 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
         b0 = (c + strip["t0"] * u + strip["d_base"] * nrm) / s   # bottom of the drawn section
         b1 = (c + strip["t1"] * u + strip["d_base"] * nrm) / s
         heights_in = strip["heights_px"] / dpi
+        prof_t = strip["t"]
+        angle = float(np.degrees(np.arctan2(u[1], u[0])))
+        # A strip runs from its left end as printed to its right, like a
+        # framed section: read the other way, straightening it gives a mirror
+        # image, with its labels backwards.
+        if is_mirrored(p0, p1, q0):
+            p0, p1, q0, q1, b0, b1 = p1, p0, q1, q0, b1, b0
+            heights_in, prof_t = heights_in[::-1], (1.0 - prof_t)[::-1]
+            angle = (angle + 360.0) % 360.0 - 180.0
         # A strip whose drawing is under 0.1 in tall at its tallest (1,000 ft at
         # 1:125k) is a margin sliver, not a section. Measured from the bottom
         # of the drawing, not from sea level: a section across the Newark
@@ -124,10 +133,10 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
             "sealevel_pt": [q0.tolist(), q1.tolist()],
             "base_pt": [b0.tolist(), b1.tolist()],
             "sea_level_from": "mark" if strip["sea_level_mark"] else "body_end",
-            "profile_t": strip["t"].tolist(),
+            "profile_t": prof_t.tolist(),
             "profile_ft": (heights_in * scale / 12.0).tolist(),
-            "strip": {"length_in": float((strip["t1"] - strip["t0"]) / dpi), "angle_deg": float(
-                np.degrees(np.arctan2(u[1], u[0]))), "baseline_contrast": strip["contrast"]},
+            "strip": {"length_in": float((strip["t1"] - strip["t0"]) / dpi), "angle_deg": angle,
+                      "baseline_contrast": strip["contrast"]},
         })
     _apply_sheet_depth(out, scale)
     return out
