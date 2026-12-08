@@ -264,9 +264,21 @@ scan, the old method and line-first one above the other):
 So the scan result agrees with the benchmark in kind, and the loss is the
 same in both: thin units.
 
-Next: (a) thin units, by seeding basins between two close lines; (b) move
-it into `regions.py` behind the same interface, run the full recheck and
-compare named area, polygon counts and the pictures section by section
-before it replaces the old method; (c) then noded lines, if contacts that
-stop short turn out to matter.
+Next, in this order:
 
+1. **Thin units.** Two ways, each scored on the benchmark, and the better
+   one kept (or both, if they find different regions):
+   - *Seeding:* start a basin between two close lines, where there are no
+     quiet pixels to start one now.
+   - *Combining with the old method:* run `regions.py` as well, and where
+     it has a small region that line-first has nothing in the place of
+     (the area lies inside one larger line-first region of another
+     colour), add it back. Line-first keeps every shape it found; the old
+     method only fills in what it missed. The risk is bringing back the
+     old method's false regions, the strips along contacts above all, so
+     a region is added only if it is not a strip lying along a line-first
+     boundary. Contact precision on the benchmark says whether that holds.
+2. **Integration.** Move the result into `regions.py` behind the same
+   interface, run the full recheck, and compare named area, polygon counts
+   and the pictures section by section before it replaces the old method.
+3. **Noded lines**, if contacts that stop short turn out to matter.

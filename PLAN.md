@@ -1160,6 +1160,8 @@ model trained on the vector plates.
   76% found, 1.1 pieces, contact F1 0.88. On real scans (I-2088 D, Pisgah
   S3) the same gain in kind; thin units are lost by it.
 
-Next: thin units; then into `regions.py` with a full recheck and a
-section-by-section look before it replaces the old method.
+Next: thin units, by seeding basins between close lines or by adding
+back the old method's small regions where line-first found nothing
+(VECTORIZING.md has both); then into `regions.py` with a full recheck and
+a section-by-section look before it replaces the old method.
 
