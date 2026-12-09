@@ -973,5 +973,177 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates: the areal-geology sheet and the structure-section sheet, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 24 in); the economic-geology and topography sheets are listed too and left out. 1:125,000."
+ },
+ {
+  "ngmdb_id": 105748,
+  "label": "USGS SIM-3367, Geologic map of the Beacon Rock quadrangle, Skamania County, Washington (2017)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3367/sim3367_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3367/sim3367_sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (sim3367_sheet1.pdf 54 x 37 in; sim3367_sheet2.pdf 62 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 104040,
+  "label": "USGS SIM-3349, Geologic map of the Sauvie Island quadrangle, Multnomah and Columbia Counties, O (2016)",
+  "url": "https://pubs.usgs.gov/sim/3349/sim3349_sheet1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (sim3349_sheet1.pdf 40 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 103699,
+  "label": "USGS SIM-3328, Geologic map of the Vashon 7.5' quadrangle and selected areas, King County, Wash (2015)",
+  "url": "https://pubs.usgs.gov/sim/3328/downloads/sim_3328_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (sim_3328_map.pdf 29 x 37 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 100480,
+  "label": "USGS OF-2014-1063, Preliminary geologic map of the eastern Willapa Hills, Cowlitz, Lewis, and Wahki (2014)",
+  "urls": [
+   "https://pubs.usgs.gov/of/2014/1063/pdf/ofr2014-1063_sheet1.pdf",
+   "https://pubs.usgs.gov/of/2014/1063/pdf/ofr2014-1063_sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (ofr2014-1063_sheet1.pdf 33 x 51 in; ofr2014-1063_sheet2.pdf 32 x 33 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 99068,
+  "label": "USGS SIM-3257, Geologic map of the Washougal quadrangle, Clark County, Washington, and Multnoma (2013)",
+  "url": "https://pubs.usgs.gov/sim/3257/pdf/sim3257_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (sim3257_map.pdf 55 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 97427,
+  "label": "USGS SIM-3211, Geologic map of the east half of the Bellevue South 7.5' x 15' quadrangle, Issaq (2012)",
+  "url": "https://pubs.usgs.gov/sim/3211/sim3211_sheet.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (sim3211_sheet.pdf 46 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 95299,
+  "label": "USGS SIM-3160, Lidar-revised geologic map of the Uncas 7.5' quadrangle, Clallam and Jefferson C (2011)",
+  "url": "https://pubs.usgs.gov/sim/3160/sim3160_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (sim3160_map.pdf 30 x 34 in, 2 pages); left out as text: sim3160_pamphlet.pdf, 13 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 96385,
+  "label": "USGS SIM-3181, Geologic map of the Suquamish 7.5' quadrangle and part of the Seattle North 7.5' (2011)",
+  "url": "https://pubs.usgs.gov/sim/3181/sim3181_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (sim3181_map.pdf 48 x 31 in); left out as text: sim3181_pamphlet.pdf, 13 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 96384,
+  "label": "USGS SIM-3187, Lidar-revised geologic map of the Wildcat Lake 7.5' quadrangle, Kitsap and Mason (2011)",
+  "url": "https://pubs.usgs.gov/sim/3187/sim3187_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (sim3187_map.pdf 30 x 36 in, 2 pages); left out as text: sim3187_pamphlet.pdf, 16 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 87554,
+  "label": "USGS SIM-3065, Geologic map of northeastern Seattle (part of the Seattle North 7.5' x 15' quadr (2009)",
+  "url": "https://pubs.usgs.gov/sim/3065/sim3065_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (sim3065_map.pdf 42 x 70 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 76688,
+  "label": "USGS SIM-2901, Geologic map of the Yacolt quadrangle, Clark County, Washington (2006)",
+  "url": "https://pubs.usgs.gov/sim/2006/2901/Yacolt_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (Yacolt_map.pdf 40 x 36 in); left out as text: readme.pdf, 5 page(s) of 8 x 11 in; Yacolt_text.pdf, 32 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 76689,
+  "label": "USGS SIM-2924, Geologic map of the Lacamas Creek quadrangle, Clark County, Washington (2006)",
+  "url": "https://pubs.usgs.gov/sim/2006/2924/LacamasCrk_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (LacamasCrk_map.pdf 36 x 36 in); left out as text: LacamasCrk_text.pdf, 22 page(s) of 8 x 11 in; readme.pdf, 5 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 72187,
+  "label": "USGS SIM-2885, Geologic map of the Amboy quadrangle, Clark and Cowlitz Counties, Washington (2005)",
+  "url": "https://pubs.usgs.gov/sim/2005/2885/AMB_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (AMB_map.pdf 40 x 36 in); left out as text: AMB_geol_text.pdf, 26 page(s) of 8 x 11 in; readme.pdf, 5 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 74391,
+  "label": "USGS SIM-2903, Geologic map of northwestern Seattle (part of the Seattle North 7.5' x 15' quadr (2005)",
+  "url": "https://pubs.usgs.gov/sim/2005/2903/SeattleNW_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SeattleNW_map.pdf 36 x 50 in); left out as text: SeattleNWreadme.pdf, 6 page(s) of 8 x 11 in. 1:12,000."
+ },
+ {
+  "ngmdb_id": 67706,
+  "label": "USGS SIM-2826, Geologic map of the Ariel quadrangle, Clark and Cowlitz Counties, Washington (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2826/Ariel_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (Ariel_map.pdf 49 x 34 in); left out as text: Arl_geol_text.pdf, 35 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 67708,
+  "label": "USGS SIM-2827, Geologic map of the Woodland quadrangle, Clark and Cowlitz Counties, Washington (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2827/Woodland_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (Woodland_map.pdf 48 x 36 in); left out as text: Wld_geol_text.pdf, 38 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 69996,
+  "label": "USGS SIM-2844, Geologic map of the Ridgefield quadrangle, Clark and Cowlitz Counties, Washingto (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2844/RDG_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (RDG_map.pdf 48 x 36 in); left out as text: RDG_geol_text.pdf, 22 page(s) of 8 x 11 in; readme.pdf, 5 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 67595,
+  "label": "USGS I-2660, Geologic map of the Mount Baker 30- by 60-minute quadrangle, Washington (2003)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/i2660/sheet1.pdf",
+   "https://pubs.usgs.gov/imap/i2660/sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (sheet1.pdf 49 x 41 in; sheet2.pdf 37 x 39 in); left out as text: pamphlet.pdf, 74 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 53957,
+  "label": "USGS I-2592, Geologic map of the Sauk River 30- by 60-minute quadrangle, Washington (2002)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/i2592/i2592sh1.pdf",
+   "https://pubs.usgs.gov/imap/i2592/i2592sh2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (i2592sh1.pdf 54 x 39 in; i2592sh2.pdf 36 x 25 in); left out as text: i2592p.pdf, 67 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 37098,
+  "label": "USGS I-2463, Geologic map of the Sasquatch Steps area, north flank of Mount St. Helens, Washi (2000)",
+  "url": "https://pubs.usgs.gov/imap/2463/pdf/i2463.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (i2463.pdf 51 x 41 in). 1:4,000."
  }
 ]
