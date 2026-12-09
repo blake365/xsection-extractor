@@ -272,7 +272,7 @@ def series_kind(series: str | None) -> str:
 
 _STATE_NAMES = None
 _NOT_A_STATE = (r"(?! Count(?:y|ies)\b| Parish\b| quadrangles?\b| 7\.5| 15| fault\b| Camp\b| METRO\b"
-                r"| River\b| Plateau\b| Embayment\b| Basin\b| and [A-Z][a-z]+ Counties)")
+                r"| River\b| Plateau\b| Embayment\b| Basin\b| Springs\b| and [A-Z][a-z]+ Counties)")
 
 
 def _states(row) -> list[str]:

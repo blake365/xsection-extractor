@@ -43,7 +43,7 @@ Warehouse lists a plate file (see "What we can get"). The worklist has one row p
 | [Colorado](census/CO.csv) | 338 | 127 | 2 | 467 | 452 | 21 | 8 | 150 |
 | [Nevada](census/NV.csv) | 253 | 200 | 2 | 455 | 439 | 8 | 5 | 79 |
 | [Alaska](census/AK.csv) | 213 | 150 | 1 | 364 | 342 |  |  | 112 |
-| [Idaho](census/ID.csv) | 102 | 258 | 1 | 361 | 356 |  |  | 60 |
+| [Idaho](census/ID.csv) | 101 | 258 | 1 | 360 | 355 |  |  | 59 |
 | [Montana](census/MT.csv) | 142 | 197 | 1 | 340 | 330 |  |  | 72 |
 | [Arizona](census/AZ.csv) | 171 | 154 | 3 | 328 | 323 |  |  | 68 |
 | [Missouri](census/MO.csv) | 24 | 297 | 0 | 321 | 243 | 17 |  | 6 |
