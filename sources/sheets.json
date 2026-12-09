@@ -919,5 +919,59 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 31 x 24 in; plate-2.pdf 10 x 9 in; plate-3.pdf 24 x 33 in; plate-4.pdf 23 x 30 in; plate-5.pdf 14 x 22 in; plate-6.pdf 10 x 10 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20880,
+  "label": "USGS Bulletin 1142-F, Geology of the magnesite belt of Stevens County, Washington (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1142f/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1142f/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 39 x 54 in; plate-2.pdf 17 x 13 in). 1:36,000."
+ },
+ {
+  "ngmdb_id": 20915,
+  "label": "USGS Bulletin 1161-F, Geology of the Bald Knob quadrangle, Ferry and Okanogan Counties, Washington (1964)",
+  "url": "https://pubs.usgs.gov/bul/1161f/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 25 x 26 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20937,
+  "label": "USGS Bulletin 1169, Geology of the Curlew quadrangle, Ferry County, Washington (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1169/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1169/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1169/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1169/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 25 x 27 in; plate-2.pdf 23 x 21 in; plate-3.pdf 16 x 18 in; plate-4.pdf 18 x 13 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 19561,
+  "label": "USGS C-8, Geology of the eastern part of the Centralia-Chehalis coal district Lewis and Th (1951)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/008/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/008/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 54 x 39 in; plate-2.pdf 55 x 40 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 2306,
+  "label": "USGS Folio 106, Mount Stuart folio, Washington (1904)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/106/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/106/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates: the areal-geology sheet and the structure-section sheet, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 24 in); the economic-geology and topography sheets are listed too and left out. 1:125,000."
  }
 ]

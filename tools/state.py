@@ -1,25 +1,37 @@
-"""Work through a state's maps in the order of its census worklist.
+"""Work through a state's maps, newest first.
 
     uv run python tools/state.py area WA           # the state's maps with sections into the pipeline's database
     uv run python tools/state.py next WA           # the next five maps to add, and their files
     uv run python tools/state.py next WA --n 8
     uv run python tools/state.py add WA            # add the next five to sources/sheets.json and fetch them
+    uv run python tools/state.py run WA --batches 3   # add five, check them, and again: three batches in a row
+    uv run python tools/state.py look 20846 23518  # one picture of those maps' check plots and one of their plates
 
 `area` copies every map with a cross section that the census files under the
 state from census.db into bsgx.db and writes `areas/<state>.json`, so `bsgx
 status --area washington` and `tools/recheck.py --area washington` work. The
 census already has what `bsgx inventory` would ask NGMDB for.
 
-`next` reads `census/<ST>.csv` from the top: USGS maps for which the
-Publications Warehouse lists a plate file or an index page with files
-(`tools/census.py files`), that are the newest edition of their quadrangle
-and are not yet in `sources/sheets.json` or `sources/unavailable.json`.
+`next` reads `census/<ST>.csv`: USGS maps for which the Publications
+Warehouse lists a plate file or an index page with files (`tools/census.py
+files`), that are the newest edition of their quadrangle and are not yet in
+`sources/sheets.json` or `sources/unavailable.json`. The newest map comes
+first (Blake, 2026-12-09); maps of one year come in the worklist's order.
 
 `add` writes a `sources/sheets.json` entry for each of them with every PDF
-the Warehouse lists, fetches the files, and notes each one's page size. A
+the Warehouse lists (for a folio, its areal-geology and structure-section
+sheets), fetches the files, and notes each one's page size. A
 person still looks at the entry: `bsgx inspect --id` says what the files are.
 Then `uv run python tools/recheck.py --ids <ids>` checks them, and
 `uv run python tools/census.py report` brings the worklist up to date.
+
+`run` does `add` and the check for one batch after another and prints what
+each cost: megabytes fetched, minutes, and vision calls (replies added to
+the cache). It stops when the vision usage limit is hit. Each batch's line
+is also kept in ~/bsg-cross/cache/states/<ST>.jsonl.
+
+`look` writes two pictures to ~/bsg-cross/cache/states/: the check plots of
+the maps' sections, and the first page of each of their plates.
 """
 
 import csv
@@ -27,12 +39,15 @@ import datetime
 import json
 import re
 import sqlite3
+import subprocess
 import sys
+import time
+from pathlib import Path
 
 import pymupdf
 
 from bsgx import db
-from bsgx.config import AREAS_DIR, HOME, REPO_ROOT, SHEET_SOURCES
+from bsgx.config import AREAS_DIR, CACHE_DIR, HOME, REPO_ROOT, SHEET_SOURCES
 from bsgx.http import client
 from bsgx.ngmdb import edition_key
 from bsgx.sources import fetch
@@ -113,10 +128,14 @@ def candidates(st: str) -> list[dict]:
             if not p or p["status"] not in ("plate", "index page"):
                 continue
             pdfs = sorted({u for u in json.loads(p["files"]) if u.lower().endswith(".pdf")}, key=_natural)
+            if row["series"].startswith("Geologic Atlas") and any("area" in u.rsplit("/", 1)[-1] for u in pdfs):
+                # a folio: the areal-geology sheet and the structure-section sheet, as for the other folios;
+                # its topography and economic-geology sheets carry no section
+                pdfs = [u for u in pdfs if "area" in u.rsplit("/", 1)[-1] or "structure" in u.rsplit("/", 1)[-1]]
             if pdfs:
                 out.append(row | {"pdfs": pdfs, "other": [u for u in json.loads(p["files"]) if u not in pdfs],
                                   "from": p["status"]})
-    return out
+    return sorted(out, key=lambda r: -int(r["year"] or 0))    # stable: one year's maps stay in worklist order
 
 
 def show(st: str, n: int) -> list[dict]:
@@ -131,7 +150,7 @@ def show(st: str, n: int) -> list[dict]:
     return todo[:n]
 
 
-def add(st: str, n: int) -> None:
+def add(st: str, n: int) -> list[int]:
     conn = db.connect()
     today = datetime.date.today().isoformat()
     added = []
@@ -150,15 +169,36 @@ def add(st: str, n: int) -> None:
                 conn.execute("DELETE FROM sheets WHERE ngmdb_id = ?", (i,))
                 conn.commit()
                 continue
-            sizes = []
-            for url, path in zip(r["pdfs"], paths):
+            sizes, left_out = [], []
+            for url, path in zip(list(r["pdfs"]), paths):
+                name = url.rsplit("/", 1)[-1]
                 with pymupdf.open(path) as doc:
                     w, h = doc[0].rect.width / 72, doc[0].rect.height / 72
-                    sizes.append(f"{url.rsplit('/', 1)[-1]} {w:.0f} x {h:.0f} in"
-                                 + (f", {len(doc)} pages" if len(doc) > 1 else ""))
+                    longest = max(max(pg.rect.width, pg.rect.height) for pg in doc) / 72
+                    pages = len(doc)
+                # an index page links the pamphlet and the readme beside the sheets: pages of text, no plate
+                if r["from"] == "index page" and len(r["pdfs"]) > 1 and longest <= 17 and (pages > 1 or "readme" in name.lower()):
+                    left_out.append(f"{name}, {pages} page(s) of {w:.0f} x {h:.0f} in")
+                    r["pdfs"].remove(url)
+                    conn.execute("DELETE FROM sheets WHERE ngmdb_id = ? AND url = ?", (i, url))
+                    path.unlink(missing_ok=True)
+                    continue
+                sizes.append(f"{name} {w:.0f} x {h:.0f} in" + (f", {pages} pages" if pages > 1 else ""))
+            conn.commit()
+            paths = [Path(row[0]) for row in conn.execute("SELECT path FROM sheets WHERE ngmdb_id = ?", (i,))]
+            entry.pop("url", None), entry.pop("urls", None)
+            entry = {"ngmdb_id": i, "label": entry["label"]} | \
+                ({"url": r["pdfs"][0]} if len(r["pdfs"]) == 1 else {"urls": r["pdfs"]}) | \
+                {"publisher": entry["publisher"], "licence": entry["licence"]}
             what = "plates" if r["from"] == "plate" else "files from the map's index page"
-            entry["notes"] = (f"{STATES[st]}, in the order of census/{st}.csv ({today}). Pubs Warehouse {what}, "
-                              f"all {len(r['pdfs'])} PDFs as listed ({'; '.join(sizes)}). 1:{int(r['scale']):,}.")
+            which = f"all {len(r['pdfs'])} PDFs as listed" if not r["series"].startswith("Geologic Atlas") else \
+                "the areal-geology and structure-section sheets, as for the other folios"
+            if left_out:
+                which = f"the {len(r['pdfs'])} with a sheet in them"
+            entry["notes"] = (f"{STATES[st]}, newest first ({today}). Pubs Warehouse {what}, "
+                              f"{which} ({'; '.join(sizes)})"
+                              + (f"; left out as text: {'; '.join(left_out)}" if left_out else "")
+                              + f". 1:{int(r['scale']):,}.")
             srcs = json.loads(SHEET_SOURCES.read_text())
             srcs.append(entry)
             SHEET_SOURCES.write_text(json.dumps(srcs, indent=1, ensure_ascii=False) + "\n")
@@ -166,13 +206,94 @@ def add(st: str, n: int) -> None:
             added.append(i)
             print(f"  {i}: added, {len(paths)} file(s), {mb:.0f} MB: {'; '.join(sizes)}")
     print(f"added {len(added)}: uv run python tools/recheck.py --ids {' '.join(map(str, added))}")
+    return added
+
+
+def run(st: str, n: int, batches: int) -> None:
+    log = CACHE_DIR / "states" / f"{st}.jsonl"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    vision = CACHE_DIR / "vision"
+    for b in range(batches):
+        if not candidates(st):
+            print(f"{STATES[st]}: nothing left to add")
+            return
+        calls = len(list(vision.iterdir()))
+        start = time.time()
+        ids = add(st, n)
+        if not ids:
+            continue
+        conn = db.connect()
+        mb = conn.execute(f"SELECT sum(bytes) FROM sheets WHERE ngmdb_id IN ({','.join('?' * len(ids))})", ids).fetchone()[0] / 1e6
+        plates = conn.execute(f"SELECT count(*) FROM sheets WHERE ngmdb_id IN ({','.join('?' * len(ids))})", ids).fetchone()[0]
+        out = subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "recheck.py"), "--ids", *map(str, ids)],
+                             capture_output=True, text=True)
+        text = out.stdout + out.stderr
+        print(text, flush=True)
+        line = {"date": datetime.date.today().isoformat(), "ids": ids, "files": plates, "mb": round(mb),
+                "minutes": round((time.time() - start) / 60, 1), "vision_calls": len(list(vision.iterdir())) - calls,
+                "summary": (re.findall(r"^\d+ section\(s\) changed.*$", text, re.M) or [""])[-1]}
+        with log.open("a") as f:
+            f.write(json.dumps(line) + "\n")
+        print(f"batch {b + 1} of {batches}: {json.dumps(line)}", flush=True)
+        if "vision usage limit hit" in text:
+            print("stopped: the vision usage limit was hit; run the limited maps again after the reset")
+            return
+
+
+def look(ids: list[int]) -> None:
+    from PIL import Image
+    conn = db.connect()
+    out = CACHE_DIR / "states"
+    out.mkdir(parents=True, exist_ok=True)
+    marks = ",".join("?" * len(ids))
+
+    def stack(ims: list, cols: int, path: Path) -> None:
+        if not ims:
+            return
+        w, h = max(i.width for i in ims), max(i.height for i in ims)
+        rows = -(-len(ims) // cols)
+        sheet = Image.new("RGB", (w * cols, h * rows), "white")
+        for k, im in enumerate(ims):
+            sheet.paste(im, ((k % cols) * w, (k // cols) * h))
+        sheet.save(path)
+        print(f"{path}  {sheet.size[0]} x {sheet.size[1]}, {len(ims)} picture(s)")
+
+    plots = []
+    for r in conn.execute(f"SELECT s.*, m.series FROM sections s JOIN maps m USING (ngmdb_id) "
+                          f"WHERE ngmdb_id IN ({marks}) ORDER BY ngmdb_id, label", ids):
+        rec = json.loads(Path(r["record_path"]).read_text()) if Path(r["record_path"]).exists() else {}
+        q, t = rec.get("qa", {}), rec.get("trace", {}) or {}
+        fit = f"r={q['corr_at_best_offset']:.3f} RMSE {q['rmse_at_best_offset_ft']:.0f} ft @ {q['best_offset_m']:+.0f} m" \
+            if q.get("corr_at_best_offset") is not None else ""
+        print(f"  {r['ngmdb_id']:>6} {_short(r['series']):16} {r['label']:3} {r['status']:12} {rec.get('plate', {}).get('kind', ''):7}"
+              f"{t.get('method') or '-':34} {fit}  polygons {len(rec.get('polygons', []))}")
+        png = Path(r["record_path"]).with_suffix(".png")
+        if png.exists() and r["status"] != "needs_trace":
+            im = Image.open(png).convert("RGB")
+            im.thumbnail((900, 420))
+            plots.append(im)
+    stack(plots, 2, out / f"plots-{ids[0]}.png")
+    plates = []
+    for r in conn.execute(f"SELECT * FROM sheets WHERE ngmdb_id IN ({marks}) ORDER BY ngmdb_id, member, path", ids):
+        with pymupdf.open(r["path"]) as doc:
+            for page in list(doc)[:1]:
+                z = 760 / max(page.rect.width, page.rect.height)
+                pm = page.get_pixmap(matrix=pymupdf.Matrix(z, z))
+                plates.append(Image.frombytes("RGB", (pm.width, pm.height), pm.samples))
+                print(f"  plate {len(plates):2}: {r['ngmdb_id']} {r['member'] or Path(r['url']).name}, "
+                      f"{page.rect.width / 72:.0f} x {page.rect.height / 72:.0f} in, {len(doc)} page(s)")
+    for k in range(0, len(plates), 6):
+        stack(plates[k:k + 6], 3, out / f"plates-{ids[0]}-{k // 6 + 1}.png")
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
     n = int(args[args.index("--n") + 1]) if "--n" in args else 5
-    if len(args) >= 2 and args[0] in ("area", "next", "add") and args[1].upper() in STATES:
+    batches = int(args[args.index("--batches") + 1]) if "--batches" in args else 1
+    if len(args) >= 2 and args[0] == "look":
+        look([int(a) for a in args[1:]])
+    elif len(args) >= 2 and args[0] in ("area", "next", "add", "run") and args[1].upper() in STATES:
         {"area": lambda: area(args[1].upper()), "next": lambda: show(args[1].upper(), n),
-         "add": lambda: add(args[1].upper(), n)}[args[0]]()
+         "add": lambda: add(args[1].upper(), n), "run": lambda: run(args[1].upper(), n, batches)}[args[0]]()
     else:
         raise SystemExit(__doc__)
