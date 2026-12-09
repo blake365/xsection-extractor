@@ -1650,3 +1650,25 @@ spikes where a label touches it; the release is not rebuilt.
   only.
 
 Next: the 300 dpi run, after the items left open on 2026-12-08.
+
+### 2026-12-09 (later): ruled sections named; release rebuilt with the Ozarks and Leadville in
+
+- **Ruled folio sections are no longer called strips on a map face.**
+  `SPEC.md` §10.1 has a `GeoreferenceMethod` of their own, `ruled folio
+  section between margin letters`; `check` records the trace method
+  `folio_ruled`. Full recheck, 88 maps: no section changed.
+- **Release at 8b006b9: 125 public sections from 48 USGS sources** (57
+  pass, 68 review; it was 82 from 24, 35 and 47). The 82 are as they were,
+  row for row. The 43 new ones are the Ozarks and Leadville sets, 22 pass
+  and 21 review, 8 of them the Tenmile folio's. Local build 162 from 71
+  (84 pass, 78 review). Eight held out for having no unit, four of them
+  new (I-2801 B, SIM-2980 A, SIM-3271 A and B). 29 state survey sections
+  held back, as before.
+- `DATA_QUALITY.md`: header counts, the per-section table, the held-out
+  list and what the new rows' numbers say. `README.md`: the release's
+  counts. `examples/` refreshed: the three sections are as they were.
+
+Not done, from 2026-12-08: the map shift for folios before 1927 (the
+Tenmile eight are released as reviews 90 to 300 m along their lines); the
+spikes where a label touches a ruled section's surface. The new rows have
+had no row-by-row look.
