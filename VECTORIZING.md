@@ -85,6 +85,8 @@ does not move the score is not kept.
 4. **A learned contact-line model**, trained on the vector plates (rendered
    with scan-like damage and overprinted patterns, the vector linework as the
    answer), if step 2 shows that finding the lines is what limits it.
+   `LEARNED_MODELS.md` (2026-12-09) has what to start it from, where to
+   train it and what it must beat.
 
 Apart from these, and not about shapes: **the map checks the section.** The
 map on the same plate shows which unit is at the surface at every point of

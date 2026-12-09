@@ -12,7 +12,9 @@ weaknesses of fault detection on scans and folio strips, with measurements. `DAT
 lists the known quality issues in the released data
 (`tools/release_quality.py` reproduces its numbers). `VECTORIZING.md` is the
 plan and the benchmark for unit polygons below the surface: score any change
-to `regions.py` with `tools/polygon_benchmark.py` and look at real scans too. `CENSUS.md` counts the
+to `regions.py` with `tools/polygon_benchmark.py` and look at real scans too.
+`LEARNED_MODELS.md` says which steps a trained model could take over, in
+what order to try, and what stays code; nothing in it is built. `CENSUS.md` counts the
 maps with cross sections in every state and `census/` holds a worklist per
 state (`tools/census.py` writes both; don't edit them by hand). `README.md`
 is the public face: keep its numbers in step with the release. `PLAN.md` holds the goal, the

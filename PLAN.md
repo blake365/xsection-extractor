@@ -1626,3 +1626,27 @@ Not done: that shift; `SPEC.md` and the release call these sections
 "folio strip on map face", which they are not; the surface carries small
 spikes where a label touches it; the release is not rebuilt.
 
+
+### 2026-12-09: could the pipeline be one model? `LEARNED_MODELS.md`
+
+- A discussion, written down; no code changed and nothing was run.
+- **Not one model.** There is nothing to train it on (25 sections with
+  exact answers, 84 passing), image models are loose with coordinates, and
+  the georeference is arithmetic. A learned proposer for the perception
+  steps, geometry in code, 3DEP as the judge.
+- **Where a model would help:** finding the drawings, finding the line,
+  contacts and textures below the surface, lettering. The 3DEP check labels
+  the first two for free and the records already keep what a label needs;
+  polygon truth comes only from vector plates.
+- **Order:** segmenting at 300 dpi on the benchmark (no model); more vector
+  sections as truth, the seven born-digital maps classed `raster` first; a
+  training set from the benchmark's renders; then a small contact-line
+  model, kept if it beats contact F1 0.88 and the small regions found.
+- **Training** fits this machine (M5 Pro, 24 GB) with PyTorch on MPS; rent
+  for sweeps or a larger model. Start from scratch and from an ImageNet
+  encoder and let the benchmark choose; not from a photo-trained edge
+  detector.
+- A weights file is derived from its plates: USGS or verified licences
+  only.
+
+Next: the 300 dpi run, after the items left open on 2026-12-08.
