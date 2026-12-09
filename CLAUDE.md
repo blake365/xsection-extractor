@@ -54,7 +54,8 @@ uv run bsgx review [--status]                # a local page to accept, reject or
 
 uv run python tools/recheck.py [--area moab] # check every map with a sheet, in parallel (~20 min), and print what changed
 uv run python tools/census.py crawl          # every map NGMDB lists and its sheet listing (hours; cached, resumes)
-uv run python tools/census.py report         # CENSUS.md and census/<state>.csv from the crawl
+uv run python tools/census.py files          # what the USGS Publications Warehouse lists for each USGS map (~1.5 h; cached, resumes)
+uv run python tools/census.py report         # CENSUS.md and census/<state>.csv from the crawl and the files
 uv run python tools/examples.py              # copy the README's example sections from a built release
 uv run python tools/polygon_benchmark.py     # score the scan path's polygons against vector sections (VECTORIZING.md)
 uv run python tools/line_offsets.py          # where the along-line offsets come from: one shift per map, line length, bias
