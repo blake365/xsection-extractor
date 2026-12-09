@@ -205,3 +205,35 @@ found before are now read (no line yet). Eight other maps with no section
 got the closer look and still have none (PP 349-C, PP 274-F, PP 508, PP
 638 and four envelope scans); it cost 174 vision calls.
 
+## After the fourth fix: Folio 48's ruled sections (2026-12-08)
+
+The Tenmile folio's two section sheets repeat the map's neatline and carry
+no map. Each section hangs from a ruled line down to a base ruled at "9000'
+above Sea level", at the map's scale; one sheet's run across the page, the
+other's up it. `folio.find_ruled_sections` finds the frame (the widest pair
+of rules that is the map's size), the rules, and each section's surface as
+the top of what stands on its base. The base height is read by OCR beside
+the rules' ends, by the reading most sections give (three of twelve read
+3,000). The rules are spaced to fit the sheet: where a section runs is the
+pair of letters in the map's margins, A to F down its sides and G to M
+along its top and bottom, read by a vision model (`vtrace.margin_letters`;
+Tesseract read two or three of six). The lines are a little oblique.
+
+| | Baseline | Now |
+|---|---|---|
+| Folio 48: read, of 12 printed | 0, and 6 false strips | 12 |
+| Review | 0 | 8 (C, F, G, H, J, K, L, M) |
+| Fail | 6 | 4 (A, B, D, E) |
+
+r at the best offset is 0.73 to 0.98 and the bias -70 to +270 ft, so the
+9,000 ft base and the scale hold. Both sets and all: 61 of 62 found, 25
+pass, 21 review, 12 fail, 3 untraced; pass or review 46 of 62, 74%.
+
+**The sheet's sections agree on a shift of the map.** The east-west
+sections that fit (B, C, E, F: r 0.93 to 0.98) all sit +250 to +390 m along
+their lines, and the north-south ones (G to M) +90 to +300 m. Two sets of
+lines at right angles, each agreeing with itself: the map as georeferenced
+lies some 330 m east and 150 m north of the ground, as a graticule of 1898
+on a datum older than NAD27 would. B and E fail only for that offset (the
+review limit at this scale is 317 m). Not corrected.
+

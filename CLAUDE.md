@@ -84,7 +84,9 @@ Tesseract (Homebrew) must be on PATH; scans and mixed plates are OCR'd at
 Some labels and legends are read by a vision model (`vision.py`): folio strip
 labels and folio legends, legends and section labels on vector plates whose
 type isn't a text layer, where the section drawings are on a plate, section
-end letters and graticule labels on scans, and faults on scans and strips. `BSGX_VISION` picks the backend: `claude-cli`
+end letters and graticule labels on scans, the section letters in the margins
+of a folio map whose sections are ruled on sheets of their own, and faults on
+scans and strips. `BSGX_VISION` picks the backend: `claude-cli`
 (default, runs `claude -p` with only the Read tool), `openrouter` (needs
 `OPENROUTER_API_KEY`), or `off`. `BSGX_VISION_MODEL` picks the model (default
 `sonnet`, or an OpenRouter id). Replies are cached under

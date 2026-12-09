@@ -89,6 +89,54 @@ FRAMES_PROMPT = (
     "and from its highest ground to its base, and its letter if you can read it (else null). Reply with ONLY a "
     "JSON array of {\"letter\": str|null, \"x0\": int, \"y0\": int, \"x1\": int, \"y1\": int}, in pixels of "
     "this image; [] if there are none.")
+MARGIN_PROMPT = (
+    "This is a strip along one edge of an old geologic map: the map's margin, with a little of the map beside "
+    "it. Lines of cross section cross the map, and where each meets the edge a single capital letter is printed "
+    "in the margin, alone, beside the map's border (not part of a place name, a number or a title). List those "
+    "letters. Reply with ONLY a JSON array of {\"letter\": str, \"x\": int, \"y\": int}, the centre of each "
+    "letter in pixels of this image; [] if there are none.")
+MARGIN_DPI = 150
+MARGIN_IN = 0.45     # how far outside the map's edge a section letter is looked for
+
+
+def margin_letters(page: pymupdf.Page, corners_pt: dict) -> dict[str, list[tuple[str, float]]]:
+    """The section letters a vision model reads in a map's four margins:
+    {"left" | "right": [(letter, y)], "top" | "bottom": [(letter, x)]} in
+    page points. For maps whose section lines run from edge to edge under one
+    letter (the Tenmile special folio: A to F down its sides, G to M along its
+    top and bottom); Tesseract reads two or three of six."""
+    if not vision.available():
+        return {}
+    xs = [corners_pt[c][0] for c in ("tl", "tr", "br", "bl")]
+    ys = [corners_pt[c][1] for c in ("tl", "tr", "br", "bl")]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    d, inn = MARGIN_IN * IN, 0.12 * IN
+    k = MARGIN_DPI / 72.0
+    clips, sides = [], []
+    for side in ("left", "right", "top", "bottom"):
+        for i in range(3):      # three pieces a side, overlapping, so a letter is a dozen pixels high to the model
+            if side in ("left", "right"):
+                a, b = y0 + (y1 - y0) * (i / 3) - 0.2 * IN, y0 + (y1 - y0) * ((i + 1) / 3) + 0.2 * IN
+                r = pymupdf.Rect(x0 - d, a, x0 + inn, b) if side == "left" else pymupdf.Rect(x1 - inn, a, x1 + d, b)
+            else:
+                a, b = x0 + (x1 - x0) * (i / 3) - 0.2 * IN, x0 + (x1 - x0) * ((i + 1) / 3) + 0.2 * IN
+                r = pymupdf.Rect(a, y0 - d, b, y0 + inn) if side == "top" else pymupdf.Rect(a, y1 - inn, b, y1 + d)
+            clips.append(r & page.rect)
+            sides.append(side)
+    out: dict[str, list[tuple[str, float]]] = {"left": [], "right": [], "top": [], "bottom": []}
+    for i, (clip, got) in enumerate(_ask_tiles(page, clips, k, MARGIN_PROMPT, "margin letters")):
+        side = sides[clips.index(clip)] if clip in clips else sides[i]
+        for g in got if isinstance(got, list) else []:
+            try:
+                letter = str(g["letter"]).strip().upper()
+                x, y = clip.x0 + float(g["x"]) / k, clip.y0 + float(g["y"]) / k
+            except (KeyError, TypeError, ValueError):
+                continue
+            if len(letter) == 1 and letter.isalpha():
+                out[side].append((letter, y if side in ("left", "right") else x))
+    return out
+
+
 FRAMES_DPI = 45
 FRAMES_CLOSER_DPI = 90
 FRAMES_TILE_PX = 1400

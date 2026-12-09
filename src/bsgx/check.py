@@ -34,10 +34,11 @@ from . import plate as plate_mod  # noqa: E402
 from .config import OUT_DIR  # noqa: E402
 from .dem import sample_ft  # noqa: E402
 from .folio import _sea_row, find_strips, is_mirrored, legend_columns, rectify, strip_units  # noqa: E402
+from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
 from . import mapmatch, namecheck, review  # noqa: E402
-from .vtrace import FRAMES_CLOSER_DPI, extend_line, section_frames, vision_trace  # noqa: E402
+from .vtrace import FRAMES_CLOSER_DPI, extend_line, margin_letters, section_frames, vision_trace  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
@@ -649,20 +650,31 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
 
 def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, snap: float,
                        n_samples: int, log, legend: list[dict], faults_on_legend: bool = False,
-                       fixes: list | None = None) -> list[dict]:
-    """A folio structure-section sheet: every strip is a section with its own line."""
-    face = _face(pl, bounds, m["scale"], exclude=[])
-    if not face:
-        log(f"{pl.name}: folio structure sheet, but no map face found")
-        return []
-    strips = find_strips(pl.page, face["corners_pt"], m["scale"])
-    log(f"{pl.name}: folio structure sheet, {len(strips)} strip(s)")
+                       fixes: list | None = None, ruled: tuple | None = None) -> list[dict]:
+    """A folio structure-section sheet: every strip is a section with its own line.
+
+    `ruled`: the sheet's sections and frame where they are ruled drawings in
+    the map's frame and not strips on a map (`folio.find_ruled_sections`)."""
+    if ruled:
+        strips, corners = ruled
+        face = _with_size_check({"method": "ruled_frame", "source": "the section sheet's own neatline",
+                                 "corners_pt": corners}, bounds, m["scale"])
+        log(f"{pl.name}: folio structure sheet, {len(strips)} ruled section(s), base at "
+            f"{strips[0]['datum_ft']:,.0f} ft")
+    else:
+        face = _face(pl, bounds, m["scale"], exclude=[])
+        if not face:
+            log(f"{pl.name}: folio structure sheet, but no map face found")
+            return []
+        strips = find_strips(pl.page, face["corners_pt"], m["scale"])
+        log(f"{pl.name}: folio structure sheet, {len(strips)} strip(s)")
     to_ll = PageToLonLat(face["corners_pt"], bounds)
     out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
     out_dir.mkdir(parents=True, exist_ok=True)
     evaluated = []
     for s in strips:
-        p0, p1 = np.array(s["trace_pt"][0]), np.array(s["trace_pt"][1])
+        # a ruled section's line on the map is not the rule it is drawn under
+        p0, p1 = (np.array(q) for q in s.get("line_pt") or s["trace_pt"])
         t = np.linspace(0.0, 1.0, n_samples)
         px, py = p0[0] + t * (p1[0] - p0[0]), p0[1] + t * (p1[1] - p0[1])
         lon_src, lat_src = to_ll(px, py)
@@ -711,7 +723,7 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
     for i, g in enumerate(sorted(best), start=1):
         s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = best[g]
         s["readings"] = readings[g]
-        label = f"S{i}"
+        label = s.get("letter") or f"S{i}"
         fix = s.pop("_fix")
         vs, shift = fix.get("vertical_scale", 1.0), fix.get("shift_ft", 0.0)
         if fix:
@@ -1126,9 +1138,34 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     if folio_sheets:
         folio_legend, folio_faults = _folio_legend(plates, bounds, m["scale"], log)
         folio_legend = folio_legend or _map_legend(plates, [], {})
+        # Sheets of ruled sections in the map's frame (the Tenmile special
+        # folio): read by their rules, with the base height the sheets print,
+        # by the reading most of their sections give.
+        ws, wn, hh = expected_face_in(bounds, m["scale"])
+        ruled = {id(pl): find_ruled_sections(pl.page, m["scale"], ((ws + wn) / 2, hh)) for pl in folio_sheets}
+        datums = [d for pl in folio_sheets if ruled[id(pl)] for s in ruled[id(pl)][0]
+                  if (d := ruled_datum_ft(pl.page, s)) is not None]
+        marks, map_face = {}, None
+        if any(ruled.values()):
+            # where the lines run: the letters in the margins of the folio's map
+            for mp in plates:
+                if mp in folio_sheets or not (map_face := _face(mp, bounds, m["scale"], exclude=[])):
+                    continue
+                marks = margin_letters(mp.page, map_face["corners_pt"])
+                if any(marks.values()):
+                    break
         for pl in folio_sheets:
+            if ruled[id(pl)] and not datums:
+                log(f"{pl.name}: {len(ruled[id(pl)][0])} ruled section(s), but no base height read; not checked")
+                continue
+            if ruled[id(pl)]:
+                if not map_face or not place_ruled(ruled[id(pl)][0], ruled[id(pl)][1], marks, map_face["corners_pt"]):
+                    log(f"{pl.name}: {len(ruled[id(pl)][0])} ruled section(s), but the map's margin letters "
+                        f"don't number them; not checked")
+                    continue
+                set_ruled_datum(ruled[id(pl)][0], max(set(datums), key=datums.count), m["scale"])
             records += _check_folio_plate(conn, c, ngmdb_id, m, pl, bounds, snap, n_samples, log, folio_legend,
-                                          folio_faults, fixes)
+                                          folio_faults, fixes, ruled[id(pl)])
     taken = {s["label"] for _, s in found if s["label"] != "?"}
     if only:
         found = [(pl, s) for pl, s in found if s["label"] == only]

@@ -75,8 +75,8 @@ been worked on since; the last two have had their first fixes
 | | Sections | Share of printed |
 |---|---|---|
 | Printed on the maps, counted by eye | 220 | |
-| Drawing found and read | 176 | 80% |
-| Placed on the ground and checked: pass or review | 118 | 54% |
+| Drawing found and read | 188 | 85% |
+| Placed on the ground and checked: pass or review | 126 | 57% |
 | Pass | 62 | 28% |
 
 "Pass" means the section's surface matches 3DEP closely. "Review" means it

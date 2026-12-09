@@ -15,7 +15,7 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 236 records, 84 pass, 70 need review, 32 have no trace and 50 fail
+Of 242 records, 84 pass, 78 need review, 32 have no trace and 48 fail
 (2026-12-08, all seven sets, with the Ozarks and Leadville at their first
 run; it was 120 sections on 43 maps before the New Jersey and New York and
 Great Smoky Mountains sets came in). The counts rose
@@ -36,7 +36,7 @@ OZARKS_LEADVILLE_BASELINE.md, not here.
 | New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 10 | 14 | 5 | 4 |
 | Great Smoky Mountains held-out (40 found of 63 printed; SMOKIES_BASELINE.md) | 6 | 15 | 16 | 12 |
 | Ozarks held-out (22 found of 22 printed, and 2 other drawings; OZARKS_LEADVILLE_BASELINE.md) | 14 | 6 | 0 | 4 |
-| Leadville held-out (27 found of 40 printed, and 6 false strips) | 12 | 7 | 3 | 11 |
+| Leadville held-out (39 found of 40 printed) | 12 | 15 | 3 | 9 |
 
 Three of these moved on a line a reviewer drew (2026-12-08): PP 413 D (Death
 Valley) and PP 349-B B (Smokies) from fail to review, and Bulletin 908 B

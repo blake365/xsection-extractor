@@ -586,6 +586,189 @@ def strip_regions(page: pymupdf.Page, s: dict, profile_t, profile_ft, scale: int
 
     return regs, {"colour_under": colour_under, "paper": paper.tolist(), "ft_per_px": ft_per_px}
 
+# ---------------------------------------------------------------- ruled sheets (special folios)
+RULED_DPI = 150
+RULED_LINE_FRAC = 0.5      # a ruled line is ink across this share of the sheet's width
+RULED_BLANK = 0.12         # paper beside a line: under this share of ink
+RULED_FRAME_TOL = 0.04     # the frame is the map's size within this
+
+
+def _mask_runs(mask: np.ndarray) -> list[tuple[int, int]]:
+    edges = np.flatnonzero(np.diff(np.concatenate([[0], mask.astype(np.int8), [0]])))
+    return [(int(a), int(b) - 1) for a, b in zip(edges[::2], edges[1::2])]
+
+
+def find_ruled_sections(page: pymupdf.Page, scale: int, face_in: tuple[float, float]) -> tuple[list[dict], dict] | None:
+    """The sections of a structure-section sheet printed as ruled drawings in
+    the map's frame, with no map under them: (strips, frame corners), or None
+    if the sheet is not laid out so.
+
+    The Tenmile special folio (1898) prints its twelve sections on two sheets
+    that repeat the map's neatline. Each section hangs from a ruled line
+    lettered in the margin, which is where it runs on the map, down to a base
+    ruled at a stated height ("9000' above Sea level"), at the map's scale.
+    One sheet's lines run across the page and the other's up it. The strip
+    reader looks for bands of paper cut into a printed map and finds none of
+    this; here the lines are found by their rule.
+
+    `face_in` is the map face's (width, height) in inches, which picks the
+    frame among the ruled lines. A strip is what `find_strips` gives, with
+    sea level placed below the drawing by the base's height; that height is
+    `datum_ft`, None until it is read (`ruled_datum_ft`)."""
+    img = render(page, RULED_DPI).astype(np.int16)
+    k = RULED_DPI
+    best = None
+    for turned in (False, True):
+        A = img.transpose(1, 0, 2) if turned else img
+        lum = A.mean(axis=2)
+        paper = np.median(A[lum >= np.percentile(lum, 60)], axis=0)
+        ink = np.abs(A - paper).sum(axis=2) > 90
+        frac = ndimage.maximum_filter1d(ink.astype(np.uint8), 5, axis=0).astype(bool).mean(axis=1)
+        thin = []
+        for a, b in _mask_runs(frac >= RULED_LINE_FRAC):
+            if b - a > 0.06 * k or a < 0.12 * k or b > len(frac) - 0.12 * k:
+                continue
+            above = frac[max(0, a - int(0.1 * k)):a - int(0.02 * k)]
+            below = frac[b + int(0.02 * k):b + int(0.1 * k)]
+            if len(above) and len(below) and above.mean() < RULED_BLANK and below.mean() < RULED_BLANK:
+                thin.append((a + b) // 2)
+        if best is None or len(thin) > len(best[1]):
+            best = (turned, thin, ink)
+    turned, thin, ink = best
+    want_rows, want_cols = (face_in[0], face_in[1]) if turned else (face_in[1], face_in[0])
+    # the frame: the widest pair of rules that is the map's size (a scan's dark
+    # edge and the last lettered line can be nearer that size than the frame is)
+    frames = [(b - a, a, b) for i, a in enumerate(thin) for b in thin[i + 1:]
+              if abs((b - a) / k / want_rows - 1) <= RULED_FRAME_TOL]
+    if not frames:
+        return None
+    _, top, bot = max(frames)
+    lettered = [y for y in thin if top + 0.05 * k < y < bot - 0.05 * k]
+    colfrac = ndimage.maximum_filter1d(ink.astype(np.uint8), 5, axis=1).astype(bool)[top:bot].mean(axis=0)
+    cols = [(a + b) // 2 for a, b in _mask_runs(colfrac >= 0.55) if b - a <= 0.06 * k]
+    sides = [(b - a, a, b) for i, a in enumerate(cols) for b in cols[i + 1:]
+             if abs((b - a) / k / want_cols - 1) <= RULED_FRAME_TOL]
+    if len(lettered) < 2 or not sides:
+        return None
+    _, x0, x1 = max(sides)
+    inside = ink[:, x0 + 4:x1 - 3]
+    if inside[top + 4:bot - 3].mean() > 0.5:      # a printed map fills its frame; these sheets are mostly paper
+        return None
+    row_ink = ndimage.maximum_filter1d(inside.astype(np.uint8), 5, axis=0).astype(bool).mean(axis=1)
+
+    def to_page(col: float, row: float) -> list[float]:
+        x, y = (row, col) if turned else (col, row)
+        return [x * IN / k, y * IN / k]
+
+    strips = []
+    for i, line in enumerate(lettered):
+        nxt = lettered[i + 1] if i + 1 < len(lettered) else bot
+        rows = np.flatnonzero(row_ink[line + int(0.1 * k):nxt - int(0.03 * k)] >= RULED_LINE_FRAC)
+        if not len(rows):
+            continue
+        base = int(rows[-1]) + line + int(0.1 * k) - 2      # the base rule, under everything drawn
+        band = inside[line + 4:base + 1]
+        lab, _ = ndimage.label(band)
+        body = np.isin(lab, np.unique(lab[-3:][lab[-3:] > 0]))      # what stands on the base; labels float free
+        has = body.any(axis=0)
+        surf = np.where(has, body.argmax(axis=0), band.shape[0] - 1).astype(float)
+        surf = ndimage.median_filter(surf, size=max(3, int(0.05 * k)) | 1)     # a leader line down to the body
+        heights_in = (band.shape[0] - 1 - surf) / k
+        if heights_in.max() < 0.1:
+            continue
+        t = np.linspace(0.0, 1.0, len(heights_in))
+        if turned:     # read with the sheet turned clockwise: its left end is the page's bottom
+            p0, p1 = to_page(x1, line), to_page(x0, line)
+            b0, b1 = to_page(x1, base), to_page(x0, base)
+            heights_in = heights_in[::-1]
+        else:
+            p0, p1 = to_page(x0, line), to_page(x1, line)
+            b0, b1 = to_page(x0, base), to_page(x1, base)
+        step = max(1, len(t) // 600)
+        strips.append({
+            "label": "?", "group": len(strips), "label_source": "folio_ruled", "surface_method": "folio_strip",
+            "trace_pt": [p0, p1], "base_pt": [b0, b1], "sealevel_pt": [b0, b1], "sea_level_from": "datum",
+            "datum_ft": None, "heights_in": heights_in[::step].tolist(), "profile_t": t[::step].tolist(),
+            "strip": {"length_in": float((x1 - x0) / k), "angle_deg": -90.0 if turned else 0.0, "baseline_contrast": 0.0},
+        })
+    if len(strips) < 2:
+        return None
+    c = [to_page(x0, top), to_page(x1, top), to_page(x1, bot), to_page(x0, bot)]
+    corners = dict(zip(("tl", "bl", "br", "tr") if turned else ("tl", "tr", "br", "bl"), c))
+    return strips, corners
+
+
+def place_ruled(strips: list[dict], frame: dict, marks: dict, map_corners: dict) -> bool:
+    """Give ruled sections their lines on the map: `line_pt` and `letter`.
+
+    The rules the sections hang from are spaced to fit the sheet, not where
+    the sections run. Each line runs across the map between two margin marks
+    of one letter (`marks`: vtrace.margin_letters on the map sheet, whose face
+    is `map_corners`), and the sheet draws them in letter order, down the page
+    or across it. A mark's place in the map's face is carried into this
+    sheet's frame, which is the same neatline. False if the letters read
+    don't number the sections."""
+    def box(c: dict) -> tuple[float, float, float, float]:
+        xs, ys = [c[k][0] for k in c], [c[k][1] for k in c]
+        return min(xs), min(ys), max(xs), max(ys)
+
+    mx0, my0, mx1, my1 = box(map_corners)
+    fx0, fy0, fx1, fy1 = box(frame)
+    turned = abs(strips[0]["strip"]["angle_deg"]) > 45
+    a_side, b_side = ("bottom", "top") if turned else ("left", "right")
+    ends = []
+    for side in (a_side, b_side):
+        by: dict[str, list[float]] = {}
+        for letter, pos in marks.get(side, []):
+            by.setdefault(letter, []).append(pos)
+        ends.append({k: float(np.median(v)) for k, v in by.items()})
+    letters = sorted(set(ends[0]) & set(ends[1]))
+    if len(letters) != len(strips):
+        letters = sorted(set(ends[0]) | set(ends[1]))
+    if len(letters) != len(strips):
+        return False
+    for s, letter in zip(strips, letters):
+        a, b = ends[0].get(letter, ends[1].get(letter)), ends[1].get(letter, ends[0].get(letter))
+        if turned:      # from the mark on the bottom margin up to the one on the top
+            s["line_pt"] = [[fx0 + (a - mx0) / (mx1 - mx0) * (fx1 - fx0), fy1],
+                            [fx0 + (b - mx0) / (mx1 - mx0) * (fx1 - fx0), fy0]]
+        else:
+            s["line_pt"] = [[fx0, fy0 + (a - my0) / (my1 - my0) * (fy1 - fy0)],
+                            [fx1, fy0 + (b - my0) / (my1 - my0) * (fy1 - fy0)]]
+        s["letter"] = letter
+    return True
+
+
+def ruled_datum_ft(page: pymupdf.Page, strip: dict) -> float | None:
+    """The height printed at a ruled section's base ("9000' above Sea level"),
+    read beside the base rule's ends, upright or sideways."""
+    from .labels import ocr_region
+
+    b0, b1 = np.array(strip["base_pt"][0]), np.array(strip["base_pt"][1])
+    u = (b1 - b0) / np.linalg.norm(b1 - b0)
+    found = []
+    for end, out in ((b0, -u), (b1, u)):
+        a, b = end - out * 1.6 * IN, end + out * 0.9 * IN
+        rect = pymupdf.Rect(min(a[0], b[0]) - 0.3 * IN, min(a[1], b[1]) - 0.3 * IN,
+                            max(a[0], b[0]) + 0.3 * IN, max(a[1], b[1]) + 0.3 * IN)
+        for turn in (0, 90, 270):
+            for w in ocr_region(page, rect, dpi=400, whitelist="0123456789,'’′", turn=turn):
+                digits = "".join(ch for ch in w[4] if ch.isdigit())
+                if 4 <= len(digits) <= 5 and int(digits) % 500 == 0 and 1000 <= int(digits) <= 15000:
+                    found.append(float(digits))
+    return max(set(found), key=found.count) if found else None
+
+
+def set_ruled_datum(strips: list[dict], datum_ft: float, scale: int) -> None:
+    """Heights above sea level for ruled sections whose base is at `datum_ft`:
+    sea level goes below the drawing by that much at the map's scale."""
+    for s in strips:
+        p0, b0, b1 = (np.array(v, dtype=float) for v in (s["trace_pt"][0], s["base_pt"][0], s["base_pt"][1]))
+        down = (b0 - p0) / np.linalg.norm(b0 - p0) * datum_ft * 12.0 / scale * IN
+        s["sealevel_pt"] = [(b0 + down).tolist(), (b1 + down).tolist()]
+        s["datum_ft"] = datum_ft
+        s["profile_ft"] = [datum_ft + h * scale / 12.0 for h in s.pop("heights_in")]
+
 
 BLANK_DELTA_E = 8.0          # a strip region this close to the paper colour is blank paper
 STRIP_MERGE_DELTA_E = 8.0

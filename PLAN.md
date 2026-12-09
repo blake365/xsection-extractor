@@ -1595,3 +1595,34 @@ Next from the baseline: the two plates read as holding no section (PP
 Next from the baseline: framed sections on a folio's own sheets (Folio
 48, twelve sections); the sections found and not placed.
 
+### 2026-12-08 (night, last): the Tenmile folio's ruled sections
+
+- Folio 48 (1898) prints its twelve sections on two sheets in the map's
+  frame with no map under them: each hangs from a ruled, lettered line down
+  to a base ruled at 9,000 ft. The strip reader found six false strips.
+- `folio.find_ruled_sections`: the frame by the size the map must be, the
+  rules, each surface as the top of what stands on its base, across the
+  page or up it. `ruled_datum_ft` reads the base's height (the reading most
+  sections give); `set_ruled_datum` puts sea level that far under the
+  drawing, so the strip code downstream runs unchanged.
+- The rules are not where the sections run. `vtrace.margin_letters` has a
+  vision model read the single letters in the map's four margins (24 found,
+  12 calls); `folio.place_ruled` runs each section between its two.
+- All twelve read and placed: 8 review, 4 fail (r 0.73 to 0.98). Records
+  are lettered A to M, not S1 to S12. Full recheck, 88 maps: no other
+  section moved; no other folio sheet is taken for a ruled one. 242
+  records: 84 pass, 78 review, 48 fail, 32 untraced. The Ozarks and
+  Leadville: 46 of 62 pass or review (34 at baseline).
+- **A map shift the sections agree on.** Its east-west sections sit about
+  +330 m along their lines and its north-south ones about +150 m: the map
+  lies that far east and north of the ground, as an 1898 graticule on a
+  pre-NAD27 datum would. This morning's test said one shift per map could
+  not be read from sections because they run parallel; here they run two
+  ways and it can. A correction fitted from a map's own sections, where it
+  has two bearings and each agrees with itself, is the next thing to
+  decide. It matters for every folio before 1927.
+
+Not done: that shift; `SPEC.md` and the release call these sections
+"folio strip on map face", which they are not; the surface carries small
+spikes where a label touches it; the release is not rebuilt.
+

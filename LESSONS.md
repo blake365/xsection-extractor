@@ -972,4 +972,16 @@
 - A born-digital sheet over a raster base is classed a scan (`plate.
   profile`: images cover the page, text set as outlines). It still works,
   through pixels.
+- A folio's "structure-section sheet" is not always a map with strips on
+  it. Special folios (Tenmile, 1898) rule the sections on sheets of their
+  own, in the map's frame, from lettered lines down to a base at a stated
+  height. The rule a section hangs from is where it fits the sheet, not
+  where it runs: the letters in the map's margins say that.
+- A base that is not sea level needs no new code path: put sea level where
+  it would be, below the drawing, and what reads strips reads on.
+- Single letters in a margin are not for Tesseract (two or three of six,
+  among mine names). A vision model on three pieces a side read all 24.
+- Before 1927 a map's graticule is on an older datum, and can lie hundreds
+  of metres off. Sections on two bearings measure it; sections on one
+  cannot.
 
