@@ -22,8 +22,14 @@ edition of their quadrangle. Older editions are left out for now.
 | Batch 4 (2009 to 2012) | 5 | 9 | 9 | 4 | 3 | 2 | 0 |
 | Batch 5 (2004 to 2006) | 5 | 9 | 9 | 7 | 1 | 1 | 0 |
 | Batch 6 (2000 to 2004) | 5 | 18 | 18 | 12 | 3 | 3 | 0 |
+| Batch 7 (1994 to 2000) | 5 | not counted | 16 | 10 | 1 | 3 | 2 |
+| Batch 8 (1993 to 1994) | 5 | not counted | 13 | 5 | 3 | 3 | 2 |
+| Batch 9 (1991 to 1993) | 5 | not counted | 9 | 5 | 1 | 2 | 1 |
+| Batch 10 (1982 to 1991) | 5 | not counted | 9 | 3 | 2 | 3 | 1 |
 
-"Printed" is counted by eye on the plates. "At map scale" is a section whose
+"Printed" is counted by eye on the plates, through batch 6. From batch 7
+every check plot was looked at and only some plates, so printed sections
+are given map by map where they were counted and not summed. "At map scale" is a section whose
 line is drawn on a map with a graticule; the others are mine drawings on
 plans at 1:2,400 or less and one diagram with no line.
 
@@ -37,6 +43,10 @@ plans at 1:2,400 or less and one diagram with no line.
 | Batch 4 | 5 | 119 MB | 5.3 min | 96 |
 | Batch 5 | 5 | 91 MB | 1.2 min | 40 |
 | Batch 6 | 7 | 88 MB | 9.1 min | 148 |
+| Batch 7 | 15 | 51 MB | 15.5 min | 482 |
+| Batch 8 | 8 | 31 MB | 5.4 min | 342 |
+| Batch 9 | 10 | 108 MB | 6.6 min | 392 |
+| Batch 10 | 8 | 31 MB | 6.7 min | 384 |
 
 Born-digital maps cost a fifth of what the old Bulletins do: about 20
 vision calls a map against 130, since their words and linework are read
@@ -117,6 +127,57 @@ polygons along its first 2 km of 14 only, SIM-2924 A along its last 3 km of
 | I-2592 (2002), Sauk River 30 x 60 minute, 1:100,000 | 2 | 4 (A to D) on sheet 2 | **All four pass** (r 0.987 to 0.999). A's polygons are cut off flat at 1,500 ft. |
 | I-2463 (2000), Sasquatch Steps, Mount St. Helens, 1:4,000 | 1 | 1 | A review at r 0.999, RMSE 35 ft: it fits 20 m along, and at 1:4,000 a pass allows 10. The section is printed up the side of the sheet and was read turned. |
 
+## Batch 7 (2026-12-09): 1994 to 2000
+
+Scans from here on, apart from I-2538.
+
+| Map | Plates | What happened |
+|---|---|---|
+| I-2538 (2000), Snoqualmie Pass 30 x 60 minute, 1:100,000 | 1 | **A, B and C pass** (r 0.996 to 0.997, RMSE 64 to 79 ft). Born-digital, its lines read as strokes. |
+| PP 1424-A (1998), Willamette lowland aquifer system, 1:250,000 | 8 | Seven hydrogeologic sections (A to G) on plate 3, their lines on the maps of other plates. Six found, C not. **D and F pass** (RMSE 26 and 23 ft on ground of 200 to 600 ft). A and E fail: E's surface lies flat at 400 ft under ground that rises to 4,000, so its line is not E's. B and G have no line. |
+| OF-97-157 (1997), Packwood, 1:24,000 | 2 | **A and B pass** (r 0.997). A line drawing: the body is one polygon and a few slivers. |
+| OF-96-704 (1996), Packwood Lake, 1:24,000 | 2 | **A and C pass** (r 0.999). B is a review: its surface drops 1,000 ft under the ground over its last 2 km. One polygon each. |
+| OF-93-391 (1994), Tonasket, 1:48,000 | 2 | Three sections on plate 2; two found. **B passes** (r 0.997, RMSE 88 ft), one polygon. A fails: its surface is the drawing's hatching, not its top. |
+
+## Batch 8 (2026-12-09): 1993 to 1994
+
+| Map | Plates | What happened |
+|---|---|---|
+| GQ-1682 (1993), Cowlitz Falls, 1:24,000 | 1 | **A and B pass** (r 0.998 and 0.999), with 89 and 35 polygons that look like the drawing. C has no line. A colour scan. |
+| GQ-1681 (1993), Spirit Lake West, 1:24,000 | 1 | **B passes** (r 0.999). A and C are reviews (RMSE 93 and 95 ft). |
+| OF-94-591 (1994), East Canyon Ridge, 1:24,000 | 2 | **A and C pass** (r 0.998 and 0.997), one or two polygons each. B fails: no line was found for it and one was laid by its length, 2,500 ft off the ground. |
+| OF-93-709 (1994), Aeneas Valley, 1:48,000 | 2 | B is a review (r 0.993, 170 m along). A fails: its line is from labels and is not A's. |
+| OF-93-715 (1994), Twin Lakes 15 minute, 1:62,500 | 2 | A has no line. B fails on a line laid by its length. |
+
+## Batch 9 (2026-12-09): 1991 to 1993
+
+| Map | Plates | What happened |
+|---|---|---|
+| I-1963 (1993), Skykomish River 30 x 60 minute, 1:100,000 | 1 | A and B fail (r 0.67 and 0.57): the lines are in the wrong place on a 78 x 34 in colour scan. The pamphlet was left out. |
+| OF-93-297 (1993), Blue Lake, 1:24,000 | 2 | **A, B and D pass** (r 0.996 to 0.998). C has no line. Line drawings: 7 to 15 slivers each and no body. |
+| OF-92-336 (1992), McCoy Peak, 1:24,000 | 2 | **A and B pass** (r 0.998). C is a review (RMSE 150 ft). |
+| MF-2161 (1991), Vashon and Maury Islands, 1:24,000 | 1 | Two drawings found with no letters read and no line; no record kept. |
+| OF-91-147 (1991), Seattle 30 x 60 minute, 1:100,000 | 4 | Nothing found on any of the four plates, at either size. NGMDB lists a cross section on one sheet. Not looked at. |
+
+## Batch 10 (2026-12-09): 1982 to 1991
+
+| Map | Plates | What happened |
+|---|---|---|
+| OF-91-314 (1991), Tower Rock, 1:24,000 | 2 | A and B are reviews (r 0.992 and 0.957, RMSE 189 and 220 ft). Over a hundred slivers each. |
+| OF-89-309 (1989), French Butte and Greenhorn Buttes, 1:24,000 | 3 | **A, B and C pass** (r 0.993 to 0.997). |
+| I-1661 (1987), Chelan 30 x 60 minute, 1:100,000 | 1 | A and B fail (r −0.20 and 0.38). |
+| OF-84-693 (1984), Snoqualmie Pass, 1:100,000 | 1 | A has no line. An older edition of I-2538 by title, not caught as one. |
+| I-1311 (1982), Wenatchee, 1:100,000 | 1 | A fails: its surface lies at 0 to 1,500 ft under ground of 2,000 to 5,000, so the heights are misread as well as the line. Three pages; the DMU and pamphlet files were left out. |
+
+The 1:100,000 scans are 0 for 5 in these two batches (I-1963, I-1661,
+I-1311), on top of I-2660's five of nine in batch 6.
+
+The Open-File quadrangles of 1989 to 1997 are black-and-white line
+drawings. Their surfaces fit well, 14 passes of 22 found, and they carry
+almost nothing below the surface: one polygon for the whole body, or a
+scatter of slivers where patterns were drawn. Those passes are a line and a
+surface with no geology.
+
 ## Seen and not fixed
 
 To work from when the state is done. The batch that showed it is in
@@ -154,6 +215,21 @@ brackets.
   SIM-2901 B, batch 5; I-2592 A, batch 6).
 - **Lines followed as dark pixels on a 1:100,000 map** land in the wrong
   place: I-2660 A, C, D, F and I (batch 6).
+- **Black-and-white line drawings have no body**: the Open-File
+  quadrangles of 1989 to 1997 pass on their surfaces with one polygon or a
+  scatter of slivers (batches 7 to 10). The largest group of passes that
+  are not yet worth much.
+- **Scanned 1:100,000 maps**: 0 of 5 (I-1963, I-1661, I-1311; batches 9
+  and 10). Lines in the wrong place, and on I-1311 the heights too.
+- **A line laid by its length where none was found** is wrong both times
+  it was done (OF-94-591 B, OF-93-715 B, batch 8).
+- **Sections found with no letters** are dropped without a record
+  (MF-2161, batch 9), and **nothing found** on OF-91-147's four plates
+  (batch 9).
+- **Sections whose lines are on another plate's map** (PP 1424-A, batch
+  7): two placed, two not, two on the wrong line.
+- **An older edition not caught as one**: OF-84-693 and I-2538 are both
+  the Snoqualmie Pass 1:100,000 quadrangle (batch 10).
 - **A pass allows 2.5 mm of map**, which is 10 m at 1:4,000 (I-2463) and
   30 m at 1:12,000 (SIM-3065): tighter than a line can be drawn or 3DEP
   placed. Whether very large scales want a floor is Blake's to say.
