@@ -99,8 +99,8 @@ catalogue that carries a cross section, by state, publisher and series:
 per map.
 
 For 1,614 of the USGS maps the USGS Publications Warehouse lists a plate as
-an open file, and the worklists give its address. 118 maps have been run so
-far. Most of the rest of the USGS maps are quadrangle maps whose full scan
+an open file, and the worklists give its address. 161 maps have been run so
+far, Washington's 73 among them (`states/WA.md`). Most of the rest of the USGS maps are quadrangle maps whose full scan
 is behind a download form at NGMDB, which this project does not automate.
 
 ## Sources, access and licences

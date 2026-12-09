@@ -14,6 +14,24 @@ Washington has 247 maps with sections: 121 from the USGS and 126 from the
 state's survey. 73 of the USGS maps have a listed plate and are the newest
 edition of their quadrangle. Older editions are left out for now.
 
+**All 73 were run on 2026-12-09, in fifteen batches. 190 sections were
+found: 71 pass, 29 are reviews, 51 fail and 39 have no line.** Five maps
+gave no section, one of them because its check did not finish.
+
+| Maps of | Maps | Sections found | Pass | Review | Fail | No line |
+|---|---|---|---|---|---|---|
+| 2000 to 2017 | 21 | 49 | 34 | 7 | 8 | 0 |
+| 1980 to 1999 | 24 | 51 | 23 | 8 | 12 | 8 |
+| 1950 to 1979 | 25 | 80 | 9 | 12 | 28 | 31 |
+| 1903 to 1906 (folios) | 3 | 10 | 5 | 2 | 3 | 0 |
+
+By kind of plate: born-digital 34 pass of 49 found, scans 37 of 141. By
+scale: 1:24,000 and larger 46 pass of 94, between that and 1:100,000 7 of
+52, 1:100,000 and smaller 18 of 44.
+
+The whole state cost 1.3 GB of downloads, about 7,200 vision calls and 3.6
+hours of checking, one of them lost to an OCR process that hung.
+
 | | Maps | Printed sections | Found | Pass | Review | Fail | No line |
 |---|---|---|---|---|---|---|---|
 | Batch 1 | 5 | 6 at map scale, 8 others | 12 | 1 | 0 | 4 | 7 |
@@ -26,6 +44,12 @@ edition of their quadrangle. Older editions are left out for now.
 | Batch 8 (1993 to 1994) | 5 | not counted | 13 | 5 | 3 | 3 | 2 |
 | Batch 9 (1991 to 1993) | 5 | not counted | 9 | 5 | 1 | 2 | 1 |
 | Batch 10 (1982 to 1991) | 5 | not counted | 9 | 3 | 2 | 3 | 1 |
+| Batch 11 (1980 to 1981) | 5 | not counted | 7 | 3 | 1 | 1 | 2 |
+| Batch 12 (1970 to 1977) | 5 | not counted | 11 | 1 | 1 | 2 | 7 |
+| Batch 13 (1963 to 1969) | 5 | not counted | 24 | 3 | 3 | 8 | 10 |
+| Batch 14 (1957 to 1963) | 5 | not counted | 16 | 3 | 2 | 5 | 6 |
+| Batch 15 (1903 to 1956) | 3 | not counted | 12 | 5 | 4 | 3 | 0 |
+| **All** | 73 | | 190 | 71 | 29 | 51 | 39 |
 
 "Printed" is counted by eye on the plates, through batch 6. From batch 7
 every check plot was looked at and only some plates, so printed sections
@@ -47,6 +71,11 @@ plans at 1:2,400 or less and one diagram with no line.
 | Batch 8 | 8 | 31 MB | 5.4 min | 342 |
 | Batch 9 | 10 | 108 MB | 6.6 min | 392 |
 | Batch 10 | 8 | 31 MB | 6.7 min | 384 |
+| Batch 11 | 15 | 23 MB | 3.9 min | 300 |
+| Batch 12 | 50 | 185 MB | 59.5 min, all but 24 of it waiting on one hung OCR process | 1,820 |
+| Batch 13 | 15 | 99 MB | 13.7 min | 1,162 |
+| Batch 14 | 14 | 69 MB | 9.3 min | 420 |
+| Batch 15 | 7 | 47 MB | 19.5 min, and 2.4 for a map run again | 216 |
 
 Born-digital maps cost a fifth of what the old Bulletins do: about 20
 vision calls a map against 130, since their words and linework are read
@@ -178,6 +207,38 @@ almost nothing below the surface: one polygon for the whole body, or a
 scatter of slivers where patterns were drawn. Those passes are a line and a
 surface with no geology.
 
+## Batches 11 to 15 (2026-12-09): 1903 to 1981
+
+The last 23 maps. For these only the check plots of the passes and reviews
+were looked at, and no plates; the lines below are from the logs and the
+numbers.
+
+| Map | Plates | What happened |
+|---|---|---|
+| OF-81-169 (1981), Churchill Mtn., 1:24,000 | 3 | **B passes** (r 0.995). A fails (r 0.71). |
+| OF-81-581 (1981), Bangs Mountain, 1:24,000 | 2 | **B passes** (r 0.997). A is a review, 160 m along. |
+| OF-80-1174 (1980), Port Townsend area, 1:100,000 | 1 | Nothing found. |
+| OF-80-802 (1980), Wilkeson-Carbonado coal field, 1:24,000 | 7 | A and B read, no line. |
+| OF-80-983 (1980), Boyds, 1:24,000 | 2 | **A passes** (r 0.993). |
+| OF-77-592 (1977), Midnite uranium mine area, 1:12,000 | 2 | A fails (r 0.34). |
+| OF-75-625 (1975), Hanford burial grounds, 1:125,000 | 37 | Five drawings read on five plates, none placed. A hydrology report with 37 plates of wells and profiles: about 1,500 vision calls for nothing usable. |
+| PP 806 (1975), Chewelah-Loon Lake, 1:62,500 | 2 | **B passes** (r 0.999, RMSE 76 ft). Two sections lettered A on two plates: one a review (r 0.968), one a fail. C has no line. |
+| I-589 (1971), parts of Grant, Adams and Franklin Counties, 1:62,500 | 6 | **The check did not finish.** Tesseract ran 38 minutes on one tile and was stopped by hand; nothing is recorded for the map. |
+| OF-70-128 (1970), Oroville, 1:62,500 | 3 | A read, no line. |
+| PP 624 (1969), Cumberland, Hobart and Maple Valley coal, 1:24,000 | 4 | B fails on a line laid by its length. A has no line. |
+| PP 388-B (1968), Lake Tapps bedrock, 1:24,000 | 2 | **A passes** (r 0.993, RMSE 31 ft). B and C are reviews. A, B and C are read again on the second plate with no line. |
+| PP 489 (1965), Metaline zinc-lead district, 1:24,000 | 6 | Nine records on three plates lettered alike: seven fail, two have no line. None right. |
+| PP 388-A (1963), Lake Tapps surficial, 1:24,000 | 2 | A fails (r 0.35). |
+| PP 444 (1963), Mount Rainier National Park, 1:62,500 | 1 | **A and B pass** (r 0.991 and 0.983). D is a review: it crosses the summit and fits 380 m along with RMSE 546 ft. C, E, F and G have no line. |
+| WSP 1595 (1963), Yakima River basin, 1:250,000 | 3 | A read, no line. |
+| WSP 1598 (1962), Ahtanum Valley, 1:62,500 | 3 | **D passes** (r 0.982, 130 m along). C and E are reviews, A and B fail. |
+| I-330 (1961), Moses Lake North, 1:24,000 | 1 | **A and B pass** (RMSE 4 and 3 ft on 150 ft of relief). |
+| PP 367 (1961), landslides along the Columbia, 1:31,680 | 6 | A, B and C read, no line. |
+| MF-117 (1957), magnesite belt, preliminary, 1:36,000 | 1 | B, C and D fail, A and E have no line. An earlier edition of Bulletin 1142-F's map (batch 2), not caught as one. |
+| OF-56-38 (1956), Metaline mining district, 1:20,000 | 3 | A and D are reviews (r 0.997 and 0.969), B and C fail. |
+| Folio 139 (1906), Snoqualmie, 1:125,000 | 2 | **S1, S3 and S4 pass** (r 0.92 to 0.97, RMSE 261 to 387 ft, inside the limit at this scale). S2 is a review. Its first check died on a dropped connection; this is the second. |
+| Folio 86 (1903), Ellensburg, 1:125,000 | 2 | **S1 and S2 pass** (r 0.984). S4 is a review, 640 m along. S3 fails. |
+
 ## Seen and not fixed
 
 To work from when the state is done. The batch that showed it is in
@@ -230,6 +291,18 @@ brackets.
   7): two placed, two not, two on the wrong line.
 - **An older edition not caught as one**: OF-84-693 and I-2538 are both
   the Snoqualmie Pass 1:100,000 quadrangle (batch 10).
+- **The OCR call has no time limit**: one tile held I-589's check for 38
+  minutes and the map has no record (batch 12).
+- **A dropped connection fails a whole map's check** (Folio 139, batch
+  15); a second run was fine.
+- **A publication of many plates costs a great deal for nothing**:
+  OF-75-625's 37 plates took about 1,500 vision calls (batch 12). Plates
+  NGMDB does not tag as carrying a section could be left out.
+- **Same letters on several plates**, again: PP 489 (nine records, none
+  right), PP 388-B, PP 806 (batches 12 and 13). With Bulletin 1131 and
+  1142-F this is the most common single cause among the old publications.
+- **An earlier edition under another title**: MF-117 and Bulletin 1142-F
+  (batch 14).
 - **A pass allows 2.5 mm of map**, which is 10 m at 1:4,000 (I-2463) and
   30 m at 1:12,000 (SIM-3065): tighter than a line can be drawn or 3DEP
   placed. Whether very large scales want a floor is Blake's to say.

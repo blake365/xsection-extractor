@@ -1746,3 +1746,41 @@ state surveys are Blake's.
   height scale that is off (SIM-3181, four of five), and lines 500 to 800 m
   off on the old Bulletins.
 - The release is not rebuilt.
+
+### 2026-12-09 (evening): Washington's first run is done
+
+- **All 73 USGS maps with a listed plate, fifteen batches, nothing fixed
+  on the way.** 190 sections found: **71 pass, 29 review, 51 fail, 39 with
+  no line.** Five maps gave no section. 1.3 GB fetched, about 7,200 vision
+  calls, 3.6 hours of checking. `states/WA.md` has every map.
+- **By age:** maps of 2000 to 2017, 34 pass of 49 found; 1980 to 1999, 23
+  of 51; 1950 to 1979, 9 of 80; three folios, 5 of 10. Born-digital 34 of
+  49, scans 37 of 141.
+- **What the passes are worth.** The born-digital ones carry the
+  publisher's polygons. Fourteen of the 1989 to 1997 Open-File quadrangles
+  pass as a line and a surface with one polygon or a scatter of slivers
+  under it: black-and-white line drawings, which the scan path has no way
+  to divide.
+- **What costs sections**, in the order they would repay fixing (from the
+  27 entries of "seen and not fixed"):
+  1. Same letters on several plates of one publication: Bulletin 1131 and
+     1142-F, PP 489, 388-B and 806. A section should look for its line on
+     its own plate first. About 25 records wrong or lost.
+  2. Scanned 1:100,000 maps and lines followed as dark pixels: I-2660,
+     I-1963, I-1661, I-1311. 10 of 14 lost.
+  3. Height scales misread on born-digital plates: SIM-3181 (four of
+     five), SIM-2901 B.
+  4. No time limit on OCR and no retry on a dropped connection: one map
+     with no record (I-589), one that needed a second run.
+  5. Plain sections not found: Bulletin 1062, OF-91-147, OF-80-1174,
+     MF-2161's two with no letters read.
+  6. Old Bulletins and Professional Papers at 1:24,000 to 1:62,500: lines
+     500 to 800 m off, lettering read as ground, sections that bend, mine
+     plans. The long tail; 9 pass of 80.
+- **Two checks failed**: I-589 on a hung Tesseract, stopped by hand after
+  38 minutes; Folio 139 on a dropped connection, fine on a second run.
+- 432 records: 155 pass, 107 review, 99 fail, 71 untraced.
+
+Next, Blake's to choose: fix from that list and run Washington again
+(`tools/recheck.py --area washington`, cached, about 20 minutes); or go on
+to the next state first. The release is not rebuilt.
