@@ -1,8 +1,23 @@
-"""Recheck every map in parallel and say what changed.
+"""Recheck maps in parallel and say what changed.
 
-    uv run python tools/recheck.py                 # every map with a sheet fetched
+    uv run python tools/recheck.py --core          # the core set: after a change to the pipeline (minutes)
+    uv run python tools/recheck.py --core --ids 20846 4499   # and the maps the change is aimed at
+    uv run python tools/recheck.py                 # every map with a sheet fetched: before a release is rebuilt
     uv run python tools/recheck.py --area moab
     uv run python tools/recheck.py --ids 67308 10118 --workers 2
+    uv run python tools/recheck.py --pick-core     # choose the core set again from the records as they are
+
+The core set (`sources/recheck_core.json`) is a few dozen maps that between
+them go through every way the pipeline has of reading a plate: each kind of
+plate, way of finding the surface, the line and the map face, each scale and
+age, with a section that passes or is a review on each, so that a change
+that breaks one of those ways shows up as a section that moved. Checking
+every map after every change stopped being possible at 160 maps and 40
+minutes (2026-12-09). `--pick-core` takes, for every such way, the two
+quickest maps that have a pass or a review by it, and leaves out maps slower
+than CORE_SLOWEST seconds unless a way has no other. It is picked again when
+a state has been added, not before every run: a set that changes with the
+records can't show what a change did.
 
 Runs `bsgx check --id <id>` for each map in its own process, several at a
 time, then compares every section's record with what it was before: QA
@@ -39,6 +54,71 @@ from bsgx import db  # noqa: E402
 from bsgx.config import CACHE_DIR  # noqa: E402
 
 FIELDS = ("status", "r", "rmse_ft", "offset_m", "polygons", "unit_area_pct", "units", "faults", "map_offset_m")
+CORE = Path(__file__).resolve().parents[1] / "sources" / "recheck_core.json"
+CORE_EACH = 2          # maps wanted for each way of reading a plate
+CORE_SLOWEST = 150     # seconds; a slower map is taken only where a way has no other
+
+
+def ways(d: dict, series: str) -> set[str]:
+    """The ways the pipeline read one section, from its record."""
+    plate, sec, trace, face = d.get("plate", {}), d.get("section", {}), d.get("trace") or {}, d.get("map_face") or {}
+    scale, year = d.get("map", {}).get("scale") or 0, d.get("map", {}).get("year") or 0
+    out = {f"plate: {plate.get('kind')}", f"text: {plate.get('text_layer')}",
+           f"surface: {sec.get('surface_method')}", f"letters: {sec.get('label_source')}",
+           f"face: {face.get('method')}",
+           "scale: " + ("1:24,000 or larger" if scale <= 24_000 else "to 1:62,500" if scale <= 62_500 else
+                        "to 1:125,000" if scale <= 125_000 else "smaller"),
+           "age: " + ("since 2000" if year >= 2000 else "1980s and 1990s" if year >= 1980 else
+                      "1930s to 1970s" if year >= 1930 else "before 1930"),
+           "series: " + re.sub(r"\s+(?:[A-Z][A-Za-z]{0,3}[- ]?)?\d.*$", "", series or "")}
+    out |= {f"line: {t}" for t in (trace.get("method") or "none").split("+")}
+    if plate.get("rotation"):
+        out.add("plate: read turned")
+    if trace.get("plate") and plate and d.get("sheet_member") and d["sheet_member"] not in trace["plate"]:
+        out.add("line: on another plate")
+    if face.get("graticule") or face.get("graticule_fit") or face.get("graticule_points"):
+        out.add("face: corners from latitude and longitude labels")
+    if any(ln.get("Type") == "fault" for ln in d.get("contacts_and_faults", [])):
+        out.add("faults read")
+    if (d.get("scales") or {}).get("reviewer"):
+        out.add("a reviewer's correction")
+    return {w for w in out if not w.endswith(": None")}
+
+
+def pick_core(conn) -> None:
+    times = json.loads((CACHE_DIR / "recheck" / "durations.json").read_text())
+    by_map: dict[int, dict] = {}
+    for row in conn.execute("SELECT s.ngmdb_id, s.record_path, s.status, m.series FROM sections s JOIN maps m USING (ngmdb_id)"):
+        path = Path(row["record_path"])
+        if not path.exists():
+            continue
+        m = by_map.setdefault(row["ngmdb_id"], {"series": row["series"], "ways": set(), "status": {},
+                                                "seconds": times.get(str(row["ngmdb_id"]), 1e9)})
+        m["status"][row["status"]] = m["status"].get(row["status"], 0) + 1
+        if row["status"] in ("qa_pass", "qa_review"):      # a way is covered by a section that can be seen to break
+            m["ways"] |= ways(json.loads(path.read_text()), row["series"])
+    every = set().union(*(m["ways"] for m in by_map.values()))
+    need = {w: CORE_EACH for w in every}
+    core: dict[int, list[str]] = {}
+    # Quick maps first, each taken for the ways it is still wanted for; then the
+    # slow ones, for whatever no quick map goes through.
+    for slow in (False, True):
+        for i, m in sorted(by_map.items(), key=lambda kv: kv[1]["seconds"]):
+            if (m["seconds"] > CORE_SLOWEST) != slow or i in core:
+                continue
+            wanted = sorted(w for w in m["ways"] if need[w] > 0)
+            if wanted:
+                core[i] = wanted
+                for w in m["ways"]:
+                    need[w] -= 1
+    rows = [{"ngmdb_id": i, "series": by_map[i]["series"], "seconds": round(by_map[i]["seconds"]),
+             "sections": dict(sorted(by_map[i]["status"].items())), "taken_for": core[i]} for i in sorted(core)]
+    CORE.write_text(json.dumps(rows, indent=1) + "\n")
+    secs = sum(r["seconds"] for r in rows)
+    passes = sum(r["sections"].get("qa_pass", 0) for r in rows)
+    print(f"core set: {len(rows)} of {len(by_map)} maps with a section, {len(every)} ways of reading a plate, "
+          f"{passes} passing sections; {secs / 60:.0f} min of work, about {secs / 60 / 5:.0f} min five at a time")
+    print(f"wrote {CORE.relative_to(CORE.parents[1])}")
 
 
 def snapshot(conn, ids: list[int]) -> dict[str, dict]:
@@ -88,10 +168,17 @@ def main() -> None:
     ap.add_argument("--ids", type=int, nargs="*", help="NGMDB ids (default: every map with sections)")
     ap.add_argument("--area", help="only maps of this area")
     ap.add_argument("--workers", type=int, default=5, help="checks at once (1-5 GB each; default 5)")
+    ap.add_argument("--core", action="store_true", help="the core set (sources/recheck_core.json), with --ids added to it")
+    ap.add_argument("--pick-core", action="store_true", help="choose the core set again and stop")
     args = ap.parse_args()
 
     conn = db.connect()
-    if args.ids:
+    if args.pick_core:
+        pick_core(conn)
+        return
+    if args.core:
+        ids = sorted({r["ngmdb_id"] for r in json.loads(CORE.read_text())} | set(args.ids or []))
+    elif args.ids:
         ids = args.ids
     elif args.area:
         ids = [r[0] for r in conn.execute(

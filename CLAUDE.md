@@ -54,7 +54,9 @@ uv run bsgx release [--include-unverified] [--include-unidentified]
 uv run bsgx near --lat 39.58 --lon -107.19   # sections near a point, and what's beneath it
 uv run bsgx review [--status]                # a local page to accept, reject or correct sections (127.0.0.1:8765)
 
-uv run python tools/recheck.py [--area moab] # check every map with a sheet, in parallel (~20 min), and print what changed
+uv run python tools/recheck.py --core [--ids 20846 4499]  # the core set (~5 min) and the maps a change is aimed at; print what changed
+uv run python tools/recheck.py [--area moab] # every map with a sheet (~35 min at 160 maps): before a release is rebuilt
+uv run python tools/recheck.py --pick-core   # choose the core set again (sources/recheck_core.json): after a state is added
 uv run python tools/census.py crawl          # every map NGMDB lists and its sheet listing (hours; cached, resumes)
 uv run python tools/census.py files          # what the USGS Publications Warehouse lists for each USGS map (~1.5 h; cached, resumes)
 uv run python tools/census.py report         # CENSUS.md and census/<state>.csv from the crawl and the files
@@ -68,11 +70,17 @@ uv run python tools/map_match.py             # what the map says about where eac
 uv run python tools/name_check.py            # unit names against the legend's colours and the map: names to look at
 ```
 
-After any change to the pipeline, run `tools/recheck.py`: it rechecks every
-map, passing ones included, and lists each section whose status, fit,
-polygons, named area, faults or map offset moved. No change means no line.
-A check that fails partway leaves its map with no sections in the database
-(`gone` in the list) until that map is checked again.
+After any change to the pipeline, run `tools/recheck.py --core --ids <the
+maps the change is aimed at>`: it rechecks the core set, passing maps
+included, and lists each section whose status, fit, polygons, named area,
+faults or map offset moved. No change means no line. The core set
+(`sources/recheck_core.json`) is 43 maps that between them go through every
+way the pipeline reads a plate, with a pass or a review on each; rechecking
+every map after every change stopped being possible at 160 maps (Blake,
+2026-12-09). Every map is rechecked before a release is rebuilt, which is
+where a regression outside the core set shows. A check that fails partway
+leaves its map with no sections in the database (`gone` in the list) until
+that map is checked again.
 
 `bsgx review` (`review.py`, `reviewui.py`, `review.html`) is how a person
 decides on a section: accept or reject it, draw its line on a map, or shift

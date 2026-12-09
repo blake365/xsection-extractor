@@ -13,6 +13,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import cv2
 import numpy as np
 import pymupdf
 from scipy import ndimage
@@ -25,6 +26,7 @@ OCR_DPI = 300
 OCR_MIN_CONF = 30.0
 TILE_PX = 4000
 TILE_OVERLAP_PX = 300
+OCR_TILE_SECONDS = 180      # for one tile; an ordinary one takes seconds
 
 
 _RENDERS: dict[tuple, np.ndarray] = {}
@@ -79,19 +81,42 @@ def render(page: pymupdf.Page, dpi: int, clip: pymupdf.Rect | None = None) -> np
 
 # ---------------------------------------------------------------- OCR
 
-def _ocr_tile(png: bytes) -> list[dict]:
+def _tesseract(png: bytes, seconds: float) -> list[dict] | None:
+    """Tesseract's words for an image, or None if it has not finished in time."""
     with tempfile.TemporaryDirectory() as td:
         img = Path(td) / "tile.png"
         img.write_bytes(png)
-        out = subprocess.run(
-            ["tesseract", str(img), "stdout", "--psm", "11", "tsv"],
-            capture_output=True, text=True, check=True,
-        ).stdout
+        try:
+            out = subprocess.run(
+                ["tesseract", str(img), "stdout", "--psm", "11", "tsv"],
+                capture_output=True, text=True, check=True, timeout=seconds,
+            ).stdout
+        except subprocess.TimeoutExpired:
+            return None
     # QUOTE_NONE: Tesseract reads seconds marks and ditto marks as '"', which
     # the csv default takes for an opening quote, swallowing every row up to
     # the next one (about a tenth of all words, 79 of 137 pages).
     return [r for r in csv.DictReader(io.StringIO(out), delimiter="\t", quoting=csv.QUOTE_NONE)
             if (r.get("text") or "").strip()]
+
+
+def _ocr_tile(png: bytes) -> list[dict] | None:
+    """A tile's words. Tesseract can run without end on a tile of dense
+    pattern (38 minutes on one of I-589's, stopped by hand), so it is given
+    OCR_TILE_SECONDS, then a third of that on the tile at half its size,
+    where the pattern is finer than it reads. None if neither finishes."""
+    rows = _tesseract(png, OCR_TILE_SECONDS)
+    if rows is not None:
+        return rows
+    img = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR)
+    half = cv2.resize(img, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA)
+    rows = _tesseract(cv2.imencode(".png", half)[1].tobytes(), OCR_TILE_SECONDS / 3)
+    if rows is None:
+        return None
+    for r in rows:
+        for k in ("left", "top", "width", "height"):
+            r[k] = str(int(r[k]) * 2)
+    return rows
 
 
 def ocr_words(page: pymupdf.Page, sheet_sha: str, dpi: int = OCR_DPI) -> list[tuple]:
@@ -118,6 +143,11 @@ def ocr_words(page: pymupdf.Page, sheet_sha: str, dpi: int = OCR_DPI) -> list[tu
     pngs = [pixmap(page, dpi=dpi, clip=c, alpha=False).tobytes("png") for c in clips]
     with ThreadPoolExecutor(max_workers=4) as pool:
         results = list(pool.map(_ocr_tile, pngs))
+    gave_up = sum(1 for r in results if r is None)
+    if gave_up:
+        print(f"  OCR gave up on {gave_up} of {len(pngs)} tile(s) of page {page.number + 1} after "
+              f"{OCR_TILE_SECONDS} s each; their words are missing", flush=True)
+    results = [r or [] for r in results]
 
     words: list[tuple] = []
     for clip, rows in zip(clips, results):

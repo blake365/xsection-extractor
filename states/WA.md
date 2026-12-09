@@ -242,7 +242,13 @@ numbers.
 ## Seen and not fixed
 
 To work from when the state is done. The batch that showed it is in
-brackets.
+brackets. **Fixed 2026-12-09** (PLAN.md): the OCR time limit, the retry on
+a dropped connection, and the two rules for lines on other plates. Those
+rules moved 15 sections of the whole set from no line to a fail and
+recovered none: behind the crossing are section lengths that are misread
+(Bulletin 1131 A is measured at 15 km on a line of 11) and second plates
+that are maps of their own, which NGMDB's bounds for the publication do not
+fit (PP 489).
 
 - **A section should look for its line on its own plate first.** Two plates
   of one publication each lettered from A are crossed (Bulletin 1131, batch

@@ -10,6 +10,7 @@ import httpx
 from .config import CACHE_DIR, POLITE_DELAY, USER_AGENT
 
 _last_request = 0.0
+TRIES = 4      # of a request whose connection drops
 
 
 def client(timeout: float = 60.0) -> httpx.Client:
@@ -34,8 +35,15 @@ def get_json(c: httpx.Client, url: str, namespace: str, refresh: bool = False) -
     path: Path = CACHE_DIR / namespace / f"{key}.json"
     if path.exists() and not refresh:
         return json.loads(path.read_text())
-    _throttle()
-    resp = c.get(url)
+    for attempt in range(TRIES):
+        _throttle()
+        try:
+            resp = c.get(url)
+            break
+        except httpx.TransportError:      # a dropped connection: the request can be made again
+            if attempt == TRIES - 1:
+                raise
+            time.sleep(2 ** attempt * 2)
     resp.raise_for_status()
     data = resp.json()
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -45,9 +53,11 @@ def get_json(c: httpx.Client, url: str, namespace: str, refresh: bool = False) -
 
 def post_form_json(c: httpx.Client, url: str, form: dict, namespace: str,
                    attempts: int = 4) -> dict:
-    """POST a form and cache the JSON reply by request hash; retry 5xx with backoff.
+    """POST a form and cache the JSON reply by request hash; retry 5xx and a
+    dropped connection with backoff.
 
-    3DEP's getSamples returns the odd 502 under load.
+    3DEP's getSamples returns the odd 502 under load, and once reset the
+    connection in the middle of a map's check (Folio 139), which lost the map.
     """
     key = hashlib.sha1((url + json.dumps(form, sort_keys=True)).encode()).hexdigest()[:20]
     path: Path = CACHE_DIR / namespace / f"{key}.json"
@@ -55,7 +65,13 @@ def post_form_json(c: httpx.Client, url: str, form: dict, namespace: str,
         return json.loads(path.read_text())
     for attempt in range(attempts):
         _throttle()
-        resp = c.post(url, data=form)
+        try:
+            resp = c.post(url, data=form)
+        except httpx.TransportError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(2 ** attempt * 2)
+            continue
         if resp.status_code < 500 or attempt == attempts - 1:
             break
         time.sleep(2 ** attempt * 2)

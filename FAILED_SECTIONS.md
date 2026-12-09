@@ -15,8 +15,10 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 432 records, 155 pass, 107 need review, 71 have no trace and 99 fail
-(2026-12-09: the seven sets as they were on 2026-12-08, 242 records with
+Of 435 records, 155 pass, 107 need review, 58 have no trace and 115 fail
+(2026-12-09, after sections whose line was on a plate with no map were made
+to look again, which moved 15 from no trace to fail, and with I-589's three
+in: the seven sets as they were on 2026-12-08, 242 records with
 the Ozarks and Leadville at their first run, and Washington's 73 maps, 190
 records, which are in `states/WA.md` and not below; it was 120 sections on 43 maps before the New Jersey and New York and
 Great Smoky Mountains sets came in). The counts rose
@@ -38,7 +40,7 @@ OZARKS_LEADVILLE_BASELINE.md, not here.
 | Great Smoky Mountains held-out (40 found of 63 printed; SMOKIES_BASELINE.md) | 6 | 15 | 16 | 12 |
 | Ozarks held-out (22 found of 22 printed, and 2 other drawings; OZARKS_LEADVILLE_BASELINE.md) | 14 | 6 | 0 | 4 |
 | Leadville held-out (39 found of 40 printed) | 12 | 15 | 3 | 9 |
-| Washington, a state run, 73 maps (190 found; states/WA.md) | 71 | 29 | 39 | 51 |
+| Washington, a state run, 73 maps (193 found; states/WA.md) | 71 | 29 | 33 | 60 |
 
 Three of these moved on a line a reviewer drew (2026-12-08): PP 413 D (Death
 Valley) and PP 349-B B (Smokies) from fail to review, and Bulletin 908 B

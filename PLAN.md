@@ -1796,3 +1796,40 @@ to the next state first. The release is not rebuilt.
   what the Washington rows' numbers say (38 of 96 under 36% named; eight
   with one or two polygons). `README.md`: the release's counts.
   `examples/` refreshed.
+
+### 2026-12-09 (late): first fixes from Washington; a core set for rechecks
+
+- **OCR has a time limit.** A tile gets 180 s, then 60 s at half its size;
+  if neither finishes its words are left out and the log says so
+  (`raster._ocr_tile`). Ordinary tiles take 1 to 4 s. I-589, which held a
+  run for 38 minutes, finishes: three sections read, none passing.
+- **A dropped connection is tried again**, up to four times
+  (`http.get_json`, `http.post_form_json`). It lost Folio 139's first
+  check.
+- **Lines on other plates.** A section does not take a line from a plate
+  that has a section of the same letter of its own (Bulletin 1131's mine
+  plan, PP 489's three plates). A line found on a plate with no map face
+  around it, the section's own plate included, sends the section to look
+  again without that plate (Bulletin 1142-F C, I-589 A and C).
+- **What that bought: no section.** Full recheck of 160 maps, 34.5 min: no
+  pass and no review moved; 15 sections went from no line to a fail, on a
+  line found elsewhere that does not fit. The crossing was real, and behind
+  it are two other things: section lengths misread (Bulletin 1131 A is
+  measured at 15 km on a line of 11, so its line is not found on its own
+  plate) and second plates that are maps of their own, which NGMDB's bounds
+  for the whole publication do not fit (PP 489). The estimate of 25 records
+  for this fix (2026-12-09, evening) was wrong.
+- **A core set for rechecks** (Blake: the whole set can't be checked over
+  and over as maps are added). `tools/recheck.py --core` checks 43 maps
+  picked so that every way the pipeline reads a plate (69 of them: kind of
+  plate, surface, line, map face, scale, age, series) has its two quickest
+  maps with a pass or a review. 46 of the 155 passes are in it. 4.8 min,
+  no section changed. `--core --ids …` adds the maps a change is aimed at.
+  Every map is rechecked before a release is rebuilt. `CLAUDE.md` says so.
+- 435 records: 155 pass, 107 review, 115 fail, 58 untraced. The release is
+  as it was: nothing in it moved.
+
+Next from Washington's list: section lengths misread (Bulletin 1131 A, and
+whatever else measures long); scanned 1:100,000 maps; height scales on
+born-digital plates (SIM-3181, SIM-2901 B); plain sections not found
+(Bulletin 1062, OF-91-147, OF-80-1174, MF-2161).

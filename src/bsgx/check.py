@@ -1183,7 +1183,12 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             if s.get("_fills"):
                 colour_votes(s["_fills"], attribute(pl.page, pymupdf.Rect(s["frame_pt"]), s["_fills"], legend_all,
                                                     _printed_labels(pl, s, legends)), colour_prior)
-    for pl, s in found:
+    # Each section, and with it the plates its line is not to be looked for on
+    # again: a line found on another plate with no map face around it sends the
+    # section back here to look elsewhere.
+    queue = [(pl, s, frozenset()) for pl, s in found]
+    while queue:
+        pl, s, barred = queue.pop(0)
         letter = _resolve_letter(s, plates, taken)
         if not letter:
             log(f"  section on {pl.name} has no letter and no unclaimed trace; skipped")
@@ -1211,7 +1216,15 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             # can hold another map with a section of the same letter (PP 413's
             # plate 2 has its own A-A′, which took plate 1's A).
             own = pl.parent if pl.rotation else pl
-            for printed in ([own], [o for o in plates if o is not own]):
+            # Of the other plates, not one that has a section of this letter of
+            # its own: its line of that letter is that section's (Bulletin 1131's
+            # plate 4 is a mine plan with its own A and B, and each plate's A was
+            # laid on the other's line; PP 489 letters three plates from A). Nor
+            # one already tried and found to have no map around the line.
+            others = [o for o in plates if o is not own and id(o) not in barred and not any(
+                (p.parent if p.rotation else p) is o and t is not s and t.get("label") == letter for p, t in found)]
+            first = [own] if id(own) not in barred else []
+            for printed in (first, others):
                 for cand in printed:
                     pts, method, score = find_trace(cand.page, cand.words, cand.drawings, letter,
                                                     cand.used_labels, expected_len_pt=Lp)
@@ -1267,7 +1280,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                             break
                 if trace:
                     break
-            printed = [own] + [o for o in plates if o is not own]
+            printed = first + others
             if not trace:
                 # The only straight line of the section's length (letters unread).
                 # A straight line between two OCR'd letters, the weakest evidence,
@@ -1384,6 +1397,14 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                             if better:
                                 faces[key] = gfit
             face = faces[key]
+            if not face and not placed and id(tpl) not in barred:
+                # A line on a plate with no map to it: look again without that
+                # plate. Bulletin 1142-F's C found one on a sheet of columnar
+                # sections; I-589's A and C found theirs on their own plate, a
+                # sheet of sections, with the maps on five others.
+                log(f"  {letter}: no map face found around its line on {tpl.name}; looking again without that plate")
+                queue.insert(0, (pl, s, barred | {id(tpl)}))
+                continue
             if not face:
                 log(f"  {letter}: no map face found around its line on {tpl.name}; queued as needs_trace")
                 _record_untraced(conn, ngmdb_id, m, pl, s)
