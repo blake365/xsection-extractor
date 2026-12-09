@@ -217,7 +217,7 @@ def run(st: str, n: int, batches: int) -> None:
         if not candidates(st):
             print(f"{STATES[st]}: nothing left to add")
             return
-        calls = len(list(vision.iterdir()))
+        calls = len(list(vision.glob("*.json")))
         start = time.time()
         ids = add(st, n)
         if not ids:
@@ -230,7 +230,7 @@ def run(st: str, n: int, batches: int) -> None:
         text = out.stdout + out.stderr
         print(text, flush=True)
         line = {"date": datetime.date.today().isoformat(), "ids": ids, "files": plates, "mb": round(mb),
-                "minutes": round((time.time() - start) / 60, 1), "vision_calls": len(list(vision.iterdir())) - calls,
+                "minutes": round((time.time() - start) / 60, 1), "vision_calls": len(list(vision.glob("*.json"))) - calls,
                 "summary": (re.findall(r"^\d+ section\(s\) changed.*$", text, re.M) or [""])[-1]}
         with log.open("a") as f:
             f.write(json.dumps(line) + "\n")

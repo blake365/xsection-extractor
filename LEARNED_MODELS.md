@@ -16,8 +16,8 @@ things in `states/WA.md` bear on what is said here:
   quadrangles of 1989 to 1997 pass with one polygon under a correct
   surface. That is the case for a contact-line model stated in maps: the
   lines are all there is to read.
-- **A vision-language model is not cheap at scale, as said**: about 20
-  calls for a born-digital map and 130 for an old publication, 7,200 for
+- **A vision-language model is not cheap at scale, as said**: about 10
+  calls for a born-digital map and 65 for an old publication, 3,600 for
   Washington's 73 maps.
 
 ## The question

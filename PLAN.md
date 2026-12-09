@@ -1833,3 +1833,20 @@ Next from Washington's list: section lengths misread (Bulletin 1131 A, and
 whatever else measures long); scanned 1:100,000 maps; height scales on
 born-digital plates (SIM-3181, SIM-2901 B); plain sections not found
 (Bulletin 1062, OF-91-147, OF-80-1174, MF-2161).
+
+### 2026-12-09 (night): vision calls were counted double
+
+- Every vision-call figure given today was twice the truth. The files in
+  `~/bsg-cross/cache/vision/` were counted, and each call leaves two: its
+  reply and the image it was shown. Washington took about 3,600 calls, not
+  7,200; batch 1 took 392, not 784; a born-digital map takes about 10 and
+  an old publication about 65; the 88 maps before Washington had taken
+  5,260, about 60 a map, not 120.
+- `tools/state.py` counts replies now. `states/WA.md`, `LESSONS.md` and
+  `LEARNED_MODELS.md` are corrected in place; the entries above in this
+  log are left as written.
+- **What the cache is.** 9,338 replies in 3.8 MB of JSON, and 9,338 images
+  in 10.7 GB, 1.1 MB each. A reply is looked up by a hash of its image,
+  prompt and model; the image is written for `claude -p` to read and is
+  never read again. At that rate the 1,614 open USGS maps would leave
+  about 100 GB of images.

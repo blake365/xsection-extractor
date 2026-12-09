@@ -1650,5 +1650,54 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 96925,
+  "label": "USGS SIM-3191, Geologic map of the Fish Creek Reservoir 7.5' quadrangle, Blaine County, Idaho (2012)",
+  "url": "https://pubs.usgs.gov/sim/3191/contents/SIM3191_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM3191_map.pdf 41 x 30 in); left out as text: SIM3191_pamphlet.pdf, 22 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 83762,
+  "label": "USGS OF-2008-1103, Geologic map and digital data base of the Almo quadrangle and City of Rocks Nati (2008)",
+  "url": "https://pubs.usgs.gov/of/2008/1103/of2008-1103_plate.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (of2008-1103_plate.pdf 38 x 30 in); left out as text: of2008-1103_pamphlet.pdf, 36 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 81470,
+  "label": "USGS SIR-2007-5046, Mineral resources of the Hells Canyon study area, Wallowa County, Oregon, and Id (2007)",
+  "urls": [
+   "https://pubs.usgs.gov/sir/2007/5046/pdf/SIR2007-5046_Plate1_North_Part_MOD.pdf",
+   "https://pubs.usgs.gov/sir/2007/5046/pdf/SIR2007-5046_Plate1_South_Part_MOD.pdf",
+   "https://pubs.usgs.gov/sir/2007/5046/pdf/SIR2007-5046_Plate2_North_Part_MOD.pdf",
+   "https://pubs.usgs.gov/sir/2007/5046/pdf/SIR2007-5046_Plate2_South_Part_MOD.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 4 with a sheet in them (SIR2007-5046_Plate1_North_Part_MOD.pdf 58 x 45 in; SIR2007-5046_Plate1_South_Part_MOD.pdf 55 x 45 in; SIR2007-5046_Plate2_North_Part_MOD.pdf 42 x 45 in; SIR2007-5046_Plate2_South_Part_MOD.pdf 54 x 45 in); left out as text: SIR07-5046pamphlet_508.pdf, 72 page(s) of 8 x 11 in. 1:48,000."
+ },
+ {
+  "ngmdb_id": 67469,
+  "label": "USGS OF-2004-1205, Preliminary report on the geology and mineral deposits of the Atlanta Hill area, (2004)",
+  "urls": [
+   "https://pubs.usgs.gov/of/2004/1205/plate1.pdf",
+   "https://pubs.usgs.gov/of/2004/1205/plate2.pdf",
+   "https://pubs.usgs.gov/of/2004/1205/plate3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 3 with a sheet in them (plate1.pdf 29 x 23 in; plate2.pdf 23 x 28 in; plate3.pdf 21 x 10 in); left out as text: of2004-1205.pdf, 57 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 51540,
+  "label": "USGS OF-2001-438, Raster images of geologic maps of Middle Proterozoic Belt strata in parts of Ben (2001)",
+  "url": "https://pubs.usgs.gov/of/2001/of01-438/of01-438.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (of01-438.pdf 8 x 11 in, 38 pages). 1:48,000."
  }
 ]

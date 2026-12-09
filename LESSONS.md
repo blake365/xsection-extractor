@@ -1014,11 +1014,11 @@
 - **A publication is not a map.** A Bulletin or Professional Paper brings
   mine plans, columnar sections and well logs, plates lettered from A
   again, and second maps of other ground under one set of NGMDB bounds.
-  One hydrology report had 37 plates and cost 1,500 vision calls for
+  One hydrology report had 37 plates and cost 750 vision calls for
   nothing.
-- **Newest first.** Born-digital maps passed 34 of 49 sections found at 20
+- **Newest first.** Born-digital maps passed 34 of 49 sections found at 10
   vision calls a map; publications of the 1950s to 1970s passed 9 of 83 at
-  130. The worklist's order, by series, starts with the hardest.
+  65. The worklist's order, by series, starts with the hardest.
 - **A pass can be a line and a surface and nothing else.** A black-and-
   white line drawing has no colours to divide, and its body comes out as
   one polygon. The 3DEP check does not see below the surface.
@@ -1030,3 +1030,7 @@
 - **Checking every map after every change does not scale.** 160 maps took
   35 minutes. A core set that covers each way of reading a plate takes 5;
   every map is checked before a release.
+- **Count replies, not files.** Each vision call leaves two files in the
+  cache, its reply and the image it was shown, and counting files doubled
+  every vision-call figure for a day. The images are 99.96% of the cache
+  (10.7 GB of 9,338 calls, 1.1 MB each) and nothing reads them again.

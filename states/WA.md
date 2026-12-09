@@ -32,7 +32,7 @@ By kind of plate: born-digital 34 pass of 49 found, scans 37 of 144. By
 scale: 1:24,000 and larger 46 pass of 94, between that and 1:100,000 7 of
 55, 1:100,000 and smaller 18 of 44.
 
-The whole state cost 1.3 GB of downloads, about 7,200 vision calls and 3.6
+The whole state cost 1.3 GB of downloads, about 3,600 vision calls and 3.6
 hours of checking, one of them lost to an OCR process that hung.
 
 | | Maps | Printed sections | Found | Pass | Review | Fail | No line |
@@ -64,29 +64,32 @@ plans at 1:2,400 or less and one diagram with no line.
 
 | | Plates | Download | Check, five at once | Vision calls |
 |---|---|---|---|---|
-| Batch 1 | 22 | 86 MB, 30 s | 11.9 min (2 to 12 min a map) | 784 |
-| Batch 2 | 11 | 72 MB | 36.1 min (4 to 7 min a map, and 36 for C-8's two 54 x 39 in sheets) | 494 |
-| Batch 3 | 7 | 225 MB | 4.4 min | 110 |
-| Batch 4 | 5 | 119 MB | 5.3 min | 96 |
-| Batch 5 | 5 | 91 MB | 1.2 min | 40 |
-| Batch 6 | 7 | 88 MB | 9.1 min | 148 |
-| Batch 7 | 15 | 51 MB | 15.5 min | 482 |
-| Batch 8 | 8 | 31 MB | 5.4 min | 342 |
-| Batch 9 | 10 | 108 MB | 6.6 min | 392 |
-| Batch 10 | 8 | 31 MB | 6.7 min | 384 |
-| Batch 11 | 15 | 23 MB | 3.9 min | 300 |
-| Batch 12 | 50 | 185 MB | 59.5 min, all but 24 of it waiting on one hung OCR process | 1,820 |
-| Batch 13 | 15 | 99 MB | 13.7 min | 1,162 |
-| Batch 14 | 14 | 69 MB | 9.3 min | 420 |
-| Batch 15 | 7 | 47 MB | 19.5 min, and 2.4 for a map run again | 216 |
+| Batch 1 | 22 | 86 MB, 30 s | 11.9 min (2 to 12 min a map) | 392 |
+| Batch 2 | 11 | 72 MB | 36.1 min (4 to 7 min a map, and 36 for C-8's two 54 x 39 in sheets) | 247 |
+| Batch 3 | 7 | 225 MB | 4.4 min | 55 |
+| Batch 4 | 5 | 119 MB | 5.3 min | 48 |
+| Batch 5 | 5 | 91 MB | 1.2 min | 20 |
+| Batch 6 | 7 | 88 MB | 9.1 min | 74 |
+| Batch 7 | 15 | 51 MB | 15.5 min | 241 |
+| Batch 8 | 8 | 31 MB | 5.4 min | 171 |
+| Batch 9 | 10 | 108 MB | 6.6 min | 196 |
+| Batch 10 | 8 | 31 MB | 6.7 min | 192 |
+| Batch 11 | 15 | 23 MB | 3.9 min | 150 |
+| Batch 12 | 50 | 185 MB | 59.5 min, all but 24 of it waiting on one hung OCR process | 910 |
+| Batch 13 | 15 | 99 MB | 13.7 min | 581 |
+| Batch 14 | 14 | 69 MB | 9.3 min | 210 |
+| Batch 15 | 7 | 47 MB | 19.5 min, and 2.4 for a map run again | 108 |
 
-Born-digital maps cost a fifth of what the old Bulletins do: about 20
-vision calls a map against 130, since their words and linework are read
+Born-digital maps cost a fifth of what the old Bulletins do: about 10
+vision calls a map against 65, since their words and linework are read
 from the PDF.
 
-Vision calls are replies added to `~/bsg-cross/cache/vision/`, about 36 a
-plate. A rerun asks nothing again. The subscription's usage limit was not
-reached.
+Vision calls are replies added to `~/bsg-cross/cache/vision/`, about 18 a
+plate in batch 1. A rerun asks nothing again. The subscription's usage limit
+was not reached. (Until 2026-12-09, evening, this table and the text had
+every count doubled: the files in the cache were counted, and each call
+leaves two, its reply and the image it was shown. The numbers here are
+corrected.)
 
 ## Batch 1 (2026-12-09)
 
@@ -224,7 +227,7 @@ numbers.
 | OF-80-802 (1980), Wilkeson-Carbonado coal field, 1:24,000 | 7 | A and B read, no line. |
 | OF-80-983 (1980), Boyds, 1:24,000 | 2 | **A passes** (r 0.993). |
 | OF-77-592 (1977), Midnite uranium mine area, 1:12,000 | 2 | A fails (r 0.34). |
-| OF-75-625 (1975), Hanford burial grounds, 1:125,000 | 37 | Five drawings read on five plates, none placed. A hydrology report with 37 plates of wells and profiles: about 1,500 vision calls for nothing usable. |
+| OF-75-625 (1975), Hanford burial grounds, 1:125,000 | 37 | Five drawings read on five plates, none placed. A hydrology report with 37 plates of wells and profiles: about 750 vision calls for nothing usable. |
 | PP 806 (1975), Chewelah-Loon Lake, 1:62,500 | 2 | **B passes** (r 0.999, RMSE 76 ft). Two sections lettered A on two plates: one a review (r 0.968), one a fail. C has no line. |
 | I-589 (1971), parts of Grant, Adams and Franklin Counties, 1:62,500 | 6 | **The check did not finish.** Tesseract ran 38 minutes on one tile and was stopped by hand; nothing is recorded for the map. |
 | OF-70-128 (1970), Oroville, 1:62,500 | 3 | A read, no line. |
@@ -305,7 +308,7 @@ fit (PP 489).
 - **A dropped connection fails a whole map's check** (Folio 139, batch
   15); a second run was fine.
 - **A publication of many plates costs a great deal for nothing**:
-  OF-75-625's 37 plates took about 1,500 vision calls (batch 12). Plates
+  OF-75-625's 37 plates took about 750 vision calls (batch 12). Plates
   NGMDB does not tag as carrying a section could be left out.
 - **Same letters on several plates**, again: PP 489 (nine records, none
   right), PP 388-B, PP 806 (batches 12 and 13). With Bulletin 1131 and
