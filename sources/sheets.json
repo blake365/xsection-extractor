@@ -854,5 +854,70 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Leadville held-out set (2026-12-08): run once with the code as it stood, before any tuning on it. Pubs Warehouse file, page size checked before freezing (sim3451.pdf 54 x 48 in). 1:24,000; born-digital."
+ },
+ {
+  "ngmdb_id": 20576,
+  "label": "USGS Bulletin 1027-C, Dolomite deposit near Marble, Stevens County, Washington (1955)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1027c/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/1027c/plate-15.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-14.pdf 22 x 18 in; plate-15.pdf 12 x 15 in). 1:2,400."
+ },
+ {
+  "ngmdb_id": 20661,
+  "label": "USGS Bulletin 1053, Geology and coal resources of the Centralia - Chehalis district, Washington, wit (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1053/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1053/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1053/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1053/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1053/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1053/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/1053/plate-chart_1.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 40 x 32 in; plate-2.pdf 48 x 12 in; plate-3.pdf 34 x 20 in; plate-4.pdf 22 x 31 in; plate-5.pdf 14 x 13 in; plate-6.pdf 21 x 34 in; plate-chart_1.pdf 6 x 12 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20692,
+  "label": "USGS Bulletin 1062, Geology and coal resources of the Toledo - Castle Rock district, Cowlitz and Lew (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1062/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1062/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/1062/plate-13.pdf",
+   "https://pubs.usgs.gov/bul/1062/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/1062/plate-15.pdf",
+   "https://pubs.usgs.gov/bul/1062/plate-16.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates, all 6 PDFs as listed (plate-01.pdf 28 x 23 in; plate-02.pdf 10 x 16 in; plate-13.pdf 18 x 20 in; plate-14.pdf 10 x 12 in; plate-15.pdf 14 x 15 in; plate-16.pdf 26 x 26 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 23518,
+  "label": "USGS Bulletin 1119, Geology of Portland, Oregon and adjacent areas (1963)",
+  "url": "https://pubs.usgs.gov/bul/1119/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 42 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20846,
+  "label": "USGS Bulletin 1131, Geology and mineral deposits of the Turtle Lake quadrangle, Washington (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1131/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1131/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1131/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1131/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1131/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1131/plate-6.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 31 x 24 in; plate-2.pdf 10 x 9 in; plate-3.pdf 24 x 33 in; plate-4.pdf 23 x 30 in; plate-5.pdf 14 x 22 in; plate-6.pdf 10 x 10 in). 1:62,500."
  }
 ]

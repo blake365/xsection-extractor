@@ -271,6 +271,8 @@ def series_kind(series: str | None) -> str:
 
 
 _STATE_NAMES = None
+_NOT_A_STATE = (r"(?! Count(?:y|ies)\b| Parish\b| quadrangles?\b| 7\.5| 15| fault\b| Camp\b| METRO\b"
+                r"| River\b| Plateau\b| Embayment\b| Basin\b| and [A-Z][a-z]+ Counties)")
 
 
 def _states(row) -> list[str]:
@@ -284,11 +286,15 @@ def _states(row) -> list[str]:
     if _STATE_NAMES is None:
         _STATE_NAMES = sorted(((n, c) for c, n in STATES.items()), key=lambda nc: -len(nc[0]))
     title, found = row["title"] or "", []
+    if re.search(r"Washington,? D\.? ?C|District of Columbia", title):
+        found.append("DC")
+        title = re.sub(r"Washington,? D\.? ?C\.?", " ", title)
     for name, code in _STATE_NAMES:
-        if re.search(rf"\b{name}\b", title):
+        # "Washington County, Maine", "the Mount Washington quadrangle" and "the Colorado River" name no state
+        if re.search(rf"(?<!Mount )(?<!Mt\. )(?<!Lake )(?<!Fort )(?<!Port )\b{name}\b{_NOT_A_STATE}", title):
             found.append(code)
-            title = title.replace(name, " ")   # "West Virginia" is not also Virginia
-    return sorted(found) or ["??"]
+        title = title.replace(name, " ")   # "West Virginia" is not also Virginia
+    return sorted(set(found)) or ["??"]
 
 
 def _pipeline() -> dict:

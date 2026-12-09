@@ -99,7 +99,7 @@ catalogue that carries a cross section, by state, publisher and series:
 per map.
 
 For 1,614 of the USGS maps the USGS Publications Warehouse lists a plate as
-an open file, and the worklists give its address. 88 maps have been run so
+an open file, and the worklists give its address. 93 maps have been run so
 far. Most of the rest of the USGS maps are quadrangle maps whose full scan
 is behind a download form at NGMDB, which this project does not automate.
 

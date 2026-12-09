@@ -1699,3 +1699,27 @@ Next: add listed plates to `sources/sheets.json` a state or a series at a
 time and run them. Each is a new sheet to curate (page size looked at,
 licence recorded), so how many at once is Blake's to say. The push and the
 state surveys are Blake's.
+
+### 2026-12-09 (afternoon): state by state, from Washington
+
+- **Order** (Blake, 2026-12-09): new maps go in systematically, a state at
+  a time starting with Washington, about five at once.
+- **`tools/state.py`**: `area WA` copies the state's 247 maps with
+  sections from census.db into the pipeline's database
+  (`areas/washington.json`); `next WA` reads `census/WA.csv` from the top
+  for USGS maps with a listed plate, newest edition only; `add WA` writes
+  their `sources/sheets.json` entries with every listed PDF, fetches them
+  and notes each page size. `states/WA.md` keeps what each batch found and
+  cost.
+- **Census**: a state read from a title no longer takes "Washington, D.C.",
+  "Washington County, Maine" or "the Mount Washington quadrangle" for
+  Washington, nor a river or a county for its state. 17 maps left
+  Washington's list.
+- **Batch 1**, five Bulletins of 1955 to 1964, 22 plates: 12 sections
+  found, 1 pass (Bulletin 1131 B), 4 fail, 7 with no line. 86 MB, 11.9 min,
+  784 vision calls. `states/WA.md` has a line on each. Four things seen
+  and not fixed: two plates lettered alike are crossed (Bulletin 1131); a
+  plain framed section is not found (Bulletin 1062); sections that bend
+  (Bulletin 1053); a diagram with no line is given one (Bulletin 1119).
+- 254 records: 85 pass, 78 review, 52 fail, 39 untraced. The release is
+  not rebuilt (Bulletin 1131 B would be its 126th section).
