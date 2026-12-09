@@ -1723,3 +1723,26 @@ state surveys are Blake's.
   (Bulletin 1053); a diagram with no line is given one (Bulletin 1119).
 - 254 records: 85 pass, 78 review, 52 fail, 39 untraced. The release is
   not rebuilt (Bulletin 1131 B would be its 126th section).
+
+### 2026-12-09 (afternoon, later): Washington newest first, batches 2 to 6
+
+- **Blake, after batch 1:** the pace is fine; newest first within a state;
+  the whole state is run before anything is fixed. `tools/state.py` sorts
+  by year; `run WA --batches N` adds, checks and prints each batch's cost;
+  `look <ids>` makes one picture of a batch's check plots and one of its
+  plates. Text PDFs on an index page (pamphlet, readme) are left out, and
+  a folio takes its areal and structure sheets.
+- **Batch 2** (the last in worklist order; three Bulletins, a coal map, a
+  folio): 15 found, 1 pass, 4 review, 9 fail, 1 with no line.
+- **Batches 3 to 6** (twenty maps of 2000 to 2017, born-digital): 46
+  sections found of 47 printed, **31 pass**, 7 review, 8 fail. 22 minutes
+  and 394 vision calls for the twenty.
+- Washington so far, 30 maps: 73 sections, 33 pass, 11 review, 21 fail, 8
+  with no line. 315 records in all: 117 pass, 89 review, 69 fail, 40
+  untraced.
+- `states/WA.md` has every map and a "seen and not fixed" list of sixteen
+  things, none acted on. The ones that cost most sections so far: lines
+  followed as dark pixels on a 1:100,000 map (I-2660, five of nine), a
+  height scale that is off (SIM-3181, four of five), and lines 500 to 800 m
+  off on the old Bulletins.
+- The release is not rebuilt.

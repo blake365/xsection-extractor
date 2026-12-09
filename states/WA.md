@@ -18,6 +18,10 @@ edition of their quadrangle. Older editions are left out for now.
 |---|---|---|---|---|---|---|---|
 | Batch 1 | 5 | 6 at map scale, 8 others | 12 | 1 | 0 | 4 | 7 |
 | Batch 2 | 5 | 17 at map scale | 15 | 1 | 4 | 9 | 1 |
+| Batch 3 (2013 to 2017) | 5 | 11 | 10 | 8 | 0 | 2 | 0 |
+| Batch 4 (2009 to 2012) | 5 | 9 | 9 | 4 | 3 | 2 | 0 |
+| Batch 5 (2004 to 2006) | 5 | 9 | 9 | 7 | 1 | 1 | 0 |
+| Batch 6 (2000 to 2004) | 5 | 18 | 18 | 12 | 3 | 3 | 0 |
 
 "Printed" is counted by eye on the plates. "At map scale" is a section whose
 line is drawn on a map with a graticule; the others are mine drawings on
@@ -29,6 +33,14 @@ plans at 1:2,400 or less and one diagram with no line.
 |---|---|---|---|---|
 | Batch 1 | 22 | 86 MB, 30 s | 11.9 min (2 to 12 min a map) | 784 |
 | Batch 2 | 11 | 72 MB | 36.1 min (4 to 7 min a map, and 36 for C-8's two 54 x 39 in sheets) | 494 |
+| Batch 3 | 7 | 225 MB | 4.4 min | 110 |
+| Batch 4 | 5 | 119 MB | 5.3 min | 96 |
+| Batch 5 | 5 | 91 MB | 1.2 min | 40 |
+| Batch 6 | 7 | 88 MB | 9.1 min | 148 |
+
+Born-digital maps cost a fifth of what the old Bulletins do: about 20
+vision calls a map against 130, since their words and linework are read
+from the PDF.
 
 Vision calls are replies added to `~/bsg-cross/cache/vision/`, about 36 a
 plate. A rerun asks nothing again. The subscription's usage limit was not
@@ -56,6 +68,55 @@ The last batch in worklist order.
 | C-8 (1951), eastern Centralia-Chehalis coal district, 1:31,680 | 2 | 3 (A, B, C) | All three found, all fail (r 0.40, 0.89, 0.52). Line drawings on low ground, 250 to 1,500 ft; B and C fit only at the end of the search, so their lines are in the wrong place. One polygon each. The check took 36 minutes on two sheets of 54 x 39 in. |
 | Folio 106 (1904), Mount Stuart, 1:125,000 | 2 | about 4 strips | Two strips found, both fail. S1 fits at the end of the search (r 0.91); S2's surface is a straight ramp, not a reading of the drawing. The areal-geology and structure sheets only: the folio's economic and topography sheets were left out, as for the other folios. |
 
+## Batch 3 (2026-12-09): 2013 to 2017
+
+The first batch newest first. All born-digital.
+
+| Map | Plates | Printed | What happened |
+|---|---|---|---|
+| SIM-3367 (2017), Beacon Rock, 1:24,000 | 2 | 3 | **A, B and C pass** (r 0.997 to 0.999, RMSE 38 to 42 ft). |
+| SIM-3349 (2016), Sauvie Island, 1:24,000 | 1 | 2 | **B passes** (r 0.999, RMSE 11 ft). A fails: its line was not found as a stroke, was placed from letters read by the vision model, and fits only at the end of the search. |
+| SIM-3328 (2015), Vashon, 1:24,000 | 1 | 1 | **A passes** (r 0.991, RMSE 10 ft). |
+| OF-2014-1063 (2014), eastern Willapa Hills, 1:50,000 | 2 | 2 on sheet 2 | Both drawings were read as A and one was dropped. The one kept fails (r 0.84, RMSE 437 ft): its surface is not the ground along its line. One section lost, and likely the letters of the two mixed. |
+| SIM-3257 (2013), Washougal, 1:24,000 | 1 | 3 | **A, B and C pass** (r 0.998, RMSE 18 to 40 ft). |
+
+## Batch 4 (2026-12-09): 2009 to 2012
+
+| Map | Plates | Printed | What happened |
+|---|---|---|---|
+| SIM-3211 (2012), Bellevue South, east half, 1:24,000 | 1 | 1 | **A passes** (r 0.996, RMSE 40 ft at −40 m). |
+| SIM-3160 (2011), Uncas, 1:24,000 | 1 | 1 | **A passes** (r 0.999, RMSE 16 ft); its drawing covers the first 4 km of a 5.5 km line. The pamphlet was left out. |
+| SIM-3181 (2011), Suquamish, 1:24,000 | 1 | 5 | **B passes** (RMSE 6 ft). A, C and E are reviews and D fails, all four in the same way: the shape is right (r 0.96 to 0.999 in place) and the surface stands at about a third of the ground's height, 60 to 100 ft where the ground is 250 to 300. Looks like a scale in metres read as feet on four of the five; not looked into. Borehole logs are drawn on the sections and come out as polygons. |
+| SIM-3187 (2011), Wildcat Lake, 1:24,000 | 1 | 1 | **A passes** (r 0.999, RMSE 26 ft). The pamphlet was left out. |
+| SIM-3065 (2009), northeastern Seattle, 1:12,000 | 1 | 1 | Fails (r 0.94, RMSE 36 ft at −130 m; the limit at 1:12,000 is ±30 m). Its line was placed straight between letters read by the vision model. Borehole logs come out as polygons. |
+
+## Batch 5 (2026-12-09): 2004 to 2006
+
+Five maps of one family (Clark County quadrangles and northwestern
+Seattle), checked in 1.2 minutes.
+
+| Map | Plates | Printed | What happened |
+|---|---|---|---|
+| SIM-2901 (2006), Yacolt, 1:24,000 | 1 | 2 | **A passes** (r 0.998, RMSE 37 ft). B fails: r 1.000 in place, with the surface 150 to 400 ft over the ground at its high end, so a height scale that is off, not a line. |
+| SIM-2924 (2006), Lacamas Creek, 1:24,000 | 1 | 2 | **A passes** (r 1.000, RMSE 32 ft). B is a review at −80 m (r 1.000, RMSE 32 ft). |
+| SIM-2885 (2005), Amboy, 1:24,000 | 1 | 1 | **A passes** (r 0.995, RMSE 52 ft). |
+| SIM-2903 (2005), northwestern Seattle, 1:12,000 | 1 | 2 | **A and B pass** (RMSE 7 and 10 ft). |
+| SIM-2826 (2004), Ariel, 1:24,000 | 1 | 2 | **A and B pass** (RMSE 35 and 31 ft). |
+
+Passes with most of the drawing missing below the surface: SIM-2826 B has
+polygons along its first 2 km of 14 only, SIM-2924 A along its last 3 km of
+10, and SIM-2901 B is 6 polygons. The 3DEP check does not see that.
+
+## Batch 6 (2026-12-09): 2000 to 2004
+
+| Map | Plates | Printed | What happened |
+|---|---|---|---|
+| SIM-2827 (2004), Woodland, 1:24,000 | 1 | 2 | **A and B pass** (RMSE 36 and 22 ft). |
+| SIM-2844 (2004), Ridgefield, 1:24,000 | 1 | 2 | **A and B pass** (RMSE 35 and 31 ft). Lettering stands on both surfaces as small blocks. |
+| I-2660 (2003), Mount Baker 30 x 60 minute, 1:100,000 | 2 | 9 (A to I) on sheet 2 | **B, E, G and H pass.** C and I are reviews, A, D and F fail. Seven of the nine lines were followed as dark pixels across a busy map; the three fails and C fit 370 to 800 m along, and I's surface misses Mount Baker by 4,000 ft, so those lines are off. |
+| I-2592 (2002), Sauk River 30 x 60 minute, 1:100,000 | 2 | 4 (A to D) on sheet 2 | **All four pass** (r 0.987 to 0.999). A's polygons are cut off flat at 1,500 ft. |
+| I-2463 (2000), Sasquatch Steps, Mount St. Helens, 1:4,000 | 1 | 1 | A review at r 0.999, RMSE 35 ft: it fits 20 m along, and at 1:4,000 a pass allows 10. The section is printed up the side of the sheet and was read turned. |
+
 ## Seen and not fixed
 
 To work from when the state is done. The batch that showed it is in
@@ -80,3 +141,19 @@ brackets.
 - **Very large sheets are slow**: 36 minutes for C-8 (batch 2).
 - Mine and quarry plans come with these publications. Their sections are
   read and not placed, which is right, and they cost vision calls.
+- **Two drawings read as the same letter**, one dropped (OF-2014-1063,
+  batch 3).
+- **A born-digital line not found as a stroke** and placed from letters
+  instead: SIM-3349 A (batch 3), SIM-3065 A (batch 4).
+- **A height scale that is off**: SIM-3181 A, C, D and E at about a third
+  of the ground's height (batch 4); SIM-2901 B high at its high end (batch
+  5).
+- **Borehole logs drawn on a section** become polygons (SIM-3181,
+  SIM-3065, SIM-2903; batches 4 and 5).
+- **Passes with most of the body missing** (SIM-2826 B, SIM-2924 A,
+  SIM-2901 B, batch 5; I-2592 A, batch 6).
+- **Lines followed as dark pixels on a 1:100,000 map** land in the wrong
+  place: I-2660 A, C, D, F and I (batch 6).
+- **A pass allows 2.5 mm of map**, which is 10 m at 1:4,000 (I-2463) and
+  30 m at 1:12,000 (SIM-3065): tighter than a line can be drawn or 3DEP
+  placed. Whether very large scales want a floor is Blake's to say.

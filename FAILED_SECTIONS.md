@@ -15,9 +15,9 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 254 records, 85 pass, 78 need review, 39 have no trace and 52 fail
+Of 315 records, 117 pass, 89 need review, 40 have no trace and 69 fail
 (2026-12-09: the seven sets as they were on 2026-12-08, 242 records with
-the Ozarks and Leadville at their first run, and Washington's first five
+the Ozarks and Leadville at their first run, and Washington's first thirty
 maps, which are in `states/WA.md` and not below; it was 120 sections on 43 maps before the New Jersey and New York and
 Great Smoky Mountains sets came in). The counts rose
 on 2026-12-07 when a vision model began pointing out
@@ -38,7 +38,7 @@ OZARKS_LEADVILLE_BASELINE.md, not here.
 | Great Smoky Mountains held-out (40 found of 63 printed; SMOKIES_BASELINE.md) | 6 | 15 | 16 | 12 |
 | Ozarks held-out (22 found of 22 printed, and 2 other drawings; OZARKS_LEADVILLE_BASELINE.md) | 14 | 6 | 0 | 4 |
 | Leadville held-out (39 found of 40 printed) | 12 | 15 | 3 | 9 |
-| Washington, in worklist order (12 found; states/WA.md) | 1 | 0 | 7 | 4 |
+| Washington, a state run, 30 maps so far (73 found; states/WA.md) | 33 | 11 | 8 | 21 |
 
 Three of these moved on a line a reviewer drew (2026-12-08): PP 413 D (Death
 Valley) and PP 349-B B (Smokies) from fail to review, and Bulletin 908 B
