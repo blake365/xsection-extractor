@@ -98,6 +98,11 @@ catalogue that carries a cross section, by state, publisher and series:
 5,519 from state surveys. `census/` has a worklist for each state, one row
 per map.
 
+For 1,614 of the USGS maps the USGS Publications Warehouse lists a plate as
+an open file, and the worklists give its address. 88 maps have been run so
+far. Most of the rest of the USGS maps are quadrangle maps whose full scan
+is behind a download form at NGMDB, which this project does not automate.
+
 ## Sources, access and licences
 
 The rules this project keeps:
