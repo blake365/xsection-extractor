@@ -1672,3 +1672,30 @@ Not done, from 2026-12-08: the map shift for folios before 1927 (the
 Tenmile eight are released as reviews 90 to 300 m along their lines); the
 spikes where a label touches a ruled section's surface. The new rows have
 had no row-by-row look.
+
+### 2026-12-09 (later still): what the Publications Warehouse has for the USGS maps
+
+- **`tools/census.py files`.** For each of the 3,787 USGS maps with a
+  section it asks the Publications Warehouse's open API for the map's
+  record, by the id its series number gives (`gq1532`, `b1181L`,
+  `ofr98123A`), and keeps the files the record lists. 3,767 records found,
+  all but 2 tied to the map by the record's own link to NGMDB or by title.
+  The worklists' `file` column says what was found and a new `open_files`
+  column gives the addresses; `CENSUS.md` has the counts by series and a
+  "plate listed" column by state.
+- **1,614 list a plate file**: 1,444 in the record and 170 on an index
+  page. 1,548 of them are outside the pipeline. Bulletins 273 of 290,
+  Professional Papers 239 of 261, folios 148 of 148, Open-File Reports 377
+  of 492, Scientific Investigations Maps 136 of 139.
+- **The quadrangle maps are not there.** 1,181 of 1,308 GQ maps have one
+  document under 1 MB, which is the envelope scan: all 21 files that small
+  opened by hand were. 857 records list no file at all (I, MF and OM maps
+  mostly). Those are NGMDB's download form, a person's work.
+- No file was opened. Ten listed plates answered a HEAD request with 3 to
+  27 MB (one index-page file with 0.1 MB). Whether a plate is the one with
+  the section is for `fetch` and `inspect`.
+
+Next: add listed plates to `sources/sheets.json` a state or a series at a
+time and run them. Each is a new sheet to curate (page size looked at,
+licence recorded), so how many at once is Blake's to say. The push and the
+state surveys are Blake's.

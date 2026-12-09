@@ -31,65 +31,66 @@ whose sheet listing says it carries a cross section, counted by state, by who ow
 ## By state and owner
 
 "In pipeline" is maps with a sheet in `sources/sheets.json`; "by hand" is maps we looked for and
-found no usable open file of. The worklist has one row per map.
+found no usable open file of; "plate listed" is USGS maps outside both for which the Publications
+Warehouse lists a plate file (see "What we can get"). The worklist has one row per map.
 
-| State | USGS | State survey | Other | Maps | Quadrangles | In pipeline | By hand |
-|---|---|---|---|---|---|---|---|
-| [Utah](census/UT.csv) | 251 | 408 | 1 | 660 | 576 | 12 |  |
-| [Kentucky](census/KY.csv) | 496 | 68 | 0 | 564 | 560 |  |  |
-| [New Mexico](census/NM.csv) | 134 | 400 | 0 | 534 | 524 |  |  |
-| [California](census/CA.csv) | 282 | 124 | 68 | 474 | 467 | 4 | 1 |
-| [Colorado](census/CO.csv) | 338 | 127 | 2 | 467 | 452 | 21 | 8 |
-| [Nevada](census/NV.csv) | 253 | 201 | 2 | 456 | 440 | 8 | 5 |
-| [Alaska](census/AK.csv) | 213 | 150 | 1 | 364 | 342 |  |  |
-| [Idaho](census/ID.csv) | 102 | 258 | 1 | 361 | 356 |  |  |
-| [Montana](census/MT.csv) | 142 | 197 | 1 | 340 | 330 |  |  |
-| [Arizona](census/AZ.csv) | 171 | 154 | 3 | 328 | 323 |  |  |
-| [Missouri](census/MO.csv) | 24 | 297 | 0 | 321 | 243 | 17 |  |
-| [Virginia](census/VA.csv) | 92 | 201 | 7 | 300 | 293 |  |  |
-| [Oregon](census/OR.csv) | 98 | 179 | 0 | 277 | 275 |  |  |
-| [Wyoming](census/WY.csv) | 221 | 44 | 1 | 266 | 253 |  |  |
-| [Washington](census/WA.csv) | 131 | 133 | 0 | 264 | 256 |  |  |
-| [Pennsylvania](census/PA.csv) | 101 | 125 | 0 | 226 | 222 |  | 2 |
-| [Tennessee](census/TN.csv) | 58 | 160 | 2 | 220 | 218 | 7 | 5 |
-| [Illinois](census/IL.csv) | 3 | 202 | 1 | 206 | 196 |  |  |
-| [New Jersey](census/NJ.csv) | 29 | 173 | 1 | 203 | 180 | 6 | 11 |
-| [North Carolina](census/NC.csv) | 34 | 131 | 8 | 173 | 167 | 12 | 5 |
-| [Maryland](census/MD.csv) | 28 | 128 | 0 | 156 | 142 |  |  |
-| [South Carolina](census/SC.csv) | 17 | 133 | 2 | 152 | 151 |  |  |
-| [Mississippi](census/MS.csv) | 2 | 135 | 0 | 137 | 137 |  |  |
-| [Vermont](census/VT.csv) | 41 | 91 | 1 | 133 | 129 | 1 |  |
-| [Connecticut](census/CT.csv) | 84 | 37 | 2 | 123 | 114 |  |  |
-| [Maine](census/ME.csv) | 26 | 91 | 1 | 118 | 115 |  |  |
-| [New York](census/NY.csv) | 33 | 75 | 6 | 114 | 113 | 4 |  |
-| [West Virginia](census/WV.csv) | 22 | 89 | 1 | 112 | 107 |  |  |
-| [Iowa](census/IA.csv) | 1 | 109 | 0 | 110 | 69 |  |  |
-| [Texas](census/TX.csv) | 34 | 73 | 0 | 107 | 107 |  |  |
-| [Oklahoma](census/OK.csv) | 15 | 91 | 1 | 107 | 107 |  |  |
-| [Alabama](census/AL.csv) | 13 | 86 | 4 | 103 | 103 |  |  |
-| [Michigan](census/MI.csv) | 43 | 44 | 8 | 95 | 95 |  |  |
-| [Massachusetts](census/MA.csv) | 82 | 2 | 0 | 84 | 79 |  |  |
-| [South Dakota](census/SD.csv) | 32 | 52 | 0 | 84 | 80 |  |  |
-| [Minnesota](census/MN.csv) | 7 | 75 | 0 | 82 | 79 |  |  |
-| [Ohio](census/OH.csv) | 4 | 66 | 0 | 70 | 63 |  |  |
-| [New Hampshire](census/NH.csv) | 9 | 57 | 2 | 68 | 66 |  |  |
-| [Indiana](census/IN.csv) | 8 | 56 | 0 | 64 | 47 |  |  |
-| [Wisconsin](census/WI.csv) | 15 | 48 | 0 | 63 | 61 |  |  |
-| [Kansas](census/KS.csv) | 6 | 45 | 0 | 51 | 51 |  |  |
-| [Arkansas](census/AR.csv) | 27 | 22 | 2 | 51 | 51 |  |  |
-| [Puerto Rico](census/PR.csv) | 50 | 0 | 0 | 50 | 45 |  |  |
-| [No state in the listing](census/unplaced.csv) | 13 | 33 | 3 | 49 | 49 |  |  |
-| [Florida](census/FL.csv) | 5 | 44 | 0 | 49 | 49 |  |  |
-| [Delaware](census/DE.csv) | 0 | 42 | 0 | 42 | 42 |  |  |
-| [Georgia](census/GA.csv) | 15 | 22 | 4 | 41 | 41 |  |  |
-| [Rhode Island](census/RI.csv) | 13 | 23 | 4 | 40 | 39 |  |  |
-| [Nebraska](census/NE.csv) | 12 | 15 | 0 | 27 | 27 |  |  |
-| [North Dakota](census/ND.csv) | 3 | 19 | 0 | 22 | 21 |  |  |
-| [Hawaii](census/HI.csv) | 4 | 0 | 7 | 11 | 11 |  |  |
-| [Louisiana](census/LA.csv) | 2 | 2 | 1 | 5 | 5 |  |  |
-| [U.S. Virgin Islands](census/VI.csv) | 3 | 0 | 2 | 5 | 4 |  |  |
-| [District of Columbia](census/DC.csv) | 4 | 0 | 0 | 4 | 3 |  |  |
-| [American Samoa](census/AS.csv) | 0 | 0 | 2 | 2 | 2 |  |  |
+| State | USGS | State survey | Other | Maps | Quadrangles | In pipeline | By hand | Plate listed |
+|---|---|---|---|---|---|---|---|---|
+| [Utah](census/UT.csv) | 251 | 408 | 1 | 660 | 576 | 12 |  | 97 |
+| [Kentucky](census/KY.csv) | 496 | 68 | 0 | 564 | 560 |  |  | 11 |
+| [New Mexico](census/NM.csv) | 134 | 400 | 0 | 534 | 524 |  |  | 45 |
+| [California](census/CA.csv) | 282 | 124 | 68 | 474 | 467 | 4 | 1 | 169 |
+| [Colorado](census/CO.csv) | 338 | 127 | 2 | 467 | 452 | 21 | 8 | 150 |
+| [Nevada](census/NV.csv) | 253 | 201 | 2 | 456 | 440 | 8 | 5 | 79 |
+| [Alaska](census/AK.csv) | 213 | 150 | 1 | 364 | 342 |  |  | 112 |
+| [Idaho](census/ID.csv) | 102 | 258 | 1 | 361 | 356 |  |  | 60 |
+| [Montana](census/MT.csv) | 142 | 197 | 1 | 340 | 330 |  |  | 72 |
+| [Arizona](census/AZ.csv) | 171 | 154 | 3 | 328 | 323 |  |  | 68 |
+| [Missouri](census/MO.csv) | 24 | 297 | 0 | 321 | 243 | 17 |  | 6 |
+| [Virginia](census/VA.csv) | 92 | 201 | 7 | 300 | 293 |  |  | 45 |
+| [Oregon](census/OR.csv) | 98 | 179 | 0 | 277 | 275 |  |  | 53 |
+| [Wyoming](census/WY.csv) | 221 | 44 | 1 | 266 | 253 |  |  | 75 |
+| [Washington](census/WA.csv) | 131 | 133 | 0 | 264 | 256 |  |  | 84 |
+| [Pennsylvania](census/PA.csv) | 101 | 125 | 0 | 226 | 222 |  | 2 | 36 |
+| [Tennessee](census/TN.csv) | 58 | 160 | 2 | 220 | 218 | 7 | 5 | 33 |
+| [Illinois](census/IL.csv) | 3 | 202 | 1 | 206 | 196 |  |  | 2 |
+| [New Jersey](census/NJ.csv) | 29 | 173 | 1 | 203 | 180 | 6 | 11 | 7 |
+| [North Carolina](census/NC.csv) | 34 | 131 | 8 | 173 | 167 | 12 | 5 | 14 |
+| [Maryland](census/MD.csv) | 28 | 128 | 0 | 156 | 142 |  |  | 21 |
+| [South Carolina](census/SC.csv) | 17 | 133 | 2 | 152 | 151 |  |  | 7 |
+| [Mississippi](census/MS.csv) | 2 | 135 | 0 | 137 | 137 |  |  | 2 |
+| [Vermont](census/VT.csv) | 41 | 91 | 1 | 133 | 129 | 1 |  | 25 |
+| [Connecticut](census/CT.csv) | 84 | 37 | 2 | 123 | 114 |  |  | 20 |
+| [Maine](census/ME.csv) | 26 | 91 | 1 | 118 | 115 |  |  | 16 |
+| [New York](census/NY.csv) | 33 | 75 | 6 | 114 | 113 | 4 |  | 17 |
+| [West Virginia](census/WV.csv) | 22 | 89 | 1 | 112 | 107 |  |  | 13 |
+| [Iowa](census/IA.csv) | 1 | 109 | 0 | 110 | 69 |  |  |  |
+| [Texas](census/TX.csv) | 34 | 73 | 0 | 107 | 107 |  |  | 25 |
+| [Oklahoma](census/OK.csv) | 15 | 91 | 1 | 107 | 107 |  |  | 10 |
+| [Alabama](census/AL.csv) | 13 | 86 | 4 | 103 | 103 |  |  | 9 |
+| [Michigan](census/MI.csv) | 43 | 44 | 8 | 95 | 95 |  |  | 19 |
+| [Massachusetts](census/MA.csv) | 82 | 2 | 0 | 84 | 79 |  |  | 21 |
+| [South Dakota](census/SD.csv) | 32 | 52 | 0 | 84 | 80 |  |  | 25 |
+| [Minnesota](census/MN.csv) | 7 | 75 | 0 | 82 | 79 |  |  | 4 |
+| [Ohio](census/OH.csv) | 4 | 66 | 0 | 70 | 63 |  |  | 2 |
+| [New Hampshire](census/NH.csv) | 9 | 57 | 2 | 68 | 66 |  |  | 4 |
+| [Indiana](census/IN.csv) | 8 | 56 | 0 | 64 | 47 |  |  | 8 |
+| [Wisconsin](census/WI.csv) | 15 | 48 | 0 | 63 | 61 |  |  | 10 |
+| [Kansas](census/KS.csv) | 6 | 45 | 0 | 51 | 51 |  |  | 3 |
+| [Arkansas](census/AR.csv) | 27 | 22 | 2 | 51 | 51 |  |  | 19 |
+| [Puerto Rico](census/PR.csv) | 50 | 0 | 0 | 50 | 45 |  |  | 45 |
+| [No state in the listing](census/unplaced.csv) | 13 | 33 | 3 | 49 | 49 |  |  | 8 |
+| [Florida](census/FL.csv) | 5 | 44 | 0 | 49 | 49 |  |  | 4 |
+| [Delaware](census/DE.csv) | 0 | 42 | 0 | 42 | 42 |  |  |  |
+| [Georgia](census/GA.csv) | 15 | 22 | 4 | 41 | 41 |  |  | 8 |
+| [Rhode Island](census/RI.csv) | 13 | 23 | 4 | 40 | 39 |  |  | 6 |
+| [Nebraska](census/NE.csv) | 12 | 15 | 0 | 27 | 27 |  |  | 10 |
+| [North Dakota](census/ND.csv) | 3 | 19 | 0 | 22 | 21 |  |  | 3 |
+| [Hawaii](census/HI.csv) | 4 | 0 | 7 | 11 | 11 |  |  | 1 |
+| [Louisiana](census/LA.csv) | 2 | 2 | 1 | 5 | 5 |  |  | 2 |
+| [U.S. Virgin Islands](census/VI.csv) | 3 | 0 | 2 | 5 | 4 |  |  | 2 |
+| [District of Columbia](census/DC.csv) | 4 | 0 | 0 | 4 | 3 |  |  | 2 |
+| [American Samoa](census/AS.csv) | 0 | 0 | 2 | 2 | 2 |  |  |  |
 
 ## State surveys and other publishers
 
@@ -219,15 +220,55 @@ Each is a separate licence question. Publishers with ten or more maps with secti
 
 ## What we can get
 
-88 of the 9,454 maps are in the pipeline. For the rest the `file` column of the worklists says
-`not checked`: nobody has looked for an open download yet. What we know from the areas worked so far:
+88 of the 9,454 maps are in the pipeline.
 
-- **USGS.** Public domain. The Publications Warehouse (pubs.usgs.gov) has a real plate for recent
-  maps and for most Professional Papers, Bulletins and folios. For many older quadrangle maps (GQ,
-  I, MF) its only file is a scan of the envelope or the pamphlet. NGMDB has the full scan of nearly
-  all of them behind a download form that this project does not automate; a person can fetch them.
+- **USGS.** Public domain. NGMDB has a full scan of nearly every map behind a download form that
+  this project does not automate; a person can fetch them. What can be fetched without a person is
+  what the Publications Warehouse (pubs.usgs.gov) holds, counted below.
 - **State surveys.** Most offer free downloads from their own sites. Their licences differ and are
-  not verified, so nothing from them is released yet.
+  not verified, so nothing from them is released yet. Their `file` column says `not checked`:
+  nobody has looked for an open download of those.
+
+### What the Publications Warehouse lists for the USGS maps
+
+`tools/census.py files` asked the Warehouse's open API for the record of 3,787 of the
+3,787 USGS maps with sections (last on 2026-12-09). The `file` column of the worklists has the
+answer for each map and `open_files` the files' addresses.
+
+- **Plate file listed**: the record lists one or more plates or sheets as PDFs.
+- **Files on its index page**: the record points at a page on pubs.usgs.gov that links PDFs or ZIPs
+  (maps since about 2000).
+- **A document only**: one PDF, and its size was asked for. Under 1 MB it is a scan of the map's
+  envelope or pamphlet, not the map: all 21 such files opened by hand were (`sources/unavailable.json`).
+  A larger one can hold the plates as pages, as Bulletins and Professional Papers often do, or be
+  a pamphlet without its plates, as the 4 opened by hand were. None was opened here.
+- **A record with no file**, or **no record found** under the map's series number.
+
+A listed file has not been opened. It may be a plate without the section, or a small scan.
+`bsgx fetch` and `bsgx inspect` are what tell, and a map counts as in the pipeline only after them.
+
+| Series | Maps | Plate file listed | Files on its index page | A document, 1 MB or more | A document under 1 MB | Record, no file | No record |
+|---|---|---|---|---|---|---|---|
+| Geologic Quadrangle Map | 1,308 | 34 | 3 | 10 | 1,181 | 80 |  |
+| Open-File Report | 492 | 333 | 44 | 14 | 12 | 81 | 8 |
+| Miscellaneous Investigations Series Map | 340 | 65 | 10 | 5 | 4 | 256 |  |
+| Bulletin | 290 | 273 |  | 15 |  |  | 2 |
+| Professional Paper | 261 | 232 | 7 | 18 |  | 1 | 3 |
+| Miscellaneous Geologic Investigations Map | 218 | 47 |  | 2 | 19 | 150 |  |
+| Miscellaneous Field Studies Map | 163 | 54 | 2 | 3 | 1 | 103 |  |
+| Geologic Atlas of the United States Folio | 148 | 148 |  |  |  |  |  |
+| Scientific Investigations Map | 139 | 65 | 71 | 1 | 1 |  | 1 |
+| Mineral Investigations Field Studies Map | 116 | 12 |  |  |  | 104 |  |
+| Water-Supply Paper | 103 | 99 |  | 3 | 1 |  |  |
+| Oil and Gas Investigations Map | 82 | 4 |  | 1 |  | 77 |  |
+| Coal Investigations Map | 61 | 60 |  |  |  | 1 |  |
+| Geologic Investigations Series Map | 44 | 10 | 31 | 1 |  | 2 |  |
+| other series | 22 | 8 | 2 | 4 |  | 2 | 6 |
+| **All** | 3,787 | 1,444 | 170 | 77 | 1,219 | 857 | 20 |
+
+1,548 USGS maps outside the pipeline have a plate file or an index
+page with files. 2 records were matched by series number alone, with a title that differs
+from NGMDB's and no link back to it; the worklists say which.
 
 ### Maps to download by hand
 

@@ -1,3 +1,3 @@
-state,owner,publisher,series,year,scale,title,ngmdb_id,bedrock_or_surficial,sheets,newest_edition,file,licence,pass,review,fail,no_line,ngmdb_page
-AS,other,Geological Society of America,Bulletin v.55 n.11,1944,60000,Geology of the Samoan Islands,56139,Bedrock,2,1,not checked,unverified,,,,,https://ngmdb.usgs.gov/Prodesc/proddesc_56139.htm
-AS,other,Geological Society of America,"Bulletin v.56, n.9",1945,158000,Geology of the Wallis Islands,56171,Bedrock,1,1,not checked,unverified,,,,,https://ngmdb.usgs.gov/Prodesc/proddesc_56171.htm
+state,owner,publisher,series,year,scale,title,ngmdb_id,bedrock_or_surficial,sheets,newest_edition,file,open_files,licence,pass,review,fail,no_line,ngmdb_page
+AS,other,Geological Society of America,Bulletin v.55 n.11,1944,60000,Geology of the Samoan Islands,56139,Bedrock,2,1,not checked,,unverified,,,,,https://ngmdb.usgs.gov/Prodesc/proddesc_56139.htm
+AS,other,Geological Society of America,"Bulletin v.56, n.9",1945,158000,Geology of the Wallis Islands,56171,Bedrock,1,1,not checked,,unverified,,,,,https://ngmdb.usgs.gov/Prodesc/proddesc_56171.htm

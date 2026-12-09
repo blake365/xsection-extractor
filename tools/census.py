@@ -13,9 +13,10 @@ Everything lands in ~/bsg-cross/census.db, apart from the pipeline's database.
 `files` asks the USGS Publications Warehouse's open API (pubs.usgs.gov) for
 the record of every USGS map with a cross section and notes the files it
 lists: plates, a document, or an index page with files on it. One small
-request a map, 0.5 s apart. It says a file is listed, not that the file is
-the plate with the section on it or a full scan of it: `bsgx fetch` and
-`bsgx inspect` are what tell.
+request a map, 0.5 s apart. Where a document is all there is, its size is asked for
+too (a scan of a map's envelope is under 1 MB). It says a file is listed,
+not that the file is the plate with the section on it or a full scan of it:
+`bsgx fetch` and `bsgx inspect` are what tell.
 
 `report` counts the maps with cross sections by state, owner and series, and
 writes one worklist per state.
@@ -67,7 +68,8 @@ CREATE TABLE IF NOT EXISTS pubs (      -- what the USGS Publications Warehouse l
     matched    TEXT,         -- how the record was tied to the map: "ngmdb link", "title", "number only"
     status     TEXT,         -- "plate", "index page", "document", "no file", "no record"
     files      TEXT,         -- the files' URLs, a JSON list
-    checked    TEXT
+    checked    TEXT,
+    bytes      INTEGER       -- the size of the file where a document is all there is
 );
 """
 
@@ -110,6 +112,8 @@ def connect() -> sqlite3.Connection:
     conn = sqlite3.connect(CENSUS_DB)
     conn.row_factory = sqlite3.Row
     conn.executescript(SCHEMA)
+    if "bytes" not in {r[1] for r in conn.execute("PRAGMA table_info(pubs)")}:   # a table made before sizes were kept
+        conn.execute("ALTER TABLE pubs ADD COLUMN bytes INTEGER")
     return conn
 
 
@@ -326,6 +330,7 @@ _PUBS_PREFIX = [
     ("Hydrologic Investigations", "ha"), ("Professional Paper", "pp"), ("Bulletin", "b"), ("Circular", "cir"),
     ("Annual Report", "ar"), ("Trace Elements", "tei"),
 ]
+SMALL_DOCUMENT = 1_000_000      # bytes; a scan of a map's envelope or pamphlet is under this
 PUBS_STATUS = {"plate": "plate file listed", "index page": "files on its index page",
                "document": "a document only", "no file": "a record with no file", "no record": "no record found"}
 
@@ -441,6 +446,19 @@ def files(refresh: bool = False) -> None:
             conn.commit()
             print(f"  {n}/{len(todo)}", flush=True)
     conn.commit()
+    # How big the file is where a document is all there is: an envelope scan is under 1 MB.
+    lone = conn.execute("SELECT ngmdb_id, files FROM pubs WHERE status = 'document' AND bytes IS NULL").fetchall()
+    for n, r in enumerate(lone, 1):
+        http._throttle()
+        try:
+            size = int(c.head(json.loads(r["files"])[0]).headers.get("content-length") or 0)
+        except (httpx.TransportError, ValueError):
+            continue
+        conn.execute("UPDATE pubs SET bytes = ? WHERE ngmdb_id = ?", (size, r["ngmdb_id"]))
+        if n % 25 == 0 or n == len(lone):
+            conn.commit()
+            print(f"  sizes {n}/{len(lone)}", flush=True)
+    conn.commit()
     for status, k in conn.execute("SELECT status, count(*) FROM pubs GROUP BY 1 ORDER BY 2 DESC"):
         print(f"  {k:5} {PUBS_STATUS[status]}")
 
@@ -472,7 +490,10 @@ def report() -> None:
             return "by hand: " + unavailable[m["ngmdb_id"]]["found"]
         if m["ngmdb_id"] in warehouse:
             r = warehouse[m["ngmdb_id"]]
-            return ("pubs.usgs.gov: " + PUBS_STATUS[r["status"]]
+            size = ""
+            if r["status"] == "document" and r["bytes"] is not None:
+                size = ", under 1 MB" if r["bytes"] < SMALL_DOCUMENT else f", {r['bytes'] / 1e6:.0f} MB"
+            return ("pubs.usgs.gov: " + PUBS_STATUS[r["status"]] + size
                     + (", matched by its number only" if r["matched"] == "number only" else ""))
         return "not checked"
 
@@ -637,19 +658,30 @@ def report() -> None:
         w(f"`tools/census.py files` asked the Warehouse's open API for the record of {len(asked):,} of the\n"
           f"{len(usgs):,} USGS maps with sections (last on {when}). The `file` column of the worklists has the\n"
           "answer for each map and `open_files` the files' addresses.\n")
+        by_hand = [warehouse[i] for i in unavailable if i in warehouse and warehouse[i]["status"] == "document"
+                   and warehouse[i]["bytes"] is not None]
         w("- **Plate file listed**: the record lists one or more plates or sheets as PDFs.\n"
           "- **Files on its index page**: the record points at a page on pubs.usgs.gov that links PDFs or ZIPs\n"
           "  (maps since about 2000).\n"
-          "- **A document only**: one PDF. For the quadrangle maps looked at so far (GQ, I, MF) that file was a\n"
-          "  scan of the envelope or the pamphlet, not the map; for a Bulletin or a Professional Paper it can\n"
-          "  hold the plates as pages. Not opened here.\n"
+          "- **A document only**: one PDF, and its size was asked for. Under 1 MB it is a scan of the map's\n"
+          f"  envelope or pamphlet, not the map: all {sum(1 for r in by_hand if r['bytes'] < SMALL_DOCUMENT)} "
+          "such files opened by hand were (`sources/unavailable.json`).\n"
+          "  A larger one can hold the plates as pages, as Bulletins and Professional Papers often do, or be\n"
+          f"  a pamphlet without its plates, as the {sum(1 for r in by_hand if r['bytes'] >= SMALL_DOCUMENT)} "
+          "opened by hand were. None was opened here.\n"
           "- **A record with no file**, or **no record found** under the map's series number.\n")
         w("A listed file has not been opened. It may be a plate without the section, or a small scan.\n"
           "`bsgx fetch` and `bsgx inspect` are what tell, and a map counts as in the pipeline only after them.\n")
-        order = ["plate", "index page", "document", "no file", "no record"]
+        order = ["plate", "index page", "document", "small document", "no file", "no record"]
+
+        def bucket(m) -> str:
+            r = warehouse[m["ngmdb_id"]]
+            small = r["status"] == "document" and r["bytes"] is not None and r["bytes"] < SMALL_DOCUMENT
+            return "small document" if small else r["status"]
+
         kinds = collections.defaultdict(collections.Counter)
         for m in asked:
-            kinds[series_kind(m["series"])][warehouse[m["ngmdb_id"]]["status"]] += 1
+            kinds[series_kind(m["series"])][bucket(m)] += 1
         rows, rest = [], collections.Counter()
         for k, cnt in sorted(kinds.items(), key=lambda kv: -sum(kv[1].values())):
             if sum(cnt.values()) >= 40:
@@ -658,10 +690,10 @@ def report() -> None:
                 rest.update(cnt)
         if rest:
             rows.append(["other series", sum(rest.values())] + [rest[o] or "" for o in order])
-        tot = collections.Counter(warehouse[m["ngmdb_id"]]["status"] for m in asked)
+        tot = collections.Counter(bucket(m) for m in asked)
         rows.append(["**All**", len(asked)] + [tot[o] for o in order])
-        w(_table(["Series", "Maps", "Plate file listed", "Files on its index page", "A document only",
-                  "Record, no file", "No record"], rows))
+        w(_table(["Series", "Maps", "Plate file listed", "Files on its index page", "A document, 1 MB or more",
+                  "A document under 1 MB", "Record, no file", "No record"], rows))
         w("")
         loose = sum(1 for m in asked if warehouse[m["ngmdb_id"]]["matched"] == "number only")
         w(f"{sum(1 for m in usgs if listed(m)):,} USGS maps outside the pipeline have a plate file or an index\n"
