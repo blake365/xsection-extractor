@@ -138,13 +138,20 @@ def ask_image(png: bytes, prompt: str, at: tuple[str, str] | None = None):
         raise UsageLimit(text.strip())
     if text is None:
         # The call failed or timed out: not an answer, so not cached. (It
-        # used to be cached as "nothing found", for good.)
+        # used to be cached as "nothing found", for good.) Its image goes too:
+        # the next run writes it again.
         global failed_calls
         failed_calls += 1
+        cache.with_suffix(".png").unlink(missing_ok=True)
         return None
     parsed = _extract_json(text)
     cache.write_text(json.dumps({"backend": BACKEND, "model": MODEL, "cost_usd": cost, "raw": text,
                                  "parsed": parsed}))
+    if parsed is not None:
+        # The image was written for `claude -p` to read and is not looked at
+        # again: a megabyte a call, 10.7 GB after 9,338 of them. It is kept
+        # only beside a reply that did not parse, to see what was shown.
+        cache.with_suffix(".png").unlink(missing_ok=True)
     if at:
         index.parent.mkdir(parents=True, exist_ok=True)
         index.write_text(key)

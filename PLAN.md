@@ -1850,3 +1850,13 @@ born-digital plates (SIM-3181, SIM-2901 B); plain sections not found
   prompt and model; the image is written for `claude -p` to read and is
   never read again. At that rate the 1,614 open USGS maps would leave
   about 100 GB of images.
+
+### 2026-12-09 (night, later): the vision cache keeps replies only
+
+- Blake: stop keeping the images and clear them out. `vision.ask_image`
+  removes a call's image once its reply is cached, and keeps it only
+  beside a reply that did not parse. 10,025 images deleted, one kept; the
+  10,026 replies are untouched. The cache went from 10 GB to 67 MB.
+- Not a change to any result, so made between Idaho's batches 4 and 5.
+  Idaho's batch 1 has no count of vision calls: the images were being
+  cleared while it ran, and the tool then still counted files.
