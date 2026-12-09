@@ -1350,5 +1350,305 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (wengmp.pdf 51 x 27 in, 3 pages); left out as text: wenDMU.pdf, 11 page(s) of 8 x 11 in; wenpama.pdf, 44 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 11954,
+  "label": "USGS OF-81-169, Reconnaissance geologic map of the Churchill Mtn. quadrangle, Stevens County, Wa (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1981/0169/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1981/0169/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1981/0169/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 16 x 28 in; plate-2.pdf 26 x 15 in; plate-3.pdf 18 x 38 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 12087,
+  "label": "USGS OF-81-581, Geologic map of the Bangs Mountain quadrangle, Ferry and Stevens Counties, Washi (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1981/0581/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1981/0581/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 20 x 27 in; plate-2.pdf 22 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11492,
+  "label": "USGS OF-80-1174, Bedrock geologic and Quaternary tectonic map of the Port Townsend area, Washingt (1980)",
+  "url": "https://pubs.usgs.gov/of/1980/1174/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 26 x 29 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 11768,
+  "label": "USGS OF-80-802, Geologic map and cross sections of the Wilkeson - Carbonado coal field, Pierce C (1980)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1980/0802/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1980/0802/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1980/0802/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1980/0802/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1980/0802/plate-5.pdf",
+   "https://pubs.usgs.gov/of/1980/0802/plate-6.pdf",
+   "https://pubs.usgs.gov/of/1980/0802/plate-7.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 11 x 16 in; plate-2.pdf 10 x 17 in; plate-3.pdf 10 x 17 in; plate-4.pdf 11 x 17 in; plate-5.pdf 15 x 9 in; plate-6.pdf 14 x 9 in; plate-7.pdf 30 x 37 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11847,
+  "label": "USGS OF-80-983, Preliminary geologic map of the Boyds quadrangle, Ferry and Stevens Counties, Wa (1980)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1980/0983/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1980/0983/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 18 x 29 in; plate-2.pdf 21 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 14485,
+  "label": "USGS OF-77-592, Geology of the Midnite uranium mine area, Washington -- maps, description, and i (1977)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1977/0592/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1977/0592/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 15 x 20 in; plate-2.pdf 16 x 17 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 15220,
+  "label": "USGS OF-75-625, Geology and hydrology of radioactive solid-waste burial grounds at the Hanford R (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1975/0625/plate-01.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-02.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-03.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-04.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-05.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-06.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-07.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-08.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-09.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-10.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-11.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-12.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-13.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-14.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-15.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-16.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-17.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-18.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-19.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-20.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-21.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-22.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-23.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-24.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-25.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-26.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-27.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-28.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-29.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-30.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-31.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-32.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-33.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-34.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-35.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-36.pdf",
+   "https://pubs.usgs.gov/of/1975/0625/plate-37.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 37 PDFs as listed (plate-01.pdf 13 x 17 in; plate-02.pdf 19 x 25 in; plate-03.pdf 25 x 17 in; plate-04.pdf 27 x 17 in; plate-05.pdf 27 x 17 in; plate-06.pdf 36 x 18 in; plate-07.pdf 18 x 18 in; plate-08.pdf 13 x 13 in; plate-09.pdf 22 x 13 in; plate-10.pdf 17 x 13 in; plate-11.pdf 19 x 18 in; plate-12.pdf 14 x 12 in; plate-13.pdf 10 x 19 in; plate-14.pdf 16 x 11 in; plate-15.pdf 14 x 12 in; plate-16.pdf 16 x 16 in; plate-17.pdf 14 x 12 in; plate-18.pdf 14 x 9 in; plate-19.pdf 14 x 10 in; plate-20.pdf 11 x 10 in; plate-21.pdf 11 x 15 in; plate-22.pdf 10 x 14 in; plate-23.pdf 13 x 14 in; plate-24.pdf 10 x 14 in; plate-25.pdf 8 x 13 in; plate-26.pdf 8 x 13 in; plate-27.pdf 14 x 13 in; plate-28.pdf 14 x 18 in; plate-29.pdf 16 x 10 in; plate-30.pdf 15 x 13 in; plate-31.pdf 27 x 17 in; plate-32.pdf 24 x 14 in; plate-33.pdf 18 x 23 in; plate-34.pdf 26 x 16 in; plate-35.pdf 12 x 16 in; plate-36.pdf 12 x 12 in; plate-37.pdf 17 x 13 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 5055,
+  "label": "USGS PP 806, Geology of the Chewelah-Loon Lake area, Stevens and Spokane Counties, Washington (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0806/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0806/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 21 x 30 in; plate-2.pdf 25 x 24 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 9372,
+  "label": "USGS I-589, Geologic map and sections of parts of Grant, Adams, and Franklin Counties, Washi (1971)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/0589/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/0589/plate-2.pdf",
+   "https://pubs.usgs.gov/imap/0589/plate-3.pdf",
+   "https://pubs.usgs.gov/imap/0589/plate-4.pdf",
+   "https://pubs.usgs.gov/imap/0589/plate-5.pdf",
+   "https://pubs.usgs.gov/imap/0589/plate-6.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 27 x 35 in; plate-2.pdf 40 x 36 in; plate-3.pdf 41 x 38 in; plate-4.pdf 33 x 37 in; plate-5.pdf 42 x 35 in; plate-6.pdf 41 x 31 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 8468,
+  "label": "USGS OF-70-128, Geologic map of the Oroville quadrangle, Okanogan County, Washington (1970)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1970/0128/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1970/0128/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1970/0128/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 18 x 30 in; plate-2.pdf 16 x 26 in; plate-3.pdf 24 x 12 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4949,
+  "label": "USGS PP 624, Geology and coal resources of the Cumberland, Hobart, and Maple Valley quadrangl (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0624/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0624/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0624/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0624/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 35 x 52 in; plate-2.pdf 17 x 34 in; plate-3.pdf 35 x 19 in; plate-4.pdf 31 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4387,
+  "label": "USGS PP 388-B, Bedrock geology of the Lake Tapps quadrangle, Pierce County, Washington (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0388b/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0388b/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 34 x 37 in; plate-2.pdf 18 x 24 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4499,
+  "label": "USGS PP 489, Geology and ore deposits of the Metaline zinc-lead district, Pend Oreille County (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0489/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0489/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0489/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0489/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0489/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0489/plate-6.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 41 x 41 in; plate-2.pdf 48 x 37 in; plate-3.pdf 36 x 26 in; plate-4.pdf 32 x 45 in; plate-5.pdf 28 x 21 in; plate-6.pdf 22 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4386,
+  "label": "USGS PP 388-A, Surficial geology and geomorphology of the Lake Tapps quadrangle, Washington (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0388a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0388a/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 42 x 52 in; plate-2.pdf 18 x 21 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 13187,
+  "label": "USGS PP 444, Geology of Mount Rainier National Park, Washington (1963)",
+  "url": "https://pubs.usgs.gov/pp/0444/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 30 x 51 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24784,
+  "label": "USGS WSP 1595, Effects of hydraulic and geologic factors on streamflow of the Yakima River basi (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1595/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1595/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1595/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 30 x 30 in; plate-2.pdf 25 x 12 in; plate-3.pdf 30 x 29 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 24787,
+  "label": "USGS WSP 1598, Geology and ground-water resources of the Ahtanum Valley, Yakima County, Washing (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1598/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1598/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1598/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 28 x 25 in; plate-2.pdf 16 x 14 in; plate-3.pdf 12 x 8 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 1379,
+  "label": "USGS I-330, Geology of the Moses Lake North quadrangle, Washington (1961)",
+  "url": "https://pubs.usgs.gov/imap/0330/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4362,
+  "label": "USGS PP 367, Landslides along the Columbia River Valley, northeastern Washington with a secti (1961)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0367/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0367/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0367/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0367/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0367/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0367/plate-6.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 22 x 20 in; plate-2.pdf 12 x 20 in; plate-3.pdf 18 x 14 in; plate-4.pdf 24 x 14 in; plate-5.pdf 19 x 14 in; plate-6.pdf 16 x 14 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 2528,
+  "label": "USGS MF-117, Preliminary geologic map and sections of the magnesite belt, Stevens County, Was (1957)",
+  "url": "https://pubs.usgs.gov/mf/0117/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 54 in). 1:36,000."
+ },
+ {
+  "ngmdb_id": 7905,
+  "label": "USGS OF-56-38, Geologic map of the Metaline mining district, Pend Oreille County, Washington (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1956/0038/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1956/0038/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1956/0038/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 42 x 50 in; plate-2.pdf 24 x 20 in; plate-3.pdf 33 x 19 in). 1:20,000."
+ },
+ {
+  "ngmdb_id": 2340,
+  "label": "USGS Folio 139, Snoqualmie folio, Washington (1906)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/139/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/139/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2493,
+  "label": "USGS Folio 86, Ellensburg folio, Washington (1903)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/086/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/086/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
  }
 ]
