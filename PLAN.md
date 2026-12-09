@@ -1784,3 +1784,15 @@ state surveys are Blake's.
 Next, Blake's to choose: fix from that list and run Washington again
 (`tools/recheck.py --area washington`, cached, about 20 minutes); or go on
 to the next state first. The release is not rebuilt.
+
+### 2026-12-09 (evening, later): release rebuilt with Washington in
+
+- Release at 4190198: **221 public sections from 94 USGS sources, 126
+  pass and 95 review** (it was 125 from 48, 57 and 68). The 125 are as
+  they were, row for row. Washington adds 96: 69 pass, 27 review. Four of
+  its sections are held out for having no unit (I-2660 C, G and I,
+  SIM-2924 A); twelve held out in all. Local build 262 from 117.
+- `DATA_QUALITY.md`: counts, the per-section table, the held-out list and
+  what the Washington rows' numbers say (38 of 96 under 36% named; eight
+  with one or two polygons). `README.md`: the release's counts.
+  `examples/` refreshed.

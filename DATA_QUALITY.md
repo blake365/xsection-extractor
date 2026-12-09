@@ -2,21 +2,22 @@
 
 Known quality issues in the data `bsgx release` produces. First written at
 commit 44ecb4d; the per-section table and the counts in this header were
-remeasured at 8b006b9 (2026-12-09, with the Ozarks and Leadville sets in;
-PLAN.md). The numbered issues further down were
+remeasured at 4190198 (2026-12-09, with the Ozarks and Leadville sets and
+Washington's first run in; PLAN.md). The numbered issues further down were
 each measured when written, on the release as it then was, and say which
 sections they looked at; they have not all been redone on the sections added
 since.
 
-The public release holds 125 sections from 48 USGS sources (57 pass, 68
-review): 14 Asheville-area folio strips, 13 New Jersey folio strips, 11
+The public release holds 221 sections from 94 USGS sources (126 pass, 95
+review): 96 sections from 46 maps of Washington's first run
+(`states/WA.md`), and the 125 from 48 sources there were before: 14 Asheville-area folio strips, 13 New Jersey folio strips, 11
 folio strips from the Great Smoky Mountains set (Nantahala, Knoxville), 9
 other Smokies sections (PP 349-A, PP 349-B, SIM 2997), 43 sections from the
 24 maps of the Ozarks and Leadville sets (8 of them the Tenmile folio's
 ruled sections), and 35 sections from 13 other maps
 (`~/bsg-cross/release`). For other kinds of
 sheet, numbers come from the local not-for-distribution build with
-everything in it (162 sections from 71 sources, 84 pass, 78 review; `bsgx
+everything in it (262 sections from 117 sources, 155 pass, 107 review; `bsgx
 release --include-unverified --include-unidentified`,
 `~/bsg-cross/release-local`). Reproduce the per-section numbers with:
 
@@ -36,6 +37,12 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | Asheville S4 | pass | 0.921 | 111 | 50 | 97 | 21 | 98 | 2 (1) | 0 |
 | Asheville S5 | pass | 0.954 | 86 | −100 | −63 | 31 | 76 | 24 (14) | 0 |
 | Asheville S6 | review | 0.886 | 401 | 0 | 399 | 10 | 55 | 45 (6) | 0 |
+| Bulletin 1131 B | pass | 0.981 | 22 | −120 | −2 | 32 | 88 | 12 (25) | 0 |
+| Bulletin 1142-F D | review | 0.932 | 28 | 80 | −7 | 5 | 98 | 2 (2) | 1 |
+| Bulletin 1142-F E | review | 0.914 | 52 | −10 | 21 | 2 | 100 | 0 (0) | 0 |
+| Bulletin 1161-F C | review | 0.908 | 87 | −40 | 72 | 29 | 91 | 9 (7) | 3 |
+| Bulletin 1169 A | review | 0.995 | 69 | −30 | 64 | 21 | 89 | 11 (2) | 4 |
+| Bulletin 1169 B | pass | 0.994 | 34 | −20 | 27 | 21 | 82 | 18 (5) | 7 |
 | Bulletin 1181-L A | review | 0.898 | 56 | 130 | 39 | 24 | 79 | 21 (9) | 3 |
 | Bulletin 1181-L B | review | 0.990 | 30 | 170 | 48 | 14 | 96 | 4 (2) | 7 |
 | Bulletin 1181-L C | review | 0.989 | 21 | 190 | 46 | 7 | 100 | 0 (0) | 4 |
@@ -43,11 +50,22 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | C-97-A A | review | 0.960 | 107 | 50 | 88 | 9 | 99 | 1 (1) | 0 |
 | C-97-A B | pass | 0.987 | 53 | −60 | 21 | 5 | 100 | 0 (1) | 0 |
 | C-97-A C | pass | 0.993 | 44 | 20 | 21 | 5 | 92 | 8 (2) | 0 |
+| Ellensburg S1 | pass | 0.984 | 65 | −50 | 44 | 4 | 100 | 0 (0) | 0 |
+| Ellensburg S2 | pass | 0.984 | 74 | −80 | 48 | 11 | 8 | 92 (9) | 0 |
+| Ellensburg S4 | review | 0.991 | 43 | 640 | 20 | 6 | 24 | 76 (2) | 0 |
 | Franklin Furnace S1 | pass | 0.972 | 26 | −100 | 18 | 1 | 100 | 0 (0) | 0 |
 | Franklin Furnace S2 | pass | 0.978 | 17 | −90 | 13 | 7 | 79 | 21 (1) | 0 |
 | Franklin Furnace S3 | review | 0.963 | 40 | −230 | 44 | 6 | 85 | 15 (2) | 0 |
 | Franklin Furnace S4 | review | 0.964 | 32 | −420 | 32 | 15 | 96 | 4 (2) | 0 |
 | Franklin Furnace S5 | review | 0.911 | 21 | −240 | 5 | 11 | 67 | 33 (4) | 0 |
+| Geologic Investigations Series Map I-2463 A | review | 0.999 | 11 | 20 | 5 | 39 | 100 | 0 (0) | 21 |
+| Geologic Investigations Series Map I-2538 A | pass | 0.997 | 20 | −30 | 8 | 38 | 94 | 6 (2) | 0 |
+| Geologic Investigations Series Map I-2538 B | pass | 0.996 | 24 | −10 | −0 | 31 | 100 | 0 (1) | 0 |
+| Geologic Investigations Series Map I-2538 C | pass | 0.996 | 24 | −10 | 1 | 30 | 90 | 10 (4) | 0 |
+| Geologic Investigations Series Map I-2592 A | pass | 0.987 | 60 | −120 | 46 | 17 | 90 | 10 (2) | 0 |
+| Geologic Investigations Series Map I-2592 B | pass | 0.997 | 25 | 50 | 10 | 31 | 88 | 12 (3) | 0 |
+| Geologic Investigations Series Map I-2592 C | pass | 0.998 | 39 | 60 | −19 | 59 | 92 | 8 (8) | 10 |
+| Geologic Investigations Series Map I-2592 D | pass | 0.999 | 25 | 30 | 8 | 58 | 81 | 19 (7) | 7 |
 | Geologic Investigations Series Map I-2618 A | review | 0.968 | 19 | −40 | −17 | 33 | 27 | 73 (5) | 2 |
 | Geologic Investigations Series Map I-2653 A | pass | 0.983 | 6 | −10 | −0 | 20 | 71 | 9 (3) | 7 |
 | Geologic Investigations Series Map I-2653 B | pass | 0.986 | 7 | −20 | 1 | 27 | 17 | 13 (1) | 3 |
@@ -59,13 +77,23 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | Geologic Investigations Series Map I-2775 A | review | 0.968 | 8 | −40 | 2 | 56 | 34 | 66 (6) | 3 |
 | Geologic Investigations Series Map I-2802 A | review | 0.949 | 11 | 40 | 2 | 21 | 32 | 68 (6) | 2 |
 | Geologic Investigations Series Map I-2803 A | review | 0.943 | 26 | −10 | 6 | 43 | 28 | 72 (6) | 9 |
+| Geologic Quadrangle Map GQ-1681 A | review | 0.989 | 28 | 10 | −23 | 25 | 14 | 86 (18) | 0 |
+| Geologic Quadrangle Map GQ-1681 B | pass | 0.999 | 11 | 10 | −0 | 86 | 73 | 27 (72) | 1 |
+| Geologic Quadrangle Map GQ-1681 C | review | 0.962 | 29 | −30 | 9 | 76 | 87 | 13 (50) | 9 |
+| Geologic Quadrangle Map GQ-1682 A | pass | 0.998 | 20 | 10 | 5 | 89 | 98 | 2 (31) | 2 |
+| Geologic Quadrangle Map GQ-1682 B | pass | 0.999 | 15 | 0 | 8 | 35 | 99 | 1 (9) | 0 |
 | I-2088 A | pass | 0.987 | 21 | −20 | 9 | 61 | 100 | 0 (5) | 2 |
 | I-2088 B | pass | 0.978 | 23 | −10 | −1 | 64 | 100 | 0 (8) | 1 |
 | I-2088 C | pass | 0.997 | 15 | 10 | 6 | 78 | 85 | 15 (32) | 2 |
 | I-2088 D | pass | 0.998 | 14 | −10 | −0 | 19 | 100 | 0 (2) | 7 |
 | I-2201 A | pass | 0.999 | 12 | 40 | 4 | 117 | 99 | 1 (25) | 3 |
 | I-2201 B | pass | 0.992 | 31 | −20 | 9 | 65 | 97 | 3 (11) | 11 |
+| I-2660 B | pass | 0.997 | 32 | 10 | 1 | 34 | 67 | 33 (15) | 6 |
+| I-2660 E | pass | 0.998 | 30 | −20 | −3 | 39 | 83 | 17 (9) | 10 |
+| I-2660 H | pass | 0.998 | 25 | 40 | −10 | 76 | 3 | 97 (22) | 1 |
 | I-2719 B | pass | 0.977 | 5 | 0 | 4 | 1 | 100 | 0 (0) | 0 |
+| I-330 A | pass | 0.998 | 1 | 30 | −1 | 52 | 0 | 18 (38) | 0 |
+| I-330 B | pass | 0.999 | 1 | 0 | 0 | 42 | 0 | 2 (18) | 0 |
 | I-830 A | review | 0.950 | 84 | −140 | 55 | 100 | 88 | 12 (29) | 7 |
 | I-830 B | pass | 0.997 | 26 | −60 | −21 | 46 | 33 | 67 (10) | 10 |
 | Knoxville S2 | review | 0.461 | 36 | 380 | −0 | 4 | 63 | 37 (2) | 3 |
@@ -84,9 +112,37 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | Nantahala S3 | pass | 0.972 | 119 | 50 | 71 | 50 | 69 | 31 (34) | 0 |
 | Nantahala S4 | pass | 0.952 | 75 | −60 | −1 | 5 | 95 | 5 (3) | 0 |
 | Nantahala S5 | review | 0.888 | 31 | −70 | 5 | 11 | 86 | 14 (7) | 2 |
+| OF-56-38 A | review | 0.997 | 23 | 170 | −0 | 147 | 0 | 5 (88) | 9 |
+| OF-56-38 D | review | 0.969 | 21 | 10 | 5 | 41 | 0 | 4 (12) | 6 |
 | OF-64-108 C | pass | 0.992 | 18 | −50 | 14 | 1 | 0 | 0 (0) | 3 |
+| OF-80-983 A | pass | 0.993 | 39 | 60 | 30 | 54 | 93 | 7 (40) | 0 |
+| OF-81-169 B | pass | 0.995 | 18 | 30 | −4 | 13 | 100 | 0 (4) | 1 |
+| OF-81-581 A | review | 0.994 | 39 | −160 | −44 | 21 | 97 | 3 (15) | 0 |
+| OF-81-581 B | pass | 0.997 | 32 | 40 | −25 | 15 | 95 | 5 (10) | 2 |
+| OF-89-309 A | pass | 0.997 | 22 | 10 | −14 | 16 | 0 | 2 (12) | 0 |
+| OF-89-309 B | pass | 0.995 | 19 | −10 | −3 | 20 | 0 | 1 (11) | 0 |
+| OF-89-309 C | pass | 0.993 | 23 | −10 | −1 | 24 | 0 | 3 (11) | 0 |
 | OF-90-25 A | review | 0.953 | 74 | −30 | −11 | 21 | 0 | 0 (7) | 3 |
 | OF-90-25 B | pass | 0.997 | 23 | −10 | −10 | 25 | 0 | 1 (18) | 10 |
+| OF-91-314 A | review | 0.992 | 58 | 40 | 44 | 125 | 0 | 10 (79) | 0 |
+| OF-91-314 B | review | 0.957 | 67 | −100 | 46 | 137 | 0 | 10 (88) | 0 |
+| OF-92-336 A | pass | 0.998 | 30 | −30 | 27 | 15 | 0 | 2 (7) | 0 |
+| OF-92-336 B | pass | 0.998 | 35 | −40 | 32 | 20 | 0 | 2 (16) | 0 |
+| OF-92-336 C | review | 0.991 | 46 | −20 | 35 | 30 | 0 | 3 (20) | 0 |
+| OF-93-297 A | pass | 0.996 | 28 | −20 | 24 | 8 | 0 | 0 (5) | 0 |
+| OF-93-297 B | pass | 0.998 | 35 | −10 | 32 | 15 | 0 | 0 (5) | 0 |
+| OF-93-297 D | pass | 0.998 | 25 | −10 | 22 | 7 | 0 | 0 (4) | 0 |
+| OF-93-391 B | pass | 0.997 | 27 | −50 | 26 | 1 | 0 | 0 (0) | 0 |
+| OF-93-709 B | review | 0.993 | 45 | 170 | −37 | 2 | 0 | 0 (1) | 0 |
+| OF-94-591 A | pass | 0.998 | 25 | −30 | 23 | 2 | 0 | 0 (0) | 0 |
+| OF-94-591 C | pass | 0.997 | 25 | −10 | 20 | 1 | 0 | 0 (0) | 0 |
+| OF-96-704 A | pass | 0.999 | 22 | −30 | 14 | 1 | 0 | 0 (0) | 0 |
+| OF-96-704 B | review | 0.935 | 88 | 160 | −42 | 1 | 0 | 0 (0) | 0 |
+| OF-96-704 C | pass | 0.999 | 18 | −20 | 10 | 1 | 0 | 0 (0) | 0 |
+| OF-97-157 A | pass | 0.997 | 22 | 10 | 5 | 7 | 0 | 0 (3) | 0 |
+| OF-97-157 B | pass | 0.997 | 14 | 10 | 6 | 29 | 0 | 3 (21) | 0 |
+| PP 1424-A D | pass | 0.981 | 8 | −10 | −6 | 7 | 15 | 85 (6) | 0 |
+| PP 1424-A F | pass | 0.942 | 7 | 190 | −0 | 12 | 7 | 93 (10) | 0 |
 | PP 235 A | review | 0.997 | 19 | 90 | −15 | 265 | 94 | 6 (102) | 8 |
 | PP 235 C | review | 0.999 | 14 | 40 | −6 | 149 | 96 | 4 (52) | 6 |
 | PP 235 D | pass | 0.994 | 32 | −10 | 0 | 146 | 91 | 9 (67) | 6 |
@@ -104,14 +160,22 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | PP 349-B B | review | 0.981 | 104 | 40 | 84 | 20 | 49 | 51 (12) | 10 |
 | PP 349-B D | review | 0.977 | 92 | 160 | 60 | 30 | 50 | 50 (17) | 6 |
 | PP 349-B E | review | 0.877 | 163 | 30 | 74 | 35 | 61 | 39 (27) | 7 |
+| PP 388-B A | pass | 0.993 | 9 | 0 | 4 | 10 | 99 | 1 (2) | 1 |
+| PP 388-B B | review | 0.893 | 22 | 10 | 14 | 11 | 99 | 1 (5) | 5 |
+| PP 388-B C | review | 0.972 | 51 | −20 | 45 | 16 | 99 | 1 (10) | 4 |
 | PP 413 A | review | 0.971 | 112 | −230 | 74 | 41 | 80 | 20 (23) | 8 |
 | PP 413 B | review | 0.976 | 133 | 280 | 64 | 55 | 79 | 21 (35) | 11 |
 | PP 413 C | review | 0.973 | 161 | 160 | 79 | 39 | 72 | 28 (27) | 5 |
 | PP 413 D | review | 0.968 | 145 | 160 | 25 | 42 | 56 | 44 (24) | 3 |
+| PP 444 A | pass | 0.991 | 39 | 10 | 9 | 22 | 95 | 5 (13) | 0 |
+| PP 444 B | pass | 0.983 | 65 | 10 | −23 | 48 | 96 | 4 (14) | 0 |
+| PP 444 D | review | 0.982 | 166 | −380 | 53 | 32 | 99 | 1 (8) | 0 |
 | PP 454-J A | review | 0.946 | 89 | 10 | 83 | 65 | 59 | 41 (36) | 15 |
 | PP 454-J C | review | 0.936 | 62 | −10 | 31 | 90 | 92 | 8 (20) | 13 |
 | PP 726-C A | pass | 0.983 | 87 | −30 | 63 | 28 | 100 | 0 (1) | 2 |
 | PP 726-C B | pass | 0.992 | 55 | 60 | 25 | 21 | 99 | 1 (3) | 11 |
+| PP 806 A | review | 0.968 | 36 | 20 | −23 | 152 | 33 | 67 (118) | 5 |
+| PP 806 B | pass | 0.999 | 23 | 10 | 17 | 56 | 22 | 78 (48) | 6 |
 | PP 956 A | pass | 0.993 | 38 | −10 | −8 | 29 | 85 | 15 (18) | 9 |
 | PP 956 C | review | 0.884 | 164 | 10 | −132 | 21 | 99 | 1 (13) | 9 |
 | Passaic S1 | review | 0.780 | 80 | 800 | 67 | 25 | 21 | 79 (19) | 0 |
@@ -130,6 +194,17 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | SIM 3491 C | pass | 1.000 | 4 | 0 | 4 | 48 | 100 | 0 (0) | 0 |
 | SIM 3542 A | pass | 1.000 | 2 | 0 | 2 | 24 | 100 | 0 (0) | 43 |
 | SIM 3542 B | pass | 1.000 | 2 | 0 | 1 | 28 | 100 | 0 (0) | 79 |
+| SIM-2826 A | pass | 0.999 | 11 | 20 | 4 | 40 | 22 | 78 (3) | 4 |
+| SIM-2826 B | pass | 0.994 | 9 | 10 | 4 | 5 | 100 | 0 (0) | 1 |
+| SIM-2827 A | pass | 0.999 | 11 | 10 | 7 | 41 | 98 | 2 (6) | 5 |
+| SIM-2827 B | pass | 0.999 | 7 | −10 | 1 | 43 | 98 | 2 (4) | 5 |
+| SIM-2844 A | pass | 0.987 | 11 | −20 | 8 | 18 | 80 | 20 (3) | 2 |
+| SIM-2844 B | pass | 0.997 | 10 | −10 | 9 | 12 | 93 | 7 (1) | 2 |
+| SIM-2885 A | pass | 0.995 | 16 | −40 | −8 | 127 | 97 | 3 (6) | 2 |
+| SIM-2901 A | pass | 0.998 | 11 | −30 | −10 | 54 | 97 | 3 (7) | 0 |
+| SIM-2903 A | pass | 0.996 | 2 | 10 | −0 | 117 | 96 | 4 (7) | 0 |
+| SIM-2903 B | pass | 0.995 | 3 | 20 | −0 | 118 | 94 | 6 (8) | 0 |
+| SIM-2924 B | review | 1.000 | 10 | −80 | −6 | 16 | 6 | 94 (3) | 0 |
 | SIM-2979 A | pass | 0.993 | 4 | 0 | 2 | 22 | 75 | 25 (3) | 3 |
 | SIM-2979 B | pass | 0.988 | 3 | 0 | −0 | 13 | 74 | 26 (2) | 1 |
 | SIM-2997 A | pass | 0.968 | 91 | −100 | −23 | 102 | 74 | 26 (24) | 7 |
@@ -139,14 +214,33 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | SIM-3151 C | review | 0.990 | 115 | 30 | 94 | 111 | 85 | 15 (3) | 21 |
 | SIM-3151 D | review | 0.998 | 64 | 90 | −58 | 116 | 90 | 10 (2) | 20 |
 | SIM-3151 E | review | 0.989 | 95 | 90 | 84 | 176 | 87 | 13 (2) | 37 |
+| SIM-3160 A | pass | 0.999 | 5 | 10 | 0 | 14 | 99 | 1 (6) | 0 |
 | SIM-3161 A | pass | 0.979 | 6 | −50 | 1 | 38 | 35 | 65 (6) | 6 |
 | SIM-3170 A | pass | 0.998 | 20 | −30 | 2 | 58 | 88 | 6 (10) | 31 |
+| SIM-3181 A | review | 0.998 | 26 | 0 | −20 | 315 | 85 | 15 (9) | 0 |
+| SIM-3181 B | pass | 0.998 | 2 | 0 | −1 | 123 | 92 | 8 (7) | 0 |
+| SIM-3181 C | review | 0.956 | 29 | 0 | −24 | 363 | 80 | 20 (9) | 0 |
+| SIM-3181 E | review | 0.999 | 38 | 0 | −33 | 228 | 82 | 18 (8) | 0 |
+| SIM-3187 A | pass | 0.999 | 8 | 20 | 6 | 47 | 46 | 54 (8) | 0 |
+| SIM-3211 A | pass | 0.996 | 12 | −40 | −8 | 82 | 98 | 2 (11) | 0 |
 | SIM-3248 A | pass | 0.993 | 4 | 10 | 2 | 17 | 77 | 23 (3) | 5 |
+| SIM-3257 A | pass | 0.998 | 7 | 20 | −6 | 21 | 100 | 0 (1) | 0 |
+| SIM-3257 B | pass | 0.998 | 5 | −10 | −4 | 44 | 100 | 0 (2) | 0 |
+| SIM-3257 C | pass | 0.998 | 12 | −10 | −8 | 34 | 99 | 1 (5) | 0 |
 | SIM-3280 A | pass | 0.954 | 13 | −80 | −4 | 204 | 65 | 35 (4) | 0 |
 | SIM-3280 B | pass | 0.970 | 11 | 0 | 3 | 139 | 66 | 34 (4) | 0 |
 | SIM-3320 A | pass | 0.975 | 6 | −10 | 0 | 30 | 100 | 0 (0) | 3 |
+| SIM-3328 A | pass | 0.991 | 3 | 10 | 1 | 43 | 99 | 1 (4) | 0 |
+| SIM-3349 B | pass | 0.999 | 3 | −30 | −3 | 40 | 97 | 3 (2) | 1 |
+| SIM-3367 A | pass | 0.999 | 12 | −10 | 0 | 63 | 100 | 0 (1) | 1 |
+| SIM-3367 B | pass | 0.999 | 13 | 40 | −4 | 87 | 99 | 1 (2) | 8 |
+| SIM-3367 C | pass | 0.997 | 11 | 30 | −4 | 35 | 98 | 2 (2) | 0 |
 | SIM-3400 A | pass | 1.000 | 6 | 10 | 2 | 904 | 93 | 7 (18) | 31 |
 | SIM-3451 A | pass | 0.996 | 15 | 50 | 8 | 295 | 99 | 1 (13) | 22 |
+| Snoqualmie S1 | pass | 0.955 | 115 | 10 | 61 | 34 | 51 | 49 (22) | 0 |
+| Snoqualmie S2 | review | 0.893 | 144 | 170 | 71 | 7 | 96 | 4 (2) | 0 |
+| Snoqualmie S3 | pass | 0.924 | 118 | 50 | 59 | 57 | 75 | 25 (22) | 0 |
+| Snoqualmie S4 | pass | 0.969 | 80 | −20 | 21 | 58 | 28 | 72 (39) | 0 |
 | Tenmile District special C | review | 0.933 | 62 | 270 | 13 | 83 | 33 | 67 (62) | 1 |
 | Tenmile District special F | review | 0.967 | 55 | 250 | 30 | 63 | 22 | 78 (52) | 1 |
 | Tenmile District special G | review | 0.909 | 86 | 90 | −21 | 53 | 53 | 47 (41) | 0 |
@@ -155,11 +249,15 @@ Related: `FAILED_SECTIONS.md` (sections that don't reach the release) and
 | Tenmile District special K | review | 0.945 | 64 | 300 | −8 | 107 | 25 | 75 (79) | 1 |
 | Tenmile District special L | review | 0.966 | 49 | 120 | 14 | 84 | 56 | 44 (52) | 0 |
 | Tenmile District special M | review | 0.959 | 74 | 190 | 46 | 90 | 68 | 32 (23) | 2 |
+| Water-Supply Paper 1598 C | review | 0.943 | 39 | −20 | 29 | 43 | 0 | 65 (31) | 0 |
+| Water-Supply Paper 1598 D | pass | 0.982 | 16 | −130 | 1 | 31 | 0 | 20 (20) | 0 |
+| Water-Supply Paper 1598 E | review | 0.990 | 10 | −250 | −6 | 26 | 0 | 33 (13) | 0 |
 
-Eight sections that pass or need review are held out of the public build
+Twelve sections that pass or need review are held out of the public build
 for having no unit on any polygon: OF-90-467 A, Passaic S4, Raritan S6,
-Knoxville S6 and, from the Ozarks and Leadville sets, I-2801 B, SIM-2980 A
-and SIM-3271 A and B. The manifest lists them. No section has a reviewer's verdict yet
+Knoxville S6; from the Ozarks and Leadville sets, I-2801 B, SIM-2980 A
+and SIM-3271 A and B; and from Washington, I-2660 C, G and I and SIM-2924
+A. The manifest lists them. No section has a reviewer's verdict yet
 (`ReviewStatus` is null throughout).
 
 Named % is the share of polygon area whose unit has a name from the legend.
@@ -210,6 +308,16 @@ What to know about particular rows:
   - **SIM-3400 A** has 904 polygons and **I-2719 B** has one.
   - Their row names carry the whole series name where the others have a
     short one (`Geologic Investigations Series Map I-2653 A`).
+- **The Washington rows** (96, added 2026-12-09: 69 pass, 27 review) are a
+  first run with nothing fixed and no row-by-row look. `states/WA.md` has a
+  line on every map and what was seen. What the numbers say:
+  - **38 of the 96 are under 36% named.** Legends and labels on these
+    plates have had no work.
+  - **Eight have one or two polygons.** The Open-File quadrangles of 1989
+    to 1997 are black-and-white line drawings: the line and the surface
+    are right and the body is one polygon or a scatter of slivers. They
+    are in the release as passes and hold almost no geology.
+  - Borehole logs drawn on SIM-3181, SIM-3065 and SIM-2903 are polygons.
 
 ## Units on scanned sections
 
@@ -375,7 +483,7 @@ checked.
 
 ### 8. Review sections are in the release
 
-68 of the 125 released sections are `review`, not `pass` (34 of 61 when
+95 of the 221 released sections are `review`, not `pass` (34 of 61 when
 this was written). Filter on `QAStatus` where reliability matters. `bsgx
 review` is where a person gives a verdict on one (`ReviewStatus`); none has
 been given yet. Each record under `out/` now also says where the map's

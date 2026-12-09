@@ -86,7 +86,7 @@ better than these averages and old scans worse. The baseline documents
 failed; `FAILED_SECTIONS.md` and `DATA_QUALITY.md` keep the current account.
 We would rather publish these numbers than a demo that hides them.
 
-The current release holds 125 sections from 48 USGS maps (57 pass, 68
+The current release holds 221 sections from 94 USGS maps (126 pass, 95
 review). Another 29 from state survey maps are extracted and held back (see
 below).
 
