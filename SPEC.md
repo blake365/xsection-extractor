@@ -586,7 +586,7 @@ having no identified unit (`SkippedUnidentifiedSections`).
 |---|---|
 | `vector fills` | Polygons taken from the PDF's own vector fills |
 | `pixel segmentation` | Polygons segmented from the image (scans, line drawings) |
-| `folio strip` | A Geologic Atlas folio structure-section strip, read from the image |
+| `folio strip` | A Geologic Atlas folio structure section, read from the image: a strip lying along its line on the map, or a section ruled on a sheet of its own |
 
 `GeoreferenceMethod` (how the line was placed on the ground): `vector stroke`,
 `dark-pixel line`, `line between section letters`, `line of section length
@@ -594,7 +594,11 @@ with OCR'd end letters`, `line traced between end letters read by a vision
 model`, `straight line between end letters read by a vision model` (the
 letters are the section's length apart, within 5%, and the drawn line
 between them couldn't be followed), `line of section length`, `label
-positions`, `folio strip on map face`, each with `+clipped` when cut at the
+positions`, `folio strip on map face`, `ruled folio section between margin
+letters` (a folio section ruled on a sheet of its own with no map under it:
+its line runs between the two single letters a vision model read in the
+margins of the folio's map, not along the rule it is drawn under), each
+with `+clipped` when cut at the
 map's edge, `+oriented by elevation` when the A/A′ order came from 3DEP, and
 `+part of line by elevation` when the drawing is 1% to 15% shorter than the
 line found on the map and was laid at its own length along the part of it

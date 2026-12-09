@@ -64,7 +64,9 @@ GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length":
           "line_letters": "line of section length with OCR'd end letters",
           "vision_labels": "line traced between end letters read by a vision model",
           "vision_letters": "straight line between end letters read by a vision model",
-          "folio_strip": "folio strip on map face", "reviewer": "line drawn by a reviewer"}
+          "folio_strip": "folio strip on map face",
+          "folio_ruled": "ruled folio section between margin letters",
+          "reviewer": "line drawn by a reviewer"}
 
 
 def software_version() -> str:
