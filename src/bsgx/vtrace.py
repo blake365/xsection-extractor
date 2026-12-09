@@ -90,11 +90,12 @@ FRAMES_PROMPT = (
     "JSON array of {\"letter\": str|null, \"x0\": int, \"y0\": int, \"x1\": int, \"y1\": int}, in pixels of "
     "this image; [] if there are none.")
 FRAMES_DPI = 45
+FRAMES_CLOSER_DPI = 90
 FRAMES_TILE_PX = 1400
 FRAMES_OVERLAP_PX = 300
 
 
-def section_frames(page: pymupdf.Page) -> list[dict]:
+def section_frames(page: pymupdf.Page, dpi: int = FRAMES_DPI) -> list[dict]:
     """The cross sections drawn on a plate, boxed by a vision model:
     {"letter": str | None, "rect": [x0, y0, x1, y1]} in page points.
 
@@ -103,10 +104,14 @@ def section_frames(page: pymupdf.Page) -> list[dict]:
     its letters nor enough of its ticks (all five on Bulletin 1181-L, whose
     sections are an inch and a half wide, and on OF-64-108, a faint print).
     A section cut by a tile's edge comes back in pieces, which are joined.
-    The boxes are rough; the section reader reads the axes inside them."""
+    The boxes are rough; the section reader reads the axes inside them.
+
+    `dpi` above 45 is a closer look, for a map on which nothing was found: a
+    section an inch high on a sheet 44 in wide is 45 px of a tile, and the
+    model passed over SIM 3073's (`FRAMES_CLOSER_DPI`)."""
     if not vision.available():
         return []
-    k = FRAMES_DPI / 72.0
+    k = dpi / 72.0
     W, H = page.rect.width * k, page.rect.height * k
     T, step = FRAMES_TILE_PX, FRAMES_TILE_PX - FRAMES_OVERLAP_PX
     nx = max(1, math.ceil((W - FRAMES_OVERLAP_PX) / step))

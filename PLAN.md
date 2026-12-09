@@ -1569,3 +1569,29 @@ The scan path has its own form of this (hatched bands, VECTORIZING.md).
 Next from the baseline: the two plates read as holding no section (PP
 956, SIM 3073); framed sections on a folio's own sheets (Folio 48).
 
+### 2026-12-08 (late, last): sideways tick labels; a closer look; recheck covers every map
+
+- **PP 956: elevations set sideways.** Its three sections were boxed by
+  the locator and dropped for having no axis: the tick labels read up the
+  scale. A located drawing's end strip is read again turned 90° each way
+  when upright gives nothing. All three found: one pass, one review, one
+  fail.
+- **SIM 3073: passed over.** One section, an inch high on a 44 in sheet,
+  is 45 px of the locator's tile. When no plate of a map gives a section
+  the plates are looked at again at 90 dpi. Found, and a pass.
+- **`tools/recheck.py` skipped maps with no section**, which are the maps
+  a fix for finding sections is for. It now takes every map with a sheet
+  fetched: 88, about 20 minutes.
+- Full recheck: Bulletin 951 (Moab) gained two of its four sections, never
+  found before, with no line; nothing else moved. 236 records: 84 pass, 70
+  review, 50 fail, 32 untraced. The Ozarks and Leadville are at 38 of 62
+  pass or review (34 at baseline).
+- Seen and left: seven born-digital maps are classed `raster` because a
+  raster base lies under their vector artwork (SIM 2979, 2980, 2997, 3073,
+  3248, 3280, I-2801). They go through the pixel path and mostly pass, but
+  the publisher's own polygons are not used. A change of class for them
+  is its own milestone.
+
+Next from the baseline: framed sections on a folio's own sheets (Folio
+48, twelve sections); the sections found and not placed.
+

@@ -37,7 +37,7 @@ from .folio import _sea_row, find_strips, is_mirrored, legend_columns, rectify, 
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
 from . import mapmatch, namecheck, review  # noqa: E402
-from .vtrace import extend_line, section_frames, vision_trace  # noqa: E402
+from .vtrace import FRAMES_CLOSER_DPI, extend_line, section_frames, vision_trace  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
@@ -1056,63 +1056,71 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     # legends and traces are always read on the plates as printed.
     is_folio = "folio" in (m["series"] or "").lower()
     turned = [] if is_folio else [rotated_plate(pl, d) for pl in plates for d in (90, 270)]
-    for pl in plates + turned:
-        if not is_folio and not pl.rotation:
-            # the section drawings a vision model sees on the plate as printed
-            pl.located = section_frames(pl.page)
-        secs = find_sections(pl.page, pl.words, pl.drawings)
-        if pl.rotation:
-            secs = [s for s in secs if upright(pl.page, pymupdf.Rect(s["frame_pt"]))]
-        if not secs and not pl.ocr and not pl.rotation:
-            # Nothing from the text layer; it may be garbled (fonts without a
-            # Unicode map), so keep both readings rather than letting it win.
-            pl.add_ocr(keep_both=True)
+    # A map NGMDB lists with a section, on which none is found, is looked at
+    # again at twice the size (SIM 3073: one section an inch high on a sheet
+    # 44 in wide, passed over at 45 dpi).
+    for closer in (False, True):
+        if closer:
+            log("no section found on any plate; looking again at twice the size")
+        for pl in plates + turned:
+            if not is_folio and not pl.rotation:
+                # the section drawings a vision model sees on the plate as printed
+                pl.located = section_frames(pl.page, dpi=FRAMES_CLOSER_DPI) if closer else section_frames(pl.page)
             secs = find_sections(pl.page, pl.words, pl.drawings)
-        if not secs and pl.prof["kind"] != "vector" and not pl.rotation and \
-                not is_structure_sheet(pl.words, pl.member, m["series"]):
-            pl.add_digits()
-            secs = find_sections(pl.page, pl.words, pl.drawings)
-        if pl.located:
-            # after every reading of the plate's own words, so those stand
-            secs = add_located(pl.page, pl.words, pl.drawings, secs, pl.located)
-        for s in secs:
-            # Letters OCR missed: look again right above the section's ends.
-            if s["label"] == "?" or len(s["end_label_boxes"]) < 2:
-                fr = pymupdf.Rect(s["frame_pt"])
-                ends = pymupdf.Rect(s["extent_x_pt"][0], fr.y0, s["extent_x_pt"][1], fr.y1)
-                u, p = section_end_letters(pl.page, ends, s["axis"]["y_top"])
-                # a letter the vision model read on the drawing stands; this
-                # read then only says where the letters are
-                if (u or p) and (s["label"] == "?" or (u or p).letter == s["label"]):
-                    s["label"] = (u or p).letter
-                    s["label_source"] += "+targeted"
-                    s["end_label_boxes"] = [[l.x0, l.y0, l.x1, l.y1] for l in (u, p) if l]
-        # One section to a letter on a plate. A located drawing that ends up with
-        # the letter of a section the plate's own words gave (the targeted read
-        # above can give it one) is that section seen again in a rough box, and
-        # its record would overwrite the good one (OF-97-04 A).
-        own_letters = {s["label"] for s in secs if not s["label_source"].startswith("located")} - {"?"}
-        kept = []
-        for s in secs:
-            if s["label_source"].startswith("located") and s["label"] != "?" and \
-                    (s["label"] in own_letters or any(o["label"] == s["label"] for o in kept)):
-                log(f"  {pl.name}: a located drawing read as a second {s['label']}; dropped")
-                continue
-            kept.append(s)
-        secs = kept
-        for s in secs:
-            ps = printed_section_scale(pl.page, pl.words, s, ocr=pl.prof["kind"] != "vector")
-            if ps and abs(ps / m["scale"] - 1) > 0.02:
-                s["printed_scale"] = ps
-            pl.used_labels.update(tuple(b) for b in s["end_label_boxes"])
             if pl.rotation:
-                # the section's own letters and frame, where they are on the plate
-                # as printed: not to be taken for a line on the map there
-                pl.parent.used_labels.update(tuple(pl.rect_to_printed(b)) for b in s["end_label_boxes"])
-            found.append((pl, s))
-        if secs or not pl.rotation:
-            log(f"{pl.name}: {pl.prof['kind']}, {len(secs)} section(s)"
-                f"{' ' + ', '.join(s['label'] + '/' + s['surface_method'] for s in secs) if secs else ''}")
+                secs = [s for s in secs if upright(pl.page, pymupdf.Rect(s["frame_pt"]))]
+            if not secs and not pl.ocr and not pl.rotation:
+                # Nothing from the text layer; it may be garbled (fonts without a
+                # Unicode map), so keep both readings rather than letting it win.
+                pl.add_ocr(keep_both=True)
+                secs = find_sections(pl.page, pl.words, pl.drawings)
+            if not secs and pl.prof["kind"] != "vector" and not pl.rotation and \
+                    not is_structure_sheet(pl.words, pl.member, m["series"]):
+                pl.add_digits()
+                secs = find_sections(pl.page, pl.words, pl.drawings)
+            if pl.located:
+                # after every reading of the plate's own words, so those stand
+                secs = add_located(pl.page, pl.words, pl.drawings, secs, pl.located)
+            for s in secs:
+                # Letters OCR missed: look again right above the section's ends.
+                if s["label"] == "?" or len(s["end_label_boxes"]) < 2:
+                    fr = pymupdf.Rect(s["frame_pt"])
+                    ends = pymupdf.Rect(s["extent_x_pt"][0], fr.y0, s["extent_x_pt"][1], fr.y1)
+                    u, p = section_end_letters(pl.page, ends, s["axis"]["y_top"])
+                    # a letter the vision model read on the drawing stands; this
+                    # read then only says where the letters are
+                    if (u or p) and (s["label"] == "?" or (u or p).letter == s["label"]):
+                        s["label"] = (u or p).letter
+                        s["label_source"] += "+targeted"
+                        s["end_label_boxes"] = [[l.x0, l.y0, l.x1, l.y1] for l in (u, p) if l]
+            # One section to a letter on a plate. A located drawing that ends up with
+            # the letter of a section the plate's own words gave (the targeted read
+            # above can give it one) is that section seen again in a rough box, and
+            # its record would overwrite the good one (OF-97-04 A).
+            own_letters = {s["label"] for s in secs if not s["label_source"].startswith("located")} - {"?"}
+            kept = []
+            for s in secs:
+                if s["label_source"].startswith("located") and s["label"] != "?" and \
+                        (s["label"] in own_letters or any(o["label"] == s["label"] for o in kept)):
+                    log(f"  {pl.name}: a located drawing read as a second {s['label']}; dropped")
+                    continue
+                kept.append(s)
+            secs = kept
+            for s in secs:
+                ps = printed_section_scale(pl.page, pl.words, s, ocr=pl.prof["kind"] != "vector")
+                if ps and abs(ps / m["scale"] - 1) > 0.02:
+                    s["printed_scale"] = ps
+                pl.used_labels.update(tuple(b) for b in s["end_label_boxes"])
+                if pl.rotation:
+                    # the section's own letters and frame, where they are on the plate
+                    # as printed: not to be taken for a line on the map there
+                    pl.parent.used_labels.update(tuple(pl.rect_to_printed(b)) for b in s["end_label_boxes"])
+                found.append((pl, s))
+            if secs or not pl.rotation:
+                log(f"{pl.name}: {pl.prof['kind']}, {len(secs)} section(s)"
+                    f"{' ' + ', '.join(s['label'] + '/' + s['surface_method'] for s in secs) if secs else ''}")
+        if found or is_folio or not vision_mod.available():
+            break
     records = []
     folio_sheets = [pl for pl in plates if is_structure_sheet(pl.words, pl.member, m["series"])]
     if folio_sheets:

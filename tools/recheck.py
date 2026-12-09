@@ -1,6 +1,6 @@
 """Recheck every map in parallel and say what changed.
 
-    uv run python tools/recheck.py                 # every map that has sections
+    uv run python tools/recheck.py                 # every map with a sheet fetched
     uv run python tools/recheck.py --area moab
     uv run python tools/recheck.py --ids 67308 10118 --workers 2
 
@@ -98,7 +98,9 @@ def main() -> None:
             "SELECT DISTINCT ngmdb_id FROM sections WHERE ngmdb_id IN (SELECT ngmdb_id FROM area_maps WHERE area = ?) "
             "ORDER BY ngmdb_id", (args.area,))]
     else:
-        ids = [r[0] for r in conn.execute("SELECT DISTINCT ngmdb_id FROM sections ORDER BY ngmdb_id")]
+        # every map with a sheet fetched, not only those with a section found:
+        # a map on which nothing was found is the one a fix is most likely for
+        ids = [r[0] for r in conn.execute("SELECT ngmdb_id FROM sheets UNION SELECT ngmdb_id FROM sections ORDER BY 1")]
     if not ids:
         raise SystemExit("no maps to check")
 

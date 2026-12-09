@@ -15,7 +15,7 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 230 records, 82 pass, 69 need review, 30 have no trace and 49 fail
+Of 236 records, 84 pass, 70 need review, 32 have no trace and 50 fail
 (2026-12-08, all seven sets, with the Ozarks and Leadville at their first
 run; it was 120 sections on 43 maps before the New Jersey and New York and
 Great Smoky Mountains sets came in). The counts rose
@@ -31,12 +31,12 @@ OZARKS_LEADVILLE_BASELINE.md, not here.
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
 | Tuned areas (38 sections) | 21 | 10 | 0 | 7 |
-| Moab held-out (32 found of 33 printed and more on Bulletin 863) | 16 | 3 | 3 | 9 |
+| Moab held-out (32 found of 33 printed and more on Bulletin 863 and 951) | 16 | 3 | 5 | 9 |
 | Death Valley held-out (26 found of 28 printed) | 5 | 15 | 3 | 3 |
 | New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 10 | 14 | 5 | 4 |
 | Great Smoky Mountains held-out (40 found of 63 printed; SMOKIES_BASELINE.md) | 6 | 15 | 16 | 12 |
-| Ozarks held-out, first run (21 found of 22 printed, and 2 other drawings; OZARKS_LEADVILLE_BASELINE.md) | 13 | 6 | 0 | 4 |
-| Leadville held-out (24 found of 40 printed, and 6 false strips; SIM 3451 finished after the first fix) | 11 | 6 | 3 | 10 |
+| Ozarks held-out (22 found of 22 printed, and 2 other drawings; OZARKS_LEADVILLE_BASELINE.md) | 14 | 6 | 0 | 4 |
+| Leadville held-out (27 found of 40 printed, and 6 false strips) | 12 | 7 | 3 | 11 |
 
 Three of these moved on a line a reviewer drew (2026-12-08): PP 413 D (Death
 Valley) and PP 349-B B (Smokies) from fail to review, and Bulletin 908 B
@@ -96,8 +96,9 @@ section; what the records show is common to all of them:
   the section: a tower thousands of feet high on its sections' surfaces,
   lower since lettering came off the surface but still there on A and C.
 
-Bulletin 951's four sections and most of Bulletin 863's seven aren't found at
-all.
+Most of Bulletin 863's seven sections aren't found at all. Two of Bulletin
+951's four (A and E) are read since 2026-12-08, when a located drawing's
+sideways tick labels began to be read; neither has a line yet.
 
 ## GMS-13 D: a trace that was too short, still misplaced
 

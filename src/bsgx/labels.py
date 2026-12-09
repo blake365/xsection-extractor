@@ -46,8 +46,12 @@ def _otsu(gray: np.ndarray) -> int:
 
 
 def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int = 11,
-               whitelist: str | None = None) -> list[tuple]:
+               whitelist: str | None = None, turn: int = 0) -> list[tuple]:
     """Tesseract words in one small region, as (x0, y0, x1, y1, text, conf) in points.
+
+    `turn` (90 or 270) reads the crop turned that many degrees clockwise, for
+    lettering set sideways: 90 for words that read up the page. The boxes
+    come back on the page as printed.
 
     The crop is binarised (Otsu) so dark print stands out from map colours.
     Cached by the crop's pixels and the OCR settings; an index from (page,
@@ -60,7 +64,7 @@ def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int 
         return []
     from .raster import page_print, pixmap
 
-    settings = f"{psm}:{whitelist}{':tsv2' if not whitelist else ''}"
+    settings = f"{psm}:{whitelist}{':tsv2' if not whitelist else ''}{f':turn{turn}' if turn else ''}"
     where = hashlib.sha1(f"{page_print(page)}:{[round(v, 2) for v in rect]}:{dpi}:{settings}:"
                          f"{pymupdf.VersionBind}".encode()).hexdigest()[:24]
     index = CACHE_DIR / "ocr_region" / "at" / where
@@ -73,6 +77,8 @@ def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int 
         pix = pixmap(page, dpi=dpi, clip=rect, alpha=False, colorspace=pymupdf.csGRAY)
         gray = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width)
         binary = np.where(gray <= _otsu(gray), 0, 255).astype(np.uint8)
+        if turn:
+            binary = np.ascontiguousarray(np.rot90(binary, k=-1 if turn == 90 else 1))
         buf = io.BytesIO()
         Image.fromarray(binary).save(buf, format="PNG")
         png = buf.getvalue()
@@ -97,10 +103,14 @@ def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int 
     scale = 72.0 / dpi
     words = []
     for r in rows:
-        x0 = rect.x0 + int(r["left"]) * scale
-        y0 = rect.y0 + int(r["top"]) * scale
-        words.append((x0, y0, x0 + int(r["width"]) * scale, y0 + int(r["height"]) * scale,
-                      r["text"].strip(), float(r["conf"])))
+        left, top, w, h = int(r["left"]), int(r["top"]), int(r["width"]), int(r["height"])
+        if turn == 90:       # turned clockwise: the crop's x runs down the turned picture, its y back along it
+            left, top, w, h = top, round(rect.height / scale) - (left + w), h, w
+        elif turn == 270:
+            left, top, w, h = round(rect.width / scale) - (top + h), left, h, w
+        x0 = rect.x0 + left * scale
+        y0 = rect.y0 + top * scale
+        words.append((x0, y0, x0 + w * scale, y0 + h * scale, r["text"].strip(), float(r["conf"])))
     return words
 
 

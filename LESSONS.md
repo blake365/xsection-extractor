@@ -960,3 +960,16 @@
   hundreds per colour; slivers lie on nothing and share a colour with large
   fills.
 
+## Finding sections on new maps (Ozarks, Leadville)
+
+- Tick labels can be set sideways beside an upright section (PP 956).
+  Turning the whole plate finds sections drawn up the page; it does not
+  read a scale whose numbers alone are turned. Read the strip turned.
+- The locator sees a plate at 45 dpi. A section an inch high is 45 px and
+  can be passed over; one miss was the whole of a map's sections (SIM
+  3073). Look again closer when a map gives nothing.
+- A recheck over "maps with sections" never reruns the maps with none.
+- A born-digital sheet over a raster base is classed a scan (`plate.
+  profile`: images cover the page, text set as outlines). It still works,
+  through pixels.
+

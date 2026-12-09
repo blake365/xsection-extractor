@@ -703,6 +703,15 @@ def _end_axis(page: pymupdf.Page, words: list, box: pymupdf.Rect, side: str) -> 
     axes = find_axes(near + read, min_span=0.3 * IN)
     axes = [ax for ax in axes if ax.y_bottom > box.y0 and ax.y_top < box.y1]
     if not axes:
+        # Tick labels set sideways, reading up or down the page beside an
+        # upright section (PP 956: "12,000" printed up its scale). The strip
+        # is read again turned each way.
+        for turn in (90, 270):
+            read = ocr_region(page, strip, dpi=500, whitelist="0123456789,-'’′SEALV", turn=turn)
+            axes = [ax for ax in find_axes(read, min_span=0.3 * IN) if ax.y_bottom > box.y0 and ax.y_top < box.y1]
+            if axes:
+                break
+    if not axes:
         return None
     # Two sections drawn end to end have their scales back to back in the gap
     # between them, and both are in the strip: the section's own is the one

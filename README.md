@@ -69,15 +69,15 @@ correlation with 3DEP 0.993.
 Measured on six sets of maps the pipeline was not built on (Moab, Death
 Valley, New Jersey and New York, the Great Smoky Mountains, the Missouri
 Ozarks, Leadville), each frozen before its first run. The first four have
-been worked on since; the last two are nearly as the pipeline first met
-them:
+been worked on since; the last two have had their first fixes
+(`OZARKS_LEADVILLE_BASELINE.md` keeps the first-run numbers):
 
 | | Sections | Share of printed |
 |---|---|---|
 | Printed on the maps, counted by eye | 220 | |
-| Drawing found and read | 172 | 78% |
-| Placed on the ground and checked: pass or review | 115 | 52% |
-| Pass | 60 | 27% |
+| Drawing found and read | 176 | 80% |
+| Placed on the ground and checked: pass or review | 118 | 54% |
+| Pass | 62 | 28% |
 
 "Pass" means the section's surface matches 3DEP closely. "Review" means it
 matches well enough to be worth a person's look. Born-digital maps do much

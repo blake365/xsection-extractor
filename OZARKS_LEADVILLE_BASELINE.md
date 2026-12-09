@@ -174,3 +174,34 @@ dropped. SIM 3451 A goes from 42,406 polygons to 351 and its record from
 full recheck moved no other section. A near-black block from 11.3 to 14.7
 km, 15% of the section's area, has no unit; not looked at on the plate.
 
+## After the third fixes: the two plates read as holding no section (2026-12-08)
+
+- **PP 956.** The locator had boxed all three sections; no tick label was
+  read in them, because the plate sets its elevations sideways, reading up
+  the scale. `section._end_axis` reads a located drawing's end strip again
+  turned each way when the upright read gives no axis
+  (`labels.ocr_region(turn=)`). A passes (r 0.993, RMSE 126 ft), C is a
+  review (r 0.88, 432 ft low), B fails (-530 m along its line).
+- **SIM 3073.** The locator, at 45 dpi, passed over its one section, an
+  inch high on a sheet 44 in wide. A map on which no plate gives a section
+  is now looked at again at 90 dpi (`vtrace.FRAMES_CLOSER_DPI`). A passes:
+  r 0.994, RMSE 14 ft.
+
+| | Baseline | Now |
+|---|---|---|
+| Found, of 62 printed | 44 | 49 |
+| Pass | 22 | 25 |
+| Review | 12 | 13 |
+| Fail | 7 | 8 |
+| Needs trace | 3 | 3 |
+
+Pass or review: 38 of 62, 61%. Still to do from the list above: Folio 48's
+twelve framed sections, the six found and not placed, the four placed
+wrongly, I-830's fifth.
+
+Full recheck, now over every map with a sheet fetched (88): nothing else
+moved but Bulletin 951 in the Moab set, where two of four sections never
+found before are now read (no line yet). Eight other maps with no section
+got the closer look and still have none (PP 349-C, PP 274-F, PP 508, PP
+638 and four envelope scans); it cost 174 vision calls.
+

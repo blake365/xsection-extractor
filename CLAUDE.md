@@ -50,7 +50,7 @@ uv run bsgx release [--include-unverified] [--include-unidentified]
 uv run bsgx near --lat 39.58 --lon -107.19   # sections near a point, and what's beneath it
 uv run bsgx review [--status]                # a local page to accept, reject or correct sections (127.0.0.1:8765)
 
-uv run python tools/recheck.py [--area moab] # check every map in parallel (~9 min) and print what changed
+uv run python tools/recheck.py [--area moab] # check every map with a sheet, in parallel (~20 min), and print what changed
 uv run python tools/census.py crawl          # every map NGMDB lists and its sheet listing (hours; cached, resumes)
 uv run python tools/census.py report         # CENSUS.md and census/<state>.csv from the crawl
 uv run python tools/examples.py              # copy the README's example sections from a built release
