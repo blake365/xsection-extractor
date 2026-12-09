@@ -985,3 +985,48 @@
   of metres off. Sections on two bearings measure it; sections on one
   cannot.
 
+## Running a whole state (Washington)
+
+- **Tesseract can run without end on one tile.** It spent 38 minutes on a
+  tile of I-589 and held the whole batch behind it. The call has a time
+  limit now, then a try at half size. Ordinary tiles take 1 to 4 seconds.
+- **A check of several maps at once hides which one is stuck.** Its log is
+  empty until the plates are read. `ps` for a `tesseract` with a long CPU
+  time is how it was found.
+- **`check` buffers its output when piped**: a timestamp put on each line
+  by the shell gives every line the time the check ended.
+- **zsh does not split an unquoted variable into words.** A list of ids in
+  `$ids` reaches `--ids` as one argument; use `xargs`.
+- **The USGS Publications Warehouse has an open API**
+  (`pubs.usgs.gov/pubs-services/publication/<id>`) and its ids follow the
+  series number: `gq1532`, `b1181L`, `pp413`, `ofr98123A`, `sim3451`,
+  `coal97A`, `gf147`, `ar21_4`. Most records link back to NGMDB's page,
+  which ties a record to a map for certain. A "Document" under 1 MB is the
+  scan of the envelope; a "Plate" or "Sheet" is a plate. Maps since about
+  2000 list only an index page, and the PDFs are linked from that.
+- **An index page links the pamphlet and the readme beside the sheet.**
+  Pages of text at most 17 in long are left out. A folio lists four
+  sheets; the areal-geology and structure-section sheets are the two
+  wanted.
+- **A state read from a title is often wrong.** "Washington, D.C.",
+  "Washington County, Maine", "the Mount Washington quadrangle" and "the
+  Colorado River" are not the state.
+- **A publication is not a map.** A Bulletin or Professional Paper brings
+  mine plans, columnar sections and well logs, plates lettered from A
+  again, and second maps of other ground under one set of NGMDB bounds.
+  One hydrology report had 37 plates and cost 1,500 vision calls for
+  nothing.
+- **Newest first.** Born-digital maps passed 34 of 49 sections found at 20
+  vision calls a map; publications of the 1950s to 1970s passed 9 of 83 at
+  130. The worklist's order, by series, starts with the hardest.
+- **A pass can be a line and a surface and nothing else.** A black-and-
+  white line drawing has no colours to divide, and its body comes out as
+  one polygon. The 3DEP check does not see below the surface.
+- **A fix aimed at a symptom can buy nothing.** Sections crossed between
+  two plates lettered alike looked like 25 records; keeping each to its own
+  plate recovered none, because their lengths were misread or their plates
+  were not the map the bounds describe. Look at one section's own numbers
+  before counting what a fix is worth.
+- **Checking every map after every change does not scale.** 160 maps took
+  35 minutes. A core set that covers each way of reading a plate takes 5;
+  every map is checked before a release.

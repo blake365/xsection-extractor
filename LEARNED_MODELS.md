@@ -5,6 +5,21 @@ could become one model. Nothing here is built. `VECTORIZING.md` holds the
 polygon plan and the benchmark that the steps below are scored on; `PLAN.md`
 keeps the dated log.
 
+The numbers below are from the morning of 2026-12-09, before Washington was
+run. By that evening there were 435 records and 155 passes, and three
+things in `states/WA.md` bear on what is said here:
+
+- **Sections with the publisher's own polygons: 80 on 42 maps**, up from
+  the 25 on 10 the benchmark was built on. Step 2 below is partly done by
+  running states newest first.
+- **Black-and-white line drawings have no body.** Fourteen Open-File
+  quadrangles of 1989 to 1997 pass with one polygon under a correct
+  surface. That is the case for a contact-line model stated in maps: the
+  lines are all there is to read.
+- **A vision-language model is not cheap at scale, as said**: about 20
+  calls for a born-digital map and 130 for an old publication, 7,200 for
+  Washington's 73 maps.
+
 ## The question
 
 The pipeline is rules, with a vision model reading labels, legends and

@@ -14,20 +14,23 @@ Washington has 247 maps with sections: 121 from the USGS and 126 from the
 state's survey. 73 of the USGS maps have a listed plate and are the newest
 edition of their quadrangle. Older editions are left out for now.
 
-**All 73 were run on 2026-12-09, in fifteen batches. 190 sections were
-found: 71 pass, 29 are reviews, 51 fail and 39 have no line.** Five maps
-gave no section, one of them because its check did not finish.
+**All 73 were run on 2026-12-09, in fifteen batches. 193 sections were
+found: 71 pass, 29 are reviews, 60 fail and 33 have no line.** Four maps
+gave no section. These are the numbers after the first fixes of the same
+day (below, under "Seen and not fixed"): the first run itself gave 190
+sections, 51 fails and 39 with no line, and one map, I-589, whose check did
+not finish. The batch tables further down are the first run as it was.
 
 | Maps of | Maps | Sections found | Pass | Review | Fail | No line |
 |---|---|---|---|---|---|---|
 | 2000 to 2017 | 21 | 49 | 34 | 7 | 8 | 0 |
-| 1980 to 1999 | 24 | 51 | 23 | 8 | 12 | 8 |
-| 1950 to 1979 | 25 | 80 | 9 | 12 | 28 | 31 |
+| 1980 to 1999 | 24 | 51 | 23 | 8 | 13 | 7 |
+| 1950 to 1979 | 25 | 83 | 9 | 12 | 36 | 26 |
 | 1903 to 1906 (folios) | 3 | 10 | 5 | 2 | 3 | 0 |
 
-By kind of plate: born-digital 34 pass of 49 found, scans 37 of 141. By
+By kind of plate: born-digital 34 pass of 49 found, scans 37 of 144. By
 scale: 1:24,000 and larger 46 pass of 94, between that and 1:100,000 7 of
-52, 1:100,000 and smaller 18 of 44.
+55, 1:100,000 and smaller 18 of 44.
 
 The whole state cost 1.3 GB of downloads, about 7,200 vision calls and 3.6
 hours of checking, one of them lost to an OCR process that hung.

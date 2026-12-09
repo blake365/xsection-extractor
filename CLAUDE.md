@@ -17,8 +17,9 @@ to `regions.py` with `tools/polygon_benchmark.py` and look at real scans too.
 what order to try, and what stays code; nothing in it is built. `CENSUS.md` counts the
 maps with cross sections in every state and `census/` holds a worklist per
 state (`tools/census.py` writes both; don't edit them by hand). New maps are
-added a state at a time in worklist order, five at a time (`tools/state.py`);
-`states/<ST>.md` says what each batch found and cost. `README.md`
+added a state at a time, newest first, five at a time (`tools/state.py`), and
+the whole state is run before anything is fixed; `states/<ST>.md` says what
+each batch found and cost and lists what was seen and not fixed. `README.md`
 is the public face: keep its numbers in step with the release. `PLAN.md` holds the goal, the
 pipeline stages and their status, and a dated running log; `LESSONS.md` holds
 gotchas found the hard way. When you finish a milestone, append to the `PLAN.md`
@@ -61,8 +62,10 @@ uv run python tools/census.py crawl          # every map NGMDB lists and its she
 uv run python tools/census.py files          # what the USGS Publications Warehouse lists for each USGS map (~1.5 h; cached, resumes)
 uv run python tools/census.py report         # CENSUS.md and census/<state>.csv from the crawl and the files
 uv run python tools/state.py area WA          # a state's maps with sections into the pipeline's database (areas/washington.json)
-uv run python tools/state.py next WA [--n 5]  # the next maps in the state's worklist with a listed plate, and their files
+uv run python tools/state.py next WA [--n 5]  # the state's next maps with a listed plate, newest first, and their files
 uv run python tools/state.py add WA [--n 5]   # add them to sources/sheets.json and fetch them; then recheck.py --ids
+uv run python tools/state.py run WA --batches 3   # add five, check them, and again; prints what each batch cost
+uv run python tools/state.py look 20846 23518 # one picture of those maps' check plots and one of their plates
 uv run python tools/examples.py              # copy the README's example sections from a built release
 uv run python tools/polygon_benchmark.py     # score the scan path's polygons against vector sections (VECTORIZING.md)
 uv run python tools/line_offsets.py          # where the along-line offsets come from: one shift per map, line length, bias
@@ -125,7 +128,11 @@ numbers. Look at the plot.
   (sheet download URLs with publisher and licence, verified in code on fetch),
   `reviews/decisions.json` (a reviewer's verdicts and corrections),
   `sources/unavailable.json` (maps we looked for and found no usable open
-  file of: the list to download by hand).
+  file of: the list to download by hand), `sources/recheck_core.json` (the
+  core set for rechecks; `tools/recheck.py --pick-core` writes it),
+  `states/<ST>.md` (a state's run, batch by batch).
+- `~/bsg-cross/census.db` is the census: every map NGMDB lists and what the
+  USGS Publications Warehouse holds for the USGS ones (`tools/census.py`).
 
 ## Pipeline (src/bsgx)
 
