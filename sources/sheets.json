@@ -1145,5 +1145,210 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (i2463.pdf 51 x 41 in). 1:4,000."
+ },
+ {
+  "ngmdb_id": 37097,
+  "label": "USGS I-2538, Geologic map of the Snoqualmie Pass 30 X 60 minute quadrangle, Washington (2000)",
+  "url": "https://pubs.usgs.gov/imap/i2538/i2538.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (i2538.pdf 56 x 38 in); left out as text: i2538pamph.pdf, 57 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 16507,
+  "label": "USGS PP 1424-A, Geologic framework of the Willamette lowland aquifer system, Oregon and Washingt (1998)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1424a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/1424a/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/1424a/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/1424a/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/1424a/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/1424a/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/1424a/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/1424a/plate-8.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 30 x 40 in; plate-2.pdf 24 x 40 in; plate-3.pdf 27 x 16 in; plate-4.pdf 24 x 40 in; plate-5.pdf 24 x 40 in; plate-6.pdf 24 x 40 in; plate-7.pdf 24 x 40 in; plate-8.pdf 24 x 40 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 18740,
+  "label": "USGS OF-97-157, Geologic map of the Packwood quadrangle, southern Cascade Range, Washington (1997)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1997/0157/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1997/0157/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 20 x 10 in; plate-2.pdf 20 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18682,
+  "label": "USGS OF-96-704, Geologic map of the Packwood Lake quadrangle, southern Cascade Range, Washington (1996)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1996/0704/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1996/0704/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 19 x 28 in; plate-2.pdf 19 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 12743,
+  "label": "USGS OF-93-391, Geologic map of the Tonasket quadrangle, Okanogan County, Washington (1994)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1993/0391/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1993/0391/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 18 x 28 in; plate-2.pdf 29 x 16 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 12805,
+  "label": "USGS OF-93-709, Geologic map of the Aeneas Valley quadrangle, Okanogan County, Washington (1994)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1993/0709/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1993/0709/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 18 x 29 in; plate-2.pdf 28 x 12 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 12807,
+  "label": "USGS OF-93-715, Geologic map of the Twin Lakes 15' quadrangle, Ferry County, Washington (1994)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1993/0715/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1993/0715/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 17 x 28 in; plate-2.pdf 27 x 10 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 12558,
+  "label": "USGS OF-94-591, Geologic map of the East Canyon Ridge quadrangle, southern Cascade Range, Washin (1994)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1994/0591/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1994/0591/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 20 x 28 in; plate-2.pdf 23 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 1193,
+  "label": "USGS GQ-1681, Geologic map of the Spirit Lake West quadrangle, Skamania and Cowlitz Counties,  (1993)",
+  "url": "https://pubs.usgs.gov/gq/1681/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 273,
+  "label": "USGS GQ-1682, Geologic map of the Cowlitz Falls quadrangle, Lewis and Skamania Counties, Washi (1993)",
+  "url": "https://pubs.usgs.gov/gq/1682/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 10042,
+  "label": "USGS I-1963, Geologic map of the Skykomish River 30- by 60-minute quadrangle, Washington (1993)",
+  "url": "https://pubs.usgs.gov/imap/i1963/skygm.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (skygm.pdf 78 x 34 in); left out as text: skypampa.pdf, 67 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 12719,
+  "label": "USGS OF-93-297, Geologic map of the Blue Lake quadrangle, southern Cascade Range, Washington (1993)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1993/0297/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1993/0297/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 18 x 27 in; plate-2.pdf 28 x 17 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18287,
+  "label": "USGS OF-92-336, Geologic map of the McCoy Peak quadrangle, southern Cascade Range, Washington (1992)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1992/0336/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1992/0336/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 18 x 28 in; plate-2.pdf 27 x 13 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5790,
+  "label": "USGS MF-2161, Geologic map of Vashon and Maury Islands, King County, Washington (1991)",
+  "url": "https://pubs.usgs.gov/mf/1991/2161/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19212,
+  "label": "USGS OF-91-147, Bedrock geologic map of the Seattle 30' by 60' quadrangle, Washington (1991)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1991/0147/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1991/0147/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1991/0147/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1991/0147/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 44 x 35 in; plate-2.pdf 39 x 25 in; plate-3.pdf 35 x 26 in; plate-4.pdf 35 x 27 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 18117,
+  "label": "USGS OF-91-314, Geologic map of the Tower Rock quadrangle, southern Cascade Range, Washington (1991)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1991/0314/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1991/0314/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 19 x 28 in; plate-2.pdf 20 x 11 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17630,
+  "label": "USGS OF-89-309, Geologic maps of the French Butte and Greenhorn Buttes quadrangles, Washington (1989)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1989/0309/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1989/0309/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1989/0309/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 19 x 29 in; plate-2.pdf 19 x 28 in; plate-3.pdf 21 x 10 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 9876,
+  "label": "USGS I-1661, Geologic map of the Chelan 30-minute by 60-minute quadrangle, Washington (1987)",
+  "url": "https://pubs.usgs.gov/imap/i1661/i1661.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (i1661.pdf 51 x 38 in); left out as text: chelpama.pdf, 56 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 13527,
+  "label": "USGS OF-84-693, Preliminary geologic map of the Snoqualmie Pass 1:100,000 quadrangle, Washington (1984)",
+  "url": "https://pubs.usgs.gov/of/1984/0693/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 45 x 28 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 9137,
+  "label": "USGS I-1311, Geologic map of the Wenatchee 1:100,000 quadrangle, central Washington (1982)",
+  "url": "https://pubs.usgs.gov/imap/i1311/wengmp.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Washington, newest first (2026-12-09). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (wengmp.pdf 51 x 27 in, 3 pages); left out as text: wenDMU.pdf, 11 page(s) of 8 x 11 in; wenpama.pdf, 44 page(s) of 8 x 11 in. 1:100,000."
  }
 ]
