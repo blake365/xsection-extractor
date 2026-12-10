@@ -1826,5 +1826,285 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 39 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 14123,
+  "label": "USGS OF-83-599, Preliminary reconnaissance geologic map of the Copper Mountain quadrangle, Lemhi (1983)",
+  "url": "https://pubs.usgs.gov/of/1983/0599/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 22 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11101,
+  "label": "USGS OF-79-1283, Geology and phosphate resources in the Hawley Creek Area, Lemhi County, Idaho (1979)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1979/1283/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1979/1283/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1979/1283/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 28 x 36 in; plate-2.pdf 14 x 32 in; plate-3.pdf 28 x 36 in). 1:20,000."
+ },
+ {
+  "ngmdb_id": 4701,
+  "label": "USGS PP 1049-A, Geology and mineral resources of the Lemhi Pass thorium district, Idaho and Mont (1979)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1049a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/1049a/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 34 x 45 in; plate-2.pdf 43 x 28 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 4969,
+  "label": "USGS PP 646-D, Geologic implications of aeromagnetic data in the Pend Oreille area, Idaho and M (1970)",
+  "url": "https://pubs.usgs.gov/pp/0646d/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 31 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4340,
+  "label": "USGS PP 344-E, Belt Series in the region around Snow Peak and Mallard Peak, Idaho (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0344e/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0344e/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 24 x 34 in; plate-2.pdf 26 x 26 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 21010,
+  "label": "USGS Bulletin 1217, Geology of the Stewart Flat quadrangle, Caribou County, Idaho (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1217/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1217/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-2.pdf 24 x 39 in; plate-3.pdf 24 x 25 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20995,
+  "label": "USGS Bulletin 1205, Geology of the Garns Mountain quadrangle, Bonneville, Madison, and Teton Countie (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1205/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1205/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 33 x 53 in; plate-2.pdf 18 x 21 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 4483,
+  "label": "USGS PP 478, Geology of the Coeur d'Alene district, Shoshone County, Idaho (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0478/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0478/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0478/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0478/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0478/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0478/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0478/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0478/plate-8.pdf",
+   "https://pubs.usgs.gov/pp/0478/plate-9.pdf",
+   "https://pubs.usgs.gov/pp/0478/plate-10.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 10 PDFs as listed (plate-1.pdf 44 x 31 in; plate-2.pdf 45 x 34 in; plate-3.pdf 45 x 34 in; plate-4.pdf 45 x 37 in; plate-5.pdf 43 x 33 in; plate-6.pdf 15 x 19 in; plate-7.pdf 20 x 18 in; plate-8.pdf 31 x 12 in; plate-9.pdf 26 x 16 in; plate-10.pdf 16 x 17 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20901,
+  "label": "USGS Bulletin 1153, Geology of the Georgetown Canyon - Snowdrift Mountain area, southeastern Idaho (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1153/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1153/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1153/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1153/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1153/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1153/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/1153/plate-7.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 26 x 28 in; plate-2.pdf 19 x 24 in; plate-3.pdf 26 x 22 in; plate-4.pdf 20 x 22 in; plate-5.pdf 14 x 17 in; plate-6.pdf 16 x 14 in; plate-7.pdf 16 x 15 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20949,
+  "label": "USGS Bulletin 1181-G, Reconnaissance petrographic cross section of the Idaho batholith in Adams and Va (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1181g/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1181g/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 13 x 11 in; plate-2.pdf 19 x 27 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 20817,
+  "label": "USGS Bulletin 1121-G, Geology of American Falls quadrangle, Idaho (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1121g/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1121g/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1121g/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 22 x 24 in; plate-2.pdf 14 x 8 in; plate-3.pdf 14 x 15 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20869,
+  "label": "USGS Bulletin 1141-K, Geology of the Clark Fork quadrangle, Idaho - Montana (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1141k/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1141k/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 23 x 30 in; plate-2.pdf 10 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20875,
+  "label": "USGS Bulletin 1142-A, Geology and mineral deposits of the Twin Crags quadrangle, Idaho (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1142a/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1142a/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 24 x 30 in; plate-2.pdf 27 x 21 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4337,
+  "label": "USGS PP 344-B, Anorthosite and associated rocks in the Boehls Butte quadrangle and vicinity, Id (1963)",
+  "url": "https://pubs.usgs.gov/pp/0344b/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 27 x 39 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4338,
+  "label": "USGS PP 344-C, Metamorphism of the Belt Series in the Elk River-Clarkia area, Idaho (1963)",
+  "url": "https://pubs.usgs.gov/pp/0344c/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 28 x 42 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4339,
+  "label": "USGS PP 344-D, Idaho batholith near Pierce and Bungalow, Clearwater County, Idaho (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0344d/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0344d/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0344d/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 28 x 31 in; plate-2.pdf 33 x 26 in; plate-3.pdf 19 x 14 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20841,
+  "label": "USGS Bulletin 1126, Geology and thorium-bearing deposits of the Lemhi Pass area, Lemhi County, Idaho (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1126/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1126/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1126/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1126/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1126/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1126/plate-6.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 42 x 40 in; plate-2.pdf 21 x 20 in; plate-3.pdf 26 x 22 in; plate-4.pdf 13 x 12 in; plate-5.pdf 25 x 16 in; plate-6.pdf 13 x 16 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 8017,
+  "label": "USGS OF-62-120, Quaternary geology of the Bellevue area in Blaine and Camas Counties, Idaho (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1962/0120/plate-01.pdf",
+   "https://pubs.usgs.gov/of/1962/0120/plate-02.pdf",
+   "https://pubs.usgs.gov/of/1962/0120/plate-03.pdf",
+   "https://pubs.usgs.gov/of/1962/0120/plate-04.pdf",
+   "https://pubs.usgs.gov/of/1962/0120/plate-05.pdf",
+   "https://pubs.usgs.gov/of/1962/0120/plate-06.pdf",
+   "https://pubs.usgs.gov/of/1962/0120/plate-07.pdf",
+   "https://pubs.usgs.gov/of/1962/0120/plate-08.pdf",
+   "https://pubs.usgs.gov/of/1962/0120/plate-09.pdf",
+   "https://pubs.usgs.gov/of/1962/0120/plate-10.pdf",
+   "https://pubs.usgs.gov/of/1962/0120/plate-11.pdf",
+   "https://pubs.usgs.gov/of/1962/0120/plate-12.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 12 PDFs as listed (plate-01.pdf 29 x 28 in; plate-02.pdf 24 x 27 in; plate-03.pdf 13 x 20 in; plate-04.pdf 21 x 26 in; plate-05.pdf 46 x 11 in; plate-06.pdf 13 x 11 in; plate-07.pdf 14 x 11 in; plate-08.pdf 13 x 11 in; plate-09.pdf 13 x 11 in; plate-10.pdf 13 x 11 in; plate-11.pdf 13 x 11 in; plate-12.pdf 13 x 11 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20743,
+  "label": "USGS Bulletin 1081-F, Geology of the southern part of the Lemhi Range, Idaho (1961)",
+  "url": "https://pubs.usgs.gov/bul/1081f/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 41 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20668,
+  "label": "USGS Bulletin 1055-H, Tertiary geology of the Goose Creek district, Cassia County, Idaho (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1055/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-12.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-17.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-18.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-19.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-20.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-21.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-22.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-23.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-24.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-25.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-26.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-27.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-28.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-29.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-30.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-31.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-32.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-33.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-34.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-35.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-36.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-37.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-38.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-39.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-40.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-41.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-42.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-43.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-44.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-45.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-46.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-47.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-50.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-51.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-52.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-53.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-55.pdf",
+   "https://pubs.usgs.gov/bul/1055/plate-57.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 47 PDFs as listed (plate-01.pdf 29 x 10 in; plate-04.pdf 15 x 20 in; plate-05.pdf 15 x 9 in; plate-06.pdf 16 x 18 in; plate-07.pdf 27 x 11 in; plate-08.pdf 9 x 8 in; plate-09.pdf 17 x 9 in; plate-10.pdf 15 x 10 in; plate-11.pdf 15 x 20 in; plate-12.pdf 24 x 10 in; plate-17.pdf 15 x 15 in; plate-18.pdf 16 x 9 in; plate-19.pdf 29 x 14 in; plate-20.pdf 15 x 8 in; plate-21.pdf 8 x 11 in; plate-22.pdf 14 x 12 in; plate-23.pdf 31 x 18 in; plate-24.pdf 35 x 31 in; plate-25.pdf 25 x 38 in; plate-26.pdf 27 x 39 in; plate-27.pdf 24 x 35 in; plate-28.pdf 25 x 33 in; plate-29.pdf 17 x 18 in; plate-30.pdf 24 x 18 in; plate-31.pdf 16 x 16 in; plate-32.pdf 15 x 11 in; plate-33.pdf 16 x 13 in; plate-34.pdf 14 x 11 in; plate-35.pdf 13 x 11 in; plate-36.pdf 34 x 34 in; plate-37.pdf 21 x 25 in; plate-38.pdf 22 x 41 in; plate-39.pdf 36 x 25 in; plate-40.pdf 39 x 25 in; plate-41.pdf 22 x 23 in; plate-42.pdf 32 x 24 in; plate-43.pdf 30 x 23 in; plate-44.pdf 16 x 23 in; plate-45.pdf 14 x 8 in; plate-46.pdf 20 x 28 in; plate-47.pdf 12 x 17 in; plate-50.pdf 26 x 13 in; plate-51.pdf 25 x 28 in; plate-52.pdf 23 x 10 in; plate-53.pdf 23 x 18 in; plate-55.pdf 28 x 32 in; plate-57.pdf 33 x 15 in). 1:63,900."
  }
 ]

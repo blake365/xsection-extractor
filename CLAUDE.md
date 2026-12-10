@@ -108,9 +108,11 @@ of a folio map whose sections are ruled on sheets of their own, and faults on
 scans and strips. `BSGX_VISION` picks the backend: `claude-cli`
 (default, runs `claude -p` with only the Read tool), `openrouter` (needs
 `OPENROUTER_API_KEY`), or `off`. `BSGX_VISION_MODEL` picks the model (default
-`sonnet`, or an OpenRouter id). Replies are cached under
-`~/bsg-cross/cache/vision/` by image + prompt + model, so reruns are free;
-changing the model re-asks. If the subscription's usage limit is hit, `check`
+`sonnet`, or an OpenRouter id) and `BSGX_VISION_EFFORT` the effort it is
+asked at (default `high`, pinned so that the account's own settings don't
+decide it). Replies are cached under `~/bsg-cross/cache/vision/` by image +
+prompt + model + effort, so reruns are free; changing the model or the
+effort re-asks. Only the replies are kept, not the images. If the subscription's usage limit is hit, `check`
 stops with "vision usage limit" and records nothing for that map; run it
 again after the reset. Don't edit pipeline code while a recheck is running.
 

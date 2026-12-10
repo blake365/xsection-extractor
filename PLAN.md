@@ -1860,3 +1860,19 @@ born-digital plates (SIM-3181, SIM-2901 B); plain sections not found
 - Not a change to any result, so made between Idaho's batches 4 and 5.
   Idaho's batch 1 has no count of vision calls: the images were being
   cleared while it ran, and the tool then still counted files.
+
+### 2026-12-09 (night, last): the vision effort is pinned
+
+- The pipeline's calls named a model (`sonnet`, which is
+  `claude-sonnet-5-5` today) and no effort, so they ran at whatever the
+  account's Claude Code settings said: high, with thinking on. Now
+  `claude -p --effort high` (`BSGX_VISION_EFFORT`), recorded in each reply.
+  Replies at high keep the cache key they had; another effort gets its own.
+- Is the model the weak link? Asked again what it returned on plates where
+  the pipeline found no section: on Bulletin 1062 it had boxed the section
+  and read its A, and on OF-91-147 it returned four lettered boxes; the
+  section reader lost both. On MF-2161, I-1947-C and I-1819 it boxed
+  drawings and read no letter. By how the line was found, over every
+  record: vision-read letters with a traced line, 76 pass and 47 review of
+  178 scan sections; OCR letters alone 0 of 16; a line laid by its length
+  1 of 24. A head-to-head with Opus on twenty maps is next (Blake).

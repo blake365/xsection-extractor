@@ -31,6 +31,14 @@ from .config import CACHE_DIR
 
 BACKEND = os.environ.get("BSGX_VISION", "claude-cli")
 MODEL = os.environ.get("BSGX_VISION_MODEL") or ("sonnet" if BACKEND == "claude-cli" else "google/gemini-2.5-flash")
+# How hard the model is asked to think (`claude -p --effort`). Pinned: left
+# unset, a call took whatever the account's own Claude Code settings said
+# (high, with thinking on, when every reply up to 2026-12-09 was made), and a
+# change there would have changed the answers with no record of it.
+EFFORT = os.environ.get("BSGX_VISION_EFFORT") or "high"
+# What a reply is cached under besides its image and prompt. Replies at "high"
+# keep the key they always had; another effort gets its own.
+_WHO = f"{BACKEND}:{MODEL}" + ("" if EFFORT == "high" else f":{EFFORT}")
 TIMEOUT_S = 240
 
 
@@ -100,7 +108,7 @@ MISSING = object()
 
 
 def _at(where: str, tag: str):
-    return CACHE_DIR / "vision" / "at" / hashlib.sha1(f"{where}:{tag}:{BACKEND}:{MODEL}".encode()).hexdigest()[:24]
+    return CACHE_DIR / "vision" / "at" / hashlib.sha1(f"{where}:{tag}:{_WHO}".encode()).hexdigest()[:24]
 
 
 def cached_at(where: str, tag: str):
@@ -120,7 +128,7 @@ def ask_image(png: bytes, prompt: str, at: tuple[str, str] | None = None):
     """Ask the vision model about one image; returns parsed JSON or None."""
     if not available():
         return None
-    key = hashlib.sha1(png + prompt.encode() + f"{BACKEND}:{MODEL}".encode()).hexdigest()[:24]
+    key = hashlib.sha1(png + prompt.encode() + _WHO.encode()).hexdigest()[:24]
     cache = CACHE_DIR / "vision" / f"{key}.json"
     index = _at(*at) if at else None
     if cache.exists():
@@ -145,7 +153,7 @@ def ask_image(png: bytes, prompt: str, at: tuple[str, str] | None = None):
         cache.with_suffix(".png").unlink(missing_ok=True)
         return None
     parsed = _extract_json(text)
-    cache.write_text(json.dumps({"backend": BACKEND, "model": MODEL, "cost_usd": cost, "raw": text,
+    cache.write_text(json.dumps({"backend": BACKEND, "model": MODEL, "effort": EFFORT, "cost_usd": cost, "raw": text,
                                  "parsed": parsed}))
     if parsed is not None:
         # The image was written for `claude -p` to read and is not looked at
@@ -192,7 +200,8 @@ def _claude_cli(png: bytes, prompt: str, path) -> tuple[str | None, float | None
     # tokens of context for a one-image question against 10,000 without
     # them, which is what spent a 5-hour window in the middle of a run.
     cmd = ["claude", "-p", f"Read the image file {path}. {prompt}", "--allowedTools", "Read", "--tools", "Read",
-           "--strict-mcp-config", "--disable-slash-commands", "--output-format", "json", "--model", MODEL]
+           "--strict-mcp-config", "--disable-slash-commands", "--output-format", "json", "--model", MODEL,
+           "--effort", EFFORT]
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT_S, cwd=str(path.parent))
         reply = json.loads(out.stdout)
