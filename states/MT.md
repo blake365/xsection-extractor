@@ -13,7 +13,7 @@ Montana has 340 maps with sections, 142 from the USGS; 62 of those have a
 listed plate and are not an older edition: 6 from 2000 on, 12 from 1980 to
 1999, 31 from 1950 to 1979 and 13 older.
 
-**Not finished: batches 1 to 4 of about 13 are in.**
+**Not finished: batches 1 to 7 of about 13 are in.**
 
 | | Maps | Sections found | Pass | Review | Fail | No line |
 |---|---|---|---|---|---|---|
@@ -21,6 +21,9 @@ listed plate and are not an older edition: 6 from 2000 on, 12 from 1980 to
 | Batch 2 (1993 to 2002) | 5 | 9 | 0 | 2 | 5 | 2 |
 | Batch 3 (1982 to 1992) | 5 | 2 | 0 | 1 | 1 | 0 |
 | Batch 4 (1976 to 1982) | 5 | 7 | 2 | 2 | 1 | 2 |
+| Batch 5 (1969 to 1972) | 5 | 25 | 3 | 1 | 12 | 9 |
+| Batch 6 (1964 to 1966) | 5 | 35 | 0 | 0 | 3 | 32 |
+| Batch 7 (1963 to 1964) | 5 | 16 | 2 | 5 | 3 | 6 |
 
 Batch 1's 18 count SIM-3413's four sections twice (below): 14 sections,
 8 pass, 3 review, by the better reading of each.
@@ -33,6 +36,9 @@ Batch 1's 18 count SIM-3413's four sections twice (below): 14 sections,
 | Batch 2 | 5 | 67 MB | 11.3 min | 132 |
 | Batch 3 | 7 | 73 MB | 5.9 min | 130 |
 | Batch 4 | 8 | 82 MB | 6.4 min | 271 |
+| Batch 5 | 15 | 80 MB | 19.5 min | 488 |
+| Batch 6 | 17 | 72 MB | 10.2 min | 395 |
+| Batch 7 | 13 | 42 MB | 9.4 min | 303 |
 
 ## Batches 1 and 2 (2026-12-10): 1993 to 2025
 
@@ -66,6 +72,29 @@ Scans. Three of batch 3's five maps gave nothing.
 | OF-77-350 (1977), Bob Marshall Wilderness, 1:125,000 | 1 | Nothing found. The log has "overly large image" from the renderer; the check went on and ended. |
 | OF-76-527 (1976), Cleveland Mountain, 1:48,000 | 1 | A is a review (r 0.944, 213 ft above the ground). C fails 780 m along. B has no line. Five polygons and one. |
 
+## Batches 5 to 7 (2026-12-10): 1963 to 1972
+
+Bulletins, Professional Papers and Water-Supply Papers, all scans. 5 pass
+and 6 are reviews of 76 found; 47 have no line, 28 of them one paper's.
+
+| Map | Files | What happened |
+|---|---|---|
+| PP 663-B (1972), Sun River Canyon, 1:48,000 | 5 | Thirteen records, none placed right: eight fail (five on lines between letters the vision model read) and five have no line. Sections on two plates, both lettered from A; three drawings with no letter were dropped. |
+| PP 726-A (1972), Great Falls aeromagnetic and gravity, 1:250,000 | 3 | A fails at the end of the search on a line of 218 km (r 0.90). A drawing with no letter was dropped. |
+| PP 665 (1971), east flank of the Elkhorn Mountains, 1:48,000 | 4 | **C, D and E pass** (r 0.995 to 0.999, RMSE 28 to 40 ft). B is a review 230 m along. One fails and one has no line. About half the polygons named. |
+| OF-70-333 (1970), north end of the Ruby Range, 1:24,000 | 2 | A fails at the end of the search. C, D and F have no line. |
+| Bulletin 1277 (1969), Gardiner area, 1:24,000 | 1 | A fails (r 0.84, 110 m along, 334 ft above the ground). 41 of 61 polygons named. |
+| PP 526-A (1966), Livingston coal field, 1:48,000 | 7 | A and B fail, one on a line laid by its length. One polygon and three. |
+| WSP 1550 (1965), damsites on the Flathead River, 1:9,600 | 4 | **Twenty-eight sections, none with a line.** Four plates of damsite plans, each lettered from A, with their sections beside them: no plate has a map face, and the log has 41 lines found on a plate with none. |
+| WSP 1576-F (1965), Fort Belknap Indian Reservation, 1:62,500 | 1 | A and B have no line. |
+| Bulletin 1141-P (1964), Cleveland quadrangle, Bearpaw Mountains, 1:31,680 | 1 | B and D have no line. A and C were not read. |
+| Bulletin 1149 (1964), Winnett and Mosby area, 1:63,360 | 3 | A fails at the end of the search. None of 55 polygons named. |
+| Bulletin 1181-B (1964), Rattlesnake quadrangle, Bearpaw Mountains, 1:31,680 | 1 | D is a review 160 m along (r 0.951). A fails on a line laid by its length. B and C have no line. |
+| PP 414-F (1964), Fort Peck area, 1:48,000 | 3 | A, D and E are reviews on low relief (92 to 303 ft); E's line is laid by its length and fits 370 m along. Two have no line. Drawn at 6.5 times vertical. |
+| Bulletin 1121-J (1963), Duck Creek Pass, 1:62,500 | 1 | A and B have no line. |
+| Bulletin 1151 (1963), Basin quadrangle, 1:48,000 | 7 | **D and E pass** (r 0.998 and 0.997). A and B fail on lines laid by their length. Few polygons named: 3 of 28 and 4 of 30 on the passes. |
+| I-367 (1963), Poplar quadrangle, 1:62,500 | 1 | A is a review 180 m along (r 0.988, RMSE 22 ft). Georeferenced from eight graticule labels the vision model read. |
+
 ## Seen and not fixed
 
 To work from when the state is done, with Washington's and Idaho's lists.
@@ -92,4 +121,20 @@ Marked *again* where they showed the same.
 - **Coal-section sheets**: OF-81-870 and OF-80-212 come with plates of
   coal sections, which are columns and not cross sections (batch 4). One
   review between them.
+- **Plans with no map face**: WSP 1550's 28 sections on four damsite plans
+  at 1:9,600 (batch 6). *Again* (Bulletin 969-F, Bulletin 1027-C): Blake's
+  word of 2026-12-10 is that a map that cannot be georeferenced is skipped
+  and says why. That one paper is 28 of Montana's 49 sections with no line
+  so far.
+- **Same letters on several plates**: PP 663-B, thirteen records and none
+  right (batch 5); WSP 1550. *Again.*
+- **Drawings found with no letter read are dropped**: PP 663-B (three),
+  PP 726-A, PP 414-F (two) (batches 5 and 7). *Again.*
+- **A line laid by its length**: five more, four fails and a review that
+  fits 370 m along (PP 526-A B, Bulletin 1181-B A, Bulletin 1151 A and B,
+  PP 414-F E). *Again.*
+- **No line on single-sheet quadrangle Bulletins of the 1960s**: Bulletin
+  1141-P, Bulletin 1121-J, WSP 1576-F, two each, and two of Bulletin
+  1181-B's four (batches 6 and 7). The letters on the map are not found.
+- **Passes with few polygons named**: Bulletin 1151 D and E (batch 7).
 
