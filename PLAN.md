@@ -2152,3 +2152,57 @@ mark of a finished check; maps that cannot be georeferenced skipped with a
 note; lines laid by length no longer laid; then whether a second model is
 asked where Sonnet's line does not pass.
 
+### 2026-12-10 (evening): large documents: the three checks that never ended, and a mark for a finished check
+
+Blake's two decisions of the afternoon, and what the three stuck checks
+turned out to be. Each was run alone with its stack written down every two
+minutes before anything was changed.
+
+- **Bulletin 944-C never ended because of one column.** A digit pass over
+  plate 14, a patterned mine map, read 6,692 numbers, and 6,634 of them
+  linked edge to edge into one "column" across the page; the axis fit is
+  cubic in a column's length. A column of over 1,500 numbers is now cut
+  into strips twice the column tolerance wide (`section._columns`);
+  shorter ones are as they were. The check ends in 12 minutes: four
+  sections, one a review (B, r 0.976).
+- **PP 478 failed on plates too big to render.** Three of its plates are
+  index maps at a fifth to two fifths of the paper's scale, laid out up to
+  197 by 161 in so that they measure at that scale; a whole-page picture
+  at 150 dpi is over the renderer's limit. The limit has an error of its
+  own (`raster.TooLarge`); legend boxes are not looked for on such a plate
+  and no map face in its pixels, each with a line in the log. The check
+  ends in 21 minutes: fifteen records, two reviews, seven fails, six with
+  no line.
+- **PP 152 was never stuck.** Alone and with its vision replies cached it
+  ends in 27 minutes: 37 records, one pass, two reviews. Its time is its
+  size: some 38 sections each looked for on twelve plates by several
+  methods, one of the plates laid out at 45 by 97 in. Nothing was changed
+  for it.
+- **A map's check says when it has finished** (`checks` in the database).
+  A check that is stopped leaves the row unfinished and its sections in
+  place; `release` holds every section of such a map out and lists them
+  (`SkippedUnfinishedSections`; SPEC.md §9), and `bsgx status` lists the
+  maps. A map checked before today has no row and is let through until the
+  recheck of every map gives it one. 53 maps have one now.
+- **A map that cannot be georeferenced is skipped and says why.** Kept to
+  publications of plans at 1:12,000 and larger whose section lines were
+  all found on plates with no map face: WSP 1550 (28 sections) and
+  Bulletin 1027-C (5) are skipped, their reason in `checks.note`, and
+  keep no sections. At smaller scales a plate with no face is a failure
+  to look into, and those sections stay as no line (my narrowing of
+  Blake's word; it can be widened).
+- The core set rechecked twice, after each change: 0 of 133 sections
+  changed.
+- 821 records on 248 maps: 218 pass, 170 review, 254 fail, 179 untraced.
+- **Not done** of what was proposed for large documents: a time limit for
+  a plate in place of one for a map (the three checks end without it);
+  leaving out plates NGMDB does not tag as a map or a section before any
+  vision call (PP 428: eighteen plates, 779 calls). NGMDB's per-sheet
+  types are in the database, one entry a sheet in order; whether they
+  line up with the plate files has not been counted.
+
+Next: lines laid by their length no longer laid (1 pass, 2 reviews and 40
+fails of 43 over three states); one sheet in two files read once; then
+whether a second model is asked where Sonnet's line does not pass. The
+release waits for those and a recheck of every map.
+

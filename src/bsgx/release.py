@@ -657,8 +657,17 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
     held: list[str] = []
     decisions = review.load()
     rejected: list[str] = []
+    # Maps whose last check was stopped before its end: the sections it had
+    # got to are not all the map has, and none of them is released (Blake,
+    # 2026-12-10). A map checked before checks were marked has no row and is
+    # let through; every map gets one at the recheck before a release.
+    unfinished_maps = {r["ngmdb_id"] for r in conn.execute("SELECT ngmdb_id FROM checks WHERE finished_at IS NULL")}
+    unfinished: list[str] = []
     for r in rows:
         rec = json.loads(Path(r["record_path"]).read_text())
+        if rec["ngmdb_id"] in unfinished_maps:
+            unfinished.append(f"ngmdb:{rec['ngmdb_id']}:{rec['label']}")
+            continue
         # A reviewer's verdict, while it still describes the section (review.py).
         rec["_review"] = review.standing(decisions, rec)
         if rec["_review"]["verdict"] == "reject":
@@ -678,6 +687,8 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         log(f"left out, rejected by a reviewer: {', '.join(sorted(rejected))}")
     if held:
         log(f"held out, no map unit identified on any polygon: {', '.join(sorted(held))}")
+    if unfinished:
+        log(f"held out, their map's check did not run to its end: {', '.join(sorted(unfinished))}")
     out.mkdir(parents=True, exist_ok=True)
     version = software_version()
     linker = Linker()
@@ -697,6 +708,7 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         "SkippedUnverifiedSections": skipped,
         "IncludesUnidentifiedSections": include_unidentified,
         "SkippedUnidentifiedSections": sorted(held),
+        "SkippedUnfinishedSections": sorted(unfinished),
         "DataLicence": f"{DATA_LICENCE}, with each section's Credit"
                        + ("" if not include_unverified else
                           "; NOT FOR DISTRIBUTION: includes sections whose source licence is unverified"),

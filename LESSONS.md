@@ -959,6 +959,25 @@
   real units, and dikes are small fills lying on their hosts. Marks come in
   hundreds per colour; slivers lie on nothing and share a colour with large
   fills.
+- "Never ends" was a cubic fit on one column. Numbers within 0.08 in of
+  each other's edge make a column, link by link, and a digit pass over a
+  patterned mine map read 6,692 numbers that linked into one column of
+  6,634 across the page (Bulletin 944-C, plate 14). The stack dump showed
+  one line for twelve minutes. Count what goes into a step before timing
+  it.
+- A check that was stopped twice can still be a check that finishes. PP 152
+  was stopped at 45 minutes on its first run and at the recheck of every
+  map; alone, with its vision replies cached, it ends in 27. Time a slow
+  map by itself before building anything for it.
+- A plate re-laid to the paper's scale can be too big to render. An index
+  map at a fifth of the scale is laid out 197 by 161 in, and a whole-page
+  picture of it at 150 dpi is over the renderer's limit (PP 478). Every
+  step that renders a whole plate can fail there, not one: the limit has
+  an error of its own (`raster.TooLarge`) and each caller says what it
+  does without the picture.
+- A map says when its check has finished (`checks` in the database). A
+  stopped check leaves sections that are whole in themselves and not all
+  the map has; nothing told them from a finished map's until this.
 
 ## Finding sections on new maps (Ozarks, Leadville)
 

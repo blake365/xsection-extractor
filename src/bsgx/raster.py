@@ -65,12 +65,30 @@ def page_print(page: pymupdf.Page) -> str:
     return _PAGE_PRINTS[key]
 
 
+class TooLarge(Exception):
+    """A page, or a clip of one, that is over the renderer's limit for one
+    picture at the size asked for.
+
+    A plate re-laid at several times its page is: PP 478 has index maps at a
+    fifth of the paper's scale, laid out 236 in wide so that they measure at
+    that scale, and one whole at 150 dpi is 2.5 GB. Whoever asked for the
+    picture decides what to do without it; nothing here makes a smaller one,
+    since the callers work in pixels at the size they asked for."""
+
+
 def render(page: pymupdf.Page, dpi: int, clip: pymupdf.Rect | None = None) -> np.ndarray:
-    """RGB pixels of a page (or a clip of it). Whole-page renders are memoised."""
+    """RGB pixels of a page (or a clip of it). Whole-page renders are memoised.
+    Raises TooLarge where the renderer will not make a picture that big."""
     key = (id(page.parent), page.parent.name, page.number, dpi) if clip is None else None
     if key and key in _RENDERS:
         return _RENDERS[key]
-    pix = pixmap(page, dpi=dpi, clip=clip, alpha=False, colorspace=pymupdf.csRGB)
+    try:
+        pix = pixmap(page, dpi=dpi, clip=clip, alpha=False, colorspace=pymupdf.csRGB)
+    except Exception as e:  # noqa: BLE001 - MuPDF's limit error, which pymupdf gives no class to name
+        if "large image" not in str(e).lower():
+            raise
+        r = clip or page.rect
+        raise TooLarge(f"{r.width / 72:.0f} x {r.height / 72:.0f} in at {dpi} dpi") from e
     arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)[:, :, :3]
     if key:
         if len(_RENDERS) > 6:
@@ -328,7 +346,12 @@ def swatch_boxes(page: pymupdf.Page, dpi: int = 150) -> list[tuple]:
     dark as linework. Boxes that touch each other (a correlation chart, a
     table) are one patch of another shape, and are left out. The fill colour
     is the box's middle without the symbol's ink."""
-    img = render(page, dpi)
+    try:
+        img = render(page, dpi)
+    except TooLarge as e:
+        # PP 478's whole check ended here, 29 minutes in, on a legend it didn't need.
+        print(f"  a plate of {e} is too large to render; no legend boxes are looked for on it")
+        return []
     ink = np.abs(img.astype(int) - _paper_colour(img)).sum(axis=2) > 60
     lab, _ = ndimage.label(ink)
     k = 72.0 / dpi

@@ -53,7 +53,7 @@ from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, g
                      to_nad83)
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
-from .raster import content_face, merge_words, ocr_words, render  # noqa: E402
+from .raster import TooLarge, content_face, merge_words, ocr_words, render  # noqa: E402
 from .section import add_located, axis_from_dict, find_sections, find_trace, labels, trace_label_pairs  # noqa: E402
 from .sources import sheet_files  # noqa: E402
 
@@ -471,7 +471,13 @@ def _face(pl: Plate, bounds: dict, scale: int, exclude: list, inside: list | Non
     finders.append(lambda: content_face(pl.page, expected))
     face = None
     for find in finders:
-        cand = find()
+        try:
+            cand = find()
+        except TooLarge as e:
+            # a plate re-laid at several times its page (raster.TooLarge): no
+            # face from its pixels, and the plate's labels are still to try
+            print(f"  {pl.name}: {e} is too large to render; no map face looked for in its pixels")
+            continue
         if not cand:
             continue
         quad = Polygon([cand["corners_pt"][k] for k in ("tl", "tr", "br", "bl")]).buffer(0.5 * IN)
@@ -626,6 +632,32 @@ def _resolve_letter(sec: dict, plates: list[Plate], taken: set[str]) -> str | No
     free = {l.letter for pl in plates for l in labels(pl.words)} - taken
     free = {L for L in free if any(trace_label_pairs(labels(pl.words), L) for pl in plates)}
     return free.pop() if len(free) == 1 else None
+
+
+UNPLACEABLE_SCALE = 12_000   # plans of deposits, mines and damsites: this scale and larger
+
+
+def _unplaceable(conn: sqlite3.Connection, ngmdb_id: int, m, plates_tried: list[str], n_plates: int, log) -> str:
+    """A map that cannot be georeferenced is skipped, and says why (Blake,
+    2026-12-10): its sections are not kept as sections with no line.
+
+    That is a publication of plans at 1:12,000 or larger (a mine, a deposit,
+    a damsite) whose section lines were found, each on a plate with no
+    neatline of the size the publication's bounds call for and no latitude
+    and longitude to fit: WSP 1550's four damsite plans gave 28 sections with
+    no line, Bulletin 1027-C's dolomite deposit five. At smaller scales a
+    plate with no face is a failure to look into, and its sections stay."""
+    n = 0
+    for (path,) in conn.execute("SELECT record_path FROM sections WHERE ngmdb_id = ?", (ngmdb_id,)).fetchall():
+        for f in (Path(path), Path(path).with_suffix(".png")):
+            f.unlink(missing_ok=True)
+        n += 1
+    conn.execute("DELETE FROM sections WHERE ngmdb_id = ?", (ngmdb_id,))
+    note = (f"cannot be georeferenced: at 1:{m['scale']:,}, section lines were found on {len(plates_tried)} of its "
+            f"{n_plates} plate(s) ({', '.join(plates_tried)}) and none has a map face or latitude and longitude "
+            f"labels that fit; {n} section(s) found and not kept")
+    log(f"skipped: {note}")
+    return note
 
 
 def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s: dict) -> None:
@@ -1094,6 +1126,12 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             for stale in (Path(path), Path(path).with_suffix(".png")):
                 stale.unlink(missing_ok=True)
         conn.execute("DELETE FROM sections WHERE ngmdb_id = ?", (ngmdb_id,))
+        # The check has begun and not ended. It is marked ended only at the
+        # foot of this function: stopped before then (a time limit, the vision
+        # usage limit, an error), the map keeps the sections it had got to
+        # and says they are not all of it (db.py, `checks`).
+        conn.execute("INSERT OR REPLACE INTO checks (ngmdb_id, started_at, finished_at, note) "
+                     "VALUES (?, datetime('now'), NULL, NULL)", (ngmdb_id,))
         conn.commit()
     plates = load_plates(conn, ngmdb_id, bounds, m["scale"], log=log)
     fixes = review.load()
@@ -1206,6 +1244,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         found = [(pl, s) for pl, s in found if s["label"] == only]
 
     faces: dict[int, dict | None] = {}
+    faceless: set[str] = set()     # plates a section's line was found on, with no map face round it
     legends: dict[int, list] = {}
     # What printed labels say each fill colour is, over all the map's vector
     # sections: sections lump units, so several legend units share a colour,
@@ -1431,6 +1470,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                             if better:
                                 faces[key] = gfit
             face = faces[key]
+            if not face and not placed:
+                faceless.add(tpl.name)
             if not face and not placed and id(tpl) not in barred:
                 # A line on a plate with no map to it: look again without that
                 # plate. Bulletin 1142-F's C found one on a sheet of columnar
@@ -1676,4 +1717,10 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         )
         conn.commit()
         records.append(record)
+    if only is None:
+        note = None
+        if not records and faceless and not any(faces.values()) and m["scale"] <= UNPLACEABLE_SCALE:
+            note = _unplaceable(conn, ngmdb_id, m, sorted(faceless), len(plates), log)
+        conn.execute("UPDATE checks SET finished_at = datetime('now'), note = ? WHERE ngmdb_id = ?", (note, ngmdb_id))
+        conn.commit()
     return records

@@ -153,6 +153,15 @@ def status(area: str = typer.Option(None, help="Limit to one area slug.")):
     for r in rows:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
     print("\n" + ", ".join(f"{k}: {v}" for k, v in sorted(counts.items())))
+    # maps whose check was stopped before its end, and maps skipped with a reason
+    marked = conn.execute(
+        """SELECT c.*, m.series FROM checks c JOIN maps m USING (ngmdb_id)
+           WHERE (c.finished_at IS NULL OR c.note IS NOT NULL)
+             AND (? IS NULL OR c.ngmdb_id IN (SELECT ngmdb_id FROM area_maps WHERE area = ?))
+           ORDER BY m.series""", (area, area)).fetchall()
+    for r in marked:
+        print(f"{r['series'][:34]:34} " + (f"skipped: {r['note']}" if r["note"] else
+                                           f"check begun {r['started_at']} and not finished: its sections are held out of a release"))
 
 
 @app.command()

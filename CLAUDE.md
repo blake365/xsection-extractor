@@ -82,8 +82,11 @@ way the pipeline reads a plate, with a pass or a review on each; rechecking
 every map after every change stopped being possible at 160 maps (Blake,
 2026-12-09). Every map is rechecked before a release is rebuilt, which is
 where a regression outside the core set shows. A check that fails partway
-leaves its map with no sections in the database (`gone` in the list) until
-that map is checked again.
+leaves its map with the sections it had got to, and marked as not finished
+(`checks` in the database; `bsgx status` lists such maps): `release` holds
+all of that map's sections out until a check of it runs to its end. A map
+of plans at 1:12,000 or larger whose section lines are all on plates with
+no map face is skipped, with why in the same table, and keeps no sections.
 
 `bsgx review` (`review.py`, `reviewui.py`, `review.html`) is how a person
 decides on a section: accept or reject it, draw its line on a map, or shift

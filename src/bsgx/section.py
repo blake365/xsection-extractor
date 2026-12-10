@@ -226,6 +226,34 @@ def _round_tick(v: float) -> bool:
     return False
 
 
+COLUMN_MOST = 1500        # numbers in one column before it is cut into strips
+COLUMN_STRIP = 0.16 * IN  # twice the tolerance that makes a column
+
+
+def _columns(nums: list, edge: int) -> list[list]:
+    """Numbers standing in a column: one edge within 0.08 in of the next's.
+
+    Where numbers are dense that chains across the page: a digit pass over a
+    patterned mine map (Bulletin 944-C, plate 14) read 6,692 "numbers", 6,634
+    of them one column, and the fit below is cubic in a column's length, so
+    the check never ended. So long a column is cut into strips twice the
+    tolerance wide, each overlapping the next by half, which hold any real
+    axis whole. A strip still that long is no axis and is left out."""
+    out = []
+    for column in _cluster(nums, key=lambda nv: nv[0][edge], tol=0.08 * IN):
+        if len(column) <= COLUMN_MOST:
+            out.append(column)
+            continue
+        xs = np.array([nv[0][edge] for nv in column], dtype=float)
+        x = float(xs.min())
+        while x <= xs.max():
+            strip = [column[k] for k in np.flatnonzero((xs >= x) & (xs < x + COLUMN_STRIP))]
+            if 3 <= len(strip) <= COLUMN_MOST:
+                out.append(strip)
+            x += COLUMN_STRIP / 2
+    return out
+
+
 def find_axes(words: list, min_span: float = 0.5 * IN) -> list[Axis]:
     """Vertical runs of evenly spaced numbers whose value falls as y grows, at
     least `min_span` from top tick to bottom (half an inch on a whole page,
@@ -235,7 +263,7 @@ def find_axes(words: list, min_span: float = 0.5 * IN) -> list[Axis]:
     axes: list[Axis] = []
     seen: set[frozenset] = set()
     for edge in (2, 0):  # right-aligned tick labels, then left-aligned ones
-        for column in _cluster(nums, key=lambda nv: nv[0][edge], tol=0.08 * IN):
+        for column in _columns(nums, edge):
             if len(column) < 3:
                 continue
             # as depths under a SEA LEVEL label first: the longer axis is the

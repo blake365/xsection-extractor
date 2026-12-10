@@ -573,8 +573,11 @@ title), `Year`, `MapScale`, `LengthMeters`, `QAStatus`, `Licence`,
 
 `manifest.json`: spec version, release date, software version, counts by QA
 status, the list of licences, the release's own licence, how many sections
-were skipped for an unverified licence, and the `SectionUID`s held out for
-having no identified unit (`SkippedUnidentifiedSections`).
+were skipped for an unverified licence, the `SectionUID`s held out for
+having no identified unit (`SkippedUnidentifiedSections`), and those held
+out because the extraction of their source map was stopped before it had
+read the whole map (`SkippedUnfinishedSections`): a release holds every
+section found on a map or none of them.
 
 ## 10. Provenance, extraction and QA
 

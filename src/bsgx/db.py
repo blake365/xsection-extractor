@@ -53,6 +53,17 @@ CREATE TABLE IF NOT EXISTS sections (
     updated_at   TEXT DEFAULT (datetime('now')),
     PRIMARY KEY (ngmdb_id, sha256, label)
 );
+
+-- One row a map: whether its last whole check ran to its end. A check that is
+-- stopped (tools/recheck.py's time limit, the vision usage limit, an error)
+-- leaves `finished_at` empty, and the sections it had got to are then not all
+-- the map has: a release leaves them out.
+CREATE TABLE IF NOT EXISTS checks (
+    ngmdb_id     INTEGER PRIMARY KEY,
+    started_at   TEXT NOT NULL,
+    finished_at  TEXT,
+    note         TEXT              -- why a map that ran to its end has no section: "cannot be georeferenced: ..."
+);
 """
 
 

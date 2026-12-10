@@ -15,8 +15,11 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 624 records, 185 pass, 133 need review, 131 have no trace and 175 fail
-(2026-12-10, every map rechecked: PP 152's check, still stopped at 45
+Of 821 records, 218 pass, 170 need review, 179 have no trace and 254 fail
+(2026-12-10 in the evening, with Montana's 62 maps in, which are in
+`states/MT.md` and not below, the three checks that never ended now ending,
+and two publications of plans skipped as not to be georeferenced. Before
+Montana, 624 records, 185, 133, 131 and 175, every map rechecked: PP 152's check, still stopped at 45
 minutes, got as far as nineteen records, and OF-93-715 B, a fail on a line
 laid by its length, has no line. It was 605, 184, 132, 122 and 167 on
 2026-12-09 at night, with Idaho's 58 maps and 170 records in, which are in
