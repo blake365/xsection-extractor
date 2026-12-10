@@ -9,7 +9,7 @@ to 1979 and 13 older. Every batch is a first run. Each map gets a line from
 the log and the numbers; the check plots of the passes and reviews were
 looked at, the plates were not, and printed sections are not counted.
 
-Idaho has 360 maps with sections, 102 from the USGS.
+Idaho has 360 maps with sections, 101 from the USGS.
 
 | | Maps | Found | Pass | Review | Fail | No line |
 |---|---|---|---|---|---|---|
@@ -17,6 +17,10 @@ Idaho has 360 maps with sections, 102 from the USGS.
 | Batch 2 (1991 to 1996) | 5 | 7 | 2 | 1 | 3 | 1 |
 | Batch 3 (1989 to 1990) | 5 | 5 | 0 | 0 | 0 | 5 |
 | Batch 4 (1983 to 1989) | 5 | 9 | 4 | 1 | 3 | 1 |
+| Batch 5 (1968 to 1983) | 5 | 7 | 3 | 2 | 1 | 1 |
+| Batch 6 (1964 to 1967) | 5 | 26 | 9 | 5 | 8 | 4 |
+| Batch 7 (1963) | 5 | 8 | 4 | 2 | 2 | 0 |
+| Batch 8 (1959 to 1963) | 5 | 17 | 1 | 2 | 7 | 7 |
 
 ## What a batch costs
 
@@ -26,6 +30,10 @@ Idaho has 360 maps with sections, 102 from the USGS.
 | Batch 2 | 5 | 76 MB | 11.6 min | 185 |
 | Batch 3 | 5 | 126 MB | 4.3 min | 98 |
 | Batch 4 | 8 | 150 MB | 13.4 min | 262 |
+| Batch 5 | 9 | 54 MB | 3.6 min | 183 |
+| Batch 6 | 23 | 204 MB | 29.0 min, most of it PP 478, whose check then failed | 489 |
+| Batch 7 | 9 | 41 MB | 3.7 min | 146 |
+| Batch 8 | 69 | 108 MB | 52.0 min, most of it Bulletin 1055-H's 47 plates | 1,088 |
 
 ## Batches 1 to 4 (2026-12-09): 1983 to 2012
 
@@ -47,6 +55,36 @@ Idaho has 360 maps with sections, 102 from the USGS.
 | I-1509-A (1986), Wallace 1 x 2 degree, 1:250,000 | 2 | **B passes** at this scale's limits (r 0.963, RMSE 406 ft, 410 m along a line of 125 km). A fails. |
 | MR-72 (1984), phosphate resources, 1:24,000 | 3 | **A and C pass** (r 0.995 and 0.998), five or six slivers each. D fails 370 m along. |
 | I-1450 (1983), Cotterel Mountains and northern Raft River, 1:48,000 | 1 | A fails on a line laid by its length. B has no line. |
+
+## Batches 5 to 8 (2026-12-09): 1959 to 1983
+
+Bulletins and Professional Papers, the kind Washington passed 9 of 83 on.
+Here 17 pass and 11 are reviews of 58 found.
+
+| Map | Plates | What happened |
+|---|---|---|
+| OF-83-599 (1983), 1:24,000 | 1 | A is a review (r 0.970, RMSE 214 ft). One polygon. |
+| PP 1049-A (1979), Lemhi Pass thorium district, 1:31,680 | 2 | A fails on a line from OCR letters, at the end of the search. |
+| OF-79-1283 (1979), Hawley Creek phosphate, 1:20,000 | 2 | B has no line. |
+| PP 646-D (1970), aeromagnetic data, 1:125,000 | 2 | **A and B pass** at this scale's limits (r 0.956 and 0.932, RMSE 285 and 229 ft). |
+| PP 344-E (1968), Belt Series around Snow Peak, 1:48,000 | 2 | **B passes** (r 0.979). A is a review. |
+| Bulletin 1217 (1967), Stewart Flat quadrangle, 1:24,000 | 1 | **A, D and E pass** (r 0.988 to 0.996). B and C are reviews. |
+| Bulletin 1205 (1966), Garns Mountain quadrangle, 1:31,680 | 1 | **B and D pass** (r 0.997 and 0.995). A and C are reviews (RMSE 188 and 171 ft). Over a hundred polygons each. |
+| PP 478 (1965), Coeur d'Alene district, 1:24,000 | 10 | **The check failed** after 29 minutes: "overly large image" on rendering one plate. Nothing recorded. |
+| Bulletin 1153 (1964), Georgetown Canyon-Snowdrift Mountain, 1:24,000 | 4 | Seventeen records on plates lettered alike: A to F each two or three times, G and H once. **A, C, D and E pass once each**, B is a review once; the other readings of those letters fail or have no line. |
+| Bulletin 1181-G (1964), petrographic cross section of the Idaho batholith, 1:250,000 | 1 | A fails. |
+| Bulletin 1121-G (1963), American Falls quadrangle, 1:62,500 | 1 | A is a review at r 0.976, 260 m along. |
+| Bulletin 1141-K (1963), Clark Fork quadrangle, 1:62,500 | 1 | **A, B, C and D all pass** (r 0.991 to 0.998, RMSE 76 to 97 ft). |
+| Bulletin 1142-A (1963), Twin Crags quadrangle, 1:24,000 | 1 | A is a review (r 0.994, RMSE 184 ft). |
+| PP 344-B, C and D (1963), Belt Series and Idaho batholith, 1:48,000 | 7 | Four sections fail and one has no line. Lines from letters, 270 to 800 m along. |
+| OF-62-120 (1962), Quaternary geology of the Bellevue area, 1:48,000 | 12 | Nothing found on twelve plates. |
+| Bulletin 1126 (1962), Lemhi Pass thorium deposits, 1:24,000 | 6 | Five records, A three times, none with a line. |
+| Bulletin 1081-F (1961), southern Lemhi Range, 1:62,500 | 1 | **A passes** (r 0.995). B and D are reviews, G has no line. |
+| Bulletin 1055-H (1959), Goose Creek district, 1:63,900 | 47 | Five records on 47 plates, all fail. 50 minutes and about 900 vision calls. |
+
+Where a Bulletin is one sheet with its sections under a quadrangle map, it
+does well: 1141-K, 1217, 1205 and 1081-F give 10 passes and 6 reviews of 17.
+Where it is many plates, it does not.
 
 ## Seen and not fixed
 
@@ -72,3 +110,13 @@ To work from when the state is done, with Washington's list
   I-1509-A one pass of two, I-1819 nothing (batches 2 and 4). *Again.*
 - **A line laid by its length** was right once (OF-96-537 A) and wrong
   once (I-1450 A). In Washington it was wrong three times of three.
+- **A plate too large to render fails the whole map**: PP 478, "overly
+  large image", after 29 minutes (batch 6). New.
+- **Same letters on several plates**: Bulletin 1153 gives seventeen
+  records for eight letters, Bulletin 1126 three As with no line (batches
+  6 and 8). *Again*, and the commonest thing in old publications. Keeping
+  each to its own plate (fixed after Washington) is not enough: which
+  plate is the map with those lines still has to be told.
+- **A publication of many plates**: Bulletin 1055-H, 47 plates, 50 minutes
+  and about 900 vision calls for five fails; OF-62-120, twelve plates and
+  nothing (batch 8). *Again* (OF-75-625).
