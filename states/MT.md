@@ -13,7 +13,7 @@ Montana has 340 maps with sections, 142 from the USGS; 62 of those have a
 listed plate and are not an older edition: 6 from 2000 on, 12 from 1980 to
 1999, 31 from 1950 to 1979 and 13 older.
 
-**Not finished: batches 1 to 7 of about 13 are in.**
+**Not finished: batches 1 to 10 of 13 are in.**
 
 | | Maps | Sections found | Pass | Review | Fail | No line |
 |---|---|---|---|---|---|---|
@@ -24,6 +24,9 @@ listed plate and are not an older edition: 6 from 2000 on, 12 from 1980 to
 | Batch 5 (1969 to 1972) | 5 | 25 | 3 | 1 | 12 | 9 |
 | Batch 6 (1964 to 1966) | 5 | 35 | 0 | 0 | 3 | 32 |
 | Batch 7 (1963 to 1964) | 5 | 16 | 2 | 5 | 3 | 6 |
+| Batch 8 (1960 to 1962) | 4 | 15 | 4 | 0 | 6 | 5 |
+| Batch 9 (1957 to 1963) | 5 | 26 | 3 | 6 | 9 | 8 |
+| Batch 10 (1952 to 1956) | 5 | 7 | 0 | 1 | 5 | 1 |
 
 Batch 1's 18 count SIM-3413's four sections twice (below): 14 sections,
 8 pass, 3 review, by the better reading of each.
@@ -39,6 +42,9 @@ Batch 1's 18 count SIM-3413's four sections twice (below): 14 sections,
 | Batch 5 | 15 | 80 MB | 19.5 min | 488 |
 | Batch 6 | 17 | 72 MB | 10.2 min | 395 |
 | Batch 7 | 13 | 42 MB | 9.4 min | 303 |
+| Batch 8 | 8 | 35 MB | 8.4 min | 196 |
+| Batch 9 | 34 | 165 MB | 41.5 min, most of it PP 428's eighteen plates | 779 |
+| Batch 10 | 20 | 71 MB | 15.6 min | 330 |
 
 ## Batches 1 and 2 (2026-12-10): 1993 to 2025
 
@@ -95,6 +101,28 @@ and 6 are reviews of 76 found; 47 have no line, 28 of them one paper's.
 | Bulletin 1151 (1963), Basin quadrangle, 1:48,000 | 7 | **D and E pass** (r 0.998 and 0.997). A and B fail on lines laid by their length. Few polygons named: 3 of 28 and 4 of 30 on the passes. |
 | I-367 (1963), Poplar quadrangle, 1:62,500 | 1 | A is a review 180 m along (r 0.988, RMSE 22 ft). Georeferenced from eight graticule labels the vision model read. |
 
+## Batches 8 to 10 (2026-12-10): 1952 to 1963
+
+More Bulletins and Professional Papers. 7 pass and 7 are reviews of 48
+found. Batch 8 added four maps, not five.
+
+| Map | Files | What happened |
+|---|---|---|
+| Bulletin 1111-G (1962), Otter Creek quadrangle, 1:62,500 | 5 | **B and C pass** on low ground (r 0.978 and 0.974, RMSE 30 and 18 ft); C is one polygon. Three fail, two of them on lines between OCR letters, and one has no line. Sections on three plates, each lettered from A. |
+| Bulletin 1081-E (1961), Lloyd quadrangle, Bearpaw Mountains, 1:31,680 | 1 | A fails at the end of the search. B and C have no line. |
+| Bulletin 1111-F (1961), Bonner quadrangle, 1:62,500 | 1 | **A and D pass** (r 0.991 and 0.982, RMSE 130 and 170 ft). B fails in place (r 0.82, 342 ft above the ground). C has no line. |
+| Bulletin 1081-C (1960), Maddux quadrangle, Bearpaw Mountains, 1:31,680 | 1 | A fails on a line between OCR letters. B has no line. |
+| PP 428 (1963), Jefferson City quadrangle, 1:48,000 | 18 | **D passes** (r 0.992). A is a review, 198 ft above the ground. Three fail on lines laid by their length and one has no line. Eighteen plates, sections on the first; the log has twenty lines found on plates with no map face. |
+| PP 296 (1959), Glacier National Park and the Flathead region, 1:125,000 | 4 | A and B are reviews (r 0.928 and 0.892; B 450 m along and 970 ft high). Three fail, three have no line. Sections on two plates, both lettered from A. |
+| Bulletin 1042-N (1958), part of the Townsend Valley, 1:48,000 | 1 | B is a review 380 m along (r 0.965). A was not read. |
+| Bulletin 1021-L (1957), east and southeast of Livingston, 1:24,000 | 4 | Nothing found. |
+| PP 292 (1957), southern Elkhorn Mountains, 1:31,250 | 7 | **A and B pass** on plate 3 (r 0.983 and 0.997). C and a second B, on another plate, are reviews. Three fail and four have no line. Sections on five plates, three of them lettered from A; a drawing read as a second A was dropped. |
+| Bulletin 1027-J (1956), Stanford and Hobson area, 1:62,500 | 4 | A has no line. |
+| Bulletin 1027-M (1956), western Mineral County, 1:62,500 | 4 | A is a review on a line laid by its length (r 0.966), put along the end of it. |
+| Bulletin 1026 (1955), Bighorn Canyon and Hardin area, 1:62,500 | 8 | Three fail at the end of the search, two As among them from two plates. |
+| Bulletin 988-G (1953), Free Enterprise mine, 1:12,000 | 3 | Nothing found. |
+| OF 52-82 (1952), Nashua quadrangle, 1:48,000 | 1 | B and F fail at the end of the search. Three and five polygons. |
+
 ## Seen and not fixed
 
 To work from when the state is done, with Washington's and Idaho's lists.
@@ -137,4 +165,15 @@ Marked *again* where they showed the same.
   1141-P, Bulletin 1121-J, WSP 1576-F, two each, and two of Bulletin
   1181-B's four (batches 6 and 7). The letters on the map are not found.
 - **Passes with few polygons named**: Bulletin 1151 D and E (batch 7).
+- **A line laid by its length**, six more: five fails and a review (PP
+  428's three, PP 296, PP 292, OF 52-82 F; Bulletin 1027-M A the review).
+  Eleven in Montana so far: nine fails and two reviews.
+- **Lines between letters read by OCR alone** fail every time: Bulletin
+  1111-G (two), Bulletin 1081-C, PP 296, PP 292, Bulletin 1026 (batches 8
+  to 10). *Again*: 0 of 12 over Washington and Idaho.
+- **Same letters on several plates**: Bulletin 1111-G, PP 296, PP 292,
+  Bulletin 1026 (batches 8 to 10). *Again.*
+- **A publication of many plates**: PP 428, eighteen plates and most of
+  batch 9's 41 minutes and 779 vision calls, for sections that are all on
+  the first. *Again.*
 
