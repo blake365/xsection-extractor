@@ -1999,3 +1999,37 @@ Every scan section corrected by hand is also truth for
 
 Next: Blake's review pass with the page as it is; what it finds decides
 whether steps 2 and 3 are worth more than fixing the pipeline.
+
+### 2026-12-10 (later): a reviewer names polygons
+
+Blake can't review today; the first of the editing steps was built in the
+meantime, with the recheck of every map and the release to follow it.
+
+- **A name is a point on the drawing, in page points**, kept among an
+  entry's corrections (`names`): which unit the rock there is, or that
+  what is there is not rock. `check` gives the polygon under the point
+  that name (`symbol_how` `reviewer`) or drops it, on framed sections and
+  on folio strips, and writes to the record which points fell in no
+  polygon (`reviewer_names`). The smallest polygon that holds the point
+  takes it, since a unit that surrounds another is traced round the
+  outside and covers it. A name does not pass to other polygons of the
+  same colour; that is a choice to revisit once names exist.
+- **Every record carries the map's whole legend** (`legend`), to pick a
+  unit from; before, only the units a section used. A symbol the legend
+  lacks can be typed.
+- **In the page**: click a polygon and type its unit (key n), or press
+  "name" beside a unit and click each polygon that is one; "strike what is
+  not rock" works the same way. The reviewer's points are drawn on the
+  section and a name can be taken off. Saving runs the check, as for a
+  line. A geology verdict saved with new names is tied to the polygons
+  once the check has put the names on, unless one fell in no polygon.
+- SPEC.md first: `UnitAssignment` `named by a reviewer` (§10.2, §10.5).
+- Tried on PP 413 C (a polygon named, one struck, a point off the drawing
+  reported as missed) and Folio GF-86 S1 (a strip, whose points go
+  through the strip's own frame), then taken off again. The core set
+  rechecked with nothing saved: 0 of 127 sections changed but the two
+  tried, back as they were. Records are otherwise the same, with `legend`
+  added; those outside the core set get it at the recheck of every map.
+- Not done: lines and vertices (steps 2 and 3 of the log above, now the
+  next two); the legend itself can't be corrected in the page.
+

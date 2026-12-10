@@ -147,7 +147,8 @@ left out, or credited differently, please open an issue.
 7. **Review.** `bsgx review` is a local page where a person accepts or
    rejects a section, draws a line the pipeline could not find, or corrects a
    misread height, with the check rerun as they go. It shows the unit
-   polygons over the printed drawing and takes a separate verdict on them.
+   polygons over the printed drawing, takes a separate verdict on them, and
+   lets a person name a polygon or strike one that is not rock.
 
 Some small labels (folio legends, end letters on old scans) are read by a
 vision model. Its answers are cached, and anything it reads is still subject

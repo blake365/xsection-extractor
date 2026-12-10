@@ -88,12 +88,15 @@ def applied(rec: dict) -> dict:
     rv = (rec.get("scales") or {}).get("reviewer") or {}
     return review.corrections({"corrections": {
         "line_lonlat": (rec.get("trace") or {}).get("line_lonlat_nad83"),
-        "shift_ft": rv.get("shift_ft"), "vertical_scale": rv.get("vertical_scale")}})
+        "shift_ft": rv.get("shift_ft"), "vertical_scale": rv.get("vertical_scale"),
+        "names": (rec.get("reviewer_names") or {}).get("points")}})
 
 
 def _same_fix(a: dict, b: dict) -> bool:
     if abs(a.get("shift_ft", 0.0) - b.get("shift_ft", 0.0)) > 0.05 or \
             abs(a.get("vertical_scale", 1.0) - b.get("vertical_scale", 1.0)) > 1e-6:
+        return False
+    if (a.get("names") or []) != (b.get("names") or []):
         return False
     la, lb = a.get("line_lonlat"), b.get("line_lonlat")
     if (la is None) != (lb is None):
@@ -405,6 +408,60 @@ def to_drawing(rec: dict):
     return None
 
 
+def view_page(rec: dict):
+    """Two functions between a place on the page (points, the coordinates a
+    reviewer's names are kept in) and the same place on the picture the review
+    page shows: page to picture, picture to page. They are the same thing for
+    a framed section, whose picture is the page; a folio strip's picture is
+    the strip straightened. The first returns None for a place off a strip."""
+    s = rec.get("section") or {}
+    if s.get("surface_method") == "folio_strip" and s.get("trace_pt") and s.get("sealevel_pt"):
+        from .folio import strip_place, strip_point
+
+        w, h = _strip_shape(s, STRIP_DPI)
+        mirror = _strip_mirrored(s)
+
+        def to_picture(x, y):
+            tf = strip_place(s, x, y)
+            return None if tf is None else [(1 - tf[0] if mirror else tf[0]) * (w - 1), tf[1] * (h - 1)]
+
+        def to_page(c, r):
+            t = c / (w - 1)
+            x, y = strip_point(s, 1 - t if mirror else t, r / (h - 1))
+            return [float(x), float(y)]
+        return to_picture, to_page
+    return (lambda x, y: [x, y]), (lambda x, y: [x, y])
+
+
+def names_shown(rec: dict, entry: dict | None) -> list[dict]:
+    """The reviewer's names for a section, each with where it is on the
+    picture (`v`), whether the record was made with it, and whether it fell
+    in no polygon then."""
+    to_picture, _ = view_page(rec)
+    done = rec.get("reviewer_names") or {}
+    made, missed = done.get("points") or [], set(done.get("missed") or [])
+    out = []
+    for n in review.corrections(entry).get("names") or []:
+        v = to_picture(*n["at"])
+        k = made.index(n) if n in made else None
+        out.append(n | {"v": [round(float(a), 2) for a in v] if v else None, "applied": k is not None,
+                        "missed": k in missed})
+    return out
+
+
+def names_given(rec: dict, names: list | None) -> list[dict]:
+    """Names as the page sends them, for the decisions file: a name already
+    saved keeps its place on the page (`at`); a new one is placed from where
+    it was clicked on the picture (`v`)."""
+    _, to_page = view_page(rec)
+    out = []
+    for n in names or []:
+        at = n.get("at") or (to_page(float(n["v"][0]), float(n["v"][1])) if n.get("v") else None)
+        if at:
+            out.append({"at": at, "symbol": n.get("symbol"), "not_rock": bool(n.get("not_rock"))})
+    return out
+
+
 def geology_stats(rec: dict) -> dict:
     """A section's polygons in a few numbers, for the list."""
     if "_geology" not in rec:
@@ -569,6 +626,9 @@ def detail(rec: dict, entries: list, areas: dict, recs: dict) -> dict:
                     "rect": [round(v, 1) for v in rect]} if rect else None,
         "has_plot": Path(rec["_path"]).with_suffix(".png").exists(),
         "view": geology(rec),
+        "names": names_shown(rec, entry),
+        # every unit of the map's legend, to name a polygon from (records made before 2026-12-10 lack it)
+        "legend": rec.get("legend"),
     }
 
 
@@ -578,10 +638,11 @@ def _bounds(rec: dict) -> dict | None:
     return dict(m) if m else None
 
 
-def start_check(rec: dict) -> str:
+def start_check(rec: dict, geology_given: bool = False) -> str:
     """Run `bsgx check` on the section's map in the background, so the
     corrections just saved are applied. One section of a quadrangle map; the
-    whole sheet for a folio, whose strips are read together."""
+    whole sheet for a folio, whose strips are read together. `geology_given`
+    says a geology verdict was saved with them (see `_verdict_on_names`)."""
     job = f"{rec['ngmdb_id']}-{int(time.time() * 1000)}"
     exe = shutil.which("bsgx")
     cmd = ([exe] if exe else [shutil.which("uv") or "uv", "run", "bsgx"]) + ["check", "--id", str(rec["ngmdb_id"])]
@@ -596,8 +657,26 @@ def start_check(rec: dict) -> str:
     # at-fork handler closes its SQLite handles and dies doing it. (Python's
     # own descriptors aren't inheritable, so nothing leaks.)
     proc = subprocess.Popen(cmd, stdout=open(log, "w"), stderr=subprocess.STDOUT, env=env, close_fds=False)
-    _jobs[job] = {"proc": proc, "log": log, "ngmdb_id": rec["ngmdb_id"], "started": time.time()}
+    _jobs[job] = {"proc": proc, "log": log, "ngmdb_id": rec["ngmdb_id"], "started": time.time(),
+                  "geology_of": dict(rec) if geology_given else None}
     return job
+
+
+def _verdict_on_names(old: dict) -> None:
+    """A geology verdict saved along with new names was given on the polygons
+    with those names on them, which only exist once the check has run. Tie it
+    to them now, unless a name fell in no polygon: then the reviewer did not
+    get what they judged, and the verdict waits for another look."""
+    entries = review.load()
+    entry = review.find_for(entries, old)
+    if not entry or not (entry.get("geology") or {}).get("verdict"):
+        return
+    for rec in records(db.connect()).values():
+        if review.find_for(entries, rec) is entry:
+            if not (rec.get("reviewer_names") or {}).get("missed"):
+                entry["geology"]["seen"] = review.geology_fingerprint(rec)
+                review.save(entries)
+            return
 
 
 def job_state(job: str) -> dict:
@@ -613,6 +692,8 @@ def job_state(job: str) -> dict:
     for k in [k for k in _turned if k[0] == j["ngmdb_id"]]:
         del _turned[k]
     ok = code == 0 and "Traceback" not in text
+    if ok and j.get("geology_of"):
+        _verdict_on_names(j.pop("geology_of"))
     return {"state": "done" if ok else "failed",
             "log": tail or (f"bsgx check ended with code {code} and printed nothing" if not ok else "")}
 
@@ -694,6 +775,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(attempt(rec, line, shift, vs))
             if url.path == "/api/decide":
                 fixes = {"line_lonlat": line, "shift_ft": shift, "vertical_scale": vs}
+                had = review.find_for(entries, rec)
+                # the page sends its names; a page that sends none (no polygons shown) leaves what is saved
+                fixes["names"] = names_given(rec, body["names"]) if "names" in body else \
+                    review.corrections(had).get("names")
                 before = review.corrections(review.find_for(entries, rec))
                 tried = attempt(rec, line, shift, vs)
                 if tried["status"] == "error":
@@ -710,7 +795,7 @@ class Handler(BaseHTTPRequestHandler):
                 job = None
                 if not _same_fix(review.corrections(entry), before) or \
                         not _same_fix(review.corrections(entry), applied(rec)):
-                    job = start_check(rec)
+                    job = start_check(rec, geology_given=bool((entry.get("geology") or {}).get("verdict")))
                 return self._json({"saved": True, "job": job})
             if url.path == "/api/recheck":
                 return self._json({"job": start_check(rec)})

@@ -33,7 +33,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 from . import plate as plate_mod  # noqa: E402
 from .config import OUT_DIR  # noqa: E402
 from .dem import sample_ft  # noqa: E402
-from .folio import _sea_row, find_strips, is_mirrored, legend_columns, rectify, strip_units  # noqa: E402
+from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, rectify, strip_ground,  # noqa: E402
+                    strip_units)
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
@@ -729,8 +730,15 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         if fix:
             log(f"  {label}: corrected by a reviewer (" + ", ".join(
                 ([f"line of {len(fix['line_lonlat'])} points"] if fix.get("line_lonlat") else []) +
-                ([f"heights ×{vs:g}, {shift:+.0f} ft"] if (vs, shift) != (1.0, 0.0) else [])) + ")")
+                ([f"heights ×{vs:g}, {shift:+.0f} ft"] if (vs, shift) != (1.0, 0.0) else []) +
+                ([f"{len(fix['names'])} name(s)"] if fix.get("names") else [])) + ")")
         su = strip_units(pl.page, s, m["scale"], length_m, known, canon)
+        names_applied = None
+        if fix.get("names") and su["regions"]:
+            su["attribution"], keep, names_applied = _reviewer_names(
+                log, label, fix["names"], [r["geom"] for r in su["regions"]], su["attribution"],
+                strip_ground(s, m["scale"], length_m))
+            su["regions"] = [su["regions"][k] for k in keep]
         read_ft = list(s["profile_ft"])
         if (vs, shift) != (1.0, 0.0):
             # the strip's regions are in (metres along, feet): lift them with its surface
@@ -794,10 +802,13 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
             "polygons": polygons,
             "contacts_and_faults": line_recs,
             "units": units_used,
+            "legend": _legend_record(legend),
             "strip_labels": {"reader": su["label_reader"], "labels": su["labels"]},
             "profile": {"distance_m": dist_m.round(1).tolist(), "dem_ft": np.round(dem_ft, 1).tolist(),
                         "section_ft": np.round(sec_ft, 1).tolist()},
         }
+        if names_applied:
+            record["reviewer_names"] = names_applied
         rec_path = out_dir / f"{label}.json"
         rec_path.write_text(json.dumps(record, indent=1))
         conn.execute(
@@ -841,6 +852,29 @@ def _units_used(attribution: list, legend: list[dict]) -> dict[str, dict]:
                                           "description": None, "fill": None, "legend_index": None,
                                           "legend_source": None})
     return used
+
+
+def _legend_record(*legends: list[dict]) -> list[dict]:
+    """The whole legend a section's polygons were named from, in the order
+    read (the first of two entries for one symbol): what a reviewer picks a
+    polygon's unit from."""
+    out, seen = [], set()
+    for e in (e for legend in legends for e in legend or []):
+        if e.get("symbol") and e["symbol"] not in seen:
+            seen.add(e["symbol"])
+            out.append({k: e.get(k) for k in ("symbol", "name", "age", "description", "fill", "source")})
+    return out
+
+
+def _reviewer_names(log, label: str, names: list[dict], geoms: list, attribution: list, where=None):
+    """A reviewer's names put on the polygons (review.name_polygons): the
+    attribution, which polygons to keep, and what to say of it in the record."""
+    attribution, drop, missed = review.name_polygons(geoms, attribution, names, where)
+    keep = [k for k in range(len(geoms)) if k not in set(drop)]
+    log(f"  {label}: {len(names) - len(missed)} of {len(names)} reviewer's name(s) put on a polygon"
+        + (f", {len(drop)} struck as not rock" if drop else "")
+        + (f"; {len(missed)} fell in no polygon" if missed else ""))
+    return [attribution[k] for k in keep], keep, {"points": names, "missed": missed}
 
 
 def _polygon_records(fills: list, attribution: list, to_m_ft) -> list[dict]:
@@ -1532,6 +1566,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                                         lambda w: canonical_symbol(w[4], known, strict=len(w) > 5),
                                         near=near, legend_fill={e["symbol"]: e["fill"] for e in legend},
                                         own_swatches=pl.prof["kind"] == "vector")
+        names_applied = None
+        if fix.get("names") and fills:
+            attribution, keep, names_applied = _reviewer_names(log, letter, fix["names"], [g for g, _ in fills],
+                                                               attribution)
+            fills = [fills[k] for k in keep]
         units_used = _units_used(attribution, legend)
 
         def to_m_ft(x, y, to_dz=to_dz):
@@ -1619,10 +1658,13 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             "polygons": polygons,
             "contacts_and_faults": line_recs,
             "units": units_used,
+            "legend": _legend_record(legends.get(id(pl)), legend),
             "profile": {"distance_m": dist_m.round(1).tolist(),
                         "dem_ft": np.round(dem_ft, 1).tolist(),
                         "section_ft": np.round(sec_ft, 1).tolist()},
         }
+        if names_applied:
+            record["reviewer_names"] = names_applied
         rec_path = out_dir / f"{stem}.json"
         rec_path.write_text(json.dumps(record, indent=1))
         conn.execute(

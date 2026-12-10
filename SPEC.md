@@ -624,6 +624,7 @@ any of these (§10.5).
 | `printed label (OCR)` | Same, read by OCR; accepted only if it matches the legend |
 | `printed label (vision model)` | Same, read by a vision model |
 | `adjacent colour` | Borrowed from a labelled polygon of near-identical colour |
+| `named by a reviewer` | A person looking at the printed drawing said which unit the polygon is (§10.5); `UnitAssignmentReader` is null |
 | `none` | Not assigned; `MapUnit` is an unidentified unit |
 
 `LegendReader` (DMU) and `UnitAssignmentReader` (polygons): `text layer`,
@@ -704,6 +705,11 @@ a section is beside it:
 | ReviewerVerticalScale | factor a reviewer applied to elevations about sea level (a vertical scale read wrong); null if none |
 
 A reviewer's line shows as `GeoreferenceMethod` `line drawn by a reviewer`.
+A reviewer can also name a polygon, which shows as its `UnitAssignment`
+`named by a reviewer` (§10.2), or strike one that is not rock (a label, a
+scale, a patch of paper taken for a unit), which is then not in the section
+at all. Either is done by a point on the printed drawing and applies to the
+polygon found under that point.
 The QA numbers are always those of the section as released, corrections
 included.
 

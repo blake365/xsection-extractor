@@ -57,7 +57,8 @@ GLOSSARY = {
 
 UNIT_ASSIGNMENT = {"legend_colour": "legend fill colour", "near_legend_colour": "nearest legend colour",
                    "label+colour": "printed label and legend colour", "section_colour": "section fill colour",
-                   "map_colour": "map fill colour", "region_colour": "adjacent colour", "unmatched": "none"}
+                   "map_colour": "map fill colour", "region_colour": "adjacent colour", "unmatched": "none",
+                   "reviewer": "named by a reviewer"}
 EXTRACTION = {"vector": "vector fills", "folio_strip": "folio strip"}
 GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length": "line of section length",
           "labels": "label positions", "line_first": "line between section letters",

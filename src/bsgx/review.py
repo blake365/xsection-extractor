@@ -8,9 +8,14 @@ three things:
 - a line: where the section runs on the ground, drawn on a map (NAD83
   longitude and latitude, from the drawing's left end to its right);
 - a height: feet to add to every elevation (a sea level read wrong), and a
-  factor on elevations about sea level (a vertical scale read wrong).
+  factor on elevations about sea level (a vertical scale read wrong);
+- names: points on the drawing, in page points, each saying which unit the
+  rock there is, or that what is there is not rock (a label, a scale, a
+  patch of paper taken for a unit). The polygon under a point takes its
+  name, or is dropped. A point and not a polygon, because the polygons are
+  made again on every run and the place on the page is not.
 
-The line and the height are corrections. They are inputs to the pipeline:
+The line, the height and the names are corrections. They are inputs to the pipeline:
 `check` applies them every time it runs, so a corrected section stays
 corrected when the code that reads it changes. The verdict is about what the
 reviewer saw: it is kept with the numbers the section had then (`seen`), and
@@ -113,7 +118,53 @@ def corrections(entry: dict | None) -> dict:
         out["shift_ft"] = float(c["shift_ft"])
     if c.get("vertical_scale") and abs(float(c["vertical_scale"]) - 1.0) > 1e-6:
         out["vertical_scale"] = float(c["vertical_scale"])
+    names = []
+    for n in c.get("names") or []:
+        at = n.get("at") or []
+        if len(at) != 2:
+            continue
+        at = [round(float(at[0]), 1), round(float(at[1]), 1)]
+        symbol = (n.get("symbol") or "").strip()
+        if n.get("not_rock"):
+            names.append({"at": at, "not_rock": True})
+        elif symbol:
+            names.append({"at": at, "symbol": symbol})
+    if names:
+        out["names"] = names
     return out
+
+
+def name_polygons(geoms: list, attribution: list, names: list[dict], where=None) -> tuple[list, list[int], list[int]]:
+    """A reviewer's names put on a section's polygons.
+
+    `geoms` are the polygons and `attribution` what the pipeline made of each
+    ({"symbol", "how"} or None). Each name is a point on the page; `where`
+    takes it to the polygons' coordinates (None where they are page points
+    already) and may return None for a point off the drawing. The polygon
+    under a point is the smallest that holds it: a unit that surrounds
+    another is traced round the outside and covers it. Returns the
+    attribution with the names in it (`how` is `reviewer`), the indices of
+    the polygons that are not rock, and the indices of the names that fell
+    in no polygon."""
+    from shapely.geometry import Point
+
+    out, drop, missed = list(attribution), set(), []
+    sound = [g if g.is_valid else g.buffer(0) for g in geoms]
+    for i, n in enumerate(names):
+        xy = where(*n["at"]) if where else n["at"]
+        hit = None
+        if xy is not None:
+            pt = Point(float(xy[0]), float(xy[1]))
+            for k, g in enumerate(sound):
+                if not g.is_empty and g.contains(pt) and (hit is None or g.area < sound[hit].area):
+                    hit = k
+        if hit is None:
+            missed.append(i)
+        elif n.get("not_rock"):
+            drop.add(hit)
+        else:
+            out[hit] = {"symbol": n["symbol"], "how": "reviewer"}
+    return out, sorted(drop), missed
 
 
 def fingerprint(rec: dict, line: list | None = None) -> dict:

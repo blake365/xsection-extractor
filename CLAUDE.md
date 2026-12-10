@@ -99,8 +99,16 @@ they were read from (a folio strip straightened), with each polygon's unit
 and how it got it, and takes a second verdict, on the geology (`geology` in
 the entry). That one is tied to the polygons it was given on (how many, the
 share of their area named, which units). It is not in the release and holds
-nothing out of it. The polygons can't be edited yet: PLAN.md has the steps
-(names, then lines, then vertices).
+nothing out of it.
+
+A reviewer names a polygon there, or strikes one that is not rock. A name is
+a point on the drawing in page points (`names` among an entry's
+corrections), since polygons are made again on every run and the place on
+the page is not; `check` gives the polygon under the point that name
+(`symbol_how` `reviewer`) or drops it, and says in the record which points
+fell in no polygon (`reviewer_names`). Units are picked from the map's whole
+legend, which every record carries (`legend`). Shapes can't be edited yet:
+PLAN.md has the steps (lines, then vertices).
 
 `publish/index.html` is a static viewer over the published files (open it from
 disk). Product schema: `bsgx.section/1`, documented in `publish.py`.

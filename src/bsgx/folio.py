@@ -533,6 +533,51 @@ def rectify(page: pymupdf.Page, s: dict, dpi: int, mirror: bool = False) -> np.n
                      cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
+def strip_point(s: dict, t, f) -> tuple:
+    """Where on the page a place on a strip is: `t` of the way along its line
+    from its first end, `f` of the way down from the line to the bottom of
+    the drawing (the frame `rectify` straightens)."""
+    p0, p1 = (np.array(p, dtype=float) for p in s["trace_pt"])
+    q0, q1 = (np.array(p, dtype=float) for p in s.get("base_pt") or s["sealevel_pt"])
+    t, f = np.asarray(t, dtype=float)[..., None], np.asarray(f, dtype=float)[..., None]
+    xy = (1 - f) * (p0 + t * (p1 - p0)) + f * (q0 + t * (q1 - q0))
+    return xy[..., 0], xy[..., 1]
+
+
+def strip_place(s: dict, x: float, y: float) -> tuple[float, float] | None:
+    """`strip_point` backwards: (t, f) of a place on the page, or None if it
+    is off the strip."""
+    p0, p1 = (np.array(p, dtype=float) for p in s["trace_pt"])
+    q0, q1 = (np.array(p, dtype=float) for p in s.get("base_pt") or s["sealevel_pt"])
+    u, v, w = p1 - p0, q0 - p0, (q1 - q0) - (p1 - p0)
+    d = np.array([x, y], dtype=float) - p0
+    t = f = 0.5
+    for _ in range(8):   # Newton; the frame is nearly a parallelogram, so it is nearly linear
+        r = t * u + f * v + t * f * w - d
+        J = np.column_stack([u + f * w, v + t * w])
+        if abs(np.linalg.det(J)) < 1e-9:
+            return None
+        dt, df = np.linalg.solve(J, -r)
+        t, f = t + dt, f + df
+    return (float(t), float(f)) if -0.01 <= t <= 1.01 and -0.01 <= f <= 1.01 else None
+
+
+def strip_ground(s: dict, scale: int, length_m: float):
+    """A function from a place on the page to (metres along the strip's line,
+    feet above sea level) as `strip_regions` has them, before any reviewer's
+    height correction; None off the strip."""
+    p0 = np.array(s["trace_pt"][0], dtype=float)
+    depth_pt = float(np.linalg.norm(np.array((s.get("base_pt") or s["sealevel_pt"])[0], dtype=float) - p0))
+    sea = float(np.linalg.norm(np.array(s["sealevel_pt"][0], dtype=float) - p0)) / max(depth_pt, 1e-9)
+
+    def ground(x: float, y: float):
+        tf = strip_place(s, x, y)
+        if tf is None:
+            return None
+        return tf[0] * length_m, (sea - tf[1]) * depth_pt / 72.0 * scale / 12.0
+    return ground
+
+
 def strip_regions(page: pymupdf.Page, s: dict, profile_t, profile_ft, scale: int, length_m: float,
                   dpi: int = 200) -> tuple[list[dict], dict]:
     """Unit regions of a folio strip, as polygons in (metres along the line, feet
