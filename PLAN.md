@@ -1876,3 +1876,32 @@ born-digital plates (SIM-3181, SIM-2901 B); plain sections not found
   record: vision-read letters with a traced line, 76 pass and 47 review of
   178 scan sections; OCR letters alone 0 of 16; a line laid by its length
   1 of 24. A head-to-head with Opus on twenty maps is next (Blake).
+
+### 2026-12-09 (night, very late): Sonnet against Opus, and against itself
+
+- **Twenty maps**, in folders of their own (`~/bsg-cross-h2h`,
+  `~/bsg-cross-h2h-sonnet`; the main records untouched): 17 that fail or
+  have no line on Sonnet and 3 that pass, 53 sections. Same code, prompts
+  and effort (high). Sonnet rerun from its cached replies matched its
+  records exactly.
+- **Opus is not better; it is different.** Pass 14 to 13, review 11 to 14,
+  fail 21 to 23, no line 7 to 4. Status better on 7 sections and worse on
+  5, over 8 maps. 896 calls, 32 minutes.
+- **Sonnet asked afresh is mostly itself.** Status better on 2 and worse
+  on 6, but five of the six are one map (WSP 1598), which lost all five
+  lines on one answer that came back differently; otherwise three sections
+  moved. 42 of 53 moved in some number.
+- **Their mistakes are different ones.** Opus passes sections Sonnet fails
+  both times (OF-93-391 A, r 0.47 and 0.44 against 0.99; GQ-1682 C;
+  Bulletin 1142-F D) and fails ones Sonnet passes both times (PP 444 A and
+  B, GQ-1682 B, OF-81-169 B). Taking, section by section, the best of the
+  three askings gives 17 passes and 12 reviews against 14 and 11; the best
+  of the two Sonnet askings gives 14 and 12. A second model adds; asking
+  the same one again does not.
+- **Nothing helped** the drawings boxed with no letter read (MF-2161,
+  I-1947-C, I-1819) or the scanned 1:100,000 maps.
+- Not done: any change. What it suggests, for Blake: where a section does
+  not pass on Sonnet, ask Opus for the letters too and keep the line that
+  fits the ground better, which 3DEP can tell. On this sample that is
+  three more passes and two more reviews of 39 sections not passing, and
+  no losses. The sample is small and was picked for its failures.

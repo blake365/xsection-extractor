@@ -2106,5 +2106,136 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 47 PDFs as listed (plate-01.pdf 29 x 10 in; plate-04.pdf 15 x 20 in; plate-05.pdf 15 x 9 in; plate-06.pdf 16 x 18 in; plate-07.pdf 27 x 11 in; plate-08.pdf 9 x 8 in; plate-09.pdf 17 x 9 in; plate-10.pdf 15 x 10 in; plate-11.pdf 15 x 20 in; plate-12.pdf 24 x 10 in; plate-17.pdf 15 x 15 in; plate-18.pdf 16 x 9 in; plate-19.pdf 29 x 14 in; plate-20.pdf 15 x 8 in; plate-21.pdf 8 x 11 in; plate-22.pdf 14 x 12 in; plate-23.pdf 31 x 18 in; plate-24.pdf 35 x 31 in; plate-25.pdf 25 x 38 in; plate-26.pdf 27 x 39 in; plate-27.pdf 24 x 35 in; plate-28.pdf 25 x 33 in; plate-29.pdf 17 x 18 in; plate-30.pdf 24 x 18 in; plate-31.pdf 16 x 16 in; plate-32.pdf 15 x 11 in; plate-33.pdf 16 x 13 in; plate-34.pdf 14 x 11 in; plate-35.pdf 13 x 11 in; plate-36.pdf 34 x 34 in; plate-37.pdf 21 x 25 in; plate-38.pdf 22 x 41 in; plate-39.pdf 36 x 25 in; plate-40.pdf 39 x 25 in; plate-41.pdf 22 x 23 in; plate-42.pdf 32 x 24 in; plate-43.pdf 30 x 23 in; plate-44.pdf 16 x 23 in; plate-45.pdf 14 x 8 in; plate-46.pdf 20 x 28 in; plate-47.pdf 12 x 17 in; plate-50.pdf 26 x 13 in; plate-51.pdf 25 x 28 in; plate-52.pdf 23 x 10 in; plate-53.pdf 23 x 18 in; plate-55.pdf 28 x 32 in; plate-57.pdf 33 x 15 in). 1:63,900."
+ },
+ {
+  "ngmdb_id": 20586,
+  "label": "USGS Bulletin 1027-P, Geology of the Murray area, Shoshone County, Idaho (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1027p/plate-57.pdf",
+   "https://pubs.usgs.gov/bul/1027p/plate-58.pdf",
+   "https://pubs.usgs.gov/bul/1027p/plate-59.pdf",
+   "https://pubs.usgs.gov/bul/1027p/plate-60.pdf",
+   "https://pubs.usgs.gov/bul/1027p/plate-61.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 5 PDFs as listed (plate-57.pdf 19 x 17 in; plate-58.pdf 31 x 21 in; plate-59.pdf 12 x 23 in; plate-60.pdf 5 x 8 in; plate-61.pdf 5 x 8 in). 1:60,000."
+ },
+ {
+  "ngmdb_id": 20631,
+  "label": "USGS Bulletin 1042-A, Geology of the Johnson Creek quadrangle, Caribou County, Idaho (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1042a/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1042a/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 23 x 31 in; plate-2.pdf 8 x 10 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4226,
+  "label": "USGS PP 238, Geography, geology, and mineral resources of the Ammon and Paradise Valley quadr (1952)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0238/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0238/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 19 x 39 in; plate-2.pdf 15 x 24 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 21227,
+  "label": "USGS Bulletin 969-F, Geology of the tungsten, antimony, and gold deposits near Stibnite, Idaho (1951)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0969f/plate-38.pdf",
+   "https://pubs.usgs.gov/bul/0969f/plate-39.pdf",
+   "https://pubs.usgs.gov/bul/0969f/plate-40.pdf",
+   "https://pubs.usgs.gov/bul/0969f/plate-41.pdf",
+   "https://pubs.usgs.gov/bul/0969f/plate-42.pdf",
+   "https://pubs.usgs.gov/bul/0969f/plate-43.pdf",
+   "https://pubs.usgs.gov/bul/0969f/plate-44.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 7 PDFs as listed (plate-38.pdf 23 x 42 in; plate-39.pdf 27 x 46 in; plate-40.pdf 24 x 48 in; plate-41.pdf 25 x 19 in; plate-42.pdf 50 x 36 in; plate-43.pdf 19 x 22 in; plate-44.pdf 17 x 7 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 21212,
+  "label": "USGS Bulletin 955-C, Phosphate deposits of the Deer Creek - Wells Canyon area, Caribou County, Idaho (1949)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0955c/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/0955c/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/0955c/plate-07.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 3 PDFs as listed (plate-05.pdf 12 x 20 in; plate-06.pdf 12 x 20 in; plate-07.pdf 12 x 24 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 21183,
+  "label": "USGS Bulletin 944-B, Geology of the lead-silver deposits of the Clark Fork district, Bonner County, I (1947)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0944b/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/0944b/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/0944b/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/0944b/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/0944b/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/0944b/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/0944b/plate-12.pdf",
+   "https://pubs.usgs.gov/bul/0944b/plate-13.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 8 PDFs as listed (plate-06.pdf 14 x 19 in; plate-07.pdf 29 x 32 in; plate-08.pdf 11 x 14 in; plate-09.pdf 18 x 20 in; plate-10.pdf 28 x 13 in; plate-11.pdf 18 x 18 in; plate-12.pdf 22 x 18 in; plate-13.pdf 7 x 9 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 21184,
+  "label": "USGS Bulletin 944-C, Geology and ore deposits of Boise Basin, Idaho (1947)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0944c/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/0944c/plate-43.pdf",
+   "https://pubs.usgs.gov/bul/0944c/plate-44.pdf",
+   "https://pubs.usgs.gov/bul/0944c/plate-45.pdf",
+   "https://pubs.usgs.gov/bul/0944c/plate-46.pdf",
+   "https://pubs.usgs.gov/bul/0944c/plate-47.pdf",
+   "https://pubs.usgs.gov/bul/0944c/plate-48.pdf",
+   "https://pubs.usgs.gov/bul/0944c/plate-49.pdf",
+   "https://pubs.usgs.gov/bul/0944c/plate-50.pdf",
+   "https://pubs.usgs.gov/bul/0944c/plate-51.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 10 PDFs as listed (plate-14.pdf 41 x 30 in; plate-43.pdf 9 x 13 in; plate-44.pdf 21 x 24 in; plate-45.pdf 9 x 15 in; plate-46.pdf 13 x 15 in; plate-47.pdf 16 x 18 in; plate-48.pdf 17 x 20 in; plate-49.pdf 15 x 16 in; plate-50.pdf 17 x 14 in; plate-51.pdf 14 x 9 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4195,
+  "label": "USGS PP 202, Geology and ore deposits of the Metaline quadrangle, Washington (1943)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0202/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0202/plate-28.pdf",
+   "https://pubs.usgs.gov/pp/0202/plate-30.pdf",
+   "https://pubs.usgs.gov/pp/0202/plate-31.pdf",
+   "https://pubs.usgs.gov/pp/0202/plate-33.pdf",
+   "https://pubs.usgs.gov/pp/0202/plate-34.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 6 PDFs as listed (plate-01.pdf 20 x 35 in; plate-28.pdf 23 x 16 in; plate-30.pdf 26 x 13 in; plate-31.pdf 12 x 23 in; plate-33.pdf 40 x 35 in; plate-34.pdf 19 x 16 in). 1:96,000."
+ },
+ {
+  "ngmdb_id": 21055,
+  "label": "USGS Bulletin 877, Geology and ore deposits of the Bayhorse region, Custer County, Idaho (1937)",
+  "url": "https://pubs.usgs.gov/bul/0877/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 37 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 21026,
+  "label": "USGS Bulletin 854, Geology and ore deposits of the Casto quadrangle, Idaho (1934)",
+  "url": "https://pubs.usgs.gov/bul/0854/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 18 x 28 in). 1:125,000."
  }
 ]
