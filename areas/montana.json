@@ -1,0 +1,12 @@
+{
+  "slug": "montana",
+  "name": "Montana, the whole state",
+  "state": "MT",
+  "bbox": [
+    -116.7433,
+    44.5,
+    -104.0,
+    49.0
+  ],
+  "notes": "Every map the census files under Montana with a cross section (340 on 2026-12-10), put into the pipeline's database by `tools/state.py area MT` from census.db. Not a held-out set: maps are added in the order of census/MT.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighbouring states' maps too, and is not how this area is filled."
+}
