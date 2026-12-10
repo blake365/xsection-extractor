@@ -94,6 +94,14 @@ run. A verdict is tied to the numbers it was given on and stops counting when
 the section's line or fit has moved since. `release` and `publish` leave out
 rejected sections.
 
+The page also lays each section's unit polygons and lines over the drawing
+they were read from (a folio strip straightened), with each polygon's unit
+and how it got it, and takes a second verdict, on the geology (`geology` in
+the entry). That one is tied to the polygons it was given on (how many, the
+share of their area named, which units). It is not in the release and holds
+nothing out of it. The polygons can't be edited yet: PLAN.md has the steps
+(names, then lines, then vertices).
+
 `publish/index.html` is a static viewer over the published files (open it from
 disk). Product schema: `bsgx.section/1`, documented in `publish.py`.
 

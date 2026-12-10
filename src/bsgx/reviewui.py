@@ -4,8 +4,10 @@ A small server on localhost over the pipeline's own records. For each section
 it shows the drawing as printed, its land surface against 3DEP, and its line
 on a map with the plate laid over it; the reviewer can move the line, shift or
 rescale the heights, see at once how the fit changes, and accept or reject.
-Decisions go to reviews/decisions.json (review.py). Saving a correction runs
-`bsgx check` on the map, which applies it.
+It also lays the section's unit polygons and lines over the drawing they were
+read from (`geology`), for a second verdict, on the geology. Decisions go to
+reviews/decisions.json (review.py). Saving a correction runs `bsgx check` on
+the map, which applies it.
 
 Nothing here is a product: it reads ~/bsg-cross and writes one file in the
 repo. It binds to 127.0.0.1 only.
@@ -31,7 +33,11 @@ from .config import CACHE_DIR
 IN = 72.0
 _render = threading.Lock()     # one render at a time (raster.pixmap), and one load of a map's plates
 _plates: dict[int, list] = {}
+_turned: dict[tuple, object] = {}     # turned copies of plates (rotated_plate reads the page again)
 _jobs: dict[str, dict] = {}
+_records: dict[str, tuple] = {}       # record path -> (mtime, record)
+_strips: dict[tuple, bytes] = {}      # (record path, mtime) -> a strip straightened, JPEG
+STRIP_DPI = 300
 
 
 def key_of(rec: dict) -> str:
@@ -42,10 +48,16 @@ def records(conn) -> dict[str, dict]:
     out = {}
     for row in conn.execute("SELECT record_path FROM sections ORDER BY ngmdb_id, label"):
         path = Path(row["record_path"])
-        if path.exists():
+        try:
+            mtime = path.stat().st_mtime_ns
+        except OSError:
+            continue
+        had = _records.get(str(path))
+        if not had or had[0] != mtime:
             rec = json.loads(path.read_text())
-            rec["_path"] = str(path)
-            out[key_of(rec)] = rec
+            rec["_path"], rec["_mtime"] = str(path), mtime
+            had = _records[str(path)] = (mtime, rec)
+        out[key_of(had[1])] = had[1]
     return out
 
 
@@ -288,21 +300,37 @@ def plates_of(ngmdb_id: int) -> list:
     return _plates[ngmdb_id]
 
 
+def plate_at(ngmdb_id: int, sha: str, page: int, member: str = "", rot: int = 0):
+    """The plate a section was found on: by sheet hash and page, and the turn
+    of the copy it was found on. Call with `_render` held."""
+    from .check import rotated_plate
+
+    pl = next((p for p in plates_of(ngmdb_id) if p.sha.startswith(sha) and p.number == page
+               and (p.member or "") == (member or "")), None)
+    if pl is None or not rot:
+        return pl
+    key = (ngmdb_id, pl.sha, page, member or "", rot)
+    if key not in _turned:
+        _turned[key] = rotated_plate(pl, rot)
+    return _turned[key]
+
+
+def plate_of_record(rec: dict):
+    return plate_at(rec["ngmdb_id"], rec["sheet_sha256"], rec["page"], rec.get("sheet_member") or "",
+                    int((rec.get("plate") or {}).get("rotation") or 0))
+
+
 def page_image(ngmdb_id: int, q: dict) -> bytes | None:
     """A JPEG of part of a plate: by plate name, or by sheet hash and page
     (and the turn of a copy a section was found on)."""
-    from .check import rotated_plate
     from .raster import pixmap
 
     with _render:
-        plates = plates_of(ngmdb_id)
         if q.get("plate"):
-            pl = next((p for p in plates if p.name == q["plate"]), None)
+            pl = next((p for p in plates_of(ngmdb_id) if p.name == q["plate"]), None)
         else:
-            pl = next((p for p in plates if p.sha.startswith(q.get("sha", "?")) and p.number == int(q.get("page", -1))
-                       and (p.member or "") == q.get("member", "")), None)
-            if pl and int(q.get("rot") or 0):
-                pl = rotated_plate(pl, int(q["rot"]))
+            pl = plate_at(ngmdb_id, q.get("sha", "?"), int(q.get("page", -1)), q.get("member", ""),
+                          int(q.get("rot") or 0))
         if pl is None:
             return None
         clip = pl.page.rect
@@ -315,10 +343,193 @@ def page_image(ngmdb_id: int, q: dict) -> bytes | None:
         return pix.tobytes("jpg", jpg_quality=82)
 
 
+def _lift(rec: dict) -> tuple[float, float]:
+    """A reviewer's height correction a record was made with: factor, feet."""
+    rv = (rec.get("scales") or {}).get("reviewer") or {}
+    return float(rv.get("vertical_scale") or 1.0), float(rv.get("shift_ft") or 0.0)
+
+
+def _strip_shape(s: dict, dpi: int) -> tuple[int, int]:
+    """Columns and rows of a strip straightened by `folio.rectify`."""
+    p0, p1 = (np.array(p, dtype=float) for p in s["trace_pt"])
+    q0 = np.array((s.get("base_pt") or s["sealevel_pt"])[0], dtype=float)
+    k = dpi / IN
+    return max(2, int(round(np.linalg.norm(p1 - p0) * k))), max(2, int(round(np.linalg.norm(q0 - p0) * k)))
+
+
+def _strip_mirrored(s: dict) -> bool:
+    from .folio import is_mirrored
+
+    return is_mirrored(s["trace_pt"][0], s["trace_pt"][1], s["sealevel_pt"][0])
+
+
+def to_drawing(rec: dict):
+    """A function from (metres along the line, feet) to where that is on the
+    drawing as the review page shows it, and which picture that is: `page`
+    (page points of the plate, turned as the section was found) or `strip` (a
+    folio strip straightened, in pixels at STRIP_DPI, the way its lettering
+    reads). None for a section with no polygons to place.
+
+    It is `check`'s own mapping run backwards: polygons are recorded in
+    metres and feet, after any reviewer's height correction, and the page
+    shows them where they were read."""
+    s, length_m = rec.get("section") or {}, (rec.get("trace") or {}).get("length_m")
+    if not length_m:
+        return None
+    vs, shift = _lift(rec)
+    if s.get("surface_method") == "folio_strip" and s.get("trace_pt") and s.get("sealevel_pt"):
+        from .folio import _sea_row
+
+        w, h = _strip_shape(s, STRIP_DPI)
+        mirror, sea = _strip_mirrored(s), _sea_row(s, h)
+        px_per_ft = 12.0 / rec["map"]["scale"] * STRIP_DPI
+
+        def strip(d, z):
+            t = np.asarray(d, dtype=float) / length_m
+            return (1 - t if mirror else t) * (w - 1), sea - (np.asarray(z, dtype=float) - shift) / vs * px_per_ft
+        return strip, "strip"
+    if s.get("axis") and s.get("extent_x_pt"):
+        from .check import _datum_slant_ft
+        from .section import FT_PER_M, axis_from_dict
+
+        ax = axis_from_dict(s["axis"])
+        sx0, sx1 = s["extent_x_pt"]
+        slant = _datum_slant_ft(s, sx1 - sx0)
+        per = 1.0 if ax.unit == "ft" else FT_PER_M
+
+        def page(d, z):
+            t = np.asarray(d, dtype=float) / length_m
+            e = (np.asarray(z, dtype=float) - shift) / vs - slant * t
+            return sx0 + t * (sx1 - sx0), (e / per - ax.a) / ax.b
+        return page, "page"
+    return None
+
+
+def geology_stats(rec: dict) -> dict:
+    """A section's polygons in a few numbers, for the list."""
+    if "_geology" not in rec:
+        nc = rec.get("name_check") or {}
+        lines = rec.get("contacts_and_faults") or []
+        rec["_geology"] = review.geology_fingerprint(rec) | {
+            "faults": sum(1 for ln in lines if "fault" in (ln.get("Type") or "") and "contact" not in ln["Type"]),
+            "contradicted": nc.get("contradicted_share"),
+            "map_disagrees": len((nc.get("map") or {}).get("disagree") or []),
+        }
+    return rec["_geology"]
+
+
+def geology(rec: dict) -> dict | None:
+    """A section's polygons and lines laid over its drawing: the picture, the
+    box of it shown, every polygon's ring in the picture's coordinates with
+    its unit and how it got it, and the units with their share of the area.
+
+    Polygons are in the order to draw them, largest first: as recorded, a
+    unit that surrounds another covers it."""
+    from shapely.geometry import Polygon
+
+    rect = drawing_rect(rec)
+    found = to_drawing(rec) if rec.get("polygons") or rec.get("contacts_and_faults") else None
+    s = rec.get("section") or {}
+    if found is None:
+        if not rect:
+            return None
+        found = (None, "page")
+    f, kind = found
+    nc = rec.get("name_check") or {}
+    says = {c["polygon"]: c["colour_says"] for c in nc.get("contradicted") or []}
+    map_says = {c["polygon"]: c["map_says"] for c in (nc.get("map") or {}).get("disagree") or []}
+    polys, total = [], 0.0
+    for k, p in enumerate(rec.get("polygons") or [] if f else []):
+        ext = p.get("exterior") or []
+        if len(ext) < 3:
+            continue
+        x, y = f([q[0] for q in ext], [q[1] for q in ext])
+        ring = [[round(float(a), 2), round(float(b), 2)] for a, b in zip(x, y)]
+        area = review.ring_area(ext)
+        total += area
+        g = Polygon(ring)
+        if not g.is_valid:
+            g = g.buffer(0)
+        at = g.representative_point() if not g.is_empty else None
+        polys.append({"k": k, "symbol": p.get("symbol"), "how": p.get("symbol_how"), "fill": p.get("fill_rgb"),
+                      "ring": ring, "at": [round(at.x, 2), round(at.y, 2)] if at else ring[0], "_area": area,
+                      "colour_says": says.get(k), "map_says": map_says.get(k)})
+    polys.sort(key=lambda q: -q["_area"])
+    units: dict = {}
+    for q in polys:
+        q["share"] = round(q.pop("_area") / total, 4) if total else 0.0
+        u = units.setdefault(q["symbol"] or "", {"symbol": q["symbol"], "polygons": 0, "share": 0.0})
+        u["polygons"] += 1
+        u["share"] += q["share"]
+    for sym, u in units.items():
+        e = (rec.get("units") or {}).get(sym) or {}
+        u |= {"name": e.get("name"), "age": e.get("age"), "description": e.get("description"),
+              "fill": e.get("fill"), "legend_source": e.get("legend_source"), "share": round(u["share"], 4)}
+    lines = []
+    for ln in rec.get("contacts_and_faults") or [] if f else []:
+        if len(ln.get("coordinates") or []) < 2:
+            continue
+        x, y = f([q[0] for q in ln["coordinates"]], [q[1] for q in ln["coordinates"]])
+        lines.append({"type": ln.get("Type"), "how": ln.get("TypeAssignment"), "concealed": ln.get("IsConcealed") == "Y",
+                      "name": ln.get("FaultName"), "pts": [[round(float(a), 2), round(float(b), 2)] for a, b in zip(x, y)]})
+    pts = [q for p in polys for q in p["ring"]] + [q for ln in lines for q in ln["pts"]]
+    if kind == "strip":
+        w, h = _strip_shape(s, STRIP_DPI)
+        box, image = [0.0, 0.0, float(w), float(h)], {"w": w, "h": h, "mirrored": _strip_mirrored(s)}
+    else:
+        with _render:
+            pl = plate_of_record(rec)
+        if pl is None:
+            return None
+        page = pl.page.rect
+        box = list(rect) if rect else None
+        if pts:
+            xs, ys = [q[0] for q in pts], [q[1] for q in pts]
+            got = [min(xs) - 0.2 * IN, min(ys) - 0.2 * IN, max(xs) + 0.2 * IN, max(ys) + 0.2 * IN]
+            box = got if box is None else [min(box[0], got[0]), min(box[1], got[1]), max(box[2], got[2]), max(box[3], got[3])]
+        box = [max(box[0], page.x0), max(box[1], page.y0), min(box[2], page.x1), min(box[3], page.y1)]
+        if box[2] - box[0] < 10 or box[3] - box[1] < 10:
+            return None
+        image = None
+    return {"kind": kind, "box": [round(v, 1) for v in box], "image": image, "polygons": polys, "lines": lines,
+            "units": sorted(units.values(), key=lambda u: (u["symbol"] is None, -u["share"])),
+            "stats": geology_stats(rec), "name_check": {k: v for k, v in nc.items() if k != "contradicted"} or None,
+            "px_per_in": STRIP_DPI if kind == "strip" else IN, "stamp": rec.get("_mtime")}
+
+
+def strip_image(rec: dict) -> bytes | None:
+    """A folio strip straightened, the way its lettering reads: the picture
+    `geology` places a strip's polygons on."""
+    import cv2
+
+    from .folio import rectify
+
+    s = rec.get("section") or {}
+    if s.get("surface_method") != "folio_strip" or not s.get("trace_pt") or not s.get("sealevel_pt"):
+        return None
+    key = (rec["_path"], rec.get("_mtime"))
+    if key not in _strips:
+        with _render:
+            pl = plate_of_record(rec)
+            if pl is None:
+                return None
+            img = rectify(pl.page, s, STRIP_DPI, mirror=_strip_mirrored(s))
+        ok, jpg = cv2.imencode(".jpg", cv2.cvtColor(img, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 88])
+        if not ok:
+            return None
+        if len(_strips) > 40:
+            _strips.clear()
+        _strips[key] = jpg.tobytes()
+    return _strips[key]
+
+
 def summary(rec: dict, entries: list, areas: dict) -> dict:
     q, st = rec.get("qa", {}), review.standing(entries, rec)
     entry = review.find_for(entries, rec)
+    geo = st["geology"]
     return {
+        "geology": geology_stats(rec) | {"verdict": geo["verdict"], "given": geo["given"], "stale": geo["stale"],
+                                         "note": geo["note"], "date": geo["date"]},
         "key": key_of(rec), "ngmdb_id": rec["ngmdb_id"], "label": rec["label"],
         "series": rec["map"]["series"], "title": rec["map"]["title"], "year": rec["map"]["year"],
         "scale": rec["map"]["scale"], "areas": sorted(areas.get(rec["ngmdb_id"], [])),
@@ -357,6 +568,7 @@ def detail(rec: dict, entries: list, areas: dict, recs: dict) -> dict:
                     "rot": plate.get("rotation", 0),
                     "rect": [round(v, 1) for v in rect]} if rect else None,
         "has_plot": Path(rec["_path"]).with_suffix(".png").exists(),
+        "view": geology(rec),
     }
 
 
@@ -398,6 +610,8 @@ def job_state(job: str) -> dict:
     if code is None:
         return {"state": "running", "seconds": round(time.time() - j["started"]), "log": tail}
     _plates.pop(j["ngmdb_id"], None)
+    for k in [k for k in _turned if k[0] == j["ngmdb_id"]]:
+        del _turned[k]
     ok = code == 0 and "Traceback" not in text
     return {"state": "done" if ok else "failed",
             "log": tail or (f"bsgx check ended with code {code} and printed nothing" if not ok else "")}
@@ -449,6 +663,12 @@ class Handler(BaseHTTPRequestHandler):
                 recs, _, _ = self._context()
                 path = Path(recs[q["key"]]["_path"]).with_suffix(".png")
                 return self._send(path.read_bytes(), "image/png")
+            if url.path == "/img/strip":
+                recs, _, _ = self._context()
+                img = strip_image(recs[q["key"]]) if q.get("key") in recs else None
+                if img is None:
+                    return self._json({"error": "no such strip"}, 404)
+                return self._send(img, "image/jpeg", cache=True)
             if url.path == "/img/page":
                 img = page_image(int(q["id"]), q)
                 if img is None:
@@ -481,7 +701,11 @@ class Handler(BaseHTTPRequestHandler):
                 ends = line or line_of(rec)
                 seen = review.fingerprint({"qa": (tried.get("metrics") or {}) | {"status": tried["status"]}},
                                           line=ends)
-                entry = review.decide(entries, rec, body.get("verdict") or None, body.get("note") or "", fixes, seen)
+                geo = body.get("geology")
+                if geo is not None:
+                    geo = {"verdict": geo.get("verdict") or None, "note": geo.get("note") or ""}
+                entry = review.decide(entries, rec, body.get("verdict") or None, body.get("note") or "", fixes, seen,
+                                      geology=geo)
                 review.save(entries)
                 job = None
                 if not _same_fix(review.corrections(entry), before) or \

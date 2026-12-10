@@ -179,7 +179,8 @@ def review(
     status: bool = typer.Option(False, "--status", help="Print the decisions and how they stand; don't serve."),
 ):
     """Look at sections and decide on them: accept, reject, move the line, fix
-    the heights. Decisions are kept in reviews/decisions.json."""
+    the heights, and judge the unit polygons laid over the drawing. Decisions
+    are kept in reviews/decisions.json."""
     from . import review as rv
     from . import reviewui
 
@@ -196,9 +197,12 @@ def review(
         matched.add(id(e))
         st = rv.standing(entries, rec)
         fixes = ", ".join(k for k in st["corrections"]) or "-"
+        geo = st["geology"]
         print(f"{rec['map']['series'][:34]:34} {rec['label']:3} {rec['qa']['status']:11} "
               f"{(st['verdict'] or ('(' + (e.get('verdict') or 'no verdict') + ')')):12} corrections: {fixes}"
-              + (f"  STALE: {st['stale']}" if st["stale"] else ""))
+              + (f"  geology: {geo['verdict'] or '(' + geo['given'] + ')'}" if geo["given"] else "")
+              + (f"  STALE: {st['stale']}" if st["stale"] else "")
+              + (f"  GEOLOGY STALE: {geo['stale']}" if geo["stale"] else ""))
     for e in entries:
         if id(e) not in matched:
             print(f"{(e.get('series') or '')[:34]:34} {e.get('label') or '?':3} no section at that place now "

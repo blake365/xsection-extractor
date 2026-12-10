@@ -25,7 +25,7 @@ re-editions of the same quad.
 | 5 | Self-check: section top surface vs 3DEP along the trace | done (`check`, `status`) |
 | 5a | Second checks from the page: the map's colours along the line against the section's top; unit names against the legend's colours and the map | recorded in every record as `map_match` and `name_check` (`mapmatch.py`, `namecheck.py`); measurements, no verdict uses them |
 | 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | vector sections done; scans and line drawings by segmentation (`regions.py`); folio strips by segmentation + vision-read labels and legends |
-| 7 | Review by a person; publish | `bsgx review`: a local page over every section, with accept or reject, a line drawn on a map and height corrections, kept in `reviews/decisions.json` and applied by `check` (its own tool, not part of backseat-admin) |
+| 7 | Review by a person; publish | `bsgx review`: a local page over every section, with accept or reject, a line drawn on a map and height corrections, kept in `reviews/decisions.json` and applied by `check` (its own tool, not part of backseat-admin). The polygons are shown over the drawing, with a verdict of their own; editing them is planned in steps (log, 2026-12-10) |
 
 ### How each stage copes with each kind of plate
 
@@ -1940,3 +1940,62 @@ born-digital plates (SIM-3181, SIM-2901 B); plain sections not found
 
 Next, Blake's to choose: fixes from the two states' lists; whether a
 second model is asked where Sonnet's line does not pass; the next state.
+
+### 2026-12-10: the review page shows the geology
+
+Blake: before the two states' failures are fixed, a detailed review pass
+over everything made so far, with a review page that can do more, as far
+as editing the unit shapes. Planned in four steps; this is the first.
+
+- **What the page did not do.** It judged a section's line and heights and
+  never drew its polygons. A verdict was tied to the fit and the line's
+  ends, so an accept said nothing about units. Three decisions so far, all
+  lines drawn, no verdict.
+- **Now: the polygons and lines over the drawing as printed** (`geology` in
+  `reviewui.py`; no change to the pipeline or to any record). `check`'s
+  mapping from the page to metres and feet is run backwards from the
+  record, so a framed section is shown on its plate (turned as it was
+  found) and a folio strip on its own strip straightened at 300 dpi. All
+  481 sections with polygons place inside their drawings; 17 vector ones
+  reach below their frame by up to half its height, which is the
+  publisher's fills and not the mapping.
+- On the picture: fill by unit, by legend colour, by the colour read, or
+  outlines only; each polygon's unit, how it got it and its share of the
+  area on hover; the units listed with their share; polygons whose name
+  `name_check` doubts outlined in orange; faults in red. Scroll to zoom
+  (sharper pieces of the plate are fetched closer in), hold V to see the
+  drawing alone. A section's address is the page's with its key after `#`.
+- **A second verdict, on the geology**, beside the one on the line
+  (`geology` in a `reviews/decisions.json` entry; keys g and x). It is
+  kept with the polygon count, the named share and the units, and stops
+  counting when the count moves a tenth, the share three points, or any
+  unit comes or goes. Not in the release and it holds nothing out: SPEC.md
+  is unchanged until Blake says whether it should.
+- **The list** sorts on either verdict and filters on the geology. Of the
+  481 sections with polygons (316 pass or review): no unit named 50 (17);
+  under 60% of area named 139 (76); a name in doubt 201 (140), 165 of them
+  by the map along the line and 75 by colour.
+- Seen on the first sections looked at, not fixed: PP 413 C has Qg over
+  72% of its area, bedrock included; Bulletin 1053 A's largest polygon
+  (63% of the named area checked) is named Ts in the colour the legend
+  gives T.
+- The core set rechecked: 0 of 123 sections changed, 4.9 min.
+
+The steps after this, each its own milestone:
+
+1. **Names.** Click a polygon and give it a legend unit, or mark it as not
+   rock. Kept as a point on the drawing in page coordinates, which a new
+   segmentation does not move; `check` gives the polygon under the point
+   that name. Needs the whole legend in the record (only the units used
+   are there now).
+2. **Lines.** Retype a line as fault or contact, delete one, draw one, and
+   build the polygons again from the lines. From then on that section's
+   shapes are the reviewer's and `check` uses the saved set. SPEC.md first
+   for how such a section says so.
+3. **Vertices.** Drag, add and remove points on contacts.
+
+Every scan section corrected by hand is also truth for
+`tools/polygon_benchmark.py`, which has only rendered vector plates.
+
+Next: Blake's review pass with the page as it is; what it finds decides
+whether steps 2 and 3 are worth more than fixing the pipeline.

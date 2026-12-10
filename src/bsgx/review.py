@@ -21,6 +21,14 @@ A decision belongs to a drawing, not a letter. Letters change between runs
 (a section read as "?" one day and "C" the next), so an entry is matched by
 map, sheet, page and where the drawing is on the page.
 
+Beside those, and apart from them, a reviewer can give a verdict on the
+section's geology: its unit polygons, their names and its lines (`geology` in
+the entry). The 3DEP check says nothing about what is below the surface, so
+a section whose line was accepted has had no one's word on its units until
+this is given. It is kept with what the polygons were then (how many, how
+much of their area is named, which units) and stops counting when those have
+moved. It is not in the release yet.
+
 The file is curated and version-controlled, like sources/sheets.json.
 """
 
@@ -150,23 +158,90 @@ def stale(entry: dict, rec: dict) -> str | None:
     return None
 
 
+def ring_area(ring: list) -> float:
+    """Area of a closed ring of [x, y] (either winding)."""
+    a = 0.0
+    for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+        a += x0 * y1 - x1 * y0
+    return abs(a) / 2.0
+
+
+def geology_fingerprint(rec: dict) -> dict:
+    """What a section's polygons were when a geology verdict was given: how
+    many, the share of their area with a unit, and the units.
+
+    Areas are of the polygons as recorded, where a unit that surrounds
+    another covers it (the release cuts those out), so the share is a little
+    off the released one; it is for telling a change, and for sorting."""
+    polys = rec.get("polygons") or []
+    areas = [ring_area(p["exterior"]) if len(p.get("exterior") or []) >= 3 else 0.0 for p in polys]
+    total = sum(areas)
+    named = sum(a for a, p in zip(areas, polys) if p.get("symbol"))
+    return {"polygons": len(polys), "named_share": round(named / total, 3) if total else None,
+            "units": sorted({p["symbol"] for p in polys if p.get("symbol")})}
+
+
+def geology_stale(entry: dict, rec: dict) -> str | None:
+    """Why a geology verdict no longer describes the section's polygons, or
+    None. The count may move by a tenth (two at least) and the named share by
+    three points before it needs another look; any change of units does."""
+    seen, now = (entry.get("geology") or {}).get("seen") or {}, geology_fingerprint(rec)
+    if not seen:
+        return None
+    if seen.get("units") is not None and seen["units"] != now["units"]:
+        gone, new = sorted(set(seen["units"]) - set(now["units"])), sorted(set(now["units"]) - set(seen["units"]))
+        return "its units have changed since it was reviewed (" + "; ".join(
+            ([f"no longer {', '.join(gone)}"] if gone else []) + ([f"new: {', '.join(new)}"] if new else [])) + ")"
+    if seen.get("polygons") is not None and abs(now["polygons"] - seen["polygons"]) > max(2, 0.1 * seen["polygons"]):
+        return f"it had {seen['polygons']} polygons when reviewed and has {now['polygons']} now"
+    if seen.get("named_share") is not None and now["named_share"] is not None and \
+            abs(now["named_share"] - seen["named_share"]) > 0.03:
+        return (f"{100 * seen['named_share']:.0f}% of its area was named when reviewed and "
+                f"{100 * now['named_share']:.0f}% is now")
+    return None
+
+
+def geology_standing(entry: dict | None, rec: dict) -> dict:
+    """How a section's geology stands with its reviewer."""
+    g = (entry or {}).get("geology") or {}
+    why = geology_stale(entry, rec) if g.get("verdict") else None
+    return {"verdict": g.get("verdict") if not why else None, "given": g.get("verdict"), "note": g.get("note", ""),
+            "stale": why, "date": g.get("date")}
+
+
 def standing(entries: list[dict], rec: dict) -> dict:
     """How a section stands with its reviewer: the verdict if it still holds,
-    why not if it doesn't, and the corrections in force."""
+    why not if it doesn't, the corrections in force, and the same for its
+    geology."""
     e = find_for(entries, rec)
     if not e:
-        return {"verdict": None, "note": "", "stale": None, "corrections": {}, "date": None}
+        return {"verdict": None, "note": "", "stale": None, "corrections": {}, "date": None,
+                "geology": geology_standing(None, rec)}
     why = stale(e, rec) if e.get("verdict") else None
     return {"verdict": e.get("verdict") if not why else None, "given": e.get("verdict"), "note": e.get("note", ""),
-            "stale": why, "corrections": corrections(e), "date": e.get("date")}
+            "stale": why, "corrections": corrections(e), "date": e.get("date"),
+            "geology": geology_standing(e, rec)}
 
 
-def decide(entries: list[dict], rec: dict, verdict: str | None, note: str, fixes: dict, seen: dict) -> dict:
+def decide(entries: list[dict], rec: dict, verdict: str | None, note: str, fixes: dict, seen: dict,
+           geology: dict | None = None) -> dict:
     """Record a decision on a section's drawing, replacing any earlier one.
-    An entry with no verdict, note or correction is removed."""
+    `geology` is {"verdict", "note"} for its polygons, or None to keep what
+    the entry had. An entry with no verdict, note or correction is removed."""
     if verdict not in VERDICTS + (None,):
         raise ValueError(f"verdict must be one of {VERDICTS} or None")
     old = find_for(entries, rec)
+    geo = (old or {}).get("geology")
+    if geology is not None:
+        if geology.get("verdict") not in VERDICTS + (None,):
+            raise ValueError(f"geology verdict must be one of {VERDICTS} or None")
+        geo = {"verdict": geology.get("verdict"), "note": (geology.get("note") or "").strip(),
+               "seen": geology_fingerprint(rec), "date": datetime.date.today().isoformat()}
+        was = (old or {}).get("geology") or {}
+        if (was.get("verdict"), was.get("note"), was.get("seen")) == (geo["verdict"], geo["note"], geo["seen"]):
+            geo = was     # nothing about it changed: it keeps the day it was given
+        if not geo["verdict"] and not geo["note"]:
+            geo = None
     if old:
         entries.remove(old)
     entry = {
@@ -178,7 +253,9 @@ def decide(entries: list[dict], rec: dict, verdict: str | None, note: str, fixes
         "corrections": corrections({"corrections": fixes}),
         "seen": seen, "date": datetime.date.today().isoformat(),
     }
-    if entry["verdict"] or entry["note"] or entry["corrections"]:
+    if geo:
+        entry["geology"] = geo
+    if entry["verdict"] or entry["note"] or entry["corrections"] or geo:
         entries.append(entry)
     return entry
 
