@@ -21,6 +21,8 @@ Idaho has 360 maps with sections, 101 from the USGS.
 | Batch 6 (1964 to 1967) | 5 | 26 | 9 | 5 | 8 | 4 |
 | Batch 7 (1963) | 5 | 8 | 4 | 2 | 2 | 0 |
 | Batch 8 (1959 to 1963) | 5 | 17 | 1 | 2 | 7 | 7 |
+| Batch 9 (1949 to 1956) | 5 | 38 | 2 | 1 | 5 | 30 |
+| Batch 10 (1934 to 1947) | 5 | 9 | 1 | 1 | 5 | 2 |
 
 ## What a batch costs
 
@@ -34,6 +36,8 @@ Idaho has 360 maps with sections, 101 from the USGS.
 | Batch 6 | 23 | 204 MB | 29.0 min, most of it PP 478, whose check then failed | 489 |
 | Batch 7 | 9 | 41 MB | 3.7 min | 146 |
 | Batch 8 | 69 | 108 MB | 52.0 min, most of it Bulletin 1055-H's 47 plates | 1,088 |
+| Batch 9 | 19 | 48 MB | 21.1 min | 381 |
+| Batch 10 | 26 | | not finished: four maps in 42 min, then Bulletin 944-C ran 97 min until the run was stopped | not counted |
 
 ## Batches 1 to 4 (2026-12-09): 1983 to 2012
 
@@ -82,6 +86,24 @@ Here 17 pass and 11 are reviews of 58 found.
 | Bulletin 1081-F (1961), southern Lemhi Range, 1:62,500 | 1 | **A passes** (r 0.995). B and D are reviews, G has no line. |
 | Bulletin 1055-H (1959), Goose Creek district, 1:63,900 | 47 | Five records on 47 plates, all fail. 50 minutes and about 900 vision calls. |
 
+## Batches 9 and 10 (2026-12-09): 1934 to 1956
+
+| Map | Plates | What happened |
+|---|---|---|
+| Bulletin 1027-P (1956), Murray area, 1:60,000 | 5 | A fails. A second drawing had no letter read. |
+| Bulletin 1042-A (1956), Johnson Creek quadrangle, 1:24,000 | 2 | **Two pass**, one fails, one has no line. |
+| PP 238 (1952), Ammon and Paradise Valley quadrangles, 1:62,500 | 2 | Fifteen records: one review, one fail, thirteen with no line. |
+| Bulletin 969-F (1951), tungsten, antimony and gold deposits, 1:6,000 | 7 | Fifteen records on a mine district's plans: two fail, thirteen with no line. |
+| Bulletin 955-C (1949), Deer Creek-Wells Canyon phosphate, 1:31,680 | 3 | Three records, none with a line: each line found was on a plate with no map face, twice over. Two more drawings had no letter. |
+| Bulletin 944-B (1947), Clark Fork lead-silver, 1:31,680 | 8 | No section recorded. |
+| Bulletin 944-C (1947), Boise Basin, 1:24,000 | 10 | **The check did not finish**: 97 minutes with nothing in its log, until the two-hour limit on the run stopped it. Not Tesseract this time. Nothing recorded. |
+| PP 202 (1943), Metaline quadrangle, Washington, 1:96,000 | 6 | No section recorded. |
+| Bulletin 877 (1937), Bayhorse region, 1:125,000 | 1 | One review, three fail, two with no line. |
+| Bulletin 854 (1934), Casto quadrangle, 1:125,000 | 1 | **One passes**, two fail. |
+
+Before about 1957 almost nothing is placed: 3 passes and 2 reviews of 47
+found, and 32 with no line.
+
 Where a Bulletin is one sheet with its sections under a quadrangle map, it
 does well: 1141-K, 1217, 1205 and 1081-F give 10 passes and 6 reviews of 17.
 Where it is many plates, it does not.
@@ -117,6 +139,11 @@ To work from when the state is done, with Washington's list
   6 and 8). *Again*, and the commonest thing in old publications. Keeping
   each to its own plate (fixed after Washington) is not enough: which
   plate is the map with those lines still has to be told.
+- **A check that never ends**: Bulletin 944-C, 97 minutes, not in OCR
+  (batch 10). New. `tools/recheck.py` now stops a map after 45 minutes
+  (a tool, not the pipeline); what the check was doing is not known.
+- **No line at all on publications before 1957**: 32 of 47 (batches 9 and
+  10). PP 238 and Bulletin 969-F give thirteen each.
 - **A publication of many plates**: Bulletin 1055-H, 47 plates, 50 minutes
   and about 900 vision calls for five fails; OF-62-120, twelve plates and
   nothing (batch 8). *Again* (OF-75-625).
