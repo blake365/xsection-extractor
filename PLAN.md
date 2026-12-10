@@ -1905,3 +1905,38 @@ born-digital plates (SIM-3181, SIM-2901 B); plain sections not found
   fits the ground better, which 3DEP can tell. On this sample that is
   three more passes and two more reviews of 39 sections not passing, and
   no losses. The sample is small and was picked for its failures.
+
+### 2026-12-09 (end of day): Idaho's first run is done
+
+- **All 58 USGS maps with a listed plate, twelve batches, nothing fixed on
+  the way** (the vision cache, the effort pin and the 45-minute limit in
+  the recheck tool change no result). 170 sections found: **29 pass, 25
+  review, 52 fail, 64 with no line.** Ten maps gave no section.
+  `states/ID.md` has every map.
+- **Run for failures on older maps** (Blake), and it gave them: 53 of the
+  58 maps are from before 2000. By age: 2000 on, 2 pass of 11; 1980 to
+  1999, 6 of 22; 1950 to 1979, 19 of 92; before 1950, 2 of 45.
+- **What two states agree on**, counting sections:
+  1. *No line found* is the largest loss on old publications: 64 in Idaho,
+     33 in Washington. Whole publications give thirteen each (PP 238,
+     Bulletin 969-F).
+  2. *Same letters on several plates*: Bulletin 1153 (seventeen records
+     for eight letters), Bulletin 1126, with Washington's five.
+  3. *Drawings found and no letter read*, dropped without a record: the
+     I-1947 series, Bulletin 955-C, with MF-2161.
+  4. *Checks that do not end or cannot render*: Bulletin 944-C (97 min),
+     PP 478 ("overly large image"), PP 152 (stopped at 45 min), with
+     I-589.
+  5. *Publications of many plates*: Bulletin 1055-H (47), OF-62-120 (12),
+     PP 152 (12), with OF-75-625 (37).
+  6. *Black-and-white line drawings with no body* and *scanned maps at
+     1:62,500 and smaller*, as in Washington.
+- **What does well**: a Bulletin that is one sheet with its sections under
+  a quadrangle map (1141-K, 1217, 1205, 1081-F: 10 pass and 6 review of
+  17).
+- 605 records: 184 pass, 132 review, 167 fail, 122 untraced. 219 maps run.
+  The release is not rebuilt (every map is rechecked first; 29 new passes
+  and 25 reviews would come in). The core set is not picked again yet.
+
+Next, Blake's to choose: fixes from the two states' lists; whether a
+second model is asked where Sonnet's line does not pass; the next state.

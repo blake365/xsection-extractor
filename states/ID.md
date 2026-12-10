@@ -11,6 +11,24 @@ looked at, the plates were not, and printed sections are not counted.
 
 Idaho has 360 maps with sections, 101 from the USGS.
 
+**All 58 were run on 2026-12-09, in twelve batches. 170 sections were
+found: 29 pass, 25 are reviews, 52 fail and 64 have no line.** Ten maps
+gave no section; three of them are checks that did not finish (PP 478,
+Bulletin 944-C, and PP 152, stopped at 45 minutes with thirteen sections
+recorded).
+
+| Maps of | Maps | Sections found | Pass | Review | Fail | No line |
+|---|---|---|---|---|---|---|
+| 2000 on | 5 | 11 | 2 | 5 | 3 | 1 |
+| 1980 to 1999 | 16 | 22 | 6 | 3 | 6 | 7 |
+| 1950 to 1979 | 23 | 92 | 19 | 11 | 23 | 39 |
+| Before 1950 | 14 | 45 | 2 | 6 | 20 | 17 |
+
+Washington passed 9 of 83 on maps of 1950 to 1979; Idaho passes 19 of 92.
+The state cost 1.6 GB of downloads, about 4 hours of checking with the two
+that never finished, and some 3,300 vision calls in the batches that were
+counted (ten of twelve).
+
 | | Maps | Found | Pass | Review | Fail | No line |
 |---|---|---|---|---|---|---|
 | Batch 1 (2001 to 2012) | 5 | 11 | 2 | 5 | 3 | 1 |
@@ -23,6 +41,9 @@ Idaho has 360 maps with sections, 101 from the USGS.
 | Batch 8 (1959 to 1963) | 5 | 17 | 1 | 2 | 7 | 7 |
 | Batch 9 (1949 to 1956) | 5 | 38 | 2 | 1 | 5 | 30 |
 | Batch 10 (1934 to 1947) | 5 | 9 | 1 | 1 | 5 | 2 |
+| Batch 11 (1920 to 1930) | 5 | 27 | 0 | 2 | 13 | 12 |
+| Batch 12 (1898 to 1908) | 3 | 6 | 1 | 3 | 2 | 0 |
+| **All** | 58 | 170 | 29 | 25 | 52 | 64 |
 
 ## What a batch costs
 
@@ -38,6 +59,8 @@ Idaho has 360 maps with sections, 101 from the USGS.
 | Batch 8 | 69 | 108 MB | 52.0 min, most of it Bulletin 1055-H's 47 plates | 1,088 |
 | Batch 9 | 19 | 48 MB | 21.1 min | 381 |
 | Batch 10 | 26 | | not finished: four maps in 42 min, then Bulletin 944-C ran 97 min until the run was stopped | not counted |
+| Batch 11 | 23 | 114 MB | 45.0 min: PP 152 stopped at the new limit | 442 |
+| Batch 12 | 8 | 604 MB, 576 of it PP 62's two plates | 18.0 min | 33 |
 
 ## Batches 1 to 4 (2026-12-09): 1983 to 2012
 
@@ -104,6 +127,19 @@ Here 17 pass and 11 are reviews of 58 found.
 Before about 1957 almost nothing is placed: 3 passes and 2 reviews of 47
 found, and 32 with no line.
 
+## Batches 11 and 12 (2026-12-09): 1898 to 1930
+
+| Map | Plates | What happened |
+|---|---|---|
+| Bulletin 814 (1930), Wood River region, 1:125,000 | 5 | B is a review; C and D fail. |
+| Bulletin 803 (1929), 1:62,500 | 3 | A fails; C, F and H have no line. |
+| PP 152 (1927), 1:62,500 | 12 | Thirteen records, one a review, ten fails, two with no line, when the check was stopped at 45 minutes. |
+| Bulletin 732 (1923), Shoshone County, 1:62,500 | 2 | No section recorded. |
+| Bulletin 713 (1920), 1:125,000 | 1 | Seven sections read (A, D, G, I, M, O, R), none with a line. |
+| PP 62 (1908), Coeur d'Alene district, 1:62,500 | 2 | No section recorded. Two plates of 576 MB. |
+| Folio 104 (1904), Silver City, 1:125,000 | 2 | S1 is a review. One strip found. |
+| Folio 45 (1898), Boise, 1:125,000 | 4 | **S4 passes**; S3 and S5 are reviews, S1 and S2 fail. It has no areal-geology sheet by that name, so all four sheets were taken. |
+
 Where a Bulletin is one sheet with its sections under a quadrangle map, it
 does well: 1141-K, 1217, 1205 and 1081-F give 10 passes and 6 reviews of 17.
 Where it is many plates, it does not.
@@ -144,6 +180,11 @@ To work from when the state is done, with Washington's list
   (a tool, not the pipeline); what the check was doing is not known.
 - **No line at all on publications before 1957**: 32 of 47 (batches 9 and
   10). PP 238 and Bulletin 969-F give thirteen each.
+- **Sections read and no line on publications of the 1920s**: Bulletin
+  713's seven, Bulletin 803's three (batch 11). The letters run A, D, G,
+  I, M, O, R: sections lettered along a map, most unread.
+- **A folio with no sheet called "area"** takes every sheet (Folio 45,
+  batch 12).
 - **A publication of many plates**: Bulletin 1055-H, 47 plates, 50 minutes
   and about 900 vision calls for five fails; OF-62-120, twelve plates and
   nothing (batch 8). *Again* (OF-75-625).

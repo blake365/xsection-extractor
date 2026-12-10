@@ -2237,5 +2237,106 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 18 x 28 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20481,
+  "label": "USGS Bulletin 814, Geology and ore deposits of the Wood River region, Idaho, with a description of  (1930)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0814/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/0814/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/0814/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/0814/plate-20.pdf",
+   "https://pubs.usgs.gov/bul/0814/plate-25.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 5 PDFs as listed (plate-01.pdf 18 x 26 in; plate-09.pdf 23 x 14 in; plate-10.pdf 25 x 23 in; plate-20.pdf 44 x 19 in; plate-25.pdf 39 x 19 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20460,
+  "label": "USGS Bulletin 803, Geography, geology, and mineral resources of the Portneuf quadrangle, Idaho (1929)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0803/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0803/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/0803/plate-8.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 18 x 20 in; plate-2.pdf 14 x 13 in; plate-8.pdf 16 x 14 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4154,
+  "label": "USGS PP 152, Geography, geology, and mineral resources of part of southeastern Idaho with des (1927)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0152/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0152/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0152/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0152/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0152/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0152/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0152/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0152/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0152/plate-9.pdf",
+   "https://pubs.usgs.gov/pp/0152/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0152/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0152/plate-12.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 12 PDFs as listed (plate-01.pdf 11 x 24 in; plate-02.pdf 19 x 20 in; plate-03.pdf 17 x 20 in; plate-04.pdf 19 x 20 in; plate-05.pdf 19 x 20 in; plate-06.pdf 17 x 20 in; plate-07.pdf 17 x 20 in; plate-08.pdf 16 x 21 in; plate-9.pdf 19 x 20 in; plate-10.pdf 31 x 18 in; plate-11.pdf 33 x 15 in; plate-12.pdf 29 x 17 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20357,
+  "label": "USGS Bulletin 732, Geology and ore deposits of Shoshone County, Idaho (1923)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0732/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0732/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 18 x 22 in; plate-2.pdf 27 x 25 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20318,
+  "label": "USGS Bulletin 713, Geography, geology, and mineral resources of the Fort Hall Indian Reservation, I (1920)",
+  "url": "https://pubs.usgs.gov/bul/0713/plate-3.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-3.pdf 27 x 26 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4643,
+  "label": "USGS PP 62, The geology and ore deposits of the Coeur D'Alene district, Idaho (1908)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0062/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0062/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 25 x 20 in; plate-2.pdf 28 x 25 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2304,
+  "label": "USGS Folio 104, Silver City folio, Idaho (1904)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/104/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/104/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2451,
+  "label": "USGS Folio 45, Boise folio, Idaho (1898)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/045/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/045/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/045/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/045/quad-topography.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 18 x 22 in; quad-historical.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in; quad-topography.pdf 18 x 22 in). 1:125,000."
  }
 ]
