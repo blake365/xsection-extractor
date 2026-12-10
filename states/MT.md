@@ -13,7 +13,24 @@ Montana has 340 maps with sections, 142 from the USGS; 62 of those have a
 listed plate and are not an older edition: 6 from 2000 on, 12 from 1980 to
 1999, 31 from 1950 to 1979 and 13 older.
 
-**Not finished: batches 1 to 10 of 13 are in.**
+**All 62 were run on 2026-12-10, in thirteen batches. 206 records: 33
+pass, 34 are reviews, 67 fail and 72 have no line.** Eleven maps gave no
+section. No check failed and none reached the 45-minute limit.
+
+| Maps of | Maps | Sections found | Pass | Review | Fail | No line |
+|---|---|---|---|---|---|---|
+| 2000 on | 6 | 22 | 11 | 4 | 6 | 1 |
+| 1980 to 1999 | 12 | 11 | 2 | 4 | 2 | 3 |
+| 1950 to 1979 | 31 | 127 | 12 | 14 | 39 | 62 |
+| Before 1950 | 13 | 46 | 8 | 12 | 20 | 6 |
+
+On maps of 1950 to 1979 Washington passed 9 of 83 and Idaho 19 of 92;
+Montana passes 12 of 127, and 28 of the 127 are one paper's damsite
+sections with no map to place them on (WSP 1550). The state cost 1.4 GB of
+downloads, 190 minutes of checking and 3,525 vision calls.
+
+Five of the 67 passes and reviews are a section recorded twice: SIM-3413's
+four, read from two files of one sheet, and PP 292's B, on two plates.
 
 | | Maps | Sections found | Pass | Review | Fail | No line |
 |---|---|---|---|---|---|---|
@@ -27,6 +44,10 @@ listed plate and are not an older edition: 6 from 2000 on, 12 from 1980 to
 | Batch 8 (1960 to 1962) | 4 | 15 | 4 | 0 | 6 | 5 |
 | Batch 9 (1957 to 1963) | 5 | 26 | 3 | 6 | 9 | 8 |
 | Batch 10 (1952 to 1956) | 5 | 7 | 0 | 1 | 5 | 1 |
+| Batch 11 (1913 to 1948) | 5 | 9 | 0 | 1 | 4 | 4 |
+| Batch 12 (1899 to 1909) | 5 | 21 | 5 | 6 | 8 | 2 |
+| Batch 13 (1894 to 1897) | 3 | 16 | 3 | 5 | 8 | 0 |
+| **All** | 62 | 206 | 33 | 34 | 67 | 72 |
 
 Batch 1's 18 count SIM-3413's four sections twice (below): 14 sections,
 8 pass, 3 review, by the better reading of each.
@@ -45,6 +66,9 @@ Batch 1's 18 count SIM-3413's four sections twice (below): 14 sections,
 | Batch 8 | 8 | 35 MB | 8.4 min | 196 |
 | Batch 9 | 34 | 165 MB | 41.5 min, most of it PP 428's eighteen plates | 779 |
 | Batch 10 | 20 | 71 MB | 15.6 min | 330 |
+| Batch 11 | 11 | 41 MB | 4.8 min | 132 |
+| Batch 12 | 12 | 47 MB | 10.1 min | 128 |
+| Batch 13 | 7 | 45 MB | 17.8 min | 64 |
 
 ## Batches 1 and 2 (2026-12-10): 1993 to 2025
 
@@ -123,6 +147,28 @@ found. Batch 8 added four maps, not five.
 | Bulletin 988-G (1953), Free Enterprise mine, 1:12,000 | 3 | Nothing found. |
 | OF 52-82 (1952), Nashua quadrangle, 1:48,000 | 1 | B and F fail at the end of the search. Three and five polygons. |
 
+## Batches 11 to 13 (2026-12-10): 1894 to 1948
+
+Old Bulletins and five folios. The folios give 37 of the 46 records: 8
+pass and 12 are reviews, at the limits 1:250,000 allows (RMSE 270 to 560
+ft on the passes).
+
+| Map | Files | What happened |
+|---|---|---|
+| Bulletin 956 (1948), Libby quadrangle, 1:125,000 | 2 | Four with no line, three drawings with no letter dropped. |
+| Bulletin 856 (1935), Big Horn County and the Crow Indian Reservation, 1:190,000 | 4 | A fails on a line between OCR letters. |
+| Bulletin 786-B (1927), Cat Creek and Devils Basin oil fields, 1:125,000 | 1 | Nothing found. |
+| Folio 196 (1915), Philipsburg, 1:125,000 | 2 | Four strips. S1 is a review; all four sit 2,300 to 5,500 ft under the ground, three of them at the end of the search. |
+| PP 78 (1913), Philipsburg quadrangle, 1:125,000 | 2 | Nothing found. |
+| Bulletin 356 (1909), Great Falls coal field, 1:125,000 | 1 | Nothing found. |
+| Bulletin 390 (1909), Lewistown coal field, 1:125,000 | 1 | Nothing found. |
+| PP 57 (1907), Marysville mining district, 1:31,250 | 2 | D fails 480 m along. A and B have no line; a drawing with no letter dropped. |
+| Folio 55 (1899), Fort Benton, 1:250,000 | 4 | Eleven strips found, eight read. **S1, S5 and S8 pass** (r 0.927 to 0.986). S7 is a review at the end of the search. Four fail. |
+| Folio 56 (1899), Little Belt Mountains, 1:250,000 | 4 | Thirteen strips found, ten read. **S7 and S9 pass** (r 0.944 and 0.981), with one polygon named of 22 and none of 19. Five reviews, two of them at the end of the search and S8 5,300 ft under the ground. Three fail. |
+| Folio 38 (1897), Butte special, 1:15,000 | 3 | Seven strips, all fail. A mining district at 1:15,000. |
+| Folio 24 (1896), Three Forks, 1:250,000 | 2 | Eight strips found, six read. **S4 passes** 610 m along (r 0.923). Four reviews, three of them 780 to 800 m along. One fails. |
+| Folio 1 (1894), Livingston, 1:250,000 | 2 | Six strips found, three read. **S1 and S3 pass** (r 0.982 and 0.948). S2 is a review. |
+
 ## Seen and not fixed
 
 To work from when the state is done, with Washington's and Idaho's lists.
@@ -176,4 +222,22 @@ Marked *again* where they showed the same.
 - **A publication of many plates**: PP 428, eighteen plates and most of
   batch 9's 41 minutes and 779 vision calls, for sections that are all on
   the first. *Again.*
+- **Folio strips at 1:250,000 pass and review far along their lines**:
+  Folio 24's S4 passes 610 m along and three of its reviews are at 780 to
+  800 m; Folio 55 S1 passes 410 m along (batches 12 and 13). The limits at
+  this scale let them through. Whether they are in place was not looked
+  at.
+- **Folio strips far under the ground**: Folio 196's four (2,300 to 5,500
+  ft) and Folio 56 S8 (5,300 ft), reviews among them (batches 11 and 12).
+  A sea level read in the wrong place.
+- **Folio strips found and not read**: 45 strips on five folios, 37
+  records (batches 11 to 13).
+- **A folio with no sheet called "area"** takes every sheet: Folios 55, 56
+  and 38 (batches 12 and 13). *Again* (Folio 45).
+- **Nothing found on old 1:125,000 sheets**: Bulletin 786-B, PP 78,
+  Bulletin 356, Bulletin 390 (batches 11 and 12). *Again.*
+- **Drawings with no letter dropped**: Bulletin 956 (three), PP 57 (batch
+  11 and 12). *Again.*
+- **A section recorded twice passes twice**: PP 292 B on two plates
+  (batch 9), with SIM-3413's four (batch 1).
 

@@ -2107,3 +2107,48 @@ whether a second model is asked where Sonnet's line does not pass.
   no graticule, and any other plate no face or label fit can place. Both
   wait for Montana to finish.
 
+### 2026-12-10 (afternoon, later): Montana's first run is done
+
+- **All 62 USGS maps with a listed plate, thirteen batches, nothing fixed
+  on the way.** 206 records: **33 pass, 34 review, 67 fail, 72 with no
+  line.** Eleven maps gave no section. No check failed or reached the
+  limit. 1.4 GB, 190 minutes of checking, 3,525 vision calls.
+  `states/MT.md` has every map.
+- By age: 2000 on, 11 pass of 22; 1980 to 1999, 2 of 11; 1950 to 1979, 12
+  of 127; before 1950, 8 of 46 (seven of the eight are folio strips at
+  1:250,000).
+- **What three states agree on**, counting sections:
+  1. *A line found on a plate with no map face* is the largest single
+     loss. WSP 1550's damsite plans give 28 of Montana's 72 with no line;
+     Idaho had Bulletin 969-F and Washington Bulletin 1027-C. Blake's
+     word today covers these: skipped, with a note of why.
+  2. *A line laid by its length* is wrong: 12 fail and 2 review of 14 in
+     Montana, after 1 pass in 29 in the other two.
+  3. *Lines between letters read by OCR alone* fail: 9 of 9, after 12 of
+     12.
+  4. *Same letters on several plates*: PP 663-B (thirteen records, none
+     right), PP 296, PP 292, Bulletin 1111-G, Bulletin 1026.
+  5. *Publications of many plates*: PP 428, eighteen plates and most of a
+     batch's 41 minutes and 779 vision calls, its sections all on the
+     first.
+  6. *Drawings found with no letter read*, dropped without a record, on
+     six more publications.
+- **New in Montana**:
+  - *One sheet in two files is read twice*: SIM-3413's four sections give
+    eight records, six of them pass or review. With PP 292's B on two
+    plates, five sections would go to a release twice under one letter.
+    The release has no such pair yet; it will when Montana goes in.
+  - *A born-digital quadrangle with every section failing* (I-2773), two
+    of them on lines read as strokes. Its sister I-2774 passes.
+  - *Folio strips at 1:250,000* pass 400 to 600 m along their lines, and
+    others are reviews at the end of the search or thousands of feet
+    under the ground.
+- 830 records on 248 maps: 218 pass, 167 review, 242 fail, 203 untraced.
+  281 maps run. The release is not rebuilt and the core set not picked
+  again; both wait for the fixes, which change what a release holds.
+
+Next, in the order Blake agreed to on 2026-12-10: large documents and the
+mark of a finished check; maps that cannot be georeferenced skipped with a
+note; lines laid by length no longer laid; then whether a second model is
+asked where Sonnet's line does not pass.
+

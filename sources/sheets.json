@@ -2338,5 +2338,680 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 18 x 22 in; quad-historical.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in; quad-topography.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 118303,
+  "label": "USGS SIM-3508, Surficial geology and Quaternary tectonics of the Madison Valley and fault zone, (2025)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3508/sim3508_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3508/sim3508_sheet1_geospatial.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 2 PDFs as listed (sim3508_sheet1.pdf 31 x 71 in; sim3508_sheet1_geospatial.pdf 31 x 71 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 108200,
+  "label": "USGS SIM-3413, Geologic map of the central Beaverhead Mountains, Lemhi County, Idaho, and Beave (2018)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3413/sim3413_sheet.pdf",
+   "https://pubs.usgs.gov/sim/3413/sim3413_sheet_georeferenced.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 2 PDFs as listed (sim3413_sheet.pdf 50 x 46 in; sim3413_sheet_georeferenced.pdf 50 x 46 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 105791,
+  "label": "USGS SIM-3379, Geologic map of the Strawberry Butte 7.5’ quadrangle, Meagher County, Montana (2017)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3379/sim3379_geomap.pdf",
+   "https://pubs.usgs.gov/sim/3379/sim3379_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3379/sim3379_sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 3 PDFs as listed (sim3379_geomap.pdf 38 x 33 in; sim3379_sheet1.pdf 38 x 33 in; sim3379_sheet2.pdf 28 x 17 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 71619,
+  "label": "USGS SIM-2860, Geologic map of the Canyon Ferry Dam 30' x 60' quadrangle, west-central Montana (2005)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/2005/2860/pdf/2860_sheet1_print.pdf",
+   "https://pubs.usgs.gov/sim/2005/2860/pdf/2860_sheet2_print.pdf",
+   "https://pubs.usgs.gov/sim/2005/2860/pdf/2860_sheet2_screen.pdf",
+   "https://pubs.usgs.gov/sim/2005/2860/pdf/2860_sheet3_print.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse files from the map's index page, the 4 with a sheet in them (2860_sheet1_print.pdf 60 x 42 in; 2860_sheet2_print.pdf 57 x 42 in; 2860_sheet2_screen.pdf 57 x 42 in; 2860_sheet3_print.pdf 33 x 43 in); left out as text: 2860_pamphlet_508.pdf, 37 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 63730,
+  "label": "USGS I-2774, Geologic map of the Nelson quadrangle, Lewis and Clark County, Montana (2003)",
+  "url": "https://pubs.usgs.gov/imap/i-2774/i-2774.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (i-2774.pdf 49 x 43 in); left out as text: 508.pdf, 10 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 53912,
+  "label": "USGS I-2773, Geologic map of the Hogback Mountain quadrangle, Lewis and Clark and Meagher Cou (2002)",
+  "url": "https://pubs.usgs.gov/imap/i-2773/i-2773.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (i-2773.pdf 48 x 40 in); left out as text: i-2773_508.pdf, 14 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 23269,
+  "label": "USGS I-2634, Geologic map of the Sedan quadrangle, Gallatin and Park Counties, Montana (1999)",
+  "url": "https://pubs.usgs.gov/imap/i-2634/downloads/I-2634_plate.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (I-2634_plate.pdf 58 x 41 in); left out as text: I-2634textonly_508.pdf, 24 page(s) of 8 x 11 in. 1:48,000."
+ },
+ {
+  "ngmdb_id": 13063,
+  "label": "USGS I-2593, Geologic map of the western part of the Cut Bank 1 degree X 2 degrees quadrangle (1998)",
+  "url": "https://pubs.usgs.gov/imap/2593/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 42 x 33 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 5879,
+  "label": "USGS MF-2259, Reconnaissance geologic map of the Sliderock Mountain area, Sweet Grass and Stil (1994)",
+  "url": "https://pubs.usgs.gov/mf/2259/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 31 x 33 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 96020,
+  "label": "USGS GQ-1729, Geologic map of the Ennis Lake quadrangle, Madison County, Montana (1993)",
+  "url": "https://pubs.usgs.gov/gq/1729/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 39 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 10204,
+  "label": "USGS I-2267, Geologic and structure maps of the Kalispell 1 degree x 2 degrees quadrangle, Mo (1992)",
+  "url": "https://pubs.usgs.gov/imap/i2267/kal250k-map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (kal250k-map.pdf 38 x 27 in); left out as text: kal2267-pamphlet.pdf, 24 page(s) of 8 x 11 in. 1:250,000."
+ },
+ {
+  "ngmdb_id": 4905,
+  "label": "USGS PP 1495, Precambrian geology and bedded iron deposits of the southwestern Ruby Range, Mon (1990)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1495/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/1495/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 36 x 38 in; plate-2.pdf 20 x 16 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 9270,
+  "label": "USGS I-1508-B, Geologic maps, cross section, and photographs of the central part of Glacier Nat (1989)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/1508b/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/1508b/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 27 x 39 in; plate-2.pdf 33 x 29 in). 1:69,500."
+ },
+ {
+  "ngmdb_id": 13625,
+  "label": "USGS OF-82-1030, Geologic map of the Mitten Lake, Half Dome Crag, Hyde Creek, East Glacier Park,  (1983)",
+  "url": "https://pubs.usgs.gov/of/1982/1030/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 35 x 32 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 9123,
+  "label": "USGS I-1300, Geologic and structure map of the Choteau 1 degree X 2 degrees quadrangle, weste (1982)",
+  "url": "https://pubs.usgs.gov/imap/i1300/chot-map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (chot-map.pdf 36 x 28 in); left out as text: chot250k.pdf, 40 page(s) of 8 x 11 in. 1:250,000."
+ },
+ {
+  "ngmdb_id": 9171,
+  "label": "USGS I-1362, Geologic map and discussion of selected mineral resources of the north and south (1982)",
+  "url": "https://pubs.usgs.gov/imap/1362/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 39 x 53 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 12192,
+  "label": "USGS OF-81-870, Geologic map and coal sections of the Pearl School quadrangle and the easternmos (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1981/0870/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1981/0870/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1981/0870/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 39 x 36 in; plate-2.pdf 40 x 32 in; plate-3.pdf 36 x 53 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11556,
+  "label": "USGS OF-80-212, Preliminary geologic map and coal resources of the Holmes Ranch quadrangle, Big  (1980)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1980/0212/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1980/0212/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 36 x 32 in; plate-2.pdf 33 x 22 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 14409,
+  "label": "USGS OF-77-350, Geologic map and section of the Bob Marshall Wilderness and study areas, Lewis a (1977)",
+  "url": "https://pubs.usgs.gov/of/1977/0350/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 42 x 59 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 15366,
+  "label": "USGS OF-76-527, Preliminary reconnaissance geologic map of the Cleveland Mountain and north half (1976)",
+  "url": "https://pubs.usgs.gov/of/1976/0527/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 41 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4986,
+  "label": "USGS PP 663-B, Structural geology of the Sun River Canyon and adjacent areas, northwestern Mont (1972)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0663b/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0663b/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0663b/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0663b/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0663b/plate-5.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 28 x 27 in; plate-2.pdf 27 x 20 in; plate-3.pdf 36 x 22 in; plate-4.pdf 30 x 30 in; plate-5.pdf 15 x 17 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 5018,
+  "label": "USGS PP 726-A, Aeromagnetic, Bouguer gravity, and generalized geologic studies of the Great Fal (1972)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0726a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0726a/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0726a/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 41 x 33 in; plate-2.pdf 41 x 34 in; plate-3.pdf 38 x 19 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 4987,
+  "label": "USGS PP 665, Geology and mineral deposits, east flank of the Elkhorn Mountains, Broadwater Co (1971)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0665/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0665/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0665/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0665/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 23 x 38 in; plate-2.pdf 26 x 28 in; plate-3.pdf 29 x 45 in; plate-4.pdf 28 x 18 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 8519,
+  "label": "USGS OF-70-333, Geology of the north end of the Ruby Range, southwestern Montana (1970)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1970/0333/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1970/0333/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 45 x 40 in; plate-2.pdf 20 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 21373,
+  "label": "USGS Bulletin 1277, Geology of the Gardiner area, Park County, Montana (1969)",
+  "url": "https://pubs.usgs.gov/bul/1277/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 30 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4563,
+  "label": "USGS PP 526-A, Geology and coal resources of the Livingston coal field, Gallatin and Park Count (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0526a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0526a/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0526a/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0526a/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0526a/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0526a/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0526a/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0526a/plate-8.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 37 x 26 in; plate-2.pdf 28 x 21 in; plate-3.pdf 32 x 22 in; plate-4.pdf 24 x 22 in; plate-5.pdf 26 x 19 in; plate-6.pdf 23 x 33 in; plate-7.pdf 18 x 12 in; plate-8.pdf 29 x 36 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 24746,
+  "label": "USGS WSP 1550, Geology of damsites on Flathead River, mouth to Flathead Lake, Lake and Sanders  (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1550/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1550/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1550/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1550/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 24 x 32 in; plate-2.pdf 27 x 35 in; plate-3.pdf 24 x 17 in; plate-4.pdf 28 x 29 in). 1:9,600."
+ },
+ {
+  "ngmdb_id": 24758,
+  "label": "USGS WSP 1576-F, Geology and hydrology of the Fort Belknap Indian Reservation, Montana (1965)",
+  "url": "https://pubs.usgs.gov/wsp/1576f/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 54 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20874,
+  "label": "USGS Bulletin 1141-P, Geology of the Cleveland quadrangle, Bearpaw Mountains, Blaine County, Montana (1964)",
+  "url": "https://pubs.usgs.gov/bul/1141p/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 43 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 20899,
+  "label": "USGS Bulletin 1149, Geology of the Winnett - Mosby area, Petroleum, Garfield, Rosebud, and Fergus Co (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1149/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1149/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1149/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 52 x 33 in; plate-2.pdf 27 x 20 in; plate-3.pdf 18 x 8 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 20947,
+  "label": "USGS Bulletin 1181-B, Geology of the Rattlesnake quadrangle, Bearpaw Mountains, Blaine County, Montana (1964)",
+  "url": "https://pubs.usgs.gov/bul/1181b/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 48 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 4405,
+  "label": "USGS PP 414-F, Geology of the Fort Peck area, Garfield, McCone, and Valley Counties, Montana (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0414f/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0414f/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0414f/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 53 x 32 in; plate-2.pdf 32 x 22 in; plate-3.pdf 26 x 18 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20818,
+  "label": "USGS Bulletin 1121-J, Geology of the Duck Creek Pass quadrangle, Montana (1963)",
+  "url": "https://pubs.usgs.gov/bul/1121j/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20900,
+  "label": "USGS Bulletin 1151, Geology of the Basin quadrangle, Jefferson, Lewis and Clark; and Powell Counties (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1151/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1151/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1151/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1151/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1151/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1151/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/1151/plate-7.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 28 x 37 in; plate-2.pdf 12 x 10 in; plate-3.pdf 18 x 10 in; plate-4.pdf 19 x 25 in; plate-5.pdf 24 x 26 in; plate-6.pdf 15 x 9 in; plate-7.pdf 12 x 10 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 1336,
+  "label": "USGS I-367, Geologic map of the Poplar quadrangle, Roosevelt, Richland, and McCone Counties, (1963)",
+  "url": "https://pubs.usgs.gov/imap/0367/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 27 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20802,
+  "label": "USGS Bulletin 1111-G, Geology of the Otter Creek quadrangle, Montana (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1111g/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1111g/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1111g/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1111g/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1111g/plate-5.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 24 x 24 in; plate-2.pdf 18 x 18 in; plate-3.pdf 10 x 13 in; plate-4.pdf 10 x 14 in; plate-5.pdf 15 x 21 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20742,
+  "label": "USGS Bulletin 1081-E, Geology of the Lloyd quadrangle, Bearpaw Mountains, Blaine County, Montana (1961)",
+  "url": "https://pubs.usgs.gov/bul/1081e/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 36 x 41 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 20801,
+  "label": "USGS Bulletin 1111-F, Geology of the Bonner quadrangle, Montana (1961)",
+  "url": "https://pubs.usgs.gov/bul/1111f/plate-35.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-35.pdf 25 x 32 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20740,
+  "label": "USGS Bulletin 1081-C, Geology of the Maddux quadrangle, Bearpaw Mountains, Blaine County, Montana (1960)",
+  "url": "https://pubs.usgs.gov/bul/1081c/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 36 x 42 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 4423,
+  "label": "USGS PP 428, Geology and mineral deposits of the Jefferson City quadrangle, Jefferson and Lew (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0428/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-15.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-16.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-17.pdf",
+   "https://pubs.usgs.gov/pp/0428/plate-18.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 18 PDFs as listed (plate-01.pdf 29 x 36 in; plate-02.pdf 16 x 7 in; plate-03.pdf 19 x 25 in; plate-04.pdf 13 x 12 in; plate-05.pdf 16 x 17 in; plate-06.pdf 12 x 18 in; plate-07.pdf 22 x 16 in; plate-08.pdf 19 x 12 in; plate-09.pdf 15 x 12 in; plate-10.pdf 21 x 26 in; plate-11.pdf 28 x 18 in; plate-12.pdf 14 x 17 in; plate-13.pdf 41 x 32 in; plate-14.pdf 23 x 39 in; plate-15.pdf 16 x 20 in; plate-16.pdf 14 x 15 in; plate-17.pdf 17 x 16 in; plate-18.pdf 18 x 31 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4272,
+  "label": "USGS PP 296, Geology of Glacier National Park and the Flathead region, northwestern Montana (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0296/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0296/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0296/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0296/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 32 x 36 in; plate-2.pdf 46 x 28 in; plate-3.pdf 18 x 17 in; plate-4.pdf 35 x 27 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20639,
+  "label": "USGS Bulletin 1042-N, Geology of part of the Townsend Valley, Broadwater and Jefferson Counties, Monta (1958)",
+  "url": "https://pubs.usgs.gov/bul/1042n/plate-42.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-42.pdf 24 x 47 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20564,
+  "label": "USGS Bulletin 1021-L, Geology of the area east and southeast of Livingston, Park County, Montana (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1021l/plate-34_east.pdf",
+   "https://pubs.usgs.gov/bul/1021l/plate-34_west.pdf",
+   "https://pubs.usgs.gov/bul/1021l/plate-35.pdf",
+   "https://pubs.usgs.gov/bul/1021l/plate-36.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 4 PDFs as listed (plate-34_east.pdf 38 x 48 in; plate-34_west.pdf 25 x 49 in; plate-35.pdf 8 x 12 in; plate-36.pdf 8 x 21 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4266,
+  "label": "USGS PP 292, Geology of the southern Elkhorn Mountains, Jefferson and Broadwater Counties, Mo (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0292/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0292/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0292/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0292/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0292/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0292/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0292/plate-8.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 42 x 26 in; plate-2.pdf 44 x 23 in; plate-3.pdf 33 x 20 in; plate-5.pdf 9 x 14 in; plate-6.pdf 26 x 26 in; plate-7.pdf 20 x 12 in; plate-8.pdf 20 x 13 in). 1:31,250."
+ },
+ {
+  "ngmdb_id": 20582,
+  "label": "USGS Bulletin 1027-J, Geology of the Stanford - Hobson area, central Montana (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1027j/plate-45_north.pdf",
+   "https://pubs.usgs.gov/bul/1027j/plate-45_south.pdf",
+   "https://pubs.usgs.gov/bul/1027j/plate-46.pdf",
+   "https://pubs.usgs.gov/bul/1027j/plate-47.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 4 PDFs as listed (plate-45_north.pdf 46 x 36 in; plate-45_south.pdf 24 x 19 in; plate-46.pdf 8 x 28 in; plate-47.pdf 21 x 14 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20583,
+  "label": "USGS Bulletin 1027-M, Reconnaissance geology of western Mineral County, Montana (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1027m/plate-48.pdf",
+   "https://pubs.usgs.gov/bul/1027m/plate-49.pdf",
+   "https://pubs.usgs.gov/bul/1027m/plate-50.pdf",
+   "https://pubs.usgs.gov/bul/1027m/plate-51.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 4 PDFs as listed (plate-48.pdf 37 x 21 in; plate-49.pdf 16 x 18 in; plate-50.pdf 18 x 22 in; plate-51.pdf 14 x 28 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20574,
+  "label": "USGS Bulletin 1026, Geology of the Bighorn Canyon - Hardin area, Montana and Wyoming (1955)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1026/plate-1_north.pdf",
+   "https://pubs.usgs.gov/bul/1026/plate-1_south.pdf",
+   "https://pubs.usgs.gov/bul/1026/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1026/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1026/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1026/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1026/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/1026/plate-7.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 8 PDFs as listed (plate-1_north.pdf 39 x 37 in; plate-1_south.pdf 44 x 29 in; plate-2.pdf 11 x 13 in; plate-3.pdf 19 x 31 in; plate-4.pdf 21 x 30 in; plate-5.pdf 14 x 7 in; plate-6.pdf 7 x 10 in; plate-7.pdf 7 x 11 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 21259,
+  "label": "USGS Bulletin 988-G, Geology of the area adjacent to the Free Enterprise mine, Jefferson County, Mont (1953)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0988g/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0988g/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/0988g/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 15 x 8 in; plate-2.pdf 26 x 31 in; plate-3.pdf 51 x 11 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 100280,
+  "label": "USGS Open-File Report 52-82, Preliminary report on the geology of the Nashua quadrangle, Montana (1952)",
+  "url": "https://pubs.usgs.gov/of/1952/0082/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 23 x 33 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 21216,
+  "label": "USGS Bulletin 956, Geology and ore deposits of the Libby quadrangle, Montana, with sections on glac (1948)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0956/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0956/plate-9.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 17 x 29 in; plate-9.pdf 13 x 18 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 21028,
+  "label": "USGS Bulletin 856, Geology of Big Horn County and the Crow Indian Reservation, Montana, with specia (1935)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0856/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/0856/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/0856/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/0856/plate-15.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 4 PDFs as listed (plate-01.pdf 41 x 28 in; plate-06.pdf 20 x 28 in; plate-14.pdf 9 x 23 in; plate-15.pdf 11 x 19 in). 1:190,000."
+ },
+ {
+  "ngmdb_id": 20427,
+  "label": "USGS Bulletin 786-B, Geology of the Cat Creek and Devils Basin oil fields and adjacent areas in Monta (1927)",
+  "url": "https://pubs.usgs.gov/bul/0786b/plate-3.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-3.pdf 28 x 29 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2398,
+  "label": "USGS Folio 196, Philipsburg folio, Montana (1915)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/196/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/196/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4657,
+  "label": "USGS PP 78, Geology and ore deposits of the Philipsburg quadrangle, Montana (1913)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0078/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0078/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 17 x 24 in; plate-2.pdf 16 x 20 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 19885,
+  "label": "USGS Bulletin 356, Geology of the Great Falls coal field, Montana (1909)",
+  "url": "https://pubs.usgs.gov/bul/0356/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 39 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 19925,
+  "label": "USGS Bulletin 390, Geology of the Lewistown coal field, Montana (1909)",
+  "url": "https://pubs.usgs.gov/bul/0390/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 31 x 25 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4618,
+  "label": "USGS PP 57, Geology of the Marysville mining district, Montana (1907)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0057/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0057/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 16 x 19 in; plate-2.pdf 21 x 14 in). 1:31,250."
+ },
+ {
+  "ngmdb_id": 2460,
+  "label": "USGS Folio 55, Fort Benton, Montana (1899)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/055/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/055/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/055/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/055/quad-topography.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 19 x 23 in; quad-historical.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in; quad-topography.pdf 19 x 22 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 2461,
+  "label": "USGS Folio 56, Little Belt Mountains folio, Montana (1899)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/056/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/056/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/056/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/056/quad-topography.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 19 x 23 in; quad-historical.pdf 19 x 22 in; quad-structure.pdf 19 x 22 in; quad-topography.pdf 20 x 23 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 2446,
+  "label": "USGS Folio 38, Butte special folio, Montana (1897)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/038/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/038/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/038/quad-topography.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 36 x 22 in; quad-structure.pdf 36 x 22 in; quad-topography.pdf 36 x 22 in). 1:15,000."
+ },
+ {
+  "ngmdb_id": 2435,
+  "label": "USGS Folio 24, Three Forks folio, Montana (1896)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/024/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/024/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 2299,
+  "label": "USGS Folio 1, Livingston folio, Montana (1894)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/001/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/001/quad-structure.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:250,000."
  }
 ]
