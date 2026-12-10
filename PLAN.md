@@ -2066,3 +2066,36 @@ Next: Blake's review pass, with names. Then the two states' failures (no
 line found is the largest, 64 sections in Idaho and 33 in Washington) and
 whether a second model is asked where Sonnet's line does not pass.
 
+### 2026-12-10 (afternoon): Montana started; Blake's word on unfinished checks
+
+- **Montana is running** (Blake: while he can decide but not look at
+  sections): 62 USGS maps with a listed plate, 175 files; 6 from 2000 on,
+  12 from 1980 to 1999, 31 from 1950 to 1979, 13 older. Two batches at a
+  time, nothing fixed on the way; `states/MT.md` when batches are in.
+- **Blake: sections of a map that was not read to the end are held out of
+  the release.** Not built yet (no pipeline change while a state runs):
+  `check` has to say when a map's check is complete, and `release` leave
+  out the maps that don't say so. Until then the release folder still has
+  PP 152's F and J.
+- **Blake: very large documents need a process of their own.** What there
+  is to go on: over Washington and Idaho, with every vision reply cached,
+  eight maps take 62% of 268 minutes of checking; PP 152 and Bulletin
+  944-C never finish and PP 478 fails on one plate too large to render.
+- **Blake: whether a rejected geology holds a section out** waits until he
+  has seen more results.
+- **Washington and Idaho's failures counted**, 382 sections on 117 maps
+  with a record (101 pass, 55 review, 120 fail, 106 with no line):
+  - *No line, 106.* For 58 a line was found on a plate with no map face
+    round it (18 of them on deposit maps at 1:12,000 and larger, 20 at
+    1:24,000 to 1:31,680, 17 at 1:48,000 to 1:62,500); for 47 no line was
+    found on any plate (27 at 1:48,000 to 1:62,500). 90 of the 106 are on
+    publications before 1980.
+  - *Fails, 120.* 104 fit only far along their line, and 8 of the 120
+    have r 0.9 or better where they fit best: nearly every fail is a line
+    in the wrong place, not heights misread. By how the line was found: a
+    line laid by its length passes 1 time in 29; lines between letters
+    read from OCR alone, 0 of 12; between letters read by the vision
+    model, 49 fail of 130.
+  - *Maps at 1:12,000 and larger*: 25 sections, 3 pass or review.
+  - *Pass or review with two polygons or fewer*: 14 of 156.
+
