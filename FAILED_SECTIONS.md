@@ -15,8 +15,11 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 605 records, 184 pass, 132 need review, 122 have no trace and 167 fail
-(2026-12-09 at night, with Idaho's 58 maps and 170 records in, which are in
+Of 624 records, 185 pass, 133 need review, 131 have no trace and 175 fail
+(2026-12-10, every map rechecked: PP 152's check, still stopped at 45
+minutes, got as far as nineteen records, and OF-93-715 B, a fail on a line
+laid by its length, has no line. It was 605, 184, 132, 122 and 167 on
+2026-12-09 at night, with Idaho's 58 maps and 170 records in, which are in
 `states/ID.md` and not below. Before Idaho, 435 records: 155 pass, 107
 review, 58 with no trace, 115 fail, after sections whose line was on a plate with no map were made
 to look again, which moved 15 from no trace to fail, and with I-589's three

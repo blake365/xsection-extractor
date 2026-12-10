@@ -77,7 +77,7 @@ After any change to the pipeline, run `tools/recheck.py --core --ids <the
 maps the change is aimed at>`: it rechecks the core set, passing maps
 included, and lists each section whose status, fit, polygons, named area,
 faults or map offset moved. No change means no line. The core set
-(`sources/recheck_core.json`) is 43 maps that between them go through every
+(`sources/recheck_core.json`) is 48 maps that between them go through every
 way the pipeline reads a plate, with a pass or a review on each; rechecking
 every map after every change stopped being possible at 160 maps (Blake,
 2026-12-09). Every map is rechecked before a release is rebuilt, which is

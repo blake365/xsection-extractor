@@ -2033,3 +2033,36 @@ meantime, with the recheck of every map and the release to follow it.
 - Not done: lines and vertices (steps 2 and 3 of the log above, now the
   next two); the legend itself can't be corrected in the page.
 
+### 2026-12-10 (midday): every map rechecked; release rebuilt with Idaho in
+
+- **All 219 maps rechecked** at 63526cc, 72 minutes five at a time. 20
+  sections changed of 624, on two maps:
+  - *PP 152*: its check is still stopped at 45 minutes, but with the
+    vision replies cached it gets further: nineteen records where the
+    Idaho run left thirteen (1 pass, 1 review, 9 fail, 8 with no line).
+    The check did not finish, so its other sections are not read.
+  - *OF-93-715 B* (Washington): a fail on a line laid by its length, now
+    no line. Not from today's changes: the code as it was last night gives
+    the same. Its last check was on 2026-12-09 at 15:12, before sections
+    whose line is on a plate with no map were made to look again.
+  No pass and no review moved. Three checks failed, all known: PP 152 and
+  Bulletin 944-C at the limit, PP 478 on "overly large image".
+- 624 records on 197 maps: 185 pass, 133 review, 175 fail, 131 untraced.
+- **Release at 63526cc: 272 public sections from 119 USGS sources, 153
+  pass and 119 review** (it was 221 from 94, 126 and 95). The 221 are as
+  they were, row for row. Idaho adds 51: 27 pass, 24 review. Five more are
+  held out for having no unit (OF-88-423 A, MR-72 A and C, OF-92-280 A,
+  PP 152 D), seventeen in all. Local build 318 from 145.
+- Two of Idaho's 51 are PP 152's F and J, from a check that was stopped.
+  Each record is written when its own section is done, so they are whole;
+  whether sections of a map that was not read to the end belong in a
+  release is Blake's to say.
+- **Core set picked again**: 48 maps (it was 43), 71 ways of reading a
+  plate, about 6 minutes.
+- Not brought up to date, on Blake's word that nothing is public yet:
+  `README.md`'s counts, `DATA_QUALITY.md` and `examples/`.
+
+Next: Blake's review pass, with names. Then the two states' failures (no
+line found is the largest, 64 sections in Idaho and 33 in Washington) and
+whether a second model is asked where Sonnet's line does not pass.
+
