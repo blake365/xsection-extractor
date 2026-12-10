@@ -154,12 +154,23 @@ def snapshot(conn, ids: list[int]) -> dict[str, dict]:
     return out
 
 
+MINUTES = float(os.environ.get("RECHECK_MINUTES", "45"))    # for one map's check
+
+
 def run_one(ngmdb_id: int, log_dir: Path) -> tuple[int, float, int]:
+    """One map's check, stopped after MINUTES: Bulletin 944-C ran 97 minutes
+    with nothing in its log and held a state's run until that was stopped
+    too. The longest check that did finish took 50 (Bulletin 1055-H, 47
+    plates, five fails)."""
     start = time.time()
     exe = shutil.which("bsgx")
     cmd = [exe, "check", "--id", str(ngmdb_id)] if exe else ["uv", "run", "bsgx", "check", "--id", str(ngmdb_id)]
     with open(log_dir / f"{ngmdb_id}.log", "w") as log:
-        code = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT).returncode
+        try:
+            code = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=MINUTES * 60).returncode
+        except subprocess.TimeoutExpired:
+            log.write(f"\nstopped after {MINUTES:.0f} minutes; nothing is recorded for this map\n")
+            code = 124
     return ngmdb_id, time.time() - start, code
 
 
