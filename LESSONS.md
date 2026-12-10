@@ -965,6 +965,14 @@
   6,634 across the page (Bulletin 944-C, plate 14). The stack dump showed
   one line for twelve minutes. Count what goes into a step before timing
   it.
+- A fix for a step that never ends is still a change to that step. Cutting
+  long columns into strips at 1,500 numbers ended Bulletin 944-C and left
+  the core set as it was, and it changed Bulletin 877, which is not in the
+  core set: a column of 3,785 that took six minutes whole gives three axes,
+  and in strips those three and five more. The limit went to 4,500, above
+  every column that had ever been fitted. When a fix has a threshold, look
+  for the maps just under what it was built for before trusting a clean
+  core set.
 - A check that was stopped twice can still be a check that finishes. PP 152
   was stopped at 45 minutes on its first run and at the recheck of every
   map; alone, with its vision replies cached, it ends in 27. Time a slow

@@ -176,7 +176,10 @@ numbers. Look at the plot.
    from its latitude and longitude labels.
 5. `check.py` + `dem.py`: 3DEP `getSamples` along the trace vs the section's
    top surface. Verdict at the best along-line offset (≤ 60 m). Sections with
-   no placeable trace are kept as `needs_trace`.
+   no placeable trace are kept as `needs_trace`, with why in the record. A
+   line with nothing for it but its length, or two letters OCR read, is kept
+   only where the ground confirms it. A sheet that comes in two files is
+   read from both and each section kept once, the better reading.
 6. `mapmatch.py`: the map's colours along the line against the colours along
    the section's top, and where along the line they match best. Written to
    the record as `map_match`; a measurement, not a verdict.

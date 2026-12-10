@@ -226,7 +226,7 @@ def _round_tick(v: float) -> bool:
     return False
 
 
-COLUMN_MOST = 1500        # numbers in one column before it is cut into strips
+COLUMN_MOST = 4500        # numbers in one column before it is cut into strips
 COLUMN_STRIP = 0.16 * IN  # twice the tolerance that makes a column
 
 
@@ -238,7 +238,14 @@ def _columns(nums: list, edge: int) -> list[list]:
     of them one column, and the fit below is cubic in a column's length, so
     the check never ended. So long a column is cut into strips twice the
     tolerance wide, each overlapping the next by half, which hold any real
-    axis whole. A strip still that long is no axis and is left out."""
+    axis whole. A strip still that long is no axis and is left out.
+
+    Only a column that cannot be fitted whole is cut. Strips do not give what
+    the whole column gives: on Bulletin 877 (3,785 in one column, six minutes
+    to fit) the whole column gives three axes and strips of any width give
+    those three and five more, which turned its six sections into five and
+    its one review into a fail. So the limit sits above every column that
+    has been fitted so far, and their maps read as they did."""
     out = []
     for column in _cluster(nums, key=lambda nv: nv[0][edge], tol=0.08 * IN):
         if len(column) <= COLUMN_MOST:

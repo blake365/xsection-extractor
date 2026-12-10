@@ -2206,3 +2206,50 @@ fails of 43 over three states); one sheet in two files read once; then
 whether a second model is asked where Sonnet's line does not pass. The
 release waits for those and a recheck of every map.
 
+### 2026-12-10 (night): weak lines kept only where the ground agrees; one sheet in two files
+
+- **A line laid by its length, or between two letters OCR read, is kept
+  only if the ground confirms it** (`check.WEAK_LINES`): a pass, or a
+  review with r 0.9 or better where it fits best. Otherwise the section is
+  recorded with no line and says why. Over every map the first had been
+  right 4 times in 61 and the second 0 times in 31. Not laying them at
+  all, which is what was proposed, would have lost OF-96-537 A (a pass, r
+  0.999) and two reviews with r over 0.96; this keeps them. 88 fails and
+  one review (PP 414-F E, r 0.59 on 92 ft of relief, 370 m along) are now
+  sections with no line.
+- **Every section with no line says why** (`reasons` in its record; the
+  review page shows it). Of 268 now: no line found on any plate 83, a
+  line by length not confirmed 58, a line between OCR letters not
+  confirmed 31, and 96 recorded before reasons were kept.
+- **A sheet that comes in two files is read from both, and each section
+  kept once, the reading the ground likes better** (`_one_record_a_sheet`).
+  Two files are one sheet when their pages are one size and their text
+  layers share 97% of their words: true copies share 99% or more (four
+  pairs so far) and the nearest two different sheets 84%. SIM-3413 has its
+  four passes and no second set.
+  - Tried first and wrong: reading only the file with more linework. It
+    kept SIM-3413's worse copy and lost SIM-3379 its three passes, whose
+    lines are found on the other file. The recheck of the maps it was
+    aimed at showed both before anything was committed.
+- **The column limit of this evening's fix was too low.** At 1,500 numbers
+  it left the core set alone and changed Bulletin 877, which is not in
+  it: a column of 3,785 gives three axes fitted whole, in six minutes, and
+  those three and five more in strips, which made its six sections five
+  and its review a fail. The limit is 4,500 now, above every column that
+  had been fitted to its end; Bulletin 944-C's 6,634 is still cut and its
+  check still ends. Bulletin 877 is as it was this morning.
+- Rechecked: the core set and the 52 maps the changes are aimed at, then
+  the core set and the nine in question again after the corrections. No
+  core section changed in either.
+- 817 records on 248 maps: 216 pass, 167 review, 166 fail, 268 untraced.
+- **Seen, not fixed**: PP 292 has a B that passes on one plate and a B
+  that is a review on another, two sheets each lettered from A. A release
+  would give both the id `ngmdb:4266:B`. How a release names two sections
+  of one letter on one map is a change to SPEC.md and Blake's to say.
+- A slow map outside these runs with a column over 4,500 numbers would
+  read differently from before; the recheck of every map will show it.
+
+Next: whether a second model is asked where Sonnet's line does not pass;
+the recheck of every map, which also gives each its finished mark; the
+release with Montana in.
+

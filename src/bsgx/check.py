@@ -12,6 +12,7 @@ been reviewed by eye.
 """
 
 import json
+from collections import Counter
 import math
 import re
 import sqlite3
@@ -454,6 +455,61 @@ def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = N
     return plates
 
 
+def _same_sheet(a: Plate, b: Plate) -> bool:
+    """Whether two plates are one sheet in two files: pages of one size with
+    the same words in their text layers. Over every map so far, files of one
+    sheet share 99% of their words or more (print and screen copies, a copy
+    with georeferencing in it), and the nearest two different sheets of one
+    size share 84% (SIR 2007-5046's plates 1 and 2). A scan has no words of
+    its own to compare, and no publication has come with two scans of a
+    sheet."""
+    if a.ocr or b.ocr or a.drawings is None or b.drawings is None:
+        return False
+    ra, rb = a.page.rect, b.page.rect
+    if abs(ra.width / rb.width - 1) > 0.01 or abs(ra.height / rb.height - 1) > 0.01:
+        return False
+    wa, wb = Counter(w[4] for w in a.words), Counter(w[4] for w in b.words)
+    na, nb = sum(wa.values()), sum(wb.values())
+    return min(na, nb) >= 50 and sum((wa & wb).values()) >= 0.97 * max(na, nb)
+
+
+def _one_record_a_sheet(conn: sqlite3.Connection, ngmdb_id: int, plates: list, records: list, log) -> list:
+    """A sheet that comes in two files is read from both, and each of its
+    sections kept once: the reading the ground likes better.
+
+    SIM-3413's sheet and its georeferenced copy gave eight records for four
+    sections, and both of each pair would have gone to a release under one
+    letter. Which file reads better can't be told beforehand: taking the one
+    with more linework kept the worse copy of SIM-3413 and lost SIM-3379 its
+    three passes, whose lines are found on the other file. So both are read
+    and the 3DEP check chooses, a pass before a review before a fail before
+    no line, and the smaller RMSE between two alike."""
+    rank = {"qa_pass": 0, "qa_review": 1, "qa_fail": 2, "needs_trace": 3}
+    for k, a in enumerate(plates):
+        for b in plates[k + 1:]:
+            if not _same_sheet(a, b):
+                continue
+            by: dict[str, list] = {}
+            for r in conn.execute("SELECT * FROM sections WHERE ngmdb_id = ? AND sha256 IN (?, ?)",
+                                  (ngmdb_id, a.sha, b.sha)).fetchall():
+                by.setdefault(r["label"], []).append(r)
+            for label, rows in by.items():
+                if len({r["sha256"] for r in rows}) < 2:
+                    continue
+                rows.sort(key=lambda r: (rank.get(r["status"], 9), r["rmse_ft"] if r["rmse_ft"] is not None else 1e9))
+                for r in rows[1:]:
+                    for f in (Path(r["record_path"]), Path(r["record_path"]).with_suffix(".png")):
+                        f.unlink(missing_ok=True)
+                    conn.execute("DELETE FROM sections WHERE ngmdb_id = ? AND sha256 = ? AND label = ?",
+                                 (ngmdb_id, r["sha256"], label))
+                    records = [x for x in records if not (x["sheet_sha256"] == r["sha256"] and x["label"] == label)]
+                kept = a if rows[0]["sha256"] == a.sha else b
+                log(f"  {label}: read on {a.name} and on {b.name}, two files of one sheet; kept from {kept.name} "
+                    f"({rows[0]['status']})")
+            conn.commit()
+    return records
+
+
 def _face(pl: Plate, bounds: dict, scale: int, exclude: list, inside: list | None = None) -> dict | None:
     """The map face on a plate, by the first method whose face holds the trace.
 
@@ -660,8 +716,19 @@ def _unplaceable(conn: sqlite3.Connection, ngmdb_id: int, m, plates_tried: list[
     return note
 
 
-def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s: dict) -> None:
-    """Keep a section whose line we couldn't place, so review can place it by hand."""
+# Lines with nothing to say they are the section's but their length, or two
+# letters OCR read: kept only where the ground says so. Over three states a
+# line laid by its length passed once and was a review three times in 61, and
+# a line between OCR letters failed 31 times in 31; the fails were sections
+# with a wrong line, where "no line" is the truth and tells a reviewer so.
+WEAK_LINES = {"line_length": "the one straight line of its length on the map",
+              "labels": "a straight line between two letters read by OCR"}
+WEAK_LINE_R = 0.9     # a review on such a line needs this shape match where it fits best
+
+
+def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s: dict, why: str | None = None) -> None:
+    """Keep a section whose line we couldn't place, so review can place it by
+    hand. `why` is the reason, for the record."""
     s.pop("_fills", None)
     out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -670,7 +737,7 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
         "ngmdb_id": ngmdb_id, "sheet_sha256": pl.sha, "sheet_member": pl.member,
         "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
         "label": s["label"], "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr, "rotation": pl.rotation},
-        "section": s, "qa": {"status": "needs_trace"},
+        "section": s, "qa": {"status": "needs_trace"} | ({"reasons": [why]} if why else {}),
     }, indent=1))
     conn.execute(
         """INSERT OR REPLACE INTO sections
@@ -1366,7 +1433,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             trace = trace or fallback
             if not trace:
                 log(f"  {letter}: no {letter}/{letter}′ line found on any map face; queued as needs_trace")
-                _record_untraced(conn, ngmdb_id, m, pl, s)
+                _record_untraced(conn, ngmdb_id, m, pl, s, "no line found on any plate of the map")
                 continue
             tpl, tpts, tmethod, tscore = trace
             key = id(tpl)
@@ -1482,7 +1549,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 continue
             if not face:
                 log(f"  {letter}: no map face found around its line on {tpl.name}; queued as needs_trace")
-                _record_untraced(conn, ngmdb_id, m, pl, s)
+                _record_untraced(conn, ngmdb_id, m, pl, s, f"a line was found on {tpl.name}, which has no map face round it")
                 continue
             to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
             # A line found from its labels can run on past the neatline to a label in
@@ -1563,6 +1630,14 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 f"laid along the {part[0]} of it, {part[1] * whole_m:.0f} m in, where it fits the ground "
                 f"(r {part[3]:.3f} against {part[4]:.3f} over the whole line)")
         status = verdict(metrics, m["scale"])
+        weak = WEAK_LINES.get(tmethod.split("+")[0])
+        if weak and not (status == "qa_pass" or
+                         (status == "qa_review" and metrics["corr_at_best_offset"] >= WEAK_LINE_R)):
+            why = (f"{weak} did not fit the ground (r {metrics['corr_at_best_offset']:.2f} where it fits best, "
+                   f"{metrics['best_offset_m']:+.0f} m along) and is not taken as its line")
+            log(f"  {letter}: {why}; queued as needs_trace")
+            _record_untraced(conn, ngmdb_id, m, pl, s, why)
+            continue
         # Against the section's own scale: the map's, unless one is printed under it.
         scales = {
             "section_length_vs_trace": ((sx1 - sx0) / IN * sec_scale * 0.0254) / length_m,
@@ -1718,6 +1793,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         conn.commit()
         records.append(record)
     if only is None:
+        records = _one_record_a_sheet(conn, ngmdb_id, plates, records, log)
         note = None
         if not records and faceless and not any(faces.values()) and m["scale"] <= UNPLACEABLE_SCALE:
             note = _unplaceable(conn, ngmdb_id, m, sorted(faceless), len(plates), log)
