@@ -2098,4 +2098,12 @@ whether a second model is asked where Sonnet's line does not pass.
     model, 49 fail of 130.
   - *Maps at 1:12,000 and larger*: 25 sections, 3 pass or review.
   - *Pass or review with two polygons or fewer*: 14 of 156.
+- **Blake, later the same afternoon**: the approach to large documents is
+  right (save plate by plate with the map marked complete at its end, a
+  time limit for a plate and not a map, oversized plates rendered in
+  pieces, plates with no map and no section left out before any vision
+  call). And **a map that cannot be georeferenced is skipped, with a note
+  of why**: that is the deposit and mine maps at 1:12,000 and larger with
+  no graticule, and any other plate no face or label fit can place. Both
+  wait for Montana to finish.
 
