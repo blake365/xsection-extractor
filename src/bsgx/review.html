@@ -116,6 +116,8 @@
   #gops circle.delete { stroke:#dc2626; } #gops circle.retype { stroke:#7c3aed; } #gops circle.draftpt { fill:#0f766e; stroke:none; pointer-events:none; }
   #gops text { font-weight:700; text-anchor:middle; dominant-baseline:central; pointer-events:none; fill:#111; }
   #gops .sel { stroke:#000 !important; stroke-width:3.4; }
+  #gops polyline.moving { stroke:#0f766e; stroke-width:2.6; pointer-events:stroke; cursor:copy; }
+  #gops circle.handle { fill:#fff; stroke:#0f766e; stroke-width:2.4; cursor:move; }
   #placer { border-top:1px solid var(--line); margin-top:10px; padding-top:8px; }
   #plbox { overflow:auto; max-height:520px; border:1px solid var(--line); border-radius:4px; background:#fff; }
   #plbox img { cursor:crosshair; }
@@ -491,7 +493,7 @@ function geoCard(d) {
     ${has && v.kind === "page" ? `<div class="controls" id="gtools" style="margin:0 0 8px"><span>Lines</span>
       <button class="btn" data-t="contact">Draw a contact</button><button class="btn" data-t="fault">Draw a fault</button>
       <button class="btn" data-t="delete">Delete a line</button><button class="btn" data-t="tofault">Make a line a fault</button>
-      <button class="btn" data-t="tocontact">Make a fault a contact</button></div>` : has ? `<p class="muted small" style="margin:0 0 8px">Lines can't be edited on a folio strip yet.</p>` : ""}
+      <button class="btn" data-t="tocontact">Make a fault a contact</button><button class="btn" data-t="move">Move a line</button></div>` : has ? `<p class="muted small" style="margin:0 0 8px">Lines can't be edited on a folio strip yet.</p>` : ""}
     ${has ? `<div id="gbrush"></div>` : ""}
     <div id="gwrap"><svg id="gsvg"></svg><div id="gside"></div><div id="gtip" hidden></div><div id="gwait"></div></div>
     ${has ? `<div class="controls">
@@ -504,7 +506,7 @@ function geoCard(d) {
 function drawGeo() {
   const d = S.d, v = d.view, svg = $("#gsvg");
   G.v = v; G.tiles = new Set(); G.pin = null; G.unit = undefined; G.hi = ""; G.brush = null; G.pinAt = null; G.nameSel = null; G.find = "";
-  G.tool = null; G.draft = []; G.opSel = null; S.shapes = (d.shapes || []).map(o => ({...o}));
+  G.tool = null; G.draft = []; G.opSel = null; G.moving = null; S.shapes = (d.shapes || []).map(o => ({...o}));
   if (!v || !svg) return;
   G.color = {}; buildUnits();
   // the reviewer's names, each on the polygon under it (the smallest that holds its point)
@@ -536,7 +538,11 @@ function drawGeo() {
     </g>`;
   setBrush(null); sizeGeo(); fitGeo(); paintGeo(); drawGeoSide(); drawOps();
   document.querySelectorAll("#gtools [data-t]").forEach(b => b.onclick = () => setTool(G.tool === b.dataset.t ? null : b.dataset.t));
-  svg.ondblclick = e => { if (G.tool === "contact" || G.tool === "fault") { e.preventDefault(); finishDraft(); } };
+  svg.ondblclick = e => {
+    if (G.tool === "contact" || G.tool === "fault") { e.preventDefault(); finishDraft(); return; }
+    const h = e.target.closest && e.target.closest("#gops circle.handle");
+    if (h && G.moving && G.moving.pts.length > 2) { G.moving.pts.splice(+h.dataset.h, 1); drawOps(); }
+  };
   const im = svg.querySelector("#gback image"), wait = $("#gwait");
   if (im && wait) {
     const stop = ticking(s => { wait.textContent = "loading the drawing…" + (s < 2 ? "" : ` ${s} s`); });
@@ -545,8 +551,13 @@ function drawGeo() {
   }
   // pan, zoom, hover, pick
   let drag = null;
-  svg.onpointerdown = e => { drag = {x: e.clientX, y: e.clientY, vx: G.vb.x, vy: G.vb.y, moved: false}; svg.setPointerCapture(e.pointerId); };
+  svg.onpointerdown = e => {
+    const h = e.target.closest && e.target.closest("#gops circle.handle");
+    if (h && G.moving) { drag = {handle: +h.dataset.h, moved: false}; svg.setPointerCapture(e.pointerId); return; }
+    drag = {x: e.clientX, y: e.clientY, vx: G.vb.x, vy: G.vb.y, moved: false}; svg.setPointerCapture(e.pointerId);
+  };
   svg.onpointermove = e => {
+    if (drag && drag.handle != null) { drag.moved = true; G.moving.pts[drag.handle] = picAt(e); drawOps(); return; }
     if (drag) {
       const k = G.vb.w / svg.clientWidth, dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; svg.classList.add("drag"); hideTip(); }
@@ -557,6 +568,7 @@ function drawGeo() {
   };
   svg.onpointerup = e => {
     const was = drag; drag = null; svg.classList.remove("drag");
+    if (was && was.handle != null) return;      // a point of a line being moved was dragged, or clicked
     if (was && !was.moved) {
       const el = document.elementFromPoint(e.clientX, e.clientY), at = el && el.closest && el.closest("#gpolys path");
       const mark = el && el.closest && el.closest("#gnames circle");
@@ -609,20 +621,27 @@ const TOOLS = {
   delete: "Click a line that is not on the drawing: the two polygons it divides become one, and a fault along it goes. Esc stops.",
   tofault: "Click a line between two units that is a fault. Esc stops.",
   tocontact: "Click a fault that is a contact. Esc stops.",
+  move: "Click a line to move it: drag its points, click the line to add one, double-click a point to take it off; Enter keeps it, Esc leaves it as it was.",
 };
 const OPNAME = o => o.op === "cut" ? `${o.type} drawn (${o.line.length} points)` : o.op === "delete" ? "line deleted" : o.type === "fault" ? "made a fault" : "made a contact";
 function setTool(t) {
+  if (t !== "move") G.moving = null;
   G.tool = t; G.draft = [];
   if (t) { G.brush = null; $("#gsvg").classList.add("brush"); }
   else $("#gsvg").classList.toggle("brush", !!G.brush);
   document.querySelectorAll("#gtools [data-t]").forEach(b => b.classList.toggle("primary", b.dataset.t === t));
   const el = $("#gbrush");
-  if (el && t) { el.classList.add("on"); el.innerHTML = `<span>${esc(TOOLS[t])}</span><button id="gstop">Stop (Esc)</button>`; $("#gstop").onclick = () => setTool(null); }
+  if (el && t) {
+    el.classList.add("on"); el.innerHTML = `<span>${esc(TOOLS[t])}</span>${G.moving ? `<button id="gkeep">Keep it (Enter)</button>` : ""}<button id="gstop">${G.moving ? "Leave it (Esc)" : "Stop (Esc)"}</button>`;
+    $("#gstop").onclick = () => G.moving ? endMove(false) : setTool(null);
+    if ($("#gkeep")) $("#gkeep").onclick = () => endMove(true);
+  }
   else if (el) setBrush(G.brush);
   drawOps();
 }
 function toolClick(here) {
   if (G.tool === "contact" || G.tool === "fault") { G.draft.push(here); drawOps(); return; }
+  if (G.tool === "move") { if (G.moving) moveClick(here); else { startMove(here); setTool("move"); } return; }
   S.shapes.push(G.tool === "delete" ? {op: "delete", at: here, fresh: true} : {op: "retype", at: here, type: G.tool === "tofault" ? "fault" : "contact", fresh: true});
   S.dirty = true; drawOps(); drawGeoSide();
 }
@@ -639,13 +658,14 @@ function drawOps() {
   g.innerHTML = S.shapes.map((o, i) => o.op === "cut"
       ? `<polyline data-o="${i}" class="${o.type}${state(o)}${G.opSel === i ? " sel" : ""}" points="${pts(o.line)}"><title>${esc(OPNAME(o))}</title></polyline>`
       : `<circle data-o="${i}" class="${o.op}${state(o)}${G.opSel === i ? " sel" : ""}" cx="${o.at[0]}" cy="${o.at[1]}"><title>${esc(OPNAME(o))}</title></circle><text x="${o.at[0]}" y="${o.at[1]}">${o.op === "delete" ? "✕" : o.type === "fault" ? "F" : "C"}</text>`).join("") +
-    (G.draft.length ? `<polyline class="draft" points="${pts(G.draft)}"/>` + G.draft.map(p => `<circle class="draftpt" cx="${p[0]}" cy="${p[1]}"/>`).join("") : "");
+    (G.draft.length ? `<polyline class="draft" points="${pts(G.draft)}"/>` + G.draft.map(p => `<circle class="draftpt" cx="${p[0]}" cy="${p[1]}"/>`).join("") : "") +
+    (G.moving ? `<polyline class="moving" points="${pts(G.moving.pts)}"/>` + G.moving.pts.map((p, i) => `<circle class="handle" data-h="${i}" cx="${p[0]}" cy="${p[1]}"/>`).join("") : "");
   sizeOps();
 }
 function sizeOps() {
   const svg = $("#gsvg"), g = $("#gops"); if (!svg || !g || !G.vb) return;
   const k = svg.clientWidth / G.vb.w;
-  g.querySelectorAll("circle").forEach(c => c.setAttribute("r", (c.classList.contains("draftpt") ? 2.5 : 6) / k));
+  g.querySelectorAll("circle").forEach(c => c.setAttribute("r", (c.classList.contains("draftpt") ? 2.5 : c.classList.contains("handle") ? 5 : 6) / k));
   g.querySelectorAll("text").forEach(t => t.setAttribute("font-size", 8 / k));
 }
 // the reviewer's line edits, beside the drawing
@@ -654,6 +674,57 @@ function opsList() {
   return `<h4>Your line edits</h4>` + S.shapes.map((o, i) => `<div class="unit ${G.opSel === i ? "on" : ""}" data-o="${i}" style="grid-template-columns:16px 1fr auto">
       <span>${i + 1}</span><div>${esc(OPNAME(o))}<div class="muted">${o.fresh ? "not saved yet" : !o.applied ? "saved; the check has not run with it" : o.missed ? `<span class="flag">changed nothing at the last check</span>` : "made"}</div></div>
       <button class="use on" data-off="${i}" title="Take this edit off">take off</button></div>`).join("");
+}
+
+// ---------- moving a line's points ----------
+// a line of the reviewer's own is changed in place; one the pipeline found is deleted where it was and drawn where it is
+const picAt = e => { const r = $("#gsvg").getBoundingClientRect(); return [+(G.vb.x + (e.clientX - r.left) / r.width * G.vb.w).toFixed(2), +(G.vb.y + (e.clientY - r.top) / r.height * G.vb.h).toFixed(2)]; };
+function segDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2));
+  return [Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy), t];
+}
+const lineDist = (p, pts) => Math.min(...pts.slice(1).map((b, i) => segDist(p, pts[i], b)[0]));
+// Douglas-Peucker, the tolerance doubled until at most `most` points are left: a traced contact has hundreds
+function fewPoints(pts, most = 16) {
+  const dp = (a, z, tol, keep) => {
+    let far = -1, fd = tol;
+    for (let i = a + 1; i < z; i++) { const d = segDist(pts[i], pts[a], pts[z])[0]; if (d > fd) { fd = d; far = i; } }
+    if (far >= 0) { keep[far] = true; dp(a, far, tol, keep); dp(far, z, tol, keep); }
+  };
+  let tol = 0.25, out = pts;
+  while (out.length > most) {
+    const keep = pts.map((_, i) => i === 0 || i === pts.length - 1);
+    dp(0, pts.length - 1, tol, keep); out = pts.filter((_, i) => keep[i]); tol *= 2;
+  }
+  return out.map(p => p.slice());
+}
+const MOVABLE = ln => !/topographic profile|cross section boundary/.test(ln.type);
+function startMove(here) {
+  const k = $("#gsvg").clientWidth / G.vb.w, reach = 8 / k;
+  const own = S.shapes.map((o, i) => o.op === "cut" ? [lineDist(here, o.line), i] : null).filter(Boolean).sort((a, b) => a[0] - b[0])[0];
+  if (own && own[0] <= reach) { G.moving = {op: own[1], pts: S.shapes[own[1]].line.map(p => p.slice())}; drawOps(); return; }
+  const found = G.v.lines.map((ln, i) => MOVABLE(ln) && ln.pts.length > 1 ? [lineDist(here, ln.pts), i] : null).filter(Boolean).sort((a, b) => a[0] - b[0])[0];
+  if (!found || found[0] > reach) return;
+  const ln = G.v.lines[found[1]];
+  G.moving = {line: found[1], was: ln.pts[Math.floor(ln.pts.length / 2)], type: /fault/.test(ln.type) && !/contact/.test(ln.type) ? "fault" : "contact",
+              pts: fewPoints(ln.pts)};
+  drawOps();
+}
+function endMove(keep) {
+  const m = G.moving; G.moving = null;
+  if (keep && m && m.pts.length >= 2) {
+    if (m.op != null) Object.assign(S.shapes[m.op], {line: m.pts, fresh: true});
+    else S.shapes.push({op: "delete", at: m.was, fresh: true}, {op: "cut", line: m.pts, type: m.type, fresh: true});
+    S.dirty = true;
+  }
+  drawOps(); drawGeoSide(); setTool(G.tool);
+}
+// a click on the line being moved, off its points: a point added there
+function moveClick(here) {
+  const m = G.moving, k = $("#gsvg").clientWidth / G.vb.w;
+  const segs = m.pts.slice(1).map((b, i) => [segDist(here, m.pts[i], b)[0], i]).sort((a, b) => a[0] - b[0]);
+  if (segs.length && segs[0][0] <= 8 / k) { m.pts.splice(segs[0][1] + 1, 0, here); drawOps(); }
 }
 
 // ---------- naming polygons ----------
@@ -1391,6 +1462,8 @@ async function watch(job) {
 document.addEventListener("keydown", e => {
   if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
   if (G.tool) {
+    if (G.moving && e.key === "Escape") { endMove(false); return; }
+    if (G.moving && e.key === "Enter") { endMove(true); return; }
     if (e.key === "Escape") { if (G.draft.length) { G.draft = []; drawOps(); } else setTool(null); return; }
     if (e.key === "Enter" && G.draft.length) { finishDraft(); return; }
     if (e.key === "Backspace" && G.draft.length) { e.preventDefault(); G.draft.pop(); drawOps(); return; }

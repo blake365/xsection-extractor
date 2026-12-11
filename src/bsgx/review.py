@@ -327,7 +327,8 @@ def edit_shapes(items: list, ops: list[dict], tol: float = SHAPE_TOL) -> tuple[l
     """A reviewer's cuts and deletes put on a section's polygons, before they
     are named: `items` are (polygon, anything) pairs, in page points. A cut
     divides each polygon it crosses, the pieces keeping what the polygon
-    carried; a delete joins the two polygons nearest its point (within `tol`
+    carried, unless a piece would be a sliver under a point wide (a line
+    drawn along an edge wanders across it); a delete joins the two polygons nearest its point (within `tol`
     of it), as the larger of them. Returns the pairs, and which ops did
     something to them."""
     from shapely.geometry import LineString, Point
@@ -341,7 +342,7 @@ def edit_shapes(items: list, ops: list[dict], tol: float = SHAPE_TOL) -> tuple[l
             for g, x in out:
                 pieces = [p for p in getattr(split(g, line), "geoms", []) if p.geom_type == "Polygon" and p.area > 0.5] \
                     if g.intersects(line) else []
-                if len(pieces) > 1:
+                if len(pieces) > 1 and all(2 * p.area / p.length >= 1.0 for p in pieces):
                     nxt += [(p, x) for p in pieces]
                     done.add(i)
                 else:

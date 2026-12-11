@@ -739,7 +739,10 @@ not on the drawing, which joins the two polygons it divided and takes away
 any fault along it; or say whether a line is a fault (`typed by a reviewer`)
 or a contact (the fault there is taken away and the edge is an ordinary
 boundary). These are lines and points on the printed drawing, applied on
-every run as names are; the polygons they make are named as any others.
+every run as names are; the polygons they make are named as any others. A
+line moved is one deleted where it was and drawn where it is. A drawn line
+that would leave a piece of a polygon under a point wide leaves that polygon
+whole (a line drawn along an edge wanders across it).
 
 A reviewer can place a map the pipeline could not georeference, or
 georeference it again: points on one plate, each paired with the place it

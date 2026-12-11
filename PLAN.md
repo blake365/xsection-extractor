@@ -2480,3 +2480,33 @@ lines a reviewer edited still gains from what the pipeline learns.
   changed, 10.8 min.
 
 Next: moving a line's points (milestone 5, step 3 of the plan).
+
+### 2026-12-11 (evening): a reviewer moves a line's points
+
+The fifth of the order: step 3 of the plan of 2026-12-10 ("vertices").
+
+- **"Move a line"** among the page's line tools: click a line and its points
+  become handles; drag one, click the line to add one, double-click one to
+  take it off; Enter keeps it, Esc leaves it. A traced contact of hundreds
+  of points is shown by at most 16 (Douglas-Peucker; a 400-point line came
+  to 11, none more than 0.8 pt off it).
+- **Nothing new is kept for it.** A line the reviewer drew is changed in
+  place. One the pipeline found is kept as a delete where it was and a line
+  drawn where it is (SPEC.md §10.5), which `check` already applies: the two
+  units are joined and divided again along the new line.
+- **A drawn line no longer shaves slivers**: where it would leave a piece of
+  a polygon under a point wide on average, that polygon is left whole.
+- Tried on I-367 A through the page's server: a 749 pt contact moved 6 pt at
+  its middle, both edits made, the line in the record as the reviewer's;
+  29 polygons to 30, because the move crossed the 3 pt unit beside it and
+  pinched it in two, as it should. Then taken off, `decisions.json` as it
+  was.
+- Core set rechecked: 0 of 140 sections changed, 10.6 min.
+
+Blake's review notes done here: 1 to 4 of the order (the page's fixes, the
+legend, a map placed by hand, lines and their points). Left, and his to
+weigh against the next state: labels that point to their unit on a leader
+line; sections in black and white with pattern fills (Bulletin 1142-F D);
+looking harder for where a map is when nothing on it places it; checking
+the whole map on save, so a section isn't judged on a single-section
+reading (1081-F B, 2026-12-11).
