@@ -2644,3 +2644,31 @@ on every decision, a file a map, the readings shared, CONTRIBUTING.md.
 A hosted review page was talked through and left until a reviewer who won't
 run the pipeline turns up: judging needs only records, images and a shared
 store; the pipeline would stay here.
+
+### 2026-12-11 (night, last): new README examples, drawn to show the geology
+
+Blake: with 334 sections there are better examples to show, and they should
+show the geology matching, not only the surface.
+
+- **Picked from the release on the numbers, then by eye.** Ranked by fit,
+  share named, units, faults and relief, and by how the units were named
+  (a printed label or an exact swatch match over a colour guess); the best
+  of each kind laid beside its print. Two strong ones on the numbers fell
+  there: SIM-3151 A names the Ꞓb band at the Furnace Creek fault Oe (Ꞓb is
+  not in its legend as read), and PP 726-C B fills the Arkansas Valley graben
+  to the base of the section where the print has a thin band of fill.
+- **The examples are now SIM-3191 C** (Fish Creek Reservoir, Idaho, 2012,
+  vector: 15 units, all named by swatch, 13 faults, RMSE 20 m), **I-1362 A**
+  (Moccasin Mountains, Montana, 1982, scan: 95% named from printed symbols,
+  RMSE 12 m) and **Pisgah S3** as before. Crown Point A and I-2088 D are out.
+- **I-1362 A has one misnamed block** (Kcl named Qls, a label on a thin
+  strip not split from the shale under it). Blake chose to show it with the
+  caption saying so and that this is what review is for; it is in
+  DATA_QUALITY.md too.
+- **`tools/examples.py` draws the extracted image from the released record**
+  instead of copying the check plot: each polygon in the colour read off the
+  drawing and labelled with its symbol where it fits, faults heavy, the
+  3DEP surface over it, at the printed vertical exaggeration, and the units'
+  names from the legend below (ages left out: legends read off scans often
+  give a group's name in them). DejaVu lacks the Cambrian Ꞓ; STIX Two Text
+  supplies it.

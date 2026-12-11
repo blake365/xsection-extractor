@@ -448,6 +448,11 @@ What to know about particular rows:
     their names are symbols until the units are added to the legend.
   - **Montana: 5 of 59 are under 36% named**, all folio strips: Livingston
     S1 to S3 and Little Belt Mountains S7 and S8.
+  - **I-1362 A** (a README example) names a large block of Colorado shale
+    (Kcl) at its east end Qls: the printed "Qls" sits on a thin strip of
+    landslide deposits that was not split from the shale under it. Found by
+    laying the released polygons and their symbols beside the print
+    (2026-12-11); the numbers don't show it.
   - **Six have one or two polygons**: OF-83-599 A, OF-96-537 A and
     SIR-2007-5046 A in Idaho; Bulletin 1111-G C, MF-2259 A and Little Belt
     Mountains S5 in Montana.

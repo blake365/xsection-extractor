@@ -73,7 +73,7 @@ uv run python tools/state.py next WA [--n 5]  # the state's next maps with a lis
 uv run python tools/state.py add WA [--n 5]   # add them to sources/sheets.json and fetch them; then recheck.py --ids
 uv run python tools/state.py run WA --batches 3   # add five, check them, and again; prints what each batch cost
 uv run python tools/state.py look 20846 23518 # one picture of those maps' check plots and one of their plates
-uv run python tools/examples.py              # copy the README's example sections from a built release
+uv run python tools/examples.py              # the README's example sections from a built release, drawn with their symbols
 uv run python tools/polygon_benchmark.py     # score the scan path's polygons against vector sections (VECTORIZING.md)
 uv run python tools/line_offsets.py          # where the along-line offsets come from: one shift per map, line length, bias
 uv run python tools/map_match.py             # what the map says about where each section lies along its line

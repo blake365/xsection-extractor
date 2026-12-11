@@ -48,39 +48,55 @@ the data.
 
 ## Examples
 
-Each pair is the section as printed and the section as extracted, drawn under
-the 3DEP ground profile (black line). The files are in `examples/`, with each
-section's full JSON record. All three maps are USGS publications in the public
-domain.
+Each pair is the section as printed and the section drawn from its released
+record: each polygon in the colour read off the drawing and labelled with the
+map's own symbol, faults as heavy lines, the 3DEP ground surface (black line)
+over the top, at the vertical exaggeration printed on the map, and the units'
+names from the map's legend below. Lay the labels beside the print's. The
+files are in [`examples/`](examples/), with each section's full JSON record.
+All three maps are USGS publications in the public domain.
 
-### A born-digital map (2022)
+### A born-digital map (2012)
 
-Section A–A′ of the Crown Point quadrangle, New York and Vermont
-(USGS SIM 3491, 1:24,000). The plate is vector artwork, so the polygons are
-the publisher's own. The drawing shows rock "projected in the air" above the
-land surface; the extraction keeps what is below it. Fit to 3DEP: RMSE 2 m
-over 10 km.
+Section C–C′ of the Fish Creek Reservoir quadrangle, Blaine County, Idaho
+(USGS SIM-3191, 1:24,000), from the run over every Idaho map with an open
+plate. The plate is vector artwork, so the polygons are the publisher's own
+and each is named by matching its fill to the legend's swatch: 15 units, all
+of them named, and 13 faults. Fit to 3DEP: RMSE 20 m over 12 km.
 
-![Crown Point A–A′ as printed](examples/crown-point-A-printed.png)
-![Crown Point A–A′ as extracted](examples/crown-point-A-extracted.png)
+![Fish Creek Reservoir C–C′ as printed](examples/fish-creek-C-printed.png)
+![Fish Creek Reservoir C–C′ as extracted](examples/fish-creek-C-extracted.png)
 
-### A scanned colour map (1991)
+### A scanned map (1982)
 
-Section D–D′ of the northwestern Uncompahgre uplift, Colorado
-(USGS I-2088, 1:24,000). The plate is a scan, so the shapes are taken
-from the drawn lines and joined by colour; the faults that cut the basement
-are kept as lines, not as polygon edges. RMSE 14 m.
+Section A–A′ of the North and South Moccasin Mountains, Fergus County, Montana
+(USGS I-1362, 1:24,000), from the Montana run. The plate is a scan: the
+shapes are taken from the drawn lines and joined by colour, and 95% of the
+area is named from the symbols printed on it, read by OCR. The syenite
+porphyry (Ts), the band of intrusive breccia (Tib) that cuts it, and the
+folded beds to the west and tilted beds to the east, Devonian to Cretaceous,
+come through. RMSE 12 m over 10 km.
 
-![Uncompahgre D–D′ as printed](examples/uncompahgre-D-printed.png)
-![Uncompahgre D–D′ as extracted](examples/uncompahgre-D-extracted.png)
+One block is wrong. At the right end, the large khaki body is the Colorado
+shale (Kcl) in print, but the data names it Qls, landslide deposits: the
+printed "Qls" sits on a thin strip at the surface that was not split from
+the shale below it, so the label named the whole block. The 3DEP check can't
+see this, since the surface is right; only a person comparing the two can.
+That is what review is for: one point on the drawing in `bsgx review` names
+it Kcl, and every later run keeps the correction
+([`CONTRIBUTING.md`](CONTRIBUTING.md)).
+
+![Moccasin Mountains A–A′ as printed](examples/moccasin-A-printed.png)
+![Moccasin Mountains A–A′ as extracted](examples/moccasin-A-extracted.png)
 
 ### A folio (1907)
 
 A structure section of the Pisgah folio, North Carolina and South Carolina
 (Geologic Atlas of the United States, Folio 147, 1:125,000). Folio sections
 are printed as strips lying along their own line on the map, with no frame
-and no scale; the unit labels are read by a vision model. 61 km long,
-correlation with 3DEP 0.993.
+and no scale; the unit labels are read by a vision model. Carolina gneiss,
+Whiteside granite and Henderson granite where the strip has them. Printed
+at true scale, 61 km long; correlation with 3DEP 0.993.
 
 ![Pisgah folio section as printed](examples/pisgah-S3-printed.png)
 ![Pisgah folio section as extracted](examples/pisgah-S3-extracted.png)
