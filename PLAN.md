@@ -2672,3 +2672,12 @@ show the geology matching, not only the surface.
   names from the legend below (ages left out: legends read off scans often
   give a group's name in them). DejaVu lacks the Cambrian Ꞓ; STIX Two Text
   supplies it.
+
+### 2026-12-11 (night): public
+
+Blake pushed the repository to https://github.com/blake365/xsection-extractor
+(public) and published release v0.1.0 with the data zip
+(`xsection-extractor-data-v0.1.0.zip`, 229 MB, SHA-256 68c48841…, built at
+2880428: 334 sections from 147 USGS maps). No readings pack in it. The
+order Blake set on 2026-12-08, public with examples before any state survey
+is asked about its terms, is now met.
