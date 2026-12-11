@@ -2282,3 +2282,40 @@ a second model is asked where Sonnet's line does not pass (three more
 passes and two more reviews of 39 in the test of 2026-12-09); his review
 pass, which can now name polygons; the next state.
 
+### 2026-12-11: Blake's review pass, and what it asks of the page
+
+Blake reviewed 13 sections (`reviews/decisions.json`, 6ae919f): 4 rejected,
+2 accepted, 7 lines drawn, 58 polygons named on 8 sections, one geology
+verdict (Bulletin 1142-F D, rejected). His notes, and what the records say:
+
+- **Typed names don't reach the legend.** 51 of the 58 names match no
+  symbol in the map's legend, so their units have no name, age or colour.
+  8 of them are spelling: the legend has `pꞒpu`, `Ꞓf` and `PIPwu`, and a
+  keyboard gives `pCpu`, `Cf` and `PPwu`. The other 43 are units the
+  legend as read lacks: Bulletin 1142-A's legend has 4 units and none of
+  the 5 Precambrian ones named; Bulletin 1153's lacks its Permian and
+  Pennsylvanian. Across all records, 52 legend entries are map symbols
+  (⊼, ▪, ⚒), not units.
+- **The map overlay goes once a line is drawn.** A reviewer's line replaces
+  the search for a line and the map face with it (`check.py`), so after
+  the check the section has no georeference of its own. The page borrows
+  a sister section's, and with none the overlay is gone: 7 of the 10
+  sections with a drawn line have none now.
+- **No georeference, no overlay.** 42 of 248 maps (97 sections) have no
+  section with one. Blake wants to place such a map by hand, and later to
+  look harder for where it is (a boring's location in the text).
+- **The line's ends are always labelled A and A′** on the page's map.
+- **Wanted in the page:** the check's progress in the terminal; a "still
+  working" while a section loads slowly; the legend, to connect units to
+  it and add the missing ones; a name carried to the rest of its unit; the
+  lines and vertices of the plan of 2026-12-10 (steps 2 and 3).
+- **Wanted of the pipeline:** labels that point to their unit on a leader
+  line; sections drawn in black and white with pattern fills (Bulletin
+  1142-F D), which the scan path divides by colour and so can't divide.
+
+Proposed order, each its own milestone: the page's small fixes (terminal
+log, still working, end letters, the overlay kept, `C` typed for `Ꞓ`); the
+legend in the page, with units added and corrected per map, whose colour
+then names the same unit's other polygons; a map placed by a reviewer,
+applied by `check` as the map face; then lines and vertices. Leader lines
+and pattern fills are pipeline work, weighed against the next state.
