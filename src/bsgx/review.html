@@ -108,6 +108,14 @@
   #gwait { position:absolute; left:8px; top:6px; z-index:4; background:var(--panel); border:1px solid var(--line); border-radius:4px;
            padding:2px 8px; font-size:12px; color:var(--muted); pointer-events:none; }
   #gwait:empty { display:none; }
+  #gops polyline { fill:none; vector-effect:non-scaling-stroke; stroke-width:2.6; stroke-linejoin:round; pointer-events:stroke; cursor:pointer; }
+  #gops polyline.contact { stroke:#1d4ed8; } #gops polyline.fault { stroke:#dc2626; }
+  #gops .fresh { stroke-dasharray:6 4; } #gops polyline.missed, #gops circle.missed { stroke:#ea580c; }
+  #gops polyline.draft { stroke:#0f766e; stroke-dasharray:3 3; pointer-events:none; }
+  #gops circle { vector-effect:non-scaling-stroke; stroke-width:2; fill:#fff; cursor:pointer; }
+  #gops circle.delete { stroke:#dc2626; } #gops circle.retype { stroke:#7c3aed; } #gops circle.draftpt { fill:#0f766e; stroke:none; pointer-events:none; }
+  #gops text { font-weight:700; text-anchor:middle; dominant-baseline:central; pointer-events:none; fill:#111; }
+  #gops .sel { stroke:#000 !important; stroke-width:3.4; }
   #placer { border-top:1px solid var(--line); margin-top:10px; padding-top:8px; }
   #plbox { overflow:auto; max-height:520px; border:1px solid var(--line); border-radius:4px; background:#fff; }
   #plbox img { cursor:crosshair; }
@@ -480,6 +488,10 @@ function geoCard(d) {
       <button class="btn" id="gfit">Fit</button>
       <span class="muted small">Scroll to zoom, drag to pan${has ? ", hold V to see the drawing alone" : ""}.</span>
     </div>
+    ${has && v.kind === "page" ? `<div class="controls" id="gtools" style="margin:0 0 8px"><span>Lines</span>
+      <button class="btn" data-t="contact">Draw a contact</button><button class="btn" data-t="fault">Draw a fault</button>
+      <button class="btn" data-t="delete">Delete a line</button><button class="btn" data-t="tofault">Make a line a fault</button>
+      <button class="btn" data-t="tocontact">Make a fault a contact</button></div>` : has ? `<p class="muted small" style="margin:0 0 8px">Lines can't be edited on a folio strip yet.</p>` : ""}
     ${has ? `<div id="gbrush"></div>` : ""}
     <div id="gwrap"><svg id="gsvg"></svg><div id="gside"></div><div id="gtip" hidden></div><div id="gwait"></div></div>
     ${has ? `<div class="controls">
@@ -492,6 +504,7 @@ function geoCard(d) {
 function drawGeo() {
   const d = S.d, v = d.view, svg = $("#gsvg");
   G.v = v; G.tiles = new Set(); G.pin = null; G.unit = undefined; G.hi = ""; G.brush = null; G.pinAt = null; G.nameSel = null; G.find = "";
+  G.tool = null; G.draft = []; G.opSel = null; S.shapes = (d.shapes || []).map(o => ({...o}));
   if (!v || !svg) return;
   G.color = {}; buildUnits();
   // the reviewer's names, each on the polygon under it (the smallest that holds its point)
@@ -519,8 +532,11 @@ function drawGeo() {
       <g id="glines">${v.lines.map((ln, i) => `<path data-l="${i}" class="${lineClass(ln)}${ln.concealed ? " concealed" : ""}" d="${path(ln.pts)}"/>`).join("")}</g>
       <g id="glabels">${v.polygons.map((p, i) => `<text data-i="${i}" x="${p.at[0]}" y="${p.at[1]}"></text>`).join("")}</g>
       <g id="gnames"></g>
+      <g id="gops"></g>
     </g>`;
-  setBrush(null); sizeGeo(); fitGeo(); paintGeo(); drawGeoSide();
+  setBrush(null); sizeGeo(); fitGeo(); paintGeo(); drawGeoSide(); drawOps();
+  document.querySelectorAll("#gtools [data-t]").forEach(b => b.onclick = () => setTool(G.tool === b.dataset.t ? null : b.dataset.t));
+  svg.ondblclick = e => { if (G.tool === "contact" || G.tool === "fault") { e.preventDefault(); finishDraft(); } };
   const im = svg.querySelector("#gback image"), wait = $("#gwait");
   if (im && wait) {
     const stop = ticking(s => { wait.textContent = "loading the drawing…" + (s < 2 ? "" : ` ${s} s`); });
@@ -546,6 +562,9 @@ function drawGeo() {
       const mark = el && el.closest && el.closest("#gnames circle");
       const r = svg.getBoundingClientRect();
       const here = [+(G.vb.x + (e.clientX - r.left) / r.width * G.vb.w).toFixed(2), +(G.vb.y + (e.clientY - r.top) / r.height * G.vb.h).toFixed(2)];
+      if (G.tool) { toolClick(here); return; }
+      const edit = el && el.closest && el.closest("#gops [data-o]");
+      if (edit) { G.opSel = G.opSel === +edit.dataset.o ? null : +edit.dataset.o; drawOps(); drawGeoSide(); return; }
       if (mark) {            // one of the reviewer's names: pick it, and the polygon under it
         G.nameSel = S.names[+mark.dataset.n]; G.pin = v.polygons.findIndex(p => p.mine === G.nameSel); if (G.pin < 0) G.pin = null; G.pinAt = G.nameSel.v;
       } else if (at && G.brush && G.brush.pick) {
@@ -582,6 +601,61 @@ function drawGeo() {
     $("#gnote").oninput = () => { S.dirty = true; };
   }
 }
+// ---------- a reviewer's lines ----------
+// a contact or fault drawn where none was read (cut), a line deleted, a line made a fault or a contact (review.py)
+const TOOLS = {
+  contact: "Click points along the contact, from edge to edge of the units it divides; double-click or Enter to finish, Backspace takes the last point off, Esc stops.",
+  fault: "Click points along the fault; double-click or Enter to finish, Backspace takes the last point off, Esc stops.",
+  delete: "Click a line that is not on the drawing: the two polygons it divides become one, and a fault along it goes. Esc stops.",
+  tofault: "Click a line between two units that is a fault. Esc stops.",
+  tocontact: "Click a fault that is a contact. Esc stops.",
+};
+const OPNAME = o => o.op === "cut" ? `${o.type} drawn (${o.line.length} points)` : o.op === "delete" ? "line deleted" : o.type === "fault" ? "made a fault" : "made a contact";
+function setTool(t) {
+  G.tool = t; G.draft = [];
+  if (t) { G.brush = null; $("#gsvg").classList.add("brush"); }
+  else $("#gsvg").classList.toggle("brush", !!G.brush);
+  document.querySelectorAll("#gtools [data-t]").forEach(b => b.classList.toggle("primary", b.dataset.t === t));
+  const el = $("#gbrush");
+  if (el && t) { el.classList.add("on"); el.innerHTML = `<span>${esc(TOOLS[t])}</span><button id="gstop">Stop (Esc)</button>`; $("#gstop").onclick = () => setTool(null); }
+  else if (el) setBrush(G.brush);
+  drawOps();
+}
+function toolClick(here) {
+  if (G.tool === "contact" || G.tool === "fault") { G.draft.push(here); drawOps(); return; }
+  S.shapes.push(G.tool === "delete" ? {op: "delete", at: here, fresh: true} : {op: "retype", at: here, type: G.tool === "tofault" ? "fault" : "contact", fresh: true});
+  S.dirty = true; drawOps(); drawGeoSide();
+}
+function finishDraft() {
+  const k = $("#gsvg").clientWidth / G.vb.w, pts = [];
+  for (const p of G.draft) if (!pts.length || Math.hypot(p[0] - pts[pts.length - 1][0], p[1] - pts[pts.length - 1][1]) * k > 3) pts.push(p);
+  if (pts.length >= 2) { S.shapes.push({op: "cut", line: pts, type: G.tool, fresh: true}); S.dirty = true; }
+  G.draft = []; drawOps(); drawGeoSide();
+}
+function drawOps() {
+  const g = $("#gops"); if (!g) return;
+  const pts = l => l.map(p => p.join(",")).join(" ");
+  const state = o => (o.fresh || !o.applied ? " fresh" : "") + (o.missed ? " missed" : "");
+  g.innerHTML = S.shapes.map((o, i) => o.op === "cut"
+      ? `<polyline data-o="${i}" class="${o.type}${state(o)}${G.opSel === i ? " sel" : ""}" points="${pts(o.line)}"><title>${esc(OPNAME(o))}</title></polyline>`
+      : `<circle data-o="${i}" class="${o.op}${state(o)}${G.opSel === i ? " sel" : ""}" cx="${o.at[0]}" cy="${o.at[1]}"><title>${esc(OPNAME(o))}</title></circle><text x="${o.at[0]}" y="${o.at[1]}">${o.op === "delete" ? "✕" : o.type === "fault" ? "F" : "C"}</text>`).join("") +
+    (G.draft.length ? `<polyline class="draft" points="${pts(G.draft)}"/>` + G.draft.map(p => `<circle class="draftpt" cx="${p[0]}" cy="${p[1]}"/>`).join("") : "");
+  sizeOps();
+}
+function sizeOps() {
+  const svg = $("#gsvg"), g = $("#gops"); if (!svg || !g || !G.vb) return;
+  const k = svg.clientWidth / G.vb.w;
+  g.querySelectorAll("circle").forEach(c => c.setAttribute("r", (c.classList.contains("draftpt") ? 2.5 : 6) / k));
+  g.querySelectorAll("text").forEach(t => t.setAttribute("font-size", 8 / k));
+}
+// the reviewer's line edits, beside the drawing
+function opsList() {
+  if (!S.shapes.length) return "";
+  return `<h4>Your line edits</h4>` + S.shapes.map((o, i) => `<div class="unit ${G.opSel === i ? "on" : ""}" data-o="${i}" style="grid-template-columns:16px 1fr auto">
+      <span>${i + 1}</span><div>${esc(OPNAME(o))}<div class="muted">${o.fresh ? "not saved yet" : !o.applied ? "saved; the check has not run with it" : o.missed ? `<span class="flag">changed nothing at the last check</span>` : "made"}</div></div>
+      <button class="use on" data-off="${i}" title="Take this edit off">take off</button></div>`).join("");
+}
+
 // ---------- naming polygons ----------
 function colorOf(sym) { if (!G.color[sym]) G.color[sym] = PALETTE[Object.keys(G.color).length % PALETTE.length]; return G.color[sym]; }
 function inRing(pt, ring) {
@@ -633,6 +707,7 @@ function dropName(n) {      // a name with no polygon under it now (a struck one
   G.nameSel = null; S.dirty = true; paintGeo(); drawGeoSide();
 }
 function setBrush(b) {
+  if (b && G.tool) { G.tool = null; G.draft = []; document.querySelectorAll("#gtools [data-t]").forEach(x => x.classList.remove("primary")); drawOps(); }
   G.brush = b; const el = $("#gbrush"), svg = $("#gsvg");
   if (svg) svg.classList.toggle("brush", !!b);
   if (!el) return;
@@ -674,6 +749,7 @@ function placeLabels() {
   g.style.display = G.labels ? "" : "none";
   if (!G.labels) return;
   document.querySelectorAll("#gnames circle").forEach(c => c.setAttribute("r", 4.5 / k));
+  sizeOps();
   g.querySelectorAll("text").forEach(t => {
     const p = G.v.polygons[+t.dataset.i], [x0, y0, x1, y1] = p.bb;
     const fits = (x1 - x0) * k > t.textContent.length * 7 + 6 && (y1 - y0) * k > 13;
@@ -788,6 +864,7 @@ function drawGeoSide() {
       ${nc.map ? (nc.map.disagree && nc.map.disagree.length ? `<span class="flag">The map along the line names ${nc.map.disagree.length} polygon${nc.map.disagree.length === 1 ? "" : "s"} at the surface otherwise</span>` : `<span class="muted">The map along the line contradicts none`) + ` <span class="muted">(it agrees on ${pct(nc.map.agree)} of the surface it speaks for).</span></span>` : ""}
       ${doubts ? `<div class="muted">Polygons in doubt are outlined in orange.</div>` : ""}</div>` : ""}
     ${S.names.length ? `<div style="margin-top:4px"><b>${S.names.length}</b> name${S.names.length === 1 ? "" : "s"} of yours${(() => { const w = S.names.filter(n => n.fresh || !n.applied).length, m = S.names.filter(n => n.missed).length; return (w ? `, ${w} not in the record yet` : "") + (m ? `, <span class="flag">${m} fell in no polygon</span>` : ""); })()}</div>` : ""}
+    ${opsList()}
     <div id="gpin" ${G.pin == null && !G.nameSel ? "hidden" : ""}>${G.pin != null ? polyText(v.polygons[G.pin], true) + nameControls(v.polygons[G.pin]) :
       G.nameSel ? `<b>${G.nameSel.not_rock ? "Not rock" : esc(G.nameSel.symbol)}</b><div class="muted">a name of yours${G.nameSel.missed ? " that fell in no polygon at the last check" : G.nameSel.not_rock && G.nameSel.applied ? "; the polygon here was struck" : ""}</div><div class="row2"><button class="btn" id="gdrop">Take it off</button></div>` : ""}</div>
     <h4>Units <span class="muted" style="font-weight:400">(click one to see only it)</span></h4>
@@ -838,7 +915,9 @@ function drawGeoSide() {
     $("#gnot").onclick = () => nameIt(G.pin, at(), {not_rock: true});
     if ($("#gclear")) $("#gclear").onclick = () => nameIt(G.pin, at(), null);
   }
-  side.querySelectorAll(".unit").forEach(el => el.onclick = () => { G.unit = G.unit === el.dataset.u ? undefined : el.dataset.u; paintGeo(); drawGeoSide(); });
+  side.querySelectorAll(".unit[data-u]").forEach(el => el.onclick = () => { G.unit = G.unit === el.dataset.u ? undefined : el.dataset.u; paintGeo(); drawGeoSide(); });
+  side.querySelectorAll(".unit[data-o]").forEach(el => el.onclick = () => { G.opSel = G.opSel === +el.dataset.o ? null : +el.dataset.o; drawOps(); drawGeoSide(); });
+  side.querySelectorAll("[data-off]").forEach(b => b.onclick = e => { e.stopPropagation(); S.shapes.splice(+b.dataset.off, 1); G.opSel = null; S.dirty = true; drawOps(); drawGeoSide(); });
 }
 
 // ---------- the map's legend ----------
@@ -1285,7 +1364,8 @@ async function save() {
   try {
     const geology = $("#gverdict") ? {verdict: S.gverdict || null, note: $("#gnote").value} : undefined;   // undefined keeps what is saved
     const r = await api("/api/decide", {key: d.key, verdict: S.verdict || null, note: $("#note").value, line: lineForServer(), shift_ft: S.shift, vertical_scale: S.vs, geology,
-      names: d.view && d.view.polygons.length ? S.names.map(n => ({at: n.fresh ? undefined : n.at, v: n.v, symbol: n.symbol, not_rock: !!n.not_rock, as_typed: !!n.as_typed})) : undefined});
+      names: d.view && d.view.polygons.length ? S.names.map(n => ({at: n.fresh ? undefined : n.at, v: n.v, symbol: n.symbol, not_rock: !!n.not_rock, as_typed: !!n.as_typed})) : undefined,
+      shapes: d.view && d.view.kind === "page" && d.view.polygons.length ? S.shapes.map(o => ({op: o.op, line: o.line, at: o.at, type: o.type})) : undefined});
     S.dirty = false;
     if (r.job) { watch(r.job); } else { $("#msg").textContent = "saved"; await loadQueue(true); await open(d.key); $("#msg").textContent = "saved"; }
   } catch (e) { $("#msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
@@ -1310,6 +1390,11 @@ async function watch(job) {
 }
 document.addEventListener("keydown", e => {
   if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (G.tool) {
+    if (e.key === "Escape") { if (G.draft.length) { G.draft = []; drawOps(); } else setTool(null); return; }
+    if (e.key === "Enter" && G.draft.length) { finishDraft(); return; }
+    if (e.key === "Backspace" && G.draft.length) { e.preventDefault(); G.draft.pop(); drawOps(); return; }
+  }
   const rows = visible(), i = rows.findIndex(it => it.key === S.key);
   if (e.key === "j" && rows[i + 1]) open(rows[i + 1].key);
   if (e.key === "k" && rows[i - 1]) open(rows[i - 1].key);

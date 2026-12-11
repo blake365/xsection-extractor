@@ -2443,3 +2443,40 @@ sections) have none.
   location in the text), Blake's follow-up to this.
 
 Next: editing lines (milestone 4).
+
+### 2026-12-11 (afternoon, last): a reviewer edits a section's lines
+
+The fourth of the order: step 2 of the plan of 2026-12-10 ("lines"), and
+Blake's "add missed contacts". Not as a saved set of shapes, as planned
+then, but as edits applied on every run, as names are: a section whose
+lines a reviewer edited still gains from what the pipeline learns.
+
+- **In the page**, on a framed section: draw a contact or a fault (points
+  along it, double-click to finish), delete a line, make a line a fault, or
+  make a fault a contact. The edits are drawn over the section (dashed until
+  saved, orange where they changed nothing at the last check) and listed
+  beside it, each with "take off". They are saved with the section, which
+  checks it. Not on folio strips yet: their polygons are made in another
+  frame.
+- **Kept among the section's corrections** (`shapes`, `review.corrections`),
+  in page points, and applied by `check`:
+  - before the polygons are named (`review.edit_shapes`): a drawn line
+    divides every polygon it crosses (its ends carried on 4 pt, so a line
+    stopping just short of a contact meets it), and a delete joins the two
+    polygons nearest its point. The pieces are named as any polygon is.
+  - after (`review.line_ops`): a drawn line is a line of its own type
+    (`drawn by a reviewer`), an edge said to be a fault is one (`typed by a
+    reviewer`), and a delete or a "contact" takes away the fault there.
+    SPEC.md §10.4 and §10.5.
+  - The record says which edits changed nothing (`reviewer_shapes`).
+- **A name spreads less**: it no longer goes to polygons of its colour when
+  a polygon of that colour has a printed label of another unit (two units of
+  one colour).
+- Tried on I-367 A through the page's server: a contact drawn across the
+  section, a line deleted, an edge made a fault; all three made, the two
+  lines in the record as the reviewer's, polygons 29 to 33; then taken off,
+  29 again and `decisions.json` as it was.
+- Core set rechecked with the maps that have names: 0 of 167 sections
+  changed, 10.8 min.
+
+Next: moving a line's points (milestone 5, step 3 of the plan).

@@ -106,14 +106,15 @@ def applied(rec: dict) -> dict:
     return review.corrections({"corrections": {
         "line_lonlat": (rec.get("trace") or {}).get("line_lonlat_nad83"),
         "shift_ft": rv.get("shift_ft"), "vertical_scale": rv.get("vertical_scale"),
-        "names": (rec.get("reviewer_names") or {}).get("points")}})
+        "names": (rec.get("reviewer_names") or {}).get("points"),
+        "shapes": (rec.get("reviewer_shapes") or {}).get("ops")}})
 
 
 def _same_fix(a: dict, b: dict) -> bool:
     if abs(a.get("shift_ft", 0.0) - b.get("shift_ft", 0.0)) > 0.05 or \
             abs(a.get("vertical_scale", 1.0) - b.get("vertical_scale", 1.0)) > 1e-6:
         return False
-    if (a.get("names") or []) != (b.get("names") or []):
+    if (a.get("names") or []) != (b.get("names") or []) or (a.get("shapes") or []) != (b.get("shapes") or []):
         return False
     la, lb = a.get("line_lonlat"), b.get("line_lonlat")
     if (la is None) != (lb is None):
@@ -553,6 +554,27 @@ def names_given(rec: dict, names: list | None) -> list[dict]:
     return out
 
 
+def shapes_shown(rec: dict, entry: dict | None) -> list[dict]:
+    """The reviewer's line edits for a section, each with whether the record
+    was made with it and whether it changed nothing then. Framed sections
+    only: the picture is the page."""
+    done = rec.get("reviewer_shapes") or {}
+    made, missed = done.get("ops") or [], set(done.get("missed") or [])
+    out = []
+    for o in review.corrections(entry).get("shapes") or []:
+        k = made.index(o) if o in made else None
+        out.append(o | {"applied": k is not None, "missed": k in missed})
+    return out
+
+
+def shapes_given(rec: dict, shapes: list | None) -> list[dict]:
+    """Line edits as the page sends them, for the decisions file (page points:
+    the picture of a framed section is its page)."""
+    if (rec.get("section") or {}).get("surface_method") == "folio_strip":
+        return []
+    return [{k: o[k] for k in ("op", "line", "at", "type") if k in o} for o in shapes or []]
+
+
 def geology_stats(rec: dict) -> dict:
     """A section's polygons in a few numbers, for the list."""
     if "_geology" not in rec:
@@ -718,6 +740,7 @@ def detail(rec: dict, entries: list, areas: dict, recs: dict) -> dict:
         "has_plot": Path(rec["_path"]).with_suffix(".png").exists(),
         "view": geology(rec),
         "names": names_shown(rec, entry),
+        "shapes": shapes_shown(rec, entry),
         # every unit of the map's legend, to name a polygon from (records made before 2026-12-10 lack it)
         "legend": rec.get("legend"),
         # the map as a reviewer placed it by hand, if they have
@@ -968,6 +991,8 @@ class Handler(BaseHTTPRequestHandler):
                 # the page sends its names; a page that sends none (no polygons shown) leaves what is saved
                 fixes["names"] = names_given(rec, body["names"]) if "names" in body else \
                     review.corrections(had).get("names")
+                fixes["shapes"] = shapes_given(rec, body["shapes"]) if "shapes" in body else \
+                    review.corrections(had).get("shapes")
                 before = review.corrections(review.find_for(entries, rec))
                 tried = attempt(rec, line, shift, vs)
                 if tried["status"] == "error":
@@ -988,7 +1013,8 @@ class Handler(BaseHTTPRequestHandler):
                     ([f"line of {len(fx['line_lonlat'])} points"] if fx.get("line_lonlat") else []) +
                     ([f"heights ×{fx.get('vertical_scale', 1.0):g} {fx.get('shift_ft', 0.0):+.0f} ft"]
                      if "vertical_scale" in fx or "shift_ft" in fx else []) +
-                    ([f"{len(fx['names'])} name(s)"] if fx.get("names") else [])))
+                    ([f"{len(fx['names'])} name(s)"] if fx.get("names") else []) +
+                    ([f"{len(fx['shapes'])} line edit(s)"] if fx.get("shapes") else [])))
                 job = None
                 if not _same_fix(fx, before) or not _same_fix(fx, applied(rec)):
                     remember(recs)     # before the check takes the map face away with a drawn line

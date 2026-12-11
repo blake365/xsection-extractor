@@ -16,6 +16,12 @@ three things:
   made again on every run and the place on the page is not. A symbol typed
   as a keyboard gives it (`pCpu`) takes the legend's spelling (`pꞒpu`)
   unless it is kept as typed (`as_typed`).
+- lines (`shapes`, framed sections): a contact or fault drawn where the
+  extraction missed one (`cut`, a polyline), a line deleted (`delete`, a
+  point on it), or a line said to be a fault or a contact (`retype`, a point
+  and the type). In page points, like names, and applied the same way: a cut
+  divides the polygons it crosses and a delete joins the two either side,
+  before they are named (`edit_shapes`); the lines follow (`line_ops`).
 
 The line, the height and the names are corrections. They are inputs to the pipeline:
 `check` applies them every time it runs, so a corrected section stays
@@ -285,7 +291,127 @@ def corrections(entry: dict | None) -> dict:
             names.append({"at": at, "symbol": symbol} | ({"as_typed": True} if n.get("as_typed") else {}))
     if names:
         out["names"] = names
+    shapes = []
+    for o in c.get("shapes") or []:
+        kind = "fault" if o.get("type") == "fault" else "contact"
+        if o.get("op") == "cut" and len(o.get("line") or []) >= 2:
+            shapes.append({"op": "cut", "line": [[round(float(x), 1), round(float(y), 1)] for x, y in o["line"]],
+                           "type": kind})
+        elif o.get("op") in ("delete", "retype") and len(o.get("at") or []) == 2:
+            shapes.append({"op": o["op"], "at": [round(float(o["at"][0]), 1), round(float(o["at"][1]), 1)]}
+                          | ({"type": kind} if o["op"] == "retype" else {}))
+    if shapes:
+        out["shapes"] = shapes
     return out
+
+
+SHAPE_TOL = 4.0      # page points: how near a line a click on it must be (1.4 mm)
+
+
+def _extended(line, reach: float):
+    """A polyline with its ends carried on `reach` along their last segments,
+    so a line drawn to a contact and stopping just short of it still meets it."""
+    import numpy as np
+    from shapely.geometry import LineString
+
+    pts = [np.array(p, dtype=float) for p in line.coords]
+
+    def out(a, b):
+        d = a - b
+        n = float(np.hypot(*d))
+        return a + d / n * reach if n > 0 else a
+    return LineString([out(pts[0], pts[1])] + pts[1:-1] + [out(pts[-1], pts[-2])])
+
+
+def edit_shapes(items: list, ops: list[dict], tol: float = SHAPE_TOL) -> tuple[list, set[int]]:
+    """A reviewer's cuts and deletes put on a section's polygons, before they
+    are named: `items` are (polygon, anything) pairs, in page points. A cut
+    divides each polygon it crosses, the pieces keeping what the polygon
+    carried; a delete joins the two polygons nearest its point (within `tol`
+    of it), as the larger of them. Returns the pairs, and which ops did
+    something to them."""
+    from shapely.geometry import LineString, Point
+    from shapely.ops import split, unary_union
+
+    out, done = list(items), set()
+    for i, op in enumerate(ops):
+        if op["op"] == "cut":
+            line = _extended(LineString(op["line"]), tol)
+            nxt = []
+            for g, x in out:
+                pieces = [p for p in getattr(split(g, line), "geoms", []) if p.geom_type == "Polygon" and p.area > 0.5] \
+                    if g.intersects(line) else []
+                if len(pieces) > 1:
+                    nxt += [(p, x) for p in pieces]
+                    done.add(i)
+                else:
+                    nxt.append((g, x))
+            out = nxt
+        elif op["op"] == "delete":
+            pt = Point(op["at"])
+            near = sorted((g.distance(pt), k) for k, (g, _) in enumerate(out) if g.distance(pt) <= tol)
+            if len(near) < 2:
+                continue
+            (_, a), (_, b) = near[:2]
+            ga, gb = out[a][0], out[b][0]
+            # traced polygons sit a pixel apart: close the gap between them
+            joined = unary_union([ga.buffer(1.0), gb.buffer(1.0)]).buffer(-1.0)
+            if joined.geom_type != "Polygon":
+                continue
+            keep = out[a][1] if ga.area >= gb.area else out[b][1]
+            out = [p for k, p in enumerate(out) if k not in (a, b)] + [(joined, keep)]
+            done.add(i)
+    return out, done
+
+
+def line_ops(faults: list[dict], polys: list, ops: list[dict], tol: float = SHAPE_TOL) -> tuple[list, list, set[int]]:
+    """A reviewer's line edits put on a section's lines, after its polygons
+    are made: the lines they draw (a cut's line, an edge typed a fault), and
+    the faults they take away (a delete or a contact at a fault). In page
+    points. Returns the faults left, the lines drawn (as `lines.contacts_and_
+    faults` takes faults, with their own Type), and which ops did something."""
+    from shapely.geometry import LineString, MultiLineString, Point
+    from shapely.ops import linemerge, unary_union
+
+    body = unary_union([p.buffer(tol / 4) for p in polys]) if polys else None
+    drawn, done = [], set()
+
+    def line(g, kind, how, i):
+        return {"geom": g, "Type": kind, "TypeAssignment": how, "legend_text": None, "width": 0.0,
+                "pattern": "solid", "chain": f"reviewer{i}", "motion_arrows": 0}
+
+    for i, op in enumerate(ops):
+        if op["op"] == "cut" and body is not None:
+            g = _extended(LineString(op["line"]), tol).intersection(body)
+            for part in getattr(g, "geoms", [g]):
+                if part.geom_type == "LineString" and part.length >= tol:
+                    drawn.append(line(part, op["type"], "drawn by a reviewer", i))
+                    done.add(i)
+        elif op["op"] == "delete" or (op["op"] == "retype" and op["type"] == "contact"):
+            pt = Point(op["at"])
+            chains = {f["chain"] for f in faults if f["geom"].distance(pt) <= tol}
+            if chains:
+                faults = [f for f in faults if f["chain"] not in chains]
+                done.add(i)
+            gone = [k for k, d in enumerate(drawn) if d["geom"].distance(pt) <= tol]
+            if gone:
+                drawn = [d for k, d in enumerate(drawn) if k not in gone]
+                done.add(i)
+        elif op["op"] == "retype" and op["type"] == "fault":
+            pt = Point(op["at"])
+            near = sorted((p.distance(pt), k) for k, p in enumerate(polys) if p.distance(pt) <= tol)
+            if len(near) < 2:
+                continue
+            a, b = polys[near[0][1]], polys[near[1][1]]
+            edge = a.boundary.intersection(b.buffer(tol / 4))
+            parts = [ln for g in getattr(edge, "geoms", [edge]) if g.geom_type in ("LineString", "MultiLineString")
+                     for ln in getattr(g, "geoms", [g])]
+            merged = linemerge(MultiLineString(parts)) if len(parts) > 1 else (parts[0] if parts else None)
+            pieces = [g for g in getattr(merged, "geoms", [merged]) if g is not None and g.geom_type == "LineString"]
+            if pieces:
+                drawn.append(line(min(pieces, key=lambda g: g.distance(pt)), "fault", "typed by a reviewer", i))
+                done.add(i)
+    return faults, drawn, done
 
 
 def name_polygons(geoms: list, attribution: list, names: list[dict], where=None) -> tuple[list, list[int], list[int]]:
@@ -333,7 +459,8 @@ def spread_names(colours: list, attribution: list, exact: bool) -> tuple[list, i
     pipeline names the rest of that unit. The same colour on a vector plate
     (`exact`); on a scan or a strip, within the distance at which a region
     borrows a labelled region's name, and nearer that than any polygon named
-    otherwise. Paper white never: an uncoloured drawing is white throughout.
+    otherwise, by the reviewer or by a label printed in it (two units of one
+    colour). Paper white never: an uncoloured drawing is white throughout.
     Returns the attribution and how many it named."""
     import numpy as np
 
@@ -342,6 +469,8 @@ def spread_names(colours: list, attribution: list, exact: bool) -> tuple[list, i
     named = [(i, a["symbol"]) for i, a in enumerate(attribution) if a and a.get("how") == "reviewer"]
     if not named:
         return attribution, 0
+    printed = [(i, a["symbol"]) for i, a in enumerate(attribution)
+               if a and a.get("symbol") and a.get("how") in ("label", "label+colour")]
     labs = [None if c is None else _lab(c) for c in colours]
     # the same colour on a vector plate as `units.attribute` takes a legend's: channels off by 0.02 in all
     limit, margin = (0.02, 0.0) if exact else (BORROW_DELTA_E, BORROW_MARGIN)
@@ -362,7 +491,11 @@ def spread_names(colours: list, attribution: list, exact: bool) -> tuple[list, i
             if labs[j] is not None:
                 near[sym] = min(near.get(sym, 1e9), apart(i, j))
         best = sorted(near.items(), key=lambda kv: kv[1])
-        if best and best[0][1] < limit and (len(best) == 1 or best[1][1] >= max(limit, best[0][1] + margin)):
+        if not best or best[0][1] >= limit:
+            continue
+        rival = min((apart(i, j) for j, sym in named + printed if sym != best[0][0] and labs[j] is not None),
+                    default=1e9)
+        if rival >= max(limit, best[0][1] + margin):
             out[i] = {"symbol": best[0][0], "how": "reviewer_colour"}
             n += 1
     return out, n

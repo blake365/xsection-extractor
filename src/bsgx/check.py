@@ -912,6 +912,9 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         }
         if names_applied:
             record["reviewer_names"] = names_applied
+        if fix.get("shapes"):     # not on folio strips yet (SPEC.md §10.5)
+            log(f"  {label}: a reviewer's line edits are not made on folio strips yet")
+            record["reviewer_shapes"] = {"ops": fix["shapes"], "missed": list(range(len(fix["shapes"])))}
         rec_path = out_dir / f"{label}.json"
         rec_path.write_text(json.dumps(record, indent=1))
         conn.execute(
@@ -1696,6 +1699,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
 
         fills = s.pop("_fills")
         vector_fills = bool(fills)     # the publisher's own colours, exact
+        # A reviewer's lines (review.py): cuts and deletes change the polygons before they are named.
+        shape_ops = fix.get("shapes") or []
+        shapes_done: set[int] = set()
+        if fills and shape_ops:
+            fills, shapes_done = review.edit_shapes(fills, shape_ops)
         attribution = [None] * len(fills)
         legend = _map_legend(plates, found, legends)
         if fills:
@@ -1710,6 +1718,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             # scans, line drawings, patterned plates: segment the section's pixels
             frame = pymupdf.Rect(s["frame_pt"])
             regs = segment(pl.page, s, pl.words, s.get("base_y_pt", ax.y_bottom) + 0.03 * IN)
+            if shape_ops:
+                pairs, shapes_done = review.edit_shapes([(r["geom"], r) for r in regs], shape_ops)
+                regs = [r | {"geom": g} for g, r in pairs]
             fills = [(r["geom"], r["rgb"]) for r in regs]
             known = {e["symbol"] for e in legend}
             words = (decoded_words(pl.page, frame) if pl.drawings is not None else []) + \
@@ -1779,9 +1790,16 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                                    f"{vision_mod.BACKEND}:{vision_mod.MODEL}")
         # the surface without any drop at the section's ends, which are boundary
         surf_in = [p for p in s["surface_pt"] if sx0 + 0.5 < p[0] < sx1 - 0.5]
-        cf = contacts_and_faults(polys_pt, LineString(surf_in) if len(surf_in) >= 2 else None, faults,
+        drawn = []
+        if shape_ops:
+            faults, drawn, more = review.line_ops(faults, polys_pt, shape_ops)
+            shapes_done |= more
+            log(f"  {letter}: {len(shapes_done)} of {len(shape_ops)} reviewer's line edit(s) made"
+                + (f"; {len(shape_ops) - len(shapes_done)} changed nothing" if len(shapes_done) < len(shape_ops) else ""))
+        cf = contacts_and_faults(polys_pt, LineString(surf_in) if len(surf_in) >= 2 else None, faults + drawn,
                                  1.5 if vector_fills else 2.5, distinguished=bool(strokes))
         line_recs = _line_records(cf, to_m_ft)
+        faults = faults + [d for d in drawn if d["Type"] != "contact"]
         n_faults = len({f["chain"] for f in faults})
         if n_faults:
             names = sorted({f["FaultName"] for f in faults if f.get("FaultName")})
@@ -1829,6 +1847,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         }
         if names_applied:
             record["reviewer_names"] = names_applied
+        if shape_ops:
+            record["reviewer_shapes"] = {"ops": shape_ops, "missed": [i for i in range(len(shape_ops))
+                                                                     if i not in shapes_done]}
         rec_path = out_dir / f"{stem}.json"
         rec_path.write_text(json.dumps(record, indent=1))
         conn.execute(

@@ -690,6 +690,8 @@ depth and isn't stated on most maps.
 | `vision model (<backend>:<model>)` | `fault` | Scans and folio strips: a vision model listed the line as a fault (as points along it) and, shown it again, classed it as a fault rather than a band, contact or blank edge; the geometry is the printed line traced along the model's points, curves included. Lines that are one edge of a thin band are dropped unless the model saw movement arrows. Only where the map's legend has a fault symbol. `Notes` gives the model's reason |
 | `polygon boundary, no fault stroke` | `contact` | An edge between units on a vector plate with no fault stroke along it |
 | `polygon boundary` | `contact or fault, not distinguished` | An edge between units where the plate has no usable line data (scans, folio strips, scans with a publisher-made vector layer); faults found there by a vision model are marked, but it can miss some |
+| `drawn by a reviewer` | `contact` or `fault` | A person drew the line on the printed drawing where the extraction had none (§10.5); the units on either side of it are polygons of their own |
+| `typed by a reviewer` | `fault` | A person said the edge between two units there is a fault (§10.5) |
 | `land surface` | `topographic profile` | The top of the section |
 | `section outline` | `cross section boundary` | The section's base and ends, and the edges of blank (undrawn) areas |
 
@@ -729,6 +731,15 @@ an entry, or drop one that is not a unit (a map symbol read as one). Such
 an entry is a DMU row like any other, with `LegendReader` `reviewer`, and a
 swatch colour given this way names the map's polygons of that colour as a
 printed swatch does.
+
+A reviewer can correct a section's lines, on framed sections (not yet on
+folio strips): draw a contact or fault the extraction missed, which divides
+the polygons it crosses (`drawn by a reviewer`, §10.4); delete a line that is
+not on the drawing, which joins the two polygons it divided and takes away
+any fault along it; or say whether a line is a fault (`typed by a reviewer`)
+or a contact (the fault there is taken away and the edge is an ordinary
+boundary). These are lines and points on the printed drawing, applied on
+every run as names are; the polygons they make are named as any others.
 
 A reviewer can place a map the pipeline could not georeference, or
 georeference it again: points on one plate, each paired with the place it

@@ -123,8 +123,13 @@ points on one plate and on the base map (`placement` on the map's entry),
 three at least; `check` georeferences that plate by their best affine fit in
 place of the search for its face, and the lines found on it say so
 (`+map_placed`). The terminal the page runs in says what it is
-doing, the checks' output with it. Shapes can't be edited yet:
-PLAN.md has the steps (lines, then vertices).
+doing, the checks' output with it. On a framed section (not yet a folio
+strip) a reviewer can draw a contact or fault that was missed, delete a
+line, or say a line is a fault or a contact (`shapes` among the corrections,
+in page points like names): `check` divides and joins the polygons by them
+before naming them (`review.edit_shapes`) and puts the lines on after
+(`review.line_ops`), and the record says which changed nothing
+(`reviewer_shapes`).
 
 `publish/index.html` is a static viewer over the published files (open it from
 disk). Product schema: `bsgx.section/1`, documented in `publish.py`.
