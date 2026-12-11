@@ -10,15 +10,20 @@ reviews/decisions.json (review.py). Saving a correction runs `bsgx check` on
 the map, which applies it.
 
 Nothing here is a product: it reads ~/bsg-cross and writes one file in the
-repo. It binds to 127.0.0.1 only.
+repo, and under ~/bsg-cross/cache/review the checks' output and each map's
+georeference as last seen (`remember`). It binds to 127.0.0.1 only. What it
+does is said in the terminal it was started from, the checks' own output
+with it.
 """
 
 import json
 import os
 import shutil
+import sys
 import subprocess
 import threading
 import time
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -38,6 +43,18 @@ _jobs: dict[str, dict] = {}
 _records: dict[str, tuple] = {}       # record path -> (mtime, record)
 _strips: dict[tuple, bytes] = {}      # (record path, mtime) -> a strip straightened, JPEG
 STRIP_DPI = 300
+GEOREF_DIR = CACHE_DIR / "review" / "georef"
+_said = threading.Lock()
+
+
+def say(what: str, text: str = "") -> None:
+    """A line in the terminal the page was started from."""
+    with _said:
+        print(f"{time.strftime('%H:%M:%S')}  {what:<6} {text}", flush=True)
+
+
+def name_of(rec: dict) -> str:
+    return f"{(rec.get('map') or {}).get('series') or rec['ngmdb_id']} {rec.get('label')}"
 
 
 def key_of(rec: dict) -> str:
@@ -197,26 +214,82 @@ OVERLAY_TILE_PX = 2048
 OVERLAY_MAX_PX = 40e6
 
 
-def _georeference(rec: dict, recs: dict) -> tuple[dict, str] | None:
-    """The record whose georeference places this section's map: its own, or
-    failing that a sister section's on the same map (a section with no line,
-    or one whose line a reviewer drew, has none of its own). Of several
-    sisters, the map plate most of them use, a passing one first."""
-    def has(r):
-        return bool((r.get("map_face") or {}).get("corners_pt")) and bool((r.get("trace") or {}).get("plate")) \
-            and bool(r.get("bounds"))
-    if has(rec):
-        return rec, rec["label"]
-    sisters = [r for r in recs.values() if r["ngmdb_id"] == rec["ngmdb_id"] and has(r)]
+def _has_georeference(r: dict) -> bool:
+    return bool((r.get("map_face") or {}).get("corners_pt")) and bool((r.get("trace") or {}).get("plate")) \
+        and bool(r.get("bounds"))
+
+
+def _georef_of(r: dict) -> dict:
+    """What places a record's map: the plate, the map face's corners on the
+    page and on the ground, the bounds and the datum."""
+    face = r["map_face"]
+    return {"plate": r["trace"]["plate"], "corners_pt": face["corners_pt"], "corners_lonlat": face.get("corners_lonlat"),
+            "bounds": r["bounds"], "epsg": (r.get("datum") or {}).get("epsg") or 4267, "label": r["label"],
+            "sheet_sha256": r["sheet_sha256"], "status": (r.get("qa") or {}).get("status")}
+
+
+def _best_sister(sisters: list[dict]) -> dict | None:
+    """Of the sections of a map, the one with a georeference whose plate most
+    of them use, a passing one first."""
+    sisters = [r for r in sisters if _has_georeference(r)]
     if not sisters:
         return None
     use = {}
     for r in sisters:
         use[r["trace"]["plate"]] = use.get(r["trace"]["plate"], 0) + 1
     order = {"qa_pass": 0, "qa_review": 1}
-    best = min(sisters, key=lambda r: (-use[r["trace"]["plate"]], order.get(r.get("qa", {}).get("status"), 2),
+    return min(sisters, key=lambda r: (-use[r["trace"]["plate"]], order.get(r.get("qa", {}).get("status"), 2),
                                        r["map_face"].get("size_check", {}).get("max_size_error", 1.0), r["label"]))
-    return best, best["label"]
+
+
+_remembered: dict[int, dict] = {}
+
+
+def remember(recs: dict) -> None:
+    """Keep each map's georeference as last seen in its records, on disk.
+
+    A line a reviewer draws replaces the pipeline's search for one and the
+    map face with it (`check`), so once every section of a map with a
+    georeference has a drawn line, no record places the map any more and
+    the printed map could not be laid over the line. The one seen last
+    still places it: it is the pipeline's reading of the map, not of the
+    line."""
+    by_map: dict[int, list] = {}
+    for r in recs.values():
+        by_map.setdefault(r["ngmdb_id"], []).append(r)
+    seen = {k: _georef_of(best) for k, rs in by_map.items() if (best := _best_sister(rs))}
+    for ngmdb_id, g in seen.items():
+        if _remembered.get(ngmdb_id) == g:
+            continue
+        path = GEOREF_DIR / f"{ngmdb_id}.json"
+        if ngmdb_id not in _remembered and path.exists() and json.loads(path.read_text()) == g:
+            _remembered[ngmdb_id] = g
+            continue
+        GEOREF_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(g, indent=1) + "\n")
+        _remembered[ngmdb_id] = g
+
+
+def remembered(ngmdb_id: int) -> dict | None:
+    if ngmdb_id not in _remembered:
+        path = GEOREF_DIR / f"{ngmdb_id}.json"
+        _remembered[ngmdb_id] = json.loads(path.read_text()) if path.exists() else None
+    return _remembered[ngmdb_id]
+
+
+def _georeference(rec: dict, recs: dict) -> dict | None:
+    """What places this section's map: its own georeference, or failing that
+    a sister section's on the same map (a section with no line, or one whose
+    line a reviewer drew, has none of its own), or failing that the map's as
+    last seen (`remember`). `from` says which: None for its own, a sister's
+    letter, or "before" for the one remembered."""
+    if _has_georeference(rec):
+        return _georef_of(rec) | {"from": None}
+    best = _best_sister([r for r in recs.values() if r["ngmdb_id"] == rec["ngmdb_id"]])
+    if best:
+        return _georef_of(best) | {"from": best["label"]}
+    g = remembered(rec["ngmdb_id"])
+    return g | {"from": "before"} if g else None
 
 
 def overlay(rec: dict, recs: dict) -> dict | None:
@@ -228,25 +301,24 @@ def overlay(rec: dict, recs: dict) -> dict | None:
     wrong, the right one is somewhere else on the map."""
     from .georef import PageToLonLat, to_nad83
 
-    found = _georeference(rec, recs)
-    if not found:
+    geo = _georeference(rec, recs)
+    if not geo:
         return None
-    src, label = found
-    face, plate = src["map_face"], src["trace"]["plate"]
+    plate = geo["plate"]
     with _render:
         pl = next((p for p in plates_of(rec["ngmdb_id"]) if p.name == plate), None)
     if pl is None:
         return None
     page = pl.page.rect
-    to_ll = PageToLonLat(face["corners_pt"], src["bounds"], face.get("corners_lonlat"))
-    epsg = src["datum"]["epsg"] or 4267
+    to_ll = PageToLonLat(geo["corners_pt"], geo["bounds"], geo.get("corners_lonlat"))
+    epsg = geo["epsg"]
 
     def ground(x0, y0, x1, y1):
         lon, lat = to_ll(np.array([x0, x1, x1, x0]), np.array([y0, y0, y1, y1]))
         lon, lat, _ = to_nad83(lon, lat, epsg)
         return [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon, lat)]
 
-    cx, cy = zip(*face["corners_pt"].values())
+    cx, cy = zip(*geo["corners_pt"].values())
     pad = 0.6 * IN     # end letters sit just outside the neatline
     x0, y0 = max(min(cx) - pad, page.x0), max(min(cy) - pad, page.y0)
     x1, y1 = min(max(cx) + pad, page.x1), min(max(cy) + pad, page.y1)
@@ -263,7 +335,7 @@ def overlay(rec: dict, recs: dict) -> dict | None:
             tiles.append({"rect": [round(v, 2) for v in r], "w": int(round((r[2] - r[0]) * k)), "corners": ground(*r)})
     out = {"plate": plate, "tiles": tiles, "corners": ground(x0, y0, x1, y1),
            "rect": [round(v, 1) for v in (x0, y0, x1, y1)],
-           "from": None if src is rec else label, "near": None}
+           "from": geo["from"], "near": None}
     tp = (rec.get("trace") or {}).get("trace_pt")
     if tp and (rec.get("trace") or {}).get("plate") == plate:
         px, py = [p[0] for p in tp], [p[1] for p in tp]
@@ -458,7 +530,8 @@ def names_given(rec: dict, names: list | None) -> list[dict]:
     for n in names or []:
         at = n.get("at") or (to_page(float(n["v"][0]), float(n["v"][1])) if n.get("v") else None)
         if at:
-            out.append({"at": at, "symbol": n.get("symbol"), "not_rock": bool(n.get("not_rock"))})
+            out.append({"at": at, "symbol": n.get("symbol"), "not_rock": bool(n.get("not_rock")),
+                        "as_typed": bool(n.get("as_typed"))})
     return out
 
 
@@ -656,10 +729,31 @@ def start_check(rec: dict, geology_given: bool = False) -> str:
     # process segfaults in the child once pyproj has been used here: PROJ's
     # at-fork handler closes its SQLite handles and dies doing it. (Python's
     # own descriptors aren't inheritable, so nothing leaks.)
-    proc = subprocess.Popen(cmd, stdout=open(log, "w"), stderr=subprocess.STDOUT, env=env, close_fds=False)
+    # (a pipe keeps it so: the child's ends of it are above 2)
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, close_fds=False)
     _jobs[job] = {"proc": proc, "log": log, "ngmdb_id": rec["ngmdb_id"], "started": time.time(),
-                  "geology_of": dict(rec) if geology_given else None}
+                  "geology_of": dict(rec) if geology_given else None, "name": name_of(rec),
+                  "pumped": threading.Event()}
+    say("check", f"{name_of(rec)}: " + " ".join(["bsgx"] + cmd[cmd.index("check"):]))
+    threading.Thread(target=_pump, args=(job,), daemon=True).start()
     return job
+
+
+def _pump(job: str) -> None:
+    """A check's output, line by line, to its log (which the page shows the
+    end of) and to the terminal."""
+    j = _jobs[job]
+    with open(j["log"], "w") as f:
+        for raw in j["proc"].stdout:
+            line = raw.decode(errors="replace").rstrip()
+            f.write(line + "\n")
+            f.flush()
+            if line:
+                say("", f"│ {line}")
+    code = j["proc"].wait()
+    took = time.time() - j["started"]
+    say("check", f"{j['name']}: " + (f"done in {took:.0f} s" if code == 0 else f"ended with code {code} after {took:.0f} s"))
+    j["pumped"].set()
 
 
 def _verdict_on_names(old: dict) -> None:
@@ -686,7 +780,7 @@ def job_state(job: str) -> dict:
     code = j["proc"].poll()
     text = j["log"].read_text() if j["log"].exists() else ""
     tail = "\n".join(text.strip().splitlines()[-6:])
-    if code is None:
+    if code is None or not j["pumped"].is_set():
         return {"state": "running", "seconds": round(time.time() - j["started"]), "log": tail}
     _plates.pop(j["ngmdb_id"], None)
     for k in [k for k in _turned if k[0] == j["ngmdb_id"]]:
@@ -699,8 +793,14 @@ def job_state(job: str) -> dict:
 
 
 class Handler(BaseHTTPRequestHandler):
-    def log_message(self, *a):   # quiet
+    def log_message(self, *a):   # requests are said in `say`'s words instead
         pass
+
+    def _failed(self, e: Exception) -> None:
+        say("error", f"{self.command} {urlparse(self.path).path}: {type(e).__name__}: {e}")
+        traceback.print_exc(file=sys.stdout)
+        sys.stdout.flush()
+        self._json({"error": f"{type(e).__name__}: {e}"}, 500)
 
     def _send(self, body: bytes, ctype: str, code: int = 200, cache: bool = False) -> None:
         self.send_response(code)
@@ -728,6 +828,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send((Path(__file__).parent / "review.html").read_bytes(), "text/html; charset=utf-8")
             if url.path == "/api/queue":
                 recs, entries, areas = self._context()
+                remember(recs)
                 items = [summary(r, entries, areas) for r in recs.values()]
                 matched = {id(review.find_for(entries, r)) for r in recs.values()}
                 orphans = [{"series": e.get("series"), "label": e.get("label"), "verdict": e.get("verdict"),
@@ -737,7 +838,10 @@ class Handler(BaseHTTPRequestHandler):
                 recs, entries, areas = self._context()
                 if q.get("key") not in recs:
                     return self._json({"error": "no such section"}, 404)
-                return self._json(detail(recs[q["key"]], entries, areas, recs))
+                t0 = time.time()
+                out = detail(recs[q["key"]], entries, areas, recs)
+                say("open", f"{name_of(recs[q['key']])}  ({time.time() - t0:.1f} s)")
+                return self._json(out)
             if url.path == "/api/job":
                 return self._json(job_state(q.get("id", "")))
             if url.path == "/img/plot":
@@ -751,13 +855,17 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"error": "no such strip"}, 404)
                 return self._send(img, "image/jpeg", cache=True)
             if url.path == "/img/page":
+                t0 = time.time()
                 img = page_image(int(q["id"]), q)
                 if img is None:
                     return self._json({"error": "no such plate"}, 404)
+                if time.time() - t0 > 2:
+                    say("image", f"map {q['id']}, {q.get('plate') or 'page ' + str(q.get('page'))}, "
+                                 f"{q.get('w', '?')} px wide  ({time.time() - t0:.1f} s)")
                 return self._send(img, "image/jpeg", cache=True)
             self._json({"error": "not found"}, 404)
         except Exception as e:  # noqa: BLE001 - a local tool: say what went wrong on the page
-            self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+            self._failed(e)
 
     def do_POST(self):
         url = urlparse(self.path)
@@ -772,7 +880,16 @@ class Handler(BaseHTTPRequestHandler):
             if not 0.2 <= vs <= 5:
                 return self._json({"error": "vertical scale must be between 0.2 and 5"}, 400)
             if url.path == "/api/try":
-                return self._json(attempt(rec, line, shift, vs))
+                t0 = time.time()
+                out = attempt(rec, line, shift, vs)
+                mt = out.get("metrics") or {}
+                say("try", f"{name_of(rec)}: " + ", ".join(
+                    ([f"line of {len(line)} points"] if line else []) +
+                    ([f"heights ×{vs:g} {shift:+.0f} ft"] if (vs, shift) != (1.0, 0.0) else []) or ["as recorded"]) +
+                    f" → {out['status']}" + (f", r {mt['corr_at_best_offset']:.3f}, RMSE {mt['rmse_at_best_offset_ft']:.0f} ft"
+                                             if mt.get("corr_at_best_offset") is not None else "") +
+                    f"  ({time.time() - t0:.1f} s)")
+                return self._json(out)
             if url.path == "/api/decide":
                 fixes = {"line_lonlat": line, "shift_ft": shift, "vertical_scale": vs}
                 had = review.find_for(entries, rec)
@@ -792,22 +909,31 @@ class Handler(BaseHTTPRequestHandler):
                 entry = review.decide(entries, rec, body.get("verdict") or None, body.get("note") or "", fixes, seen,
                                       geology=geo)
                 review.save(entries)
+                fx = review.corrections(entry)
+                say("save", f"{name_of(rec)}: " + ", ".join(
+                    [f"line {entry.get('verdict') or 'no verdict'}"] +
+                    ([f"geology {(entry.get('geology') or {}).get('verdict') or 'no verdict'}"] if entry.get("geology") else []) +
+                    ([f"line of {len(fx['line_lonlat'])} points"] if fx.get("line_lonlat") else []) +
+                    ([f"heights ×{fx.get('vertical_scale', 1.0):g} {fx.get('shift_ft', 0.0):+.0f} ft"]
+                     if "vertical_scale" in fx or "shift_ft" in fx else []) +
+                    ([f"{len(fx['names'])} name(s)"] if fx.get("names") else [])))
                 job = None
-                if not _same_fix(review.corrections(entry), before) or \
-                        not _same_fix(review.corrections(entry), applied(rec)):
+                if not _same_fix(fx, before) or not _same_fix(fx, applied(rec)):
+                    remember(recs)     # before the check takes the map face away with a drawn line
                     job = start_check(rec, geology_given=bool((entry.get("geology") or {}).get("verdict")))
                 return self._json({"saved": True, "job": job})
             if url.path == "/api/recheck":
+                remember(recs)
                 return self._json({"job": start_check(rec)})
             self._json({"error": "not found"}, 404)
         except Exception as e:  # noqa: BLE001
-            self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+            self._failed(e)
 
 
 def serve(port: int = 8765, open_browser: bool = True) -> None:
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"
-    print(f"review: {url}  (decisions in {review.DECISIONS}; Ctrl-C to stop)")
+    print(f"review: {url}  (decisions in {review.DECISIONS}; Ctrl-C to stop)", flush=True)
     if open_browser:
         import webbrowser
 

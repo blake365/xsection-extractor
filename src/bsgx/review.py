@@ -13,7 +13,9 @@ three things:
   rock there is, or that what is there is not rock (a label, a scale, a
   patch of paper taken for a unit). The polygon under a point takes its
   name, or is dropped. A point and not a polygon, because the polygons are
-  made again on every run and the place on the page is not.
+  made again on every run and the place on the page is not. A symbol typed
+  as a keyboard gives it (`pCpu`) takes the legend's spelling (`pꞒpu`)
+  unless it is kept as typed (`as_typed`).
 
 The line, the height and the names are corrections. They are inputs to the pipeline:
 `check` applies them every time it runs, so a corrected section stays
@@ -128,7 +130,8 @@ def corrections(entry: dict | None) -> dict:
         if n.get("not_rock"):
             names.append({"at": at, "not_rock": True})
         elif symbol:
-            names.append({"at": at, "symbol": symbol})
+            # as_typed: the symbol stands as typed, not matched to the legend's spelling (units.typed_symbol)
+            names.append({"at": at, "symbol": symbol} | ({"as_typed": True} if n.get("as_typed") else {}))
     if names:
         out["names"] = names
     return out

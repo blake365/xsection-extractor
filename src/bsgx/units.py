@@ -421,6 +421,31 @@ def read_symbol(text: str, known: set[str]) -> str | None:
     return None
 
 
+def _keyboard(s: str) -> str:
+    """A symbol with its age glyphs as a keyboard gives them: Ꞓ as C, Ŧ as TR,
+    the Pennsylvanian IP as P."""
+    return s.replace("Ꞓ", "C").replace("€", "C").replace("Ŧ", "TR").replace("IP", "P")
+
+
+def typed_symbol(text: str, known) -> str | None:
+    """The legend symbol a reviewer typed on a keyboard: `pCpu` for `pꞒpu`,
+    `PPwu` for `PIPwu`, `Trdl` for `TRdl`. The one symbol of `known` that is
+    the same with the age glyphs typed, then with case ignored too; None when
+    none is, or several are. A Permian Pm typed where the legend lacks it and
+    has a Pennsylvanian IPm comes back IPm: the review page shows the match
+    before it is used, and a reviewer can keep what they typed (`as_typed`)."""
+    t = text.strip()
+    if t in known:
+        return t
+    for f in (_keyboard, lambda s: _keyboard(s).upper()):
+        hits = [k for k in known if f(k) == f(t)]
+        if len(hits) == 1:
+            return hits[0]
+        if hits:
+            return None
+    return None
+
+
 # First letters of map-unit symbols: the age (Quaternary, Tertiary, Cretaceous,
 # Jurassic, TRiassic, Permian, IPennsylvanian, Mississippian, Devonian,
 # Silurian, Ordovician, Cambrian, Z/Y/X/W Proterozoic-Archean, p€ Precambrian).

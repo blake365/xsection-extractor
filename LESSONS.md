@@ -790,6 +790,17 @@
   reviewer needs it least. A section with no line and one whose line the
   reviewer has just drawn had no plate at all, because the georeference
   was kept with the line; a sister section's on the same map does.
+- A sister's is not enough. On a map of one section, or once every
+  section with a georeference has a drawn line, no record places the map
+  any more (Blake's pass of 2026-12-11 lost the printed map on five maps
+  that way). The review server keeps each map's georeference as it last
+  saw it (`~/bsg-cross/cache/review/georef/`), and remembers before it
+  starts a check. A georeference belongs to the map, not to the line.
+- A keyboard has no Ꞓ. A reviewer types `pCpu` and `PPwu` for the
+  legend's `pꞒpu` and `PIPwu`, and a name that matches no legend symbol has
+  no unit name, age or colour in the release. Match typed symbols with the
+  age glyphs folded (`units.typed_symbol`), show the match before it is
+  used, and let the reviewer keep what they typed.
 
 ## Sections drawn above the ground
 

@@ -105,6 +105,11 @@
   #gpin .row2 { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
   #gpin .row2 input { flex:1; min-width:70px; }
   #gover.off { display:none; }
+  #gwait { position:absolute; left:8px; top:6px; z-index:4; background:var(--panel); border:1px solid var(--line); border-radius:4px;
+           padding:2px 8px; font-size:12px; color:var(--muted); pointer-events:none; }
+  #gwait:empty { display:none; }
+  button.glyph { padding:2px 7px; }
+  #gspell button { padding:0 6px; font-size:11px; }
   #gtip { position:absolute; z-index:5; pointer-events:none; background:var(--panel); border:1px solid var(--line); border-radius:6px;
           padding:6px 9px; max-width:320px; font-size:12px; box-shadow:0 2px 10px rgba(0,0,0,.18); }
   #gside { max-height:620px; overflow:auto; font-size:12px; }
@@ -154,6 +159,16 @@ const api = async (path, body) => {
   if (!r.ok || j.error) throw new Error(j.error || r.statusText);
   return j;
 };
+
+// how long something slow has taken: show(seconds) every second until the returned function is called
+function ticking(show) {
+  const t0 = Date.now(), tick = () => show(Math.round((Date.now() - t0) / 1000));
+  tick(); const id = setInterval(tick, 1000);
+  return () => clearInterval(id);
+}
+// the letters at the line's ends: the section's own (D and D′), or L and R for a folio strip numbered S1, S2…
+const ends = d => /^[A-Z]{1,2}$/.test(d.label) ? [d.label, d.label + "′"] : ["L", "R"];
+const titleOf = d => /^[A-Z]{1,2}$/.test(d.label) ? `${d.label}–${d.label}′` : d.label;
 
 const S = { names: [], items: [], filter: {status: "all", done: "todo", area: "all", on: "line", geo: "all"}, key: null, d: null,
             line: null, lineTouched: false, shift: 0, vs: 1, tried: null, verdict: "", gverdict: "", dirty: false, timer: null };
@@ -234,10 +249,16 @@ async function open(key) {
   if (S.dirty && !confirm("Leave this section without saving your changes?")) return;
   S.key = key; drawList();
   history.replaceState(null, "", "#" + encodeURIComponent(key));
-  $("#main").innerHTML = `<p class="muted">Loading…</p>`; $("#bar").hidden = true;
+  const it = S.items.find(x => x.key === key), name = it ? `${short(it.series)} ${it.label}` : "the section";
+  const mine = S.opening = (S.opening || 0) + 1;
+  $("#main").innerHTML = `<p class="muted" id="loading"></p>`; $("#bar").hidden = true;
+  const stop = ticking(s => { const el = $("#loading"); if (el) el.innerHTML = `Loading ${esc(name)}…` + (s < 2 ? "" : ` still working (${s} s).`) +
+    (s < 5 ? "" : `<br><span class="small">The first section of a map opened takes longest, and the first after a check: the map's plates are read and the whole map is cut into pieces to lay over the base map. Its other sections open faster.</span>`); });
   let d;
   try { d = await api("/api/section?key=" + encodeURIComponent(key)); }
-  catch (e) { $("#main").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  catch (e) { stop(); if (mine === S.opening) $("#main").innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  stop();
+  if (mine !== S.opening) return;     // another section was asked for meanwhile
   S.d = d; S.line = d.line_edit ? d.line_edit.map(p => p.slice()) : []; S.lineTouched = false;
   S.shift = d.corrections.shift_ft; S.vs = d.corrections.vertical_scale; S.tried = d.recorded;
   S.verdict = d.given || ""; S.gverdict = d.geology.given || ""; S.dirty = false;
@@ -248,7 +269,7 @@ function draw() {
   const dr = d.drawing;
   const drawingUrl = w => `/img/page?id=${d.ngmdb_id}&sha=${dr.sha}&member=${encodeURIComponent(dr.member)}&page=${dr.page}&rot=${dr.rot}&rect=${dr.rect.join(",")}&w=${w}`;
   $("#main").innerHTML = `
-    <h2>${esc(d.series)} ${esc(d.label)}–${esc(d.label)}′ <span class="tag ${d.status}">${STATUS[d.status]}</span></h2>
+    <h2>${esc(d.series)} ${esc(titleOf(d))} <span class="tag ${d.status}">${STATUS[d.status]}</span></h2>
     <div class="muted">${esc(d.title)} · ${d.year} · 1:${Number(d.scale).toLocaleString()} · line by ${esc(d.method || "nobody yet")} · surface by ${esc(d.surface_method || "?")}</div>
     ${d.reasons.length ? `<ul class="reasons">${d.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
     ${d.stale ? `<p class="warn">Reviewed ${esc(d.date)} (${esc(d.given)}ed), but ${esc(d.stale)}. The verdict doesn't count until you save it again.</p>` : ""}
@@ -268,13 +289,13 @@ function draw() {
       <h3>Line on the ground</h3>
       <div class="controls" style="margin:0 0 8px">
         <label>Base <select id="base"><option value="topo">USGS topo</option><option value="img">USGS imagery</option><option value="osm">OpenStreetMap</option></select></label>
-        ${d.overlay ? `<label>Map as printed <input type="range" id="op" min="0" max="100" value="70"></label><button class="btn" id="whole">Whole map</button>${d.overlay.from ? `<span class="muted small">placed by section ${esc(d.overlay.from)}'s georeference</span>` : ""}` : `<span class="muted small">No section of this map has a georeference, so the printed map can't be laid over this one.</span>`}
+        ${d.overlay ? `<label>Map as printed <input type="range" id="op" min="0" max="100" value="70"></label><button class="btn" id="whole">Whole map</button>${d.overlay.from === "before" ? `<span class="muted small">placed by the georeference the map had before its lines were drawn by hand</span>` : d.overlay.from ? `<span class="muted small">placed by section ${esc(d.overlay.from)}'s georeference</span>` : ""}<span class="muted small" id="opwait"></span>` : `<span class="muted small">No section of this map has a georeference, so the printed map can't be laid over this one.</span>`}
         <button class="btn" id="flip">Reverse direction</button>
         <button class="btn" id="resetL">Reset line</button>
         <span class="muted small" id="linehint"></span>
       </div>
       <div id="map"></div>
-      <p class="muted small" style="margin:6px 0 0">Drag a point to move it. Click the line to add a point; double-click a point to remove it. The line runs from the drawing's left end (A) to its right (A′).</p>
+      <p class="muted small" style="margin:6px 0 0">Drag a point to move it. Click the line to add a point; double-click a point to remove it. The line runs from the drawing's left end (${esc(ends(d)[0])}) to its right (${esc(ends(d)[1])}).</p>
     </section>
     <section class="card">
       <h3>Geology on the drawing as printed</h3>
@@ -320,11 +341,12 @@ function lineForServer() {
 async function tryIt() {
   const d = S.d, line = lineForServer();
   if (!line && !d.recorded.profile) { S.tried = {status: "needs_trace", reasons: ["no line yet"], profile: null}; drawFit(); drawChart(); return; }
-  $("#msg").textContent = line && S.lineTouched ? "asking 3DEP…" : "";
+  const stop = line && S.lineTouched ? ticking(s => { $("#msg").textContent = "asking 3DEP…" + (s < 2 ? "" : ` ${s} s`); }) : () => {};
+  if (!(line && S.lineTouched)) $("#msg").textContent = "";
   try {
     S.tried = await api("/api/try", {key: d.key, line, shift_ft: S.shift, vertical_scale: S.vs});
-    $("#msg").textContent = "";
-  } catch (e) { $("#msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+    stop(); $("#msg").textContent = "";
+  } catch (e) { stop(); $("#msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
   drawFit(); drawChart();
 }
 function drawFit() {
@@ -402,7 +424,7 @@ function geoCard(d) {
       <span class="muted small">Scroll to zoom, drag to pan${has ? ", hold V to see the drawing alone" : ""}.</span>
     </div>
     ${has ? `<div id="gbrush"></div>` : ""}
-    <div id="gwrap"><svg id="gsvg"></svg><div id="gside"></div><div id="gtip" hidden></div></div>
+    <div id="gwrap"><svg id="gsvg"></svg><div id="gside"></div><div id="gtip" hidden></div><div id="gwait"></div></div>
     ${has ? `<div class="controls">
       <span>Geology</span>
       <div class="verdict" id="gverdict"><button data-v="accept" title="g">Accept</button><button data-v="reject" title="x">Reject</button><button data-v="">No verdict</button></div>
@@ -446,6 +468,12 @@ function drawGeo() {
       <g id="gnames"></g>
     </g>`;
   setBrush(null); sizeGeo(); fitGeo(); paintGeo(); drawGeoSide();
+  const im = svg.querySelector("#gback image"), wait = $("#gwait");
+  if (im && wait) {
+    const stop = ticking(s => { wait.textContent = "loading the drawing…" + (s < 2 ? "" : ` ${s} s`); });
+    im.addEventListener("load", () => { stop(); wait.textContent = ""; });
+    im.addEventListener("error", () => { stop(); wait.textContent = "the drawing could not be loaded"; });
+  }
   // pan, zoom, hover, pick
   let drag = null;
   svg.onpointerdown = e => { drag = {x: e.clientX, y: e.clientY, vx: G.vb.x, vy: G.vb.y, moved: false}; svg.setPointerCapture(e.pointerId); };
@@ -517,13 +545,26 @@ function eff(p) {
   if (n && !n.applied) return {symbol: n.symbol || null, struck: !!n.not_rock, mine: true, unsaved: false, waiting: true};
   return {symbol: p.symbol, how: p.how, mine: p.how === "reviewer"};
 }
-// what: {symbol} or {not_rock: true}, or null to take the reviewer's name off
+// a symbol as a keyboard gives it: Ꞓ as C, Ŧ as TR, the Pennsylvanian IP as P (units.typed_symbol)
+const keyboard = s => s.replace(/[Ꞓ€]/g, "C").replace(/Ŧ/g, "TR").replace(/IP/g, "P");
+// the unit a typed symbol is, as the legend spells it (pꞒpu for pCpu): exact, then with the age glyphs typed, then case too; null if none or several
+function legendSpelling(t) {
+  const syms = G.list.filter(u => u.symbol).map(u => u.symbol);
+  if (syms.includes(t)) return t;
+  for (const f of [keyboard, s => keyboard(s).toUpperCase()]) {
+    const hits = syms.filter(k => f(k) === f(t));
+    if (hits.length === 1) return hits[0];
+    if (hits.length) return null;
+  }
+  return null;
+}
+// what: {symbol, as_typed?} or {not_rock: true}, or null to take the reviewer's name off
 function nameIt(i, at, what) {
   const p = G.v.polygons[i];
-  if (what && what.symbol) { what = {symbol: what.symbol.trim()}; if (!what.symbol) return; colorOf(what.symbol); }
+  if (what && what.symbol) { what = {symbol: what.symbol.trim(), ...(what.as_typed ? {as_typed: true} : {})}; if (!what.symbol) return; colorOf(what.symbol); }
   if (p.mine) {
     if (!what) { S.names = S.names.filter(n => n !== p.mine); delete p.mine; p.pending = {cleared: true}; }
-    else { const n = p.mine; delete n.symbol; delete n.not_rock; Object.assign(n, what); n.applied = false; p.pending = what; }
+    else { const n = p.mine; delete n.symbol; delete n.not_rock; delete n.as_typed; Object.assign(n, what); n.applied = false; p.pending = what; }
   } else if (what) {
     p.mine = {v: at, ...what, fresh: true}; S.names.push(p.mine); p.pending = what;
   }
@@ -665,8 +706,12 @@ function hoverGeo(e) {
 }
 function nameControls(p) {
   const e = eff(p);
+  // the legend's letters a keyboard lacks (Ꞓ, Ŧ), to type with a click
+  const glyphs = [...new Set(G.list.filter(u => u.symbol).map(u => u.symbol).join("").replace(/[\x00-\x7f]/g, ""))].filter(c => /\p{L}/u.test(c));
   return `<div class="row2"><input type="text" id="gname" list="gsyms" placeholder="unit symbol (n)" value="${e.mine && e.symbol ? esc(e.symbol) : ""}">
+      ${glyphs.map(c => `<button class="btn glyph" data-c="${esc(c)}" title="type ${esc(c)}">${esc(c)}</button>`).join("")}
       <button class="btn" id="ggive">Name it</button></div>
+    <div id="gspell" class="muted small" style="margin-top:3px"></div>
     <div class="row2"><button class="btn" id="gnot">Not rock</button>${p.mine ? `<button class="btn" id="gclear">Take my name off</button>` : ""}</div>`;
 }
 function drawGeoSide() {
@@ -704,7 +749,27 @@ function drawGeoSide() {
   if ($("#gdrop")) $("#gdrop").onclick = () => dropName(G.nameSel);
   if ($("#gname")) {
     const p = v.polygons[G.pin], at = () => (p.mine && p.mine.v) || (G.pinAt && polygonAt(G.pinAt) === G.pin ? G.pinAt : p.at);
-    const give = () => { const sym = $("#gname").value.trim(); if (sym) nameIt(G.pin, at(), {symbol: sym}); };
+    const give = () => {
+      const t = $("#gname").value.trim(), to = t ? legendSpelling(t) : null;
+      if (!t) return;
+      if (to && to !== t && G.asTyped === t) nameIt(G.pin, at(), {symbol: t, as_typed: true}); else nameIt(G.pin, at(), {symbol: to || t});
+    };
+    // what the typed symbol is in the legend, said as it is typed
+    const spell = () => {
+      const t = $("#gname").value.trim(), to = t ? legendSpelling(t) : null, el = $("#gspell"), u = to ? G.units[to] || {} : {};
+      if (!t) el.innerHTML = "";
+      else if (to === t) el.innerHTML = (S.d.legend || []).some(e => e.symbol === t) ? esc(u.name || "") : `<span class="flag">not in the legend read</span>`;
+      else if (to && G.asTyped !== t) el.innerHTML = `the legend's <b>${esc(to)}</b>${u.name ? " · " + esc(u.name) : ""} <button class="btn" id="gastyped">keep “${esc(t)}” as typed</button>`;
+      else if (to) el.innerHTML = `kept as typed, not the legend's ${esc(to)} <button class="btn" id="gaslegend">use ${esc(to)}</button>`;
+      else el.innerHTML = `<span class="flag">not in the legend read</span>`;
+      if ($("#gastyped")) $("#gastyped").onclick = () => { G.asTyped = t; spell(); };
+      if ($("#gaslegend")) $("#gaslegend").onclick = () => { G.asTyped = null; spell(); };
+    };
+    $("#gname").oninput = spell; spell();
+    side.querySelectorAll("button.glyph").forEach(b => b.onclick = () => {
+      const el = $("#gname"), a = el.selectionStart ?? el.value.length, z = el.selectionEnd ?? a;
+      el.value = el.value.slice(0, a) + b.dataset.c + el.value.slice(z); el.focus(); el.setSelectionRange(a + 1, a + 1); spell();
+    });
     $("#gname").onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") give(); if (e.key === "Escape") e.target.blur(); };
     $("#ggive").onclick = give;
     $("#gnot").onclick = () => nameIt(G.pin, at(), {not_rock: true});
@@ -735,6 +800,7 @@ function drawMap() {
       map.addSource("plate" + i, {type: "image", url: plateUrl(d, t.rect, t.w), coordinates: t.corners});
       map.addLayer({id: "plate" + i, type: "raster", source: "plate" + i, paint: {"raster-opacity": 0.7, "raster-fade-duration": 0}});
     });
+    if (d.overlay) waitForPlate(d);
     if (b) { map.addSource("bounds", {type: "geojson", data: {type: "Feature", geometry: {type: "LineString", coordinates: [[b.west, b.north], [b.east, b.north], [b.east, b.south], [b.west, b.south], [b.west, b.north]]}}});
              map.addLayer({id: "bounds", type: "line", source: "bounds", paint: {"line-color": "#555", "line-width": 1, "line-dasharray": [3, 3]}}); }
     map.addSource("was", {type: "geojson", data: lineGeo(d.line || [])});
@@ -752,6 +818,18 @@ function drawMap() {
   $("#base").onchange = e => ["topo", "img", "osm"].forEach(id => map.setLayoutProperty(id, "visibility", id === e.target.value ? "visible" : "none"));
   if ($("#op")) $("#op").oninput = e => plateTiles(d).forEach((t, i) => map.getLayer("plate" + i) && map.setPaintProperty("plate" + i, "raster-opacity", e.target.value / 100));
   if ($("#whole")) $("#whole").onclick = () => map.fitBounds(d.overlay.corners.reduce((bb, p) => bb.extend(p), new maplibregl.LngLatBounds(d.overlay.corners[0], d.overlay.corners[0])), {padding: 30});
+}
+// say how much of the printed map has come, until all of it has
+function waitForPlate(d) {
+  const m = map, n = plateTiles(d).length, t0 = Date.now();
+  const loaded = i => { try { return m.isSourceLoaded("plate" + i); } catch (e) { return false; } };
+  const check = () => {
+    const el = $("#opwait"), done = plateTiles(d).filter((t, i) => loaded(i)).length;
+    if (map !== m || !el || done >= n) { clearInterval(id); m.off("sourcedata", check); if (el && map === m) el.textContent = ""; return; }
+    const s = Math.round((Date.now() - t0) / 1000);
+    el.textContent = `loading the map as printed${n > 1 ? ` (${done} of ${n} pieces)` : ""}…` + (s < 2 ? "" : ` ${s} s`);
+  };
+  const id = setInterval(check, 1000); m.on("sourcedata", check); check();
 }
 const plateUrl = (d, rect, w) => `/img/page?id=${d.ngmdb_id}&plate=${encodeURIComponent(d.overlay.plate)}&rect=${rect.join(",")}&w=${w}`;
 const plateTiles = d => d.overlay.tiles || [{rect: d.overlay.rect, w: 2400, corners: d.overlay.corners}];   // one crop, from a server started before the whole map was served
@@ -774,7 +852,7 @@ function drawLine() {
   markers.forEach(m => m.remove()); markers = [];
   S.line.forEach((p, i) => {
     const el = document.createElement("div"), end = i === 0 || i === S.line.length - 1;
-    el.className = "vtx" + (end ? " end" : ""); if (end) el.textContent = i === 0 ? "A" : "A′";
+    el.className = "vtx" + (end ? " end" : ""); if (end) el.textContent = ends(S.d)[i === 0 ? 0 : 1];
     const m = new maplibregl.Marker({element: el, draggable: true}).setLngLat(p).addTo(map);
     m.on("drag", () => { const ll = m.getLngLat(); S.line[i] = [round6(ll.lng), round6(ll.lat)]; map.getSource("line").setData(lineGeo(S.line)); });
     m.on("dragend", () => { S.lineTouched = true; changed(); });
@@ -783,7 +861,7 @@ function drawLine() {
     markers.push(m);
   });
   const hint = $("#linehint");
-  if (hint) hint.textContent = S.line.length === 0 ? "Click the map where the drawing's left end (A) is." : S.line.length === 1 ? "Now click its right end (A′)." :
+  if (hint) hint.textContent = S.line.length === 0 ? `Click the map where the drawing's left end (${ends(S.d)[0]}) is.` : S.line.length === 1 ? `Now click its right end (${ends(S.d)[1]}).` :
     S.lineTouched ? "Your line (red). The pipeline's is dashed blue." : S.d.line_is_reviewers ? "A reviewer's line." : "The pipeline's line. Move a point to make it yours.";
 }
 
@@ -795,7 +873,7 @@ async function save() {
   try {
     const geology = $("#gverdict") ? {verdict: S.gverdict || null, note: $("#gnote").value} : undefined;   // undefined keeps what is saved
     const r = await api("/api/decide", {key: d.key, verdict: S.verdict || null, note: $("#note").value, line: lineForServer(), shift_ft: S.shift, vertical_scale: S.vs, geology,
-      names: d.view && d.view.polygons.length ? S.names.map(n => ({at: n.fresh ? undefined : n.at, v: n.v, symbol: n.symbol, not_rock: !!n.not_rock})) : undefined});
+      names: d.view && d.view.polygons.length ? S.names.map(n => ({at: n.fresh ? undefined : n.at, v: n.v, symbol: n.symbol, not_rock: !!n.not_rock, as_typed: !!n.as_typed})) : undefined});
     S.dirty = false;
     if (r.job) { watch(r.job); } else { $("#msg").textContent = "saved"; await loadQueue(true); await open(d.key); $("#msg").textContent = "saved"; }
   } catch (e) { $("#msg").innerHTML = `<span class="err">${esc(e.message)}</span>`; }
@@ -805,7 +883,12 @@ async function watch(job) {
   const key = S.key, id = S.d.ngmdb_id;
   for (;;) {
     const j = await api("/api/job?id=" + encodeURIComponent(job));
-    if (j.state === "running") { $("#msg").textContent = `saved; running the check with your corrections (${j.seconds} s)…`; await new Promise(r => setTimeout(r, 2000)); continue; }
+    if (j.state === "running") {
+      const last = (j.log || "").trim().split("\n").pop().trim();
+      $("#msg").innerHTML = `saved; running the check with your corrections (${j.seconds} s)…` +
+        (last ? `<span class="muted small" style="display:block; max-width:560px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${esc(last)}</span>` : "");
+      await new Promise(r => setTimeout(r, 2000)); continue;
+    }
     await loadQueue(true);
     const again = S.items.find(it => it.key === key) || S.items.find(it => it.ngmdb_id === id);
     if (again) await open(again.key);

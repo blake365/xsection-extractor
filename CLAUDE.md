@@ -110,7 +110,10 @@ corrections), since polygons are made again on every run and the place on
 the page is not; `check` gives the polygon under the point that name
 (`symbol_how` `reviewer`) or drops it, and says in the record which points
 fell in no polygon (`reviewer_names`). Units are picked from the map's whole
-legend, which every record carries (`legend`). Shapes can't be edited yet:
+legend, which every record carries (`legend`); a symbol typed as a keyboard
+gives it (`pCpu`) takes the legend's spelling (`pꞒpu`) unless kept as typed.
+The terminal the page runs in says what it is doing, the checks' output
+with it. Shapes can't be edited yet:
 PLAN.md has the steps (lines, then vertices).
 
 `publish/index.html` is a static viewer over the published files (open it from
@@ -144,7 +147,9 @@ numbers. Look at the plot.
 
 - `~/bsg-cross/` (override with `BSGX_HOME`): `bsgx.db` (SQLite), `sheets/`
   (downloaded PDFs, one directory per NGMDB id; untrusted input, never
-  executed), `cache/` (NGMDB and 3DEP JSON replies), `out/` (records + plots).
+  executed), `cache/` (NGMDB and 3DEP JSON replies; under `cache/review/`
+  the review page's check logs and each map's georeference as it last saw
+  it), `out/` (records + plots).
 - In the repo, curated: `areas/<slug>.json` (area bboxes), `sources/sheets.json`
   (sheet download URLs with publisher and licence, verified in code on fetch),
   `reviews/decisions.json` (a reviewer's verdicts and corrections),

@@ -46,7 +46,7 @@ from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and
                     section_strokes, vision_faults)
 from . import vision as vision_mod  # noqa: E402
 from .units import (attribute, canonical_symbol, colour_votes, decoded_words, read_legend,  # noqa: E402
-                    read_swatch_legend, read_symbol, read_text_legend)
+                    read_swatch_legend, read_symbol, read_text_legend, typed_symbol)
 from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
                      graticule_face, graticule_frame, graticule_points,
@@ -835,7 +835,7 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         names_applied = None
         if fix.get("names") and su["regions"]:
             su["attribution"], keep, names_applied = _reviewer_names(
-                log, label, fix["names"], [r["geom"] for r in su["regions"]], su["attribution"],
+                log, label, fix["names"], [r["geom"] for r in su["regions"]], su["attribution"], known,
                 strip_ground(s, m["scale"], length_m))
             su["regions"] = [su["regions"][k] for k in keep]
         read_ft = list(s["profile_ft"])
@@ -965,15 +965,28 @@ def _legend_record(*legends: list[dict]) -> list[dict]:
     return out
 
 
-def _reviewer_names(log, label: str, names: list[dict], geoms: list, attribution: list, where=None):
+def _reviewer_names(log, label: str, names: list[dict], geoms: list, attribution: list, known: set[str],
+                    where=None):
     """A reviewer's names put on the polygons (review.name_polygons): the
-    attribution, which polygons to keep, and what to say of it in the record."""
-    attribution, drop, missed = review.name_polygons(geoms, attribution, names, where)
+    attribution, which polygons to keep, and what to say of it in the record.
+    A symbol typed as a keyboard gives it takes the legend's spelling
+    (units.typed_symbol), unless the reviewer kept it as typed."""
+    spelt = {}
+    for n in names:
+        sym = n.get("symbol")
+        if sym and not n.get("as_typed") and sym not in known and (to := typed_symbol(sym, known)):
+            spelt[sym] = to
+    if spelt:
+        log(f"  {label}: reviewer's symbols in the legend's spelling: "
+            + ", ".join(f"{a} as {b}" for a, b in sorted(spelt.items())))
+    given = [n | {"symbol": spelt[n["symbol"]]} if n.get("symbol") in spelt else n for n in names]
+    attribution, drop, missed = review.name_polygons(geoms, attribution, given, where)
     keep = [k for k in range(len(geoms)) if k not in set(drop)]
     log(f"  {label}: {len(names) - len(missed)} of {len(names)} reviewer's name(s) put on a polygon"
         + (f", {len(drop)} struck as not rock" if drop else "")
         + (f"; {len(missed)} fell in no polygon" if missed else ""))
-    return [attribution[k] for k in keep], keep, {"points": names, "missed": missed}
+    return [attribution[k] for k in keep], keep, {"points": names, "missed": missed} | (
+        {"spelt": spelt} if spelt else {})
 
 
 def _polygon_records(fills: list, attribution: list, to_m_ft) -> list[dict]:
@@ -1685,7 +1698,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         names_applied = None
         if fix.get("names") and fills:
             attribution, keep, names_applied = _reviewer_names(log, letter, fix["names"], [g for g, _ in fills],
-                                                               attribution)
+                                                               attribution, {e["symbol"] for e in _legend_record(
+                                                                   legends.get(id(pl)), legend)})
             fills = [fills[k] for k in keep]
         units_used = _units_used(attribution, legend)
 

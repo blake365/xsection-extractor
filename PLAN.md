@@ -2319,3 +2319,49 @@ legend in the page, with units added and corrected per map, whose colour
 then names the same unit's other polygons; a map placed by a reviewer,
 applied by `check` as the map face; then lines and vertices. Leader lines
 and pattern fills are pipeline work, weighed against the next state.
+
+### 2026-12-11 (later): the review page's small fixes
+
+The first of the order above, from Blake's notes.
+
+- **The terminal says what the page does**: each section opened and how
+  long it took, each try against 3DEP, each save, a picture of the plate
+  that took over 2 s, errors with their traceback, and a check's own output
+  line by line as it runs (it was in a log file only).
+- **Slow things say they are still working**: the section loading (with
+  why the first look at a map is slow), the ask to 3DEP, the printed map
+  coming in piece by piece, the drawing under the polygons, and a check
+  with its latest line.
+- **The line's ends carry the section's letters** (D and D′), or L and R
+  for a folio strip numbered S1, S2.
+- **The printed map stays.** The review server keeps each map's
+  georeference as it last saw it in the records
+  (`~/bsg-cross/cache/review/georef/`, 211 maps), and remembers before it
+  starts a check, so a drawn line no longer takes the map away. The five
+  maps whose lines Blake drew had lost it already; each was checked once
+  with the decisions set aside, remembered, and checked again with them
+  (Bulletin 1026, 1027-M, 1027-P, 1042-N, 1142-A). Every reviewed section
+  has its printed map again but Bulletin 908's: none of its three lines is
+  found without Blake's, so it has never had one (milestone 3).
+- **Typed symbols take the legend's spelling** (`units.typed_symbol`):
+  `pCpu` is `pꞒpu`, `PPwu` is `PIPwu`, `Trdl` is `TRdl`, by the age glyphs
+  as a keyboard gives them, then by case, and only where one legend symbol
+  matches. The page shows the match as the symbol is typed and the
+  reviewer can keep what they typed (`as_typed` on the name); it has
+  buttons for the legend's letters a keyboard lacks (Ꞓ). `check` does the
+  same for names saved before. 15 of Blake's 58 names are on a unit with a
+  legend name now (7 before); the other 43 are units the legend lacks.
+- Core set rechecked with the reviewed maps: 8 of 173 sections changed,
+  11.3 min. Seven are the five maps above, against their run without the
+  decisions. The eighth is not from this change: Bulletin 1081-F B, pass
+  to review.
+- **Seen, not fixed**: the page's check is of the one section saved
+  (`--label`), and a plate's face is found for whichever section asks
+  first, so one section alone can be georeferenced otherwise than in a run
+  of the whole map. 1081-F B passed after Blake's save (graticule labels,
+  1.8% off its size) and is a review in the whole run (pixel face, 0.6%),
+  as in the release. A verdict given on such a reading is given on numbers
+  the release doesn't have. Checking the whole map on save costs from
+  seconds to 11 minutes (Bulletin 944-C).
+
+Next: the legend in the page (milestone 2).
