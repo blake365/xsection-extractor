@@ -2510,3 +2510,34 @@ line; sections in black and white with pattern fills (Bulletin 1142-F D);
 looking harder for where a map is when nothing on it places it; checking
 the whole map on save, so a section isn't judged on a single-section
 reading (1081-F B, 2026-12-11).
+
+### 2026-12-11 (evening, later): nobody types Ꞓ
+
+Blake: he doesn't know how to type the Cambrian C, and wouldn't expect
+other reviewers to.
+
+- **A unit's identity is its keyboard form** (`units.keyboard`: Ꞓ as C, Ŧ as
+  TR), the ASCII the release's `MapUnit` already has. A typed symbol is
+  matched to the legend by it, then with the Pennsylvanian IP as P, then
+  with case ignored (`units.typed_symbol`); a legend correction finds its
+  entry the same way, so a unit added as `pꞒb` takes the place of one read as
+  `pCb`. Two reviewers typing a unit two ways get one unit.
+- **A unit the legend lacks is printed as the map prints its ages**
+  (`units.printed_symbol`): a Cambrian C as Ꞓ (`pCb` as `pꞒb`, `DC` as
+  `DꞒ`; `Cz` is the Cenozoic), unless the map's legend writes Cambrian as a
+  plain C and never as Ꞓ; with nothing to go by, Ꞓ, as USGS prints it.
+  `check` does this for a reviewer's names, the page for names and for units
+  added to the legend. SPEC.md §10.5.
+- **P is asked**: Permian is P and Pennsylvanian IP, and a keyboard gives P
+  for both. Where a symbol the legend lacks has a P among its age letters,
+  the page offers each way to print it with the ages it says (`Pwl`
+  Permian, `IPwl` Pennsylvanian; `PPwu` as `PIPwu` or `IPPwu`), in the name
+  box, in "Add a unit" and on the units the legend lacks. Every way shown
+  says its ages, so a `Trdl` meant as Triassic reads back as Tertiary.
+- The glyph buttons are gone; "Add a unit" is a box to type in.
+- Blake's 58 names: 15 on a legend unit as before, 23 more now printed as
+  their maps print them (`pCrb` as `pꞒrb`, `Cw` as `Ꞓw`, `DC` as `DꞒ`). 20
+  are left as typed until he adds their units: `Mb` and `Dj` (6), the P ones
+  (12, his to say which age), `Trdl` (2, Triassic `TRdl` to be typed).
+- Core set rechecked with the maps that have names: 0 of 167 sections
+  changed, 10.5 min (the recheck counts units, not their spelling).

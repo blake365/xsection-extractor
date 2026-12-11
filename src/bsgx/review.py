@@ -130,19 +130,34 @@ def legend_with(entries: list[dict], fixes: list[dict], add: bool = True) -> lis
     entries dropped, corrected (found by the symbol read, `was`, else by the
     symbol) or, where `add`, added. A corrected or added entry's `source` is
     `reviewer`, `read_as` is the symbol it was read as (None for one added)
-    and `read` the entry as read. `add` is False for a plate's own legend that is empty: the map's
+    and `read` the entry as read. Symbols are matched by their keyboard form
+    where they are not the same (units.keyboard). `add` is False for a plate's own legend that is empty: the map's
     legend stands in for it, and an entry added there would not.
 
     Applying the corrections to a legend that has them already changes
     nothing, so the review page can lay them over a record's legend."""
+    from .units import keyboard
+
     out = [dict(e) for e in entries]
+
+    def find(sym):
+        """The entry of a symbol: the same, else the one with its keyboard
+        form (a legend read with Cambrian as a plain C, a unit added with Ꞓ)."""
+        if not sym:
+            return None
+        same = next((e for e in out if e.get("symbol") == sym), None)
+        if same:
+            return same
+        alike = [e for e in out if e.get("symbol") and keyboard(e["symbol"]) == keyboard(sym)]
+        return alike[0] if len(alike) == 1 else None
+
     for f in fixes:
-        hit = next((e for e in out if e.get("symbol") == f["was"]), None) if f.get("was") else None
+        hit = find(f.get("was"))
         if f.get("drop"):
             if hit:
                 out.remove(hit)
             continue
-        hit = hit or next((e for e in out if e.get("symbol") == f.get("symbol")), None)
+        hit = hit or find(f.get("symbol"))
         given = {k: f[k] for k in LEGEND_FIELDS if k in f}
         if hit:
             if "read_as" not in hit:

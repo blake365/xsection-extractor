@@ -129,7 +129,6 @@
           border-radius:5px; font-size:12px; }
   .prow.sel { background:var(--soft); }
   .prow button { border:1px solid var(--line); background:var(--bg); color:inherit; border-radius:4px; font-size:11px; padding:0 6px; cursor:pointer; margin-left:3px; }
-  button.glyph { padding:2px 7px; }
   #lgwrap { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:12px; }
   #lglist { max-height:620px; overflow:auto; }
   .lrow { display:grid; grid-template-columns:18px minmax(54px,auto) minmax(0,1fr) auto; gap:2px 8px; align-items:start;
@@ -361,7 +360,8 @@ function draw() {
       <div id="lgwrap"><div id="lglist"></div>
         <div><div class="controls" style="margin:0 0 6px"><select id="lgpl"></select><button class="btn" data-z="1">Fit</button><button class="btn" data-z="2">2×</button><button class="btn" data-z="4">4×</button><span class="muted small" id="lgpmsg"></span></div>
           <div id="lgbox"></div></div></div>
-      <div class="controls"><button class="btn" id="lgadd">Add a unit</button><button class="btn primary" id="lgsave">Save the legend and check the map</button><span class="muted small" id="lgmsg"></span></div>
+      <div class="controls"><label>Add a unit <input type="text" id="lgnew" placeholder="its symbol as you'd type it: pCb" style="width:200px; background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:3px 6px"></label><span id="lgnewways" class="small"></span></div>
+      <div class="controls"><button class="btn primary" id="lgsave">Save the legend and check the map</button><span class="muted small" id="lgmsg"></span></div>
     </section>`;
   $("#bar").hidden = false; $("#note").value = d.note || ""; setVerdict(S.verdict); $("#msg").textContent = "";
   $("#shift").oninput = e => { S.shift = Number(e.target.value) || 0; changed(); };
@@ -375,7 +375,7 @@ function draw() {
   $("#resetL").onclick = () => { S.line = S.d.line_edit ? S.d.line_edit.map(p => p.slice()) : []; S.lineTouched = false; drawLine(); changed(); };
   if ($("#recheck")) $("#recheck").onclick = async () => { const r = await api("/api/recheck", {key: d.key}); watch(r.job); };
   drawFit(); drawChart(); drawGeo(); drawMap(); drawLegend(); drawPlates();
-  $("#lgadd").onclick = () => { const sym = prompt("The unit's symbol, as printed (Ꞓ may be typed as C):"); if (sym) addUnit(legendSpellingOf(sym.trim(), shownLegend().map(e => e.symbol)) || sym.trim()); };
+  $("#lgnew").oninput = drawNewUnit;
   $("#lgsave").onclick = saveLegend;
   P.open = false; P.markers = [];
   $("#place").onclick = openPlacer; $("#plclose").onclick = closePlacer; $("#plsave").onclick = () => savePlacement(false);
@@ -747,19 +747,57 @@ function eff(p) {
   if (n && !n.applied) return {symbol: n.symbol || null, struck: !!n.not_rock, mine: true, unsaved: false, waiting: true};
   return {symbol: p.symbol, how: p.how, mine: p.how === "reviewer"};
 }
-// a symbol as a keyboard gives it: Ꞓ as C, Ŧ as TR, the Pennsylvanian IP as P (units.typed_symbol)
-const keyboard = s => s.replace(/[Ꞓ€]/g, "C").replace(/Ŧ/g, "TR").replace(/IP/g, "P");
-// the unit a typed symbol is, as the legend spells it (pꞒpu for pCpu): exact, then with the age glyphs typed, then case too; null if none or several
+// a symbol as a keyboard gives it: its age characters as plain letters, Ꞓ as C and Ŧ as TR (units.keyboard)
+const keyboard = s => s.replace(/[Ꞓ€]/g, "C").replace(/Ŧ/g, "TR").replace(/ᴚ/g, "R");
+const pAsP = s => keyboard(s).replace(/IP/g, "P");     // the Pennsylvanian IP typed as P, as Permian is
+// the unit a typed symbol is, as the legend spells it (pꞒpu for pCpu), as units.typed_symbol: the same,
+// the same keyboard form, then with IP as P, then case too; null if none or several
 const legendSpelling = t => legendSpellingOf(t, G.list.filter(u => u.symbol).map(u => u.symbol));
 function legendSpellingOf(t, syms) {
   if (syms.includes(t)) return t;
-  for (const f of [keyboard, s => keyboard(s).toUpperCase()]) {
+  for (const f of [keyboard, pAsP, s => pAsP(s).toUpperCase()]) {
     const hits = syms.filter(k => f(k) === f(t));
     if (hits.length === 1) return hits[0];
     if (hits.length) return null;
   }
   return null;
 }
+// where a symbol's age letters are: an optional Precambrian p and the capitals after it (pC of pCrb, PIP of PIPwu)
+const ageRun = s => (s.match(/^p?[A-ZꞒŦ€]+/) || [""])[0];
+// where a plain C is Cambrian among them (Cz is the Cenozoic)
+const cambrianAt = s => { const r = ageRun(s); return [...r].map((c, i) => c === "C" && s[i + 1] !== "z" ? i : -1).filter(i => i >= 0); };
+// a typed symbol as the map prints its ages (units.printed_symbol): a Cambrian C as Ꞓ unless the legend writes Cambrian plain and never Ꞓ
+function printedSymbol(t, syms) {
+  const at = cambrianAt(t);
+  if (!at.length || (syms.some(k => cambrianAt(k).length) && !syms.some(k => k.includes("Ꞓ")))) return t;
+  return [...t].map((c, i) => at.includes(i) ? "Ꞓ" : c).join("");
+}
+const AGE = {"pꞒ": "Precambrian", "IP": "Pennsylvanian", "TR": "Triassic", "Ŧ": "Triassic", "Cz": "Cenozoic", "Mz": "Mesozoic", "Pz": "Paleozoic",
+  Q: "Quaternary", T: "Tertiary", K: "Cretaceous", J: "Jurassic", P: "Permian", M: "Mississippian", D: "Devonian", S: "Silurian",
+  O: "Ordovician", "Ꞓ": "Cambrian", Z: "Proterozoic Z", Y: "Proterozoic Y", X: "Proterozoic X", W: "Archean", A: "Archean"};
+// the ages a symbol's letters say, for telling apart the ways to print it
+function agesOf(s) {
+  const r = ageRun(s), out = [];
+  for (let i = 0; i < r.length;) {
+    const two = s.slice(i, i + 2), hit = AGE[two] && ["pꞒ", "IP", "TR", "Cz", "Mz", "Pz"].includes(two) ? two : AGE[r[i]] ? r[i] : null;
+    if (hit) out.push(AGE[hit]);
+    i += hit ? hit.length : 1;
+  }
+  return out;
+}
+// the ways a symbol typed for a unit the legend lacks can be printed: Cambrian as the map prints it, and each P
+// among its age letters Permian (P) or Pennsylvanian (IP), which a keyboard can't tell apart
+function printings(t, syms) {
+  const base = printedSymbol(t, syms), r = ageRun(base);
+  const ps = [...r].map((c, i) => c === "P" && base[i - 1] !== "I" && base[i + 1] !== "z" ? i : -1).filter(i => i >= 0);
+  const out = [];
+  for (let m = 0; m < 1 << ps.length; m++)
+    out.push([...base].map((c, i) => ps.includes(i) && (m >> ps.indexOf(i)) & 1 ? "IP" : c).join(""));
+  const ways = out.map(sym => ({symbol: sym, ages: agesOf(sym)}));
+  const sound = ways.filter(w => !w.ages.some((a, i) => a === w.ages[i - 1]));    // no unit is Permian and Permian
+  return sound.length ? sound : ways;
+}
+const legendSymbols = () => shownLegend().map(e => e.symbol).filter(Boolean);
 // what: {symbol, as_typed?} or {not_rock: true}, or null to take the reviewer's name off
 function nameIt(i, at, what) {
   const p = G.v.polygons[i];
@@ -910,10 +948,7 @@ function hoverGeo(e) {
 }
 function nameControls(p) {
   const e = eff(p);
-  // the legend's letters a keyboard lacks (Ꞓ, Ŧ), to type with a click
-  const glyphs = [...new Set(G.list.filter(u => u.symbol).map(u => u.symbol).join("").replace(/[\x00-\x7f]/g, ""))].filter(c => /\p{L}/u.test(c));
-  return `<div class="row2"><input type="text" id="gname" list="gsyms" placeholder="unit symbol (n)" value="${e.mine && e.symbol ? esc(e.symbol) : ""}">
-      ${glyphs.map(c => `<button class="btn glyph" data-c="${esc(c)}" title="type ${esc(c)}">${esc(c)}</button>`).join("")}
+  return `<div class="row2"><input type="text" id="gname" list="gsyms" placeholder="unit symbol, as typed: pCb for pꞒb (n)" value="${e.mine && e.symbol ? esc(e.symbol) : ""}">
       <button class="btn" id="ggive">Name it</button></div>
     <div id="gspell" class="muted small" style="margin-top:3px"></div>
     <div class="row2"><button class="btn" id="gnot">Not rock</button>${p.mine ? `<button class="btn" id="gclear">Take my name off</button>` : ""}</div>`;
@@ -954,33 +989,38 @@ function drawGeoSide() {
   if ($("#gdrop")) $("#gdrop").onclick = () => dropName(G.nameSel);
   if ($("#gname")) {
     const p = v.polygons[G.pin], at = () => (p.mine && p.mine.v) || (G.pinAt && polygonAt(G.pinAt) === G.pin ? G.pinAt : p.at);
+    // a symbol the legend has, as the legend spells it; else as the map prints its ages, if there is one way to
+    const named = t => { const to = legendSpelling(t); if (to) return to; const ways = printings(t, legendSymbols()); return ways.length === 1 ? ways[0].symbol : null; };
     const give = () => {
       const t = $("#gname").value.trim(), to = t ? legendSpelling(t) : null;
       if (!t) return;
-      if (to && to !== t && G.asTyped === t) nameIt(G.pin, at(), {symbol: t, as_typed: true}); else nameIt(G.pin, at(), {symbol: to || t});
+      if (to && to !== t && G.asTyped === t) return nameIt(G.pin, at(), {symbol: t, as_typed: true});
+      const sym = named(t);
+      if (sym) nameIt(G.pin, at(), {symbol: sym}); else { const el = $("#gspell"); el.classList.add("flag"); setTimeout(() => el.classList.remove("flag"), 900); }
     };
-    // what the typed symbol is in the legend, said as it is typed
+    // what the typed symbol is: the legend's unit, or how it is printed and whether to add it to the legend
     const spell = () => {
       const t = $("#gname").value.trim(), to = t ? legendSpelling(t) : null, el = $("#gspell"), u = to ? G.units[to] || {} : {};
-      const add = `<span class="flag">not in the legend read</span> <button class="btn" id="gaddleg">name it and add ${esc(t)} to the legend</button>`;
       if (!t) el.innerHTML = "";
-      else if (to === t) el.innerHTML = G.inLegend.has(t) ? esc(u.name || "") : add;
-      else if (to && G.asTyped !== t) el.innerHTML = `the legend's <b>${esc(to)}</b>${u.name ? " · " + esc(u.name) : ""} <button class="btn" id="gastyped">keep “${esc(t)}” as typed</button>`;
-      else if (to) el.innerHTML = `kept as typed, not the legend's ${esc(to)} <button class="btn" id="gaslegend">use ${esc(to)}</button>`;
-      else el.innerHTML = add;
+      else if (to && G.inLegend.has(to) && (to === t || G.asTyped !== t))
+        el.innerHTML = to === t ? esc(u.name || "") : `the legend's <b>${esc(to)}</b>${u.name ? " · " + esc(u.name) : ""} <button class="btn" id="gastyped">keep “${esc(t)}” as typed</button>`;
+      else if (to && G.asTyped === t) el.innerHTML = `kept as typed, not the legend's ${esc(to)} <button class="btn" id="gaslegend">use ${esc(to)}</button>`;
+      else {
+        const ways = printings(t, legendSymbols());
+        el.innerHTML = `<span class="flag">not in the legend read.</span> ${ways.length > 1 ? "A P is Permian or Pennsylvanian (IP): which?" : ""}
+          ${ways.map((w, i) => `<button class="btn" data-way="${i}">name it ${esc(w.symbol)}${w.ages.length ? ` (${esc(w.ages.join(", "))})` : ""}</button>`).join(" ")}
+          <label style="display:inline-flex; gap:4px; align-items:center"><input type="checkbox" id="gtoleg" ${G.toLegend === false ? "" : "checked"}> and add it to the legend</label>`;
+        el.querySelectorAll("[data-way]").forEach(b => b.onclick = () => {
+          const sym = ways[+b.dataset.way].symbol, fill = v.polygons[G.pin].fill, add = $("#gtoleg").checked;
+          nameIt(G.pin, at(), {symbol: sym});
+          if (add) { addUnit(sym, fill); $("#legendcard").scrollIntoView({behavior: "smooth", block: "start"}); }
+        });
+        $("#gtoleg").onchange = e => { G.toLegend = e.target.checked; };
+      }
       if ($("#gastyped")) $("#gastyped").onclick = () => { G.asTyped = t; spell(); };
-      if ($("#gaddleg")) $("#gaddleg").onclick = () => {
-        const fill = v.polygons[G.pin].fill;
-        nameIt(G.pin, at(), {symbol: t}); addUnit(t, fill);
-        $("#legendcard").scrollIntoView({behavior: "smooth", block: "start"});
-      };
       if ($("#gaslegend")) $("#gaslegend").onclick = () => { G.asTyped = null; spell(); };
     };
     $("#gname").oninput = spell; spell();
-    side.querySelectorAll("button.glyph").forEach(b => b.onclick = () => {
-      const el = $("#gname"), a = el.selectionStart ?? el.value.length, z = el.selectionEnd ?? a;
-      el.value = el.value.slice(0, a) + b.dataset.c + el.value.slice(z); el.focus(); el.setSelectionRange(a + 1, a + 1); spell();
-    });
     $("#gname").onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") give(); if (e.key === "Escape") e.target.blur(); };
     $("#ggive").onclick = give;
     $("#gnot").onclick = () => nameIt(G.pin, at(), {not_rock: true});
@@ -1070,7 +1110,7 @@ function drawLegend() {
   const form = e => {
     const n = polysOf(e.symbol).filter(p => p.fill).length, f = fixFor(e.symbol);
     return `<div class="ledit">
-      <label>symbol <input type="text" data-f="symbol" value="${esc(e.symbol)}" style="width:80px"></label>
+      <label title="as you'd type it: C for Ꞓ, IP for Pennsylvanian">symbol <input type="text" data-f="symbol" value="${esc(e.symbol)}" style="width:80px"></label>
       <label>name <input type="text" data-f="name" value="${esc(e.name || "")}" style="width:230px"></label>
       <label>age <input type="text" data-f="age" value="${esc(e.age || "")}" style="width:130px"></label>
       <label>colour <input type="color" data-f="fill" value="${toHex(e.fill || [0.85, 0.85, 0.85])}"></label>
@@ -1095,13 +1135,13 @@ function drawLegend() {
     </div>`;
   };
   el.innerHTML = `<div class="muted small" style="margin-bottom:6px">${rows.length} unit${rows.length === 1 ? "" : "s"}${mine ? ` · ${mine} correction${mine === 1 ? "" : "s"} of yours${S.ldirty ? ", not saved" : ""}` : ""}</div>
-    ${missing.length ? `<div class="lmissing"><b>On this section, not in the legend:</b> ${missing.map(sym => `<span style="white-space:nowrap">${esc(sym)} (${polysOf(sym).length}) <button class="btn" data-add="${esc(sym)}" style="padding:0 6px; font-size:11px">add it</button></span>`).join(" · ")}
+    ${missing.length ? `<div class="lmissing"><b>On this section, not in the legend:</b> ${missing.map(sym => { const ways = printings(sym, rows.map(e => e.symbol).filter(Boolean)); return `<span style="white-space:nowrap">${esc(sym)} (${polysOf(sym).length}) ${ways.map(w => `<button class="btn" data-add="${esc(w.symbol)}" data-from="${esc(sym)}" style="padding:0 6px; font-size:11px">add ${esc(w.symbol)}${w.ages.length ? ` (${esc(w.ages.join(", "))})` : ""}</button>`).join(" ")}</span>`; }).join(" · ")}
       <div class="muted">A unit added with its polygons' colour names the map's other polygons of that colour.</div></div>` : ""}
     ${rows.map(row).join("")}
     ${drops.map(f => `<div class="lrow dropped" data-was="${esc(f.was)}"><span class="lsw none"></span><b>${esc(f.was)}</b><div class="muted">dropped by you</div><span class="acts"><button data-a="back">put back</button></span></div>`).join("")}
     ${rows.length || drops.length ? "" : `<p class="muted">No legend was read from this map. Add its units here.</p>`}`;
   $("#lgsave").disabled = !S.ldirty;
-  el.querySelectorAll("[data-add]").forEach(b => b.onclick = () => addUnit(b.dataset.add, meanFill(b.dataset.add)));
+  el.querySelectorAll("[data-add]").forEach(b => b.onclick = () => addUnit(b.dataset.add, meanFill(b.dataset.from)));
   el.querySelectorAll(".lrow[data-was] [data-a=back]").forEach(b => b.onclick = () => {
     const was = b.closest(".lrow").dataset.was; S.lfx = S.lfx.filter(f => !(f.drop && f.was === was)); legendChanged();
     // a record made with the entry dropped hasn't it to show: it is read again when the map is checked
@@ -1119,7 +1159,8 @@ function drawLegend() {
       if (a === "pickplate") { S.lpick = S.lpick === sym ? null : sym; $("#lgbox").classList.toggle("pick", !!S.lpick); drawLegend(); }
     });
     r.querySelectorAll("input[data-f]").forEach(inp => inp.onchange = () => {
-      const k = inp.dataset.f, v = k === "fill" ? fromHex(inp.value) : inp.value.trim();
+      const k = inp.dataset.f, typed = inp.value.trim();
+      const v = k === "fill" ? fromHex(inp.value) : k === "symbol" ? printedSymbol(typed, shownLegend().map(e => e.symbol).filter(x => x && x !== sym)) : typed;
       if (k === "symbol" && (!v || (v !== sym && shownLegend().some(e => e.symbol === v)))) { inp.value = sym; return; }
       editUnit(sym, {[k]: v});
     });
@@ -1170,6 +1211,18 @@ function sampleAt(img, fx, fy) {
     for (let i = 0; i < px.length; i += 4) for (let j = 0; j < 3; j++) ch[j].push(px[i + j]);
     return ch.map(v => { v.sort((a, b) => a - b); return Math.round(v[v.length >> 1] / 255 * 1e4) / 1e4; });
   } catch (e) { return null; }
+}
+// the ways a unit typed in "Add a unit" can be added: the legend's own if it has it, else as the map prints it
+function drawNewUnit() {
+  const t = $("#lgnew").value.trim(), el = $("#lgnewways"); if (!el) return;
+  if (!t) { el.innerHTML = ""; return; }
+  const syms = legendSymbols(), has = legendSpellingOf(t, syms);
+  const ways = has ? [] : printings(t, syms);
+  el.innerHTML = has ? `already in the legend as <b>${esc(has)}</b> <button class="btn" id="lgopen">correct it</button>` :
+    (ways.length > 1 ? "Permian (P) or Pennsylvanian (IP)? " : "") +
+    ways.map((w, i) => `<button class="btn" data-way="${i}">add ${esc(w.symbol)}${w.ages.length ? ` (${esc(w.ages.join(", "))})` : ""}</button>`).join(" ");
+  if ($("#lgopen")) $("#lgopen").onclick = () => { S.ledit = has; $("#lgnew").value = ""; el.innerHTML = ""; drawLegend(); };
+  el.querySelectorAll("[data-way]").forEach(b => b.onclick = () => { addUnit(ways[+b.dataset.way].symbol, meanFill(ways[+b.dataset.way].symbol)); $("#lgnew").value = ""; el.innerHTML = ""; });
 }
 async function saveLegend() {
   if (S.dirty && !confirm("This section has changes that are not saved. Saving the legend checks the whole map and opens this section again without them. Go on?")) return;

@@ -46,7 +46,7 @@ from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and
                     section_strokes, vision_faults)
 from . import vision as vision_mod  # noqa: E402
 from .units import (attribute, canonical_symbol, colour_votes, decoded_words, read_legend,  # noqa: E402
-                    read_swatch_legend, read_symbol, read_text_legend, typed_symbol)
+                    printed_symbol, read_swatch_legend, read_symbol, read_text_legend, typed_symbol)
 from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
                      graticule_face, graticule_frame, graticule_points,
@@ -978,11 +978,14 @@ def _reviewer_names(log, label: str, names: list[dict], geoms: list, attribution
     """A reviewer's names put on the polygons (review.name_polygons): the
     attribution, which polygons to keep, and what to say of it in the record.
     A symbol typed as a keyboard gives it takes the legend's spelling
-    (units.typed_symbol), unless the reviewer kept it as typed."""
+    (units.typed_symbol), or for a unit the legend lacks the map's way of
+    printing its ages (units.printed_symbol: pCb as pꞒb), unless the
+    reviewer kept it as typed."""
     spelt = {}
     for n in names:
         sym = n.get("symbol")
-        if sym and not n.get("as_typed") and sym not in known and (to := typed_symbol(sym, known)):
+        if sym and not n.get("as_typed") and sym not in known and \
+                (to := typed_symbol(sym, known) or printed_symbol(sym, known)) != sym:
             spelt[sym] = to
     if spelt:
         log(f"  {label}: reviewer's symbols in the legend's spelling: "

@@ -732,6 +732,15 @@ an entry is a DMU row like any other, with `LegendReader` `reviewer`, and a
 swatch colour given this way names the map's polygons of that colour as a
 printed swatch does.
 
+A reviewer types symbols on a keyboard. A typed symbol is matched to the
+legend's by its ASCII form, the one `MapUnit` has (Ꞓ as C, Ŧ as TR), then
+with the Pennsylvanian IP as P. A unit the legend lacks is printed as the
+map prints its ages: a Cambrian C as Ꞓ unless the map's legend writes
+Cambrian as a plain C, and Ꞓ where it says nothing. Each P among its age
+letters is Permian or Pennsylvanian (IP) as the reviewer says, which a
+keyboard can't tell. So its `Label` is as printed and its `MapUnit` the same
+as any other reviewer's typing of it.
+
 A reviewer can correct a section's lines, on framed sections (not yet on
 folio strips): draw a contact or fault the extraction missed, which divides
 the polygons it crosses (`drawn by a reviewer`, §10.4); delete a line that is

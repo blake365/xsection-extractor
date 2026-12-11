@@ -110,8 +110,12 @@ corrections), since polygons are made again on every run and the place on
 the page is not; `check` gives the polygon under the point that name
 (`symbol_how` `reviewer`) or drops it, and says in the record which points
 fell in no polygon (`reviewer_names`). Units are picked from the map's whole
-legend, which every record carries (`legend`); a symbol typed as a keyboard
-gives it (`pCpu`) takes the legend's spelling (`pꞒpu`) unless kept as typed.
+legend, which every record carries (`legend`). Reviewers type symbols on a
+keyboard: a typed symbol is matched to the legend's by its keyboard form
+(`units.keyboard`: Ꞓ as C, Ŧ as TR; `pCpu` is `pꞒpu`) unless kept as typed,
+and one the legend lacks is printed as the map prints its ages
+(`units.printed_symbol`: `pCb` as `pꞒb`), the page asking whether a P is
+Permian or Pennsylvanian (IP).
 A name also goes to the section's polygons of the same colour that nothing
 better named (`reviewer_colour`). The page shows the map's legend beside its
 plates, and a reviewer can add a unit the legend lacks, correct one or drop

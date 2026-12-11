@@ -801,6 +801,12 @@
   no unit name, age or colour in the release. Match typed symbols with the
   age glyphs folded (`units.typed_symbol`), show the match before it is
   used, and let the reviewer keep what they typed.
+- Don't make anyone type it at all (Blake: "I wouldn't expect others to").
+  A unit's identity is its keyboard form, the release's ASCII `MapUnit`;
+  the glyph is how the map prints it, and the map's own legend says which
+  (253 entries the pipeline read write Cambrian as a plain C, 1,088 as Ꞓ).
+  The one thing a rule can't settle is P: Permian is P and Pennsylvanian
+  IP, and both are typed P. Ask.
 - Most of the names that matched nothing were not spellings: 43 of 51 were
   units the legend as read lacks. A legend has to be correctable in the page,
   once for the map, and a unit added there with a colour does what a printed

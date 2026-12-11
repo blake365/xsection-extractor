@@ -421,29 +421,70 @@ def read_symbol(text: str, known: set[str]) -> str | None:
     return None
 
 
-def _keyboard(s: str) -> str:
-    """A symbol with its age glyphs as a keyboard gives them: Ꞓ as C, Ŧ as TR,
-    the Pennsylvanian IP as P."""
-    return s.replace("Ꞓ", "C").replace("€", "C").replace("Ŧ", "TR").replace("IP", "P")
+# Age characters a keyboard has no key for, and the letters typed for them.
+AGE_GLYPHS = {"Ꞓ": "C", "€": "C", "Ŧ": "TR", "ᴚ": "R"}
+
+
+def keyboard(symbol: str) -> str:
+    """A symbol as a keyboard gives it: its age characters as plain letters
+    (Ꞓ as C, Ŧ as TR), as the release's ASCII `MapUnit` has them. Two symbols
+    with one keyboard form are one unit, whoever typed it and however the
+    legend was read."""
+    for glyph, typed in AGE_GLYPHS.items():
+        symbol = symbol.replace(glyph, typed)
+    return symbol
+
+
+def _pennsylvanian_as_p(s: str) -> str:
+    return keyboard(s).replace("IP", "P")
 
 
 def typed_symbol(text: str, known) -> str | None:
     """The legend symbol a reviewer typed on a keyboard: `pCpu` for `pꞒpu`,
-    `PPwu` for `PIPwu`, `Trdl` for `TRdl`. The one symbol of `known` that is
-    the same with the age glyphs typed, then with case ignored too; None when
-    none is, or several are. A Permian Pm typed where the legend lacks it and
-    has a Pennsylvanian IPm comes back IPm: the review page shows the match
-    before it is used, and a reviewer can keep what they typed (`as_typed`)."""
+    `PPwu` for `PIPwu`, `Trdl` for `TRdl`. The one symbol of `known` with the
+    same keyboard form, then the same with the Pennsylvanian IP typed as P
+    (as Permian is), then with case ignored too; None when none is, or
+    several are. A Permian Pm typed where the legend lacks it and has a
+    Pennsylvanian IPm comes back IPm: the review page shows the match before
+    it is used, and a reviewer can keep what they typed (`as_typed`)."""
     t = text.strip()
     if t in known:
         return t
-    for f in (_keyboard, lambda s: _keyboard(s).upper()):
+    for f in (keyboard, _pennsylvanian_as_p, lambda s: _pennsylvanian_as_p(s).upper()):
         hits = [k for k in known if f(k) == f(t)]
         if len(hits) == 1:
             return hits[0]
         if hits:
             return None
     return None
+
+
+def _ages(symbol: str):
+    """Where a symbol's age letters are: an optional Precambrian p and the
+    capitals that follow it (`pC` of pCrb, `PIP` of PIPwu, `DC` of DCs)."""
+    return re.match(r"p?[A-ZꞒŦ€]+", symbol)
+
+
+def _cambrian_at(symbol: str) -> list[int]:
+    """Where a plain C stands for Cambrian among a symbol's age letters (Cz is
+    the Cenozoic)."""
+    m = _ages(symbol)
+    return [i for i in range(m.end()) if symbol[i] == "C" and symbol[i + 1:i + 2] != "z"] if m else []
+
+
+def printed_symbol(text: str, known) -> str:
+    """A symbol typed on a keyboard for a unit the legend lacks, as the map
+    prints its ages: a Cambrian C as Ꞓ (pCb as pꞒb, DC as DꞒ), unless the
+    map's legend (`known`) writes Cambrian as a plain C and never as Ꞓ. With
+    nothing in the legend to go by, Ꞓ, as USGS prints it. A P can't be told
+    Permian from Pennsylvanian (IP) on a keyboard and is left as typed."""
+    t = text.strip()
+    at = _cambrian_at(t)
+    if not at:
+        return t
+    if any(_cambrian_at(k) for k in known) and not any("Ꞓ" in k for k in known):
+        return t
+    return "".join("Ꞓ" if i in at else ch for i, ch in enumerate(t))
 
 
 # First letters of map-unit symbols: the age (Quaternary, Tertiary, Cretaceous,
