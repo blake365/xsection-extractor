@@ -2544,9 +2544,9 @@ other reviewers to.
 
 ### 2026-12-11 (night): ready for a public repository; release v0.1.0
 
-Blake: get the repository ready for a GitHub release. His answers: the
+Blake: get the repository ready for a GitHub release. The answers: the
 repository is `xsection-extractor`; the data goes up as a v0.1.0 release
-asset; the baseline records move out of the root; his name stays in the
+asset; the baseline records move out of the root; Blake's name stays in the
 documents.
 
 - **Every map rechecked** at f72fc51: 1 of 817 sections changed, 84.6 min,
@@ -2586,3 +2586,61 @@ Not done, and Blake's: creating the repository on GitHub, pushing, and
 creating the v0.1.0 release with the zip. Still stale in the public
 documents: the numbered issues of `DATA_QUALITY.md` and the diagnoses of
 `FAILED_SECTIONS.md`, each dated where it was measured.
+
+### 2026-12-11 (night, later): others can review; readings recorded; agents have their own guide
+
+Blake asked whether someone else could join the review: they could only
+work alone, with nothing kept of who decided what. Steps agreed: a reviewer
+on every decision, a file a map, the readings shared, CONTRIBUTING.md.
+
+- **Who decided** (`by`, beside `date`) on every decision, on the geology
+  verdict and on a map's legend and placement: `BSGX_REVIEWER`, `bsgx review
+  --reviewer`, else git's user.name; the page won't start without one and
+  shows it. The 17 decisions there were are Blake's (`blake365`).
+- **A file a map**: `reviews/decisions.json` is now `reviews/<ngmdb_id>.json`,
+  13 files, the 17 decisions unchanged but for `by`. Two reviewers on two
+  maps never touch one file. A save that changes nothing writes nothing; a
+  map left with no decision loses its file. Tried through the page's
+  server: a verdict saved as a test reviewer wrote `reviews/2349.json` with
+  its name, and taking it off removed the file.
+- **The readings a check used are listed.** What Tesseract and the model
+  read is cached by what was read (`cache/ocr/`, `ocr_region/`, `vision/`),
+  and another machine reads some sheets differently, which would leave a
+  reviewer's verdicts stale here. A whole-map check now lists every cached
+  reading it touched in `out/<ngmdb_id>/caches.json` (`caches.py`);
+  `tools/caches.py export` packs those of the public-domain maps with their
+  inventory rows, and `import` takes a pack in without replacing anything.
+  `BSGX_VISION=cache` answers from cached replies only and asks nothing;
+  records name the model whose reply they read (`vision.READER`), so a
+  cached reply is recorded as `claude-cli:sonnet` as before. In a fresh
+  `BSGX_HOME` with a two-map pack, the sheets fetched and Tesseract and
+  `claude` off the PATH, Folio 147 and Bulletin 1081-F checked to records
+  identical to these, field for field (macOS only).
+- **No pack in v0.1.0** (Blake): the lists only exist for maps checked since,
+  and a full recheck to make them all was started and stopped at five maps.
+  The pack follows the next full recheck.
+- **`sources/inventory.json`**: NGMDB's catalogue row of all 281 maps with a
+  sheet. The state areas were filled from census.db, which nobody else has,
+  so a clone could not check a state map; `fetch` now fills a missing row
+  from the file, and on this machine adds new maps' rows to it. Tried in an
+  empty `BSGX_HOME`: `fetch` then `check` on Folio 147 ran.
+- **CONTRIBUTING.md**: reviewing a map from a fork, to a pull request with
+  `reviews/` in it; what a reviewer needs without a pack (Tesseract, the
+  Claude CLI on their own account) and with one.
+- **AGENTS.md** is now a guide for coding agents working for a contributor:
+  which rules hold for them, how to measure a change (fetch the core set,
+  recheck before and after with the same vision setting, look at the
+  plots), what a pull request carries. CLAUDE.md opens by sending any agent
+  whose git user isn't `blake365` there first.
+- **Rechecks only when a result can move** (Blake: they were being run too
+  often): CLAUDE.md now asks for the core set only after a change to what
+  is read, placed, measured or named, and a full recheck before a release
+  only if such a change went in since the last. This change can't move a
+  record, so it had none: the two maps above were checked under it, and of
+  the five slowest maps, checked in full under it when the stopped recheck
+  had begun them, the ones with sections in the local build of 2880428
+  match it.
+
+A hosted review page was talked through and left until a reviewer who won't
+run the pipeline turns up: judging needs only records, images and a shared
+store; the pipeline would stay here.

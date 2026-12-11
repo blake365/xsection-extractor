@@ -1,0 +1,158 @@
+{
+ "version": 2,
+ "ngmdb_id": 20574,
+ "series": "Bulletin 1026",
+ "decisions": [
+  {
+   "ngmdb_id": 20574,
+   "sheet_sha256": "c2f4863e34e59705657bd4675ab4aedc70a60d33fef5c1217e8b467befa7494e",
+   "sheet_member": "plate-1_south.pdf",
+   "page": 0,
+   "label": "A",
+   "series": "Bulletin 1026",
+   "where": {
+    "frame_pt": [
+     1060.0,
+     1512.0,
+     2596.8,
+     1695.3
+    ]
+   },
+   "verdict": "reject",
+   "note": "corrected line on map, top of section not extracted properly",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -107.865291,
+      45.261088
+     ],
+     [
+      -108.080141,
+      45.230668
+     ],
+     [
+      -108.297533,
+      45.246809
+     ]
+    ]
+   },
+   "seen": {
+    "status": "qa_fail",
+    "r": 0.101,
+    "rmse_ft": 3906.8,
+    "offset_m": 800.0,
+    "bias_ft": -2439.8,
+    "ends": [
+     [
+      -107.86529,
+      45.26109
+     ],
+     [
+      -108.29753,
+      45.24681
+     ]
+    ]
+   },
+   "date": "2026-12-11",
+   "by": "blake365"
+  },
+  {
+   "ngmdb_id": 20574,
+   "sheet_sha256": "c2f4863e34e59705657bd4675ab4aedc70a60d33fef5c1217e8b467befa7494e",
+   "sheet_member": "plate-1_south.pdf",
+   "page": 0,
+   "label": "B",
+   "series": "Bulletin 1026",
+   "where": {
+    "frame_pt": [
+     1097.9,
+     1736.0,
+     2592.0,
+     1935.2
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -107.86558,
+      45.219704
+     ],
+     [
+      -107.776161,
+      45.273371
+     ],
+     [
+      -107.726471,
+      45.279828
+     ],
+     [
+      -107.644192,
+      45.2899
+     ],
+     [
+      -107.598354,
+      45.295511
+     ],
+     [
+      -107.509219,
+      45.306141
+     ],
+     [
+      -107.480844,
+      45.309612
+     ]
+    ]
+   },
+   "seen": {
+    "status": "qa_fail",
+    "r": 0.636,
+    "rmse_ft": 341.8,
+    "offset_m": -790.0,
+    "bias_ft": -307.4,
+    "ends": [
+     [
+      -107.86558,
+      45.2197
+     ],
+     [
+      -107.48084,
+      45.30961
+     ]
+    ]
+   },
+   "date": "2026-12-11",
+   "by": "blake365"
+  },
+  {
+   "ngmdb_id": 20574,
+   "sheet_sha256": "cfe2eea9e1787c67ca1f2b868f8d3b991aa61e56a1f3c67fb58bf70a9e7f76fb",
+   "sheet_member": "plate-5.pdf",
+   "page": 0,
+   "label": "A",
+   "series": "Bulletin 1026",
+   "where": {
+    "frame_pt": [
+     94.6,
+     25.0,
+     902.2,
+     347.9
+    ]
+   },
+   "verdict": "reject",
+   "note": "no geo reference possible",
+   "corrections": {},
+   "seen": {
+    "status": "needs_trace",
+    "r": null,
+    "rmse_ft": null,
+    "offset_m": null,
+    "bias_ft": null,
+    "ends": null
+   },
+   "date": "2026-12-11",
+   "by": "blake365"
+  }
+ ]
+}

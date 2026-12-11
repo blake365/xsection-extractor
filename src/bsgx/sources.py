@@ -14,7 +14,9 @@ from pathlib import Path
 
 import httpx
 
-from .config import SHEET_SOURCES, SHEETS_DIR
+from .config import REPO_ROOT, SHEET_SOURCES, SHEETS_DIR
+
+INVENTORY = REPO_ROOT / "sources" / "inventory.json"
 
 
 def load_sources() -> list[dict]:
@@ -23,6 +25,25 @@ def load_sources() -> list[dict]:
 
 def source_for(ngmdb_id: int) -> dict | None:
     return next((s for s in load_sources() if s["ngmdb_id"] == ngmdb_id), None)
+
+
+def sync_inventory(conn: sqlite3.Connection, ngmdb_id: int) -> None:
+    """A map's NGMDB catalogue row, kept in sources/inventory.json for every
+    map with a sheet, so that a clone can check a map without `inventory`:
+    the state areas were filled from a census only one machine has
+    (tools/state.py). A database without the row takes it from the file; a
+    file without it takes it from the database."""
+    rows = {r["ngmdb_id"]: r for r in json.loads(INVENTORY.read_text())} if INVENTORY.exists() else {}
+    have = conn.execute("SELECT * FROM maps WHERE ngmdb_id = ?", (ngmdb_id,)).fetchone()
+    if have is None and ngmdb_id in rows:
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(maps)")}
+        row = {k: v for k, v in rows[ngmdb_id].items() if k in cols}
+        conn.execute(f"INSERT INTO maps ({','.join(row)}) VALUES ({','.join('?' * len(row))})", list(row.values()))
+        conn.commit()
+    elif have is not None and ngmdb_id not in rows:
+        rows[ngmdb_id] = {k: have[k] for k in have.keys() if k != "updated_at"}
+        INVENTORY.write_text("[\n" + ",\n".join(json.dumps(rows[i], ensure_ascii=False) for i in sorted(rows))
+                             + "\n]\n")
 
 
 def _record(conn, ngmdb_id, src, sha, path: Path, member: str | None) -> None:
@@ -41,6 +62,7 @@ def fetch(conn: sqlite3.Connection, c: httpx.Client, src: dict, force: bool = Fa
     A source with `urls` (several plates published as separate PDFs, like the
     USGS folios' map and structure-section sheets) is fetched file by file.
     """
+    sync_inventory(conn, src["ngmdb_id"])
     if "urls" in src:
         out = []
         for url in src["urls"]:

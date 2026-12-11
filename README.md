@@ -174,7 +174,9 @@ left out, or credited differently, please
    rejects a section, draws a line the pipeline could not find, or corrects a
    misread height, with the check rerun as they go. It shows the unit
    polygons over the printed drawing, takes a separate verdict on them, and
-   lets a person name a polygon or strike one that is not rock.
+   lets a person name a polygon or strike one that is not rock. Decisions are
+   kept in the repository, a file to each map (`reviews/`), each with who
+   made it.
 
 Some small labels (folio legends, end letters on old scans) are read by a
 vision model. Its answers are cached, and anything it reads is still subject
@@ -190,7 +192,8 @@ The vision model is reached through the Claude Code CLI by default
 `OPENROUTER_API_KEY` to use a model on OpenRouter instead
 (`BSGX_VISION_MODEL` picks it), or `BSGX_VISION=off` to run without one, in
 which case what only the model reads (folio strip labels, some legends and
-end letters on scans) is missed.
+end letters on scans) is missed. `BSGX_VISION=cache` uses only the replies
+already cached, such as those in a release's readings pack, and asks nothing.
 
 ```bash
 uv sync
@@ -206,8 +209,19 @@ uv run bsgx review                      # the review page, on 127.0.0.1:8765
 
 Data (downloaded sheets, caches, outputs) lives in `~/bsg-cross/` (or
 `$BSGX_HOME`), outside the repository. [`CLAUDE.md`](CLAUDE.md) describes the
-code's layout; [`PLAN.md`](PLAN.md) is the running log of what was tried and
+code's layout; [`AGENTS.md`](AGENTS.md) is for coding agents working on a
+fork; [`PLAN.md`](PLAN.md) is the running log of what was tried and
 what happened; [`LESSONS.md`](LESSONS.md) is what went wrong along the way.
+
+## Contributing
+
+Reviewing sections is the most useful help: whether each one is in the
+right place, and whether its rock units are right. You check a map on your
+own machine, decide on its sections on the review page, and send the
+decisions (`reviews/`) as a pull request. [`CONTRIBUTING.md`](CONTRIBUTING.md)
+has the steps. Later releases will carry a pack of what OCR and the vision
+model read on the public-domain maps, so that a map checks on your machine
+as it does here without Tesseract or a Claude account.
 
 ## Licence
 

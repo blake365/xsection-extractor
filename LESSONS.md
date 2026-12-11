@@ -765,7 +765,7 @@
 ## The review tool
 
 - A decision belongs to a drawing, not a letter. Letters change between
-  runs ("?" one day, "C" the next), so `reviews/decisions.json` matches an
+  runs ("?" one day, "C" the next), so a decision in `reviews/` matches an
   entry by map, sheet, page and where the drawing is on the page (its frame,
   or a folio strip's ends).
 - A correction and a verdict age differently. A reviewer's line or height

@@ -1,0 +1,141 @@
+{
+ "version": 2,
+ "ngmdb_id": 20875,
+ "series": "Bulletin 1142-A",
+ "decisions": [
+  {
+   "ngmdb_id": 20875,
+   "sheet_sha256": "bb96c7a18579d94645a47175e99e42ae3f048a3772ffe58f8c7b88859981bb0a",
+   "sheet_member": "plate-1.pdf",
+   "page": 0,
+   "label": "A",
+   "series": "Bulletin 1142-A",
+   "where": {
+    "frame_pt": [
+     114.3,
+     1870.6,
+     1620.0,
+     2070.3
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -116.365489,
+      47.37495
+     ],
+     [
+      -116.251545,
+      47.457837
+     ]
+    ],
+    "names": [
+     {
+      "at": [
+       1188.9,
+       1978.5
+      ],
+      "symbol": "pCr"
+     },
+     {
+      "at": [
+       1340.6,
+       2022.9
+      ],
+      "symbol": "pCb"
+     },
+     {
+      "at": [
+       1518.0,
+       2028.6
+      ],
+      "symbol": "pCp"
+     },
+     {
+      "at": [
+       929.9,
+       1978.3
+      ],
+      "symbol": "pCr"
+     },
+     {
+      "at": [
+       767.1,
+       1970.1
+      ],
+      "symbol": "pCs"
+     },
+     {
+      "at": [
+       602.9,
+       1962.2
+      ],
+      "symbol": "pCw"
+     },
+     {
+      "at": [
+       225.7,
+       2006.0
+      ],
+      "symbol": "pCs"
+     },
+     {
+      "at": [
+       164.9,
+       1967.6
+      ],
+      "symbol": "pCr"
+     },
+     {
+      "at": [
+       128.5,
+       1940.1
+      ],
+      "symbol": "pCs"
+     },
+     {
+      "at": [
+       175.7,
+       2004.7
+      ],
+      "symbol": "pCb"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_review",
+    "r": 0.997,
+    "rmse_ft": 175.3,
+    "offset_m": 0.0,
+    "bias_ft": 159.5,
+    "ends": [
+     [
+      -116.36549,
+      47.37495
+     ],
+     [
+      -116.25154,
+      47.45784
+     ]
+    ]
+   },
+   "date": "2026-12-11",
+   "geology": {
+    "verdict": null,
+    "note": "units missing",
+    "seen": {
+     "polygons": 29,
+     "named_share": 0.248,
+     "units": [
+      "Qal"
+     ]
+    },
+    "date": "2026-12-11",
+    "by": "blake365"
+   },
+   "by": "blake365"
+  }
+ ]
+}

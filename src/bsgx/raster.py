@@ -18,6 +18,7 @@ import numpy as np
 import pymupdf
 from scipy import ndimage
 
+from . import caches
 from .config import CACHE_DIR
 from .pdfgeom import PT_PER_IN as IN
 from .pdfgeom import page_key
@@ -145,6 +146,7 @@ def ocr_words(page: pymupdf.Page, sheet_sha: str, dpi: int = OCR_DPI) -> list[tu
     key = hashlib.sha1(f"{sheet_sha}:{page.number}:{dpi}:tsv2".encode()).hexdigest()[:20]
     cache = CACHE_DIR / "ocr" / f"{key}.json"
     if cache.exists():
+        caches.note(cache)
         return [tuple(w) for w in json.loads(cache.read_text())]
 
     scale = 72.0 / dpi
@@ -180,6 +182,7 @@ def ocr_words(page: pymupdf.Page, sheet_sha: str, dpi: int = OCR_DPI) -> list[tu
     words = _dedupe(words)
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(words))
+    caches.note(cache)
     return words
 
 

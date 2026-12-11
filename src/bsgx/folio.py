@@ -909,7 +909,7 @@ def strip_units(page: pymupdf.Page, s: dict, scale: int, length_m: float, known:
     out = assign_labels(regs, labels, drop_ft=0.3 * scale / 12.0, colour_under=ctx["colour_under"])
     return {"regions": regs, "attribution": borrow_labels(regs, out),
             "labels": [[round(d, 1), round(z, 1), sym] for d, z, sym in labels],
-            "label_reader": f"vision:{vision.BACKEND}:{vision.MODEL}" if read is not None else None,
+            "label_reader": f"vision:{vision.READER}" if read is not None else None,
             "paper_rgb": ctx["paper"]}
 
 

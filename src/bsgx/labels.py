@@ -20,6 +20,7 @@ import numpy as np
 import pymupdf
 from PIL import Image
 
+from . import caches
 from .config import CACHE_DIR
 from .pdfgeom import PT_PER_IN as IN
 from .section import LABEL_RE, Label
@@ -73,6 +74,7 @@ def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int 
         cache = CACHE_DIR / "ocr_region" / f"{index.read_text().strip()}.json"
         if cache.exists():
             rows = json.loads(cache.read_text())
+            caches.note(index, cache)
     if rows is None:
         pix = pixmap(page, dpi=dpi, clip=rect, alpha=False, colorspace=pymupdf.csGRAY)
         gray = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width)
@@ -100,6 +102,7 @@ def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int 
             cache.write_text(json.dumps(rows))
         index.parent.mkdir(parents=True, exist_ok=True)
         index.write_text(key)
+        caches.note(index, cache)
     scale = 72.0 / dpi
     words = []
     for r in rows:

@@ -1,4 +1,4 @@
-"""What a person decided about a section: reviews/decisions.json.
+"""What a person decided about a section: reviews/<ngmdb_id>.json, a file a map.
 
 The 3DEP check sorts sections into pass, review, fail and untraced, and that
 is as far as a machine's word goes. A reviewer looks at one and does up to
@@ -50,47 +50,89 @@ legend (`legend_with`). And a map can be placed on the ground by hand
 (`placement`): points on one of its plates, each with where it is on a base
 map; `check` georeferences that plate by them (`placement_face`).
 
-The file is curated and version-controlled, like sources/sheets.json.
+Every decision says who saved it last and when (`by`, `date`): `by` is
+BSGX_REVIEWER, else the repository's git user.name. The files are curated
+and version-controlled, like sources/sheets.json, a file to each map so that
+two reviewers working on different maps never touch the same file; their git
+history says who changed what before the last save.
 """
 
 import datetime
 import json
 import math
+import os
+import subprocess
 from pathlib import Path
 
 from .config import REPO_ROOT
 
-DECISIONS = REPO_ROOT / "reviews" / "decisions.json"
+REVIEWS = REPO_ROOT / "reviews"
 IN = 72.0
 VERDICTS = ("accept", "reject")
 
 
-def _read(path: Path) -> dict:
-    return json.loads(path.read_text()) if path.exists() else {}
+def reviewer() -> str | None:
+    """Who is deciding: BSGX_REVIEWER, else the repository's git user.name."""
+    who = os.environ.get("BSGX_REVIEWER", "").strip()
+    if not who:
+        try:
+            who = subprocess.run(["git", "config", "user.name"], cwd=REPO_ROOT, capture_output=True,
+                                 text=True).stdout.strip()
+        except OSError:
+            who = ""
+    return who or None
 
 
-def load(path: Path = DECISIONS) -> list[dict]:
-    return _read(path).get("decisions", [])
+def _files(root: Path) -> list[Path]:
+    return sorted((p for p in root.glob("*.json") if p.stem.isdigit()), key=lambda p: int(p.stem)) \
+        if root.exists() else []
 
 
-def load_maps(path: Path = DECISIONS) -> list[dict]:
-    """Decisions about a whole map: its legend's corrections."""
-    return _read(path).get("maps", [])
+def _docs(root: Path) -> list[dict]:
+    return [json.loads(p.read_text()) for p in _files(root)]
 
 
-def save(entries: list[dict], path: Path = DECISIONS, maps: list[dict] | None = None) -> None:
-    """Write the decisions; the maps' as they are in the file unless given."""
-    maps = load_maps(path) if maps is None else maps
-    path.parent.mkdir(parents=True, exist_ok=True)
-    entries = sorted(entries, key=lambda e: (e["ngmdb_id"], e["sheet_sha256"], e["page"], e.get("label") or ""))
-    doc = {"version": 1, "decisions": entries}
-    if maps:
-        doc["maps"] = sorted(maps, key=lambda e: e["ngmdb_id"])
-    path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+def load(root: Path = REVIEWS) -> list[dict]:
+    """Every map's decisions about its sections."""
+    return [e for d in _docs(root) for e in d.get("decisions", [])]
 
 
-def save_maps(maps: list[dict], path: Path = DECISIONS) -> None:
-    save(load(path), path, maps)
+def load_maps(root: Path = REVIEWS) -> list[dict]:
+    """Decisions about a whole map: its legend's corrections, its placement."""
+    return [d["map"] for d in _docs(root) if d.get("map")]
+
+
+def save(entries: list[dict], root: Path = REVIEWS, maps: list[dict] | None = None) -> None:
+    """Write the decisions, a file to each map (reviews/<ngmdb_id>.json), with
+    the maps' own as they are unless given. A map with nothing decided has no
+    file, and a file is written only when what it says has changed."""
+    maps = load_maps(root) if maps is None else maps
+    by_map: dict[int, dict] = {}
+    for e in entries:
+        by_map.setdefault(e["ngmdb_id"], {"decisions": [], "map": None})["decisions"].append(e)
+    for m in maps:
+        by_map.setdefault(m["ngmdb_id"], {"decisions": [], "map": None})["map"] = m
+    root.mkdir(parents=True, exist_ok=True)
+    for ngmdb_id, d in by_map.items():
+        decisions = sorted(d["decisions"], key=lambda e: (e["sheet_sha256"], e["page"], e.get("label") or ""))
+        series = (d["map"] or {}).get("series") or next((e["series"] for e in decisions if e.get("series")), None)
+        doc = {"version": 2, "ngmdb_id": ngmdb_id, "series": series}
+        if d["map"]:
+            doc["map"] = d["map"]
+        doc["decisions"] = decisions
+        text = json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
+        path = root / f"{ngmdb_id}.json"
+        if not path.exists() or path.read_text() != text:
+            tmp = path.with_name(path.name + ".tmp")    # a check reading the file never sees half of it
+            tmp.write_text(text)
+            tmp.replace(path)
+    for path in _files(root):
+        if int(path.stem) not in by_map:
+            path.unlink()
+
+
+def save_maps(maps: list[dict], root: Path = REVIEWS) -> None:
+    save(load(root), root, maps)
 
 
 def map_entry(maps: list[dict], ngmdb_id: int) -> dict | None:
@@ -170,7 +212,8 @@ def legend_with(entries: list[dict], fixes: list[dict], add: bool = True) -> lis
     return out
 
 
-def _decide_map(maps: list[dict], ngmdb_id: int, series: str | None, key: str, value) -> dict | None:
+def _decide_map(maps: list[dict], ngmdb_id: int, series: str | None, key: str, value,
+                by: str | None = None) -> dict | None:
     """Set one kind of decision about a map (`legend`, `placement`), keeping
     the others; a map with none left has no entry."""
     old = map_entry(maps, ngmdb_id)
@@ -185,13 +228,15 @@ def _decide_map(maps: list[dict], ngmdb_id: int, series: str | None, key: str, v
         return None
     if not old or any(old.get(k) != entry.get(k) for k in ("legend", "placement")):
         entry["date"] = datetime.date.today().isoformat()
+        entry["by"] = by
     maps.append(entry)
     return entry
 
 
-def decide_legend(maps: list[dict], ngmdb_id: int, series: str | None, fixes: list[dict]) -> dict | None:
+def decide_legend(maps: list[dict], ngmdb_id: int, series: str | None, fixes: list[dict],
+                  by: str | None = None) -> dict | None:
     """Record a map's legend corrections, replacing any earlier ones."""
-    return _decide_map(maps, ngmdb_id, series, "legend", legend_corrections({"legend": fixes}))
+    return _decide_map(maps, ngmdb_id, series, "legend", legend_corrections({"legend": fixes}), by)
 
 
 def map_placement(entry: dict | None) -> dict | None:
@@ -204,9 +249,10 @@ def map_placement(entry: dict | None) -> dict | None:
     return {"plate": pl["plate"], "points": pts} if pl.get("plate") and len(pts) >= 3 else None
 
 
-def decide_placement(maps: list[dict], ngmdb_id: int, series: str | None, placement: dict | None) -> dict | None:
+def decide_placement(maps: list[dict], ngmdb_id: int, series: str | None, placement: dict | None,
+                     by: str | None = None) -> dict | None:
     """Record a map's placement by hand, replacing any earlier one; None takes it off."""
-    return _decide_map(maps, ngmdb_id, series, "placement", map_placement({"placement": placement}))
+    return _decide_map(maps, ngmdb_id, series, "placement", map_placement({"placement": placement}), by)
 
 
 def placement_face(placement: dict, rect) -> dict:
@@ -607,7 +653,7 @@ def geology_standing(entry: dict | None, rec: dict) -> dict:
     g = (entry or {}).get("geology") or {}
     why = geology_stale(entry, rec) if g.get("verdict") else None
     return {"verdict": g.get("verdict") if not why else None, "given": g.get("verdict"), "note": g.get("note", ""),
-            "stale": why, "date": g.get("date")}
+            "stale": why, "date": g.get("date"), "by": g.get("by")}
 
 
 def standing(entries: list[dict], rec: dict) -> dict:
@@ -616,19 +662,20 @@ def standing(entries: list[dict], rec: dict) -> dict:
     geology."""
     e = find_for(entries, rec)
     if not e:
-        return {"verdict": None, "note": "", "stale": None, "corrections": {}, "date": None,
+        return {"verdict": None, "note": "", "stale": None, "corrections": {}, "date": None, "by": None,
                 "geology": geology_standing(None, rec)}
     why = stale(e, rec) if e.get("verdict") else None
     return {"verdict": e.get("verdict") if not why else None, "given": e.get("verdict"), "note": e.get("note", ""),
-            "stale": why, "corrections": corrections(e), "date": e.get("date"),
+            "stale": why, "corrections": corrections(e), "date": e.get("date"), "by": e.get("by"),
             "geology": geology_standing(e, rec)}
 
 
 def decide(entries: list[dict], rec: dict, verdict: str | None, note: str, fixes: dict, seen: dict,
-           geology: dict | None = None) -> dict:
-    """Record a decision on a section's drawing, replacing any earlier one.
-    `geology` is {"verdict", "note"} for its polygons, or None to keep what
-    the entry had. An entry with no verdict, note or correction is removed."""
+           geology: dict | None = None, by: str | None = None) -> dict:
+    """Record a decision on a section's drawing, replacing any earlier one,
+    as `by`'s. `geology` is {"verdict", "note"} for its polygons, or None to
+    keep what the entry had. An entry with no verdict, note or correction is
+    removed."""
     if verdict not in VERDICTS + (None,):
         raise ValueError(f"verdict must be one of {VERDICTS} or None")
     old = find_for(entries, rec)
@@ -637,10 +684,10 @@ def decide(entries: list[dict], rec: dict, verdict: str | None, note: str, fixes
         if geology.get("verdict") not in VERDICTS + (None,):
             raise ValueError(f"geology verdict must be one of {VERDICTS} or None")
         geo = {"verdict": geology.get("verdict"), "note": (geology.get("note") or "").strip(),
-               "seen": geology_fingerprint(rec), "date": datetime.date.today().isoformat()}
+               "seen": geology_fingerprint(rec), "date": datetime.date.today().isoformat(), "by": by}
         was = (old or {}).get("geology") or {}
         if (was.get("verdict"), was.get("note"), was.get("seen")) == (geo["verdict"], geo["note"], geo["seen"]):
-            geo = was     # nothing about it changed: it keeps the day it was given
+            geo = was     # nothing about it changed: it keeps the day it was given, and who gave it
         if not geo["verdict"] and not geo["note"]:
             geo = None
     if old:
@@ -652,7 +699,7 @@ def decide(entries: list[dict], rec: dict, verdict: str | None, note: str, fixes
         "where": place(rec.get("section", {})),
         "verdict": verdict, "note": (note or "").strip(),
         "corrections": corrections({"corrections": fixes}),
-        "seen": seen, "date": datetime.date.today().isoformat(),
+        "seen": seen, "date": datetime.date.today().isoformat(), "by": by,
     }
     if geo:
         entry["geology"] = geo

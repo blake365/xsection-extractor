@@ -1,0 +1,36 @@
+{
+ "version": 2,
+ "ngmdb_id": 20582,
+ "series": "Bulletin 1027-J",
+ "decisions": [
+  {
+   "ngmdb_id": 20582,
+   "sheet_sha256": "a1f6b6afcbdf2af2e334fbbeeb8f66d45e43eb5ff3e88a782be604a6da0fd034",
+   "sheet_member": "plate-45_north.pdf",
+   "page": 0,
+   "label": "A",
+   "series": "Bulletin 1027-J",
+   "where": {
+    "frame_pt": [
+     567.5,
+     2338.4,
+     2447.6,
+     2485.2
+    ]
+   },
+   "verdict": "reject",
+   "note": "No section of this map has a georeference",
+   "corrections": {},
+   "seen": {
+    "status": "needs_trace",
+    "r": null,
+    "rmse_ft": null,
+    "offset_m": null,
+    "bias_ft": null,
+    "ends": null
+   },
+   "date": "2026-12-11",
+   "by": "blake365"
+  }
+ ]
+}

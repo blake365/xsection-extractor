@@ -2,6 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+It is the maintainer's: their sessions run as git user `blake365`. If
+`git config user.name` says anything else, you are working for a
+contributor, and [`AGENTS.md`](AGENTS.md) comes first: it says which of the
+rules below apply to you. What this file says about the code, the commands
+and the data holds for everyone.
+
 ## Read these first
 
 `PLAN.md` and `LESSONS.md` are authoritative; `FAILED_SECTIONS.md` says why
@@ -20,7 +26,8 @@ state (`tools/census.py` writes both; don't edit them by hand). New maps are
 added a state at a time, newest first, five at a time (`tools/state.py`), and
 the whole state is run before anything is fixed; `states/<ST>.md` says what
 each batch found and cost and lists what was seen and not fixed. `README.md`
-is the public face: keep its numbers in step with the release. `PLAN.md` holds the goal, the
+is the public face: keep its numbers in step with the release.
+`CONTRIBUTING.md` is how someone else reviews a map: keep its steps working. `PLAN.md` holds the goal, the
 pipeline stages and their status, and a dated running log; `LESSONS.md` holds
 gotchas found the hard way. When you finish a milestone, append to the `PLAN.md`
 status log in the same dated style rather than editing history.
@@ -71,17 +78,26 @@ uv run python tools/polygon_benchmark.py     # score the scan path's polygons ag
 uv run python tools/line_offsets.py          # where the along-line offsets come from: one shift per map, line length, bias
 uv run python tools/map_match.py             # what the map says about where each section lies along its line
 uv run python tools/name_check.py            # unit names against the legend's colours and the map: names to look at
+uv run python tools/caches.py export         # the public maps' OCR and vision readings, for others to check them the same way
+uv run python tools/caches.py import F.zip   # take such a pack in (CONTRIBUTING.md)
 ```
 
-After any change to the pipeline, run `tools/recheck.py --core --ids <the
-maps the change is aimed at>`: it rechecks the core set, passing maps
+Recheck only when a change can move a result: what is read off a sheet,
+how a section or map is placed, measured or checked, or how its units are
+named. Not for documents, tools, the review page, or bookkeeping that
+leaves every record as it was; there, the maps the change touches, run once
+by hand, are enough (Blake, 2026-12-11: rechecks were being run too often).
+For a change that can move a result, run `tools/recheck.py --core --ids
+<the maps the change is aimed at>`: it rechecks the core set, passing maps
 included, and lists each section whose status, fit, polygons, named area,
 faults or map offset moved. No change means no line. The core set
 (`sources/recheck_core.json`) is 51 maps that between them go through every
 way the pipeline reads a plate, with a pass or a review on each; rechecking
 every map after every change stopped being possible at 160 maps (Blake,
-2026-12-09). Every map is rechecked before a release is rebuilt, which is
-where a regression outside the core set shows. A check that fails partway
+2026-12-09). Every map is rechecked before a release is rebuilt if a change
+that can move a result has gone in since the last full recheck; that is
+where a regression outside the core set shows, and where the readings of
+the public maps are packed for reviewers (`tools/caches.py export`). A check that fails partway
 leaves its map with the sections it had got to, and marked as not finished
 (`checks` in the database; `bsgx status` lists such maps): `release` holds
 all of that map's sections out until a check of it runs to its end. A map
@@ -91,7 +107,12 @@ no map face is skipped, with why in the same table, and keeps no sections.
 `bsgx review` (`review.py`, `reviewui.py`, `review.html`) is how a person
 decides on a section: accept or reject it, draw its line on a map, or shift
 and rescale its heights, with the 3DEP check rerun as they go. Decisions are
-kept in `reviews/decisions.json`, curated like `sources/sheets.json`. A line
+kept a file to each map, `reviews/<ngmdb_id>.json`, curated like
+`sources/sheets.json`; each says who saved it last and when (`by`, `date`:
+`BSGX_REVIEWER` or `--reviewer`, else git's user.name; the page won't start
+without one), so two reviewers on different maps never touch one file.
+Someone else reviews by the steps in `CONTRIBUTING.md` and sends their files
+as a pull request. A line
 or height correction is an input to the pipeline: `check` applies it on every
 run. A verdict is tied to the numbers it was given on and stops counting when
 the section's line or fit has moved since. `release` and `publish` leave out
@@ -149,12 +170,22 @@ end letters and graticule labels on scans, the section letters in the margins
 of a folio map whose sections are ruled on sheets of their own, and faults on
 scans and strips. `BSGX_VISION` picks the backend: `claude-cli`
 (default, runs `claude -p` with only the Read tool), `openrouter` (needs
-`OPENROUTER_API_KEY`), or `off`. `BSGX_VISION_MODEL` picks the model (default
+`OPENROUTER_API_KEY`), `cache` (the replies cached for `claude-cli` and no
+calls: a question not in the cache goes unanswered, and `check` says how
+many), or `off`. Records name the model whose reply they read
+(`vision.READER`), whichever of those gave it. `BSGX_VISION_MODEL` picks the model (default
 `sonnet`, or an OpenRouter id) and `BSGX_VISION_EFFORT` the effort it is
 asked at (default `high`, pinned so that the account's own settings don't
 decide it). Replies are cached under `~/bsg-cross/cache/vision/` by image +
 prompt + model + effort, so reruns are free; changing the model or the
-effort re-asks. Only the replies are kept, not the images. If the subscription's usage limit is hit, `check`
+effort re-asks. Only the replies are kept, not the images. Tesseract's words
+are cached too (`cache/ocr/`, `cache/ocr_region/`). A whole-map check lists
+every such reading it used in `out/<ngmdb_id>/caches.json` (`caches.py`);
+`tools/caches.py export` packs those of the public-domain maps, with their
+inventory rows, as a release asset (none in v0.1.0: the lists began at
+2026-12-11, and the first full pack follows the next full recheck), and with it taken in and
+`BSGX_VISION=cache` a fresh `BSGX_HOME` checks a map to the same record,
+field for field (two maps tried, 2026-12-11). If the subscription's usage limit is hit, `check`
 stops with "vision usage limit" and records nothing for that map; run it
 again after the reset. Don't edit pipeline code while a recheck is running.
 
@@ -172,7 +203,10 @@ numbers. Look at the plot.
   it), `out/` (records + plots).
 - In the repo, curated: `areas/<slug>.json` (area bboxes), `sources/sheets.json`
   (sheet download URLs with publisher and licence, verified in code on fetch),
-  `reviews/decisions.json` (a reviewer's verdicts and corrections),
+  `reviews/<ngmdb_id>.json` (reviewers' verdicts and corrections, a file a map),
+  `sources/inventory.json` (NGMDB's catalogue row of every map with a sheet,
+  so a clone can check one without `inventory`; `fetch` adds new maps' rows
+  to it and fills a database that lacks a row from it),
   `sources/unavailable.json` (maps we looked for and found no usable open
   file of: the list to download by hand), `sources/recheck_core.json` (the
   core set for rechecks; `tools/recheck.py --pick-core` writes it),
@@ -224,5 +258,5 @@ numbers. Look at the plot.
   is `unverified` gets published.
 - **Working style:** Blake drives milestone by milestone. Commit each
   finished milestone on `main` without asking (recheck clean, `PLAN.md`
-  logged; a reviewer's `reviews/decisions.json` in its own commit); never
+  logged; a reviewer's `reviews/` files in their own commit); never
   push. Propose the next step; don't run ahead past the current milestone.

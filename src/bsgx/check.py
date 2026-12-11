@@ -39,7 +39,7 @@ from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, rectify,
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
-from . import mapmatch, namecheck, review  # noqa: E402
+from . import caches, mapmatch, namecheck, review  # noqa: E402
 from .vtrace import FRAMES_CLOSER_DPI, extend_line, margin_letters, section_frames, vision_trace  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
@@ -874,7 +874,7 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
                 t_ = x / (wv - 1)
                 return ((1 - t_) if mirror else t_) * L, ((sea - y) / dpi_v * m["scale"] / 12.0 * vs + shift) * ft
 
-            faults = vision_faults(img_v, dpi_v, to_m, f"{vision_mod.BACKEND}:{vision_mod.MODEL}")
+            faults = vision_faults(img_v, dpi_v, to_m, vision_mod.READER)
             if faults:
                 log(f"  {label}: {len(faults)} fault(s) by vision model")
         cf = contacts_and_faults(polys_m, surface_m, faults, 0.015 * m["scale"] * 0.0254, distinguished=False)
@@ -1077,7 +1077,7 @@ def _folio_legend(plates: list, bounds: dict, scale: int, log) -> tuple[list[dic
             for e in vision.legend_entries(col) or []:
                 entries.setdefault(e["symbol"], e)
             has_faults = has_faults or bool(vision.legend_has_faults(col))
-    log(f"folio legend: {len(entries)} unit(s)" + (f" via vision ({vision.BACKEND}:{vision.MODEL})"
+    log(f"folio legend: {len(entries)} unit(s)" + (f" via vision ({vision.READER})"
                                                    if entries else "") +
         f", {sum(1 for e in entries.values() if e.get('fill'))} with swatch colours")
     for e in entries.values():
@@ -1099,7 +1099,7 @@ def _seen_labels(pl: "Plate", sec: dict, cache: dict, pointed: bool = False) -> 
         k = 72.0 / dpi
         cache[key] = [(frame.x0 + g["x"] * k, frame.y0 + g["y"] * k, g["text"]) for g in seen or []]
     if cache[key]:
-        sec["label_reader"] = f"tesseract and vision:{vision_mod.BACKEND}:{vision_mod.MODEL}"
+        sec["label_reader"] = f"tesseract and vision:{vision_mod.READER}"
     return cache[key]
 
 
@@ -1232,6 +1232,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         conn.execute("INSERT OR REPLACE INTO checks (ngmdb_id, started_at, finished_at, note) "
                      "VALUES (?, datetime('now'), NULL, NULL)", (ngmdb_id,))
         conn.commit()
+        caches.begin()      # the readings this check uses, for others to check the map the same way
     plates = load_plates(conn, ngmdb_id, bounds, m["scale"], log=log)
     fixes = review.load()
     map_fix = review.map_entry(review.load_maps(), ngmdb_id)
@@ -1790,7 +1791,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             img_v = render(pl.page, dpi_v, clip=frame)
             k_v = dpi_v / 72.0
             faults = vision_faults(img_v, dpi_v, lambda x, y: (frame.x0 + x / k_v, frame.y0 + y / k_v),
-                                   f"{vision_mod.BACKEND}:{vision_mod.MODEL}")
+                                   vision_mod.READER)
         # the surface without any drop at the section's ends, which are boundary
         surf_in = [p for p in s["surface_pt"] if sx0 + 0.5 < p[0] < sx1 - 0.5]
         drawn = []
@@ -1871,4 +1872,5 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             note = _unplaceable(conn, ngmdb_id, m, sorted(faceless), len(plates), log)
         conn.execute("UPDATE checks SET finished_at = datetime('now'), note = ? WHERE ngmdb_id = ?", (note, ngmdb_id))
         conn.commit()
+        caches.write(ngmdb_id)
     return records

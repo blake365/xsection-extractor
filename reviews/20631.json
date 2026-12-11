@@ -1,0 +1,190 @@
+{
+ "version": 2,
+ "ngmdb_id": 20631,
+ "series": "Bulletin 1042-A",
+ "decisions": [
+  {
+   "ngmdb_id": 20631,
+   "sheet_sha256": "b1457bf2703d4be7a46bd67ff4849520eb4956f7197d7b17e6e497c7ad58d288",
+   "sheet_member": "plate-1.pdf",
+   "page": 0,
+   "label": "B",
+   "series": "Bulletin 1042-A",
+   "where": {
+    "frame_pt": [
+     292.6,
+     1856.4,
+     1447.2,
+     2017.4
+    ]
+   },
+   "verdict": "accept",
+   "note": "",
+   "corrections": {
+    "names": [
+     {
+      "at": [
+       641.1,
+       1914.7
+      ],
+      "symbol": "TRta"
+     },
+     {
+      "at": [
+       526.3,
+       1945.4
+      ],
+      "symbol": "Ppr"
+     },
+     {
+      "at": [
+       340.5,
+       1964.8
+      ],
+      "symbol": "Mb"
+     },
+     {
+      "at": [
+       342.4,
+       1924.5
+      ],
+      "symbol": "PPwu"
+     },
+     {
+      "at": [
+       445.8,
+       1944.8
+      ],
+      "symbol": "PPwu"
+     },
+     {
+      "at": [
+       512.3,
+       1947.2
+      ],
+      "symbol": "Pps"
+     },
+     {
+      "at": [
+       381.7,
+       1907.3
+      ],
+      "symbol": "Ppr"
+     },
+     {
+      "at": [
+       367.7,
+       1915.1
+      ],
+      "symbol": "Pps"
+     },
+     {
+      "at": [
+       958.7,
+       1929.4
+      ],
+      "symbol": "TRta"
+     },
+     {
+      "at": [
+       1113.2,
+       1935.7
+      ],
+      "symbol": "PPwu"
+     },
+     {
+      "at": [
+       1286.0,
+       1938.2
+      ],
+      "symbol": "Pps"
+     },
+     {
+      "at": [
+       1390.8,
+       1964.9
+      ],
+      "symbol": "PPwu"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_pass",
+    "r": 0.986,
+    "rmse_ft": 53.4,
+    "offset_m": -10.0,
+    "bias_ft": 18.7,
+    "ends": [
+     [
+      -111.50049,
+      42.6924
+     ],
+     [
+      -111.38822,
+      42.70905
+     ]
+    ]
+   },
+   "date": "2026-12-11",
+   "by": "blake365"
+  },
+  {
+   "ngmdb_id": 20631,
+   "sheet_sha256": "b1457bf2703d4be7a46bd67ff4849520eb4956f7197d7b17e6e497c7ad58d288",
+   "sheet_member": "plate-1.pdf",
+   "page": 0,
+   "label": "C",
+   "series": "Bulletin 1042-A",
+   "where": {
+    "frame_pt": [
+     184.8,
+     1994.0,
+     871.7,
+     2158.4
+    ]
+   },
+   "verdict": "accept",
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -111.488009,
+      42.64221
+     ],
+     [
+      -111.425616,
+      42.658778
+     ]
+    ],
+    "names": [
+     {
+      "at": [
+       297.9,
+       2098.8
+      ],
+      "symbol": "Mb"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_pass",
+    "r": 0.994,
+    "rmse_ft": 53.7,
+    "offset_m": 0.0,
+    "bias_ft": 45.9,
+    "ends": [
+     [
+      -111.48801,
+      42.64221
+     ],
+     [
+      -111.42562,
+      42.65878
+     ]
+    ]
+   },
+   "date": "2026-12-11",
+   "by": "blake365"
+  }
+ ]
+}

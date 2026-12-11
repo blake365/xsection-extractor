@@ -1,0 +1,56 @@
+{
+ "version": 2,
+ "ngmdb_id": 21089,
+ "series": "Bulletin 908",
+ "decisions": [
+  {
+   "ngmdb_id": 21089,
+   "sheet_sha256": "5e02e8a9d3d12d69d4b9679dd09812e17a042cb99892a18b6274bd40ad38092f",
+   "sheet_member": "plate-2.pdf",
+   "page": 0,
+   "label": "B",
+   "series": "Bulletin 908",
+   "where": {
+    "frame_pt": [
+     90.5,
+     171.4,
+     2484.9,
+     306.6
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -110.015971,
+      38.364786
+     ],
+     [
+      -109.723887,
+      38.778025
+     ]
+    ]
+   },
+   "seen": {
+    "status": "qa_fail",
+    "r": 0.742,
+    "rmse_ft": 386.9,
+    "offset_m": 460.0,
+    "bias_ft": -176.1,
+    "ends": [
+     [
+      -110.01597,
+      38.36479
+     ],
+     [
+      -109.72389,
+      38.77802
+     ]
+    ]
+   },
+   "date": "2026-12-08",
+   "by": "blake365"
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "version": 2,
+ "ngmdb_id": 4345,
+ "series": "Professional Paper 349-B",
+ "decisions": [
+  {
+   "ngmdb_id": 4345,
+   "sheet_sha256": "9ff02de12d2a4b9604c6ef0352cc75ac2cf66c3cee6688a47feb413aa0bbbb36",
+   "sheet_member": "plate-1.pdf",
+   "page": 0,
+   "label": "B",
+   "series": "Professional Paper 349-B",
+   "where": {
+    "frame_pt": [
+     1124.9,
+     2508.5,
+     2485.9,
+     2757.3
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -83.210609,
+      35.818007
+     ],
+     [
+      -83.152476,
+      35.708332
+     ],
+     [
+      -82.998793,
+      35.627535
+     ]
+    ]
+   },
+   "seen": {
+    "status": "qa_review",
+    "r": 0.981,
+    "rmse_ft": 341.4,
+    "offset_m": 40.0,
+    "bias_ft": 274.9,
+    "ends": [
+     [
+      -83.21061,
+      35.81801
+     ],
+     [
+      -82.99879,
+      35.62754
+     ]
+    ]
+   },
+   "date": "2026-12-08",
+   "by": "blake365"
+  }
+ ]
+}

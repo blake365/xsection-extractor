@@ -6,7 +6,7 @@ on a map with the plate laid over it; the reviewer can move the line, shift or
 rescale the heights, see at once how the fit changes, and accept or reject.
 It also lays the section's unit polygons and lines over the drawing they were
 read from (`geology`), for a second verdict, on the geology. Decisions go to
-reviews/decisions.json (review.py). Saving a correction runs `bsgx check` on
+reviews/<ngmdb_id>.json (review.py), as the reviewer's (`by`). Saving a correction runs `bsgx check` on
 the map, which applies it.
 
 Nothing here is a product: it reads ~/bsg-cross and writes one file in the
@@ -699,14 +699,14 @@ def summary(rec: dict, entries: list, areas: dict) -> dict:
     geo = st["geology"]
     return {
         "geology": geology_stats(rec) | {"verdict": geo["verdict"], "given": geo["given"], "stale": geo["stale"],
-                                         "note": geo["note"], "date": geo["date"]},
+                                         "note": geo["note"], "date": geo["date"], "by": geo["by"]},
         "key": key_of(rec), "ngmdb_id": rec["ngmdb_id"], "label": rec["label"],
         "series": rec["map"]["series"], "title": rec["map"]["title"], "year": rec["map"]["year"],
         "scale": rec["map"]["scale"], "areas": sorted(areas.get(rec["ngmdb_id"], [])),
         "status": q.get("status"), "r": q.get("corr_at_best_offset"), "rmse_ft": q.get("rmse_at_best_offset_ft"),
         "offset_m": q.get("best_offset_m"), "bias_ft": q.get("bias_at_best_offset_ft", q.get("bias_ft")),
         "verdict": st["verdict"], "given": st.get("given"), "stale": st["stale"], "note": st["note"],
-        "date": st["date"], "corrected": bool(st["corrections"]),
+        "date": st["date"], "by": st["by"], "corrected": bool(st["corrections"]),
         # corrections saved (or removed) since this record was made
         "pending": not _same_fix(review.corrections(entry), applied(rec)),
     }
@@ -925,8 +925,10 @@ class Handler(BaseHTTPRequestHandler):
                 items = [summary(r, entries, areas) for r in recs.values()]
                 matched = {id(review.find_for(entries, r)) for r in recs.values()}
                 orphans = [{"series": e.get("series"), "label": e.get("label"), "verdict": e.get("verdict"),
-                            "note": e.get("note"), "date": e.get("date")} for e in entries if id(e) not in matched]
-                return self._json({"items": items, "orphans": orphans, "file": str(review.DECISIONS)})
+                            "note": e.get("note"), "date": e.get("date"), "by": e.get("by")}
+                           for e in entries if id(e) not in matched]
+                return self._json({"items": items, "orphans": orphans, "file": str(review.REVIEWS),
+                                   "reviewer": REVIEWER})
             if url.path == "/api/section":
                 recs, entries, areas = self._context()
                 if q.get("key") not in recs:
@@ -1004,7 +1006,7 @@ class Handler(BaseHTTPRequestHandler):
                 if geo is not None:
                     geo = {"verdict": geo.get("verdict") or None, "note": geo.get("note") or ""}
                 entry = review.decide(entries, rec, body.get("verdict") or None, body.get("note") or "", fixes, seen,
-                                      geology=geo)
+                                      geology=geo, by=REVIEWER)
                 review.save(entries)
                 fx = review.corrections(entry)
                 say("save", f"{name_of(rec)}: " + ", ".join(
@@ -1028,7 +1030,8 @@ class Handler(BaseHTTPRequestHandler):
                 placement = body.get("placement")
                 if placement and not review.map_placement({"placement": placement}):
                     return self._json({"error": "a placement needs three points, each on the plate and on the map"}, 400)
-                review.decide_placement(maps, rec["ngmdb_id"], (rec.get("map") or {}).get("series"), placement)
+                review.decide_placement(maps, rec["ngmdb_id"], (rec.get("map") or {}).get("series"), placement,
+                                        by=REVIEWER)
                 review.save_maps(maps)
                 pm = review.map_placement({"placement": placement})
                 if pm:
@@ -1041,7 +1044,7 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/legend":
                 maps = review.load_maps()
                 entry = review.decide_legend(maps, rec["ngmdb_id"], (rec.get("map") or {}).get("series"),
-                                             body.get("legend") or [])
+                                             body.get("legend") or [], by=REVIEWER)
                 review.save_maps(maps)
                 fx = (entry or {}).get("legend") or []
                 say("legend", f"{(rec.get('map') or {}).get('series')}: " + (", ".join(map(_said_fix, fx)) or "no corrections"))
@@ -1052,10 +1055,18 @@ class Handler(BaseHTTPRequestHandler):
             self._failed(e)
 
 
+REVIEWER: str | None = None     # who the page's decisions are saved as (`serve`)
+
+
 def serve(port: int = 8765, open_browser: bool = True) -> None:
+    global REVIEWER
+    REVIEWER = review.reviewer()
+    if not REVIEWER:
+        raise SystemExit("Who is reviewing? Set BSGX_REVIEWER (your GitHub handle), pass --reviewer, "
+                         "or set git's user.name; every decision is saved with it.")
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"
-    print(f"review: {url}  (decisions in {review.DECISIONS}; Ctrl-C to stop)", flush=True)
+    print(f"review: {url}  (as {REVIEWER}; decisions in {review.REVIEWS}/; Ctrl-C to stop)", flush=True)
     if open_browser:
         import webbrowser
 

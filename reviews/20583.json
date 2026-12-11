@@ -1,0 +1,79 @@
+{
+ "version": 2,
+ "ngmdb_id": 20583,
+ "series": "Bulletin 1027-M",
+ "decisions": [
+  {
+   "ngmdb_id": 20583,
+   "sheet_sha256": "23d89b629d6b80fa5f7f56afc274ce09fbb9af73c291ab14120218f3521be76a",
+   "sheet_member": "plate-48.pdf",
+   "page": 0,
+   "label": "A",
+   "series": "Bulletin 1027-M",
+   "where": {
+    "frame_pt": [
+     317.3,
+     1289.2,
+     1517.0,
+     1432.0
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -115.376902,
+      47.254435
+     ],
+     [
+      -115.29584,
+      47.486951
+     ]
+    ],
+    "names": [
+     {
+      "at": [
+       1166.9,
+       1382.8
+      ],
+      "symbol": "pCrb"
+     },
+     {
+      "at": [
+       1450.2,
+       1383.0
+      ],
+      "symbol": "pCrb"
+     },
+     {
+      "at": [
+       794.2,
+       1383.3
+      ],
+      "symbol": "pCrb"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_review",
+    "r": 0.952,
+    "rmse_ft": 352.3,
+    "offset_m": 500.0,
+    "bias_ft": 217.1,
+    "ends": [
+     [
+      -115.3769,
+      47.25444
+     ],
+     [
+      -115.29584,
+      47.48695
+     ]
+    ]
+   },
+   "date": "2026-12-11",
+   "by": "blake365"
+  }
+ ]
+}

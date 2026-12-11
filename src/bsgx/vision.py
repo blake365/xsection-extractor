@@ -7,7 +7,9 @@ is enough here: a label only has to land in (or just above) the right unit.
 
 Backends (env BSGX_VISION): "claude-cli" (default; `claude -p`, the same route
 bsg-corpus uses), "openrouter" (OPENROUTER_API_KEY; any vision model on
-OpenRouter), or "off". BSGX_VISION_MODEL picks the model ("sonnet", "haiku",
+OpenRouter), "cache" (the replies cached for claude-cli, one's own or those
+shared with a release by `tools/caches.py`, and no calls: a question not in
+the cache goes unanswered), or "off". BSGX_VISION_MODEL picks the model ("sonnet", "haiku",
 or an OpenRouter id like "google/gemini-2.5-flash"). Replies are cached by
 image hash + prompt + model, so re-runs cost nothing.
 """
@@ -27,10 +29,13 @@ import cv2
 import httpx
 import numpy as np
 
+from . import caches
 from .config import CACHE_DIR
 
 BACKEND = os.environ.get("BSGX_VISION", "claude-cli")
-MODEL = os.environ.get("BSGX_VISION_MODEL") or ("sonnet" if BACKEND == "claude-cli" else "google/gemini-2.5-flash")
+CACHE_ONLY = BACKEND == "cache"
+_ASKS = "claude-cli" if CACHE_ONLY else BACKEND     # whose replies are looked up
+MODEL = os.environ.get("BSGX_VISION_MODEL") or ("sonnet" if _ASKS == "claude-cli" else "google/gemini-2.5-flash")
 # How hard the model is asked to think (`claude -p --effort`). Pinned: left
 # unset, a call took whatever the account's own Claude Code settings said
 # (high, with thinking on, when every reply up to 2026-12-09 was made), and a
@@ -38,13 +43,16 @@ MODEL = os.environ.get("BSGX_VISION_MODEL") or ("sonnet" if BACKEND == "claude-c
 EFFORT = os.environ.get("BSGX_VISION_EFFORT") or "high"
 # What a reply is cached under besides its image and prompt. Replies at "high"
 # keep the key they always had; another effort gets its own.
-_WHO = f"{BACKEND}:{MODEL}" + ("" if EFFORT == "high" else f":{EFFORT}")
+_WHO = f"{_ASKS}:{MODEL}" + ("" if EFFORT == "high" else f":{EFFORT}")
+READER = f"{_ASKS}:{MODEL}"     # whose replies a record says it read, cached or not
 TIMEOUT_S = 240
 
 
 def available() -> bool:
     if BACKEND == "off":
         return False
+    if CACHE_ONLY:
+        return True
     if BACKEND == "openrouter":
         return bool(os.environ.get("OPENROUTER_API_KEY"))
     return subprocess.run(["which", "claude"], capture_output=True).returncode == 0
@@ -60,6 +68,7 @@ class UsageLimit(RuntimeError):
 LIMIT_NOTICE = re.compile(r"\b(hit|reached) your\b.{0,40}\blimit\b|\busage limit\b", re.I)
 
 failed_calls = 0    # calls this process made that got no reply; they are asked again next run
+not_cached = 0      # questions BSGX_VISION=cache had no reply for; they went unanswered
 
 
 def _extract_json(text: str):
@@ -120,6 +129,7 @@ def cached_at(where: str, tag: str):
     if index.exists():
         cache = CACHE_DIR / "vision" / f"{index.read_text().strip()}.json"
         if cache.exists():
+            caches.note(index, cache)
             return _cached(cache)
     return MISSING
 
@@ -135,7 +145,12 @@ def ask_image(png: bytes, prompt: str, at: tuple[str, str] | None = None):
         if at:
             index.parent.mkdir(parents=True, exist_ok=True)
             index.write_text(key)
+        caches.note(cache, index)
         return _cached(cache)
+    if CACHE_ONLY:
+        global not_cached
+        not_cached += 1
+        return None
     cache.parent.mkdir(parents=True, exist_ok=True)
     with _slot():
         if BACKEND == "openrouter":
@@ -163,6 +178,7 @@ def ask_image(png: bytes, prompt: str, at: tuple[str, str] | None = None):
     if at:
         index.parent.mkdir(parents=True, exist_ok=True)
         index.write_text(key)
+    caches.note(cache, index)
     return parsed
 
 

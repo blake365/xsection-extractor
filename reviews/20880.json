@@ -1,0 +1,58 @@
+{
+ "version": 2,
+ "ngmdb_id": 20880,
+ "series": "Bulletin 1142-F",
+ "decisions": [
+  {
+   "ngmdb_id": 20880,
+   "sheet_sha256": "e5a9e2f5b6c0f0cce2bfbc0edfbc9ca16d09ee01f2baeb9918aebe38b80f0ee1",
+   "sheet_member": "plate-1.pdf",
+   "page": 0,
+   "label": "D",
+   "series": "Bulletin 1142-F",
+   "where": {
+    "frame_pt": [
+     1342.8,
+     3134.4,
+     1669.7,
+     3336.9
+    ]
+   },
+   "verdict": "reject",
+   "note": "poor unit finding in cross section.",
+   "corrections": {},
+   "seen": {
+    "status": "qa_review",
+    "r": 0.932,
+    "rmse_ft": 90.2,
+    "offset_m": 80.0,
+    "bias_ft": -21.9,
+    "ends": [
+     [
+      -118.11851,
+      48.0415
+     ],
+     [
+      -118.07111,
+      48.02329
+     ]
+    ]
+   },
+   "date": "2026-12-11",
+   "geology": {
+    "verdict": "reject",
+    "note": "shapes to not match units. black and white with pattern fills. lots of line patterns.",
+    "seen": {
+     "polygons": 5,
+     "named_share": 0.979,
+     "units": [
+      "Klg"
+     ]
+    },
+    "date": "2026-12-11",
+    "by": "blake365"
+   },
+   "by": "blake365"
+  }
+ ]
+}

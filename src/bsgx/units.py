@@ -344,7 +344,7 @@ def read_swatch_legend(page: pymupdf.Page, words: list, exclude: list[pymupdf.Re
                         continue
                     if sym not in entries:
                         entries[sym] = {"symbol": sym, "fill": fill, "name": name, "age": age, "description": None,
-                                        "source": f"vision:{vision.BACKEND}:{vision.MODEL}"}
+                                        "source": f"vision:{vision.READER}"}
                     elif entries[sym]["age"] is None and age:
                         entries[sym]["age"] = age     # the chart of units gives the age its description lacks
             heading = got["heading"] or heading

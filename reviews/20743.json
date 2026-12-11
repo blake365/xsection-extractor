@@ -1,0 +1,103 @@
+{
+ "version": 2,
+ "ngmdb_id": 20743,
+ "series": "Bulletin 1081-F",
+ "decisions": [
+  {
+   "ngmdb_id": 20743,
+   "sheet_sha256": "ce348b0804d849b724303a879e76cab66515897086a661d7f52f61fdc92f0b03",
+   "sheet_member": null,
+   "page": 0,
+   "label": "A",
+   "series": "Bulletin 1081-F",
+   "where": {
+    "frame_pt": [
+     222.0,
+     2188.3,
+     1565.0,
+     2410.1
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "names": [
+     {
+      "at": [
+       762.4,
+       2330.1
+      ],
+      "symbol": "Mb"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_pass",
+    "r": 0.995,
+    "rmse_ft": 154.1,
+    "offset_m": 40.0,
+    "bias_ft": -78.7,
+    "ends": [
+     [
+      -113.19131,
+      44.11133
+     ],
+     [
+      -112.82175,
+      44.13664
+     ]
+    ]
+   },
+   "date": "2026-12-11",
+   "by": "blake365"
+  },
+  {
+   "ngmdb_id": 20743,
+   "sheet_sha256": "ce348b0804d849b724303a879e76cab66515897086a661d7f52f61fdc92f0b03",
+   "sheet_member": null,
+   "page": 0,
+   "label": "B",
+   "series": "Bulletin 1081-F",
+   "where": {
+    "frame_pt": [
+     98.6,
+     2393.6,
+     1675.4,
+     2564.8
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "names": [
+     {
+      "at": [
+       1044.0,
+       2488.7
+      ],
+      "symbol": "Mb"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_review",
+    "r": 0.997,
+    "rmse_ft": 135.2,
+    "offset_m": 190.0,
+    "bias_ft": -1.6,
+    "ends": [
+     [
+      -113.22857,
+      44.04907
+     ],
+     [
+      -112.80265,
+      43.99779
+     ]
+    ]
+   },
+   "date": "2026-12-11",
+   "by": "blake365"
+  }
+ ]
+}

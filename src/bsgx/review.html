@@ -217,7 +217,7 @@ let map = null, markers = [];
 async function loadQueue(keep) {
   const q = await api("/api/queue");
   S.items = q.items.sort((a, b) => (ORDER[a.status] ?? 9) - (ORDER[b.status] ?? 9) || a.series.localeCompare(b.series) || a.label.localeCompare(b.label));
-  S.orphans = q.orphans; S.file = q.file;
+  S.orphans = q.orphans; S.file = q.file; S.reviewer = q.reviewer;
   drawFilters(); drawList();
   // a section's address is the page's with its key after the #
   const asked = decodeURIComponent(location.hash.slice(1));
@@ -257,8 +257,8 @@ function drawFilters() {
   $("#geof").onchange = e => { S.filter.geo = e.target.value; drawList(); };
   const done = S.items.filter(it => it.verdict).length;
   const withGeo = S.items.filter(it => it.geology.polygons > 0), gdone = withGeo.filter(it => it.geology.verdict).length;
-  $("#counts").textContent = `line: ${done} of ${S.items.length} decided · geology: ${gdone} of ${withGeo.length}` + (S.orphans.length ? ` · ${S.orphans.length} decision(s) with no section now` : "");
-  $("#counts").title = S.orphans.map(o => `${o.series} ${o.label}: ${o.verdict || "corrections"} (${o.date})`).join("\n");
+  $("#counts").textContent = `reviewing as ${S.reviewer} · line: ${done} of ${S.items.length} decided · geology: ${gdone} of ${withGeo.length}` + (S.orphans.length ? ` · ${S.orphans.length} decision(s) with no section now` : "");
+  $("#counts").title = S.orphans.map(o => `${o.series} ${o.label}: ${o.verdict || "corrections"} (${o.by || "?"}, ${o.date})`).join("\n");
 }
 function drawList() {
   const rows = visible();
@@ -313,7 +313,8 @@ function draw() {
     <h2>${esc(d.series)} ${esc(titleOf(d))} <span class="tag ${d.status}">${STATUS[d.status]}</span></h2>
     <div class="muted">${esc(d.title)} · ${d.year} · 1:${Number(d.scale).toLocaleString()} · line by ${esc(d.method || "nobody yet")} · surface by ${esc(d.surface_method || "?")}</div>
     ${d.reasons.length ? `<ul class="reasons">${d.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
-    ${d.stale ? `<p class="warn">Reviewed ${esc(d.date)} (${esc(d.given)}ed), but ${esc(d.stale)}. The verdict doesn't count until you save it again.</p>` : ""}
+    ${d.stale ? `<p class="warn">Reviewed ${esc(d.date)} by ${esc(d.by || "?")} (${esc(d.given)}ed), but ${esc(d.stale)}. The verdict doesn't count until you save it again.</p>` :
+      d.date ? `<p class="muted small">Last saved ${esc(d.date)} by ${esc(d.by || "?")}${d.given ? ` (${esc(d.given)}ed)` : ""}.</p>` : ""}
     ${d.pending ? `<p class="warn">Corrections are saved but this record was made without them. <button class="btn" id="recheck">Run the check now</button></p>` : ""}
     <section class="card">
       <h3>Land surface against 3DEP</h3>
@@ -480,7 +481,8 @@ function geoCard(d) {
   if (!v) return `<p class="muted">No drawing position in this record.</p>`;
   const has = v.polygons.length > 0;
   return `
-    ${g.stale ? `<p class="warn">Geology reviewed ${esc(g.date)} (${esc(g.given)}ed), but ${esc(g.stale)}. The verdict doesn't count until you save it again.</p>` : ""}
+    ${g.stale ? `<p class="warn">Geology reviewed ${esc(g.date)} by ${esc(g.by || "?")} (${esc(g.given)}ed), but ${esc(g.stale)}. The verdict doesn't count until you save it again.</p>` :
+      g.given ? `<p class="muted small">Geology ${esc(g.given)}ed ${esc(g.date)} by ${esc(g.by || "?")}.</p>` : ""}
     <div class="controls" style="margin:0 0 8px">
       ${has ? `<label>Fill <select id="gmode"><option value="unit">by unit</option><option value="legend">legend colour</option><option value="read">colour as read</option><option value="none">outlines only</option></select></label>
       <label>Opacity <input type="range" id="gop" min="0" max="100" value="${G.op}"></label>

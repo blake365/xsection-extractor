@@ -112,6 +112,8 @@ def check(
         raise SystemExit(f"vision usage limit: {e}\nNothing was recorded for this map; run it again after the reset.")
     if vision.failed_calls:
         print(f"{vision.failed_calls} vision call(s) got no reply; they are asked again on the next run")
+    if vision.not_cached:
+        print(f"{vision.not_cached} vision question(s) were not in the cache (BSGX_VISION=cache) and went unanswered")
     for r in recs:
         q, sc = r["qa"], r["scales"]
         print(f"{r['map']['series']} {r['label']}–{r['label']}′  {q['status']}: r={q['corr']:.3f} "
@@ -186,13 +188,19 @@ def review(
     port: int = typer.Option(8765, help="Port on 127.0.0.1."),
     browser: bool = typer.Option(True, "--open/--no-open", help="Open the page in a browser."),
     status: bool = typer.Option(False, "--status", help="Print the decisions and how they stand; don't serve."),
+    reviewer: str = typer.Option(None, "--reviewer",
+                                 help="Who is deciding (default BSGX_REVIEWER, else git's user.name)."),
 ):
     """Look at sections and decide on them: accept, reject, move the line, fix
     the heights, and judge the unit polygons laid over the drawing. Decisions
-    are kept in reviews/decisions.json."""
+    are kept in reviews/<ngmdb_id>.json, each saying who made it."""
+    import os
+
     from . import review as rv
     from . import reviewui
 
+    if reviewer:
+        os.environ["BSGX_REVIEWER"] = reviewer
     if not status:
         reviewui.serve(port, browser)
         return
@@ -208,15 +216,16 @@ def review(
         fixes = ", ".join(k for k in st["corrections"]) or "-"
         geo = st["geology"]
         print(f"{rec['map']['series'][:34]:34} {rec['label']:3} {rec['qa']['status']:11} "
-              f"{(st['verdict'] or ('(' + (e.get('verdict') or 'no verdict') + ')')):12} corrections: {fixes}"
+              f"{(st['verdict'] or ('(' + (e.get('verdict') or 'no verdict') + ')')):12} "
+              f"by {e.get('by') or '?'} {e.get('date')}  corrections: {fixes}"
               + (f"  geology: {geo['verdict'] or '(' + geo['given'] + ')'}" if geo["given"] else "")
               + (f"  STALE: {st['stale']}" if st["stale"] else "")
               + (f"  GEOLOGY STALE: {geo['stale']}" if geo["stale"] else ""))
     for e in entries:
         if id(e) not in matched:
             print(f"{(e.get('series') or '')[:34]:34} {e.get('label') or '?':3} no section at that place now "
-                  f"({e.get('verdict') or 'corrections only'}, {e.get('date')})")
-    print(f"{len(entries)} decision(s) in {rv.DECISIONS}")
+                  f"({e.get('verdict') or 'corrections only'}, by {e.get('by') or '?'}, {e.get('date')})")
+    print(f"{len(entries)} decision(s) in {rv.REVIEWS}/")
 
 
 @app.command()

@@ -1,0 +1,146 @@
+{
+ "version": 2,
+ "ngmdb_id": 20901,
+ "series": "Bulletin 1153",
+ "decisions": [
+  {
+   "ngmdb_id": 20901,
+   "sheet_sha256": "1694784d8df3c0f5fba9ea9927f4fec560dfc822ef9b4fe47cc812bbbddc7a09",
+   "sheet_member": "plate-2.pdf",
+   "page": 0,
+   "label": "B",
+   "series": "Bulletin 1153",
+   "where": {
+    "frame_pt": [
+     61.0,
+     337.6,
+     1324.1,
+     531.1
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "names": [
+     {
+      "at": [
+       475.6,
+       477.9
+      ],
+      "symbol": "Pwl"
+     },
+     {
+      "at": [
+       583.0,
+       442.5
+      ],
+      "symbol": "Pwl"
+     },
+     {
+      "at": [
+       723.2,
+       482.5
+      ],
+      "symbol": "PPwu"
+     },
+     {
+      "at": [
+       725.2,
+       456.3
+      ],
+      "symbol": "Ppm"
+     },
+     {
+      "at": [
+       734.4,
+       449.5
+      ],
+      "symbol": "Ppr"
+     },
+     {
+      "at": [
+       678.6,
+       459.7
+      ],
+      "symbol": "Ppr"
+     },
+     {
+      "at": [
+       663.2,
+       449.3
+      ],
+      "symbol": "Trdl"
+     },
+     {
+      "at": [
+       917.0,
+       460.5
+      ],
+      "symbol": "Pwl"
+     },
+     {
+      "at": [
+       151.6,
+       434.9
+      ],
+      "symbol": "Pwl"
+     },
+     {
+      "at": [
+       181.3,
+       457.9
+      ],
+      "symbol": "PPwu"
+     },
+     {
+      "at": [
+       300.3,
+       466.7
+      ],
+      "symbol": "Trdl"
+     },
+     {
+      "at": [
+       382.5,
+       467.0
+      ],
+      "symbol": "Ppr"
+     },
+     {
+      "at": [
+       400.6,
+       453.9
+      ],
+      "symbol": "Ppm"
+     },
+     {
+      "at": [
+       451.8,
+       461.7
+      ],
+      "symbol": "PPwu"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_review",
+    "r": 0.996,
+    "rmse_ft": 123.3,
+    "offset_m": 30.0,
+    "bias_ft": 108.4,
+    "ends": [
+     [
+      -111.24978,
+      42.60499
+     ],
+     [
+      -111.12715,
+      42.58177
+     ]
+    ]
+   },
+   "date": "2026-12-11",
+   "by": "blake365"
+  }
+ ]
+}

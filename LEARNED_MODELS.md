@@ -62,7 +62,7 @@ perception, geometry in code, 3DEP as the judge.
   `section.end_label_boxes`, `trace.trace_pt` and the map face's corners,
   so the labels build up with every map checked and nothing needs building
   for them now.
-- **A reviewer's lines** in `reviews/decisions.json` cover what the rules
+- **A reviewer's lines** in `reviews/<ngmdb_id>.json` cover what the rules
   missed.
 - **Passing sections skew easy.** They are the layouts the rules already
   read. A model trained on them alone learns what the pipeline already does.
