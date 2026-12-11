@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software or its data release, please cite it as below, and
+  show each section's Credit line, which cites the map it was read from.
+title: "xsection-extractor: cross sections from published geologic maps, as open data"
+type: software
+authors:
+  - name: "the xsection-extractor contributors"
+version: 0.1.0
+date-released: 2026-12-11
+license: MIT
+repository-code: "https://github.com/blake365/xsection-extractor"
+url: "https://github.com/blake365/xsection-extractor"
+abstract: >-
+  Reads the cross sections printed on published geologic maps and turns them
+  into data: each section's line on the ground, its vertical frame, and its
+  rock units as polygons in distance along the line and elevation, with the
+  map's own symbols, names and ages. Each section is checked against the USGS
+  3DEP elevation model along its line. Output is GeMS-aligned GeoPackage,
+  GeoJSON, JSON and PNG; the data release is CC-BY 4.0.
+keywords:
+  - geology
+  - geologic maps
+  - cross sections
+  - GeMS
+  - GeoPackage
+  - 3DEP
+  - NGMDB

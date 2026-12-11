@@ -5,7 +5,7 @@ through the ground along a line on the map, showing which rock unit lies where
 at depth. More than nine thousand maps of the United States carry them and, as far as
 we could find, nobody serves them as data. They exist only as drawings on PDFs.
 
-This project reads those drawings. For each section it works out:
+This project reads those drawings. For each section it tries to figure out:
 
 - where the section's line runs on the ground;
 - its vertical scale and where sea level is;
@@ -13,17 +13,38 @@ This project reads those drawings. For each section it works out:
   with the map's own symbol, name, age and description;
 - the faults and contacts between them.
 
-It then checks its own work against the ground. The top edge of a cross
-section is the land surface, so a section that has been placed and scaled
-correctly must match the USGS 3DEP elevation model along its line. A section
-that does not match is not released.
+It then checks its own work against the ground surface. A section that has been placed and scaled
+correctly must match the USGS 3DEP elevation model along its line. 
 
 The output is open data in open formats (GeoPackage, GeoJSON, JSON, PNG),
-aligned with the USGS Geologic Map Schema (GeMS). `SPEC.md` is the format.
+aligned with the USGS Geologic Map Schema (GeMS). [`SPEC.md`](SPEC.md) is the
+format.
 
-The code is the `bsgx` package. It was built for
-Backseat Geologist, an app that tells travellers about the geology they
-are passing, which wants to show what is under the road.
+The code is the `bsgx` package. It is being built for
+Backseat Geologist, but can have many more applications.
+
+## Get the data
+
+The data is attached to each
+[release](https://github.com/blake365/xsection-extractor/releases) as a zip.
+v0.1.0 holds 334 sections from 147 USGS maps. Unzipped, it is
+a folder per source map:
+
+```
+catalog.geojson               every section's line on the ground, with its QA status
+manifest.json                 what the release holds and what was held out, and why
+ngmdb-<id>/ngmdb-<id>.gpkg    the map's sections as a GeoPackage (GeMS-aligned)
+ngmdb-<id>/sections/*.json    one JSON record per section, the same content
+ngmdb-<id>/images/*.png       each section as printed, straightened, with a world file
+```
+
+Unit polygons are in meters along the section's line and meters of
+elevation; the line itself is in longitude and latitude. Every section
+carries a `Credit` line for its source map, to be shown wherever the section
+is. The format is a draft (`xsection/1.0-draft`) and section letters within
+a GeoPackage can change between releases, so join on `SectionUID`.
+[`DATA_QUALITY.md`](DATA_QUALITY.md) lists what is known to be wrong with
+the data.
 
 ## Examples
 
@@ -70,38 +91,42 @@ Measured on six sets of maps the pipeline was not built on (Moab, Death
 Valley, New Jersey and New York, the Great Smoky Mountains, the Missouri
 Ozarks, Leadville), each frozen before its first run. The first four have
 been worked on since; the last two have had their first fixes
-(`OZARKS_LEADVILLE_BASELINE.md` keeps the first-run numbers):
+([`OZARKS_LEADVILLE_BASELINE.md`](docs/baselines/OZARKS_LEADVILLE_BASELINE.md)
+keeps the first-run numbers):
 
 | | Sections | Share of printed |
 |---|---|---|
 | Printed on the maps, counted by eye | 220 | |
 | Drawing found and read | 188 | 85% |
-| Placed on the ground and checked: pass or review | 126 | 57% |
-| Pass | 62 | 28% |
+| Placed on the ground and checked: pass or review | 131 | 60% |
+| Pass | 63 | 29% |
 
 "Pass" means the section's surface matches 3DEP closely. "Review" means it
 matches well enough to be worth a person's look. Born-digital maps do much
 better than these averages and old scans worse. The baseline documents
-(`MOAB_BASELINE.md` and the others) list every section and why each failure
-failed; `FAILED_SECTIONS.md` and `DATA_QUALITY.md` keep the current account.
+([`docs/baselines/`](docs/baselines/)) list every section and why each
+failure failed; [`FAILED_SECTIONS.md`](FAILED_SECTIONS.md) and
+[`DATA_QUALITY.md`](DATA_QUALITY.md) keep the current account.
 We would rather publish these numbers than a demo that hides them.
 
-The current release holds 221 sections from 94 USGS maps (126 pass, 95
-review). Another 29 from state survey maps are extracted and held back (see
-below).
+The current release holds 334 sections from 147 USGS maps (183 pass,
+151 review). Another 29 from state survey maps are extracted and held
+back (see below).
 
 ## What is out there
 
-`CENSUS.md` counts every map in the National Geologic Map Database's MapView
+[`CENSUS.md`](CENSUS.md) counts every map in the National Geologic Map Database's MapView
 catalogue that carries a cross section, by state, publisher and series:
 9,454 maps at 1:250,000 or more detailed, 3,787 of them from the USGS and
-5,519 from state surveys. `census/` has a worklist for each state, one row
+5,519 from state surveys. [`census/`](census/) has a worklist for each state, one row
 per map.
 
 For 1,614 of the USGS maps the USGS Publications Warehouse lists a plate as
-an open file, and the worklists give its address. 219 maps have been run so
-far, Washington's 73 and Idaho's 58 among them (`states/WA.md`, `states/ID.md`). Most of the rest of the USGS maps are quadrangle maps whose full scan
-is behind a download form at NGMDB, which this project does not automate.
+an open file, and the worklists give its address. 281 maps have been run so
+far, among them every such map of Washington (73), Idaho (58) and Montana
+(62), a state at a time and newest first ([`states/`](states/)). Most of the
+rest of the USGS maps are quadrangle maps whose full scan is behind a
+download form at NGMDB, which this project does not automate.
 
 ## Sources, access and licences
 
@@ -111,7 +136,7 @@ The rules this project keeps:
   public download, with a User-Agent that says what we are. NGMDB's own sheet
   downloads sit behind a bot check; we do not automate past it.
 - **Every sheet has a recorded publisher and licence**
-  (`sources/sheets.json`). USGS work is in the public domain. State surveys'
+  ([`sources/sheets.json`](sources/sheets.json)). USGS work is in the public domain. State surveys'
   terms vary.
 - **Nothing is released from a sheet whose licence we have not verified.**
   Maps from three state surveys are in the test sets because they are the
@@ -123,7 +148,8 @@ The rules this project keeps:
   the authors' own words.
 
 If you publish geologic maps and would like your cross sections included,
-left out, or credited differently, please open an issue.
+left out, or credited differently, please
+[open an issue](https://github.com/blake365/xsection-extractor/issues).
 
 ## How it works
 
@@ -156,7 +182,15 @@ to the 3DEP check.
 
 ## Running it
 
-Needs Python 3.11 or later, [uv](https://docs.astral.sh/uv/) and Tesseract.
+Needs Python 3.11 or later, [uv](https://docs.astral.sh/uv/) and
+[Tesseract](https://github.com/tesseract-ocr/tesseract) on the PATH.
+
+The vision model is reached through the Claude Code CLI by default
+(`claude -p`, on your own account). Set `BSGX_VISION=openrouter` and
+`OPENROUTER_API_KEY` to use a model on OpenRouter instead
+(`BSGX_VISION_MODEL` picks it), or `BSGX_VISION=off` to run without one, in
+which case what only the model reads (folio strip labels, some legends and
+end letters on scans) is missed.
 
 ```bash
 uv sync
@@ -170,12 +204,13 @@ uv run bsgx release                     # build the open data release
 uv run bsgx review                      # the review page, on 127.0.0.1:8765
 ```
 
-Data (downloaded sheets, caches, outputs) lives in `~/bsg-cross/`, outside the
-repository. `CLAUDE.md` describes the code's layout; `PLAN.md` is the running
-log of what was tried and what happened; `LESSONS.md` is what went wrong along
-the way.
+Data (downloaded sheets, caches, outputs) lives in `~/bsg-cross/` (or
+`$BSGX_HOME`), outside the repository. [`CLAUDE.md`](CLAUDE.md) describes the
+code's layout; [`PLAN.md`](PLAN.md) is the running log of what was tried and
+what happened; [`LESSONS.md`](LESSONS.md) is what went wrong along the way.
 
 ## Licence
 
-Code: MIT (`LICENSE`). Released data: CC-BY 4.0, with each section's credit
-line. Source maps keep their publishers' terms.
+Code: MIT ([`LICENSE`](LICENSE)). Released data: CC-BY 4.0, with each
+section's credit line. Source maps keep their publishers' terms. To cite the
+project, see [`CITATION.cff`](CITATION.cff).

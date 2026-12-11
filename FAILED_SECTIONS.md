@@ -9,14 +9,16 @@ units on M-180 and on scans, bodies taken to the deeper axis, renders that
 don't depend on history;
 the first version of this file, at 3f22d4a, covered 11 failures). It covers
 the tuned areas (Glenwood, Asheville) and the Moab held-out maps; how Moab
-got from its baseline to here is in MOAB_BASELINE.md.
+got from its baseline to here is in docs/baselines/MOAB_BASELINE.md.
 Numbers come from `bsgx status` and the records in
 `~/bsg-cross/out/<ngmdb_id>/<sha16>/<label>.json`; each record has its QA plot
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 817 records, 216 pass, 167 need review, 268 have no trace and 166 fail
-(2026-12-10 at night: 88 of the fails were sections on a line laid by its
+Of 817 records, 217 pass, 167 need review, 268 have no trace and 165 fail
+(2026-12-11, every map rechecked: Bulletin 1042-A C, a fail, passes on the
+line a reviewer drew for it. Before that, 216, 167, 268 and 166 on
+2026-12-10 at night: 88 of the fails were sections on a line laid by its
 length or between two OCR letters, which the ground did not confirm, and
 are now sections with no line and say so. Before that, 821 records, 218,
 170, 179 and 254, with Montana's 62 maps in, which are in
@@ -37,10 +39,10 @@ on 2026-12-07 when a vision model began pointing out
 section drawings the plates' own words hadn't given (`section.add_located`):
 twelve more were found on Bulletin 863 and GMS-13, none placed correctly yet,
 and they are not diagnosed below. Death Valley's are in
-DEATHVALLEY_BASELINE.md, the New Jersey and New York set's in
-NJNY_BASELINE.md, the Great Smoky Mountains set's in
-SMOKIES_BASELINE.md and the Ozarks' and Leadville's in
-OZARKS_LEADVILLE_BASELINE.md, not here.
+docs/baselines/DEATHVALLEY_BASELINE.md, the New Jersey and New York set's in
+docs/baselines/NJNY_BASELINE.md, the Great Smoky Mountains set's in
+docs/baselines/SMOKIES_BASELINE.md and the Ozarks' and Leadville's in
+docs/baselines/OZARKS_LEADVILLE_BASELINE.md, not here.
 
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
@@ -48,11 +50,11 @@ OZARKS_LEADVILLE_BASELINE.md, not here.
 | Moab held-out (32 found of 33 printed and more on Bulletin 863 and 951) | 16 | 3 | 5 | 9 |
 | Death Valley held-out (26 found of 28 printed) | 5 | 15 | 3 | 3 |
 | New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 10 | 14 | 5 | 4 |
-| Great Smoky Mountains held-out (40 found of 63 printed; SMOKIES_BASELINE.md) | 6 | 15 | 16 | 12 |
-| Ozarks held-out (22 found of 22 printed, and 2 other drawings; OZARKS_LEADVILLE_BASELINE.md) | 14 | 6 | 0 | 4 |
+| Great Smoky Mountains held-out (40 found of 63 printed; docs/baselines/SMOKIES_BASELINE.md) | 6 | 15 | 16 | 12 |
+| Ozarks held-out (22 found of 22 printed, and 2 other drawings; docs/baselines/OZARKS_LEADVILLE_BASELINE.md) | 14 | 6 | 0 | 4 |
 | Leadville held-out (39 found of 40 printed) | 12 | 15 | 3 | 9 |
-| Washington, a state run, 73 maps (193 found; states/WA.md) | 71 | 29 | 33 | 60 |
-| Idaho, a state run, 58 maps (170 found; states/ID.md) | 29 | 25 | 64 | 52 |
+| Washington, a state run, 73 maps (188 found; states/WA.md) | 71 | 29 | 45 | 43 |
+| Idaho, a state run, 58 maps (213 found; states/ID.md) | 31 | 29 | 113 | 40 |
 
 Three of these moved on a line a reviewer drew (2026-12-08): PP 413 D (Death
 Valley) and PP 349-B B (Smokies) from fail to review, and Bulletin 908 B

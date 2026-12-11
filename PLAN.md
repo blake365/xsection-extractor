@@ -2541,3 +2541,48 @@ other reviewers to.
   (12, his to say which age), `Trdl` (2, Triassic `TRdl` to be typed).
 - Core set rechecked with the maps that have names: 0 of 167 sections
   changed, 10.5 min (the recheck counts units, not their spelling).
+
+### 2026-12-11 (night): ready for a public repository; release v0.1.0
+
+Blake: get the repository ready for a GitHub release. His answers: the
+repository is `xsection-extractor`; the data goes up as a v0.1.0 release
+asset; the baseline records move out of the root; his name stays in the
+documents.
+
+- **Every map rechecked** at f72fc51: 1 of 817 sections changed, 84.6 min,
+  no check failed or reached the limit. Bulletin 1081-F A went from 1 unit
+  to 2 on a reviewer's name (`Mb`) added on the review page during the run,
+  committed on its own (2880428). 817 records: 217 pass, 167 review, 165
+  fail, 268 untraced; Bulletin 1042-A C moved from fail to pass on the line
+  a reviewer drew for it.
+- **Release at 2880428, built with nothing uncommitted: 334 public sections
+  from 147 USGS sources, 183 pass and 151 review** (it was 334 from 147,
+  182 and 152). Out: Bulletin 1142-F D, rejected by a reviewer. In:
+  Bulletin 1042-A C, accepted. 1042-A B and C are the first sections with
+  a `ReviewStatus` (`accepted`). Held out: 29 unverified, 18 with no unit,
+  PP 292's two Bs. Local build 381 from 173 (216 pass, 165 review).
+- **Brought up to date for the public**: `README.md` (release counts; the
+  held-out table at 63 pass and 131 pass or review of 220 printed, which
+  had said 62 and 126 since 2026-12-08; Montana among the states run; a
+  "Get the data" section; how to set up the vision model; links to the
+  documents), `DATA_QUALITY.md` (the per-section table and header
+  remeasured, the held-out list, notes on the Idaho and Montana rows),
+  `FAILED_SECTIONS.md` (counts; the Washington and Idaho rows, which
+  predated the lines the ground did not confirm becoming no line) and
+  `examples/` (only the commit in their records changed). Blake's own
+  edits to the README's opening are kept.
+- **The five baseline records are in `docs/baselines/`.** README and
+  `FAILED_SECTIONS.md` point there; their mentions in this log are left as
+  they were written.
+- `CITATION.cff` (authors as in `LICENSE`), `pyproject.toml` with its
+  README and the repository's URLs (github.com/blake365/xsection-extractor),
+  `.env` ignored.
+- **The release asset**: `~/bsg-cross/dist/xsection-extractor-data-v0.1.0.zip`
+  (229 MB, 1,151 files and a short README with the licence and links;
+  SHA-256 in the `.sha256` beside it) and the release notes,
+  `~/bsg-cross/dist/RELEASE_NOTES-v0.1.0.md`.
+
+Not done, and Blake's: creating the repository on GitHub, pushing, and
+creating the v0.1.0 release with the zip. Still stale in the public
+documents: the numbered issues of `DATA_QUALITY.md` and the diagnoses of
+`FAILED_SECTIONS.md`, each dated where it was measured.
