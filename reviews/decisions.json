@@ -110,6 +110,1027 @@
    "date": "2026-12-08"
   },
   {
+   "ngmdb_id": 20574,
+   "sheet_sha256": "c2f4863e34e59705657bd4675ab4aedc70a60d33fef5c1217e8b467befa7494e",
+   "sheet_member": "plate-1_south.pdf",
+   "page": 0,
+   "label": "A",
+   "series": "Bulletin 1026",
+   "where": {
+    "frame_pt": [
+     1060.0,
+     1512.0,
+     2596.8,
+     1695.3
+    ]
+   },
+   "verdict": "reject",
+   "note": "corrected line on map, top of section not extracted properly",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -107.865291,
+      45.261088
+     ],
+     [
+      -108.080141,
+      45.230668
+     ],
+     [
+      -108.297533,
+      45.246809
+     ]
+    ]
+   },
+   "seen": {
+    "status": "qa_fail",
+    "r": 0.101,
+    "rmse_ft": 3906.8,
+    "offset_m": 800.0,
+    "bias_ft": -2439.8,
+    "ends": [
+     [
+      -107.86529,
+      45.26109
+     ],
+     [
+      -108.29753,
+      45.24681
+     ]
+    ]
+   },
+   "date": "2026-12-11"
+  },
+  {
+   "ngmdb_id": 20574,
+   "sheet_sha256": "c2f4863e34e59705657bd4675ab4aedc70a60d33fef5c1217e8b467befa7494e",
+   "sheet_member": "plate-1_south.pdf",
+   "page": 0,
+   "label": "B",
+   "series": "Bulletin 1026",
+   "where": {
+    "frame_pt": [
+     1097.9,
+     1736.0,
+     2592.0,
+     1935.2
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -107.86558,
+      45.219704
+     ],
+     [
+      -107.776161,
+      45.273371
+     ],
+     [
+      -107.726471,
+      45.279828
+     ],
+     [
+      -107.644192,
+      45.2899
+     ],
+     [
+      -107.598354,
+      45.295511
+     ],
+     [
+      -107.509219,
+      45.306141
+     ],
+     [
+      -107.480844,
+      45.309612
+     ]
+    ]
+   },
+   "seen": {
+    "status": "qa_fail",
+    "r": 0.636,
+    "rmse_ft": 341.8,
+    "offset_m": -790.0,
+    "bias_ft": -307.4,
+    "ends": [
+     [
+      -107.86558,
+      45.2197
+     ],
+     [
+      -107.48084,
+      45.30961
+     ]
+    ]
+   },
+   "date": "2026-12-11"
+  },
+  {
+   "ngmdb_id": 20574,
+   "sheet_sha256": "cfe2eea9e1787c67ca1f2b868f8d3b991aa61e56a1f3c67fb58bf70a9e7f76fb",
+   "sheet_member": "plate-5.pdf",
+   "page": 0,
+   "label": "A",
+   "series": "Bulletin 1026",
+   "where": {
+    "frame_pt": [
+     94.6,
+     25.0,
+     902.2,
+     347.9
+    ]
+   },
+   "verdict": "reject",
+   "note": "no geo reference possible",
+   "corrections": {},
+   "seen": {
+    "status": "needs_trace",
+    "r": null,
+    "rmse_ft": null,
+    "offset_m": null,
+    "bias_ft": null,
+    "ends": null
+   },
+   "date": "2026-12-11"
+  },
+  {
+   "ngmdb_id": 20582,
+   "sheet_sha256": "a1f6b6afcbdf2af2e334fbbeeb8f66d45e43eb5ff3e88a782be604a6da0fd034",
+   "sheet_member": "plate-45_north.pdf",
+   "page": 0,
+   "label": "A",
+   "series": "Bulletin 1027-J",
+   "where": {
+    "frame_pt": [
+     567.5,
+     2338.4,
+     2447.6,
+     2485.2
+    ]
+   },
+   "verdict": "reject",
+   "note": "No section of this map has a georeference",
+   "corrections": {},
+   "seen": {
+    "status": "needs_trace",
+    "r": null,
+    "rmse_ft": null,
+    "offset_m": null,
+    "bias_ft": null,
+    "ends": null
+   },
+   "date": "2026-12-11"
+  },
+  {
+   "ngmdb_id": 20583,
+   "sheet_sha256": "23d89b629d6b80fa5f7f56afc274ce09fbb9af73c291ab14120218f3521be76a",
+   "sheet_member": "plate-48.pdf",
+   "page": 0,
+   "label": "A",
+   "series": "Bulletin 1027-M",
+   "where": {
+    "frame_pt": [
+     317.3,
+     1289.2,
+     1517.0,
+     1432.0
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -115.376902,
+      47.254435
+     ],
+     [
+      -115.29584,
+      47.486951
+     ]
+    ],
+    "names": [
+     {
+      "at": [
+       1166.9,
+       1382.8
+      ],
+      "symbol": "pCrb"
+     },
+     {
+      "at": [
+       1450.2,
+       1383.0
+      ],
+      "symbol": "pCrb"
+     },
+     {
+      "at": [
+       794.2,
+       1383.3
+      ],
+      "symbol": "pCrb"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_review",
+    "r": 0.952,
+    "rmse_ft": 352.3,
+    "offset_m": 500.0,
+    "bias_ft": 217.1,
+    "ends": [
+     [
+      -115.3769,
+      47.25444
+     ],
+     [
+      -115.29584,
+      47.48695
+     ]
+    ]
+   },
+   "date": "2026-12-11"
+  },
+  {
+   "ngmdb_id": 20586,
+   "sheet_sha256": "ceb1415aa7824c1fb0104b6acab1f45090705e26b06f45ae8e89302b2752d434",
+   "sheet_member": "plate-57.pdf",
+   "page": 0,
+   "label": "A",
+   "series": "Bulletin 1027-P",
+   "where": {
+    "frame_pt": [
+     115.7,
+     884.8,
+     967.2,
+     1058.0
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -116.011695,
+      47.661416
+     ],
+     [
+      -115.763736,
+      47.704943
+     ],
+     [
+      -115.763736,
+      47.704925
+     ]
+    ],
+    "names": [
+     {
+      "at": [
+       675.7,
+       1001.9
+      ],
+      "symbol": "pCpu"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_fail",
+    "r": 0.488,
+    "rmse_ft": 951.6,
+    "offset_m": 800.0,
+    "bias_ft": -451.7,
+    "ends": [
+     [
+      -116.0117,
+      47.66142
+     ],
+     [
+      -115.76374,
+      47.70493
+     ]
+    ]
+   },
+   "date": "2026-12-11"
+  },
+  {
+   "ngmdb_id": 20631,
+   "sheet_sha256": "b1457bf2703d4be7a46bd67ff4849520eb4956f7197d7b17e6e497c7ad58d288",
+   "sheet_member": "plate-1.pdf",
+   "page": 0,
+   "label": "B",
+   "series": "Bulletin 1042-A",
+   "where": {
+    "frame_pt": [
+     292.6,
+     1856.4,
+     1447.2,
+     2017.4
+    ]
+   },
+   "verdict": "accept",
+   "note": "",
+   "corrections": {
+    "names": [
+     {
+      "at": [
+       641.1,
+       1914.7
+      ],
+      "symbol": "TRta"
+     },
+     {
+      "at": [
+       526.3,
+       1945.4
+      ],
+      "symbol": "Ppr"
+     },
+     {
+      "at": [
+       340.5,
+       1964.8
+      ],
+      "symbol": "Mb"
+     },
+     {
+      "at": [
+       342.4,
+       1924.5
+      ],
+      "symbol": "PPwu"
+     },
+     {
+      "at": [
+       445.8,
+       1944.8
+      ],
+      "symbol": "PPwu"
+     },
+     {
+      "at": [
+       512.3,
+       1947.2
+      ],
+      "symbol": "Pps"
+     },
+     {
+      "at": [
+       381.7,
+       1907.3
+      ],
+      "symbol": "Ppr"
+     },
+     {
+      "at": [
+       367.7,
+       1915.1
+      ],
+      "symbol": "Pps"
+     },
+     {
+      "at": [
+       958.7,
+       1929.4
+      ],
+      "symbol": "TRta"
+     },
+     {
+      "at": [
+       1113.2,
+       1935.7
+      ],
+      "symbol": "PPwu"
+     },
+     {
+      "at": [
+       1286.0,
+       1938.2
+      ],
+      "symbol": "Pps"
+     },
+     {
+      "at": [
+       1390.8,
+       1964.9
+      ],
+      "symbol": "PPwu"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_pass",
+    "r": 0.986,
+    "rmse_ft": 53.4,
+    "offset_m": -10.0,
+    "bias_ft": 18.7,
+    "ends": [
+     [
+      -111.50049,
+      42.6924
+     ],
+     [
+      -111.38822,
+      42.70905
+     ]
+    ]
+   },
+   "date": "2026-12-11"
+  },
+  {
+   "ngmdb_id": 20631,
+   "sheet_sha256": "b1457bf2703d4be7a46bd67ff4849520eb4956f7197d7b17e6e497c7ad58d288",
+   "sheet_member": "plate-1.pdf",
+   "page": 0,
+   "label": "C",
+   "series": "Bulletin 1042-A",
+   "where": {
+    "frame_pt": [
+     184.8,
+     1994.0,
+     871.7,
+     2158.4
+    ]
+   },
+   "verdict": "accept",
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -111.488009,
+      42.64221
+     ],
+     [
+      -111.425616,
+      42.658778
+     ]
+    ],
+    "names": [
+     {
+      "at": [
+       297.9,
+       2098.8
+      ],
+      "symbol": "Mb"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_pass",
+    "r": 0.994,
+    "rmse_ft": 53.7,
+    "offset_m": 0.0,
+    "bias_ft": 45.9,
+    "ends": [
+     [
+      -111.48801,
+      42.64221
+     ],
+     [
+      -111.42562,
+      42.65878
+     ]
+    ]
+   },
+   "date": "2026-12-11"
+  },
+  {
+   "ngmdb_id": 20639,
+   "sheet_sha256": "9b9ee6efd204dcdbba444664152ef5fd0fb6698b631bf903c5e39b8f4c5345c4",
+   "sheet_member": null,
+   "page": 0,
+   "label": "B",
+   "series": "Bulletin 1042-N",
+   "where": {
+    "frame_pt": [
+     115.2,
+     347.2,
+     516.0,
+     471.3
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -111.574029,
+      46.033952
+     ],
+     [
+      -111.534128,
+      46.034205
+     ],
+     [
+      -111.499077,
+      46.019805
+     ]
+    ],
+    "names": [
+     {
+      "at": [
+       383.6,
+       410.4
+      ],
+      "symbol": "Cw"
+     },
+     {
+      "at": [
+       130.7,
+       422.3
+      ],
+      "symbol": "Dj"
+     },
+     {
+      "at": [
+       168.5,
+       418.7
+      ],
+      "symbol": "Dj"
+     },
+     {
+      "at": [
+       228.7,
+       418.3
+      ],
+      "symbol": "Cm"
+     },
+     {
+      "at": [
+       261.0,
+       417.4
+      ],
+      "symbol": "Cw"
+     },
+     {
+      "at": [
+       228.3,
+       426.4
+      ],
+      "symbol": "Cw"
+     },
+     {
+      "at": [
+       215.3,
+       430.6
+      ],
+      "symbol": "Cw"
+     },
+     {
+      "at": [
+       273.5,
+       415.9
+      ],
+      "symbol": "Cw"
+     },
+     {
+      "at": [
+       185.2,
+       415.8
+      ],
+      "symbol": "DC"
+     },
+     {
+      "at": [
+       172.9,
+       420.6
+      ],
+      "symbol": "DC"
+     },
+     {
+      "at": [
+       159.6,
+       426.7
+      ],
+      "symbol": "DC"
+     },
+     {
+      "at": [
+       149.1,
+       425.6
+      ],
+      "symbol": "Dj"
+     },
+     {
+      "at": [
+       429.0,
+       421.7
+      ],
+      "symbol": "Cw"
+     },
+     {
+      "at": [
+       478.4,
+       412.1
+      ],
+      "symbol": "Cm"
+     },
+     {
+      "at": [
+       474.7,
+       421.8
+      ],
+      "symbol": "Cw"
+     },
+     {
+      "at": [
+       476.9,
+       427.4
+      ],
+      "symbol": "Cf"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_review",
+    "r": 0.985,
+    "rmse_ft": 59.8,
+    "offset_m": 210.0,
+    "bias_ft": -66.6,
+    "ends": [
+     [
+      -111.57403,
+      46.03395
+     ],
+     [
+      -111.49908,
+      46.0198
+     ]
+    ]
+   },
+   "date": "2026-12-11"
+  },
+  {
+   "ngmdb_id": 20743,
+   "sheet_sha256": "ce348b0804d849b724303a879e76cab66515897086a661d7f52f61fdc92f0b03",
+   "sheet_member": null,
+   "page": 0,
+   "label": "B",
+   "series": "Bulletin 1081-F",
+   "where": {
+    "frame_pt": [
+     98.6,
+     2393.6,
+     1675.4,
+     2564.8
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "names": [
+     {
+      "at": [
+       1044.0,
+       2488.7
+      ],
+      "symbol": "Mb"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_review",
+    "r": 0.997,
+    "rmse_ft": 135.2,
+    "offset_m": 190.0,
+    "bias_ft": -1.6,
+    "ends": [
+     [
+      -113.22857,
+      44.04907
+     ],
+     [
+      -112.80265,
+      43.99779
+     ]
+    ]
+   },
+   "date": "2026-12-11"
+  },
+  {
+   "ngmdb_id": 20875,
+   "sheet_sha256": "bb96c7a18579d94645a47175e99e42ae3f048a3772ffe58f8c7b88859981bb0a",
+   "sheet_member": "plate-1.pdf",
+   "page": 0,
+   "label": "A",
+   "series": "Bulletin 1142-A",
+   "where": {
+    "frame_pt": [
+     114.3,
+     1870.6,
+     1620.0,
+     2070.3
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "line_lonlat": [
+     [
+      -116.365489,
+      47.37495
+     ],
+     [
+      -116.251545,
+      47.457837
+     ]
+    ],
+    "names": [
+     {
+      "at": [
+       1188.9,
+       1978.5
+      ],
+      "symbol": "pCr"
+     },
+     {
+      "at": [
+       1340.6,
+       2022.9
+      ],
+      "symbol": "pCb"
+     },
+     {
+      "at": [
+       1518.0,
+       2028.6
+      ],
+      "symbol": "pCp"
+     },
+     {
+      "at": [
+       929.9,
+       1978.3
+      ],
+      "symbol": "pCr"
+     },
+     {
+      "at": [
+       767.1,
+       1970.1
+      ],
+      "symbol": "pCs"
+     },
+     {
+      "at": [
+       602.9,
+       1962.2
+      ],
+      "symbol": "pCw"
+     },
+     {
+      "at": [
+       225.7,
+       2006.0
+      ],
+      "symbol": "pCs"
+     },
+     {
+      "at": [
+       164.9,
+       1967.6
+      ],
+      "symbol": "pCr"
+     },
+     {
+      "at": [
+       128.5,
+       1940.1
+      ],
+      "symbol": "pCs"
+     },
+     {
+      "at": [
+       175.7,
+       2004.7
+      ],
+      "symbol": "pCb"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_review",
+    "r": 0.997,
+    "rmse_ft": 175.3,
+    "offset_m": 0.0,
+    "bias_ft": 159.5,
+    "ends": [
+     [
+      -116.36549,
+      47.37495
+     ],
+     [
+      -116.25154,
+      47.45784
+     ]
+    ]
+   },
+   "date": "2026-12-11",
+   "geology": {
+    "verdict": null,
+    "note": "units missing",
+    "seen": {
+     "polygons": 29,
+     "named_share": 0.248,
+     "units": [
+      "Qal"
+     ]
+    },
+    "date": "2026-12-11"
+   }
+  },
+  {
+   "ngmdb_id": 20880,
+   "sheet_sha256": "e5a9e2f5b6c0f0cce2bfbc0edfbc9ca16d09ee01f2baeb9918aebe38b80f0ee1",
+   "sheet_member": "plate-1.pdf",
+   "page": 0,
+   "label": "D",
+   "series": "Bulletin 1142-F",
+   "where": {
+    "frame_pt": [
+     1342.8,
+     3134.4,
+     1669.7,
+     3336.9
+    ]
+   },
+   "verdict": "reject",
+   "note": "poor unit finding in cross section.",
+   "corrections": {},
+   "seen": {
+    "status": "qa_review",
+    "r": 0.932,
+    "rmse_ft": 90.2,
+    "offset_m": 80.0,
+    "bias_ft": -21.9,
+    "ends": [
+     [
+      -118.11851,
+      48.0415
+     ],
+     [
+      -118.07111,
+      48.02329
+     ]
+    ]
+   },
+   "date": "2026-12-11",
+   "geology": {
+    "verdict": "reject",
+    "note": "shapes to not match units. black and white with pattern fills. lots of line patterns.",
+    "seen": {
+     "polygons": 5,
+     "named_share": 0.979,
+     "units": [
+      "Klg"
+     ]
+    },
+    "date": "2026-12-11"
+   }
+  },
+  {
+   "ngmdb_id": 20901,
+   "sheet_sha256": "1694784d8df3c0f5fba9ea9927f4fec560dfc822ef9b4fe47cc812bbbddc7a09",
+   "sheet_member": "plate-2.pdf",
+   "page": 0,
+   "label": "B",
+   "series": "Bulletin 1153",
+   "where": {
+    "frame_pt": [
+     61.0,
+     337.6,
+     1324.1,
+     531.1
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "names": [
+     {
+      "at": [
+       475.6,
+       477.9
+      ],
+      "symbol": "Pwl"
+     },
+     {
+      "at": [
+       583.0,
+       442.5
+      ],
+      "symbol": "Pwl"
+     },
+     {
+      "at": [
+       723.2,
+       482.5
+      ],
+      "symbol": "PPwu"
+     },
+     {
+      "at": [
+       725.2,
+       456.3
+      ],
+      "symbol": "Ppm"
+     },
+     {
+      "at": [
+       734.4,
+       449.5
+      ],
+      "symbol": "Ppr"
+     },
+     {
+      "at": [
+       678.6,
+       459.7
+      ],
+      "symbol": "Ppr"
+     },
+     {
+      "at": [
+       663.2,
+       449.3
+      ],
+      "symbol": "Trdl"
+     },
+     {
+      "at": [
+       917.0,
+       460.5
+      ],
+      "symbol": "Pwl"
+     },
+     {
+      "at": [
+       151.6,
+       434.9
+      ],
+      "symbol": "Pwl"
+     },
+     {
+      "at": [
+       181.3,
+       457.9
+      ],
+      "symbol": "PPwu"
+     },
+     {
+      "at": [
+       300.3,
+       466.7
+      ],
+      "symbol": "Trdl"
+     },
+     {
+      "at": [
+       382.5,
+       467.0
+      ],
+      "symbol": "Ppr"
+     },
+     {
+      "at": [
+       400.6,
+       453.9
+      ],
+      "symbol": "Ppm"
+     },
+     {
+      "at": [
+       451.8,
+       461.7
+      ],
+      "symbol": "PPwu"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_review",
+    "r": 0.996,
+    "rmse_ft": 123.3,
+    "offset_m": 30.0,
+    "bias_ft": 108.4,
+    "ends": [
+     [
+      -111.24978,
+      42.60499
+     ],
+     [
+      -111.12715,
+      42.58177
+     ]
+    ]
+   },
+   "date": "2026-12-11"
+  },
+  {
    "ngmdb_id": 21089,
    "sheet_sha256": "5e02e8a9d3d12d69d4b9679dd09812e17a042cb99892a18b6274bd40ad38092f",
    "sheet_member": "plate-2.pdf",
