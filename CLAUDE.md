@@ -118,7 +118,11 @@ plates, and a reviewer can add a unit the legend lacks, correct one or drop
 one that is no unit; that is the map's (`maps` in the file, not an entry's),
 `check` lays it over every legend it reads for the map, and saving it checks
 the whole map. A unit given a colour names the map's polygons of that colour
-as a printed swatch does. The terminal the page runs in says what it is
+as a printed swatch does. A reviewer can also place a map by hand: pairs of
+points on one plate and on the base map (`placement` on the map's entry),
+three at least; `check` georeferences that plate by their best affine fit in
+place of the search for its face, and the lines found on it say so
+(`+map_placed`). The terminal the page runs in says what it is
 doing, the checks' output with it. Shapes can't be edited yet:
 PLAN.md has the steps (lines, then vertices).
 

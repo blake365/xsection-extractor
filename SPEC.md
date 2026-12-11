@@ -609,7 +609,9 @@ map's edge, `+oriented by elevation` when the A/A′ order came from 3DEP, and
 `+part of line by elevation` when the drawing is 1% to 15% shorter than the
 line found on the map and was laid at its own length along the part of it
 where it fits 3DEP best, at an end or between the ends (the section line in
-the release is then that part). That is done where the drawing fits there
+the release is then that part), and `+map placed by a reviewer` when the map
+the line was found on was georeferenced by a person's points (§10.5) and
+not by its neatline or labels. That is done where the drawing fits there
 no worse than stretched over the whole line, and the fit reaches the review
 correlation.
 `line drawn by a reviewer` is a line a person placed on a map in place of
@@ -727,6 +729,14 @@ an entry, or drop one that is not a unit (a map symbol read as one). Such
 an entry is a DMU row like any other, with `LegendReader` `reviewer`, and a
 swatch colour given this way names the map's polygons of that colour as a
 printed swatch does.
+
+A reviewer can place a map the pipeline could not georeference, or
+georeference it again: points on one plate, each paired with the place it
+is on a base map in NAD83, three at least. The plate's page is mapped to the
+ground by the affine transformation that fits those points best, and the
+lines found on that plate are placed by it (`GeoreferenceMethod` with
+`+map placed by a reviewer`). A folio's strips are placed by their own
+sheets and not by this.
 The QA numbers are always those of the section as released, corrections
 included.
 

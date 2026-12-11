@@ -1228,7 +1228,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         conn.commit()
     plates = load_plates(conn, ngmdb_id, bounds, m["scale"], log=log)
     fixes = review.load()
-    legend_fix = review.legend_corrections(review.map_entry(review.load_maps(), ngmdb_id))
+    map_fix = review.map_entry(review.load_maps(), ngmdb_id)
+    legend_fix = review.legend_corrections(map_fix)
+    placed_map = review.map_placement(map_fix)      # a plate georeferenced by a reviewer's points
+    if placed_map:
+        log(f"{placed_map['plate']}: placed by a reviewer ({len(placed_map['points'])} points)")
     if legend_fix:
         log("legend corrected by a reviewer: " + "; ".join(
             f"{f['was']} dropped" if f.get("drop") else
@@ -1469,6 +1473,10 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             tpl, tpts, tmethod, tscore = trace
             key = id(tpl)
             mid = list(LineString(tpts).interpolate(0.5, normalized=True).coords[0])
+            if key not in faces and placed_map and tpl.name == placed_map["plate"]:
+                # The reviewer's placement in place of the search for a face (SPEC.md §10.5).
+                faces[key] = review.placement_face(placed_map, tpl.page.rect)
+                log(f"  {tpl.name}: {faces[key]['source']}")
             if key not in faces:
                 face_bounds = bounds
                 faces[key] = _face(tpl, bounds, m["scale"], printed_frames(found, tpl), inside=[mid])
@@ -1593,9 +1601,13 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     clipped.geom_type == "LineString" and clipped.length < line.length - 1:
                 tpts = [list(xy) for xy in clipped.coords]
                 tmethod = f"{tmethod}+clipped"
-            epsg, datum_note = detect_datum(" ".join(w[4] for w in tpl.words))
-            if epsg is None:
-                epsg, datum_note = 4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)"
+            if face.get("method") == "reviewer_placement":
+                tmethod = f"{tmethod}+map_placed"
+                epsg, datum_note = 4269, "map placed by a reviewer on a NAD83 base map"
+            else:
+                epsg, datum_note = detect_datum(" ".join(w[4] for w in tpl.words))
+                if epsg is None:
+                    epsg, datum_note = 4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)"
 
         ax = axis_from_dict(s["axis"])
         surf = np.array(s["surface_pt"], dtype=float)

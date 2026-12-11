@@ -277,12 +277,30 @@ def remembered(ngmdb_id: int) -> dict | None:
     return _remembered[ngmdb_id]
 
 
+def _placed(rec: dict) -> dict | None:
+    """The map as a reviewer placed it (review.placement_face), as a georeference."""
+    placement = review.map_placement(review.map_entry(review.load_maps(), rec["ngmdb_id"]))
+    if not placement:
+        return None
+    with _render:
+        pl = next((p for p in plates_of(rec["ngmdb_id"]) if p.name == placement["plate"]), None)
+    if pl is None:
+        return None
+    face = review.placement_face(placement, pl.page.rect)
+    return {"plate": placement["plate"], "corners_pt": face["corners_pt"], "corners_lonlat": face["corners_lonlat"],
+            "bounds": rec.get("bounds") or {}, "epsg": 4269, "label": None, "from": "placement"}
+
+
 def _georeference(rec: dict, recs: dict) -> dict | None:
-    """What places this section's map: its own georeference, or failing that
-    a sister section's on the same map (a section with no line, or one whose
-    line a reviewer drew, has none of its own), or failing that the map's as
-    last seen (`remember`). `from` says which: None for its own, a sister's
-    letter, or "before" for the one remembered."""
+    """What places this section's map: a reviewer's placement of it, which is
+    their word on it; else its own georeference, or failing that a sister
+    section's on the same map (a section with no line, or one whose line a
+    reviewer drew, has none of its own), or failing that the map's as last
+    seen (`remember`). `from` says which: "placement", None for its own, a
+    sister's letter, or "before" for the one remembered."""
+    placed = _placed(rec)
+    if placed:
+        return placed
     if _has_georeference(rec):
         return _georef_of(rec) | {"from": None}
     best = _best_sister([r for r in recs.values() if r["ngmdb_id"] == rec["ngmdb_id"]])
@@ -702,6 +720,9 @@ def detail(rec: dict, entries: list, areas: dict, recs: dict) -> dict:
         "names": names_shown(rec, entry),
         # every unit of the map's legend, to name a polygon from (records made before 2026-12-10 lack it)
         "legend": rec.get("legend"),
+        # the map as a reviewer placed it by hand, if they have
+        "placement": review.map_placement(review.map_entry(review.load_maps(), rec["ngmdb_id"])),
+        "corners_nad83": corners_nad83(rec, recs),
     } | legend_state(rec)
 
 
@@ -730,7 +751,27 @@ def plate_list(ngmdb_id: int) -> list[dict]:
     """The map's plates, to read its legend from."""
     with _render:
         pls = plates_of(ngmdb_id)
-    return [{"name": p.name, "w": round(p.page.rect.width), "h": round(p.page.rect.height)} for p in pls]
+    return [{"name": p.name, "x0": p.page.rect.x0, "y0": p.page.rect.y0, "w": p.page.rect.width, "h": p.page.rect.height}
+            for p in pls]
+
+
+def corners_nad83(rec: dict, recs: dict) -> dict | None:
+    """Where a quadrangle's corners are in NAD83, for a reviewer placing it by
+    hand: its bounds, where they lie on the 7.5′ grid (7.5′ and 15′ quads;
+    elsewhere bounds are a box round an irregular map, not its corners), in
+    the datum the pipeline read for the map (NAD27 where it says nothing; a
+    line drawn by a reviewer says nothing of the map's)."""
+    from .georef import to_nad83
+
+    b = rec.get("bounds") or _bounds(rec)
+    if not b or any(abs(b[k] * 8 - round(b[k] * 8)) > 0.008 for k in ("north", "south", "east", "west")):
+        return None
+    read = [r for r in recs.values() if r["ngmdb_id"] == rec["ngmdb_id"] and (r.get("datum") or {}).get("epsg")
+            and "reviewer" not in ((r.get("trace") or {}).get("method") or "").split("+")]
+    epsg = (read[0]["datum"]["epsg"] if read else None) or (remembered(rec["ngmdb_id"]) or {}).get("epsg") or 4267
+    lon, lat, _ = to_nad83(np.array([b["west"], b["east"], b["east"], b["west"]]),
+                           np.array([b["north"], b["north"], b["south"], b["south"]]), epsg)
+    return {c: [round(float(x), 6), round(float(y), 6)] for c, x, y in zip(("nw", "ne", "se", "sw"), lon, lat)}
 
 
 def _bounds(rec: dict) -> dict | None:
@@ -956,6 +997,21 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/recheck":
                 remember(recs)
                 return self._json({"job": start_check(rec)})
+            if url.path == "/api/place":
+                maps = review.load_maps()
+                placement = body.get("placement")
+                if placement and not review.map_placement({"placement": placement}):
+                    return self._json({"error": "a placement needs three points, each on the plate and on the map"}, 400)
+                review.decide_placement(maps, rec["ngmdb_id"], (rec.get("map") or {}).get("series"), placement)
+                review.save_maps(maps)
+                pm = review.map_placement({"placement": placement})
+                if pm:
+                    with _render:
+                        pl = next((p for p in plates_of(rec["ngmdb_id"]) if p.name == pm["plate"]), None)
+                    fit = review.placement_face(pm, pl.page.rect)["source"] if pl else "a plate not found"
+                say("place", f"{(rec.get('map') or {}).get('series')}: " + (fit if pm else "placement taken off"))
+                remember(recs)
+                return self._json({"saved": True, "job": start_check(rec, whole=True)})
             if url.path == "/api/legend":
                 maps = review.load_maps()
                 entry = review.decide_legend(maps, rec["ngmdb_id"], (rec.get("map") or {}).get("series"),

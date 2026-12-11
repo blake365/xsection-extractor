@@ -108,6 +108,8 @@ def georeference_method(method: str) -> str:
         out += "+oriented by elevation"
     if any(p in ("start_part_by_dem", "middle_part_by_dem", "end_part_by_dem") for p in parts):
         out += "+part of line by elevation"
+    if "map_placed" in parts:
+        out += "+map placed by a reviewer"
     return out
 
 

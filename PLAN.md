@@ -2410,3 +2410,36 @@ to, and a unit named once named again where it recurs.
   wait for him to add those units (symbols such as `pCb` are his to spell).
 
 Next: a map placed by a reviewer (milestone 3).
+
+### 2026-12-11 (afternoon, later): a map placed by a reviewer
+
+The third of the order, from Blake's note that a map with no georeference
+still needs its overlay, placed by hand if need be. 42 of 248 maps (97
+sections) have none.
+
+- **In the page**, beside the line: "Place the map yourself" (or "by hand"
+  where it has a georeference, to correct it). Pairs of points, each a
+  place on one of the map's plates and the same place on the base map, three
+  at least; a pair's end can be moved, and a quadrangle's corners can be
+  given from its bounds (only where the bounds lie on the 7.5′ grid: an
+  irregular map's bounds are a box round it, as Bulletin 908's are). From
+  three pairs the plate is laid over the base map where their best affine
+  fit puts it, with each point's distance from the fit and the RMS.
+- **Kept on the map's entry** in `reviews/decisions.json` (`placement`,
+  `review.map_placement`), beside its legend corrections. Saving checks the
+  whole map.
+- **`check` georeferences that plate by the points** (`review.placement_face`:
+  the page's corners where the fit puts them, so the bilinear mapping is the
+  affine one) in place of the search for its face, in NAD83, and the lines
+  found on it carry `+map_placed` (SPEC.md §10.1, §10.5:
+  `GeoreferenceMethod` `+map placed by a reviewer`). The page lays the
+  printed map where the placement puts it, before and after the check.
+  Folio strips are placed by their own sheets and not by this.
+- **Tried on OF-98-03** with its own face corners given back as four
+  points: the same fit to the foot (RMSE 30.4 ft at +40 m, r 1.000), as
+  `stroke+map_placed`; then taken off, `decisions.json` as it was.
+- Core set rechecked: 0 of 140 sections changed, 10.4 min.
+- Not done: looking harder where nothing on the map places it (a boring's
+  location in the text), Blake's follow-up to this.
+
+Next: editing lines (milestone 4).

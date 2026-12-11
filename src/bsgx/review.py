@@ -40,7 +40,9 @@ A map's legend can be corrected too, once for all its sections (`maps` in
 the file): a unit the legend as read lacks added, an entry corrected, one
 that is not a unit (a map symbol read as one) dropped. Like the other
 corrections it is an input: `check` applies it wherever it reads the map's
-legend (`legend_with`).
+legend (`legend_with`). And a map can be placed on the ground by hand
+(`placement`): points on one of its plates, each with where it is on a base
+map; `check` georeferences that plate by them (`placement_face`).
 
 The file is curated and version-controlled, like sources/sheets.json.
 """
@@ -147,20 +149,69 @@ def legend_with(entries: list[dict], fixes: list[dict], add: bool = True) -> lis
     return out
 
 
-def decide_legend(maps: list[dict], ngmdb_id: int, series: str | None, fixes: list[dict]) -> dict | None:
-    """Record a map's legend corrections, replacing any earlier ones; with
-    none, the map's entry is removed."""
+def _decide_map(maps: list[dict], ngmdb_id: int, series: str | None, key: str, value) -> dict | None:
+    """Set one kind of decision about a map (`legend`, `placement`), keeping
+    the others; a map with none left has no entry."""
     old = map_entry(maps, ngmdb_id)
-    fixes = legend_corrections({"legend": fixes})
+    entry = dict(old or {"ngmdb_id": ngmdb_id, "series": series})
     if old:
         maps.remove(old)
-    if not fixes:
+    if value:
+        entry[key] = value
+    else:
+        entry.pop(key, None)
+    if not any(entry.get(k) for k in ("legend", "placement")):
         return None
-    entry = {"ngmdb_id": ngmdb_id, "series": series, "legend": fixes, "date": datetime.date.today().isoformat()}
-    if old and old.get("legend") == fixes:
-        entry["date"] = old.get("date", entry["date"])
+    if not old or any(old.get(k) != entry.get(k) for k in ("legend", "placement")):
+        entry["date"] = datetime.date.today().isoformat()
     maps.append(entry)
     return entry
+
+
+def decide_legend(maps: list[dict], ngmdb_id: int, series: str | None, fixes: list[dict]) -> dict | None:
+    """Record a map's legend corrections, replacing any earlier ones."""
+    return _decide_map(maps, ngmdb_id, series, "legend", legend_corrections({"legend": fixes}))
+
+
+def map_placement(entry: dict | None) -> dict | None:
+    """A map placed by hand: {"plate", "points": [{"pt": page [x, y], "lonlat":
+    NAD83 [lon, lat]}]}, three points at least; None without."""
+    pl = (entry or {}).get("placement") or {}
+    pts = [{"pt": [round(float(p["pt"][0]), 2), round(float(p["pt"][1]), 2)],
+            "lonlat": [round(float(p["lonlat"][0]), 6), round(float(p["lonlat"][1]), 6)]}
+           for p in pl.get("points") or [] if len(p.get("pt") or []) == 2 and len(p.get("lonlat") or []) == 2]
+    return {"plate": pl["plate"], "points": pts} if pl.get("plate") and len(pts) >= 3 else None
+
+
+def decide_placement(maps: list[dict], ngmdb_id: int, series: str | None, placement: dict | None) -> dict | None:
+    """Record a map's placement by hand, replacing any earlier one; None takes it off."""
+    return _decide_map(maps, ngmdb_id, series, "placement", map_placement({"placement": placement}))
+
+
+def placement_face(placement: dict, rect) -> dict:
+    """A map face from a placement by hand: the affine transformation from the
+    plate's page to NAD83 that fits the points best, given as the page's four
+    corners and where they fall (so `georef.PageToLonLat`, bilinear on the
+    corners, is that transformation). With how far each point is from where
+    the fit puts it."""
+    import numpy as np
+
+    pts = placement["points"]
+    A = np.array([[1.0, p["pt"][0], p["pt"][1]] for p in pts])
+    lon = np.linalg.lstsq(A, np.array([p["lonlat"][0] for p in pts]), rcond=None)[0]
+    lat = np.linalg.lstsq(A, np.array([p["lonlat"][1] for p in pts]), rcond=None)[0]
+
+    def at(x, y):
+        return [float(lon @ [1.0, x, y]), float(lat @ [1.0, x, y])]
+    x0, y0, x1, y1 = (float(v) for v in rect)
+    corners = {"tl": [x0, y0], "tr": [x1, y0], "br": [x1, y1], "bl": [x0, y1]}
+    off = [_metres(at(*p["pt"]), p["lonlat"]) for p in pts]
+    rms = float(np.sqrt(np.mean(np.square(off))))
+    return {"method": "reviewer_placement", "corners_pt": corners,
+            "corners_lonlat": {k: at(*c) for k, c in corners.items()},
+            "source": f"map placed by a reviewer from {len(pts)} points (RMS {rms:.0f} m)",
+            "size_check": {"max_size_error": 0.0},
+            "placement": {"points": len(pts), "rms_m": round(rms, 1), "off_m": [round(v, 1) for v in off]}}
 
 
 def place(section: dict) -> dict:

@@ -809,6 +809,11 @@
   before the map is checked again, each corrected entry keeps what it was
   read as (`read_as`, `read`); laying the corrections over a legend that has
   them changes nothing, so the page and `check` can apply them alike.
+- Test a georeference by hand with the pipeline's own: OF-98-03's face
+  corners given back as a reviewer's four points gave the same fit to the
+  foot (RMSE 30.4 ft, +40 m). The bounds of a map that isn't a quadrangle
+  are a box round it, not its corners: offer them as points to click only
+  where they lie on the 7.5′ grid (Bulletin 908's don't).
 
 ## Sections drawn above the ground
 

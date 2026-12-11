@@ -108,6 +108,17 @@
   #gwait { position:absolute; left:8px; top:6px; z-index:4; background:var(--panel); border:1px solid var(--line); border-radius:4px;
            padding:2px 8px; font-size:12px; color:var(--muted); pointer-events:none; }
   #gwait:empty { display:none; }
+  #placer { border-top:1px solid var(--line); margin-top:10px; padding-top:8px; }
+  #plbox { overflow:auto; max-height:520px; border:1px solid var(--line); border-radius:4px; background:#fff; }
+  #plbox img { cursor:crosshair; }
+  .gcp { width:20px; height:20px; border-radius:50%; background:#1d4ed8; color:#fff; font:700 11px/20px sans-serif; text-align:center;
+         border:2px solid #fff; box-shadow:0 0 0 1px #1d4ed8; cursor:grab; }
+  #plmarks .gcp { position:absolute; transform:translate(-50%, -50%); pointer-events:none; }
+  .gcp.sel { background:#ea580c; box-shadow:0 0 0 1px #ea580c; }
+  .prow { display:grid; grid-template-columns:22px minmax(120px,auto) minmax(0,1fr) 70px auto; gap:8px; align-items:center; padding:3px 6px;
+          border-radius:5px; font-size:12px; }
+  .prow.sel { background:var(--soft); }
+  .prow button { border:1px solid var(--line); background:var(--bg); color:inherit; border-radius:4px; font-size:11px; padding:0 6px; cursor:pointer; margin-left:3px; }
   button.glyph { padding:2px 7px; }
   #lgwrap { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:12px; }
   #lglist { max-height:620px; overflow:auto; }
@@ -265,7 +276,7 @@ function geoLine(g) {
 
 // ---------- one section ----------
 async function open(key) {
-  if ((S.dirty || S.ldirty) && !confirm("Leave this section without saving your changes?")) return;
+  if ((S.dirty || S.ldirty || (P.open && P.dirty)) && !confirm("Leave this section without saving your changes?")) return;
   S.key = key; drawList();
   history.replaceState(null, "", "#" + encodeURIComponent(key));
   const it = S.items.find(x => x.key === key), name = it ? `${short(it.series)} ${it.label}` : "the section";
@@ -310,13 +321,21 @@ function draw() {
       <h3>Line on the ground</h3>
       <div class="controls" style="margin:0 0 8px">
         <label>Base <select id="base"><option value="topo">USGS topo</option><option value="img">USGS imagery</option><option value="osm">OpenStreetMap</option></select></label>
-        ${d.overlay ? `<label>Map as printed <input type="range" id="op" min="0" max="100" value="70"></label><button class="btn" id="whole">Whole map</button>${d.overlay.from === "before" ? `<span class="muted small">placed by the georeference the map had before its lines were drawn by hand</span>` : d.overlay.from ? `<span class="muted small">placed by section ${esc(d.overlay.from)}'s georeference</span>` : ""}<span class="muted small" id="opwait"></span>` : `<span class="muted small">No section of this map has a georeference, so the printed map can't be laid over this one.</span>`}
+        ${d.overlay ? `<label>Map as printed <input type="range" id="op" min="0" max="100" value="70"></label><button class="btn" id="whole">Whole map</button>${d.overlay.from === "placement" ? `<span class="muted small">placed by your points</span>` : d.overlay.from === "before" ? `<span class="muted small">placed by the georeference the map had before its lines were drawn by hand</span>` : d.overlay.from ? `<span class="muted small">placed by section ${esc(d.overlay.from)}'s georeference</span>` : ""}<span class="muted small" id="opwait"></span>` : `<span class="muted small">No section of this map has a georeference, so the printed map can't be laid over this one.</span>`}
+        <button class="btn" id="place">${d.placement ? "Change your placement of the map" : d.overlay ? "Place the map by hand" : "Place the map yourself"}</button>
         <button class="btn" id="flip">Reverse direction</button>
         <button class="btn" id="resetL">Reset line</button>
         <span class="muted small" id="linehint"></span>
       </div>
       <div id="map"></div>
       <p class="muted small" style="margin:6px 0 0">Drag a point to move it. Click the line to add a point; double-click a point to remove it. The line runs from the drawing's left end (${esc(ends(d)[0])}) to its right (${esc(ends(d)[1])}).</p>
+      <div id="placer" hidden>
+        <p class="small" style="margin:0 0 6px"><b>Placing the map by hand.</b> Pairs of points: a place on one of the map's plates, and the same place on the map above (a road crossing, a summit, a stream fork, a corner of the map). Three at least, spread across it; more is better. Saving georeferences that plate by them and checks the whole map; the lines found on it are placed by your points.</p>
+        <div class="controls" style="margin:0 0 6px"><label>Plate <select id="plpl"></select></label><button class="btn" data-pz="1">Fit</button><button class="btn" data-pz="2">2×</button><button class="btn" data-pz="4">4×</button><button class="btn" data-pz="8">8×</button><span class="muted small" id="plpmsg"></span></div>
+        <div id="plbox"></div>
+        <div id="plpts"></div>
+        <div class="controls"><button class="btn primary" id="plsave" disabled>Save the placement and check the map</button>${d.placement ? `<button class="btn" id="ploff">Take my placement off</button>` : ""}<button class="btn" id="plclose">Close</button><span class="muted small" id="plmsg"></span></div>
+      </div>
     </section>
     <section class="card">
       <h3>Geology on the drawing as printed</h3>
@@ -348,6 +367,10 @@ function draw() {
   drawFit(); drawChart(); drawGeo(); drawMap(); drawLegend(); drawPlates();
   $("#lgadd").onclick = () => { const sym = prompt("The unit's symbol, as printed (Ꞓ may be typed as C):"); if (sym) addUnit(legendSpellingOf(sym.trim(), shownLegend().map(e => e.symbol)) || sym.trim()); };
   $("#lgsave").onclick = saveLegend;
+  P.open = false; P.markers = [];
+  $("#place").onclick = openPlacer; $("#plclose").onclick = closePlacer; $("#plsave").onclick = () => savePlacement(false);
+  if ($("#ploff")) $("#ploff").onclick = () => { if (confirm("Take your placement of this map off? The map is checked again without it.")) savePlacement(true); };
+  document.querySelectorAll("#placer [data-pz]").forEach(b => b.onclick = () => { P.zoom = +b.dataset.pz; showPlacerPlate(); });
   document.querySelectorAll("#legendcard [data-z]").forEach(b => b.onclick = () => { S.lzoom = +b.dataset.z; showPlate(); });
 }
 function setVerdict(v) {
@@ -1008,6 +1031,163 @@ async function saveLegend() {
   } catch (e) { $("#lgmsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; $("#lgsave").disabled = false; }
 }
 
+// ---------- placing the map by hand ----------
+// pairs of points, each on a plate (page points) and on the base map (NAD83); three or more give the plate's georeference
+const P = {open: false, plate: null, points: [], sel: null, zoom: 1, markers: []};
+const metres = (a, b) => { const lat = (a[1] + b[1]) / 2 * Math.PI / 180; return Math.hypot((a[0] - b[0]) * 111320 * Math.cos(lat), (a[1] - b[1]) * 110540); };
+// the affine transformation from page points to longitude and latitude that fits the pairs best (review.placement_face); null if they are in a line
+function affineFit(pairs) {
+  const solve = vals => {
+    const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], v = [0, 0, 0];
+    pairs.forEach((p, i) => { const r = [1, p.pt[0], p.pt[1]]; for (let a = 0; a < 3; a++) { v[a] += r[a] * vals[i]; for (let b = 0; b < 3; b++) M[a][b] += r[a] * r[b]; } });
+    for (let c = 0; c < 3; c++) {      // Gauss-Jordan, pivoting on the largest
+      let piv = c; for (let r = c + 1; r < 3; r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+      if (Math.abs(M[piv][c]) < 1e-9 * (Math.abs(M[0][0]) || 1)) return null;
+      [M[c], M[piv]] = [M[piv], M[c]]; [v[c], v[piv]] = [v[piv], v[c]];
+      for (let r = 0; r < 3; r++) if (r !== c) { const k = M[r][c] / M[c][c]; for (let b = c; b < 3; b++) M[r][b] -= k * M[c][b]; v[r] -= k * v[c]; }
+    }
+    return v.map((x, i) => x / M[i][i]);
+  };
+  const lon = solve(pairs.map(p => p.lonlat[0])), lat = solve(pairs.map(p => p.lonlat[1]));
+  if (!lon || !lat) return null;
+  const at = (x, y) => [lon[0] + lon[1] * x + lon[2] * y, lat[0] + lat[1] * x + lat[2] * y];
+  const off = pairs.map(p => metres(at(p.pt[0], p.pt[1]), p.lonlat));
+  return {at, off, rms: Math.sqrt(off.reduce((a, v) => a + v * v, 0) / off.length)};
+}
+const complete = () => P.points.filter(p => p.pt && p.lonlat);
+const placerPlate = () => S.plates && S.plates.list.find(p => p.name === P.plate);
+function openPlacer() {
+  const d = S.d;
+  P.open = true; P.sel = null; P.zoom = 1; P.dirty = false;
+  P.plate = d.placement ? d.placement.plate : d.overlay ? d.overlay.plate : null;
+  P.points = d.placement ? d.placement.points.map(p => ({pt: p.pt.slice(), lonlat: p.lonlat.slice()})) : [];
+  $("#placer").hidden = false; $("#place").hidden = true;
+  if (map) plateTiles(d).forEach((t, i) => map.getLayer("plate" + i) && map.setLayoutProperty("plate" + i, "visibility", "none"));
+  drawPlacer(); loadPlacerPlates();
+  $("#placer").scrollIntoView({behavior: "smooth", block: "start"});
+}
+function closePlacer() {
+  if (P.dirty && !confirm("Close without saving the placement?")) return;
+  P.open = false; P.dirty = false; $("#placer").hidden = true; $("#place").hidden = false;
+  P.markers.forEach(m => m.remove()); P.markers = [];
+  if (map) { if (map.getLayer("placer")) map.removeLayer("placer"); if (map.getSource("placer")) map.removeSource("placer");
+             if (S.d.overlay) plateTiles(S.d).forEach((t, i) => map.getLayer("plate" + i) && map.setLayoutProperty("plate" + i, "visibility", "visible")); }
+}
+async function loadPlacerPlates() {
+  const d = S.d;
+  if (!S.plates || S.plates.id !== d.ngmdb_id) {
+    try { const r = await api("/api/plates?id=" + d.ngmdb_id); S.plates = {id: d.ngmdb_id, list: r.plates}; }
+    catch (e) { $("#plmsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; return; }
+  }
+  if (S.d !== d || !P.open) return;
+  if (!placerPlate()) P.plate = (S.plates.list[0] || {}).name;
+  $("#plpl").innerHTML = S.plates.list.map(p => `<option ${p.name === P.plate ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  $("#plpl").onchange = e => {
+    if (P.points.some(p => p.pt) && !confirm("The points on this plate are taken off with it. Change plates?")) { e.target.value = P.plate; return; }
+    P.plate = e.target.value; P.points = P.points.filter(p => p.lonlat).map(p => ({pt: null, lonlat: p.lonlat})); P.zoom = 1; P.dirty = true;
+    showPlacerPlate(); drawPlacer();
+  };
+  showPlacerPlate();
+}
+function showPlacerPlate(at) {
+  const box = $("#plbox"), pl = placerPlate(); if (!box || !pl) return;
+  const w = Math.min(9000, Math.round((box.clientWidth || 600) * P.zoom * (window.devicePixelRatio || 1)));
+  box.innerHTML = `<div id="plinner" style="position:relative; width:${P.zoom * 100}%"><img id="plimg" alt="${esc(pl.name)}" style="width:100%; display:block" src="/img/page?id=${S.d.ngmdb_id}&plate=${encodeURIComponent(pl.name)}&w=${w}"><div id="plmarks"></div></div>`;
+  const img = $("#plimg"), msg = $("#plpmsg");
+  const centre = () => { if (at) { box.scrollLeft = at[0] * box.scrollWidth - box.clientWidth / 2; box.scrollTop = at[1] * box.scrollHeight - box.clientHeight / 2; } };
+  centre();
+  const stop = ticking(s => { msg.textContent = "loading the plate…" + (s < 2 ? "" : ` ${s} s`); });
+  img.onload = () => { stop(); msg.textContent = ""; centre(); };
+  img.onerror = () => { stop(); msg.textContent = "the plate could not be drawn"; };
+  img.onclick = e => {
+    const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    if (e.shiftKey) { if (P.zoom < 16) { P.zoom *= 2; showPlacerPlate([fx, fy]); } return; }
+    placeOnPlate([+(pl.x0 + fx * pl.w).toFixed(2), +(pl.y0 + fy * pl.h).toFixed(2)]);
+  };
+  drawPlateMarks();
+}
+function drawPlateMarks() {
+  const g = $("#plmarks"), pl = placerPlate(); if (!g || !pl) return;
+  g.innerHTML = P.points.map((p, i) => p.pt ? `<div class="gcp${P.sel === i ? " sel" : ""}" style="left:${(p.pt[0] - pl.x0) / pl.w * 100}%; top:${(p.pt[1] - pl.y0) / pl.h * 100}%">${i + 1}</div>` : "").join("");
+}
+// the pair a click goes to: the one picked, else the first still missing that side, else a new one
+function target(side) {
+  if (P.sel != null && P.points[P.sel]) return P.points[P.sel];
+  const p = P.points.find(q => !q[side]); if (p) return p;
+  const q = {pt: null, lonlat: null}; P.points.push(q); return q;
+}
+function placeOnPlate(pt) { target("pt").pt = pt; P.sel = null; P.dirty = true; drawPlacer(); }
+function placeOnGround(lonlat) { target("lonlat").lonlat = lonlat; P.sel = null; P.dirty = true; drawPlacer(); }
+function drawPlacer() {
+  const d = S.d, el = $("#plpts"); if (!el) return;
+  const pairs = complete(), fit = pairs.length >= 3 ? affineFit(pairs) : null;
+  const corners = d.corners_nad83 || null;
+  const next = P.sel != null ? `Pair ${P.sel + 1}: click the plate or the map to move that end.` :
+    P.points.some(p => !p.lonlat && p.pt) ? "Now click the same place on the map above." :
+    P.points.some(p => !p.pt && p.lonlat) ? "Now click the same place on the plate." :
+    "Click a place on the plate, then the same place on the map above (shift-click the plate to look closer).";
+  el.innerHTML = `<div class="small" style="margin:6px 0"><b>${esc(next)}</b></div>
+    ${P.points.map((p, i) => { const k = pairs.indexOf(p); return `<div class="prow${P.sel === i ? " sel" : ""}" data-i="${i}">
+      <b>${i + 1}</b>
+      <span>${p.pt ? `plate ${p.pt[0].toFixed(0)}, ${p.pt[1].toFixed(0)} pt` : `<span class="flag">on the plate?</span>`}</span>
+      <span>${p.lonlat ? `${p.lonlat[1].toFixed(5)}, ${p.lonlat[0].toFixed(5)}` : `<span class="flag">on the map?</span>${corners ? ` or the map's corner ${["nw", "ne", "se", "sw"].map(c => `<button data-c="${c}">${c.toUpperCase()}</button>`).join("")}` : ""}`}</span>
+      <span class="muted">${fit && k >= 0 ? `${fit.off[k].toFixed(0)} m off` : ""}</span>
+      <span class="acts"><button data-a="pick">${P.sel === i ? "picked" : "move"}</button><button data-a="del">remove</button></span>
+    </div>`; }).join("")}
+    <div class="small" style="margin-top:6px">${pairs.length < 3 ? `${pairs.length} of the 3 pairs needed.` : !fit ? `<span class="err">The points lie in a line: spread them across the map.</span>` :
+      `${pairs.length} pairs; they are ${fit.rms.toFixed(0)} m from the best fit (RMS). The plate is laid over the map as they put it.`}</div>`;
+  el.querySelectorAll(".prow").forEach(r => {
+    const i = +r.dataset.i;
+    r.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+      if (b.dataset.a === "del") { P.points.splice(i, 1); P.sel = null; P.dirty = true; }
+      else P.sel = P.sel === i ? null : i;
+      drawPlacer();
+    });
+    r.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { P.points[i].lonlat = corners[b.dataset.c].slice(); P.dirty = true; drawPlacer(); });
+  });
+  $("#plsave").disabled = !(fit && P.dirty);
+  drawPlateMarks(); drawGroundMarks(); previewPlacement(fit);
+}
+function drawGroundMarks() {
+  P.markers.forEach(m => m.remove()); P.markers = [];
+  if (!map) return;
+  P.points.forEach((p, i) => {
+    if (!p.lonlat) return;
+    const el = document.createElement("div"); el.className = "gcp" + (P.sel === i ? " sel" : ""); el.textContent = i + 1;
+    const m = new maplibregl.Marker({element: el, draggable: true}).setLngLat(p.lonlat).addTo(map);
+    m.on("dragend", () => { const ll = m.getLngLat(); p.lonlat = [round6(ll.lng), round6(ll.lat)]; P.dirty = true; drawPlacer(); });
+    el.addEventListener("click", ev => ev.stopPropagation());
+    P.markers.push(m);
+  });
+}
+// the whole plate laid over the base map where the pairs put it
+function previewPlacement(fit) {
+  if (!map || !map.isStyleLoaded()) return;
+  const pl = placerPlate();
+  if (!fit || !pl) { if (map.getLayer("placer")) map.setLayoutProperty("placer", "visibility", "none"); return; }
+  const coords = [[pl.x0, pl.y0], [pl.x0 + pl.w, pl.y0], [pl.x0 + pl.w, pl.y0 + pl.h], [pl.x0, pl.y0 + pl.h]].map(([x, y]) => fit.at(x, y));
+  const url = `/img/page?id=${S.d.ngmdb_id}&plate=${encodeURIComponent(pl.name)}&w=2400`;
+  const src = map.getSource("placer");
+  if (src && src.url === url) src.setCoordinates(coords);
+  else {
+    if (map.getLayer("placer")) map.removeLayer("placer");
+    if (src) map.removeSource("placer");
+    map.addSource("placer", {type: "image", url, coordinates: coords});
+    map.addLayer({id: "placer", type: "raster", source: "placer", paint: {"raster-opacity": ($("#op") ? $("#op").value : 70) / 100, "raster-fade-duration": 0}}, map.getLayer("was") ? "was" : undefined);
+  }
+  map.setLayoutProperty("placer", "visibility", "visible");
+}
+async function savePlacement(off) {
+  if (S.dirty && !confirm("This section has changes that are not saved. Saving the placement checks the whole map and opens this section again without them. Go on?")) return;
+  const pairs = complete();
+  $("#plsave").disabled = true; $("#plmsg").textContent = "saving…";
+  try {
+    const r = await api("/api/place", {key: S.d.key, placement: off ? null : {plate: P.plate, points: pairs}});
+    P.dirty = false; S.dirty = false; P.open = false;
+    $("#plmsg").textContent = "saved; the whole map is being checked"; watch(r.job);
+  } catch (e) { $("#plmsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; $("#plsave").disabled = false; }
+}
+
 // ---------- map ----------
 const tiles = (id, url, attribution, maxzoom) => ({[id]: {type: "raster", tileSize: 256, tiles: [url], attribution, maxzoom}});
 function drawMap() {
@@ -1038,9 +1218,11 @@ function drawMap() {
     map.addSource("line", {type: "geojson", data: lineGeo(S.line)});
     map.addLayer({id: "line", type: "line", source: "line", paint: {"line-color": "#b4412f", "line-width": 3}});
     drawLine();
+    if (P.open) drawPlacer();     // opened before the map had loaded: its points and the plate's preview
   });
   map.on("click", e => {
     const p = [round6(e.lngLat.lng), round6(e.lngLat.lat)];
+    if (P.open) { placeOnGround(p); return; }
     if (S.line.length < 2) { S.line.push(p); S.lineTouched = true; drawLine(); if (S.line.length === 2) changed(); return; }
     const hit = nearestSegment(e.point);
     if (hit != null) { S.line.splice(hit + 1, 0, p); S.lineTouched = true; drawLine(); changed(); }
@@ -1142,7 +1324,7 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("keyup", e => { if (e.key === "v" && $("#gover")) $("#gover").classList.remove("off"); });
 window.addEventListener("resize", () => { if (G.v && $("#gsvg")) { sizeGeo(); fitGeo(); } });
-window.addEventListener("beforeunload", e => { if (S.dirty || S.ldirty) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", e => { if (S.dirty || S.ldirty || (P.open && P.dirty)) { e.preventDefault(); e.returnValue = ""; } });
 loadQueue().catch(e => { $("#main").innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 </script>
 </body>
