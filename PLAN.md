@@ -2253,3 +2253,32 @@ Next: whether a second model is asked where Sonnet's line does not pass;
 the recheck of every map, which also gives each its finished mark; the
 release with Montana in.
 
+### 2026-12-10 (late): every map rechecked; release rebuilt with Montana in
+
+- **All 281 maps rechecked** at 3ca8696, in two halves of 40 minutes: 0
+  sections changed of 817, no check failed, none reached the limit. Every
+  map has its finished mark; two are skipped as not to be georeferenced.
+  No slow map turned out to hold a column over the new limit.
+- 817 records on 248 maps: 216 pass, 167 review, 166 fail, 268 untraced.
+- **Release at f362df2: 334 public sections from 147 USGS sources, 182
+  pass and 152 review** (it was 272 from 119, 153 and 119). The 272 are as
+  they were, row for row. Montana adds 59, 29 pass and 30 review; Idaho
+  three reviews, from the two checks that now end (PP 478's two, Bulletin
+  944-C's one). Eighteen held out for having no unit (Folio 56 S9 the new
+  one). Local build 381 from 173.
+- **Held out, and new to a release: two sections that would share an id**
+  (`SkippedLettersGivenTwice`): PP 292's two Bs, one a pass and one a
+  review, on two plates each lettered from A. SPEC.md §15 has the open
+  question; Blake's to say how such a pair is named.
+- PP 152's sections are in: its check runs to its end now, so they are all
+  the map has.
+- **Core set picked again** with Montana in: 51 maps (it was 48), 73 ways
+  of reading a plate, about 8 minutes.
+- Still not brought up to date, on Blake's word that nothing is public
+  yet: `README.md`'s counts, `DATA_QUALITY.md` and `examples/`.
+
+Next, Blake's to choose: how two sections of one letter are named; whether
+a second model is asked where Sonnet's line does not pass (three more
+passes and two more reviews of 39 in the test of 2026-12-09); his review
+pass, which can now name polygons; the next state.
+
