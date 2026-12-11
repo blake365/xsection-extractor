@@ -683,6 +683,20 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
             held.append(f"ngmdb:{rec['ngmdb_id']}:{rec['label']}")
             continue
         by_map.setdefault(rec["ngmdb_id"], []).append(rec)
+    # Two sections of one letter on one map (two plates each lettered from A:
+    # PP 292's two Bs) would share a SectionUID. Neither is released until the
+    # spec says how such a pair is named (PLAN.md, 2026-12-10).
+    twice: list[str] = []
+    for nid, recs in list(by_map.items()):
+        letters = [r["label"] for r in recs]
+        again = {x for x in letters if letters.count(x) > 1}
+        if again:
+            twice += [f"ngmdb:{nid}:{x}" for x in sorted(again)]
+            by_map[nid] = [r for r in recs if r["label"] not in again]
+            if not by_map[nid]:
+                del by_map[nid]
+    if twice:
+        log(f"held out, two sections of one letter on their map: {', '.join(sorted(twice))}")
     if rejected:
         log(f"left out, rejected by a reviewer: {', '.join(sorted(rejected))}")
     if held:
@@ -709,6 +723,7 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         "IncludesUnidentifiedSections": include_unidentified,
         "SkippedUnidentifiedSections": sorted(held),
         "SkippedUnfinishedSections": sorted(unfinished),
+        "SkippedLettersGivenTwice": sorted(twice),
         "DataLicence": f"{DATA_LICENCE}, with each section's Credit"
                        + ("" if not include_unverified else
                           "; NOT FOR DISTRIBUTION: includes sections whose source licence is unverified"),

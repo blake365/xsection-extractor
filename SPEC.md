@@ -577,7 +577,10 @@ were skipped for an unverified licence, the `SectionUID`s held out for
 having no identified unit (`SkippedUnidentifiedSections`), and those held
 out because the extraction of their source map was stopped before it had
 read the whole map (`SkippedUnfinishedSections`): a release holds every
-section found on a map or none of them.
+section found on a map or none of them. `SkippedLettersGivenTwice` lists
+`SectionUID`s that two sections of one map would share (two plates each
+lettered from A); neither is released, since the identifier has no way yet
+to tell them apart (open question, §15).
 
 ## 10. Provenance, extraction and QA
 
@@ -794,6 +797,11 @@ Known quality issues in the released data are in `DATA_QUALITY.md`.
    are not released now (§10.5). Releasing them on a person's word would
    need `fail` as a `QAStatus` value, or a way to say the check doesn't
    apply.
+8. **Two sections of one letter on one map.** A publication can letter the
+   sections on each of its plates from A (PP 292 has a B–B′ on two
+   plates). `SectionUID` is map and letter, so the two would share one.
+   Neither is released now (§9). Naming them needs the plate in the
+   identifier, for those maps or for all.
 
 ## References
 
