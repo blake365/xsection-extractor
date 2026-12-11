@@ -838,6 +838,10 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
                 log, label, fix["names"], [r["geom"] for r in su["regions"]], su["attribution"], known,
                 strip_ground(s, m["scale"], length_m))
             su["regions"] = [su["regions"][k] for k in keep]
+            su["attribution"], spread = review.spread_names([r.get("rgb") for r in su["regions"]],
+                                                            su["attribution"], exact=False)
+            if spread:
+                log(f"  {label}: {spread} more polygon(s) named by the colour of one a reviewer named")
         read_ft = list(s["profile_ft"])
         if (vs, shift) != (1.0, 0.0):
             # the strip's regions are in (metres along, feet): lift them with its surface
@@ -961,7 +965,8 @@ def _legend_record(*legends: list[dict]) -> list[dict]:
     for e in (e for legend in legends for e in legend or []):
         if e.get("symbol") and e["symbol"] not in seen:
             seen.add(e["symbol"])
-            out.append({k: e.get(k) for k in ("symbol", "name", "age", "description", "fill", "source")})
+            out.append({k: e.get(k) for k in ("symbol", "name", "age", "description", "fill", "source")}
+                       | {k: e[k] for k in ("read_as", "read") if k in e})
     return out
 
 
@@ -1151,9 +1156,16 @@ def printed_section_scale(page: pymupdf.Page, words: list, sec: dict, ocr: bool)
     return None
 
 
+def _fixed_legend(entries: list[dict], cache: dict) -> list[dict]:
+    """A plate's legend as read, with the reviewer's corrections to the map's
+    legend (review.legend_with; `legend_fix` in the cache). A plate with no
+    legend of its own stays without one: the map's stands in for it."""
+    return review.legend_with(entries, cache.get("legend_fix") or [], add=bool(entries))
+
+
 def _map_legend(plates: list, found: list, cache: dict) -> list[dict]:
     """Every legend entry on any plate of the map (a section and its legend
-    can be on different plates)."""
+    can be on different plates), with a reviewer's corrections."""
     if "map" not in cache:
         merged: dict[str, dict] = {}
         for p in plates:
@@ -1168,6 +1180,7 @@ def _map_legend(plates: list, found: list, cache: dict) -> list[dict]:
                         cache[id(p)] = read_swatch_legend(p.page, p.words, frames)
                     if not cache[id(p)]:
                         cache[id(p)] = read_swatch_legend(p.page, p.words, frames, pixels=True, fine=p.scale < 0.9)
+                cache[id(p)] = _fixed_legend(cache[id(p)], cache)
             entries = list(cache[id(p)])
             if not entries:
                 # no swatches found: read the legend from text (layer or OCR)
@@ -1181,7 +1194,7 @@ def _map_legend(plates: list, found: list, cache: dict) -> list[dict]:
                          and len(e["description"] or "") > len(prev["description"] or "")):
                     # the entry with a swatch colour; between two alike, the fuller description
                     merged[e["symbol"]] = e
-        cache["map"] = list(merged.values())
+        cache["map"] = review.legend_with(list(merged.values()), cache.get("legend_fix") or [])
     return cache["map"]
 
 
@@ -1215,6 +1228,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         conn.commit()
     plates = load_plates(conn, ngmdb_id, bounds, m["scale"], log=log)
     fixes = review.load()
+    legend_fix = review.legend_corrections(review.map_entry(review.load_maps(), ngmdb_id))
+    if legend_fix:
+        log("legend corrected by a reviewer: " + "; ".join(
+            f"{f['was']} dropped" if f.get("drop") else
+            (f"{f['was']} as {f.get('symbol', f['was'])}" if f.get("was") else f"{f['symbol']}") for f in legend_fix))
     found: list[tuple[Plate, dict]] = []
     # Every plate is also read turned both ways: sections drawn running up the
     # page are found only there. The copies are for finding sections; maps,
@@ -1290,7 +1308,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     folio_sheets = [pl for pl in plates if is_structure_sheet(pl.words, pl.member, m["series"])]
     if folio_sheets:
         folio_legend, folio_faults = _folio_legend(plates, bounds, m["scale"], log)
-        folio_legend = folio_legend or _map_legend(plates, [], {})
+        folio_legend = review.legend_with(folio_legend or _map_legend(plates, [], {}), legend_fix)
         # Sheets of ruled sections in the map's frame (the Tenmile special
         # folio): read by their rules, with the base height the sheets print,
         # by the reading most of their sections give.
@@ -1325,7 +1343,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
 
     faces: dict[int, dict | None] = {}
     faceless: set[str] = set()     # plates a section's line was found on, with no map face round it
-    legends: dict[int, list] = {}
+    legends: dict = {"legend_fix": legend_fix}
     # What printed labels say each fill colour is, over all the map's vector
     # sections: sections lump units, so several legend units share a colour,
     # and a section with no label on a colour takes the others' word for it.
@@ -1665,14 +1683,15 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             return (x - sx0) / (sx1 - sx0) * L / 1000.0, elev_ft(x, y)
 
         fills = s.pop("_fills")
+        vector_fills = bool(fills)     # the publisher's own colours, exact
         attribution = [None] * len(fills)
         legend = _map_legend(plates, found, legends)
         if fills:
             # vector fills: the plate's own legend colours
             key = id(pl)
             if key not in legends:
-                legends[key] = [] if pl.rotation else \
-                    read_legend(pl.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is pl])
+                legends[key] = [] if pl.rotation else _fixed_legend(
+                    read_legend(pl.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is pl]), legends)
             attribution = attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key] or legend,
                                     _printed_labels(pl, s, legends), colour_prior)
         elif s.get("surface_method", "").startswith("pixels"):
@@ -1701,6 +1720,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                                                                attribution, {e["symbol"] for e in _legend_record(
                                                                    legends.get(id(pl)), legend)})
             fills = [fills[k] for k in keep]
+            attribution, spread = review.spread_names([rgb for _, rgb in fills], attribution, exact=vector_fills)
+            if spread:
+                log(f"  {letter}: {spread} more polygon(s) named by the colour of one a reviewer named")
         units_used = _units_used(attribution, legend)
 
         def to_m_ft(x, y, to_dz=to_dz):

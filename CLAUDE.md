@@ -112,8 +112,14 @@ the page is not; `check` gives the polygon under the point that name
 fell in no polygon (`reviewer_names`). Units are picked from the map's whole
 legend, which every record carries (`legend`); a symbol typed as a keyboard
 gives it (`pCpu`) takes the legend's spelling (`pꞒpu`) unless kept as typed.
-The terminal the page runs in says what it is doing, the checks' output
-with it. Shapes can't be edited yet:
+A name also goes to the section's polygons of the same colour that nothing
+better named (`reviewer_colour`). The page shows the map's legend beside its
+plates, and a reviewer can add a unit the legend lacks, correct one or drop
+one that is no unit; that is the map's (`maps` in the file, not an entry's),
+`check` lays it over every legend it reads for the map, and saving it checks
+the whole map. A unit given a colour names the map's polygons of that colour
+as a printed swatch does. The terminal the page runs in says what it is
+doing, the checks' output with it. Shapes can't be edited yet:
 PLAN.md has the steps (lines, then vertices).
 
 `publish/index.html` is a static viewer over the published files (open it from

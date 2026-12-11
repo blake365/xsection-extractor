@@ -109,6 +109,25 @@
            padding:2px 8px; font-size:12px; color:var(--muted); pointer-events:none; }
   #gwait:empty { display:none; }
   button.glyph { padding:2px 7px; }
+  #lgwrap { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:12px; }
+  #lglist { max-height:620px; overflow:auto; }
+  .lrow { display:grid; grid-template-columns:18px minmax(54px,auto) minmax(0,1fr) auto; gap:2px 8px; align-items:start;
+          padding:4px 6px; border-radius:5px; font-size:12px; }
+  .lrow:hover { background:var(--soft); }
+  .lrow.mine { box-shadow:inset 3px 0 0 #1d4ed8; }
+  .lrow.dropped { opacity:.65; } .lrow.dropped b { text-decoration:line-through; }
+  .lsw { width:16px; height:16px; border-radius:3px; border:1px solid rgba(0,0,0,.35); margin-top:1px; }
+  .lsw.none { background:repeating-linear-gradient(45deg, #fff 0 3px, #bbb 3px 4.5px); }
+  .lrow .acts button { border:1px solid var(--line); background:var(--bg); color:inherit; border-radius:4px; font-size:11px; padding:0 6px;
+                       cursor:pointer; margin-left:3px; }
+  .ledit { grid-column:2/-1; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; padding:6px 0 4px; }
+  .ledit label { display:flex; gap:4px; align-items:center; }
+  .ledit input[type=text] { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:3px 6px; }
+  .lmissing { border:1px dashed var(--review); border-radius:6px; padding:6px 8px; margin-bottom:8px; font-size:12px; }
+  #lgbox { overflow:auto; max-height:600px; border:1px solid var(--line); border-radius:4px; background:#fff; }
+  #lgbox img { display:block; cursor:zoom-in; }
+  #lgbox.pick img { cursor:crosshair; }
+  @media (max-width: 1100px) { #lgwrap { grid-template-columns:1fr; } }
   #gspell button { padding:0 6px; font-size:11px; }
   #gtip { position:absolute; z-index:5; pointer-events:none; background:var(--panel); border:1px solid var(--line); border-radius:6px;
           padding:6px 9px; max-width:320px; font-size:12px; box-shadow:0 2px 10px rgba(0,0,0,.18); }
@@ -246,7 +265,7 @@ function geoLine(g) {
 
 // ---------- one section ----------
 async function open(key) {
-  if (S.dirty && !confirm("Leave this section without saving your changes?")) return;
+  if ((S.dirty || S.ldirty) && !confirm("Leave this section without saving your changes?")) return;
   S.key = key; drawList();
   history.replaceState(null, "", "#" + encodeURIComponent(key));
   const it = S.items.find(x => x.key === key), name = it ? `${short(it.series)} ${it.label}` : "the section";
@@ -262,6 +281,8 @@ async function open(key) {
   S.d = d; S.line = d.line_edit ? d.line_edit.map(p => p.slice()) : []; S.lineTouched = false;
   S.shift = d.corrections.shift_ft; S.vs = d.corrections.vertical_scale; S.tried = d.recorded;
   S.verdict = d.given || ""; S.gverdict = d.geology.given || ""; S.dirty = false;
+  S.lfx = (d.legend_fixes || []).map(f => ({...f})); S.ldirty = false; S.ledit = null; S.lpick = null; S.lzoom = 1;
+  if (!S.plates || S.plates.id !== d.ngmdb_id) S.lplate = null;
   draw();
 }
 function draw() {
@@ -303,6 +324,15 @@ function draw() {
       ${d.has_plot ? `<details style="margin-top:10px"><summary>The pipeline's own QA plot</summary><img class="plate" style="margin-top:8px" src="/img/plot?key=${encodeURIComponent(d.key)}&t=${Date.now()}"></details>` : ""}
       ${d.overlay && d.overlay.near ? `<details style="margin-top:10px"><summary>The map plate round the pipeline's line</summary><img class="plate" style="margin-top:8px" loading="lazy" src="${plateUrl(d, d.overlay.near, 2400)}"></details>` : ""}
       <p class="small" style="margin:10px 0 0">${dr ? `<a href="${drawingUrl(5000)}" target="_blank">Open the drawing as printed</a>` : ""}${dr && d.overlay ? " · " : ""}${d.overlay ? `<a href="${plateUrl(d, d.overlay.rect, 9000)}" target="_blank">Open the whole map as printed</a>` : ""}</p>
+    </section>
+    <section class="card" id="legendcard">
+      <h3>The map's legend</h3>
+      <p class="muted small" style="margin:0 0 8px">The units as read from the map, with your corrections. A correction is the map's: saving it checks the whole map, and every section of it takes it. A colour you give a unit names the map's polygons of that colour, as a printed swatch does.</p>
+      ${d.legend_pending ? `<p class="warn">Legend corrections are saved, but this record was made without them.</p>` : ""}
+      <div id="lgwrap"><div id="lglist"></div>
+        <div><div class="controls" style="margin:0 0 6px"><select id="lgpl"></select><button class="btn" data-z="1">Fit</button><button class="btn" data-z="2">2×</button><button class="btn" data-z="4">4×</button><span class="muted small" id="lgpmsg"></span></div>
+          <div id="lgbox"></div></div></div>
+      <div class="controls"><button class="btn" id="lgadd">Add a unit</button><button class="btn primary" id="lgsave">Save the legend and check the map</button><span class="muted small" id="lgmsg"></span></div>
     </section>`;
   $("#bar").hidden = false; $("#note").value = d.note || ""; setVerdict(S.verdict); $("#msg").textContent = "";
   $("#shift").oninput = e => { S.shift = Number(e.target.value) || 0; changed(); };
@@ -315,7 +345,10 @@ function draw() {
   $("#flip").onclick = () => { if (S.line.length > 1) { S.line.reverse(); S.lineTouched = true; drawLine(); changed(); } };
   $("#resetL").onclick = () => { S.line = S.d.line_edit ? S.d.line_edit.map(p => p.slice()) : []; S.lineTouched = false; drawLine(); changed(); };
   if ($("#recheck")) $("#recheck").onclick = async () => { const r = await api("/api/recheck", {key: d.key}); watch(r.job); };
-  drawFit(); drawChart(); drawGeo(); drawMap();
+  drawFit(); drawChart(); drawGeo(); drawMap(); drawLegend(); drawPlates();
+  $("#lgadd").onclick = () => { const sym = prompt("The unit's symbol, as printed (Ꞓ may be typed as C):"); if (sym) addUnit(legendSpellingOf(sym.trim(), shownLegend().map(e => e.symbol)) || sym.trim()); };
+  $("#lgsave").onclick = saveLegend;
+  document.querySelectorAll("#legendcard [data-z]").forEach(b => b.onclick = () => { S.lzoom = +b.dataset.z; showPlate(); });
 }
 function setVerdict(v) {
   S.verdict = v;
@@ -398,6 +431,7 @@ const HOW = {
   "legend_colour": "its fill is a legend colour exactly", "near_legend_colour": "the nearest legend colour",
   "region_colour": "the colour of a labelled region of this section", "section_colour": "the unit its colour has elsewhere in this section",
   "map_colour": "the unit its colour has on the map", "unmatched": "nothing matched",
+  "reviewer": "a reviewer", "reviewer_colour": "the colour of a polygon a reviewer named on this section",
 };
 const PALETTE = ["#4e79a7", "#f28e2b", "#59a14f", "#e15759", "#b07aa1", "#76b7b2", "#edc948", "#9c755f", "#ff9da7", "#1b9e77",
                  "#7570b3", "#d95f02", "#66a61e", "#e7298a", "#a6761d", "#1f78b4", "#b2df8a", "#fb9a99", "#cab2d6", "#8dd3c7"];
@@ -436,11 +470,7 @@ function drawGeo() {
   const d = S.d, v = d.view, svg = $("#gsvg");
   G.v = v; G.tiles = new Set(); G.pin = null; G.unit = undefined; G.hi = ""; G.brush = null; G.pinAt = null; G.nameSel = null; G.find = "";
   if (!v || !svg) return;
-  // every unit to show or to name from: the ones the polygons carry, then the rest of the map's legend
-  const used = new Set(v.units.map(u => u.symbol || ""));
-  G.list = v.units.concat((d.legend || []).filter(e => !used.has(e.symbol)).map(e => ({...e, legend_source: e.source, polygons: 0, share: 0, unused: true})));
-  G.units = Object.fromEntries(G.list.map(u => [u.symbol || "", u]));
-  G.color = {}; G.list.filter(u => u.symbol).forEach(u => colorOf(u.symbol));
+  G.color = {}; buildUnits();
   // the reviewer's names, each on the polygon under it (the smallest that holds its point)
   S.names = (d.names || []).map(n => ({...n}));
   v.polygons.forEach(p => { delete p.mine; delete p.pending; });
@@ -495,6 +525,10 @@ function drawGeo() {
       const here = [+(G.vb.x + (e.clientX - r.left) / r.width * G.vb.w).toFixed(2), +(G.vb.y + (e.clientY - r.top) / r.height * G.vb.h).toFixed(2)];
       if (mark) {            // one of the reviewer's names: pick it, and the polygon under it
         G.nameSel = S.names[+mark.dataset.n]; G.pin = v.polygons.findIndex(p => p.mine === G.nameSel); if (G.pin < 0) G.pin = null; G.pinAt = G.nameSel.v;
+      } else if (at && G.brush && G.brush.pick) {
+        const f = v.polygons[+at.dataset.i].fill, sym = G.brush.pick; setBrush(null);
+        if (f) editUnit(sym, {fill: f}); else drawGeoSide();
+        return;
       } else if (at && G.brush) {
         nameIt(+at.dataset.i, here, G.brush); return;
       } else {
@@ -548,8 +582,8 @@ function eff(p) {
 // a symbol as a keyboard gives it: Ꞓ as C, Ŧ as TR, the Pennsylvanian IP as P (units.typed_symbol)
 const keyboard = s => s.replace(/[Ꞓ€]/g, "C").replace(/Ŧ/g, "TR").replace(/IP/g, "P");
 // the unit a typed symbol is, as the legend spells it (pꞒpu for pCpu): exact, then with the age glyphs typed, then case too; null if none or several
-function legendSpelling(t) {
-  const syms = G.list.filter(u => u.symbol).map(u => u.symbol);
+const legendSpelling = t => legendSpellingOf(t, G.list.filter(u => u.symbol).map(u => u.symbol));
+function legendSpellingOf(t, syms) {
   if (syms.includes(t)) return t;
   for (const f of [keyboard, s => keyboard(s).toUpperCase()]) {
     const hits = syms.filter(k => f(k) === f(t));
@@ -581,7 +615,7 @@ function setBrush(b) {
   if (!el) return;
   // the bar is always there, so that the drawing does not move under the pointer when naming starts
   el.classList.toggle("on", !!b);
-  if (b) { el.innerHTML = `<span>Click a polygon to ${b.not_rock ? "strike it as <b>not rock</b>" : `name it <b>${esc(b.symbol)}</b>`}.</span><button id="gstop">Stop (Esc)</button>`; $("#gstop").onclick = () => { setBrush(null); drawGeoSide(); }; }
+  if (b) { el.innerHTML = `<span>Click a polygon to ${b.pick ? `give <b>${esc(b.pick)}</b> its colour in the legend` : b.not_rock ? "strike it as <b>not rock</b>" : `name it <b>${esc(b.symbol)}</b>`}.</span><button id="gstop">Stop (Esc)</button>`; $("#gstop").onclick = () => { setBrush(null); drawGeoSide(); }; }
   else el.textContent = "Click a polygon to look at it and name it. To name several, press “name” beside a unit and click each one.";
 }
 function drawMarkers() {
@@ -736,7 +770,7 @@ function drawGeoSide() {
     <h4>Units <span class="muted" style="font-weight:400">(click one to see only it)</span></h4>
     ${G.list.length > 12 ? `<input type="text" id="gfind" placeholder="find a unit" value="${esc(G.find)}" style="margin-bottom:4px">` : ""}
     <div id="gunits">${G.list.map(u => { const sym = u.symbol || ""; return `<div class="unit ${G.unit === sym ? "on" : ""} ${u.unused ? "unused" : ""}" data-u="${esc(sym)}" data-t="${esc((sym + " " + (u.name || "")).toLowerCase())}" title="${esc(u.description || "")}">
-        ${sw(u)}<div><b>${u.symbol ? esc(u.symbol) : "No unit"}</b>${u.name ? " " + esc(u.name) : u.symbol ? ` <span class="muted">not in the legend read</span>` : ""}
+        ${sw(u)}<div><b>${u.symbol ? esc(u.symbol) : "No unit"}</b>${u.name ? " " + esc(u.name) : u.symbol && !G.inLegend.has(u.symbol) ? ` <span class="muted">not in the legend read</span>` : ""}
         ${u.age ? `<div class="muted">${esc(u.age)}</div>` : ""}</div>
         ${u.symbol ? `<button class="use ${G.brush && G.brush.symbol === u.symbol ? "on" : ""}" data-b="${esc(u.symbol)}" title="Name polygons ${esc(u.symbol)} by clicking them">name</button>` : `<span></span>`}
         <div class="muted" style="text-align:right">${u.unused ? "" : pct(u.share) + "<br>" + u.polygons}</div></div>`; }).join("")}</div>
@@ -757,12 +791,18 @@ function drawGeoSide() {
     // what the typed symbol is in the legend, said as it is typed
     const spell = () => {
       const t = $("#gname").value.trim(), to = t ? legendSpelling(t) : null, el = $("#gspell"), u = to ? G.units[to] || {} : {};
+      const add = `<span class="flag">not in the legend read</span> <button class="btn" id="gaddleg">name it and add ${esc(t)} to the legend</button>`;
       if (!t) el.innerHTML = "";
-      else if (to === t) el.innerHTML = (S.d.legend || []).some(e => e.symbol === t) ? esc(u.name || "") : `<span class="flag">not in the legend read</span>`;
+      else if (to === t) el.innerHTML = G.inLegend.has(t) ? esc(u.name || "") : add;
       else if (to && G.asTyped !== t) el.innerHTML = `the legend's <b>${esc(to)}</b>${u.name ? " · " + esc(u.name) : ""} <button class="btn" id="gastyped">keep “${esc(t)}” as typed</button>`;
       else if (to) el.innerHTML = `kept as typed, not the legend's ${esc(to)} <button class="btn" id="gaslegend">use ${esc(to)}</button>`;
-      else el.innerHTML = `<span class="flag">not in the legend read</span>`;
+      else el.innerHTML = add;
       if ($("#gastyped")) $("#gastyped").onclick = () => { G.asTyped = t; spell(); };
+      if ($("#gaddleg")) $("#gaddleg").onclick = () => {
+        const fill = v.polygons[G.pin].fill;
+        nameIt(G.pin, at(), {symbol: t}); addUnit(t, fill);
+        $("#legendcard").scrollIntoView({behavior: "smooth", block: "start"});
+      };
       if ($("#gaslegend")) $("#gaslegend").onclick = () => { G.asTyped = null; spell(); };
     };
     $("#gname").oninput = spell; spell();
@@ -776,6 +816,196 @@ function drawGeoSide() {
     if ($("#gclear")) $("#gclear").onclick = () => nameIt(G.pin, at(), null);
   }
   side.querySelectorAll(".unit").forEach(el => el.onclick = () => { G.unit = G.unit === el.dataset.u ? undefined : el.dataset.u; paintGeo(); drawGeoSide(); });
+}
+
+// ---------- the map's legend ----------
+const LEG_FIELDS = ["symbol", "name", "age", "description", "fill"];
+// a legend with a reviewer's corrections laid over it, as review.legend_with does
+function legendWith(entries, fixes, add = true) {
+  const out = entries.map(e => ({...e}));
+  for (const f of fixes) {
+    let hit = f.was ? out.find(e => e.symbol === f.was) : null;
+    if (f.drop) { if (hit) out.splice(out.indexOf(hit), 1); continue; }
+    hit = hit || out.find(e => e.symbol === f.symbol);
+    const given = Object.fromEntries(LEG_FIELDS.filter(k => k in f).map(k => [k, f[k]]));
+    if (hit) {
+      if (!("read_as" in hit)) { hit.read_as = hit.symbol; hit.read = Object.fromEntries([...LEG_FIELDS, "source"].map(k => [k, hit[k] ?? null])); }
+      Object.assign(hit, given); hit.source = "reviewer";
+    } else if (add && !f.was) out.push({symbol: null, name: null, age: null, description: null, fill: null, ...given, source: "reviewer", read_as: null});
+  }
+  return out;
+}
+// the legend as read: the record's, with the corrections it was made with taken off (a dropped entry is not in it)
+const legendRead = d => (d.legend || []).filter(e => !(e.source === "reviewer" && e.read_as === null)).map(e => e.read ? {...e.read} : {...e});
+const shownLegend = () => legendWith(legendRead(S.d), S.lfx || []);
+// the units to show and to name from: the ones the polygons carry, then the rest of the legend as corrected
+function buildUnits() {
+  const v = G.v, leg = shownLegend(), by = Object.fromEntries(leg.map(e => [e.symbol, e]));
+  G.inLegend = new Set(leg.map(e => e.symbol));
+  const used = new Set(v.units.map(u => u.symbol || ""));
+  G.list = v.units.map(u => { const e = by[u.symbol]; return e ? {...u, name: e.name, age: e.age, description: e.description, fill: e.fill, legend_source: e.source} : u; })
+    .concat(leg.filter(e => !used.has(e.symbol)).map(e => ({...e, legend_source: e.source, polygons: 0, share: 0, unused: true})));
+  G.units = Object.fromEntries(G.list.map(u => [u.symbol || "", u]));
+  G.list.filter(u => u.symbol).forEach(u => colorOf(u.symbol));
+}
+const toHex = c => "#" + c.map(v => Math.round(255 * v).toString(16).padStart(2, "0")).join("");
+const fromHex = h => [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) / 255 * 1e4) / 1e4);
+const readerName = src => !src ? "the pipeline" : /^vision:/.test(src) ? "a vision model" : src;
+const fixFor = sym => (S.lfx || []).find(f => !f.drop && f.symbol === sym);
+// the section's polygons that are a unit now, with the reviewer's names on them
+const polysOf = sym => G.v ? G.v.polygons.filter(p => eff(p).symbol === sym) : [];
+function meanFill(sym) {
+  const ps = polysOf(sym).filter(p => p.fill), w = ps.reduce((a, p) => a + (p.share || 1e-6), 0);
+  return ps.length ? [0, 1, 2].map(k => Math.round(ps.reduce((a, p) => a + p.fill[k] * (p.share || 1e-6), 0) / w * 1e4) / 1e4) : null;
+}
+function legendChanged() {
+  S.ldirty = true; drawLegend();
+  if (G.v && $("#gsvg")) { buildUnits(); paintGeo(); drawGeoSide(); }
+}
+// sym: the unit as the legend shows it now; changes: any of symbol, name, age, fill (empty or null takes the reviewer's off)
+function editUnit(sym, changes) {
+  const row = shownLegend().find(e => e.symbol === sym);
+  let f = fixFor(sym);
+  if (!f) { f = {symbol: sym}; S.lfx.push(f); }
+  if (changes.symbol && changes.symbol !== sym && !f.was && row && row.read_as !== null) f.was = row.read_as || sym;
+  for (const [k, v] of Object.entries(changes)) {
+    if (v === "" || v == null) { if (k !== "symbol") delete f[k]; } else f[k] = v;
+  }
+  if (f.was === f.symbol) delete f.was;
+  // a correction left saying nothing, of an entry as read, is none
+  if (Object.keys(f).every(k => k === "symbol") && row && row.read_as !== null) S.lfx = S.lfx.filter(x => x !== f);
+  if (S.ledit === sym && changes.symbol) S.ledit = changes.symbol;
+  legendChanged();
+}
+function addUnit(sym, fill) {
+  sym = (sym || "").trim(); if (!sym) return;
+  if (shownLegend().some(e => e.symbol === sym)) { S.ledit = sym; if (fill) editUnit(sym, {fill}); else drawLegend(); return; }
+  S.lfx.push({symbol: sym, ...(fill ? {fill} : {})}); S.ledit = sym; legendChanged();
+}
+function dropUnit(sym) {
+  const row = shownLegend().find(e => e.symbol === sym), f = fixFor(sym);
+  S.lfx = S.lfx.filter(x => x !== f);
+  if (row && row.read_as !== null) S.lfx.push({was: (f && f.was) || row.read_as || sym, drop: true});
+  if (S.ledit === sym) S.ledit = null;
+  legendChanged();
+}
+function drawLegend() {
+  const el = $("#lglist"); if (!el) return;
+  const rows = shownLegend(), drops = S.lfx.filter(f => f.drop), mine = S.lfx.length;
+  const on = new Set(G.v ? G.v.polygons.map(p => eff(p).symbol).filter(Boolean) : []);
+  const missing = [...on].filter(sym => !rows.some(e => e.symbol === sym));
+  const form = e => {
+    const n = polysOf(e.symbol).filter(p => p.fill).length, f = fixFor(e.symbol);
+    return `<div class="ledit">
+      <label>symbol <input type="text" data-f="symbol" value="${esc(e.symbol)}" style="width:80px"></label>
+      <label>name <input type="text" data-f="name" value="${esc(e.name || "")}" style="width:230px"></label>
+      <label>age <input type="text" data-f="age" value="${esc(e.age || "")}" style="width:130px"></label>
+      <label>colour <input type="color" data-f="fill" value="${toHex(e.fill || [0.85, 0.85, 0.85])}"></label>
+      ${n ? `<button class="btn" data-a="mean" title="the colour, as read, of this section's polygons named ${esc(e.symbol)}">from its ${n} polygon${n === 1 ? "" : "s"} here</button>` : ""}
+      ${G.v && G.v.polygons.length ? `<button class="btn" data-a="pickpoly">click a polygon</button>` : ""}
+      <button class="btn" data-a="pickplate" title="click the unit's swatch on the plate on the right">click its swatch on the plate</button>
+      ${f && f.fill ? `<button class="btn" data-a="nofill">take my colour off</button>` : ""}
+      ${S.lpick === e.symbol ? `<span class="flag">click its swatch on the plate…</span>` : ""}
+    </div>`;
+  };
+  const row = e => {
+    const by = e.source === "reviewer" ? (e.read_as === null ? "added by you" : e.read_as !== e.symbol ? `corrected by you; read as ${e.read_as}` : "corrected by you")
+      : `read by ${readerName(e.source)}`;
+    const junk = !/[\p{L}\p{N}]/u.test(e.symbol || "");
+    return `<div class="lrow ${e.source === "reviewer" ? "mine" : ""}" data-s="${esc(e.symbol)}">
+      <span class="lsw ${e.fill ? "" : "none"}" style="${e.fill ? `background:${rgb(e.fill)}` : ""}" title="${e.fill ? "its colour in the legend" : "no colour"}"></span>
+      <b>${esc(e.symbol)}</b>
+      <div>${e.name ? esc(e.name) : `<span class="muted">no name</span>`}${e.age ? ` <span class="muted">(${esc(e.age)})</span>` : ""}
+        <div class="muted">${esc(by)}${on.has(e.symbol) ? ` · on this section (${polysOf(e.symbol).length})` : ""}${junk ? ` · <span class="flag">no letter or number: a map symbol?</span>` : ""}</div></div>
+      <span class="acts"><button data-a="edit">${S.ledit === e.symbol ? "close" : "correct"}</button><button data-a="drop" title="not a unit: take it out of the legend">drop</button></span>
+      ${S.ledit === e.symbol ? form(e) : ""}
+    </div>`;
+  };
+  el.innerHTML = `<div class="muted small" style="margin-bottom:6px">${rows.length} unit${rows.length === 1 ? "" : "s"}${mine ? ` · ${mine} correction${mine === 1 ? "" : "s"} of yours${S.ldirty ? ", not saved" : ""}` : ""}</div>
+    ${missing.length ? `<div class="lmissing"><b>On this section, not in the legend:</b> ${missing.map(sym => `<span style="white-space:nowrap">${esc(sym)} (${polysOf(sym).length}) <button class="btn" data-add="${esc(sym)}" style="padding:0 6px; font-size:11px">add it</button></span>`).join(" · ")}
+      <div class="muted">A unit added with its polygons' colour names the map's other polygons of that colour.</div></div>` : ""}
+    ${rows.map(row).join("")}
+    ${drops.map(f => `<div class="lrow dropped" data-was="${esc(f.was)}"><span class="lsw none"></span><b>${esc(f.was)}</b><div class="muted">dropped by you</div><span class="acts"><button data-a="back">put back</button></span></div>`).join("")}
+    ${rows.length || drops.length ? "" : `<p class="muted">No legend was read from this map. Add its units here.</p>`}`;
+  $("#lgsave").disabled = !S.ldirty;
+  el.querySelectorAll("[data-add]").forEach(b => b.onclick = () => addUnit(b.dataset.add, meanFill(b.dataset.add)));
+  el.querySelectorAll(".lrow[data-was] [data-a=back]").forEach(b => b.onclick = () => {
+    const was = b.closest(".lrow").dataset.was; S.lfx = S.lfx.filter(f => !(f.drop && f.was === was)); legendChanged();
+    // a record made with the entry dropped hasn't it to show: it is read again when the map is checked
+    if (!legendRead(S.d).some(e => e.symbol === was)) $("#lgmsg").textContent = `${was} comes back once the legend is saved and the map checked`;
+  });
+  el.querySelectorAll(".lrow[data-s]").forEach(r => {
+    const sym = r.dataset.s;
+    r.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+      const a = b.dataset.a;
+      if (a === "edit") { S.ledit = S.ledit === sym ? null : sym; S.lpick = null; drawLegend(); }
+      if (a === "drop") dropUnit(sym);
+      if (a === "mean") editUnit(sym, {fill: meanFill(sym)});
+      if (a === "nofill") editUnit(sym, {fill: null});
+      if (a === "pickpoly") { setBrush({pick: sym}); $("#gsvg").scrollIntoView({behavior: "smooth", block: "center"}); }
+      if (a === "pickplate") { S.lpick = S.lpick === sym ? null : sym; $("#lgbox").classList.toggle("pick", !!S.lpick); drawLegend(); }
+    });
+    r.querySelectorAll("input[data-f]").forEach(inp => inp.onchange = () => {
+      const k = inp.dataset.f, v = k === "fill" ? fromHex(inp.value) : inp.value.trim();
+      if (k === "symbol" && (!v || (v !== sym && shownLegend().some(e => e.symbol === v)))) { inp.value = sym; return; }
+      editUnit(sym, {[k]: v});
+    });
+    r.querySelectorAll("input[type=text]").forEach(inp => inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") inp.blur(); });
+  });
+}
+// the map's plates, to read the printed legend from
+async function drawPlates() {
+  const d = S.d, sel = $("#lgpl"); if (!sel) return;
+  if (!S.plates || S.plates.id !== d.ngmdb_id) {
+    try { const r = await api("/api/plates?id=" + d.ngmdb_id); S.plates = {id: d.ngmdb_id, list: r.plates}; }
+    catch (e) { $("#lgbox").innerHTML = `<p class="err" style="padding:8px">${esc(e.message)}</p>`; return; }
+  }
+  if (S.d !== d || !$("#lgpl")) return;
+  const list = S.plates.list;
+  if (!S.lplate || !list.some(p => p.name === S.lplate)) S.lplate = (d.overlay && d.overlay.plate) || (list[0] || {}).name;
+  sel.innerHTML = list.map(p => `<option ${p.name === S.lplate ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  sel.onchange = e => { S.lplate = e.target.value; S.lzoom = 1; showPlate(); };
+  showPlate();
+}
+function showPlate(at) {
+  const box = $("#lgbox"), pl = S.plates && S.plates.list.find(p => p.name === S.lplate); if (!box || !pl) return;
+  const w = Math.min(9000, Math.round((box.clientWidth || 600) * S.lzoom * (window.devicePixelRatio || 1)));
+  box.innerHTML = `<img id="lgimg" alt="${esc(pl.name)}" style="width:${S.lzoom * 100}%" src="/img/page?id=${S.d.ngmdb_id}&plate=${encodeURIComponent(pl.name)}&w=${w}">`;
+  box.classList.toggle("pick", !!S.lpick);
+  if (at) { box.scrollLeft = at[0] * box.scrollWidth - box.clientWidth / 2; box.scrollTop = at[1] * box.scrollHeight - box.clientHeight / 2; }
+  const img = $("#lgimg"), msg = $("#lgpmsg");
+  const stop = ticking(s => { if (msg) msg.textContent = "loading the plate…" + (s < 2 ? "" : ` ${s} s`); });
+  img.onload = () => { stop(); msg.textContent = S.lzoom < 8 ? "click to look closer" : ""; if (at) { box.scrollLeft = at[0] * box.scrollWidth - box.clientWidth / 2; box.scrollTop = at[1] * box.scrollHeight - box.clientHeight / 2; } };
+  img.onerror = () => { stop(); msg.textContent = "the plate could not be drawn"; };
+  img.onclick = e => {
+    const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    if (S.lpick) {
+      const sym = S.lpick, c = sampleAt(img, fx, fy); S.lpick = null; box.classList.remove("pick");
+      if (c) editUnit(sym, {fill: c}); else drawLegend();
+      return;
+    }
+    if (S.lzoom < 8) { S.lzoom *= 2; showPlate([fx, fy]); }
+  };
+}
+// the colour round a point of the plate's picture: the median of 7 × 7 pixels, so a letter in the swatch doesn't count
+function sampleAt(img, fx, fy) {
+  try {
+    const k = 3, n = 2 * k + 1, c = document.createElement("canvas"); c.width = c.height = n;
+    const g = c.getContext("2d");
+    g.drawImage(img, fx * img.naturalWidth - k, fy * img.naturalHeight - k, n, n, 0, 0, n, n);
+    const px = g.getImageData(0, 0, n, n).data, ch = [[], [], []];
+    for (let i = 0; i < px.length; i += 4) for (let j = 0; j < 3; j++) ch[j].push(px[i + j]);
+    return ch.map(v => { v.sort((a, b) => a - b); return Math.round(v[v.length >> 1] / 255 * 1e4) / 1e4; });
+  } catch (e) { return null; }
+}
+async function saveLegend() {
+  if (S.dirty && !confirm("This section has changes that are not saved. Saving the legend checks the whole map and opens this section again without them. Go on?")) return;
+  $("#lgsave").disabled = true; $("#lgmsg").textContent = "saving…";
+  try {
+    const r = await api("/api/legend", {key: S.d.key, legend: S.lfx});
+    S.ldirty = false; S.dirty = false; $("#lgmsg").textContent = "saved; the whole map is being checked";
+    watch(r.job);
+  } catch (e) { $("#lgmsg").innerHTML = `<span class="err">${esc(e.message)}</span>`; $("#lgsave").disabled = false; }
 }
 
 // ---------- map ----------
@@ -912,7 +1142,7 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("keyup", e => { if (e.key === "v" && $("#gover")) $("#gover").classList.remove("off"); });
 window.addEventListener("resize", () => { if (G.v && $("#gsvg")) { sizeGeo(); fitGeo(); } });
-window.addEventListener("beforeunload", e => { if (S.dirty) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", e => { if (S.dirty || S.ldirty) { e.preventDefault(); e.returnValue = ""; } });
 loadQueue().catch(e => { $("#main").innerHTML = `<p class="err">${esc(e.message)}</p>`; });
 </script>
 </body>

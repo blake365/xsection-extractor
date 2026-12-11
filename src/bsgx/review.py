@@ -36,6 +36,12 @@ this is given. It is kept with what the polygons were then (how many, how
 much of their area is named, which units) and stops counting when those have
 moved. It is not in the release yet.
 
+A map's legend can be corrected too, once for all its sections (`maps` in
+the file): a unit the legend as read lacks added, an entry corrected, one
+that is not a unit (a map symbol read as one) dropped. Like the other
+corrections it is an input: `check` applies it wherever it reads the map's
+legend (`legend_with`).
+
 The file is curated and version-controlled, like sources/sheets.json.
 """
 
@@ -51,16 +57,110 @@ IN = 72.0
 VERDICTS = ("accept", "reject")
 
 
+def _read(path: Path) -> dict:
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
 def load(path: Path = DECISIONS) -> list[dict]:
-    if not path.exists():
-        return []
-    return json.loads(path.read_text()).get("decisions", [])
+    return _read(path).get("decisions", [])
 
 
-def save(entries: list[dict], path: Path = DECISIONS) -> None:
+def load_maps(path: Path = DECISIONS) -> list[dict]:
+    """Decisions about a whole map: its legend's corrections."""
+    return _read(path).get("maps", [])
+
+
+def save(entries: list[dict], path: Path = DECISIONS, maps: list[dict] | None = None) -> None:
+    """Write the decisions; the maps' as they are in the file unless given."""
+    maps = load_maps(path) if maps is None else maps
     path.parent.mkdir(parents=True, exist_ok=True)
     entries = sorted(entries, key=lambda e: (e["ngmdb_id"], e["sheet_sha256"], e["page"], e.get("label") or ""))
-    path.write_text(json.dumps({"version": 1, "decisions": entries}, indent=1, ensure_ascii=False) + "\n")
+    doc = {"version": 1, "decisions": entries}
+    if maps:
+        doc["maps"] = sorted(maps, key=lambda e: e["ngmdb_id"])
+    path.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")
+
+
+def save_maps(maps: list[dict], path: Path = DECISIONS) -> None:
+    save(load(path), path, maps)
+
+
+def map_entry(maps: list[dict], ngmdb_id: int) -> dict | None:
+    return next((e for e in maps if e["ngmdb_id"] == ngmdb_id), None)
+
+
+LEGEND_FIELDS = ("symbol", "name", "age", "description", "fill")
+
+
+def legend_corrections(entry: dict | None) -> list[dict]:
+    """A map's legend corrections, without the ones that say nothing. Each is
+    a unit to add or correct ({"symbol", and any of "name", "age",
+    "description", "fill"}), an entry read as `was` to correct, or one to
+    drop ({"was", "drop": true})."""
+    out = []
+    for f in (entry or {}).get("legend") or []:
+        was = (f.get("was") or "").strip() or None
+        if f.get("drop"):
+            if was:
+                out.append({"was": was, "drop": True})
+            continue
+        sym = (f.get("symbol") or "").strip()
+        if not sym and not was:
+            continue
+        g = ({"was": was} if was and was != sym else {}) | ({"symbol": sym} if sym else {})
+        for k in ("name", "age", "description"):
+            if f.get(k) not in (None, ""):
+                g[k] = str(f[k]).strip()
+        if f.get("fill") and len(f["fill"]) == 3:
+            g["fill"] = [round(min(1.0, max(0.0, float(v))), 4) for v in f["fill"]]
+        out.append(g)
+    return out
+
+
+def legend_with(entries: list[dict], fixes: list[dict], add: bool = True) -> list[dict]:
+    """A legend as read, with a reviewer's corrections (`legend_corrections`):
+    entries dropped, corrected (found by the symbol read, `was`, else by the
+    symbol) or, where `add`, added. A corrected or added entry's `source` is
+    `reviewer`, `read_as` is the symbol it was read as (None for one added)
+    and `read` the entry as read. `add` is False for a plate's own legend that is empty: the map's
+    legend stands in for it, and an entry added there would not.
+
+    Applying the corrections to a legend that has them already changes
+    nothing, so the review page can lay them over a record's legend."""
+    out = [dict(e) for e in entries]
+    for f in fixes:
+        hit = next((e for e in out if e.get("symbol") == f["was"]), None) if f.get("was") else None
+        if f.get("drop"):
+            if hit:
+                out.remove(hit)
+            continue
+        hit = hit or next((e for e in out if e.get("symbol") == f.get("symbol")), None)
+        given = {k: f[k] for k in LEGEND_FIELDS if k in f}
+        if hit:
+            if "read_as" not in hit:
+                hit["read_as"] = hit.get("symbol")
+                hit["read"] = {k: hit.get(k) for k in LEGEND_FIELDS + ("source",)}
+            hit.update(given)
+            hit["source"] = "reviewer"
+        elif add and not f.get("was"):
+            out.append({k: None for k in LEGEND_FIELDS} | given | {"source": "reviewer", "read_as": None})
+    return out
+
+
+def decide_legend(maps: list[dict], ngmdb_id: int, series: str | None, fixes: list[dict]) -> dict | None:
+    """Record a map's legend corrections, replacing any earlier ones; with
+    none, the map's entry is removed."""
+    old = map_entry(maps, ngmdb_id)
+    fixes = legend_corrections({"legend": fixes})
+    if old:
+        maps.remove(old)
+    if not fixes:
+        return None
+    entry = {"ngmdb_id": ngmdb_id, "series": series, "legend": fixes, "date": datetime.date.today().isoformat()}
+    if old and old.get("legend") == fixes:
+        entry["date"] = old.get("date", entry["date"])
+    maps.append(entry)
+    return entry
 
 
 def place(section: dict) -> dict:
@@ -168,6 +268,53 @@ def name_polygons(geoms: list, attribution: list, names: list[dict], where=None)
         else:
             out[hit] = {"symbol": n["symbol"], "how": "reviewer"}
     return out, sorted(drop), missed
+
+
+# What a reviewer's name may take the place of on a polygon of the same
+# colour: no unit, or one borrowed from another polygon's colour. Not a
+# printed label, nor a legend colour, which is the publisher's own word.
+SPREAD_OVER = (None, "unmatched", "section_colour", "map_colour", "region_colour")
+
+
+def spread_names(colours: list, attribution: list, exact: bool) -> tuple[list, int]:
+    """A reviewer's names carried to the section's other polygons of the same
+    colour that nothing better named (`SPREAD_OVER`): told what one is, the
+    pipeline names the rest of that unit. The same colour on a vector plate
+    (`exact`); on a scan or a strip, within the distance at which a region
+    borrows a labelled region's name, and nearer that than any polygon named
+    otherwise. Paper white never: an uncoloured drawing is white throughout.
+    Returns the attribution and how many it named."""
+    import numpy as np
+
+    from .regions import BORROW_DELTA_E, BORROW_MARGIN, _lab
+
+    named = [(i, a["symbol"]) for i, a in enumerate(attribution) if a and a.get("how") == "reviewer"]
+    if not named:
+        return attribution, 0
+    labs = [None if c is None else _lab(c) for c in colours]
+    # the same colour on a vector plate as `units.attribute` takes a legend's: channels off by 0.02 in all
+    limit, margin = (0.02, 0.0) if exact else (BORROW_DELTA_E, BORROW_MARGIN)
+
+    def apart(i, j):
+        if exact:
+            return float(np.abs(np.array(colours[i], dtype=float) - np.array(colours[j], dtype=float)).sum())
+        return float(np.linalg.norm(labs[i] - labs[j]))
+
+    out, n = list(attribution), 0
+    for i, a in enumerate(attribution):
+        if (a or {}).get("how") not in SPREAD_OVER or labs[i] is None:
+            continue
+        if labs[i][0] > 92 and abs(labs[i][1]) < 4 and abs(labs[i][2]) < 4:
+            continue
+        near: dict[str, float] = {}
+        for j, sym in named:
+            if labs[j] is not None:
+                near[sym] = min(near.get(sym, 1e9), apart(i, j))
+        best = sorted(near.items(), key=lambda kv: kv[1])
+        if best and best[0][1] < limit and (len(best) == 1 or best[1][1] >= max(limit, best[0][1] + margin)):
+            out[i] = {"symbol": best[0][0], "how": "reviewer_colour"}
+            n += 1
+    return out, n
 
 
 def fingerprint(rec: dict, line: list | None = None) -> dict:

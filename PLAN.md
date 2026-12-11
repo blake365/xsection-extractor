@@ -2365,3 +2365,48 @@ The first of the order above, from Blake's notes.
   seconds to 11 minutes (Bulletin 944-C).
 
 Next: the legend in the page (milestone 2).
+
+### 2026-12-11 (afternoon): the map's legend in the review page
+
+The second of the order, from Blake's notes: a legend view to connect units
+to, and a unit named once named again where it recurs.
+
+- **The map's legend beside its plates.** A card under the geology lists
+  the legend as read and as corrected (swatch, symbol, name, age, who read
+  it), the units on the section that the legend lacks, each with "add it",
+  and entries with no letter or number flagged as likely map symbols. The
+  map's plates are shown beside it, to read the printed legend from (click
+  to look closer).
+- **A reviewer corrects the legend once for the map** (`maps` in
+  `reviews/decisions.json`, `review.legend_corrections`): adds a unit
+  (symbol, name, age, colour), corrects one, or drops one. A colour comes
+  from the section's polygons of that unit, from a polygon clicked, or from
+  the swatch clicked on the plate. A symbol typed in the name box that the
+  legend lacks can be named and added in one go. Saving checks the whole
+  map.
+- **`check` lays the corrections over every legend it reads for the map**
+  (`review.legend_with`): each plate's, the map's, a folio's. A corrected
+  or added entry's `source` is `reviewer` (SPEC.md §10.2, §10.5:
+  `LegendReader` `reviewer`), and keeps what it was read as, so the page
+  can show a correction taken back before the next check. A unit given a
+  colour names the map's polygons of that colour as a printed swatch does.
+- **A reviewer's name goes to the section's polygons of the same colour**
+  that had no unit or only one borrowed from another polygon's colour
+  (`review.spread_names`; `UnitAssignment` `colour of a polygon named by a
+  reviewer`): the publisher's exact colour on vector plates, on scans and
+  strips the distance at which a region borrows a label, and only where no
+  polygon named otherwise is as near. 18 polygons on six of Blake's eight
+  named sections; Bulletin 1027-P A's named area 85% to 89%, Bulletin 1153
+  B's 94% to 96%.
+- Tried on Bulletin 1142-A through the page's server (pCb added with the
+  colour of Blake's pCb polygons; the whole map checked; the unit in the
+  record as the reviewer's), then taken off: `decisions.json` as it was.
+  Its largest unnamed polygon (15% of the section) is a pale cream nowhere
+  near any unit Blake named, and stays unnamed.
+- Core set rechecked with the maps that have names: 2 of 167 sections
+  changed, the two above, 10.8 min.
+- Not done: the legend's position on the plate isn't known, so the page
+  can't open the plate at it; Blake's 43 names of units the legend lacks
+  wait for him to add those units (symbols such as `pCb` are his to spell).
+
+Next: a map placed by a reviewer (milestone 3).

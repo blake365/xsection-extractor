@@ -631,13 +631,15 @@ any of these (§10.5).
 | `printed label (vision model)` | Same, read by a vision model |
 | `adjacent colour` | Borrowed from a labelled polygon of near-identical colour |
 | `named by a reviewer` | A person looking at the printed drawing said which unit the polygon is (§10.5); `UnitAssignmentReader` is null |
+| `colour of a polygon named by a reviewer` | Same fill colour as a polygon a reviewer named on this section (the same colour on vector plates; on scans within a small distance, and nearer it than any polygon named otherwise), where nothing else had named it or its unit was only borrowed from another polygon's colour; `UnitAssignmentReader` is null |
 | `none` | Not assigned; `MapUnit` is an unidentified unit |
 
 `LegendReader` (DMU) and `UnitAssignmentReader` (polygons): `text layer`,
 `tesseract`, `text layer or tesseract` (plates with both, where the reading
 isn't recorded per label), `vision:<backend>:<model>`, or `tesseract and
 vision:<backend>:<model>` (scans and plates without a text layer, whose
-labels are read both ways; not recorded per label).
+labels are read both ways; not recorded per label). `LegendReader` is
+`reviewer` for a legend entry a person added or corrected (§10.5).
 
 On scans a label counts for a region it lies in, or, read by a vision model,
 for a region within 0.35 in whose colour is nearest the unit's legend swatch:
@@ -715,7 +717,16 @@ A reviewer can also name a polygon, which shows as its `UnitAssignment`
 `named by a reviewer` (§10.2), or strike one that is not rock (a label, a
 scale, a patch of paper taken for a unit), which is then not in the section
 at all. Either is done by a point on the printed drawing and applies to the
-polygon found under that point.
+polygon found under that point. A name also goes to the section's polygons
+of the same colour that nothing else named (`colour of a polygon named by
+a reviewer`, §10.2).
+
+A reviewer can correct a map's legend as read: add a unit it lacks (its
+symbol, and the name, age and swatch colour where they give them), correct
+an entry, or drop one that is not a unit (a map symbol read as one). Such
+an entry is a DMU row like any other, with `LegendReader` `reviewer`, and a
+swatch colour given this way names the map's polygons of that colour as a
+printed swatch does.
 The QA numbers are always those of the section as released, corrections
 included.
 

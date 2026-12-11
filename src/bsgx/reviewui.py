@@ -702,7 +702,35 @@ def detail(rec: dict, entries: list, areas: dict, recs: dict) -> dict:
         "names": names_shown(rec, entry),
         # every unit of the map's legend, to name a polygon from (records made before 2026-12-10 lack it)
         "legend": rec.get("legend"),
-    }
+    } | legend_state(rec)
+
+
+def _legend_sig(entries: list) -> list:
+    return sorted((e.get("symbol") or "", e.get("name") or "", e.get("age") or "", json.dumps(e.get("fill")))
+                  for e in entries or [])
+
+
+def legend_state(rec: dict) -> dict:
+    """The map's legend corrections (review.py), and whether this record was
+    made without them: laying them over its legend would change it."""
+    fixes = review.legend_corrections(review.map_entry(review.load_maps(), rec["ngmdb_id"]))
+    pending = rec.get("legend") is not None and \
+        _legend_sig(review.legend_with(rec["legend"], fixes)) != _legend_sig(rec["legend"])
+    return {"legend_fixes": fixes, "legend_pending": pending}
+
+
+def _said_fix(f: dict) -> str:
+    if f.get("drop"):
+        return f"{f['was']} dropped"
+    what = [k for k in ("name", "age", "description", "fill") if k in f]
+    return (f"{f['was']} as {f['symbol']}" if f.get("was") else f["symbol"]) + (f" ({', '.join(what)})" if what else "")
+
+
+def plate_list(ngmdb_id: int) -> list[dict]:
+    """The map's plates, to read its legend from."""
+    with _render:
+        pls = plates_of(ngmdb_id)
+    return [{"name": p.name, "w": round(p.page.rect.width), "h": round(p.page.rect.height)} for p in pls]
 
 
 def _bounds(rec: dict) -> dict | None:
@@ -711,16 +739,17 @@ def _bounds(rec: dict) -> dict | None:
     return dict(m) if m else None
 
 
-def start_check(rec: dict, geology_given: bool = False) -> str:
+def start_check(rec: dict, geology_given: bool = False, whole: bool = False) -> str:
     """Run `bsgx check` on the section's map in the background, so the
     corrections just saved are applied. One section of a quadrangle map; the
-    whole sheet for a folio, whose strips are read together. `geology_given`
-    says a geology verdict was saved with them (see `_verdict_on_names`)."""
+    whole sheet for a folio, whose strips are read together, and for a
+    correction to the map's legend (`whole`). `geology_given` says a geology
+    verdict was saved with them (see `_verdict_on_names`)."""
     job = f"{rec['ngmdb_id']}-{int(time.time() * 1000)}"
     exe = shutil.which("bsgx")
     cmd = ([exe] if exe else [shutil.which("uv") or "uv", "run", "bsgx"]) + ["check", "--id", str(rec["ngmdb_id"])]
     strip = (rec.get("section") or {}).get("surface_method") == "folio_strip"
-    if not strip and rec["label"] != "?":
+    if not strip and not whole and rec["label"] != "?":
         cmd += ["--label", rec["label"]]
     log = CACHE_DIR / "review" / f"{job}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
@@ -844,6 +873,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(out)
             if url.path == "/api/job":
                 return self._json(job_state(q.get("id", "")))
+            if url.path == "/api/plates":
+                return self._json({"plates": plate_list(int(q["id"]))})
             if url.path == "/img/plot":
                 recs, _, _ = self._context()
                 path = Path(recs[q["key"]]["_path"]).with_suffix(".png")
@@ -925,6 +956,15 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/recheck":
                 remember(recs)
                 return self._json({"job": start_check(rec)})
+            if url.path == "/api/legend":
+                maps = review.load_maps()
+                entry = review.decide_legend(maps, rec["ngmdb_id"], (rec.get("map") or {}).get("series"),
+                                             body.get("legend") or [])
+                review.save_maps(maps)
+                fx = (entry or {}).get("legend") or []
+                say("legend", f"{(rec.get('map') or {}).get('series')}: " + (", ".join(map(_said_fix, fx)) or "no corrections"))
+                remember(recs)
+                return self._json({"saved": True, "job": start_check(rec, whole=True)})
             self._json({"error": "not found"}, 404)
         except Exception as e:  # noqa: BLE001
             self._failed(e)

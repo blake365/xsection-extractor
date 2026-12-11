@@ -801,6 +801,14 @@
   no unit name, age or colour in the release. Match typed symbols with the
   age glyphs folded (`units.typed_symbol`), show the match before it is
   used, and let the reviewer keep what they typed.
+- Most of the names that matched nothing were not spellings: 43 of 51 were
+  units the legend as read lacks. A legend has to be correctable in the page,
+  once for the map, and a unit added there with a colour does what a printed
+  swatch does.
+- A record's legend is the corrected one. To show a correction taken back
+  before the map is checked again, each corrected entry keeps what it was
+  read as (`read_as`, `read`); laying the corrections over a legend that has
+  them changes nothing, so the page and `check` can apply them alike.
 
 ## Sections drawn above the ground
 

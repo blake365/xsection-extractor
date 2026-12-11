@@ -58,7 +58,8 @@ GLOSSARY = {
 UNIT_ASSIGNMENT = {"legend_colour": "legend fill colour", "near_legend_colour": "nearest legend colour",
                    "label+colour": "printed label and legend colour", "section_colour": "section fill colour",
                    "map_colour": "map fill colour", "region_colour": "adjacent colour", "unmatched": "none",
-                   "reviewer": "named by a reviewer"}
+                   "reviewer": "named by a reviewer",
+                   "reviewer_colour": "colour of a polygon named by a reviewer"}
 EXTRACTION = {"vector": "vector fills", "folio_strip": "folio strip"}
 GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length": "line of section length",
           "labels": "label positions", "line_first": "line between section letters",
@@ -390,7 +391,8 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
     for s in models:
         for sym, u in (s["rec"].get("units") or {}).items():
             src = u.get("legend_source") or ""
-            units.setdefault(sym, u | {"legend_reader": src if src.startswith("vision:") else s["legend_reader"]})
+            units.setdefault(sym, u | {"legend_reader": src if src.startswith("vision:") or src == "reviewer"
+                                       else s["legend_reader"]})
     map_unit: dict[str, str] = {}
     used_ids: set[str] = set()
     for sym in units:
@@ -425,7 +427,8 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
                     "Label": sym, "Symbol": None, "AreaFillRGB": rgb_text(u.get("fill")),
                     "AreaFillPatternDescription": None, "DescriptionSourceID": "DAS2", "GeoMaterial": None,
                     "GeoMaterialConfidence": None,
-                    "LegendReader": u["legend_reader"] if u.get("name") else None})
+                    "LegendReader": u["legend_reader"] if u.get("name") or u.get("legend_source") == "reviewer"
+                    else None})
         for ln in linker(name, age):
             sources_used.add(ln["_src"])
             links.append({"MapUnit": map_unit[sym]} | {k: v for k, v in ln.items() if k != "_src"})
