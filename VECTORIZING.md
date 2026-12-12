@@ -333,3 +333,79 @@ Next, in this order:
 2. **Folio strips**: a way to take hatching and stipple as texture, not as
    lines, or leave them on the old method.
 3. **Noded lines**, if contacts that stop short turn out to matter.
+
+### Step 3: black-and-white line drawings (2026-12-12)
+
+The black-and-white Open-File quadrangles of 1989 to 1997 came out as one
+region a section (OF-92-336 B: one white region under 10 km of line, Ta,
+Thd and Tdi printed in it). Step 4 of `region_labels` joins touching basins
+of one colour, so that a unit cut by a fault is whole again; on a line
+drawing every basin is paper, so it joined the whole section across every
+contact.
+
+**A line-drawing condition in the benchmark** (`line_drawing`): each case
+with paper where its fills were, the true contacts drawn as thin dark lines
+(about 0.5 pt), and the drawing's own dark marks kept (strokes, letters,
+pattern), clean and made to look scanned. The coloured conditions are as
+they were.
+
+|  | Recovered | Regions found % | Small found % | Unit purity % | Pieces | Contact P % | Contact R % | Contact F1 |
+|---|---|---|---|---|---|---|---|---|
+| before, line drawing | 0.14 | 0 | 0 | 33 | 0.0 | 14 | 2 | 0.03 |
+| before, line drawing, scan | 0.14 | 0 | 0 | 33 | 0.0 | 14 | 2 | 0.03 |
+| line-first, clean | 0.95 | 83 | 55 | 98 | 1.1 | 86 | 94 | 0.90 |
+| line-first, scan | 0.93 | 77 | 44 | 97 | 1.2 | 86 | 90 | 0.88 |
+| line-first, scan, no words | 0.94 | 79 | 45 | 97 | 1.2 | 87 | 91 | 0.89 |
+| line-first, line drawing | 0.74 | 54 | 28 | 93 | 1.5 | 81 | 81 | 0.81 |
+| line-first, line drawing, scan | 0.71 | 49 | 22 | 94 | 1.9 | 79 | 81 | 0.80 |
+
+What changed, each scored before it was kept:
+
+- **On a line drawing, colourless basins are not joined across a drawn
+  line** (`_join_same` with `drawn`): a pair is kept apart where half or
+  more of the edge between them lies on a drawn line, or within two pixels
+  of one (beds too thin for a basin of their own leave their neighbours
+  meeting in the middle of the bed, on paper: without the two pixels
+  recovered was 0.70 and 0.65, purity 89%). Lines are anything 20 darker
+  than their surroundings (black-hat, Lab L); at 40, faint scans like
+  OF-92-336 B lost their contacts (0.68 on the scanned drawings).
+- **Only on a line drawing** (`_line_drawing`: 90% of the body, leaving out
+  lines and letters, without colour). Applied to every colourless basin,
+  it cost the coloured conditions 0.03 (MS-38 B 0.95 to 0.69: its grey
+  basement came out a piece to each fault block). The coloured sections
+  are 0.74 colourless or less, the line drawings 0.94 or more.
+- **On a line drawing, a region under 0.01 in² joins a neighbour** (0.003
+  in² otherwise): a patterned drawing's cells are each enclosed by drawn
+  lines, and OF-90-25 B, stipple, brick and bedding from end to end, came
+  out in 848 pieces. Now 257, and 1.5 and 1.9 pieces a unit on the
+  benchmark (1.8 and 2.8 without), for fewer small regions found (36% to
+  28% clean).
+- Tried and not kept: leaving `_absorb_thin` off on line drawings, for
+  lenses inside one unit (one point more found and a fifth more pieces);
+  keeping basins apart only along an edge 0.1 in long or more, against
+  pattern cells (0.74 to 0.51, scanned 0.29: a long contact borders many
+  basins, each along a short stretch of it, and they joined across it).
+
+Units on line drawings come out in more pieces than in colour (1.5 and 1.9
+to 1.1 and 1.2): drill holes, section bends, faults and dashed lines cut
+units the colour used to join back, and each piece needs a label of its
+own to be named. That is the cost of not merging units, which named them
+wrongly. Patterned line drawings (OF-90-25, Bulletin 1142-F) are still a
+mesh of cells: hatching and stipple as texture is step 2 of the plan.
+
+Two things outside the benchmark, found on the scans themselves and kept:
+
+- **Words taller than 0.2 in are not masked as text** (`segment`):
+  Tesseract read OF-94-591 A's linework as "Pe", a box 2 by 0.9 in, and
+  masked its contacts out; half the section was one region.
+- **A label printed in a region names it before labels from outside**
+  (`label_regions`): a label above the land surface names a deposit too
+  thin to be a region and fell to the region below; OF-92-336 A's Ta under
+  Jumbo Peak was named Qls by two of them. On the coloured maps whose names
+  moved with it, OF-81-581 B's body went from Qo (93%) to Pzg and I-2267
+  A and B lost a Qls polygon to the unit printed in it; Bulletin 1141-K D
+  (Kgd to Qg) and OF-80-983 A (TMza to TMzpg) are wrong both ways, their
+  true units' labels unread.
+- **A label the model placed inside a region goes to the region it is
+  printed in**: every region whose outline goes round the point was at no
+  distance from it, and the tie went to the first.

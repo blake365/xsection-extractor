@@ -83,6 +83,29 @@ def scan_like(img: np.ndarray) -> np.ndarray:
     return cv2.cvtColor(cv2.imdecode(buf, cv2.IMREAD_COLOR), cv2.COLOR_BGR2RGB)
 
 
+def line_drawing(img: np.ndarray, region: np.ndarray, body: np.ndarray) -> np.ndarray:
+    """The section as a black-and-white line drawing: paper where the fills
+    were, the true contacts drawn as thin dark lines, and the drawing's own
+    dark marks (strokes, letters, pattern) kept. What the Open-File
+    quadrangles of 1989 to 1997 print (OF-94-591, OF-92-336)."""
+    lum = cv2.cvtColor(img, cv2.COLOR_RGB2LAB)[..., 0].astype(np.float32)
+    # a fill's own lightness, region by region: a mark is much darker than the fill it lies on
+    n = int(region.max())
+    fill = ndimage.median(lum, region, index=np.arange(n + 1)) if n else np.zeros(1)
+    fill = np.nan_to_num(np.asarray(fill, dtype=np.float32), nan=255.0)
+    ref = np.where(region > 0, fill[region], 255.0)
+    out = np.full_like(img, 255)
+    mark = lum < np.minimum(ref - 60, 150)
+    out[mark] = np.repeat(lum[mark][:, None], 3, axis=1).astype(np.uint8)
+    contacts = np.zeros(region.shape, dtype=bool)
+    contacts[:, :-1] |= region[:, :-1] != region[:, 1:]
+    contacts[:-1, :] |= region[:-1, :] != region[1:, :]
+    contacts &= body
+    contacts = ndimage.binary_dilation(contacts, iterations=1)       # about 0.5 pt at 200 dpi, as printed
+    out[contacts] = 20
+    return out
+
+
 def truth_of(sec: dict, frame: pymupdf.Rect, body: np.ndarray) -> tuple[np.ndarray, np.ndarray, int]:
     """(region image, unit image, specks dropped). Fills painted in drawing
     order, a unit being a fill colour; regions are connected areas of a unit."""
@@ -240,7 +263,7 @@ def picture(path: Path, img: np.ndarray, region: np.ndarray, pred: np.ndarray) -
 
 # ---------------------------------------------------------------- run
 
-CONDITIONS = ["clean", "scan", "scan, no words"]
+CONDITIONS = ["clean", "scan", "scan, no words", "line drawing", "line drawing, scan"]
 
 
 def vector_maps(conn) -> list[int]:
@@ -301,8 +324,10 @@ def run(only: int | None, images: bool, methods: list[str]) -> dict:
             print(f"  left out, fills cover {(region > 0).sum() / body.sum():.0%} of its frame: {case['name']}", file=sys.stderr)
             continue
         damaged = scan_like(clean)
+        drawn = line_drawing(clean, region, body)
         for cond, img, txt in (("clean", clean, text), ("scan", damaged, text),
-                               ("scan, no words", damaged, np.zeros_like(text))):
+                               ("scan, no words", damaged, np.zeros_like(text)),
+                               ("line drawing", drawn, text), ("line drawing, scan", scan_like(drawn), text)):
             for method in methods:
                 pred = METHODS[method](img, body, txt, DPI)
                 row = score(region, unit, pred) | {"section": str(case["name"]), "ngmdb_id": int(case["ngmdb_id"]),

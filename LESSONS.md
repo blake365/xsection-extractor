@@ -1091,3 +1091,25 @@
   cache, its reply and the image it was shown, and counting files doubled
   every vision-call figure for a day. The images are 99.96% of the cache
   (10.7 GB of 9,338 calls, 1.1 MB each) and nothing reads them again.
+
+## Geology that passes (2026-12-12)
+
+- **A grade that counts named area can be fooled by one big region.** A
+  line drawing read as one white polygon, named by the one label printed
+  in it, is 100% named. The grade has to look for what a wrong name leaves
+  behind: other units' labels printed inside the polygon, or one blank
+  region over the whole drawing.
+- **The legend is not always on the plates.** The black-and-white
+  Open-File quadrangles describe their units in the pamphlet beside them,
+  which the Publications Warehouse lists as the publication's document.
+  Keep such a text apart from the sheets: anything among the sheets is
+  searched for sections.
+- **Joining touching regions of one colour is only safe where there is
+  colour.** On a line drawing every region is paper; the drawn contact is
+  the only thing between two units.
+- **Tesseract reads linework as words**, with boxes up to 2 by 0.9 in. A
+  text mask built from them hides the contacts it covers.
+- **A region traced by its outer boundary contains every region inside
+  it.** Anything that asks "which region is this point in" (a label, a
+  name) must take the smallest; "the nearest" is a tie at zero for all of
+  them, and the first one wins.

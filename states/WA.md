@@ -293,8 +293,9 @@ fit (PP 489).
   scatter of slivers (batches 7 to 10). The largest group of passes that
   are not yet worth much. *2026-12-12*: no longer passes (the geology's
   grade sees one blank region, or other units' labels inside it), and the
-  legend is read from the pamphlet (`maptext.py`); the drawing is still
-  not divided along its contacts.
+  legend is read from the pamphlet (`maptext.py`); and the drawing is
+  divided along its drawn contacts (VECTORIZING.md, step 3): OF-93-297 D,
+  OF-89-309 B and OF-97-157 A pass with their units named.
 - **Scanned 1:100,000 maps**: 0 of 5 (I-1963, I-1661, I-1311; batches 9
   and 10). Lines in the wrong place, and on I-1311 the heights too.
 - **A line laid by its length where none was found** is wrong both times

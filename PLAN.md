@@ -2795,3 +2795,52 @@ No section is named yet for any of this: the black-and-white drawings need
 the scan path to divide a drawing along its drawn contacts, not by colour.
 That is next (VECTORIZING.md is the plan and the benchmark for it); with
 the legends now read, each such section should go from shapes to geology.
+
+### 2026-12-12 (afternoon): line drawings divided along their contacts
+
+The black-and-white drawings with their legends now read were still one
+polygon each. Step 4 of `regions.region_labels` joins touching basins of
+one colour, so that a unit cut by a fault is whole; on a line drawing every
+basin is paper, and it joined each section across all its contacts.
+VECTORIZING.md (step 3) has the scores and what was tried.
+
+- **A line-drawing condition in the polygon benchmark** (`line_drawing`):
+  each case with paper for its fills, the true contacts drawn in, its own
+  dark marks kept, clean and scanned. Before: 0.14 recovered, 0 regions
+  found, purity 33%.
+- **On a line drawing (90% of the body without colour), colourless basins
+  are not joined across a drawn line** (half the edge on, or within two
+  pixels of, a line 20 darker than its surroundings), and regions under
+  0.01 in² (a pattern's cells) join a neighbour. 0.74 recovered, 0.71
+  scanned, purity 93 to 94%, 1.5 and 1.9 pieces a unit; the coloured
+  conditions are as they were (0.95, 0.93, 0.94). Applied to every
+  colourless basin it cost colour 0.03 (MS-38 B's grey basement split at
+  each fault), so it is kept to line drawings.
+- **Found on the scans, outside the benchmark**:
+  - words taller than 0.2 in are not masked as text: Tesseract read
+    OF-94-591 A's linework as a box 2 by 0.9 in and hid half its contacts;
+  - a label printed in a region names it before labels from outside it
+    (OF-92-336 A's Ta under Jumbo Peak was Qls, from two labels over a
+    landslide too thin to be a region);
+  - a label the model placed goes to the region it is printed in, not the
+    first of the regions whose outlines enclose it.
+- **Rechecked**: the core set and 35 maps aimed at, three times as the
+  changes went in; the last run changed only line drawings' polygon
+  counts. Over the three: the black-and-white sections from 1 to 5
+  polygons to tens (OF-90-25 B, patterned end to end, 257); four of them
+  now pass, with their units named: OF-93-297 D, OF-97-157 A and
+  OF-92-336 A, each looked at against its print, and OF-89-309 B. On
+  coloured maps only names moved, from the label rule: OF-81-581 B's body
+  from Qo to Pzg and I-2267 A and B a Qls each to the unit printed there,
+  better; Bulletin 1141-K D and OF-80-983 A wrong before and after (their
+  true units' labels are not read). Map 169 B, white below its coloured
+  top, has its deep blocks divided as printed and 65% named, from 96%
+  named wrongly.
+- 817 records: **111 pass**, 273 review, 165 fail, 268 untraced. Maps
+  outside the core set and these 35 keep their old polygons until the full
+  recheck before the next release.
+
+Still to do on line drawings: patterned drawings (OF-90-25, Bulletin
+1142-F) are a mesh of cells, hatching and stipple to be read as texture
+(VECTORIZING.md, step 2 of the plan); units cut by drill holes and dashed
+lines come out in pieces, each needing a label of its own.

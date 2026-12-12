@@ -24,10 +24,16 @@ from shapely.geometry import Point, Polygon
 from .raster import render
 
 DPI = 200
+TEXT_MAX_IN = 0.2            # a word taller than this in a section is linework read as text (labels are ~0.1 in)
 MIN_REGION_IN2 = 0.003       # a region smaller than this joins the neighbour most like it
 SAME_UNIT = 7.0              # two regions whose colours are this close (OpenCV Lab units) are one unit
 THIN_SEED_PX = 12            # quiet pixels a thin bed needs to start a basin (at 200 dpi)
 LINE_IN = 0.03               # a basin no wider than this, and darker than what it lies between, is a drawn line
+DRAWN_DARK = 20.0            # a pixel this much darker than its surroundings (Lab L, black-hat) is on a drawn line
+LINED_SHARE = 0.5            # the share of the edge between two basins that runs on a drawn line, for a contact
+BLANK_L, BLANK_CHROMA = 180.0, 12.0   # OpenCV Lab: a basin this light and this grey has no colour of its own
+LINE_DRAWING = 0.9           # the share of a body without colour that makes it a line drawing
+LINE_DRAWING_MIN_IN2 = 0.01  # on one, a region smaller than this is a pattern's cell and joins a neighbour
 COLOUR_MIN_REGION_IN2 = 0.012   # the replaced method's: smaller connected pieces are absorbed by neighbours
 MERGE_DELTA_E = 12.0            # the replaced method's: colour clusters closer than this are one colour
 
@@ -96,6 +102,11 @@ def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float) -> list
     for wd in words:  # text is neither linework nor a unit: its pixels go to the region around it
         if wd[2] < frame.x0 or wd[0] > frame.x1 or wd[3] < frame.y0 or wd[1] > frame.y1:
             continue
+        if wd[3] - wd[1] > TEXT_MAX_IN * 72:
+            # Tesseract reading linework as a word: no type in a section is
+            # this tall, and masked it hid OF-94-591 A's contacts under a box
+            # 2 by 0.9 in ("Pe"), which made half the section one region
+            continue
         c0, c1 = int((wd[0] - frame.x0) * s) - 2, int((wd[2] - frame.x0) * s) + 3
         r0, r1 = int((wd[1] - frame.y0) * s) - 2, int((wd[3] - frame.y0) * s) + 3
         text[max(0, r0):r1, max(0, c0):c1] = True
@@ -141,11 +152,56 @@ def _relabel(labels: np.ndarray, parent: np.ndarray) -> np.ndarray:
     return dense[labels].astype(np.int32)
 
 
-def _join_same(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit: float) -> np.ndarray:
+def _lined(labels: np.ndarray, drawn: np.ndarray, pairs: np.ndarray) -> np.ndarray:
+    """For each touching pair, the share of the edge between them that runs
+    on a drawn line (either pixel of a neighbouring pair on one)."""
+    a = np.concatenate([labels[:, :-1].ravel(), labels[:-1, :].ravel()])
+    b = np.concatenate([labels[:, 1:].ravel(), labels[1:, :].ravel()])
+    on = np.concatenate([(drawn[:, :-1] | drawn[:, 1:]).ravel(), (drawn[:-1, :] | drawn[1:, :]).ravel()])
+    keep = (a != b) & (a > 0) & (b > 0)
+    lo, hi, on = np.minimum(a[keep], b[keep]), np.maximum(a[keep], b[keep]), on[keep]
+    n = int(labels.max()) + 1
+    keys, inv = np.unique(lo.astype(np.int64) * n + hi, return_inverse=True)
+    share = np.bincount(inv, weights=on) / np.bincount(inv)
+    found = np.minimum(np.searchsorted(keys, pairs[:, 0].astype(np.int64) * n + pairs[:, 1]), len(share) - 1)
+    return share[found]
+
+
+def _line_drawing(lab: np.ndarray, body: np.ndarray) -> bool:
+    """Whether a section is a line drawing: nearly all of its body, leaving
+    out the drawn lines and letters, without colour. The benchmark's
+    coloured sections are 0.74 or less (MS-38 B, its basement grey), their
+    line-drawing versions 0.94 or more."""
+    m = body & (lab[..., 0] > 120)
+    if not m.any():
+        return False
+    blank = (lab[..., 0] > BLANK_L) & (np.hypot(lab[..., 1] - 128.0, lab[..., 2] - 128.0) < BLANK_CHROMA)
+    return float(blank[m].mean()) >= LINE_DRAWING
+
+
+def _blank(colour: np.ndarray) -> np.ndarray:
+    """Which regions have no colour of their own: paper, or a grey fill."""
+    return (colour[:, 0] > BLANK_L) & (np.hypot(colour[:, 1] - 128.0, colour[:, 2] - 128.0) < BLANK_CHROMA)
+
+
+def _join_same(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit: float,
+               drawn: np.ndarray | None = None) -> np.ndarray:
     """Touching regions of one colour become one: nearest colours first, each
-    test against what the two have grown into."""
+    test against what the two have grown into.
+
+    On a line drawing (`drawn`, its drawn lines, given only for one), two
+    regions without colour of their own (`_blank`) are not joined across a
+    drawn line: every region is paper, and the contacts are the only thing
+    between its units (OF-92-336 B was joined into one region under its
+    whole line). On a coloured section they still are, so that a unit cut
+    by a fault or a drill hole is whole: kept apart, MS-38 B's grey
+    basement came out a piece to each fault block."""
     colour, weight, _ = _colours(labels, lab, quiet)
     pairs = _touching(labels)
+    apart = np.zeros(len(pairs), dtype=bool)
+    if drawn is not None and len(pairs):
+        blank = _blank(colour)
+        apart = blank[pairs[:, 0]] & blank[pairs[:, 1]] & (_lined(labels, drawn, pairs) >= LINED_SHARE)
     parent = np.arange(int(labels.max()) + 1)
 
     def root(i):
@@ -156,7 +212,7 @@ def _join_same(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit
     gap = np.linalg.norm(colour[pairs[:, 0]] - colour[pairs[:, 1]], axis=1)
     for i in np.argsort(gap):
         a, b = root(pairs[i, 0]), root(pairs[i, 1])
-        if a != b and np.linalg.norm(colour[a] - colour[b]) < same_unit:
+        if a != b and not apart[i] and np.linalg.norm(colour[a] - colour[b]) < same_unit:
             colour[a] = (colour[a] * weight[a] + colour[b] * weight[b]) / (weight[a] + weight[b])
             weight[a] += weight[b]
             parent[b] = a
@@ -200,7 +256,9 @@ def region_labels(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int 
     4. Join basins that touch and are the same colour. A basin's colour is
        the mean of its quiet pixels, which is far steadier than a pixel's, so
        the test can be tight; a unit cut by a drill hole or a fault is joined
-       back, and two pale units with a contact between them are not.
+       back, and two pale units with a contact between them are not. On a
+       line drawing, basins with no colour of their own are not joined
+       across a drawn line: the line is all there is between two units.
     5. A basin too small to be a unit joins the neighbour most like it, and
        what that brings together is joined again."""
     k = dpi / 200.0
@@ -258,12 +316,13 @@ def region_labels(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int 
         _, (iy, ix) = ndimage.distance_transform_edt(gone | (basins == 0), return_indices=True)
         basins = np.where(gone & body, basins[iy, ix], basins)
 
-    labels = _join_same(basins, lab, quiet, same_unit)
+    drawn = ndimage.binary_dilation((dark > DRAWN_DARK) & ~text, iterations=2) if _line_drawing(lab, body) else None
+    labels = _join_same(basins, lab, quiet, same_unit, drawn)
     area = np.bincount(labels.ravel(), minlength=int(labels.max()) + 1)
-    small = area < MIN_REGION_IN2 * dpi * dpi
+    small = area < (LINE_DRAWING_MIN_IN2 if drawn is not None else MIN_REGION_IN2) * dpi * dpi
     small[0] = False
     labels = _absorb(labels, lab, quiet, small)
-    labels = _join_same(labels, lab, quiet, same_unit)
+    labels = _join_same(labels, lab, quiet, same_unit, drawn)
     return labels, quiet
 
 
@@ -466,10 +525,30 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     hits: list[list] = [[(pt, sym) for pt, sym in labelled if r["geom"].contains(pt)] for r in regions]
     labs = [_lab(r["rgb"]) for r in regions]
     swatch = {sym: _lab(rgb) for sym, rgb in (legend_fill or {}).items() if rgb is not None}
+    # A region traced by its outer boundary covers the regions inside it, so a
+    # label is printed in the smallest region it lies in (a lens's label is
+    # not printed in the unit around the lens).
+    owners: dict = {}
+    tree = STRtree([r["geom"] for r in regions]) if regions else None
+    area = [r["geom"].area for r in regions]
+
+    def owner(pt):
+        if id(pt) not in owners:
+            inside = tree.query(pt, predicate="intersects") if tree is not None else []
+            owners[id(pt)] = min(inside, key=lambda j: area[j]) if len(inside) else None
+        return owners[id(pt)]
     for pt, sym in near or []:
         cands = [(d, i) for i, r in enumerate(regions) if (d := r["geom"].distance(pt)) < LABEL_REACH_IN * 72]
         if not cands:
             continue
+        # Every region whose outline goes round the label is at no distance
+        # from it; the one it is printed in is the smallest of them, and the
+        # others are as far as the edge of that one (Bulletin 1141-K D's Kgd,
+        # printed in its pluton, named the formation the pluton lies in).
+        home = owner(pt)
+        if home is not None:
+            edge = float(regions[home]["geom"].exterior.distance(pt))
+            cands = [(edge if d == 0 and i != home else d, i) for d, i in cands]
         if sym in swatch:
             _, i = min(cands, key=lambda c: float(np.linalg.norm(labs[c[1]] - swatch[sym]))
                        + LABEL_REACH_DELTA_E * c[0] / 72)
@@ -489,27 +568,27 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             nearest = min(d.values())
             if nearest < LEGEND_DELTA_E:
                 hits[i] = [(pt, sym) for pt, sym in h if sym not in d or d[sym] - nearest < LABEL_AGAINST_DELTA_E]
-    out = [({"symbol": pick_label(h, r["geom"]), "how": "label"} if h else None) for r, h in zip(regions, hits)]
+    out = []
+    for i, (r, h) in enumerate(zip(regions, hits)):
+        if not h:
+            out.append(None)
+            continue
+        # Labels printed in the region name it. A label above the land surface
+        # names what is under it, and where that is a deposit too thin to be a
+        # region it falls to the region below: OF-92-336 A's two Qls over a
+        # landslide named the Ta under Jumbo Peak, outvoting the Ta printed in
+        # it. Labels from outside count only for a region with none of its own.
+        own = [(pt, sym) for pt, sym in h if owner(pt) == i]
+        out.append({"symbol": pick_label(own or h, r["geom"]), "how": "label"})
     # Labels of other units printed inside a region: it is two units or more
     # that the drawing's lines didn't divide (OF-94-591 A, a line drawing read
     # as one white region with Ttv, Ta, Thd and Tqd printed in it). Kept on the
     # region for the geology's grade (geology.py), which doesn't count it named.
-    # A region traced by its outer boundary covers the regions inside it, so a
-    # label counts only for the smallest region it lies in (a lens's label is
-    # not printed in the unit around the lens).
-    if any(hits):
-        tree = STRtree([r["geom"] for r in regions])
-        area = [r["geom"].area for r in regions]
-
-        def owner(pt):
-            inside = tree.query(pt, predicate="intersects")
-            return min(inside, key=lambda j: area[j]) if len(inside) else None
-
-        for i, (o, h) in enumerate(zip(out, hits)):
-            if o:
-                others = _printed_inside([(pt, sym) for pt, sym in h if sym != o["symbol"] and owner(pt) == i])
-                if others:
-                    o["other_labels"] = others
+    for i, (o, h) in enumerate(zip(out, hits)):
+        if o:
+            others = _printed_inside([(pt, sym) for pt, sym in h if sym != o["symbol"] and owner(pt) == i])
+            if others:
+                o["other_labels"] = others
     out = borrow_labels(regions, out)
     if coloured:
         for i, o in enumerate(out):
