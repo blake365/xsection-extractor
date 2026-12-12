@@ -2901,3 +2901,47 @@ that pass or review had a geology short of a pass.
 Next, Blake's to choose: rebuild the release with the new pass (v0.2.0,
 README and DATA_QUALITY.md with it, and the readings pack); or more of the
 states' list before it.
+
+### 2026-12-12 (night): patterned drawings, a first pass
+
+From Blake's open notes: black-and-white sections whose units are told by
+pattern fail (Bulletin 1142-F). VECTORIZING.md (step 4) has the scores and
+everything tried.
+
+- **What is wrong with them.** Two things: every cell of a ruling or a
+  brick was a region of its own (OF-90-25 B, 848 and then 257), and where
+  a pattern's marks enclose nothing (stipple, crosses) the unit was one
+  region with whatever paper lay beside it, the paper under a drawing that
+  stops short of its base among it (1142-F D: one blank region over 92%).
+- **A patterned condition in the polygon benchmark**: each true unit in
+  one of ten patterns, clean and scanned. Before: 0.26 and 0.15 recovered.
+- **Kept** (each scored first): a line drawing told by colour alone, so a
+  scanned patterned one (blurred grey) goes the line-drawing path; pattern
+  cells of one texture class joined (`_join_texture`); no name borrowed by
+  colour on a line drawing (1142-F D's pꞒ units had borrowed Klg); paper
+  below the drawing left out where no label is printed in it (`undrawn`).
+  Patterned 0.36 and 0.30; plain line drawings find more small units (28%
+  to 33%); colour as it was.
+- **Not kept**: pixel texture classes, the best on patterned drawings
+  (0.57 and 0.62, purity 89%), because nothing tried tells a patterned
+  drawing from a plain one on real sheets (undrawn paper dilutes the one,
+  contacts fill the other); a division of regions where their own ink
+  starts or stops, which parted 1142-F D's paper from its patterns but
+  cost plain drawings contact precision (81% to 70%) and made the patterned
+  sections' names swing.
+- **Rechecked**: the core set and 28 line-drawing and patterned maps, 12.2
+  min. Against the full recheck of the afternoon, 33 sections' geology
+  grades moved and no status: OF-90-25 A from 0% named to 52%, OF-89-309 C
+  6% to 45%; on coloured maps only where paper lies below the drawing
+  (PP 349-B 4 to 17% of a section left out, the print's frame running past
+  the drawing). Map 169 A's 61% left out is a section frame on the
+  stratigraphic column, an old misreading. 817 records: 110 pass, 274
+  review, 165 fail, 268 untraced. Maps outside these get the changes at the
+  next full recheck.
+
+Next, Blake's suggestion: ask a model to say at the start whether a
+section is coloured, patterned or a plain line drawing, and send patterned
+ones to pixel texture classes. Candidates: Jev (TypeSafe AI, a
+classification model with calibrated confidences, images up to 1568 px a
+side, an API key needed) and the vision model already used; both tried on
+about 20 sections of known kind before either is used.

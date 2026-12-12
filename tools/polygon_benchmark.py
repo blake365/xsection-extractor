@@ -106,6 +106,52 @@ def line_drawing(img: np.ndarray, region: np.ndarray, body: np.ndarray) -> np.nd
     return out
 
 
+def _pattern(kind: int, h: int, w: int) -> np.ndarray:
+    """One black-and-white fill pattern over an h by w canvas, as ink (True),
+    at 200 dpi: the kinds old sections use for their units."""
+    yy, xx = np.mgrid[0:h, 0:w]
+    rng = np.random.default_rng(kind)
+    if kind == 0:                                   # blank
+        return np.zeros((h, w), bool)
+    if kind == 1:                                   # stipple
+        ink = np.zeros((h, w), bool)
+        ink[rng.random((h, w)) < 0.012] = True
+        return ndimage.binary_dilation(ink)
+    if kind == 2:                                   # ruling at 45°
+        return (xx + yy) % 9 < 2
+    if kind == 3:                                   # ruling at 135°
+        return (xx - yy) % 9 < 2
+    if kind == 4:                                   # dashes, staggered (shale)
+        return (yy % 8 < 2) & (((xx + (yy // 8) % 2 * 8) % 16) < 10)
+    if kind == 5:                                   # brick (limestone)
+        return (yy % 10 < 2) | (((xx + (yy // 10) % 2 * 10) % 20) < 2)
+    if kind == 6:                                   # crosses (granite)
+        cx, cy = xx % 16, yy % 16
+        return ((np.abs(cx - cy) < 1.5) | (np.abs(cx + cy - 10) < 1.5)) & (cx < 11) & (cy < 11)
+    if kind == 7:                                   # vertical ruling
+        return xx % 7 < 2
+    if kind == 8:                                   # circles (conglomerate)
+        cx, cy = xx % 14 - 7, yy % 14 - 7
+        r = np.hypot(cx, cy)
+        return (r > 3.5) & (r < 5.0)
+    return (yy % 6 < 2)                             # horizontal ruling
+
+
+def patterned_drawing(img: np.ndarray, region: np.ndarray, unit: np.ndarray, body: np.ndarray) -> np.ndarray:
+    """The section as a black-and-white drawing whose units are told apart by
+    their patterns, as on old scanned sections (Bulletin 1142-F, OF-90-25):
+    each unit filled with one of ten patterns, the contacts drawn, the
+    drawing's own dark marks kept."""
+    out = line_drawing(img, region, body)
+    h, w = region.shape
+    for uid in range(1, int(unit.max()) + 1):
+        m = (unit == uid) & body
+        if m.any():
+            ink = _pattern(uid % 10, h, w) & m
+            out[ink] = np.minimum(out[ink], 40)
+    return out
+
+
 def truth_of(sec: dict, frame: pymupdf.Rect, body: np.ndarray) -> tuple[np.ndarray, np.ndarray, int]:
     """(region image, unit image, specks dropped). Fills painted in drawing
     order, a unit being a fill colour; regions are connected areas of a unit."""
@@ -263,7 +309,7 @@ def picture(path: Path, img: np.ndarray, region: np.ndarray, pred: np.ndarray) -
 
 # ---------------------------------------------------------------- run
 
-CONDITIONS = ["clean", "scan", "scan, no words", "line drawing", "line drawing, scan"]
+CONDITIONS = ["clean", "scan", "scan, no words", "line drawing", "line drawing, scan", "patterned", "patterned, scan"]
 
 
 def vector_maps(conn) -> list[int]:
@@ -325,9 +371,11 @@ def run(only: int | None, images: bool, methods: list[str]) -> dict:
             continue
         damaged = scan_like(clean)
         drawn = line_drawing(clean, region, body)
+        patterned = patterned_drawing(clean, region, unit, body)
         for cond, img, txt in (("clean", clean, text), ("scan", damaged, text),
                                ("scan, no words", damaged, np.zeros_like(text)),
-                               ("line drawing", drawn, text), ("line drawing, scan", scan_like(drawn), text)):
+                               ("line drawing", drawn, text), ("line drawing, scan", scan_like(drawn), text),
+                               ("patterned", patterned, text), ("patterned, scan", scan_like(patterned), text)):
             for method in methods:
                 pred = METHODS[method](img, body, txt, DPI)
                 row = score(region, unit, pred) | {"section": str(case["name"]), "ngmdb_id": int(case["ngmdb_id"]),

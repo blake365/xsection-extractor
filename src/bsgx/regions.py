@@ -31,9 +31,16 @@ THIN_SEED_PX = 12            # quiet pixels a thin bed needs to start a basin (a
 LINE_IN = 0.03               # a basin no wider than this, and darker than what it lies between, is a drawn line
 DRAWN_DARK = 20.0            # a pixel this much darker than its surroundings (Lab L, black-hat) is on a drawn line
 LINED_SHARE = 0.5            # the share of the edge between two basins that runs on a drawn line, for a contact
-BLANK_L, BLANK_CHROMA = 180.0, 12.0   # OpenCV Lab: a basin this light and this grey has no colour of its own
+BLANK_L, BLANK_CHROMA = 60.0, 12.0    # OpenCV Lab: a basin above this dark and this grey has no colour of its own
 LINE_DRAWING = 0.9           # the share of a body without colour that makes it a line drawing
 LINE_DRAWING_MIN_IN2 = 0.01  # on one, a region smaller than this is a pattern's cell and joins a neighbour
+PAPER_L = 200.0              # OpenCV Lab: a colourless region this light is paper
+UNDRAWN_INK = 0.04           # ink in a region of paper under which nothing is drawn in it (a line crossing it, its edges; a pattern is 0.10 or more)
+UNDRAWN_TOP = 0.05           # ... and the share of its width along which it may touch the land surface
+TEXTURE_IN = 0.12            # the window a pattern's texture is measured over
+TEXTURED = 0.12              # ink in that window for a place to have a pattern
+PATTERN_CELL_IN2 = 0.02      # a region this small on a line drawing can be a pattern's cell
+TEXTURE_CLASSES = 10         # textures told apart on one drawing
 COLOUR_MIN_REGION_IN2 = 0.012   # the replaced method's: smaller connected pieces are absorbed by neighbours
 MERGE_DELTA_E = 12.0            # the replaced method's: colour clusters closer than this are one colour
 
@@ -169,19 +176,107 @@ def _lined(labels: np.ndarray, drawn: np.ndarray, pairs: np.ndarray) -> np.ndarr
 
 def _line_drawing(lab: np.ndarray, body: np.ndarray) -> bool:
     """Whether a section is a line drawing: nearly all of its body, leaving
-    out the drawn lines and letters, without colour. The benchmark's
-    coloured sections are 0.74 or less (MS-38 B, its basement grey), their
-    line-drawing versions 0.94 or more."""
-    m = body & (lab[..., 0] > 120)
+    out what is near black, without colour. Colour, not lightness: a
+    scanned patterned drawing's ink blurs its body grey (0.76 to 0.94 of it
+    light, 1.00 of it colourless). The benchmark's coloured sections are
+    0.79 colourless or less (MS-38 B, its basement grey), their line-drawing
+    and patterned versions 1.00."""
+    m = body & (lab[..., 0] > BLANK_L)
     if not m.any():
         return False
-    blank = (lab[..., 0] > BLANK_L) & (np.hypot(lab[..., 1] - 128.0, lab[..., 2] - 128.0) < BLANK_CHROMA)
-    return float(blank[m].mean()) >= LINE_DRAWING
+    return float((np.hypot(lab[..., 1] - 128.0, lab[..., 2] - 128.0) < BLANK_CHROMA)[m].mean()) >= LINE_DRAWING
 
 
 def _blank(colour: np.ndarray) -> np.ndarray:
-    """Which regions have no colour of their own: paper, or a grey fill."""
+    """Which regions have no colour of their own: paper, a grey fill, or a
+    pattern's cell blurred grey on a scan."""
     return (colour[:, 0] > BLANK_L) & (np.hypot(colour[:, 1] - 128.0, colour[:, 2] - 128.0) < BLANK_CHROMA)
+
+
+def _textures(ink: np.ndarray, body: np.ndarray, dpi: int) -> np.ndarray:
+    """Each pixel's texture over a window TEXTURE_IN wide: the share of ink,
+    and the shares of it in horizontal, vertical and both diagonal strokes
+    (an opening with a line 0.035 in long keeps a stroke, not a dot). Stipple
+    is ink with no strokes, ruling ink in one direction, brick horizontal
+    with a little vertical, crosses both diagonals."""
+    n = max(5, int(round(0.035 * dpi)) | 1)
+    lines = [np.ones((1, n), np.uint8), np.ones((n, 1), np.uint8), np.eye(n, dtype=np.uint8),
+             np.fliplr(np.eye(n, dtype=np.uint8))]
+    u8 = ink.astype(np.uint8)
+    k = max(3, int(round(TEXTURE_IN * dpi)) | 1)
+    area = cv2.boxFilter(body.astype(np.float32), -1, (k, k), normalize=True) + 1e-6
+    out = [cv2.boxFilter(u8.astype(np.float32), -1, (k, k), normalize=True) / area]
+    for se in lines:
+        stroke = cv2.morphologyEx(u8, cv2.MORPH_OPEN, se).astype(np.float32)
+        out.append(cv2.boxFilter(stroke, -1, (k, k), normalize=True) / area)
+    return np.stack(out, axis=-1)
+
+
+def _texture_classes(tex: np.ndarray, body: np.ndarray, dpi: int) -> np.ndarray:
+    """Each body pixel's texture class (-1 outside): its texture (`_textures`:
+    the amount of ink, as a log, and the share in each stroke direction)
+    clustered into TEXTURE_CLASSES, then each pixel given the class most of
+    its neighbours have. Seeded, so a map reads the same on every run."""
+    tot = tex[..., 0]
+    x = np.concatenate([np.log(tot + 0.02)[..., None] * 1.5, tex[..., 1:] / (tot[..., None] + 0.02)], axis=-1)
+    ys, xs = np.nonzero(body)
+    take = np.random.default_rng(0).choice(len(ys), min(40_000, len(ys)), replace=False)
+    cv2.setRNGSeed(0)
+    k = int(min(TEXTURE_CLASSES, len(take)))
+    _, _, centres = cv2.kmeans(x[ys[take], xs[take]].astype(np.float32), k, None,
+                               (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.01), 3,
+                               cv2.KMEANS_PP_CENTERS)
+    px = x[ys, xs]
+    near = np.argmin(np.stack([((px - c) ** 2).sum(-1) for c in centres], axis=1), axis=1)
+    raw = np.full(body.shape, -1, np.int32)
+    raw[ys, xs] = near
+    w = max(3, int(round(TEXTURE_IN * dpi / 2)) | 1)
+    votes = np.stack([cv2.boxFilter((raw == c).astype(np.float32), -1, (w, w)) for c in range(k)], axis=-1)
+    return np.where(body, votes.argmax(-1), -1).astype(np.int32)
+
+
+def _join_texture(labels: np.ndarray, ink: np.ndarray, body: np.ndarray, dpi: int) -> np.ndarray:
+    """On a patterned drawing, touching regions of one pattern become one: a
+    unit is told by its pattern, and every cell of a brick or a ruling is a
+    region of its own (OF-90-25 B came out in 848). The regions keep the
+    drawn lines' shapes; each takes the texture class most of its pixels
+    have (`_texture_classes`), and touching cells (regions under
+    PATTERN_CELL_IN2) of one textured class are joined. A thin bed or a lens
+    between drawn contacts is larger than a cell and stays: there the ink is
+    the contacts, and beds side by side would be joined as one ruling.
+    Telling a patterned drawing from a plain one by its share of inked body
+    didn't work: undrawn paper below a patterned drawing's band dilutes it
+    (Bulletin 1142-F D 0.45) and a plain one's contacts fill it (OF-94-591 A
+    0.48). Blank regions are left to the drawn lines between them."""
+    n = int(labels.max())
+    if n < 2:
+        return labels
+    tex = _textures(ink, body, dpi)
+    area = np.bincount(labels.ravel(), minlength=n + 1)
+    cell = area < PATTERN_CELL_IN2 * dpi * dpi
+    if not cell[1:].any():
+        return labels
+    cls = _texture_classes(tex, body, dpi)
+    k = int(cls.max()) + 1
+    ok = (labels > 0) & (cls >= 0)
+    counts = np.zeros((n + 1, k), np.int64)
+    np.add.at(counts, (labels[ok], cls[ok]), 1)
+    major = counts.argmax(axis=1)
+    inked = ndimage.mean(tex[..., 0], cls, index=np.arange(k))
+    textured = np.asarray(inked) >= TEXTURED
+    parent = np.arange(n + 1)
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for a, b in _touching(labels):
+        if cell[a] and cell[b] and major[a] == major[b] and textured[major[a]]:
+            ra, rb = root(a), root(b)
+            if ra != rb:
+                parent[rb] = ra
+    return _relabel(labels, parent)
 
 
 def _join_same(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit: float,
@@ -318,6 +413,8 @@ def region_labels(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int 
 
     drawn = ndimage.binary_dilation((dark > DRAWN_DARK) & ~text, iterations=2) if _line_drawing(lab, body) else None
     labels = _join_same(basins, lab, quiet, same_unit, drawn)
+    if drawn is not None:
+        labels = _join_texture(labels, (dark > DRAWN_DARK) & ~text & body, body, dpi)
     area = np.bincount(labels.ravel(), minlength=int(labels.max()) + 1)
     small = area < (LINE_DRAWING_MIN_IN2 if drawn is not None else MIN_REGION_IN2) * dpi * dpi
     small[0] = False
@@ -354,6 +451,26 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
                 cluster[b] = a
     min_px = MIN_REGION_IN2 * dpi * dpi
     boxes = ndimage.find_objects(labels)
+    # Which regions reach the land surface (the body's top) and the section's
+    # base (its bottom), and how much ink is drawn in them: paper that reaches
+    # the base and never the surface, with nothing drawn in it, is below a
+    # drawing that stops short of the base (Bulletin 1142-F D's patterns fill
+    # a band under the surface) and is not rock (`undrawn`, used by check
+    # where no label names it).
+    top = body & ~np.vstack([np.zeros((1, body.shape[1]), bool), body[:-1]])
+    bottom = body & ~np.vstack([body[1:], np.zeros((1, body.shape[1]), bool)])
+    # reaching the surface: along more than a twentieth of its width (paper
+    # under a drawing touches it through gaps between the patterns)
+    cols = np.zeros(n + 1)
+    for rid, sl in enumerate(ndimage.find_objects(labels), start=1):
+        if sl is not None:
+            cols[rid] = sl[1].stop - sl[1].start
+    at_top = np.bincount(labels[top], minlength=n + 1) > UNDRAWN_TOP * np.maximum(cols, 1)
+    at_bottom = np.bincount(labels[bottom], minlength=n + 1) > 0
+    line_drawing = _line_drawing(lab, body)
+    dark = cv2.morphologyEx(lab[..., 0], cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    inked = np.asarray(ndimage.mean((dark > DRAWN_DARK).astype(np.float32), labels, np.arange(n + 1)))
+    blank = _blank(colour) & (colour[:, 0] > PAPER_L)
     out = []
     for rid in ids:
         if area[rid] < min_px:
@@ -375,7 +492,10 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
                 if piece.is_empty or piece.geom_type != "Polygon" or piece.area * px_per_unit2 < min_px:
                     continue
                 out.append({"geom": piece, "rgb": tuple(round(float(c), 4) for c in rgb), "cluster": int(cluster[rid]),
-                            "mask_id": int(rid)})
+                            "mask_id": int(rid),
+                            "undrawn": bool(at_bottom[rid] and not at_top[rid] and blank[rid]
+                                            and inked[rid] < UNDRAWN_INK),
+                            "line_drawing": line_drawing})
     for r in out:
         r["_labels"] = labels
     return out
@@ -579,7 +699,7 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
         # landslide named the Ta under Jumbo Peak, outvoting the Ta printed in
         # it. Labels from outside count only for a region with none of its own.
         own = [(pt, sym) for pt, sym in h if owner(pt) == i]
-        out.append({"symbol": pick_label(own or h, r["geom"]), "how": "label"})
+        out.append({"symbol": pick_label(own or h, r["geom"]), "how": "label"} | ({"inside": True} if own else {}))
     # Labels of other units printed inside a region: it is two units or more
     # that the drawing's lines didn't divide (OF-94-591 A, a line drawing read
     # as one white region with Ttv, Ta, Thd and Tqd printed in it). Kept on the
@@ -589,7 +709,13 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             others = _printed_inside([(pt, sym) for pt, sym in h if sym != o["symbol"] and owner(pt) == i])
             if others:
                 o["other_labels"] = others
-    out = borrow_labels(regions, out)
+    # On a line drawing a region's colour is its ink and paper mixed: patterned
+    # units come out greys alike, and a name borrowed by it is anyone's
+    # (Bulletin 1142-F D's units took Klg). Names are not borrowed there.
+    if regions and regions[0].get("line_drawing"):
+        out = [o or {"symbol": None, "how": "unmatched"} for o in out]
+    else:
+        out = borrow_labels(regions, out)
     if coloured:
         for i, o in enumerate(out):
             if o["symbol"]:

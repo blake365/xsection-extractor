@@ -409,3 +409,81 @@ Two things outside the benchmark, found on the scans themselves and kept:
 - **A label the model placed inside a region goes to the region it is
   printed in**: every region whose outline goes round the point was at no
   distance from it, and the tie went to the first.
+
+### Step 4: patterned drawings, a first pass (2026-12-12)
+
+Old black-and-white sections tell their units apart by pattern: stipple,
+ruling, brick for limestone, crosses for granite (Bulletin 1142-F,
+OF-90-25). On a line drawing every pattern cell was a region of its own
+(OF-90-25 B: 848, then 257), and where a pattern's marks don't enclose
+anything (stipple, crosses) the unit was one region with whatever paper
+lay next to it, the paper under a drawing that stops short of its base
+among it (1142-F D: one blank region over 92%).
+
+**A patterned condition in the benchmark** (`patterned_drawing`): each
+true unit filled with one of ten patterns (blank, stipple, ruling at 45°
+and 135°, staggered dashes, brick, crosses, vertical and horizontal
+ruling, circles), the contacts drawn, the drawing's own marks kept; clean
+and scanned.
+
+|  | Recovered | Regions found % | Small found % | Unit purity % | Pieces | Contact P % | Contact R % | Contact F1 |
+|---|---|---|---|---|---|---|---|---|
+| before, patterned | 0.26 | 7 | 2 | 75 | 10.4 | 14 | 44 | 0.21 |
+| before, patterned, scan | 0.15 | 1 | 1 | 47 | 4.7 | 15 | 17 | 0.16 |
+| line-first, line drawing | 0.74 | 56 | 33 | 94 | 1.5 | 81 | 82 | 0.82 |
+| line-first, line drawing, scan | 0.71 | 51 | 26 | 94 | 1.9 | 79 | 83 | 0.81 |
+| line-first, patterned | 0.36 | 13 | 3 | 81 | 9.4 | 15 | 46 | 0.23 |
+| line-first, patterned, scan | 0.30 | 11 | 2 | 82 | 10.9 | 15 | 46 | 0.23 |
+
+The coloured conditions are as they were (0.95, 0.93, 0.94).
+
+Kept:
+
+- **A line drawing is told by colour alone** (`_line_drawing`, `_blank`):
+  a scanned patterned drawing's ink blurs its body grey, so only 0.76 to
+  0.94 of it was light enough and it went the colour path (0.15). By
+  colour alone it is 1.00 colourless; the coloured sections stay at 0.79
+  or less.
+- **Pattern cells of one texture are joined** (`_join_texture`): each
+  region takes the texture class most of its pixels have (`_textures`: the
+  ink in a 0.12 in window and its share in horizontal, vertical and
+  diagonal strokes; `_texture_classes`: ten classes, seeded), and touching
+  regions under 0.02 in² of one textured class are joined, before small
+  regions are absorbed (which on paper joins them to any neighbour). A
+  thin bed between contacts is larger than a cell and stays; plain line
+  drawings find more small units with it (28% to 33%).
+- **No name borrowed by colour on a line drawing** (`label_regions`): a
+  pattern's colour is its ink and paper mixed, patterns come out greys
+  alike, and 1142-F D's pꞒ units borrowed Klg.
+- **Paper below the drawing is left out where no label is printed in it**
+  (`undrawn`, applied in `check`): colourless, under 4% ink, reaching the
+  section's base and touching the land surface along no more than a
+  twentieth of its width.
+
+Tried and not kept, with what each did:
+
+- **Joining regions by their mean texture**: patterned 0.41 and 0.24, and
+  plain line drawings 0.74 to 0.71 (thin blank beds carry their contacts'
+  ink and looked patterned).
+- **Pixel texture classes alone** (k-means over each pixel's texture,
+  connected areas of a class, pieces under 0.04 in² absorbed): the best on
+  patterned drawings, 0.57 and 0.62, purity 89%, 2.2 and 2.0 pieces, small
+  units lost. It would ruin a plain drawing, so it needs a patterned
+  drawing to be told from a plain one, and none of the signals tried does
+  that on real sheets: the share of the body with ink about it (1142-F D
+  0.45 and OF-90-25 0.33 to 0.37, against OF-94-591 A 0.48; undrawn paper
+  dilutes the one, contacts fill the other), the share of the body in
+  small enclosed cells (OF-90-25 0.11 to 0.13 against plain ones 0.02 or
+  less, but 1142-F, whose stipple and crosses enclose nothing, 0.02 to
+  0.05). Snapping its regions to the line-drawn ones made it worse (purity
+  72% and 79%): on a patterned drawing those cross units too.
+- **Dividing a region where the ink in it, away from its edges, starts or
+  stops**, and dividing that by texture class: it parted 1142-F D's paper
+  from its patterns and dropped the paper, but cost plain line drawings
+  contact precision (81% to 70%) and pieces (1.5 to 1.8), and the names on
+  the patterned sections swung with each change of it.
+
+Patterned drawings stay weak (10 pieces a unit). The next try is the
+detector: telling a patterned drawing, or a patterned part of one, from a
+plain one; with it, pixel texture classes there and line-first elsewhere.
+A learned segmenter (LEARNED_MODELS.md) is the other road.

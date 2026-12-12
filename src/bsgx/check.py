@@ -1774,6 +1774,15 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                                         lambda w: canonical_symbol(w[4], known, strict=len(w) > 5),
                                         near=near, legend_fill={e["symbol"]: e["fill"] for e in legend},
                                         own_swatches=pl.prof["kind"] == "vector")
+            # paper below a drawing that stops short of the base, which no label names, is not rock
+            # (a label printed in it keeps it; one from above the surface, attached by distance, doesn't)
+            undrawn = [k for k, (r, a) in enumerate(zip(regs, attribution))
+                       if r.get("undrawn") and not (a and a.get("inside"))]
+            if undrawn:
+                keep = [k for k in range(len(regs)) if k not in set(undrawn)]
+                log(f"  {letter}: {len(undrawn)} region(s) of paper below the drawing left out "
+                    f"({sum(regs[k]['geom'].area for k in undrawn) / max(1e-9, sum(r['geom'].area for r in regs)):.0%} of it)")
+                regs, fills, attribution = [regs[k] for k in keep], [fills[k] for k in keep], [attribution[k] for k in keep]
         names_applied = None
         if fix.get("names") and fills:
             attribution, keep, names_applied = _reviewer_names(log, letter, fix["names"], [g for g, _ in fills],
