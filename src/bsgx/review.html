@@ -230,7 +230,7 @@ const GEO = {
   all: () => true,
   has: g => g.polygons > 0,
   nounit: g => g.polygons > 0 && !g.units.length,
-  low: g => g.named_share != null && g.named_share < 0.6,
+  low: g => (g.grade_named ?? g.named_share) != null && (g.grade_named ?? g.named_share) < 0.75,
   doubt: g => (g.contradicted || 0) >= 0.05 || g.map_disagrees > 0,
 };
 function visible() {
@@ -250,7 +250,7 @@ function drawFilters() {
     chip("status", "qa_pass", `pass ${n("qa_pass")}`) + `<span style="flex-basis:100%"></span>` +
     `<span class="muted small" style="align-self:center">verdict on</span>` + chip("on", "line", "line") + chip("on", "geology", "geology") + `<span style="flex-basis:100%"></span>` +
     chip("done", "todo", "to decide") + chip("done", "done", "decided") + chip("done", "attn", "needs another look") + chip("done", "all", "both") +
-    `<span style="flex-basis:100%"></span><select id="geof">${[["all", "any geology"], ["has", "has polygons"], ["nounit", "no unit named"], ["low", "under 60% of area named"], ["doubt", "names in doubt"]].map(([v, t]) => `<option value="${v}" ${S.filter.geo === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+    `<span style="flex-basis:100%"></span><select id="geof">${[["all", "any geology"], ["has", "has polygons"], ["nounit", "no unit named"], ["low", "under 75% of area named"], ["doubt", "names in doubt"]].map(([v, t]) => `<option value="${v}" ${S.filter.geo === v ? "selected" : ""}>${t}</option>`).join("")}</select>
      <select id="area"><option value="all">every area</option>${areas.map(a => `<option ${S.filter.area === a ? "selected" : ""}>${esc(a)}</option>`).join("")}</select>`;
   $("#filters").querySelectorAll(".chip").forEach(b => b.onclick = () => { S.filter[b.dataset.g] = b.dataset.v; drawFilters(); drawList(); });
   $("#area").onchange = e => { S.filter.area = e.target.value; drawList(); };
@@ -280,7 +280,8 @@ function drawList() {
 function geoLine(g) {
   if (!g.polygons) return "no polygons";
   const doubt = GEO.doubt(g) ? ` · <span class="flag">names in doubt</span>` : "";
-  return `${g.polygons} polygon${g.polygons === 1 ? "" : "s"} · ${g.named_share == null ? "–" : Math.round(100 * g.named_share) + "%"} named · ${g.units.length} unit${g.units.length === 1 ? "" : "s"}${doubt}`;
+  const named = g.grade_named ?? g.named_share, grade = g.grade ? ` · geology ${g.grade}` : "";
+  return `${g.polygons} polygon${g.polygons === 1 ? "" : "s"} · ${named == null ? "–" : Math.round(100 * named) + "%"} named · ${g.units.length} unit${g.units.length === 1 ? "" : "s"}${grade}${doubt}`;
 }
 
 // ---------- one section ----------
@@ -422,7 +423,7 @@ function drawFit() {
   const m = (x, k, dg) => x && x.metrics ? fmt(x.metrics[k], dg) : "–";
   $("#fit").innerHTML = `<table class="fit">
     <tr><th></th><th>As the pipeline read it</th><th>With your changes</th></tr>
-    ${row("Status", x => x && x.status ? `<span class="tag ${x.status}">${STATUS[x.status] || x.status}</span>` : "–")}
+    ${row("Placement", x => x && x.status ? `<span class="tag ${x.status}">${STATUS[x.status] || x.status}</span>` : "–")}
     ${row("Shape match r", x => m(x, "corr_at_best_offset", 3))}
     ${row("RMSE, ft", x => m(x, "rmse_at_best_offset_ft"))}
     ${row("Fits best at, m along", x => m(x, "best_offset_m"))}

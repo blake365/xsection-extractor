@@ -40,7 +40,8 @@ the entry). The 3DEP check says nothing about what is below the surface, so
 a section whose line was accepted has had no one's word on its units until
 this is given. It is kept with what the polygons were then (how many, how
 much of their area is named, which units) and stops counting when those have
-moved. It is not in the release yet.
+moved. While it counts it takes the place of the geology's grade
+(`geology.grade`), and with it of whether the section can pass.
 
 A map's legend can be corrected too, once for all its sections (`maps` in
 the file): a unit the legend as read lacks added, an entry corrected, one

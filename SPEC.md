@@ -311,7 +311,11 @@ metadata, provenance and QA.
 | ExtractionMethod | §10.1 |
 | GeoreferenceMethod | how the line was placed on the map (§10.1) |
 | DatumTransformation | e.g. `NAD27 to NAD83 (7)`, or null |
-| QAStatus | `pass` or `review` (§10.3) |
+| QAStatus | `pass` or `review`: the placement and the geology together (§10.3) |
+| QAPlacementStatus | `pass` or `review`: the 3DEP check alone (§10.3) |
+| QAGeologyStatus | `pass`, `review` or `fail`: the grade of the section's units and legend (§10.3) |
+| QANamedShare | share of the section's drawn area in a unit its legend names, 0 to 1 (§10.3) |
+| QAGeologyNotes | why the geology is not a pass, or a reviewer's word on it; null when it passes unremarked |
 | ImageXMin, ImageXMax, ImageYMin, ImageYMax | the image's extent in the section frame (also in its world file) |
 | QACorrelation, QARmseMeters, QABiasMeters, QAOffsetMeters, QAReliefMeters | §10.3 |
 | ReviewStatus, ReviewDate, ReviewNote, ReviewerHeightShiftMeters, ReviewerVerticalScale | what a person decided and changed (§10.5); null where nobody has looked |
@@ -481,6 +485,10 @@ sections of a map (S2 doesn't pass QA), so join on `SectionUID`.
     "QABiasMeters": 64.2,
     "QAOffsetMeters": -200.0,
     "QAReliefMeters": 1646.6,
+    "QAPlacementStatus": "pass",
+    "QAGeologyStatus": "pass",
+    "QANamedShare": 0.962,
+    "QAGeologyNotes": null,
     "Reference": "DAS3"
   },
   "Review": {
@@ -568,11 +576,11 @@ mapped explicitly when linking (e.g. `Lower X` → Early X; `Algonkian`,
 
 `catalog.geojson`: a GeoJSON FeatureCollection with one LineString per
 section (map frame), properties: `SectionUID`, `Label`, `Title` (source
-title), `Year`, `MapScale`, `LengthMeters`, `QAStatus`, `Licence`,
+title), `Year`, `MapScale`, `LengthMeters`, `QAStatus`, `QAGeologyStatus`, `Licence`,
 `LicenceVerified`, `Record` (relative path to the JSON record), `GeoPackage`.
 
 `manifest.json`: spec version, release date, software version, counts by QA
-status, the list of licences, the release's own licence, how many sections
+status and by geology status, the list of licences, the release's own licence, how many sections
 were skipped for an unverified licence, the `SectionUID`s held out for
 having no identified unit (`SkippedUnidentifiedSections`), and those held
 out because the extraction of their source map was stopped before it had
@@ -651,7 +659,9 @@ small distance of one legend swatch and of no other.
 
 ### 10.3 QA
 
-Each section is checked against the 3DEP elevation along its line.
+Each section is checked twice: its placement against the 3DEP elevation
+along its line, and its geology against its map's legend. `QAStatus` is the
+two together (since 2026-12-12; before, it was the placement alone).
 
 | Field | Meaning |
 |---|---|
@@ -661,7 +671,7 @@ Each section is checked against the 3DEP elevation along its line.
 | QABiasMeters | Mean (section − 3DEP), unshifted |
 | QAReliefMeters | 3DEP relief along the line |
 
-`QAStatus`:
+`QAPlacementStatus`, the 3DEP check:
 
 - `pass`: r ≥ 0.97 (≥ 0.90 at 1:100,000 and smaller), |offset| ≤ 2.5 mm of
   map, RMSE ≤ max(1 mm of map, 5% of relief).
@@ -671,8 +681,32 @@ Each section is checked against the 3DEP elevation along its line.
   unless the fit there is under a tenth better than in place (a profile
   with no relief fits as well anywhere).
 
+`QAGeologyStatus`, the grade of what is drawn below the surface. Shares are
+of the section's drawn area, each point given to the smallest polygon it is
+in (as `MapUnitPolys` are cut):
+
+- `fail`: the map's legend was read with fewer than 2 named units, or under
+  25% of the area is in a unit the legend names (`QANamedShare`): shapes,
+  mostly without geology.
+- `review`: under 75% of the area in a unit the legend names; or over 10%
+  of it in symbols the legend lacks; or over 10% of the area whose colour
+  can be checked against the legend's swatches in another unit's colour
+  and far from its own; or a body drawn under less than 90% of the line.
+- `pass`: none of these.
+- A reviewer's verdict on the geology, while the polygons are as they were
+  when it was given (§10.5), takes the grade's place: accepted is `pass`,
+  rejected `fail`. `QAGeologyNotes` says so, with what was measured.
+
+The map's colour along the line is not used: maps show surficial deposits
+where sections draw the bedrock under them.
+
+`QAStatus`: `pass` when both are; `review` when the placement is `review`,
+or is `pass` with a geology that is not. A geology that fails does not hold
+a section out (a section with no unit at all is held out, §4).
+
 Only `pass` and `review` sections are released. Consumers that need
-reliability SHOULD use `pass` only.
+reliability SHOULD use `pass` only; those that need only the line and the
+surface MAY use `QAPlacementStatus`.
 
 `ExtractionErrorMeters` on boundaries is the section's QA RMSE, converted to
 metres, as an estimate of how far a line may be from where the source drew
@@ -705,8 +739,9 @@ land-surface profile) are never faults, nor are half-arrows beside a fault
 
 ### 10.5 Review by a person
 
-`QAStatus` is a machine's verdict and stays one. What a person decided about
-a section is beside it:
+`QAPlacementStatus` is a machine's verdict and stays one; `QAGeologyStatus`
+is a machine's unless a person has given a verdict on the geology (§10.3).
+What a person decided about a section is beside them:
 
 | Field | Meaning |
 |---|---|

@@ -2681,3 +2681,64 @@ Blake pushed the repository to https://github.com/blake365/xsection-extractor
 2880428: 334 sections from 147 USGS maps). No readings pack in it. The
 order Blake set on 2026-12-08, public with examples before any state survey
 is asked about its terms, is now met.
+
+### 2026-12-12: a pass needs its geology to pass
+
+Blake: the definition of pass should take in the geologic units and the
+legend, as part of the accuracy work, before the issues from Washington,
+Idaho and Montana. A pass had said only that a section lies where its map
+puts it and that its top is the ground; 33 of the 217 passes had no unit
+named at all.
+
+- **Two checks, one status** (`geology.py`; SPEC.md §10.3). The 3DEP
+  verdict is kept as `qa.placement`; the geology is graded beside it
+  (`qa.geology`) and `qa.status` is the two together: a pass is both, a
+  placement pass with a geology that isn't is a review, otherwise the
+  placement's.
+- **The geology's grade**, from what can be measured without the answer:
+  - *fail*: the legend read with fewer than 2 named units, or under 25% of
+    the drawn area in a unit the legend names;
+  - *review*: under 75% named (Blake chose 75 over 90: 9660 B is 46% paper
+    white); over 10% in symbols the legend lacks; over 10% of the area the
+    legend's colours can check in another unit's colour and far from its
+    own; a body under less than 90% of the line;
+  - a reviewer's geology verdict, while it holds, takes the grade's place.
+  - Shares are by points on a grid given to the smallest polygon they fall
+    in, as the release cuts them. The map's colour along the line is not
+    used: it disagrees where the map shows surficial cover over the
+    section's bedrock (99068 A).
+- **Looked at before the colour test was used**: two passes it flags were
+  wrong. 20802 C is one polygon labelled Till in the Flaxville's orange,
+  under 1.5 km of a 6.4 km line; 4969 B's brown body is named granite and
+  the legend's brown is pꞒm.
+- **A geology that fails holds nothing out** (Blake): such a section is
+  released as a review, its reasons in `QAGeologyNotes`. A section with no
+  unit at all is still held out.
+- **In the release**: `QAPlacementStatus`, `QAGeologyStatus`, `QANamedShare`,
+  `QAGeologyNotes` on every section, `QAGeologyStatus` in the catalog and
+  counts by it in the manifest. `release` grades again with each reviewer's
+  word as it stands then. The review page lists each section's grade and
+  says why it is not a pass; the fit table's "Status" is "Placement".
+- **Rechecked**: the core set and the seven maps aimed at, 10.7 min. 36
+  sections changed of 179, every one a pass to a review, and nothing else
+  moved (fit, polygons, faults, offsets). The other 382 records were graded
+  in place by the same function (`geology.regrade`), which gives the 167
+  records `check` had just graded the same answer. Their full recheck comes
+  before the next release.
+- 817 records: **114 pass** (217), 270 review, 165 fail, 268 untraced.
+- **A test build of the release**: the same 334 sections from 147 maps,
+  **95 pass** and 239 review (183 and 151 in v0.1.0); geology 154 pass, 119
+  review, 61 fail. v0.1.0 and README's numbers are by the surface alone;
+  README says so.
+
+By state, of the sections that pass or review:
+
+| | Sections | Placement pass | Pass now | Geology fails | No legend | Under 25% named | Colour against name |
+|---|---|---|---|---|---|---|---|
+| Washington | 100 | 71 | 34 | 41 | 27 | 13 | 7 |
+| Idaho | 60 | 31 | 8 | 14 | 2 | 12 | 9 |
+| Montana | 62 | 31 | 16 | 4 | 0 | 5 | 11 |
+| Earlier sets | 162 | 84 | 56 | 23 | 9 | 14 | 19 |
+
+Next: the issues from Washington, Idaho and Montana, the geology's among
+them. Washington's 27 with no legend read are the first look.

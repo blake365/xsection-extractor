@@ -39,7 +39,7 @@ from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, rectify,
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
-from . import caches, mapmatch, namecheck, review  # noqa: E402
+from . import caches, geology, mapmatch, namecheck, review  # noqa: E402
 from .vtrace import FRAMES_CLOSER_DPI, extend_line, margin_letters, section_frames, vision_trace  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
@@ -473,6 +473,16 @@ def _same_sheet(a: Plate, b: Plate) -> bool:
     return min(na, nb) >= 50 and sum((wa & wb).values()) >= 0.97 * max(na, nb)
 
 
+def _placement(row) -> str:
+    """A section row's 3DEP verdict, without its geology's grade."""
+    if row["status"] in ("qa_pass", "qa_review"):
+        try:
+            return json.loads(Path(row["record_path"]).read_text())["qa"].get("placement", row["status"])
+        except (OSError, ValueError, KeyError):
+            pass
+    return row["status"]
+
+
 def _one_record_a_sheet(conn: sqlite3.Connection, ngmdb_id: int, plates: list, records: list, log) -> list:
     """A sheet that comes in two files is read from both, and each of its
     sections kept once: the reading the ground likes better.
@@ -496,7 +506,7 @@ def _one_record_a_sheet(conn: sqlite3.Connection, ngmdb_id: int, plates: list, r
             for label, rows in by.items():
                 if len({r["sha256"] for r in rows}) < 2:
                     continue
-                rows.sort(key=lambda r: (rank.get(r["status"], 9), r["rmse_ft"] if r["rmse_ft"] is not None else 1e9))
+                rows.sort(key=lambda r: (rank.get(_placement(r), 9), r["rmse_ft"] if r["rmse_ft"] is not None else 1e9))
                 for r in rows[1:]:
                     for f in (Path(r["record_path"]), Path(r["record_path"]).with_suffix(".png")):
                         f.unlink(missing_ok=True)
@@ -915,6 +925,7 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         if fix.get("shapes"):     # not on folio strips yet (SPEC.md §10.5)
             log(f"  {label}: a reviewer's line edits are not made on folio strips yet")
             record["reviewer_shapes"] = {"ops": fix["shapes"], "missed": list(range(len(fix["shapes"])))}
+        status = _graded(log, label, record, fixes)
         rec_path = out_dir / f"{label}.json"
         rec_path.write_text(json.dumps(record, indent=1))
         conn.execute(
@@ -926,6 +937,20 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         conn.commit()
         records.append(record)
     return records
+
+
+def _graded(log, label: str, record: dict, fixes: list | None) -> str:
+    """The section's status: its 3DEP verdict (`qa.placement`) with its
+    geology's grade (`geology.grade`, with a reviewer's word on it)."""
+    record["qa"]["placement"] = record["qa"]["status"]
+    record["qa"]["placement_reasons"] = record["qa"]["reasons"]
+    standing = review.geology_standing(review.find_for(fixes or [], record), record)
+    status = geology.regrade(record, standing)
+    g = record["qa"]["geology"]
+    log(f"  {label}: geology {g['status']}, {100 * g['named_share']:.0f}% named"
+        + (f" ({'; '.join(g['reasons'])})" if g["reasons"] else "")
+        + (f"; placement {record['qa']['placement'][3:]}, so {status[3:]}" if status != record["qa"]["placement"] else ""))
+    return status
 
 
 def _log_name_check(log, label: str, nc: dict | None) -> None:
@@ -1854,6 +1879,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         if shape_ops:
             record["reviewer_shapes"] = {"ops": shape_ops, "missed": [i for i in range(len(shape_ops))
                                                                      if i not in shapes_done]}
+        status = _graded(log, letter, record, fixes)
         rec_path = out_dir / f"{stem}.json"
         rec_path.write_text(json.dumps(record, indent=1))
         conn.execute(

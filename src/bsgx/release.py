@@ -27,7 +27,7 @@ from shapely.ops import unary_union
 
 from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
-from . import review
+from . import geology, review
 from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image
 from .units import OLD_AGE_NAMES
 
@@ -359,7 +359,9 @@ XS_FIELDS = [("CrossSections_ID", str), ("CrossSection", str), ("SectionUID", st
              ("PrintedVerticalExaggeration", float), ("SheetSHA256", str), ("SheetPage", int),
              ("ExtractionMethod", str), ("GeoreferenceMethod", str), ("DatumTransformation", str),
              ("QAStatus", str), ("QACorrelation", float), ("QARmseMeters", float), ("QABiasMeters", float),
-             ("QAOffsetMeters", float), ("QAReliefMeters", float), ("ReviewStatus", str), ("ReviewDate", str),
+             ("QAOffsetMeters", float), ("QAReliefMeters", float), ("QAPlacementStatus", str),
+             ("QAGeologyStatus", str), ("QANamedShare", float), ("QAGeologyNotes", str),
+             ("ReviewStatus", str), ("ReviewDate", str),
              ("ReviewNote", str), ("ReviewerHeightShiftMeters", float), ("ReviewerVerticalScale", float),
              ("ImageFile", str), ("ImageXMin", float),
              ("ImageXMax", float), ("ImageYMin", float), ("ImageYMax", float), ("Licence", str),
@@ -570,6 +572,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
 
         status = {"qa_pass": "pass", "qa_review": "review"}.get(q := rec["qa"]["status"], q)
         qa = rec["qa"]
+        geo = qa.get("geology") or {}
         rv = rec.get("_review") or {}
         fixed = (rec.get("scales") or {}).get("reviewer") or {}
         xs = {"CrossSections_ID": f"XS{idx}", "CrossSection": letter, "SectionUID": uid,
@@ -583,6 +586,11 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
               "QACorrelation": round(qa["corr_at_best_offset"], 3), "QARmseMeters": s["rmse_m"],
               "QABiasMeters": round(qa["bias_ft"] * FT, 1), "QAOffsetMeters": float(qa["best_offset_m"]),
               "QAReliefMeters": round(qa["dem_relief_ft"] * FT, 1),
+              # the 3DEP check and the geology's grade, which QAStatus is the two of (SPEC §10.3)
+              "QAPlacementStatus": {"qa_pass": "pass", "qa_review": "review"}.get(
+                  qa.get("placement", qa["status"]), qa.get("placement", qa["status"])),
+              "QAGeologyStatus": geo.get("status"), "QANamedShare": geo.get("named_share"),
+              "QAGeologyNotes": "; ".join(geo.get("reasons") or []) or None,
               # what a person decided and changed (SPEC §10.5); null where nobody has looked
               "ReviewStatus": "accepted" if rv.get("verdict") == "accept" else None,
               "ReviewDate": rv.get("date") if rv.get("verdict") else None,
@@ -619,7 +627,8 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
             "Provenance": {k: xs[k] for k in ("SheetSHA256", "SheetPage", "ExtractionMethod", "GeoreferenceMethod",
                                               "DatumTransformation", "SoftwareVersion")},
             "QA": {k: xs[k] for k in ("QAStatus", "QACorrelation", "QARmseMeters", "QABiasMeters", "QAOffsetMeters",
-                                      "QAReliefMeters")} | {"Reference": "DAS3"},
+                                      "QAReliefMeters", "QAPlacementStatus", "QAGeologyStatus", "QANamedShare",
+                                      "QAGeologyNotes")} | {"Reference": "DAS3"},
             "Review": {k: xs[k] for k in ("ReviewStatus", "ReviewDate", "ReviewNote", "ReviewerHeightShiftMeters",
                                           "ReviewerVerticalScale")},
             "Licence": licence, "LicenceVerified": verified, "Credit": credit,
@@ -629,7 +638,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
         catalog.append({"type": "Feature", "geometry": record["Line"], "properties": {
             "SectionUID": uid, "Label": xs["Label"], "Title": m["title"], "Year": m["year"],
             "MapScale": xs["MapScale"], "LengthMeters": xs["LengthMeters"], "QAStatus": status,
-            "Licence": licence, "LicenceVerified": verified, "Record": f"{source_id}/sections/{fid}.json",
+            "QAGeologyStatus": xs["QAGeologyStatus"], "Licence": licence, "LicenceVerified": verified, "Record": f"{source_id}/sections/{fid}.json",
             "GeoPackage": f"{source_id}/{source_id}.gpkg"}})
         log(f"  {uid} → CS{letter}: {len(poly_rows)} polygons, {len(line_rows)} lines; overlaps removed "
             f"{s['overlap_m2']:.0f} m², interior gaps {s['gaps_m2']:.0f} m²")
@@ -675,6 +684,9 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
             continue
         # A reviewer's verdict, while it still describes the section (review.py).
         rec["_review"] = review.standing(decisions, rec)
+        # graded again with the reviewer's word on its geology as it stands now
+        # (one given since the check counts); its placement is the check's
+        geology.regrade(rec, rec["_review"]["geology"])
         if rec["_review"]["verdict"] == "reject":
             rejected.append(f"ngmdb:{rec['ngmdb_id']}:{rec['label']}")
             continue
@@ -722,6 +734,8 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         "SpecVersion": SPEC_VERSION, "ReleaseDate": datetime.now(timezone.utc).date().isoformat(),
         "SoftwareVersion": version, "Sources": len(by_map), "Sections": len(catalog),
         "ByQAStatus": {k: sum(1 for p in props if p["QAStatus"] == k) for k in ("pass", "review")},
+        "ByQAGeologyStatus": {k: sum(1 for p in props if p.get("QAGeologyStatus") == k)
+                              for k in ("pass", "review", "fail")},
         "Licences": sorted({p["Licence"] for p in props}),
         "IncludesUnverifiedLicences": include_unverified,
         "SkippedUnverifiedSections": skipped,

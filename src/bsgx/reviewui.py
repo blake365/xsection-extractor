@@ -32,7 +32,7 @@ import numpy as np
 import pymupdf
 from shapely.geometry import LineString
 
-from . import db, review
+from . import db, geology, review
 from .config import CACHE_DIR
 
 IN = 72.0
@@ -697,9 +697,13 @@ def summary(rec: dict, entries: list, areas: dict) -> dict:
     q, st = rec.get("qa", {}), review.standing(entries, rec)
     entry = review.find_for(entries, rec)
     geo = st["geology"]
+    if q.get("corr_at_best_offset") is not None:
+        geology.regrade(rec, geo)       # with the reviewer's word on its geology as it is now
+    grade = q.get("geology") or {}
     return {
         "geology": geology_stats(rec) | {"verdict": geo["verdict"], "given": geo["given"], "stale": geo["stale"],
-                                         "note": geo["note"], "date": geo["date"], "by": geo["by"]},
+                                         "note": geo["note"], "date": geo["date"], "by": geo["by"],
+                                         "grade": grade.get("status"), "grade_named": grade.get("named_share")},
         "key": key_of(rec), "ngmdb_id": rec["ngmdb_id"], "label": rec["label"],
         "series": rec["map"]["series"], "title": rec["map"]["title"], "year": rec["map"]["year"],
         "scale": rec["map"]["scale"], "areas": sorted(areas.get(rec["ngmdb_id"], [])),

@@ -1,0 +1,181 @@
+"""Is a section's geology read well enough for it to pass?
+
+The 3DEP check (`check.verdict`) says a section lies where its map puts it
+and that its top is the ground. It says nothing of what is drawn below the
+top, and that is what the dataset is for. Since 2026-12-12 (Blake) a section
+passes only if its geology passes too: `placement` is the 3DEP verdict,
+`geology` this grade, and the section's status is the two together
+(`combined`).
+
+What can be measured without the answer:
+
+- **The legend.** Names come from the map's legend; with none read, a
+  section's units are symbols at best.
+- **How much is named.** The share of the drawn body in a unit the legend
+  names. Points on a grid over the section are each given to the smallest
+  polygon they fall in: as recorded, a unit that surrounds another covers
+  it (the release cuts those out, smallest first, which this matches).
+- **Symbols the legend lacks.** A label read off the section and not in the
+  legend: a misread label, or a legend read short.
+- **Colours against names** (`namecheck`): a polygon in another unit's
+  legend colour, far from its own. 20802 C (one polygon labelled Till, in
+  the Flaxville's orange) and 4969 B (a brown body named granite, the
+  legend's brown being pꞒm) were passes.
+- **How much of the line has a body under it.** 20802 C's one polygon
+  lies under 1.5 km of a 6.4 km line.
+
+The map's colour along the line (`name_check.map`) is not used: the map
+shows surficial deposits where a section draws the bedrock under them
+(99068 A), so it disagrees with sections that are right.
+
+A reviewer's verdict on the geology (`review.geology_standing`), while it
+still describes the polygons, overrides the grade: accepted passes,
+rejected fails. A geology that fails does not hold a section out of a
+release (Blake, 2026-12-12); a section with no unit at all still is held
+out (`release.has_units`).
+"""
+
+import numpy as np
+from shapely import STRtree, points
+from shapely.geometry import Polygon
+
+LEGEND_MIN = 2           # named units the map's legend must have, as read
+NAMED_MIN = 0.25         # share of the body named, under which the geology fails
+NAMED_PASS = 0.75        # ... and under which it is for review (Blake, 2026-12-12)
+UNLISTED_MAX = 0.10      # share of the body in symbols the legend lacks
+CONTRADICTED_MAX = 0.10  # share of the colour-checked area in another unit's colour
+COVER_MIN = 0.90         # share of the line with a body drawn under it
+GRID = (400, 200)        # points along and down the section, for the shares
+
+
+def shares(rec: dict) -> dict:
+    """The body's area by what its polygons were given: a unit the legend
+    names, a symbol the legend lacks, or nothing; and the symbols lacking."""
+    units = rec.get("units") or {}
+    geoms, kinds, syms = [], [], []
+    for p in rec.get("polygons") or []:
+        if len(p.get("exterior") or []) < 3:
+            continue
+        g = Polygon(p["exterior"]).buffer(0)
+        if g.is_empty or g.area <= 0:
+            continue
+        s = p.get("symbol")
+        geoms.append(g)
+        kinds.append(0 if s and (units.get(s) or {}).get("name") else 1 if s else 2)
+        syms.append(s)
+    if not geoms:
+        return {"named": 0.0, "unlisted": 0.0, "unnamed": 0.0, "unlisted_symbols": []}
+    x0 = min(g.bounds[0] for g in geoms)
+    y0 = min(g.bounds[1] for g in geoms)
+    x1 = max(g.bounds[2] for g in geoms)
+    y1 = max(g.bounds[3] for g in geoms)
+    xs = np.linspace(x0, x1, GRID[0] + 2)[1:-1]
+    ys = np.linspace(y0, y1, GRID[1] + 2)[1:-1]
+    gx, gy = np.meshgrid(xs, ys)
+    pts = points(gx.ravel(), gy.ravel())
+    hit_pt, hit_poly = STRtree(geoms).query(pts, predicate="within")
+    if len(hit_pt) == 0:
+        return {"named": 0.0, "unlisted": 0.0, "unnamed": 0.0, "unlisted_symbols": []}
+    area = np.array([g.area for g in geoms])
+    # the smallest polygon a point is in is the one it shows: largest first, smallest written last
+    order = np.argsort(-area[hit_poly], kind="stable")
+    owner = np.full(len(pts), -1)
+    owner[hit_pt[order]] = hit_poly[order]
+    owner = owner[owner >= 0]
+    kind = np.array(kinds)[owner]
+    n = len(owner)
+    lacking = sorted({syms[k] for k in set(owner.tolist()) if kinds[k] == 1})
+    return {"named": float((kind == 0).sum() / n), "unlisted": float((kind == 1).sum() / n),
+            "unnamed": float((kind == 2).sum() / n), "unlisted_symbols": lacking}
+
+
+def cover(rec: dict) -> float | None:
+    """The share of the section's line with a polygon drawn under it."""
+    d = (rec.get("profile") or {}).get("distance_m") or []
+    if len(d) < 2 or d[-1] <= d[0]:
+        return None
+    lo, hi = float(d[0]), float(d[-1])
+    spans = []
+    for p in rec.get("polygons") or []:
+        ext = p.get("exterior") or []
+        if len(ext) >= 3:
+            xs = [q[0] for q in ext]
+            a, b = max(min(xs), lo), min(max(xs), hi)
+            if b > a:
+                spans.append((a, b))
+    covered, end = 0.0, lo
+    for a, b in sorted(spans):
+        a = max(a, end)
+        if b > a:
+            covered += b - a
+            end = b
+    return covered / (hi - lo)
+
+
+def grade(rec: dict, standing: dict | None = None) -> dict:
+    """The geology grade of a section record: pass, review or fail, why, and
+    the numbers it was given on. `standing` is the reviewer's word on the
+    geology (`review.geology_standing`), if any."""
+    legend_units = sum(1 for e in rec.get("legend") or [] if e.get("name"))
+    sh = shares(rec)
+    contradicted = (rec.get("name_check") or {}).get("contradicted_share")
+    cov = cover(rec)
+    numbers = {"legend_units": legend_units, "named_share": round(sh["named"], 3),
+               "unlisted_share": round(sh["unlisted"], 3), "unlisted_symbols": sh["unlisted_symbols"],
+               "contradicted_share": contradicted, "cover": round(cov, 3) if cov is not None else None}
+    pct = lambda v: f"{100 * v:.0f}%"  # noqa: E731
+    reasons = []
+    if legend_units < LEGEND_MIN:
+        status = "fail"
+        reasons.append(f"no legend read ({legend_units} named unit{'s' if legend_units != 1 else ''})")
+    elif sh["named"] < NAMED_MIN:
+        status = "fail"
+        reasons.append(f"{pct(sh['named'])} of its area is in a unit the legend names "
+                       f"(under {pct(NAMED_MIN)}: shapes without geology)")
+    else:
+        if sh["named"] < NAMED_PASS:
+            reasons.append(f"{pct(sh['named'])} of its area is in a unit the legend names (a pass needs {pct(NAMED_PASS)})")
+        if sh["unlisted"] > UNLISTED_MAX:
+            reasons.append(f"{pct(sh['unlisted'])} of its area is in symbols the legend lacks: "
+                           + ", ".join(sh["unlisted_symbols"][:6]))
+        if contradicted is not None and contradicted > CONTRADICTED_MAX:
+            worst = sorted((rec.get("name_check") or {}).get("contradicted") or [], key=lambda c: -c["area_share"])
+            said = sorted({f"{c['symbol']} in {c['colour_says']}'s colour" for c in worst[:3]})
+            reasons.append(f"on {pct(contradicted)} of the area its colour can check, the colour is another unit's"
+                           + (f" ({'; '.join(said)})" if said else ""))
+        if cov is not None and cov < COVER_MIN:
+            reasons.append(f"a body is drawn under {pct(cov)} of its line")
+        status = "review" if reasons else "pass"
+    verdict = (standing or {}).get("verdict")
+    if verdict in ("accept", "reject"):
+        who = " ".join(x for x in (f"by {standing['by']}" if standing.get("by") else "",
+                                   f"on {standing['date']}" if standing.get("date") else "") if x)
+        said = f"{'accepted' if verdict == 'accept' else 'rejected'} by a reviewer" + (f" ({who})" if who else "")
+        if standing.get("note"):
+            said += f": {standing['note']}"
+        status = "pass" if verdict == "accept" else "fail"
+        reasons = [said] + [f"measured: {r}" for r in reasons]
+    return {"status": status, "reasons": reasons} | numbers
+
+
+def combined(placement: str, geology_status: str) -> str:
+    """A section's status from its placement (the 3DEP verdict) and its
+    geology grade: a pass is both; a placement pass whose geology isn't is
+    for review; otherwise the placement's."""
+    if placement == "qa_pass":
+        return "qa_pass" if geology_status == "pass" else "qa_review"
+    return placement
+
+
+def regrade(rec: dict, standing: dict | None = None) -> str:
+    """Grade a record's geology in place and set its status; returns it.
+    The record's 3DEP verdict is kept as `qa.placement` (a record made before
+    there was one has it as `qa.status`)."""
+    q = rec["qa"]
+    q.setdefault("placement", q.get("status"))
+    q.setdefault("placement_reasons", q.get("reasons", []))
+    g = grade(rec, standing)
+    q["geology"] = g
+    q["status"] = combined(q["placement"], g["status"])
+    q["reasons"] = q["placement_reasons"] + g["reasons"]
+    return q["status"]

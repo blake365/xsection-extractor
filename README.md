@@ -118,7 +118,11 @@ keeps the first-run numbers):
 | Pass | 63 | 29% |
 
 "Pass" means the section's surface matches 3DEP closely. "Review" means it
-matches well enough to be worth a person's look. Born-digital maps do much
+matches well enough to be worth a person's look. From the next release a
+pass also needs its geology to pass: a legend read, at least three quarters
+of the section named with its units, and no colours that contradict the
+names ([`SPEC.md`](SPEC.md) §10.3). The numbers here and in v0.1.0 are
+by the surface alone. Born-digital maps do much
 better than these averages and old scans worse. The baseline documents
 ([`docs/baselines/`](docs/baselines/)) list every section and why each
 failure failed; [`FAILED_SECTIONS.md`](FAILED_SECTIONS.md) and

@@ -97,7 +97,8 @@ a pixel differently. Step 4 says how to tell.)
      rescale its heights** where the sea level or the vertical scale was
      read wrong; the 3DEP check reruns as you go;
    - give a **separate verdict on its geology**, the unit polygons laid over
-     the printed drawing; **name a polygon** with its map symbol, or strike
+     the printed drawing (a section passes only if its geology does, and
+     your verdict takes the place of the machine's grade); **name a polygon** with its map symbol, or strike
      one that is not rock; on a framed section (not yet a folio strip),
      **draw a missed contact or fault**, delete or move a line, or say
      whether a line is a fault;

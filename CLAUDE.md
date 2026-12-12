@@ -122,8 +122,9 @@ The page also lays each section's unit polygons and lines over the drawing
 they were read from (a folio strip straightened), with each polygon's unit
 and how it got it, and takes a second verdict, on the geology (`geology` in
 the entry). That one is tied to the polygons it was given on (how many, the
-share of their area named, which units). It is not in the release and holds
-nothing out of it.
+share of their area named, which units). While it holds it takes the place
+of the geology's grade (`geology.py`): accepted passes, rejected fails. A
+failed geology holds nothing out of the release.
 
 A reviewer names a polygon there, or strikes one that is not rock. A name is
 a point on the drawing in page points (`names` among an entry's
@@ -245,6 +246,12 @@ numbers. Look at the plot.
 7. `namecheck.py`: each named polygon's colour against the legend's, and the
    map's colour along the line as a vote for the polygon at the surface.
    Written to the record as `name_check`; it renames nothing.
+8. `geology.py`: the geology's grade (pass, review, fail) from the legend,
+   the share of the section named with a legend unit, symbols the legend
+   lacks, colours against names and how much of the line has a body. A
+   section passes only if its placement (step 5) and its geology both do
+   (Blake, 2026-12-12); the record keeps `qa.placement`, `qa.geology` and
+   the two together as `qa.status` (SPEC.md §10.3).
 
 ## Rules
 
