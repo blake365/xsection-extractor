@@ -269,6 +269,16 @@ LEGEND = (
     "ONLY a JSON array of {\"symbol\": str, \"name\": str, \"description\": str|null, \"age\": str|null}.")
 
 
+DMU = (
+    "It is a page of the text published with a geologic map, from its description of map units. List every "
+    "map unit described on this page: its map symbol exactly as printed (in the margin beside the entry, or "
+    "at its start), its name, and its age as the entry gives it (in parentheses after the name; else the "
+    "heading the unit is under; null if none). Write the Cambrian glyph as 'Ꞓ' and the Archean ligature as "
+    "'AR'. Leave out a unit whose symbol is not printed on this page, and words that only begin a line. If "
+    "the page describes no map units, reply []. Reply with ONLY a JSON array of "
+    "{\"symbol\": str, \"name\": str, \"age\": str|null}.")
+
+
 # ---------------------------------------------------------------- packing
 # Vision models downscale big images (Claude: long side 1568 px, ~1.15 MP), and a
 # 14 in strip is 4,000 px long and 200 px tall. Cut long images into overlapping
@@ -419,6 +429,19 @@ def legend_entries(img: np.ndarray, dpi: int = 200) -> list[dict] | None:
     for e in entries:
         seen.setdefault(e["symbol"], e)
     return list(seen.values())
+
+
+def dmu_entries(img: np.ndarray) -> list[dict] | None:
+    """Map units described on one page of a map's text (its description of
+    map units), as legend entries without colours; None without a backend."""
+    if not available():
+        return None
+    got = ask_image(_png(img), DMU)
+    if not isinstance(got, list):
+        return []
+    return [{"symbol": symbol(g["symbol"]), "name": g.get("name") or None, "age": g.get("age") or None,
+             "description": None, "fill": None}
+            for g in got if isinstance(g, dict) and g.get("symbol") and g.get("name")]
 
 
 def symbol(text) -> str:

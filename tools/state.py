@@ -50,12 +50,23 @@ from bsgx import db
 from bsgx.config import AREAS_DIR, CACHE_DIR, HOME, REPO_ROOT, SHEET_SOURCES
 from bsgx.http import client
 from bsgx.ngmdb import edition_key
-from bsgx.sources import fetch
+from bsgx.sources import fetch, fetch_text
 
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 from census import STATES, _states, series_kind  # noqa: E402
 
 CENSUS_DB = HOME / "census.db"
+TEXT_MAX_MB = 40      # a map's text bigger than this (a whole Professional Paper) is not fetched for its legend
+
+
+def _documents(index_id: str | None) -> list[str]:
+    """The PDFs the Publications Warehouse lists as a publication's document
+    (its pamphlet or report), from the record the census cached."""
+    f = CACHE_DIR / "pubs" / f"{index_id}.json"
+    if not index_id or not f.exists():
+        return []
+    return [ln["url"] for ln in json.loads(f.read_text()).get("links") or []
+            if (ln.get("type") or {}).get("text") == "Document" and (ln.get("url") or "").lower().endswith(".pdf")]
 SHORT = {"Professional Paper": "PP", "Water-Supply Paper": "WSP", "Geologic Atlas of the United States Folio": "Folio"}
 
 
@@ -134,7 +145,7 @@ def candidates(st: str) -> list[dict]:
                 pdfs = [u for u in pdfs if "area" in u.rsplit("/", 1)[-1] or "structure" in u.rsplit("/", 1)[-1]]
             if pdfs:
                 out.append(row | {"pdfs": pdfs, "other": [u for u in json.loads(p["files"]) if u not in pdfs],
-                                  "from": p["status"]})
+                                  "from": p["status"], "docs": _documents(p["index_id"])})
     return sorted(out, key=lambda r: -int(r["year"] or 0))    # stable: one year's maps stay in worklist order
 
 
@@ -170,6 +181,7 @@ def add(st: str, n: int) -> list[int]:
                 conn.commit()
                 continue
             sizes, left_out = [], []
+            r["other_text"] = []
             for url, path in zip(list(r["pdfs"]), paths):
                 name = url.rsplit("/", 1)[-1]
                 with pymupdf.open(path) as doc:
@@ -179,6 +191,8 @@ def add(st: str, n: int) -> list[int]:
                 # an index page links the pamphlet and the readme beside the sheets: pages of text, no plate
                 if r["from"] == "index page" and len(r["pdfs"]) > 1 and longest <= 17 and (pages > 1 or "readme" in name.lower()):
                     left_out.append(f"{name}, {pages} page(s) of {w:.0f} x {h:.0f} in")
+                    if "readme" not in name.lower():
+                        r["other_text"].append(url)
                     r["pdfs"].remove(url)
                     conn.execute("DELETE FROM sheets WHERE ngmdb_id = ? AND url = ?", (i, url))
                     path.unlink(missing_ok=True)
@@ -187,8 +201,21 @@ def add(st: str, n: int) -> list[int]:
             conn.commit()
             paths = [Path(row[0]) for row in conn.execute("SELECT path FROM sheets WHERE ngmdb_id = ?", (i,))]
             entry.pop("url", None), entry.pop("urls", None)
+            # the map's text (its pamphlet), read for the legend where no plate has one (bsgx.maptext)
+            texts = []
+            for url in dict.fromkeys(r["docs"] + [u for u in r["other_text"]]):
+                try:
+                    size = int(c.head(url, follow_redirects=True).headers.get("content-length") or 0)
+                    if size <= TEXT_MAX_MB * 1e6:
+                        fetch_text(conn, c, i, url)
+                        texts.append(url)
+                    else:
+                        print(f"  {i}: its text {url.rsplit('/', 1)[-1]} is {size / 1e6:.0f} MB, not fetched")
+                except Exception as e:   # a dead link: the map goes in without it
+                    print(f"  {i}: its text {url} not fetched, {e}")
             entry = {"ngmdb_id": i, "label": entry["label"]} | \
                 ({"url": r["pdfs"][0]} if len(r["pdfs"]) == 1 else {"urls": r["pdfs"]}) | \
+                ({"text": texts} if texts else {}) | \
                 {"publisher": entry["publisher"], "licence": entry["licence"]}
             what = "plates" if r["from"] == "plate" else "files from the map's index page"
             which = f"all {len(r['pdfs'])} PDFs as listed" if not r["series"].startswith("Geologic Atlas") else \

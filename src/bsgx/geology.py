@@ -23,6 +23,16 @@ What can be measured without the answer:
   legend's brown being pꞒm) were passes.
 - **How much of the line has a body under it.** 20802 C's one polygon
   lies under 1.5 km of a 6.4 km line.
+- **Polygons the drawing's lines didn't divide.** A polygon with two or
+  more printed labels of another unit inside it (`other_labels`, from
+  `regions.label_regions`) is two units or more read as one: OF-94-591 A, a
+  line drawing, is one white polygon named Ttv with Ta, Thd and Tqd printed
+  in it. Its area doesn't count as named. Where no other unit's label is
+  printed inside, a line drawing read as one blank region still shows: one
+  polygon of paper white over nearly all of it (OF-96-537 A, one white
+  polygon named Qls under a 14 km line). A coloured section can be one unit
+  through most of its length; a blank one read whole is the lines not
+  followed.
 
 The map's colour along the line (`name_check.map`) is not used: the map
 shows surficial deposits where a section draws the bedrock under them
@@ -39,10 +49,16 @@ import numpy as np
 from shapely import STRtree, points
 from shapely.geometry import Polygon
 
+from . import mapmatch
+
 LEGEND_MIN = 2           # named units the map's legend must have, as read
 NAMED_MIN = 0.25         # share of the body named, under which the geology fails
 NAMED_PASS = 0.75        # ... and under which it is for review (Blake, 2026-12-12)
 UNLISTED_MAX = 0.10      # share of the body in symbols the legend lacks
+UNDIVIDED_MAX = 0.10     # share of the body in polygons holding another unit's labels
+OTHER_LABELS = 2         # printed labels of another unit that make a polygon undivided
+ONE_BLANK_MAX = 0.90     # share of the body one paper-white polygon may cover
+PAPER_L, PAPER_CHROMA = 88.0, 10.0   # CIELAB: a fill this light and this grey is the paper
 CONTRADICTED_MAX = 0.10  # share of the colour-checked area in another unit's colour
 COVER_MIN = 0.90         # share of the line with a body drawn under it
 GRID = (400, 200)        # points along and down the section, for the shares
@@ -50,9 +66,10 @@ GRID = (400, 200)        # points along and down the section, for the shares
 
 def shares(rec: dict) -> dict:
     """The body's area by what its polygons were given: a unit the legend
-    names, a symbol the legend lacks, or nothing; and the symbols lacking."""
+    names, a symbol the legend lacks, or nothing, and polygons that hold
+    another unit's labels (undivided); and the symbols lacking."""
     units = rec.get("units") or {}
-    geoms, kinds, syms = [], [], []
+    geoms, kinds, syms, fills = [], [], [], []
     for p in rec.get("polygons") or []:
         if len(p.get("exterior") or []) < 3:
             continue
@@ -61,10 +78,14 @@ def shares(rec: dict) -> dict:
             continue
         s = p.get("symbol")
         geoms.append(g)
-        kinds.append(0 if s and (units.get(s) or {}).get("name") else 1 if s else 2)
+        fills.append(p.get("fill_rgb"))
+        undivided = max((p.get("other_labels") or {}).values(), default=0) >= OTHER_LABELS
+        kinds.append(3 if undivided else 0 if s and (units.get(s) or {}).get("name") else 1 if s else 2)
         syms.append(s)
+    empty = {"named": 0.0, "unlisted": 0.0, "unnamed": 0.0, "undivided": 0.0, "one_blank": 0.0,
+             "unlisted_symbols": []}
     if not geoms:
-        return {"named": 0.0, "unlisted": 0.0, "unnamed": 0.0, "unlisted_symbols": []}
+        return empty
     x0 = min(g.bounds[0] for g in geoms)
     y0 = min(g.bounds[1] for g in geoms)
     x1 = max(g.bounds[2] for g in geoms)
@@ -75,7 +96,7 @@ def shares(rec: dict) -> dict:
     pts = points(gx.ravel(), gy.ravel())
     hit_pt, hit_poly = STRtree(geoms).query(pts, predicate="within")
     if len(hit_pt) == 0:
-        return {"named": 0.0, "unlisted": 0.0, "unnamed": 0.0, "unlisted_symbols": []}
+        return empty
     area = np.array([g.area for g in geoms])
     # the smallest polygon a point is in is the one it shows: largest first, smallest written last
     order = np.argsort(-area[hit_poly], kind="stable")
@@ -85,8 +106,23 @@ def shares(rec: dict) -> dict:
     kind = np.array(kinds)[owner]
     n = len(owner)
     lacking = sorted({syms[k] for k in set(owner.tolist()) if kinds[k] == 1})
+    counts = np.bincount(owner, minlength=len(geoms))
+    top = int(np.argmax(counts))
+    blank = [k for k, g in enumerate(geoms) if _paper(fills[k])]
+    one_blank = float(counts[top] / n) if top in blank else 0.0
     return {"named": float((kind == 0).sum() / n), "unlisted": float((kind == 1).sum() / n),
-            "unnamed": float((kind == 2).sum() / n), "unlisted_symbols": lacking}
+            "unnamed": float((kind == 2).sum() / n), "undivided": float((kind == 3).sum() / n),
+            "one_blank": one_blank, "unlisted_symbols": lacking}
+
+
+def _paper(rgb) -> bool:
+    """A fill that is the paper: light and nearly without colour (a line
+    drawing's regions, or a coloured section's blank ones). Scanned paper is
+    yellowed: OF-89-431's reads (0.96, 0.95, 0.88), chroma 9."""
+    if not rgb:
+        return False
+    L, a, b = mapmatch._lab(np.array(rgb, dtype=float).reshape(-1, 3))[0]
+    return bool(L > PAPER_L and np.hypot(a, b) < PAPER_CHROMA)
 
 
 def cover(rec: dict) -> float | None:
@@ -122,9 +158,12 @@ def grade(rec: dict, standing: dict | None = None) -> dict:
     cov = cover(rec)
     numbers = {"legend_units": legend_units, "named_share": round(sh["named"], 3),
                "unlisted_share": round(sh["unlisted"], 3), "unlisted_symbols": sh["unlisted_symbols"],
+               "undivided_share": round(sh["undivided"], 3), "one_blank_share": round(sh["one_blank"], 3),
                "contradicted_share": contradicted, "cover": round(cov, 3) if cov is not None else None}
     pct = lambda v: f"{100 * v:.0f}%"  # noqa: E731
     reasons = []
+    undivided = (f"{pct(sh['undivided'])} of its area is in polygons with two or more labels of another unit "
+                 f"printed in them: the drawing is not divided between its units") if sh["undivided"] > UNDIVIDED_MAX else None
     if legend_units < LEGEND_MIN:
         status = "fail"
         reasons.append(f"no legend read ({legend_units} named unit{'s' if legend_units != 1 else ''})")
@@ -132,9 +171,15 @@ def grade(rec: dict, standing: dict | None = None) -> dict:
         status = "fail"
         reasons.append(f"{pct(sh['named'])} of its area is in a unit the legend names "
                        f"(under {pct(NAMED_MIN)}: shapes without geology)")
+        reasons += [undivided] if undivided else []
     else:
         if sh["named"] < NAMED_PASS:
             reasons.append(f"{pct(sh['named'])} of its area is in a unit the legend names (a pass needs {pct(NAMED_PASS)})")
+        if undivided:
+            reasons.append(undivided)
+        if sh["one_blank"] >= ONE_BLANK_MAX:
+            reasons.append(f"one blank region covers {pct(sh['one_blank'])} of the drawing: the lines between its "
+                           f"units were not followed")
         if sh["unlisted"] > UNLISTED_MAX:
             reasons.append(f"{pct(sh['unlisted'])} of its area is in symbols the legend lacks: "
                            + ", ".join(sh["unlisted_symbols"][:6]))

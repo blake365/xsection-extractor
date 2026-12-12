@@ -364,6 +364,9 @@
   "ngmdb_id": 17841,
   "label": "USGS OF-90-25, Geologic map of Bare Mountain, Nevada (1990)",
   "url": "https://pubs.usgs.gov/of/1990/0025/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1990/0025/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Death Valley held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plate. 1:24,000. The open-file edition of I-2201 (same map, drafted separately)."
@@ -502,6 +505,9 @@
   "ngmdb_id": 4344,
   "label": "USGS PP 349-A, Geology of the Richardson Cove and Jones Cove quadrangles, Tennessee (1961)",
   "url": "https://pubs.usgs.gov/pp/0349a/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0349a/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Great Smoky Mountains held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plate 1 (54x38 in), the only plate listed. 1:24,000."
@@ -1178,6 +1184,9 @@
    "https://pubs.usgs.gov/of/1997/0157/plate-1.pdf",
    "https://pubs.usgs.gov/of/1997/0157/plate-2.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/of/1997/0157/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 20 x 10 in; plate-2.pdf 20 x 29 in). 1:24,000."
@@ -1188,6 +1197,9 @@
   "urls": [
    "https://pubs.usgs.gov/of/1996/0704/plate-1.pdf",
    "https://pubs.usgs.gov/of/1996/0704/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1996/0704/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1200,6 +1212,9 @@
    "https://pubs.usgs.gov/of/1993/0391/plate-1.pdf",
    "https://pubs.usgs.gov/of/1993/0391/plate-2.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/of/1993/0391/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 18 x 28 in; plate-2.pdf 29 x 16 in). 1:48,000."
@@ -1210,6 +1225,9 @@
   "urls": [
    "https://pubs.usgs.gov/of/1993/0709/plate-1.pdf",
    "https://pubs.usgs.gov/of/1993/0709/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1993/0709/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1232,6 +1250,9 @@
   "urls": [
    "https://pubs.usgs.gov/of/1994/0591/plate-1.pdf",
    "https://pubs.usgs.gov/of/1994/0591/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1994/0591/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1268,6 +1289,9 @@
    "https://pubs.usgs.gov/of/1993/0297/plate-1.pdf",
    "https://pubs.usgs.gov/of/1993/0297/plate-2.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/of/1993/0297/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 18 x 27 in; plate-2.pdf 28 x 17 in). 1:24,000."
@@ -1278,6 +1302,9 @@
   "urls": [
    "https://pubs.usgs.gov/of/1992/0336/plate-1.pdf",
    "https://pubs.usgs.gov/of/1992/0336/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1992/0336/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1311,6 +1338,9 @@
    "https://pubs.usgs.gov/of/1991/0314/plate-1.pdf",
    "https://pubs.usgs.gov/of/1991/0314/plate-2.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/of/1991/0314/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 19 x 28 in; plate-2.pdf 20 x 11 in). 1:24,000."
@@ -1322,6 +1352,9 @@
    "https://pubs.usgs.gov/of/1989/0309/plate-1.pdf",
    "https://pubs.usgs.gov/of/1989/0309/plate-2.pdf",
    "https://pubs.usgs.gov/of/1989/0309/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1989/0309/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1415,6 +1448,9 @@
   "urls": [
    "https://pubs.usgs.gov/of/1977/0592/plate-1.pdf",
    "https://pubs.usgs.gov/of/1977/0592/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1977/0592/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1581,6 +1617,9 @@
    "https://pubs.usgs.gov/wsp/1598/plate-1.pdf",
    "https://pubs.usgs.gov/wsp/1598/plate-2.pdf",
    "https://pubs.usgs.gov/wsp/1598/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1598/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1831,6 +1870,9 @@
   "ngmdb_id": 14123,
   "label": "USGS OF-83-599, Preliminary reconnaissance geologic map of the Copper Mountain quadrangle, Lemhi (1983)",
   "url": "https://pubs.usgs.gov/of/1983/0599/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1983/0599/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 22 x 31 in). 1:24,000."
@@ -1940,6 +1982,9 @@
   "urls": [
    "https://pubs.usgs.gov/bul/1181g/plate-1.pdf",
    "https://pubs.usgs.gov/bul/1181g/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1181g/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -2597,6 +2642,9 @@
    "https://pubs.usgs.gov/pp/0526a/plate-6.pdf",
    "https://pubs.usgs.gov/pp/0526a/plate-7.pdf",
    "https://pubs.usgs.gov/pp/0526a/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0526a/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",

@@ -56,7 +56,8 @@ from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
 from .raster import TooLarge, content_face, merge_words, ocr_words, render  # noqa: E402
 from .section import add_located, axis_from_dict, find_sections, find_trace, labels, trace_label_pairs  # noqa: E402
-from .sources import sheet_files  # noqa: E402
+from .sources import sheet_files, text_files  # noqa: E402
+from .maptext import text_legend  # noqa: E402
 
 # Tolerances are in millimetres on the map, so they scale with the map: a
 # 2.5 mm drafting offset is 60 m at 1:24,000 and 312 m at 1:125,000.
@@ -1038,7 +1039,8 @@ def _polygon_records(fills: list, attribution: list, to_m_ft) -> list[dict]:
             out.append({"fill_rgb": rgb,
                         "symbol": a["symbol"] if a else None,
                         "symbol_how": a["how"] if a else None,
-                        "exterior": [[round(float(a_), 1), round(float(b), 1)] for a_, b in zip(d, z)]})
+                        "exterior": [[round(float(a_), 1), round(float(b), 1)] for a_, b in zip(d, z)]}
+                       | ({"other_labels": a["other_labels"]} if a and a.get("other_labels") else {}))
     return out
 
 
@@ -1196,7 +1198,8 @@ def _fixed_legend(entries: list[dict], cache: dict) -> list[dict]:
 
 def _map_legend(plates: list, found: list, cache: dict) -> list[dict]:
     """Every legend entry on any plate of the map (a section and its legend
-    can be on different plates), with a reviewer's corrections."""
+    can be on different plates), with a reviewer's corrections. With none on
+    any plate, the units its text describes (maptext.py), where it has one."""
     if "map" not in cache:
         merged: dict[str, dict] = {}
         for p in plates:
@@ -1225,6 +1228,10 @@ def _map_legend(plates: list, found: list, cache: dict) -> list[dict]:
                          and len(e["description"] or "") > len(prev["description"] or "")):
                     # the entry with a swatch colour; between two alike, the fuller description
                     merged[e["symbol"]] = e
+        if not merged and cache.get("texts"):
+            # no plate has a legend: the units are described in the map's text
+            for e in text_legend(cache["texts"], cache.get("log") or print):
+                merged.setdefault(e["symbol"], e)
         cache["map"] = review.legend_with(list(merged.values()), cache.get("legend_fix") or [])
     return cache["map"]
 
@@ -1379,7 +1386,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
 
     faces: dict[int, dict | None] = {}
     faceless: set[str] = set()     # plates a section's line was found on, with no map face round it
-    legends: dict = {"legend_fix": legend_fix}
+    # the map's text, read for a legend when no plate has one (maptext.py)
+    legends: dict = {"legend_fix": legend_fix, "texts": text_files(conn, ngmdb_id), "log": log}
     # What printed labels say each fill colour is, over all the map's vector
     # sections: sections lump units, so several legend units share a colour,
     # and a section with no label on a colour takes the others' word for it.

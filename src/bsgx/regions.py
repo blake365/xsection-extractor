@@ -18,6 +18,7 @@ import cv2
 import numpy as np
 import pymupdf
 from scipy import ndimage
+from shapely import STRtree
 from shapely.geometry import Point, Polygon
 
 from .raster import render
@@ -489,6 +490,26 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             if nearest < LEGEND_DELTA_E:
                 hits[i] = [(pt, sym) for pt, sym in h if sym not in d or d[sym] - nearest < LABEL_AGAINST_DELTA_E]
     out = [({"symbol": pick_label(h, r["geom"]), "how": "label"} if h else None) for r, h in zip(regions, hits)]
+    # Labels of other units printed inside a region: it is two units or more
+    # that the drawing's lines didn't divide (OF-94-591 A, a line drawing read
+    # as one white region with Ttv, Ta, Thd and Tqd printed in it). Kept on the
+    # region for the geology's grade (geology.py), which doesn't count it named.
+    # A region traced by its outer boundary covers the regions inside it, so a
+    # label counts only for the smallest region it lies in (a lens's label is
+    # not printed in the unit around the lens).
+    if any(hits):
+        tree = STRtree([r["geom"] for r in regions])
+        area = [r["geom"].area for r in regions]
+
+        def owner(pt):
+            inside = tree.query(pt, predicate="intersects")
+            return min(inside, key=lambda j: area[j]) if len(inside) else None
+
+        for i, (o, h) in enumerate(zip(out, hits)):
+            if o:
+                others = _printed_inside([(pt, sym) for pt, sym in h if sym != o["symbol"] and owner(pt) == i])
+                if others:
+                    o["other_labels"] = others
     out = borrow_labels(regions, out)
     if coloured:
         for i, o in enumerate(out):
@@ -498,6 +519,20 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             if d[0][0] < LEGEND_DELTA_E and (len(d) == 1 or d[1][0] > d[0][0] + LEGEND_DELTA_E):
                 out[i] = {"symbol": d[0][1], "how": "near_legend_colour"}
     return out
+
+
+SAME_LABEL_IN = 0.15   # two readings of one symbol this close are one printed label (OCR and the model both read it)
+
+
+def _printed_inside(hits: list) -> dict[str, int]:
+    """How many printed labels of each symbol there are among `hits`: points
+    of one symbol within SAME_LABEL_IN of each other count once."""
+    seen: dict[str, list] = {}
+    for pt, sym in hits:
+        pts = seen.setdefault(sym, [])
+        if all(pt.distance(q) > SAME_LABEL_IN * 72 for q in pts):
+            pts.append(pt)
+    return {sym: len(pts) for sym, pts in seen.items()}
 
 
 def pick_label(hits: list, geom) -> str:

@@ -291,7 +291,10 @@ fit (PP 489).
 - **Black-and-white line drawings have no body**: the Open-File
   quadrangles of 1989 to 1997 pass on their surfaces with one polygon or a
   scatter of slivers (batches 7 to 10). The largest group of passes that
-  are not yet worth much.
+  are not yet worth much. *2026-12-12*: no longer passes (the geology's
+  grade sees one blank region, or other units' labels inside it), and the
+  legend is read from the pamphlet (`maptext.py`); the drawing is still
+  not divided along its contacts.
 - **Scanned 1:100,000 maps**: 0 of 5 (I-1963, I-1661, I-1311; batches 9
   and 10). Lines in the wrong place, and on I-1311 the heights too.
 - **A line laid by its length where none was found** is wrong both times

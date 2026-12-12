@@ -649,7 +649,10 @@ any of these (§10.5).
 isn't recorded per label), `vision:<backend>:<model>`, or `tesseract and
 vision:<backend>:<model>` (scans and plates without a text layer, whose
 labels are read both ways; not recorded per label). `LegendReader` is
-`reviewer` for a legend entry a person added or corrected (§10.5).
+`reviewer` for a legend entry a person added or corrected (§10.5), and
+`vision:<backend>:<model>, from the map's text` for one read from the
+description of map units in the pamphlet published with the plates, used
+where no plate has a legend (such entries have no `AreaFillRGB`).
 
 On scans a label counts for a region it lies in, or, read by a vision model,
 for a region within 0.35 in whose colour is nearest the unit's legend swatch:
@@ -689,7 +692,11 @@ in (as `MapUnitPolys` are cut):
   25% of the area is in a unit the legend names (`QANamedShare`): shapes,
   mostly without geology.
 - `review`: under 75% of the area in a unit the legend names; or over 10%
-  of it in symbols the legend lacks; or over 10% of the area whose colour
+  of it in polygons the drawing's lines weren't divided between (a polygon
+  with two or more printed labels of another unit inside it, whose area
+  doesn't count as named); or one polygon of paper white (CIELAB lightness
+  over 88, chroma under 10) over 90% of it or more (a line drawing read
+  whole); or over 10% of it in symbols the legend lacks; or over 10% of the area whose colour
   can be checked against the legend's swatches in another unit's colour
   and far from its own; or a body drawn under less than 90% of the line.
 - `pass`: none of these.

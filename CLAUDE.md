@@ -168,8 +168,8 @@ Some labels and legends are read by a vision model (`vision.py`): folio strip
 labels and folio legends, legends and section labels on vector plates whose
 type isn't a text layer, where the section drawings are on a plate, section
 end letters and graticule labels on scans, the section letters in the margins
-of a folio map whose sections are ruled on sheets of their own, and faults on
-scans and strips. `BSGX_VISION` picks the backend: `claude-cli`
+of a folio map whose sections are ruled on sheets of their own, the
+description of map units in a map's text, and faults on scans and strips. `BSGX_VISION` picks the backend: `claude-cli`
 (default, runs `claude -p` with only the Read tool), `openrouter` (needs
 `OPENROUTER_API_KEY`), `cache` (the replies cached for `claude-cli` and no
 calls: a question not in the cache goes unanswered, and `check` says how
@@ -203,7 +203,11 @@ numbers. Look at the plot.
   the review page's check logs and each map's georeference as it last saw
   it), `out/` (records + plots).
 - In the repo, curated: `areas/<slug>.json` (area bboxes), `sources/sheets.json`
-  (sheet download URLs with publisher and licence, verified in code on fetch),
+  (sheet download URLs with publisher and licence, verified in code on fetch;
+  `text` is the pamphlet published with the plates, fetched to
+  `sheets/<id>/text/` and the `texts` table, never searched for sections,
+  and read for its description of map units when no plate has a legend:
+  `maptext.py`),
   `reviews/<ngmdb_id>.json` (reviewers' verdicts and corrections, a file a map),
   `sources/inventory.json` (NGMDB's catalogue row of every map with a sheet,
   so a clone can check one without `inventory`; `fetch` adds new maps' rows

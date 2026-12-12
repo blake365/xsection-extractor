@@ -54,6 +54,18 @@ CREATE TABLE IF NOT EXISTS sections (
     PRIMARY KEY (ngmdb_id, sha256, label)
 );
 
+-- The map's text (a pamphlet published with its plates), read only for its
+-- legend: never searched for sections, so not among the sheets.
+CREATE TABLE IF NOT EXISTS texts (
+    ngmdb_id    INTEGER NOT NULL,
+    url         TEXT NOT NULL,
+    sha256      TEXT NOT NULL,
+    path        TEXT NOT NULL,
+    bytes       INTEGER NOT NULL,
+    fetched_at  TEXT DEFAULT (datetime('now')),
+    PRIMARY KEY (ngmdb_id, sha256)
+);
+
 -- One row a map: whether its last whole check ran to its end. A check that is
 -- stopped (tools/recheck.py's time limit, the vision usage limit, an error)
 -- leaves `finished_at` empty, and the sections it had got to are then not all

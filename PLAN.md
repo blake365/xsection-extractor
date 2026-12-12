@@ -2742,3 +2742,56 @@ By state, of the sections that pass or review:
 
 Next: the issues from Washington, Idaho and Montana, the geology's among
 them. Washington's 27 with no legend read are the first look.
+
+### 2026-12-12 (later): legends from the map's text; drawings read whole no longer pass
+
+Washington's first issue under the new pass: 27 of its sections that pass
+or review had no legend read (38 over all maps). All are scans, and on the
+1989 to 1997 Open-File quadrangles the legend is not on the plates at all:
+they carry the map and the sections, and the units are described in the
+pamphlet the Publications Warehouse lists as the publication's document
+(`report.pdf`). Looking at them showed a second thing: the drawings are not
+divided. OF-92-336 B is one white region with a few lenses and Ta, Thd and
+Tdi printed in it, so with a legend read the new grade would have passed it
+whole.
+
+- **A map's text** (`text` in `sources/sheets.json`): fetched to
+  `sheets/<id>/text/` and the `texts` table, never among the sheets, which
+  are searched for sections (a report's pages were taken for plates,
+  OF-2001-438). 16 maps have one: every map with a section placed and
+  checked, no legend, and a document listed. `tools/state.py add` now
+  fetches a new map's document as its text, up to 40 MB, and an index
+  page's pamphlet, which it used to delete.
+- **Its description of map units** (`maptext.py`), read when no plate has a
+  legend: found by its heading on a line of its own, to the heading that
+  ends it, each page read by a vision model (`vision.DMU`). OF-94-591's
+  gave 31 units; read as plates' text is (`units.read_text_legend`) it
+  gave 14 and four words that begin a line. Ten of the 16 texts have one
+  (15 to 74 units); the six older reports (WSP 1598, PP 349-A, PP 526-A,
+  Bulletin 1181-G, OF-77-592, OF-83-599's is "of rock units" and is read)
+  have prose and give nothing. `LegendReader` says `from the map's text`.
+- **Drawings read whole are seen by the grade** (`geology.py`):
+  - a polygon with two or more printed labels of another unit inside it
+    doesn't count as named (`other_labels`, from `regions.label_regions`; a
+    label counts only for the smallest region it lies in, as a lens's label
+    is not printed in the unit around the lens);
+  - one polygon of paper white over 90% of the drawing or more is for
+    review, for drawings with no other label inside: OF-96-537 A is one
+    white polygon named Qls under a 14 km line, and I-2719 B one named Or
+    where the print divides Or, Og, Qa, QTg and Qt (looked at).
+- **Rechecked**: the core set and the 16 maps with a text, 10.6 min. Apart
+  from the two maps checked by hand before it, 3 sections changed of 170:
+  OF-81-169 B and OF-97-04 A a pass to a review (one white region each,
+  looked at), OF-91-314 A one unit more. Every text was read, and every
+  black-and-white drawing among them is graded as not divided. The blank
+  region test reads only the record, so every record was graded again in
+  place: five more passes to reviews (I-2719 B, OF-89-431 A, OF-96-537 A,
+  GM 193-NE A, GM 201-SE A). The labels inside polygons are only in the
+  records of the maps rechecked; the full recheck before the next release
+  gives them to the rest.
+- 817 records: **107 pass**, 277 review, 165 fail, 268 untraced.
+
+No section is named yet for any of this: the black-and-white drawings need
+the scan path to divide a drawing along its drawn contacts, not by colour.
+That is next (VECTORIZING.md is the plan and the benchmark for it); with
+the legends now read, each such section should go from shapes to geology.

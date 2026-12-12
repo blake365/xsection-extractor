@@ -61,8 +61,13 @@ def fetch(conn: sqlite3.Connection, c: httpx.Client, src: dict, force: bool = Fa
 
     A source with `urls` (several plates published as separate PDFs, like the
     USGS folios' map and structure-section sheets) is fetched file by file.
+    Its `text` (the pamphlet published with the plates) is fetched beside
+    them and kept apart (`fetch_text`): it is read for the legend only.
     """
     sync_inventory(conn, src["ngmdb_id"])
+    for url in src.get("text") or []:
+        fetch_text(conn, c, src["ngmdb_id"], url, force)
+    src = {k: v for k, v in src.items() if k != "text"}
     if "urls" in src:
         out = []
         for url in src["urls"]:
@@ -125,6 +130,42 @@ def fetch(conn: sqlite3.Connection, c: httpx.Client, src: dict, force: bool = Fa
     _record(conn, ngmdb_id, src, sha, path, None)
     conn.commit()
     return [path]
+
+
+def fetch_text(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, url: str, force: bool = False) -> Path:
+    """Download a map's text, a PDF, into SHEETS_DIR/<ngmdb_id>/text/ (not
+    among its sheets, which are searched for sections: a report's letter-size
+    pages were taken for plates, OF-2001-438)."""
+    row = conn.execute("SELECT path FROM texts WHERE ngmdb_id = ? AND url = ?", (ngmdb_id, url)).fetchone()
+    if row and Path(row["path"]).exists() and not force:
+        return Path(row["path"])
+    dest_dir = SHEETS_DIR / str(ngmdb_id) / "text"
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    tmp = dest_dir / "download.part"
+    h = hashlib.sha256()
+    with c.stream("GET", url, headers={"Accept": "application/pdf"}) as resp:
+        resp.raise_for_status()
+        with tmp.open("wb") as f:
+            for chunk in resp.iter_bytes(1 << 20):
+                h.update(chunk)
+                f.write(chunk)
+    with tmp.open("rb") as f:
+        if f.read(5) != b"%PDF-":
+            tmp.unlink()
+            raise RuntimeError(f"{url} did not return a PDF")
+    sha = h.hexdigest()
+    path = dest_dir / f"{sha[:16]}.pdf"
+    tmp.replace(path)
+    conn.execute("INSERT OR REPLACE INTO texts (ngmdb_id, url, sha256, path, bytes) VALUES (?,?,?,?,?)",
+                 (ngmdb_id, url, sha, str(path), path.stat().st_size))
+    conn.commit()
+    return path
+
+
+def text_files(conn: sqlite3.Connection, ngmdb_id: int) -> list[tuple[Path, str]]:
+    """The map's text, as fetched: (path, sha256)."""
+    rows = conn.execute("SELECT path, sha256 FROM texts WHERE ngmdb_id = ? ORDER BY url", (ngmdb_id,)).fetchall()
+    return [(Path(r["path"]), r["sha256"]) for r in rows if Path(r["path"]).exists()]
 
 
 def sheet_files(conn: sqlite3.Connection, ngmdb_id: int) -> list[tuple[Path, str, str | None]]:
