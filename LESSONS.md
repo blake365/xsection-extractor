@@ -1113,3 +1113,14 @@
   it.** Anything that asks "which region is this point in" (a label, a
   name) must take the smallest; "the nearest" is a tie at zero for all of
   them, and the first one wins.
+- **Geology symbol fonts each have their own stand-ins for age glyphs**,
+  and one of them changes from document to document. Stravetica sets the
+  Cambrian Ꞓ as `|`, GeoAge sets Mz and Pz as `}` and `|`, aaaGeology the
+  Triassic Ŧ as `^`; FGDCGeoAge uses control characters that each PDF's
+  subset numbers anew (`\x02` is Ꞓ on SIM-3151 and Ŧ on SIM-3170). A
+  symbol left with a stand-in in it fails the symbol test and its legend
+  entry is dropped without a word: I-2618 lost every Cambrian unit. Read
+  what a stand-in means from the ages the legend prints beside it.
+- **A labelled box on the map face looks like a legend swatch.** The text
+  beside it is the map's (strike and dip, other units' symbols), and a
+  long string of it beat a real description for the same symbol.

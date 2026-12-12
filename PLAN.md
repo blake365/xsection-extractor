@@ -2844,3 +2844,60 @@ Still to do on line drawings: patterned drawings (OF-90-25, Bulletin
 1142-F) are a mesh of cells, hatching and stipple to be read as texture
 (VECTORIZING.md, step 2 of the plan); units cut by drill holes and dashed
 lines come out in pieces, each needing a label of its own.
+
+### 2026-12-12 (evening): symbol fonts read; the map's own text not taken for a legend; every map rechecked
+
+Looked for the next fix in the three states' lists. The same letters on
+several plates is 118 records on 18 old publications, and turns out to be
+several things (sections looked for on the wrong plate's map, detail maps
+the publication's bounds don't fit, lines far along), each publication its
+own; the 179 sections with no line on any plate are 75 maps of old scans,
+a long tail. Born-digital maps were taken first instead, where a legend
+read right names units by the publisher's own fills: 16 of their sections
+that pass or review had a geology short of a pass.
+
+- **Symbol fonts' stand-ins for age glyphs** (`units.decode`, `glyphs`).
+  Only CGS aaaGeology's `&` and `_` were undone, so any legend entry with
+  another stand-in failed the symbol test and was dropped without a word.
+  Surveyed over every plate and checked against the ages the legends print
+  beside them: Stravetica sets Ꞓ as `|` (I-2618 had lost all six of its
+  Cambrian units, and with it I-2722, I-2749, I-2775, I-2802, I-2803 and
+  SIM-3161); GeoAge sets Ŧ, IP, Mz and Pz as `^`, `*`, `}` and `|`;
+  aaaGeology Ŧ as `^`. FGDCGeoAge's control characters differ from one
+  PDF's subset to another's (`\x02` is Ꞓ on SIM-3151 and Ŧ on SIM-3170), so
+  each page's are read from the ages its own legend gives (SIM-3170: Ŧ, T,
+  IP, Ꞓ, Pz). Ŧ is now a symbol character. 45 maps use one of these fonts.
+- **The map's own text is not taken for a legend entry's name**
+  (`units._junk_name`): labelled boxes on a map face look like swatches,
+  and the text beside them is strike and dip and other units' symbols
+  (I-2660: Qgu "10 35 35 20 15 bc Ql 40 5"; a long one beat Qt's
+  "Terrace deposits"). A name mostly of numbers, of the legend's symbols or
+  "?", or nothing but an age, is not taken; of two real ones, one not led
+  by other units' symbols. Tried first and not kept: keeping only swatches
+  set in columns, which lost correlation charts' units (I-2592 nine,
+  SIM-2860 twenty). Every plate's legend compared before and after: units
+  gained on 30 plates, and the ones lost were junk (I-2592's seven were
+  strike and dip; SIM-2860's names had run in from the next swatch, Du
+  "Lodgepole Limestone").
+- **Every map rechecked** (82 min, 281 maps, all finished): 123 sections
+  changed of 817. Named area up on 42, down on 21; the six largest drops
+  are sections that fail on placement, line drawings now in pieces. The
+  Missouri maps' sections went from 26 to 35% named to 97 to 100%.
+  - New passes: I-2722 A and SIM-3161 A (their Cambrian units), I-1509-A
+    B, Bulletin 1205 D, PP 646-D A.
+  - Passes to reviews: five by the undivided-polygon test, which now runs
+    on every map (SIM-3170 A, 57% a white region named Jme with Kb and Kd
+    printed in it; Bulletin 1111-G B, its orange body named Qt with two Qo
+    in it; SIM-3413 C, Mr printed twice in Ms; Bulletin 1205 B; PP 235 G,
+    10.2%, Cw with its member Cwl printed in it, the one a sub-unit), and
+    MS-36 A, whose IPPm had been named "Lower Permian? PERMIAN?", now a
+    symbol the legend lacks (its Maroon Formation is PIPm).
+- 817 records: **110 pass**, 274 review, 165 fail, 268 untraced. Every
+  record now has its labels inside polygons and the line-drawing
+  segmentation, and every map its list of readings for the reviewers'
+  pack (`tools/caches.py export`). The release is not rebuilt: v0.1.0 is
+  still the public one, by the surface alone.
+
+Next, Blake's to choose: rebuild the release with the new pass (v0.2.0,
+README and DATA_QUALITY.md with it, and the readings pack); or more of the
+states' list before it.

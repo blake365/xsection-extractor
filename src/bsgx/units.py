@@ -4,9 +4,10 @@ On a born-digital plate the legend ("Description of map units") is a column of
 coloured swatches, each holding the unit's symbol, with its description beside
 it: "Leadville Limestone (Mississippian)—Gray to bluish-gray…". A section
 polygon is named by the symbol printed inside it, else by matching its fill to
-a swatch. Geology symbol fonts encode age glyphs as ASCII in the text layer
-(CGS `aaaGeology`: `&` = Pennsylvanian IP, `_` = Cambrian Ꞓ), so symbols are
-decoded per font before matching.
+a swatch. Geology symbol fonts encode age glyphs as ASCII or control
+characters in the text layer (CGS `aaaGeology`: `&` = Pennsylvanian IP, `_` =
+Cambrian Ꞓ; USGS `Stravetica`: `|` = Ꞓ), so symbols are decoded per font
+before matching (`decode`, `glyphs`).
 
 Ages are resolved to Macrostrat interval ranges, and names to Macrostrat strat
 names and Geolex, at publish time (`unit_links`).
@@ -21,18 +22,86 @@ from shapely.geometry import Point
 from .pdfgeom import PT_PER_IN as IN
 from .pdfgeom import drawings as page_drawings
 
-GEO_FONTS = ("geology", "geoage")
-SYMBOL_RE = re.compile(r"^[A-Za-zꞒ]{1,7}\??$")
+# Each geology symbol font's stand-ins for age glyphs, where they are the same
+# in every document (checked against the ages the legends give: PLAN.md,
+# 2026-12-12). FGDCGeoAge's are control characters that differ from one
+# PDF's subset of it to another's (\x02 is Cambrian on SIM-3151 and Triassic
+# on SIM-3170, whose Cambrian is \x05), so they are read from each page's own
+# legend (`glyphs`).
+FIXED_GLYPHS = {
+    "aaageology": {"&": "IP", "_": "Ꞓ", "^": "Ŧ"},
+    "geoage": {"_": "Ꞓ", "^": "Ŧ", "*": "IP", "}": "Mz", "|": "Pz"},
+    "stravetica": {"|": "Ꞓ"},
+    "fgdcgeoage": {"*": "IP"},
+}
+# Ages whose glyph is not a plain letter, as a legend names them.
+NAMED_AGE_GLYPHS = [(re.compile(r"\bCambrian\b", re.I), "Ꞓ"), (re.compile(r"\bTriassic\b", re.I), "Ŧ"),
+              (re.compile(r"\bPennsylvanian\b", re.I), "IP"), (re.compile(r"\bMesozoic\b", re.I), "Mz"),
+              (re.compile(r"\bPaleozoic\b", re.I), "Pz"), (re.compile(r"\bCenozoic\b", re.I), "Cz"),
+              (re.compile(r"\b(Tertiary|Paleocene|Eocene|Oligocene|Miocene|Pliocene)\b", re.I), "T")]
+SYMBOL_RE = re.compile(r"^[A-Za-zꞒŦ]{1,7}\??$")
 RANKS = ("Formation", "Group", "Member", "Limestone", "Dolomite", "Shale", "Sandstone", "Quartzite",
          "Conglomerate", "Evaporite", "Siltstone", "Mudstone", "Granite", "Gneiss", "Schist", "Basalt",
          "Tuff", "Suite", "Complex", "Supergroup", "Alloformation", "Phyllite", "Marble", "Slate")
 
 
-def decode(text: str, font: str) -> str:
-    """Undo a geology symbol font's ASCII stand-ins for age glyphs."""
-    if any(g in font.lower() for g in GEO_FONTS):
-        return text.replace("&", "IP").replace("_", "Ꞓ")
-    return text
+def _family(font: str) -> str | None:
+    f = font.split("+")[-1].lower()
+    for fam in ("fgdcgeoage", "geoage", "stravetica"):
+        if fam in f:
+            return fam
+    return "aaageology" if "geology" in f else None
+
+
+def decode(text: str, font: str, table: dict | None = None) -> str:
+    """Undo a geology symbol font's stand-ins for age glyphs: the font's
+    fixed ones, and those `glyphs` read for this page (`table`)."""
+    fam = _family(font)
+    if fam is None:
+        return text
+    sub = FIXED_GLYPHS[fam] | ((table or {}).get(fam) or {})
+    return "".join(sub.get(ch, ch) for ch in text)
+
+
+_GLYPHS: dict = {}
+
+
+def glyphs(page: pymupdf.Page) -> dict:
+    """What a page's FGDCGeoAge control characters stand for: each is the age
+    glyph the legend descriptions printed beside it name (a description of
+    Carrara Formation, Cambrian, beside \x02c makes \x02 Ꞓ). Only the
+    glyph ages count (Cambrian, Triassic, Pennsylvanian, and the eras): a
+    description beside DꞒ that says Devonian and Cambrian is a vote for Ꞓ.
+    A character the descriptions don't agree on is left as it is, and its
+    symbols aren't read."""
+    from .pdfgeom import page_key
+
+    key = page_key(page)
+    if key in _GLYPHS:
+        return _GLYPHS[key]
+    votes: dict = {}
+    spans = [sp for b in page.get_text("dict")["blocks"] for ln in b.get("lines", []) for sp in ln["spans"]]
+    for sp in spans:
+        if _family(sp["font"]) != "fgdcgeoage":
+            continue
+        odd = {ch for ch in sp["text"] if ord(ch) < 32 or (not ch.isalnum() and ch not in " -,?()*")}
+        if not odd:
+            continue
+        x0, y0, x1, y1 = sp["bbox"]
+        row = " ".join(o["text"] for o in spans if x1 < o["bbox"][0] < x1 + 4 * IN
+                       and abs((o["bbox"][1] + o["bbox"][3]) / 2 - (y0 + y1) / 2) < 0.06 * IN)
+        said = {g for rx, g in NAMED_AGE_GLYPHS if any(rx.search(m) for m in re.findall(r"\(([^()]*)\)", row))}
+        for ch in odd:
+            for g in said:
+                votes.setdefault(ch, {}).setdefault(g, 0)
+                votes[ch][g] += 1
+    table = {}
+    for ch, v in votes.items():
+        top = max(v, key=v.get)
+        if v[top] >= 0.6 * sum(v.values()):
+            table[ch] = top
+    _GLYPHS[key] = {"fgdcgeoage": table} if table else {}
+    return _GLYPHS[key]
 
 
 _SPANS: dict[tuple, list] = {}
@@ -56,8 +125,8 @@ def _spans(page: pymupdf.Page, clip: pymupdf.Rect | None = None) -> list[dict]:
     return _SPANS[key]
 
 
-def _line_text(line: dict) -> str:
-    return "".join(decode(ch["c"], sp["font"]) for sp in line["spans"] for ch in sp.get("chars", []))
+def _line_text(line: dict, table: dict | None = None) -> str:
+    return "".join(decode(ch["c"], sp["font"], table) for sp in line["spans"] for ch in sp.get("chars", []))
 
 
 def _lines(page: pymupdf.Page) -> list[dict]:
@@ -73,10 +142,11 @@ def _lines(page: pymupdf.Page) -> list[dict]:
                  for sp in l["spans"] for ch in sp["chars"])
     n_chars = sum(len(sp["chars"]) for b in real["blocks"] for l in b.get("lines", []) for sp in l["spans"])
     d = real if n_chars and n_real / n_chars > 0.05 else page.get_text("rawdict")
+    table = glyphs(page)
     out = []
     for b in d["blocks"]:
         for line in b.get("lines", []):
-            text = re.sub(r"\s+", " ", _line_text(line)).strip()
+            text = re.sub(r"\s+", " ", _line_text(line, table)).strip()
             if text:
                 first = next((sp for sp in line["spans"] if any(ch["c"].strip() for ch in sp.get("chars", []))),
                              line["spans"][0])
@@ -162,13 +232,14 @@ def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
     swatches = _swatch_boxes(page, exclude)
     spans = _spans(page)
     lines = _lines(page)
+    table = glyphs(page)
     blocks = page.get_text("blocks")
-    entries: dict[str, dict] = {}
+    found: list[dict] = []
     for r, fill in swatches:
         inside = sorted((s for s in spans if r.contains(Point((s["bbox"].x0 + s["bbox"].x1) / 2,
                                                                 (s["bbox"].y0 + s["bbox"].y1) / 2).coords[0])),
                         key=lambda s: s["bbox"].x0)
-        symbol = "".join(decode(s["text"], s["font"]) for s in inside).strip()
+        symbol = "".join(decode(s["text"], s["font"], table) for s in inside).strip()
         if not symbol or not SYMBOL_RE.match(symbol):
             continue
         below = [o.y0 for o, _ in swatches if abs(o.x0 - r.x0) < 0.3 * IN and o.y0 > r.y0 + 0.05 * IN]
@@ -222,11 +293,43 @@ def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
             para = next((b for b in blocks if tag in b[4] and not r.intersects(pymupdf.Rect(b[:4]))), None)
             if para:
                 entry["description"] = re.sub(r"\s+", " ", para[4]).strip()[:1200]
-        prev = entries.get(symbol)
-        # the correlation chart repeats swatches without descriptions; keep the described one
-        if prev is None or len(entry["description"]) > len(prev["description"]):
-            entries[symbol] = entry
+        found.append(entry)
+    # Labels boxed on the map face look like swatches, and the text beside
+    # them is the map's: strike-and-dip numbers, other units' symbols (I-2660
+    # read "10 35 35 20 15 bc Ql 40 5" for Qgu, and a long one of them beat
+    # the real Qt, "Terrace deposits"). Such a name is not taken; between two
+    # real ones, the described one (the correlation chart repeats swatches
+    # without descriptions). Keeping only swatches set in columns, tried
+    # first, lost the units of correlation charts that aren't (I-2592: 9).
+    symbols = {e["symbol"] for e in found}
+    entries: dict[str, dict] = {}
+    def rank(e):   # a name led by other units' symbols is the map's text run into a name
+        return (e["name"].split()[0].strip("?,;") not in symbols, len(e["description"] or ""))
+    for entry in found:
+        if _junk_name(entry["name"], symbols):
+            continue
+        prev = entries.get(entry["symbol"])
+        if prev is None or rank(entry) > rank(prev):
+            entries[entry["symbol"]] = entry
     return list(entries.values())
+
+
+def _junk_name(name: str, symbols: set[str]) -> bool:
+    """Whether a legend entry's name is the map's text, not a unit's name:
+    mostly numbers (strike and dip), mostly other units' symbols or "?", or
+    nothing but an age."""
+    words = name.split()
+    if not words:
+        return True
+    digits = sum(c.isdigit() for c in name)
+    letters = sum(c.isalpha() for c in name)
+    if digits >= 2 and digits > 0.2 * letters:
+        return True
+    if sum(1 for w in words if w.strip("?,;") in symbols or not w.strip("?,;")) >= 0.5 * len(words):
+        return True
+    rest = re.sub(AGE_WORDS.pattern, "", name)
+    rest = re.sub(r"(?i)\b(early|middle|late|lower|upper|and|or|to|age)\b|[?(),;.\-–]", "", rest)
+    return not rest.strip()
 
 
 def _swatch_boxes(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[tuple]:
@@ -495,7 +598,8 @@ AGE_LETTERS = set("QTKJPIMDSOꞒZYXWp")
 
 def decoded_words(page: pymupdf.Page, clip: pymupdf.Rect) -> list[tuple]:
     """Text-layer words in a region with symbol fonts decoded, as word tuples."""
-    return [(sp["bbox"].x0, sp["bbox"].y0, sp["bbox"].x1, sp["bbox"].y1, decode(sp["text"], sp["font"]).strip())
+    table = glyphs(page)
+    return [(sp["bbox"].x0, sp["bbox"].y0, sp["bbox"].x1, sp["bbox"].y1, decode(sp["text"], sp["font"], table).strip())
             for sp in _spans(page, clip=clip)]
 
 
@@ -528,8 +632,9 @@ def attribute(page: pymupdf.Page, frame: pymupdf.Rect, fills: list, legend: list
     """
     known = {e["symbol"] for e in legend}
     labels = []
+    table = glyphs(page)
     for s in _spans(page, clip=frame):
-        sym = decode(s["text"], s["font"]).strip()
+        sym = decode(s["text"], s["font"], table).strip()
         if SYMBOL_RE.match(sym):
             c = _canonical(sym, known)
             if c:
