@@ -190,6 +190,19 @@ field for field (two maps tried, 2026-12-11). If the subscription's usage limit 
 stops with "vision usage limit" and records nothing for that map; run it
 again after the reset. Don't edit pipeline code while a recheck is running.
 
+What kind of drawing a scanned section is (coloured, patterned or a plain
+line drawing) can be asked of a decision model (`classify.py`), optionally:
+a section it calls patterned (0.8 or more) is read by its patterns'
+textures (`regions.texture_regions`), every other one as without it.
+`BSGX_CLASSIFIER` picks `clef` (Cloudflare Workers AI), `cache` (cached
+replies only) or `off`; it is `clef` when `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` are set and `off` otherwise. `BSGX_CLASSIFIER_MODEL`
+picks the model (default `clef-2`); `CLOUDFLARE_API_TOKEN=wrangler` takes
+Wrangler's login. Replies are cached under `cache/classify/` and packed for
+reviewers with the vision model's. Records say what it answered
+(`section.drawing`), and a section read by its patterns is `pattern
+segmentation` in a release (SPEC.md §10.1).
+
 There is no test suite. Correctness is checked against the ground: `check`
 writes a QA plot (`~/bsg-cross/out/<ngmdb_id>/<sha16>/<label>.png`) of the
 extracted section under the 3DEP surface profile, and a JSON record with the
@@ -250,7 +263,10 @@ numbers. Look at the plot.
 7. `namecheck.py`: each named polygon's colour against the legend's, and the
    map's colour along the line as a vote for the polygon at the surface.
    Written to the record as `name_check`; it renames nothing.
-8. `geology.py`: the geology's grade (pass, review, fail) from the legend,
+8. `classify.py` (optional): what kind of drawing a scanned section is, asked
+   of Cloudflare's Clef; a patterned one is read by texture, not by its
+   drawn lines (`regions.texture_regions`).
+9. `geology.py`: the geology's grade (pass, review, fail) from the legend,
    the share of the section named with a legend unit, symbols the legend
    lacks, colours against names and how much of the line has a body. A
    section passes only if its placement (step 5) and its geology both do

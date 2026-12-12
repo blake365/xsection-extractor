@@ -4,16 +4,18 @@
     uv run python tools/caches.py import FILE.zip           # another machine's, into ~/bsg-cross
 
 What a check finds on a sheet depends on what Tesseract and the vision model
-read on it, and both are cached under ~/bsg-cross/cache by what was read
-(`ocr/`, `ocr_region/`, `vision/`). Another machine with another Tesseract,
+read on it, and what the drawing classifier said of its sections, all cached
+under ~/bsg-cross/cache by what was read (`ocr/`, `ocr_region/`, `vision/`,
+`classify/`). Another machine with another Tesseract,
 or asking the model again, reads some sheets differently, so a reviewer's
 verdicts made there can stop counting here (review.py, `stale`). A whole-map
 check lists the readings it used in out/<ngmdb_id>/caches.json
 (src/bsgx/caches.py); `export` packs those of every map in
 sources/sheets.json whose licence is verified, with each map's NGMDB
 inventory row so that `check` can run on it without `inventory`. With the
-pack taken in and BSGX_VISION=cache, `check` asks the model nothing and
-reads those maps as the machine that made the pack did (CONTRIBUTING.md).
+pack taken in, BSGX_VISION=cache and (where the pack has classifier replies)
+BSGX_CLASSIFIER=cache, `check` asks no model anything and reads those maps
+as the machine that made the pack did (CONTRIBUTING.md).
 
 Nothing from a sheet whose licence is unverified goes in: the replies are
 readings of the sheet. Import takes only cache files, under the names a
@@ -35,7 +37,7 @@ from bsgx.config import CACHE_DIR, DB_PATH, HOME, OUT_DIR, REPO_ROOT  # noqa: E4
 from bsgx.publish import UNVERIFIED  # noqa: E402
 from bsgx.sources import load_sources  # noqa: E402
 
-CACHED = re.compile(r"^cache/((?:vision|ocr|ocr_region)(?:/at)?/[0-9a-f]{16,40}(?:\.json)?)$")
+CACHED = re.compile(r"^cache/((?:vision|ocr|ocr_region|classify)(?:/at)?/[0-9a-f]{16,40}(?:\.json)?)$")
 README = """# xsection-extractor: readings of the public-domain maps
 
 What Tesseract and the vision model read on the sheets of the maps listed in

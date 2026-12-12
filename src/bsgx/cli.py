@@ -114,6 +114,11 @@ def check(
         print(f"{vision.failed_calls} vision call(s) got no reply; they are asked again on the next run")
     if vision.not_cached:
         print(f"{vision.not_cached} vision question(s) were not in the cache (BSGX_VISION=cache) and went unanswered")
+    from . import classify
+    if classify.failed_calls:
+        print(f"{classify.failed_calls} classifier call(s) got no answer; those sections were read as without it")
+    if classify.not_cached:
+        print(f"{classify.not_cached} classifier question(s) were not in the cache (BSGX_CLASSIFIER=cache) and went unanswered")
     for r in recs:
         q, sc = r["qa"], r["scales"]
         print(f"{r['map']['series']} {r['label']}–{r['label']}′  {q['status']}: r={q['corr']:.3f} "

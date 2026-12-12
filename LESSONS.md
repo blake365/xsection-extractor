@@ -1124,3 +1124,11 @@
 - **A labelled box on the map face looks like a legend swatch.** The text
   beside it is the map's (strike and dip, other units' symbols), and a
   long string of it beat a real description for the same symbol.
+- **Form lines are patterns too.** Asked whether a section was coloured,
+  patterned or plain, a decision model called foliation dashes patterned;
+  read by texture, a unit came apart at every fold. Ask for form lines as
+  an answer of their own.
+- **Wrangler's login lapses during a run.** It is an OAuth token renewed
+  only when Wrangler runs, and checks running side by side renewed it over
+  each other: 38 of 189 calls were refused one run and every new call the
+  next. Fine for trying things; a pipeline wants an API token.

@@ -215,6 +215,13 @@ which case what only the model reads (folio strip labels, some legends and
 end letters on scans) is missed. `BSGX_VISION=cache` uses only the replies
 already cached, such as those in a release's readings pack, and asks nothing.
 
+Optionally, black-and-white sections whose units are told apart by fill
+patterns can be recognised by a decision model (Cloudflare's Clef) and read
+by their patterns: set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (a
+token with Workers AI permission), and `BSGX_CLASSIFIER_MODEL` to choose the
+model (default `clef-2`). Without them, or with `BSGX_CLASSIFIER=off`, such
+sections are read as other black-and-white drawings are.
+
 ```bash
 uv sync
 uv run bsgx --help

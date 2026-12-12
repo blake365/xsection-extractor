@@ -2945,3 +2945,55 @@ ones to pixel texture classes. Candidates: Jev (TypeSafe AI, a
 classification model with calibrated confidences, images up to 1568 px a
 side, an API key needed) and the vision model already used; both tried on
 about 20 sections of known kind before either is used.
+
+### 2026-12-12 (night, later): a decision model says which sections are patterned (optional)
+
+Blake: could a model say early whether a section is coloured, patterned or
+black and white, Jev or the like? Jev (TypeSafe AI) and Cloudflare's Clef
+return a choice with a probability for each option; Clef takes images of 16
+megapixels, has open weights, and is in the account's Workers AI.
+
+- **Tested first, on sections of known kind**, each sent as up to four
+  pieces of about a megapixel, twice. Three ways (coloured, patterned,
+  plain), 24 sections: clef-2 and clef 48 of 48 right and identical on the
+  repeat (the true kind 0.80 to 0.99 and 0.71 to 0.98), clef-flash 46,
+  clef-omni 30. About 1,400 input tokens a section ($0.0003).
+- **In the pipeline, optional** (`classify.py`; `BSGX_CLASSIFIER`,
+  `BSGX_CLASSIFIER_MODEL`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`,
+  which `wrangler` makes Wrangler's login; off without credentials): a
+  scanned section clef-2 calls patterned at 0.8 or more is read by texture
+  (`regions.texture_regions`, 0.54 and 0.61 on the benchmark's patterned
+  drawings against 0.36 and 0.30), the rest as before. Answers cached under
+  `cache/classify/`, packed for reviewers, in the record as
+  `section.drawing`; such a section is `pattern segmentation` in a release
+  (SPEC.md §10.1).
+- **Patterned drawings are cut where their patterns stop** (in
+  `texture_regions`): OF-90-25 B had a region of the paper below its
+  drawing over 42% of it, named by a label printed in the band above, and
+  passed on it. Under the lowest pattern in a column is paper; the lowest
+  tenth of an inch is not searched (the base line was 1142-F D's lowest
+  "pattern"), and a column patterned to its base keeps its depth.
+- **Form lines asked apart.** In the core set three ways, clef-2 called
+  eight form-line drawings patterned (the North Carolina quadrangles'
+  foliation, three Washington Open-File sections), where by texture a unit
+  came apart at every fold (GM 202-NE A, 93% of it with a symbol to 10%).
+  Four ways on 32 sections: unit-patterned 0.82 to 0.97, form lines 0.13 to
+  0.69 but OF-93-391 A (0.93, form lines with a brick band), plain and
+  coloured 0.01 at most.
+- **Rechecked with it on**: the core set and 29 drawing maps; read by
+  texture now only Bulletin 1142-F A, B, D and E, OF-90-25 A and B and
+  OF-93-391 A. Against the run without it, those sections' polygons and
+  nothing else: no status moved. Bulletin 1142-F's names stay few, its
+  legend read with six units; OF-90-25 A and B are reviews at 70% and 74%
+  named. 817 records: 110 pass, 274 review, 165 fail, 268 untraced.
+- Wrangler's login lapsed during the runs (38 calls refused, then every new
+  call one run); it is renewed under a lock now and a refused call is tried
+  once more, and the rest were asked again. The records here were made with
+  the classifier on; a run without it reads those seven sections by their
+  drawn lines again.
+
+Next, Blake's to choose: a Cloudflare API token if the classifier is to be
+on for every run and release; the other decisions it could take (plates
+sorted, sections checked, review order, faults, labels on leaders, a
+section's line among candidates), through one decision client and a test
+file of known answers for each.

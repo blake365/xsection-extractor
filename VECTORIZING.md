@@ -487,3 +487,57 @@ Patterned drawings stay weak (10 pieces a unit). The next try is the
 detector: telling a patterned drawing, or a patterned part of one, from a
 plain one; with it, pixel texture classes there and line-first elsewhere.
 A learned segmenter (LEARNED_MODELS.md) is the other road.
+
+### Step 4, continued: a decision model says which drawings are patterned (2026-12-12)
+
+The pixel texture classes (0.57 and 0.62) wanted a patterned drawing told
+from a plain one, and nothing in the pixels did it. Blake: ask a model.
+Cloudflare's Clef models answer a fixed choice with a probability for each
+option. On 24 sections of known kind (five patterned from Bulletin 1142-F
+and OF-90-25, nine plain from the Washington Open-File quadrangles and
+I-2719, ten coloured scans and vector sections, Map 169 B coloured over
+white among them), each sent as up to four pieces of about a megapixel,
+twice:
+
+| Model | Right (of 48) | Repeat | True kind's probability | Wrong |
+|---|---|---|---|---|
+| clef-2 | 48 | identical | 0.80 to 0.99 | none |
+| clef | 48 | identical | 0.71 to 0.98 | none |
+| clef-flash | 46 | identical | 0.55 to 0.97 | PP 349-B E, coloured, as patterned |
+| clef-omni | 30 | identical | | 18 coloured as patterned or plain |
+
+With clef-2, patterned sections 0.95 to 0.97 patterned, plain ones 0.97 to
+0.99 plain (0.03 patterned at most). About 1,400 input tokens a section.
+
+**Form lines are patterns too.** In the core set's recheck with it on, clef-2
+also called eight form-line drawings patterned (0.84 to 0.96): the North
+Carolina 7.5′ quadrangles' foliation, and three Washington Open-File
+sections whose dashes follow the folds. They are; but there the dashes show
+structure, the same in every unit, and read by texture a unit came apart at
+every turn of them (GM 202-NE A: 93% of it with a symbol to 10%). Asked four
+ways, with "form lines" beside "patterned" (each unit a pattern of its own),
+on the 24 and those eight: the unit-patterned sections 0.82 to 0.97
+patterned, the form-line ones 0.13 to 0.69 but for OF-93-391 A (0.93, form
+lines with a brick-patterned band), plain and coloured ones 0.01 at most.
+Plain and form lines are mistaken for each other (OF-94-591's sections have
+dashed form lines in them), which changes nothing: only "patterned" at 0.8
+or more is read by texture.
+
+**In the pipeline** (`classify.py`, optional, off without Cloudflare
+credentials): a section clef-2 calls patterned at 0.8 or more is read by
+`texture_regions`, the rest as before. `texture_regions` also cuts the body
+where the patterns stop: a patterned drawing is drawn where its patterns
+are, and under the lowest pattern in a column is paper (OF-90-25 B had a
+region of it over 42% of the section, named by a label printed in the band
+above; the lowest tenth of an inch of each column is left out of the search,
+as the base line was every column's lowest "pattern" on 1142-F D).
+
+|  | Recovered | Regions found % | Small found % | Unit purity % | Pieces | Contact P % | Contact R % | Contact F1 |
+|---|---|---|---|---|---|---|---|---|
+| texture (patterned sections), patterned | 0.54 | 25 | 0 | 82 | 2.2 | 19 | 37 | 0.25 |
+| texture (patterned sections), patterned, scan | 0.61 | 29 | 0 | 89 | 2.1 | 26 | 48 | 0.34 |
+
+(0.58 and 0.62 without the cut: the benchmark's synthetic blank units lying
+lowest in a column go with it; a real patterned drawing seldom has one.) On
+any other kind of drawing it is worse than line-first (0.28 to 0.42), which
+is why it waits for the model's word.

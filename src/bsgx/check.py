@@ -39,7 +39,7 @@ from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, rectify,
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
-from . import caches, geology, mapmatch, namecheck, review  # noqa: E402
+from . import caches, classify, geology, mapmatch, namecheck, review  # noqa: E402
 from .vtrace import FRAMES_CLOSER_DPI, extend_line, margin_letters, section_frames, vision_trace  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
@@ -1754,7 +1754,15 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         elif s.get("surface_method", "").startswith("pixels"):
             # scans, line drawings, patterned plates: segment the section's pixels
             frame = pymupdf.Rect(s["frame_pt"])
-            regs = segment(pl.page, s, pl.words, s.get("base_y_pt", ax.y_bottom) + 0.03 * IN)
+            # what kind of drawing it is, where a decision model is set up (classify.py):
+            # a patterned black-and-white one is read by its patterns' textures
+            drawing = classify.drawing_kind(pl.page, frame, log)
+            if drawing:
+                s["drawing"] = drawing
+                log(f"  {letter}: drawing {drawing['kind']} ({', '.join(f'{k} {v:.2f}' for k, v in drawing['probabilities'].items())}; "
+                    f"{drawing['reader']})" + ("; read by its patterns" if drawing["patterned"] else ""))
+            regs = segment(pl.page, s, pl.words, s.get("base_y_pt", ax.y_bottom) + 0.03 * IN,
+                           patterned=bool(drawing and drawing["patterned"]))
             if shape_ops:
                 pairs, shapes_done = review.edit_shapes([(r["geom"], r) for r in regs], shape_ops)
                 regs = [r | {"geom": g} for g, r in pairs]

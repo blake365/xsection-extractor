@@ -40,6 +40,7 @@ UNDRAWN_TOP = 0.05           # ... and the share of its width along which it may
 TEXTURE_IN = 0.12            # the window a pattern's texture is measured over
 TEXTURED = 0.12              # ink in that window for a place to have a pattern
 PATTERN_CELL_IN2 = 0.02      # a region this small on a line drawing can be a pattern's cell
+PATTERN_MIN_IN2 = 0.04       # the least region of a patterned drawing read by texture (texture_regions)
 TEXTURE_CLASSES = 10         # textures told apart on one drawing
 COLOUR_MIN_REGION_IN2 = 0.012   # the replaced method's: smaller connected pieces are absorbed by neighbours
 MERGE_DELTA_E = 12.0            # the replaced method's: colour clusters closer than this are one colour
@@ -98,7 +99,7 @@ def _absorb_thin(labels: np.ndarray, dpi: int) -> np.ndarray:
     return out
 
 
-def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float) -> list[dict]:
+def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float, patterned: bool = False) -> list[dict]:
     """Regions of one section: shapely polygon (page points), median colour, cluster."""
     frame = pymupdf.Rect(sec["frame_pt"])
     img = render(page, DPI, clip=frame)
@@ -118,7 +119,7 @@ def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float) -> list
         r0, r1 = int((wd[1] - frame.y0) * s) - 2, int((wd[3] - frame.y0) * s) + 3
         text[max(0, r0):r1, max(0, c0):c1] = True
     return segment_image(img, body, text, lambda x, y: (frame.x0 + x / s, frame.y0 + y / s), s * s,
-                         absorb_thin=True)
+                         absorb_thin=True, patterned=patterned)
 
 
 def _touching(labels: np.ndarray) -> np.ndarray:
@@ -235,6 +236,55 @@ def _texture_classes(tex: np.ndarray, body: np.ndarray, dpi: int) -> np.ndarray:
     return np.where(body, votes.argmax(-1), -1).astype(np.int32)
 
 
+def texture_regions(ink: np.ndarray, body: np.ndarray, dpi: int) -> np.ndarray:
+    """The regions of a patterned drawing by texture alone: each pixel's
+    texture class (`_texture_classes`), connected areas of one class, and
+    pieces under PATTERN_MIN_IN2 given to the nearest larger one. Drawn lines
+    are not followed: on a patterned drawing they bound every cell, and a
+    unit's edge is where its pattern changes, and its depth where its
+    patterns stop. 0.57 recovered on the
+    benchmark's patterned drawings and 0.62 scanned, purity 89%, against 0.36
+    and 0.30 by the drawn lines; small units are lost. Used only where a
+    decision model has said the section is patterned (classify.py): on a
+    plain drawing the contacts would be the texture."""
+    tex = _textures(ink, body, dpi)
+    # A patterned drawing is drawn where its patterns are: under the lowest of
+    # them in a column is paper, below a drawing that stops short of its base
+    # (OF-90-25 B: 42% of it a region of that paper, named by a label printed
+    # in the band above). A column with no pattern in it keeps its depth.
+    # The base line and lines drawn along it are not a pattern: the lowest
+    # tenth of an inch of each column isn't looked at (1142-F D's base was
+    # the lowest "pattern" of every column), and a column patterned to within
+    # 0.15 in of its base keeps its depth.
+    h = body.shape[0]
+    rows = np.arange(h)[:, None]
+    base = np.where(body.any(axis=0), h - 1 - np.argmax(body[::-1], axis=0), -1)
+    patt = (tex[..., 0] >= TEXTURED) & body & (rows < base[None, :] - int(0.1 * dpi))
+    has = patt.any(axis=0)
+    lowest = np.where(has, h - 1 - np.argmax(patt[::-1], axis=0), h)
+    lowest = ndimage.median_filter(lowest, size=max(3, int(0.2 * dpi)), mode="nearest")
+    cut = has & (lowest < base - int(0.15 * dpi))
+    body = body & ((rows <= lowest[None, :] + int(TEXTURE_IN * dpi / 2)) | ~cut[None, :])
+    cls = _texture_classes(tex, body, dpi)
+    out = np.zeros(body.shape, np.int32)
+    n = 0
+    for c in range(int(cls.max()) + 1):
+        comp, m = ndimage.label(cls == c)
+        out[comp > 0] = comp[comp > 0] + n
+        n += m
+    area = np.bincount(out.ravel(), minlength=n + 1)
+    small = area < PATTERN_MIN_IN2 * dpi * dpi
+    small[0] = False
+    if small.any():
+        gone = small[out]
+        _, (iy, ix) = ndimage.distance_transform_edt(gone | (out == 0), return_indices=True)
+        out = np.where(gone & body, out[iy, ix], out)
+    ids = np.union1d([0], np.unique(out))       # 0 stays outside the body
+    lookup = np.zeros(int(out.max()) + 1, np.int32)
+    lookup[ids] = np.arange(len(ids), dtype=np.int32)
+    return lookup[out]
+
+
 def _join_texture(labels: np.ndarray, ink: np.ndarray, body: np.ndarray, dpi: int) -> np.ndarray:
     """On a patterned drawing, touching regions of one pattern become one: a
     unit is told by its pattern, and every cell of a brick or a ruling is a
@@ -336,7 +386,8 @@ def _absorb(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, which: np.nd
 
 
 def region_labels(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int = DPI,
-                  same_unit: float = SAME_UNIT, thin_seeds: bool = True) -> tuple[np.ndarray, np.ndarray]:
+                  same_unit: float = SAME_UNIT, thin_seeds: bool = True,
+                  patterned: bool = False) -> tuple[np.ndarray, np.ndarray]:
     """Shapes from the drawn lines, names from colour: (label image, quiet
     pixels). 0 is outside the body.
 
@@ -367,6 +418,9 @@ def region_labels(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int 
     edge = np.maximum(dark, grad)
     edge[text] = 0.0
     quiet = (edge < 6.0) & body & ~text
+    if patterned:
+        # a black-and-white drawing whose units are patterns (classify.py)
+        return texture_regions((dark > DRAWN_DARK) & ~text & body, body, dpi), quiet
     seeds, n = ndimage.label(ndimage.binary_erosion(quiet, iterations=max(1, int(round(k)))))
     if thin_seeds:
         # A bed a few pixels wide has quiet pixels but none left after the
@@ -424,7 +478,8 @@ def region_labels(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int 
 
 
 def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px_per_unit2: float,
-                  dpi: int = DPI, same_unit: float = SAME_UNIT, absorb_thin: bool = False) -> list[dict]:
+                  dpi: int = DPI, same_unit: float = SAME_UNIT, absorb_thin: bool = False,
+                  patterned: bool = False) -> list[dict]:
     """The segmentation itself, on any image: body mask in, regions out.
 
     `to_xy(col, row)` maps pixel coordinates to the output coordinates;
@@ -433,8 +488,8 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
     """
     if body.sum() < 1000:
         return []
-    labels, quiet = region_labels(img, body, text, dpi, same_unit)
-    if absorb_thin:
+    labels, quiet = region_labels(img, body, text, dpi, same_unit, patterned=patterned)
+    if absorb_thin and not patterned:
         labels = _absorb_thin(labels, dpi)
     n = int(labels.max())
     if n == 0:

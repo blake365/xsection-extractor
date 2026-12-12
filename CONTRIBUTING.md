@@ -49,7 +49,10 @@ a pixel differently. Step 4 says how to tell.)
 
 2. **If the release has a readings pack, take it in**, and run every
    command below with `BSGX_VISION=cache` in front, which takes the model's
-   answers from the pack only and asks it nothing:
+   answers from the pack only and asks it nothing (and `BSGX_CLASSIFIER=cache`
+   too where the pack has the drawing classifier's answers, so patterned
+   sections are read as they were; without it they are read as other
+   black-and-white drawings):
 
    ```bash
    uv run python tools/caches.py import ~/Downloads/xsection-extractor-cache-<version>.zip

@@ -600,6 +600,7 @@ to tell them apart (open question, §15).
 |---|---|
 | `vector fills` | Polygons taken from the PDF's own vector fills |
 | `pixel segmentation` | Polygons segmented from the image (scans, line drawings) |
+| `pattern segmentation` | Polygons from a black-and-white drawing whose units are told apart by fill patterns, segmented by the patterns' textures, not by the drawn lines; used where a decision model called the section patterned, and only to the depth its patterns reach |
 | `folio strip` | A Geologic Atlas folio structure section, read from the image: a strip lying along its line on the map, or a section ruled on a sheet of its own |
 
 `GeoreferenceMethod` (how the line was placed on the ground): `vector stroke`,

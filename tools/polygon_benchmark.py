@@ -67,7 +67,15 @@ def colour_first(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int) 
     return _released(segment_image_colour(img, body, text, lambda x, y: (x, y), 1.0, dpi=dpi, absorb_thin=True), body)
 
 
-METHODS = {"line-first": line_first, "colour-first (replaced)": colour_first}
+def texture(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int) -> np.ndarray:
+    """What the pipeline does with a section a decision model calls patterned
+    (classify.py): regions by texture class alone (regions.texture_regions)."""
+    return _released(segment_image(img, body, text, lambda x, y: (x, y), 1.0, dpi=dpi, absorb_thin=True,
+                                   patterned=True), body)
+
+
+METHODS = {"line-first": line_first, "colour-first (replaced)": colour_first,
+           "texture (patterned sections)": texture}
 
 
 # ---------------------------------------------------------------- inputs
