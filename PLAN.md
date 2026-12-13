@@ -3332,3 +3332,13 @@ every map was rechecked (b96a37c).
 
 Not done, and Blake's: pushing, tagging v0.2.0 and publishing the release
 with the two zips.
+
+### 2026-12-13 (night, later): public v0.2.0
+
+Blake: push and create the release. `main` pushed to
+https://github.com/blake365/xsection-extractor (bb70b6f..efa8984, 17
+commits; no credential in them), tag v0.2.0 on efa8984 (lightweight, as
+v0.1.0), and release v0.2.0 published with the notes and both assets:
+`xsection-extractor-data-v0.2.0.zip` (241 MB, SHA-256 c3294881…) and the
+first readings pack, `xsection-extractor-cache-v0.2.0.zip` (106 MB,
+SHA-256 33ecb2f9…); GitHub's digests match. Latest is v0.2.0.
