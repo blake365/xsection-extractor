@@ -81,7 +81,7 @@ def software_version() -> str:
                                text=True).stdout.strip()
     except OSError:
         sha, dirty = "unknown", ""
-    return f"xsection-extractor 0.1 ({sha}{'+changes' if dirty else ''})"
+    return f"xsection-extractor 0.2 ({sha}{'+changes' if dirty else ''})"
 
 
 def ascii_map_unit(symbol: str) -> str:
