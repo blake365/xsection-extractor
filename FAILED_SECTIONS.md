@@ -15,8 +15,12 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 817 records, 217 pass, 167 need review, 268 have no trace and 165 fail
-(2026-12-11, every map rechecked: Bulletin 1042-A C, a fail, passes on the
+Of 817 records, 108 pass, 282 need review, 262 have no trace and 165 fail
+(2026-12-13, every map rechecked; since 2026-12-12 a pass needs its geology
+to pass too, which moved 100-odd passes to review without a fail among them:
+PLAN.md has each change since. The diagnoses below are of placement fails
+and stand). Before that, 217 pass, 167 need review, 268 have no trace and
+165 fail (2026-12-11, every map rechecked: Bulletin 1042-A C, a fail, passes on the
 line a reviewer drew for it. Before that, 216, 167, 268 and 166 on
 2026-12-10 at night: 88 of the fails were sections on a line laid by its
 length or between two OCR letters, which the ground did not confirm, and

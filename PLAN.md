@@ -3259,3 +3259,37 @@ line are a matter of finding lines.
 Next, Blake's to choose: anchors (named features, wells, the reports'
 locations) for plans, unlabelled plates and the detail maps above; or the
 full recheck and the release.
+
+### 2026-12-13 (evening): every map rechecked
+
+All 281 maps, every check to its end, 74 minutes, the decision model on
+(plates, sections, drawing); the first full recheck since 2026-12-12's,
+with the patterned drawings, the drawing question, section checking, plate
+sorting, the reports fetched and the plates at their own scale in since.
+44 of 817 sections moved (`cache/recheck/20261213-102236/changes.txt`):
+
+- **Statuses**: Bulletin 1169 B and I-2660 E pass to review, the paper
+  under their drawings left out (each is coloured in a band below its
+  surface, blank to the frame's base; the old named share counted the
+  blank, as PP 428 D's did); PP 344-E B review to pass (41% to 80% named);
+  Bulletin 1111-G A, a fail on a wrong line (r -0.63), to no line, its
+  plate now placed by its labels at 1:250,000, where its section is not
+  drawn true.
+- **Paper under shallow drawings left out**, the named share with it: the
+  two above, Bulletin 1169 A, Bulletin 1151 D and E (58% to 4%, 68% to
+  17%), I-2660 B. Right where looked at.
+- **Patterned sections read by texture**, never rechecked since: C-8 A to
+  C (one polygon each to 47-110, still no legend), MF-2528 B to D (named
+  79%, 72%, 95% to 37%, 30%, 22%; C a placement fail either way), PP 726-A
+  A (61 polygons to 138, 64% named to 16%: a 220 km section cut into cells
+  with columns to its base; worse, still a review), OF-77-592 A.
+- **Named shares up**: I-830 D 55% to 85%, I-1661 A 31% to 65%,
+  SIM-2826 A 17% to 63%, PP 344-E A 51% to 83%, Map 74 A, I-2540-A A;
+  down elsewhere (Bulletin 1042-A D 99% to 60%, I-1963 B 75% to 8%,
+  OF-77-592 A 93% to 56%).
+- 817 records: 108 pass, 282 review, 165 fail, 262 untraced.
+
+Seen and not fixed: texture on regional, many-patterned sections (PP 726-A).
+
+Next, Blake's to choose: the readings packed and the release rebuilt
+(v0.2.0); or anchors.
