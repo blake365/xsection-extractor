@@ -1128,10 +1128,11 @@
   patterned or plain, a decision model called foliation dashes patterned;
   read by texture, a unit came apart at every fold. Ask for form lines as
   an answer of their own.
-- **Wrangler's login lapses during a run.** It is an OAuth token renewed
-  only when Wrangler runs, and checks running side by side renewed it over
-  each other: 38 of 189 calls were refused one run and every new call the
-  next. Fine for trying things; a pipeline wants an API token.
+- **Wrangler's login lapses during a run.** It is an OAuth token, good
+  for an hour and renewed only when Wrangler runs: 38 of 189 calls were
+  refused one run and every new call the next. Checks renewing it side by
+  side was blamed and a lock added; the cause was the variable below. Fine
+  for trying things; a pipeline wants an API token.
 - **A frame found on a turned plate is in the turned page's coordinates.**
   Drawn on the plate as printed it is some other piece of the sheet: a scan
   of every section's frame read Map 181's and Map 240's sections as a
@@ -1144,7 +1145,15 @@
   section shows, logs "on their own" and a blank-paper answer of its own,
   they were 0.69, 0.75 and 0.08. Try the wording on known cases before a
   threshold is set (`tools/decisions.py`).
-- **Wrangler hands back a token the API has stopped taking.** At its
-  expiry the token was refused while `wrangler whoami`, by Wrangler's own
-  clock, still had it current and renewed nothing; a minute later it did.
-  A refused call waits and asks again once.
+- **Wrangler takes CLOUDFLARE_API_TOKEN for itself.** The classifier ran
+  `wrangler whoami` to renew Wrangler's login with
+  CLOUDFLARE_API_TOKEN=wrangler in the environment; Wrangler took that for
+  an API token and renewed nothing, and every call was refused from the
+  token's expiry until a `wrangler` run from a plain shell renewed it (nine
+  minutes once). Run it without the variable.
+- **A recheck of maps last rechecked before other changes shows those
+  changes too.** Plate sorting's recheck moved 19 sections on its aimed
+  maps, a pass among them, and none was its doing. To see what one change
+  does, recheck the maps with it off, then on: the second run's lines are
+  its own. `tools/recheck.py` keeps each map's log under
+  `cache/recheck/<time>/`.

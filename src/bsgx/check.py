@@ -246,6 +246,7 @@ class Plate:
     parent: "Plate | None" = None      # the plate as printed, for a rotated copy
     graticule: dict | None = None      # page scale and extent from its own lat/lon labels
     located: list | None = None        # section drawings a vision model boxed on it (vtrace.section_frames)
+    sorted: dict | None = None         # what the decision model says the plate is (classify.plate_kind)
 
     def to_printed(self, x: float, y: float) -> tuple[float, float]:
         """A point on this (rotated) copy, on the plate as printed. Measured:
@@ -321,6 +322,16 @@ class Plate:
         self.drawings = page_drawings(page) if self.drawings is not None else None
         self.orig_page, self.page, self._doc, self.scale = src, page, doc, k
         self.prof = self.prof | {"page_scale": round(k, 4)}
+
+
+def _none_drawn(pl: Plate) -> bool:
+    """The decision model is sure no section is drawn on the plate."""
+    return bool(pl.sorted) and pl.sorted["drawn"] < classify.PLATE_NOT_DRAWN_AT
+
+
+def _no_map(pl: Plate) -> bool:
+    """The decision model is sure the plate is no map (classify.plate_kind)."""
+    return bool(pl.sorted) and pl.sorted["probabilities"].get("map", 1.0) < classify.PLATE_NOT_MAP_AT
 
 
 def rotated_plate(pl: Plate, deg: int) -> Plate:
@@ -1281,6 +1292,18 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     # page are found only there. The copies are for finding sections; maps,
     # legends and traces are always read on the plates as printed.
     is_folio = "folio" in (m["series"] or "").lower()
+    # What each plate is, where a decision model is set up (classify.py): no
+    # section is boxed by the vision model on one with none drawn, and no
+    # section's line is looked for on one that is no map (columns, logs,
+    # sheets of sections, diagrams, text). Records carry it (`plate.sorted`).
+    if not is_folio:
+        for pl in plates:
+            pl.sorted = classify.plate_kind(pl.orig_page or pl.page, log)
+            if pl.sorted:
+                pl.prof = pl.prof | {"sorted": pl.sorted}
+                log(f"{pl.name}: {pl.sorted['kind']} ({pl.sorted['probabilities'].get(pl.sorted['kind'], 0):.2f}; "
+                    f"map {pl.sorted['probabilities'].get('map', 0):.2f}), a section drawn "
+                    f"{pl.sorted['drawn']:.2f} ({pl.sorted['reader']})")
     turned = [] if is_folio else [rotated_plate(pl, d) for pl in plates for d in (90, 270)]
     # A map NGMDB lists with a section, on which none is found, is looked at
     # again at twice the size (SIM 3073: one section an inch high on a sheet
@@ -1290,7 +1313,10 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         if closer:
             log("no section found on any plate; looking again at twice the size")
         for pl in plates + turned:
-            if not is_folio and not pl.rotation:
+            if not is_folio and not pl.rotation and _none_drawn(pl):
+                if not closer:
+                    log(f"{pl.name}: no section drawn on it, by the decision model; not boxed by the vision model")
+            elif not is_folio and not pl.rotation:
                 # the section drawings a vision model sees on the plate as printed
                 pl.located = section_frames(pl.page, dpi=FRAMES_CLOSER_DPI) if closer else section_frames(pl.page)
             secs = find_sections(pl.page, pl.words, pl.drawings)
@@ -1419,6 +1445,10 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     # again: a line found on another plate with no map face around it sends the
     # section back here to look elsewhere.
     queue = [(pl, s, frozenset()) for pl, s in found]
+    no_maps = {id(o) for o in plates if _no_map(o) and not (placed_map and placed_map["plate"] == o.name)}
+    if no_maps and found:
+        log(f"lines not looked for on {len(no_maps)} plate(s) the decision model calls no map: "
+            + ", ".join(f"{o.name} ({o.sorted['kind']})" for o in plates if id(o) in no_maps))
     while queue:
         pl, s, barred = queue.pop(0)
         letter = _resolve_letter(s, plates, taken)
@@ -1453,7 +1483,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             # plate 4 is a mine plan with its own A and B, and each plate's A was
             # laid on the other's line; PP 489 letters three plates from A). Nor
             # one already tried and found to have no map around the line.
-            others = [o for o in plates if o is not own and id(o) not in barred and not any(
+            others = [o for o in plates if o is not own and id(o) not in barred and id(o) not in no_maps and not any(
                 (p.parent if p.rotation else p) is o and t is not s and t.get("label") == letter for p, t in found)]
             first = [own] if id(own) not in barred else []
             for printed in (first, others):

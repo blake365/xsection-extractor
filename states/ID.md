@@ -187,4 +187,4 @@ To work from when the state is done, with Washington's list
   batch 12).
 - **A publication of many plates**: Bulletin 1055-H, 47 plates, 50 minutes
   and about 900 vision calls for five fails; OF-62-120, twelve plates and
-  nothing (batch 8). *Again* (OF-75-625).
+  nothing (batch 8). *Again* (OF-75-625). **Less since 2026-12-12** (PLAN.md): plates sorted by the decision model; OF-75-625 uses 1,152 vision readings of 1,568, Bulletin 1055-H 860 of 1,409, PP 428 324 of 482.

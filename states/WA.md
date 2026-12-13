@@ -313,7 +313,7 @@ fit (PP 489).
   15); a second run was fine.
 - **A publication of many plates costs a great deal for nothing**:
   OF-75-625's 37 plates took about 750 vision calls (batch 12). Plates
-  NGMDB does not tag as carrying a section could be left out.
+  NGMDB does not tag as carrying a section could be left out. **Less since 2026-12-12** (PLAN.md): plates sorted by the decision model; OF-75-625 uses 1,152 vision readings of 1,568, Bulletin 1055-H 860 of 1,409, PP 428 324 of 482.
 - **Same letters on several plates**, again: PP 489 (nine records, none
   right), PP 388-B, PP 806 (batches 12 and 13). With Bulletin 1131 and
   1142-F this is the most common single cause among the old publications.

@@ -1,6 +1,6 @@
 [
- {"ngmdb_id": 4339, "label": "B", "answer": "map", "note": "PP 344-D: a piece of the map face, its township grid read as a scale; a placement fail"},
- {"ngmdb_id": 16507, "label": "B", "answer": "blank", "note": "PP 1424-A: a scale bar and a note under the explanation, between two sections' sea-level marks; no drawing"},
+ {"ngmdb_id": 4339, "label": "B", "sha16": "8226a4042a9872de", "page": 0, "frame_pt": [698, 1500, 1230, 1647], "answer": "map", "note": "PP 344-D: the foot of the map face between sections B and D, lettered B by the targeted read; it took the letter from B (dropped since 2026-12-12)"},
+ {"ngmdb_id": 16507, "label": "B", "sha16": "9b4d8d8a70c4ff9d", "page": 0, "frame_pt": [806, 465, 1263, 696], "answer": "blank", "note": "PP 1424-A: a scale bar and a note under the explanation, between two sections' sea-level marks; it took the letter from B (dropped since 2026-12-12)"},
  {"ngmdb_id": 20507, "label": "C", "rotation": 0, "answer": "map", "note": "Bulletin 841: the frame of a section on the turned plate, drawn on the plate as printed: the map face"},
  {"ngmdb_id": 81470, "label": "C", "rotation": 0, "answer": "other", "note": "SIR 2007-5046: the same, unturned: the plate's title block"},
  {"ngmdb_id": 81470, "label": "D", "rotation": 0, "answer": "other", "note": "SIR 2007-5046: the same, unturned: shaded-relief index maps' captions on blank paper"},

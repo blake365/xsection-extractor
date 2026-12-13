@@ -221,7 +221,7 @@ Marked *again* where they showed the same.
   Bulletin 1026 (batches 8 to 10). *Again.*
 - **A publication of many plates**: PP 428, eighteen plates and most of
   batch 9's 41 minutes and 779 vision calls, for sections that are all on
-  the first. *Again.*
+  the first. *Again.* **Less since 2026-12-12** (PLAN.md): plates sorted by the decision model; OF-75-625 uses 1,152 vision readings of 1,568, Bulletin 1055-H 860 of 1,409, PP 428 324 of 482.
 - **Folio strips at 1:250,000 pass and review far along their lines**:
   Folio 24's S4 passes 610 m along and three of its reviews are at 780 to
   800 m; Folio 55 S1 passes 410 m along (batches 12 and 13). The limits at

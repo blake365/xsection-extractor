@@ -6,6 +6,8 @@ its threshold and a file of cases with known answers it is tested on
 - `drawing`: what kind of drawing a scanned section is (`drawing_kind`).
 - `sections`: whether a frame found as a section is a cross section at all,
   or a stratigraphic column, a well log, a map, a legend (`is_section`).
+- `plates`: what a plate is (a map, a plan, sections, columns and logs, a
+  diagram, text) and whether sections are drawn on it (`plate_kind`).
 
 **drawing.** Coloured, patterned (black and white, each unit in a fill
 pattern of its own), drawn with form lines (black and white, dashes
@@ -68,7 +70,7 @@ ACCOUNT = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
 BACKEND = os.environ.get("BSGX_CLASSIFIER") or ("clef" if _TOKEN_ENV and ACCOUNT else "off")
 MODEL = os.environ.get("BSGX_CLASSIFIER_MODEL") or "clef-2"
 READER = f"cloudflare:{MODEL}"
-USES = ("drawing", "sections")
+USES = ("drawing", "sections", "plates")
 ON = {u.strip() for u in (os.environ.get("BSGX_CLASSIFIER_USES") or ",".join(USES)).split(",") if u.strip()}
 PATTERNED_AT = 0.8          # the probability of "patterned" at which a section is read as patterned
 DPI = 150
@@ -109,9 +111,8 @@ def available(use: str | None = None) -> bool:
 
 def _bearer(fresh: bool = False) -> str:
     """The token to send. With CLOUDFLARE_API_TOKEN=wrangler, Wrangler's
-    login, refreshed by `wrangler whoami` under a lock: checks run side by
-    side (tools/recheck.py), and refreshing at once they took tokens another
-    had just replaced (38 of 189 calls refused, 2026-12-12)."""
+    login, renewed by `wrangler whoami` (one check at a time: checks run side
+    by side, tools/recheck.py)."""
     global _token
     if _token is None or fresh:
         if _TOKEN_ENV == "wrangler":
@@ -119,7 +120,10 @@ def _bearer(fresh: bool = False) -> str:
             lock.parent.mkdir(parents=True, exist_ok=True)
             with open(lock, "w") as f:
                 fcntl.flock(f, fcntl.LOCK_EX)
-                subprocess.run(["wrangler", "whoami"], capture_output=True, timeout=120)
+                # without CLOUDFLARE_API_TOKEN: set ("wrangler"), Wrangler takes it
+                # for an API token and never renews its own login
+                env = {k: v for k, v in os.environ.items() if k != "CLOUDFLARE_API_TOKEN"}
+                subprocess.run(["wrangler", "whoami"], capture_output=True, timeout=120, env=env)
                 conf = Path.home() / "Library/Preferences/.wrangler/config/default.toml"
                 if not conf.exists():
                     conf = Path.home() / ".wrangler/config/default.toml"
@@ -155,12 +159,13 @@ def pieces(page: pymupdf.Page, frame: pymupdf.Rect) -> list[bytes]:
 
 
 def ask(images: list[bytes], question: dict, state: str, log=print) -> dict | None:
-    """The answer to one question (a dict of one {id: {type, instructions,
-    criteria}}) about these images, cached; None where nothing answered."""
+    """The answer to a question (a dict of {id: {type, instructions,
+    criteria}}) about these images, cached; None where nothing answered. Of
+    one question, its answer; of several, asked in one call (the images are
+    what is paid for), {id: answer}."""
     global failed_calls, not_cached, _refused
     if not images:
         return None
-    (qid, q), = question.items()
     key = hashlib.sha1(b"".join(images) + json.dumps(question, sort_keys=True).encode() + MODEL.encode()).hexdigest()[:24]
     cache = CACHE_DIR / "classify" / f"{key}.json"
     if cache.exists():
@@ -176,9 +181,8 @@ def ask(images: list[bytes], question: dict, state: str, log=print) -> dict | No
             "images": ["data:image/jpeg;base64," + base64.b64encode(j).decode() for j in images]}
     url = f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT}/ai/run/@cf/cloudflare/{MODEL}"
     try:
-        # A refused login is refreshed and tried again, and once more a while
-        # later: a token at its expiry was refused while Wrangler, by its own
-        # clock, still had it current and handed it back (2026-12-12).
+        # A refused login is renewed and tried again, and once more a while
+        # later.
         for attempt in range(3):
             if attempt == 2:
                 time.sleep(90)
@@ -192,7 +196,8 @@ def ask(images: list[bytes], question: dict, state: str, log=print) -> dict | No
         if r.status_code != 200:
             raise ValueError(f"HTTP {r.status_code}")
         d = r.json()
-        answer = (d.get("result", d).get("answers") or {})[qid]
+        answers = d.get("result", d).get("answers") or {}
+        answer = answers[next(iter(question))] if len(question) == 1 else {q: answers[q] for q in question}
     except (httpx.HTTPError, KeyError, ValueError) as e:
         failed_calls += 1
         log(f"  classifier ({READER}) gave no answer: {type(e).__name__} {str(e)[:60]}")
@@ -261,3 +266,60 @@ def is_section(page: pymupdf.Page, frame: pymupdf.Rect, log=print) -> dict | Non
     probs = _probabilities(answer)
     return {"what": answer.get("choice"), "probabilities": probs,
             "section": probs.get("section", 1.0) >= NOT_SECTION_AT, "reader": READER}
+
+
+# **plates.** What each plate of a publication is, before anything is looked
+# for on it: a report's plates can be dozens of columns, logs, mine plans and
+# figures of sections (Bulletin 1055-H's 47, OF-75-625's 37), on each of which
+# the vision model was asked to box sections and read letters, for nothing.
+# Asked of all 771 plates (2026-12-12): outside the folios (not sorted), every
+# plate a section was read from is 0.39 or more drawn, and every one a passing
+# or reviewed section's line was found on 0.53 or more a map; under 0.2 a map
+# are 257 plates, sheets of sections, columns, plans and text, and the lines
+# found on them fail. Plans are often called maps (0.6 to 0.9 on the cases):
+# their lines are looked for, as before.
+PLATE_QUESTION = {
+    "kind": {
+        "type": "choice",
+        "instructions": "What is mainly on this sheet of a published geologic map or report?",
+        "criteria": {
+            "map": "A map of an area of the ground seen from above, with latitude and longitude, township and "
+                   "range, or other geographic ticks or a grid at its edges: a geologic map of a quadrangle, a "
+                   "region or a district, or a topographic, structure-contour, isopach, water or aquifer map, or "
+                   "an index or location map. Cross sections, a legend or text may be printed beside it.",
+            "plan": "A plan at a large scale of a mine and its workings or levels, a quarry, a damsite, a tunnel, "
+                    "or a small site such as a plant or a burial ground, usually on a local grid in feet with no "
+                    "latitude or longitude; sections may be printed beside it.",
+            "sections": "Geologic cross sections or profiles, one or several, with no map of the ground.",
+            "columns": "Stratigraphic columns, well, drill-hole or core logs, correlation charts, graphs or tables "
+                       "of measurements.",
+            "diagram": "A block diagram, a sketch or drawing of an outcrop or an exposure, or photographs.",
+            "text": "Pages of text, or an explanation or description of map units on its own."}},
+    "drawn": {
+        "type": "choice",
+        "instructions": "Is a geologic cross section drawn anywhere on this sheet: a vertical slice of the ground "
+                        "along a line, with a land-surface profile along its top and rock units, contacts, faults "
+                        "or wells below it?",
+        "criteria": {
+            "yes": "At least one cross section or geologic profile is drawn on the sheet, large or small, beside a "
+                   "map or plan or on its own.",
+            "no": "No cross section is drawn on the sheet: only maps or plans, columns or logs, block diagrams, "
+                  "sketches or text."}}}
+PLATE_NOT_MAP_AT = 0.2      # under this probability of "map", no other plate's line is looked for on it
+PLATE_NOT_DRAWN_AT = 0.1    # under this probability of a section drawn on it, the vision model isn't asked to box one
+PLATE_STATE = ("The images are pieces, in order from left to right or from top to bottom, of one sheet (a plate) "
+               "of a published geologic map or report.")
+
+
+def plate_kind(page: pymupdf.Page, log=print) -> dict | None:
+    """{"kind", "probabilities", "drawn" (the probability that a section is
+    drawn on it), "reader"} for a plate as printed, or None where the
+    classifier is off or got no answer."""
+    if not available("plates"):
+        return None
+    answers = ask(pieces(page, page.rect), PLATE_QUESTION, PLATE_STATE, log)
+    if not answers:
+        return None
+    return {"kind": answers["kind"].get("choice"), "probabilities": _probabilities(answers["kind"]),
+            "drawn": _probabilities(answers["drawn"]).get("yes", 1.0), "reader": READER}
+

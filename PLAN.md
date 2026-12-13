@@ -3042,3 +3042,65 @@ Next, Blake's to choose: plate sorting (what each plate of a publication
 is, before any vision call: fewer calls on PP 428 and OF-75-625, plans with
 no map recognised), then review order, faults, labels on leaders and a
 section's line among candidates.
+
+### 2026-12-12 (last): plates sorted by the decision model before anything is looked for on them
+
+- **`plates`** (`classify.plate_kind`): two questions in one call (Clef is
+  paid by the images, the second question cost 64 tokens): what a plate is
+  (map, plan, sections, columns and logs, diagram, text) and whether a
+  section is drawn on it. Not asked of folios. In the record as
+  `plate.sorted`.
+- **What `check` does with it:** a plate under 0.1 drawn is not given to
+  the vision model to box sections on (the text layer and OCR are still
+  read for them); a plate under 0.2 a map is not searched for any other
+  plate's section's line (its own sections still look on it first; a plate
+  a reviewer placed is always searched).
+- **Cases** (`sources/decisions/plates.json`): 51 plates looked at, from
+  OF-75-625, Bulletin 1055-H, PP 428, OF-62-120, PP 1424-A, Bulletins
+  1027-C, 1131 and 1169 and WSP 1550. True maps 0.82 to 0.98 a map;
+  sheets of sections, columns and diagrams 0.24 or less. Plans are the
+  weak answer: called maps at 0.57 to 0.92 most of the time, so they are
+  searched as before. Every plate with a section drawn 0.33 or more drawn.
+- **All 771 plates:** 490 maps, 91 of sections, 85 columns, 82 plans, 16
+  text, 7 diagrams. Outside the folios every plate a section was read from
+  is 0.39 or more drawn, and every plate a passing or reviewed section's
+  line lies on 0.53 or more a map (SeattleNW); the lines found on plates
+  under 0.2 all fail. The 33 maps where nothing is found have plates under
+  0.1 drawn only where nothing is printed: GQ booklet covers, a symbols
+  page and text pages fetched in place of the plate, and maps with no
+  section on them. 292 plates are not boxed now and 257 not searched for
+  lines.
+- **Wrangler's refusals explained:** the classifier ran `wrangler whoami`
+  with CLOUDFLARE_API_TOKEN=wrangler in its environment, which Wrangler
+  took for an API token, so it never renewed its login; calls failed from
+  the token's expiry until a `wrangler` run from a plain shell renewed it.
+  It runs without the variable now (LESSONS corrected).
+- The section cases for the two false frames now carry their frames: the
+  records they pointed at are the real sections since. PP 344-D's was the
+  unlettered drawing between B and D, lettered B by the targeted read (not
+  a piece of the map face, as the last entry says).
+- **Rechecked** (core set and OF-75-625, Bulletin 1055-H, PP 428,
+  OF-62-120, WSP 1550, Bulletins 1153, 1131 and 1181-G, PP 489 and 663-B, Clef
+  on): no core section moved. The aimed maps, against the same maps with
+  plates not sorted (`BSGX_CLASSIFIER_USES=drawing,sections`): one record,
+  PP 428's mine section B on its sheet of mine maps, which with the plans
+  left out of its search takes a line on the quadrangle map and fails
+  (r 0.55) where it had none; held out either way.
+- **Vision readings** (the readings each check used, `caches.json`):
+  4,843 to 3,592 on those ten maps ($36 to $28 by the cache's prices),
+  OF-75-625 1,568 to 1,152, Bulletin 1055-H 1,409 to 860, PP 428 482 to
+  324; the core set 2,832 to 2,716 (one sheet with a map and its sections,
+  mostly: nothing to skip).
+- **Seen and not fixed** (the recheck's other 18 lines, on maps last
+  rechecked before the patterned work and the drawing question): PP 428 D
+  was a pass at 93% named and is a review at 18%. A grey-tone print, Clef
+  calls it patterned at 0.80, as it does OF-90-25 A, truly patterned: no
+  threshold tells them apart, and read by texture its lower part is cut as
+  paper. The drawing question needs an answer for grey tones. The other
+  lines (Bulletin 1055-H, 1153, PP 489, 663-B, 1181-G) are polygons and
+  named shares moving both ways; the next full recheck brings them all in.
+  817 records: 109 pass, 276 review, 166 fail, 266 untraced.
+
+Next, Blake's to choose: grey tones in the drawing question (PP 428 D);
+then review order, faults, labels on leaders and a section's line among
+candidates; or a full recheck and the release.

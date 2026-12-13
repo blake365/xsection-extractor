@@ -215,16 +215,18 @@ which case what only the model reads (folio strip labels, some legends and
 end letters on scans) is missed. `BSGX_VISION=cache` uses only the replies
 already cached, such as those in a release's readings pack, and asks nothing.
 
-Optionally, a decision model (Cloudflare's Clef) checks that each frame
-found as a section is one, and not a piece of the map face or a scale bar,
-and recognises black-and-white sections whose units are told apart by fill
-patterns, which are then read by their patterns: set `CLOUDFLARE_ACCOUNT_ID`
+Optionally, a decision model (Cloudflare's Clef) sorts a publication's
+plates (maps, sheets of sections, columns and logs, plans), so that the
+vision model isn't asked about plates with nothing to find; checks that
+each frame found as a section is one, and not a piece of the map face or a
+scale bar; and recognises black-and-white sections whose units are told
+apart by fill patterns, which are then read by their patterns: set `CLOUDFLARE_ACCOUNT_ID`
 and `CLOUDFLARE_API_TOKEN` (a token with Workers AI permission),
 `BSGX_CLASSIFIER_MODEL` to choose the model (default `clef-2`), and
-`BSGX_CLASSIFIER_USES` to ask only some of its questions (`sections`,
-`drawing`; default both). Without them, or with `BSGX_CLASSIFIER=off`, every
-frame is kept and patterned sections are read as other black-and-white
-drawings are.
+`BSGX_CLASSIFIER_USES` to ask only some of its questions (`plates`,
+`sections`, `drawing`; default all). Without them, or with
+`BSGX_CLASSIFIER=off`, every plate is searched, every frame is kept and
+patterned sections are read as other black-and-white drawings are.
 
 ```bash
 uv sync

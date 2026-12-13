@@ -50,10 +50,10 @@ a pixel differently. Step 4 says how to tell.)
 2. **If the release has a readings pack, take it in**, and run every
    command below with `BSGX_VISION=cache` in front, which takes the model's
    answers from the pack only and asks it nothing (and `BSGX_CLASSIFIER=cache`
-   too where the pack has the decision model's answers, so patterned
-   sections are read as they were and frames it found to be no section are
-   dropped as they were; without it patterned sections are read as other
-   black-and-white drawings and every frame is kept):
+   too where the pack has the decision model's answers, so plates, frames
+   and patterned sections are taken as they were; without it every plate is
+   searched, every frame kept, and patterned sections are read as other
+   black-and-white drawings):
 
    ```bash
    uv run python tools/caches.py import ~/Downloads/xsection-extractor-cache-<version>.zip

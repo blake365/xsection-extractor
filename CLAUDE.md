@@ -191,7 +191,11 @@ field for field (two maps tried, 2026-12-11). If the subscription's usage limit 
 stops with "vision usage limit" and records nothing for that map; run it
 again after the reset. Don't edit pipeline code while a recheck is running.
 
-Two things can be asked of a decision model (`classify.py`), optionally.
+Three things can be asked of a decision model (`classify.py`), optionally.
+What each plate is (`plates`: a map, a plan, sections, columns and logs, a
+diagram, text) and whether a section is drawn on it: no section is boxed
+by the vision model on a plate it puts under 0.1 drawn, and no other
+plate's section has its line looked for on one it puts under 0.2 a map.
 Whether a frame found as a section is one at all (`sections`): a frame it
 puts under 0.25 a section (a piece of the map face, a scale bar, a column)
 is dropped before its line is looked for, and the log says so. And what
@@ -201,14 +205,14 @@ is read by its patterns' textures (`regions.texture_regions`), every other
 one as without it. `BSGX_CLASSIFIER` picks `clef` (Cloudflare Workers AI),
 `cache` (cached replies only) or `off`; it is `clef` when
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set and `off`
-otherwise. `BSGX_CLASSIFIER_USES` picks the uses asked (default both),
+otherwise. `BSGX_CLASSIFIER_USES` picks the uses asked (default all three),
 `BSGX_CLASSIFIER_MODEL` the model (default `clef-2`);
 `CLOUDFLARE_API_TOKEN=wrangler` takes Wrangler's login. Each use is tried on
 cases of known answer (`sources/decisions/<use>.json`, `tools/decisions.py`)
 before it is switched on and whenever its question, its threshold or the
 model changes. Replies are cached under `cache/classify/` and packed for
 reviewers with the vision model's. Records say what it answered
-(`section.figure`, `section.drawing`), and a section read by its patterns
+(`plate.sorted`, `section.figure`, `section.drawing`), and a section read by its patterns
 is `pattern segmentation` in a release (SPEC.md §10.1).
 
 There is no test suite. Correctness is checked against the ground: `check`
@@ -271,10 +275,12 @@ numbers. Look at the plot.
 7. `namecheck.py`: each named polygon's colour against the legend's, and the
    map's colour along the line as a vote for the polygon at the surface.
    Written to the record as `name_check`; it renames nothing.
-8. `classify.py` (optional): decisions asked of Cloudflare's Clef. Whether
-   a frame found in step 3 is a section at all (dropped where it is sure it
-   is not), and what kind of drawing a scanned section is; a patterned one
-   is read by texture, not by its drawn lines (`regions.texture_regions`).
+8. `classify.py` (optional): decisions asked of Cloudflare's Clef. What
+   each plate is, before steps 3 and 4 look at it (no vision boxing where no
+   section is drawn, no line search on what is no map); whether a frame
+   found in step 3 is a section at all (dropped where it is sure it is not);
+   and what kind of drawing a scanned section is; a patterned one is read by
+   texture, not by its drawn lines (`regions.texture_regions`).
 9. `geology.py`: the geology's grade (pass, review, fail) from the legend,
    the share of the section named with a legend unit, symbols the legend
    lacks, colours against names and how much of the line has a body. A
