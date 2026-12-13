@@ -3104,3 +3104,21 @@ section's line among candidates.
 Next, Blake's to choose: grey tones in the drawing question (PP 428 D);
 then review order, faults, labels on leaders and a section's line among
 candidates; or a full recheck and the release.
+
+### 2026-12-12 (later still): PP 428 D, a correction
+
+The last entry has PP 428 D read by texture and its lower part cut as
+paper. Neither is so: Clef puts it at 0.799 patterned, under the 0.8 it is
+routed at, and the log says "drawing patterned" without "read by its
+patterns". What cut 64% of it is the rule for undrawn paper (2026-12-12,
+night), and it is right: D is drawn in stipple of several densities only
+down to a shallow depth, and below that the frame is blank paper to its
+base. Its pass at 93% named was mostly that paper named; 18% is what is
+named of the drawing. A grey-tone answer in the drawing question would
+change nothing, and is not made.
+
+Read by texture (tried, with the threshold under 0.8 for one run), D is
+seven blocks, 100% named, a third of it contradicted by colour, columns
+running to the base; read as now, 58 slivers, 18% named. Neither reads its
+stipple densities as units. That is a polygon problem (VECTORIZING.md),
+seen on one section so far; how many others are drawn so is not known.
