@@ -184,8 +184,8 @@ effort re-asks. Only the replies are kept, not the images. Tesseract's words
 are cached too (`cache/ocr/`, `cache/ocr_region/`). A whole-map check lists
 every such reading it used in `out/<ngmdb_id>/caches.json` (`caches.py`);
 `tools/caches.py export` packs those of the public-domain maps, with their
-inventory rows, as a release asset (none in v0.1.0: the lists began at
-2026-12-11, and the first full pack follows the next full recheck), and with it taken in and
+inventory rows, as a release asset (the first in v0.2.0, 261 maps; none in
+v0.1.0), and with it taken in and
 `BSGX_VISION=cache` a fresh `BSGX_HOME` checks a map to the same record,
 field for field (two maps tried, 2026-12-11). If the subscription's usage limit is hit, `check`
 stops with "vision usage limit" and records nothing for that map; run it

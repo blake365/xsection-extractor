@@ -3293,3 +3293,42 @@ Seen and not fixed: texture on regional, many-patterned sections (PP 726-A).
 
 Next, Blake's to choose: the readings packed and the release rebuilt
 (v0.2.0); or anchors.
+
+### 2026-12-13 (night): release v0.2.0 built
+
+Blake: build the release. Built at e36f4dc with nothing uncommitted, after
+every map was rechecked (b96a37c).
+
+- **343 sections from 147 USGS sources, 93 pass and 250 review**; by the
+  geology alone 157 pass, 133 review, 53 fail. Held out: 29 unverified, 17
+  with no unit (I-2660 I is out of that list, now in). Local build: 389
+  from 173 (108 pass, 281 review).
+- **Against v0.1.0**: 89 of its 183 passes are reviews (the geology rule;
+  placement unchanged), none moved up; 9 new sections (PP 478 A on two more
+  plates and C, Bulletin 1153 B and D on a second plate, PP 292's two Bs,
+  PP 1424-A B, I-2660 I); 3 identifiers changed (`ngmdb:4483:A`,
+  `ngmdb:20901:B`, `ngmdb:20901:D` now carry their plates).
+- **Sections sharing a letter on one map** (Blake: the plate suffix): each
+  `SectionUID` of a repeated letter carries its plate (`ngmdb:20901:B.p2`),
+  the plate as the source names its file; every other identifier stays.
+  The first plate's section keeps the printed GeMS letter, the others take
+  free ones (SPEC.md §4, §5.1; §15 item 8 settled). Before, all such
+  sections were held out: the first build of 0.2.0 dropped PP 478 A and
+  Bulletin 1153 B and D, released in 0.1.0, because step 1 had placed
+  siblings of theirs.
+- **Version 0.2.0** in `pyproject.toml`, `CITATION.cff` and the release's
+  software version.
+- **Brought up to date**: `README.md` (release counts; the held-out table
+  with placement passes, 63, beside passes by both, 38 of 220 printed),
+  `DATA_QUALITY.md` (header, per-section table remeasured at e36f4dc, the
+  held-out list, identifiers that take a plate), `FAILED_SECTIONS.md`
+  (counts, b96a37c), `examples/` (QA fields and provenance), CLAUDE.md (the
+  pack).
+- **The assets** in `~/bsg-cross/dist/`: `xsection-extractor-data-v0.2.0.zip`
+  (241 MB, 1,179 files, SHA-256 c3294881…), the first readings pack,
+  `xsection-extractor-cache-v0.2.0.zip` (261 public maps, 81,293 readings:
+  Tesseract 56,293, vision 23,174, decision model 1,826; 106 MB, SHA-256
+  33ecb2f9…), and `RELEASE_NOTES-v0.2.0.md`.
+
+Not done, and Blake's: pushing, tagging v0.2.0 and publishing the release
+with the two zips.

@@ -27,7 +27,7 @@ Backseat Geologist, but can have many more applications.
 
 The data is attached to each
 [release](https://github.com/blake365/xsection-extractor/releases) as a zip.
-v0.1.0 holds 334 sections from 147 USGS maps. Unzipped, it is
+v0.2.0 holds 343 sections from 147 USGS maps. Unzipped, it is
 a folder per source map:
 
 ```
@@ -42,7 +42,9 @@ Unit polygons are in meters along the section's line and meters of
 elevation; the line itself is in longitude and latitude. Every section
 carries a `Credit` line for its source map, to be shown wherever the section
 is. The format is a draft (`xsection/1.0-draft`) and section letters within
-a GeoPackage can change between releases, so join on `SectionUID`.
+a GeoPackage can change between releases, so join on `SectionUID`. Where
+two sections of one map share a letter (plates each lettered from A), their
+identifiers carry the plate (`ngmdb:20901:B.p2`).
 [`DATA_QUALITY.md`](DATA_QUALITY.md) lists what is known to be wrong with
 the data.
 
@@ -115,23 +117,24 @@ keeps the first-run numbers):
 | Printed on the maps, counted by eye | 220 | |
 | Drawing found and read | 188 | 85% |
 | Placed on the ground and checked: pass or review | 131 | 60% |
-| Pass | 63 | 29% |
+| Placed true to the ground (placement passes) | 63 | 29% |
+| Pass: placement and geology | 38 | 17% |
 
-"Pass" means the section's surface matches 3DEP closely. "Review" means it
-matches well enough to be worth a person's look. From the next release a
-pass also needs its geology to pass: a legend read, at least three quarters
-of the section named with its units, and no colours that contradict the
-names ([`SPEC.md`](SPEC.md) §10.3). The numbers here and in v0.1.0 are
-by the surface alone. Born-digital maps do much
+A section's placement passes when its surface matches 3DEP closely, and
+needs review when it matches well enough to be worth a person's look. Since
+v0.2.0 a section passes only if its geology passes too: a legend read, at
+least three quarters of the section named with its units, and no colours
+that contradict the names ([`SPEC.md`](SPEC.md) §10.3). Of the 63 placed
+true, 38 pass that way; v0.1.0 counted passes by the surface alone. Born-digital maps do much
 better than these averages and old scans worse. The baseline documents
 ([`docs/baselines/`](docs/baselines/)) list every section and why each
 failure failed; [`FAILED_SECTIONS.md`](FAILED_SECTIONS.md) and
 [`DATA_QUALITY.md`](DATA_QUALITY.md) keep the current account.
 We would rather publish these numbers than a demo that hides them.
 
-The current release holds 334 sections from 147 USGS maps (183 pass,
-151 review). Another 29 from state survey maps are extracted and held
-back (see below).
+The current release holds 343 sections from 147 USGS maps (93 pass,
+250 review; 334 and 183 pass by the surface alone in v0.1.0). Another 29
+from state survey maps are extracted and held back (see below).
 
 ## What is out there
 
