@@ -8,6 +8,8 @@ its threshold and a file of cases with known answers it is tested on
   or a stratigraphic column, a well log, a map, a legend (`is_section`).
 - `plates`: what a plate is (a map, a plan, sections, columns and logs, a
   diagram, text) and whether sections are drawn on it (`plate_kind`).
+- `lines`: whether a straight line on a map is a section's line, lettered
+  at its ends (`is_line`).
 
 **drawing.** Coloured, patterned (black and white, each unit in a fill
 pattern of its own), drawn with form lines (black and white, dashes
@@ -33,8 +35,8 @@ Optional. Settings (environment):
   "off". Default: "clef" when Cloudflare credentials are set, else "off";
   off, the pipeline decides as it did without it.
 - BSGX_CLASSIFIER_MODEL: the Clef model (default "clef-2").
-- BSGX_CLASSIFIER_USES: which uses are asked, comma-separated (default all of
-  USES).
+- BSGX_CLASSIFIER_USES: which uses are asked, comma-separated (default
+  DEFAULT_USES: all but `lines`).
 - CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN: a token with Workers AI
   permission. CLOUDFLARE_API_TOKEN=wrangler takes the login of Wrangler,
   Cloudflare's command line (run `wrangler whoami` to refresh it).
@@ -46,6 +48,7 @@ scales larger images down, and a pattern's stipple goes with it).
 """
 
 import base64
+import concurrent.futures
 import fcntl
 import hashlib
 import json
@@ -70,8 +73,11 @@ ACCOUNT = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
 BACKEND = os.environ.get("BSGX_CLASSIFIER") or ("clef" if _TOKEN_ENV and ACCOUNT else "off")
 MODEL = os.environ.get("BSGX_CLASSIFIER_MODEL") or "clef-2"
 READER = f"cloudflare:{MODEL}"
-USES = ("drawing", "sections", "plates")
-ON = {u.strip() for u in (os.environ.get("BSGX_CLASSIFIER_USES") or ",".join(USES)).split(",") if u.strip()}
+USES = ("drawing", "sections", "plates", "lines")
+# `lines` is asked only when named: it gained no section where tried (PLAN.md,
+# 2026-12-12) and adds minutes to a map of many sections with no line.
+DEFAULT_USES = ("drawing", "sections", "plates")
+ON = {u.strip() for u in (os.environ.get("BSGX_CLASSIFIER_USES") or ",".join(DEFAULT_USES)).split(",") if u.strip()}
 PATTERNED_AT = 0.8          # the probability of "patterned" at which a section is read as patterned
 DPI = 150
 PIECE_PX = 1.0e6            # Clef reads an image at about a megapixel
@@ -322,4 +328,103 @@ def plate_kind(page: pymupdf.Page, log=print) -> dict | None:
         return None
     return {"kind": answers["kind"].get("choice"), "probabilities": _probabilities(answers["kind"]),
             "drawn": _probabilities(answers["drawn"]).get("yes", 1.0), "reader": READER}
+
+
+# **lines.** A section whose line no method finds (no letters read on the map,
+# or more than one straight line of its length) had none: 180 sections, the
+# largest loss. The straight lines of its length on a map are each shown to
+# the decision model, marked by guides along both sides, with its two ends
+# close up, and the one it is sure is the section's (lettered A and A′ at its
+# ends) is taken, if the ground confirms it (check.WEAK_LINES). It tells true
+# lines from others well (true 0.68 to 0.99, others 0.77 at most, on 61), but
+# rechecked on the core set and 28 maps with sections with no line it gained
+# none (2026-12-12): of 129 such sections, 45 had a line found on a plate with
+# no map face to place it by, 43 a line the ground rejected, 41 none, and
+# where it took one the ground rejected it or the length rule took it anyway.
+def line_question(letter: str) -> dict:
+    return {
+        "is_line": {
+            "type": "choice",
+            "instructions": f"On this geologic map, the magenta guides run along both sides of one line (the first "
+                            f"image; the other two are its two ends, close up). Is that line the line of geologic "
+                            f"cross section {letter}-{letter}′: a straight line drawn on the map with the letter "
+                            f"{letter} at one end and {letter}′ ({letter} prime) at the other?",
+            "criteria": {
+                "yes": f"It is the line of section {letter}-{letter}′, lettered {letter} at one end and {letter}′ at "
+                       f"the other (the letters may be small, rotated or in a circle).",
+                "no": f"It is another line: a different section's line, a fault, a contact, a road, a grid line, a "
+                      f"border or something else, or its ends carry no {letter} and {letter}′."}},
+        "what": {
+            "type": "choice",
+            "instructions": "What is the line between the magenta guides?",
+            "criteria": {"section": "A line of cross section, with letters at its ends.", "fault": "A fault.",
+                         "contact": "A geologic contact.", "road": "A road, railway or trail.",
+                         "grid": "A grid, township or graticule line, or a map border or neatline.",
+                         "other": "Something else: a stream, a power line, a leader, a frame of a figure, part of "
+                                  "the legend."}}}
+
+
+LINE_TOL = 0.15             # the straight lines within this share of the section's length are candidates
+LINE_MAX = 8                # of them, the nearest its length, a plate
+LINE_AT = 0.9               # a candidate this sure is taken ...
+LINE_MARGIN = 0.3           # ... unless another line comes within this of it
+LINE_STATE = ("The images come from one scanned or printed geologic map sheet: an overview of one line marked by "
+              "magenta guides along both sides, then close-ups of its two ends.")
+
+
+def line_crops(page: pymupdf.Page, a, b) -> list[bytes]:
+    """The line from a to b (page points) with magenta guides along both
+    sides: an overview of about a megapixel and its two ends close up."""
+    a, b = np.array(a, float), np.array(b, float)
+    d = b - a
+    u = d / np.hypot(*d)
+    n = np.array([-u[1], u[0]])
+
+    def shot(rect: pymupdf.Rect, dpi: int) -> bytes:
+        rect = rect & page.rect
+        img = render(page, dpi, clip=rect).copy()
+        s = dpi / 72.0
+        off = 0.09 * 72.0
+        for sgn in (1, -1):
+            p0 = (a + sgn * off * n - [rect.x0, rect.y0]) * s
+            p1 = (b + sgn * off * n - [rect.x0, rect.y0]) * s
+            cv2.line(img, tuple(int(v) for v in p0), tuple(int(v) for v in p1), (230, 0, 200),
+                     max(1, int(dpi / 75)), cv2.LINE_AA)
+        ok, buf = cv2.imencode(".jpg", cv2.cvtColor(img, cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 88])
+        return buf.tobytes()
+
+    m, e = 0.8 * 72.0, 0.7 * 72.0
+    over = pymupdf.Rect(min(a[0], b[0]) - m, min(a[1], b[1]) - m, max(a[0], b[0]) + m, max(a[1], b[1]) + m)
+    w, h = over.width / 72, over.height / 72
+    dpi = max(40, min(150, int(math.sqrt(1.0e6 / (w * h)))))
+    return [shot(over, dpi)] + [shot(pymupdf.Rect(p[0] - e, p[1] - e, p[0] + e, p[1] + e), 200) for p in (a, b)]
+
+
+def _line_answer(answers: dict | None) -> dict | None:
+    if not answers:
+        return None
+    return {"p": _probabilities(answers["is_line"]).get("yes", 0.0), "what": answers["what"].get("choice"),
+            "reader": READER}
+
+
+def is_line(page: pymupdf.Page, a, b, letter: str, log=print) -> dict | None:
+    """{"p" (that it is section `letter`'s line), "what", "reader"} for the
+    straight line from a to b, or None where the classifier is off or got
+    no answer."""
+    if not available("lines"):
+        return None
+    return _line_answer(ask(line_crops(page, a, b), line_question(letter), LINE_STATE, log))
+
+
+def are_lines(page: pymupdf.Page, lines: list, letter: str, log=print) -> list[dict | None]:
+    """is_line for each of several lines (a, b) on one page: drawn one after
+    another (MuPDF is not to be shared between threads), asked side by side
+    (the time is in the calls: a section's eight candidates on each of a
+    publication's plates kept PP 152's check past 45 minutes one by one)."""
+    if not available("lines"):
+        return [None] * len(lines)
+    shots = [line_crops(page, a, b) for a, b in lines]
+    q = line_question(letter)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        return [_line_answer(r) for r in ex.map(lambda im: ask(im, q, LINE_STATE, log), shots)]
 

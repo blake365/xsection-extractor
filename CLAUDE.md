@@ -191,21 +191,26 @@ field for field (two maps tried, 2026-12-11). If the subscription's usage limit 
 stops with "vision usage limit" and records nothing for that map; run it
 again after the reset. Don't edit pipeline code while a recheck is running.
 
-Three things can be asked of a decision model (`classify.py`), optionally.
+Four things can be asked of a decision model (`classify.py`), optionally.
 What each plate is (`plates`: a map, a plan, sections, columns and logs, a
 diagram, text) and whether a section is drawn on it: no section is boxed
 by the vision model on a plate it puts under 0.1 drawn, and no other
 plate's section has its line looked for on one it puts under 0.2 a map.
 Whether a frame found as a section is one at all (`sections`): a frame it
 puts under 0.25 a section (a piece of the map face, a scale bar, a column)
-is dropped before its line is looked for, and the log says so. And what
-kind of drawing a scanned section is (`drawing`: coloured, patterned, form
+is dropped before its line is looked for, and the log says so. Which of
+the straight lines of a section's length on a map is its line (`lines`,
+asked only when named in `BSGX_CLASSIFIER_USES`: it gained no section
+where tried), where no other method found one: each is shown with guides
+along it and its ends close up, and one it puts at 0.9 or more, with no
+other within 0.3 of it, is taken, kept only where the ground confirms it
+like a line found by its length (`clef_line`). And what kind of drawing a scanned section is (`drawing`: coloured, patterned, form
 lines or a plain line drawing): a section it calls patterned (0.8 or more)
 is read by its patterns' textures (`regions.texture_regions`), every other
 one as without it. `BSGX_CLASSIFIER` picks `clef` (Cloudflare Workers AI),
 `cache` (cached replies only) or `off`; it is `clef` when
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set and `off`
-otherwise. `BSGX_CLASSIFIER_USES` picks the uses asked (default all three),
+otherwise. `BSGX_CLASSIFIER_USES` picks the uses asked (default all but `lines`),
 `BSGX_CLASSIFIER_MODEL` the model (default `clef-2`);
 `CLOUDFLARE_API_TOKEN=wrangler` takes Wrangler's login. Each use is tried on
 cases of known answer (`sources/decisions/<use>.json`, `tools/decisions.py`)
@@ -279,7 +284,8 @@ numbers. Look at the plot.
    each plate is, before steps 3 and 4 look at it (no vision boxing where no
    section is drawn, no line search on what is no map); whether a frame
    found in step 3 is a section at all (dropped where it is sure it is not);
-   and what kind of drawing a scanned section is; a patterned one is read by
+   which straight line on a map is a section's line, where step 3 found
+   none (only when asked); and what kind of drawing a scanned section is; a patterned one is read by
    texture, not by its drawn lines (`regions.texture_regions`).
 9. `geology.py`: the geology's grade (pass, review, fail) from the legend,
    the share of the section named with a legend unit, symbols the legend

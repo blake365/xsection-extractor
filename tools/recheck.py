@@ -24,7 +24,9 @@ time, then compares every section's record with what it was before: QA
 status, fit, polygons, share of area with a unit, units, faults, and where
 the map says it lies along its line (`map_match`). A change
 anywhere in the pipeline is scored on all maps, passing ones included (three
-of the regressions caught on 2026-12-07 were on maps that passed).
+of the regressions caught on 2026-12-07 were on maps that passed). The list
+is kept with the run's logs (`cache/recheck/<time>/changes.txt`), with the
+records as they were before (`before.json`).
 
 Each check uses one core, and from under 1 GB to 5 GB at its peak (large
 scans: I-2088). Measured on 28 maps with the default 5 workers: 6.3 min
@@ -228,18 +230,23 @@ def main() -> None:
     wall = time.time() - start
 
     after = snapshot(db.connect(), ids)
-    changed = 0
+    # what moved, printed and kept with the logs (changes.txt), and the records
+    # as they were before (before.json), for when the printout is cut short
+    (log_dir / "before.json").write_text(json.dumps(before, indent=0, default=str))
+    lines = []
     for key in sorted(set(before) | set(after)):
         x, y = before.get(key), after.get(key)
         if x is None or y is None:
             one = x or y
-            print(f"{key:16} {one['series'][:26]:26} {'gone' if y is None else 'new'}: {one['status']}")
-            changed += 1
+            lines.append(f"{key:16} {one['series'][:26]:26} {'gone' if y is None else 'new'}: {one['status']}")
             continue
         diff = [f"{f} {x[f]} -> {y[f]}" for f in FIELDS if x[f] != y[f]]
         if diff:
-            changed += 1
-            print(f"{key:16} {x['series'][:26]:26} " + "; ".join(diff))
+            lines.append(f"{key:16} {x['series'][:26]:26} " + "; ".join(diff))
+    changed = len(lines)
+    for line in lines:
+        print(line)
+    (log_dir / "changes.txt").write_text("\n".join(lines) + ("\n" if lines else ""))
     counts = {}
     for v in after.values():
         counts[v["status"]] = counts.get(v["status"], 0) + 1

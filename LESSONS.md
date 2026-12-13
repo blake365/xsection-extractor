@@ -1157,3 +1157,10 @@
   does, recheck the maps with it off, then on: the second run's lines are
   its own. `tools/recheck.py` keeps each map's log under
   `cache/recheck/<time>/`.
+- **Count what blocks a result before building what should unblock it.**
+  A decision model that told section lines from other lines with no false
+  answer on 61 gained no section: the sections with no line lacked a map
+  face to place a found line by (45 of 129), or the ground rejected the
+  line (43), as often as they lacked a line (41).
+- **NumPy 2 has no `np.cross` of 2-D vectors**; it raises. Write the
+  determinant.

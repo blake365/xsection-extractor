@@ -12,6 +12,9 @@ A frame no record keeps (one `check` now drops) is given by "frame_pt",
 "sha16" and "page". A plate's case has "sha16" and "page" and no label, and
 may say what else is known of it ("drawn": whether a section is drawn on
 it).
+A line's case has "sha16", "page", "line" (its two ends in page points, as
+`check` loads the plate) and "letter", and "answer" yes or no: whether it
+is that section's line.
 The frame is drawn on the plate the section was found on, turned where it
 was; "rotation" (0, 90, 270) draws it on the plate turned that way instead,
 which makes a case of what lies there (a column, a map) where the pipeline
@@ -54,6 +57,8 @@ USES = {
                                               "patterned", classify.PATTERNED_AT, True)]),
     "sections": (classify.is_section, [check("answer", lambda a: a["what"], lambda a: a["probabilities"].get("section", 0.0),
                                              "section", classify.NOT_SECTION_AT, False)]),
+    "lines": (classify.is_line, [check("answer", lambda a: "yes" if a["p"] >= 0.5 else "no", lambda a: a["p"],
+                                       "yes", classify.LINE_AT, True)]),
     "plates": (classify.plate_kind, [
         check("answer", lambda a: a["kind"], lambda a: a["probabilities"].get("map", 0.0),
               "map", classify.PLATE_NOT_MAP_AT, False),
@@ -67,6 +72,17 @@ def plate_of(conn, case: dict):
         if sha.startswith(case["sha16"]):
             return pymupdf.open(pdf)[case["page"]]
     return None
+
+
+def loaded_page(conn, case: dict, plates: dict):
+    """The case's plate as `check` loads it (a scan re-laid at real size)."""
+    nid = case["ngmdb_id"]
+    if nid not in plates:
+        m = conn.execute("SELECT * FROM maps WHERE ngmdb_id = ?", (nid,)).fetchone()
+        plates[nid] = load_plates(conn, nid, {k: m[k] for k in ("north", "south", "east", "west")}, m["scale"],
+                                  log=lambda *a: None)
+    pl = next((p for p in plates[nid] if p.sha.startswith(case["sha16"]) and p.number == case["page"]), None)
+    return pl.page if pl else None
 
 
 def frame_of(conn, case: dict, plates: dict):
@@ -105,7 +121,10 @@ def run(use: str) -> None:
     acts = "; ".join(f"{c['option']} {'≥' if c['over'] else '<'} {c['threshold']}" for c in checks)
     print(f"== {use}: {len(cases)} cases; acts on {acts} ({classify.READER})")
     for c in cases:
-        if "label" in c:
+        if "line" in c:
+            page = loaded_page(conn, c, plates)
+            args, name = (page, c["line"][0], c["line"][1], c["letter"]), f"{c['letter']} p{c['page'] + 1}"
+        elif "label" in c:
             page, frame = frame_of(conn, c, plates)
             args, name = (page, frame), f"{c['label']}" + (f" r{c['rotation']}" if "rotation" in c else "")
         else:

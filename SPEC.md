@@ -608,8 +608,11 @@ to tell them apart (open question, §15).
 with OCR'd end letters`, `line traced between end letters read by a vision
 model`, `straight line between end letters read by a vision model` (the
 letters are the section's length apart, within 5%, and the drawn line
-between them couldn't be followed), `line of section length`, `label
-positions`, `folio strip on map face`, `ruled folio section between margin
+between them couldn't be followed), `line of section length chosen by a
+decision model` (of the straight lines of the section's length on the map,
+the one a decision model is sure is lettered as the section's, where no
+other line comes near it; kept only where the ground confirms it), `line
+of section length`, `label positions`, `folio strip on map face`, `ruled folio section between margin
 letters` (a folio section ruled on a sheet of its own with no map under it:
 its line runs between the two single letters a vision model read in the
 margins of the folio's map, not along the rule it is drawn under), each

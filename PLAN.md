@@ -3122,3 +3122,46 @@ seven blocks, 100% named, a third of it contradicted by colour, columns
 running to the base; read as now, 58 slivers, 18% named. Neither reads its
 stipple densities as units. That is a polygon problem (VECTORIZING.md),
 seen on one section so far; how many others are drawn so is not known.
+
+### 2026-12-12 (night, last): a section's line chosen by the decision model, tried; off unless asked for
+
+- **`lines`** (`classify.is_line`, `check.clef_line`): where no method finds
+  a section's line, the straight lines of its length on each map plate
+  (within 15%, eight a plate) are shown to Clef one by one, marked by
+  magenta guides along both sides, with close-ups of its two ends, and it
+  is asked whether this is section A–A′'s line, lettered A and A′ at its
+  ends. One at 0.9 or more, with no other line within 0.3 of it (the same
+  line found twice counts once), is taken (`clef_line`, "line of section
+  length chosen by a decision model" in a release), turned end for end by
+  the ground and kept only where the ground confirms it, as a line found by
+  its length is.
+- **It knows a section's line when it sees one.** On 61 lines of known
+  answer from 14 passing sections (`sources/decisions/lines.json`): true
+  lines 0.68 to 0.99, eleven of fourteen at 0.9 or more; other straight
+  lines of the same length 0.77 at most. The straight-line finder is the
+  weaker half: it missed the true line on 7 of 12 maps tried.
+- **It gained nothing.** Of 40 sections with no line, 9 had a candidate at
+  0.9 or more. Rechecked (the core set and those 28 maps): it took five
+  lines; the ground rejected three (PP 235 F r 0.96 but 450 m along,
+  OF-76-527 B r 0.83, Bulletin 1181-B B r 0.52), OF-75-625 H's lay on a site
+  plan with no map face, and OF-96-537 A's was the one line of its length,
+  which the length rule takes anyway. Against the same maps with it off, no
+  record moved; PP 152 took 32 minutes with it (the calls side by side)
+  against 24 without, and past the recheck's 45 minutes one at a time.
+- **What does keep those sections from a line**, in those maps' logs: of
+  129 sections with none, 45 had a line found (by the vision model's
+  letters or by Clef) on a plate with no map face to place it by, 43 a
+  line the ground rejected, and 41 none at all. Choosing among lines can
+  only reach the last, and only where the true line is among those found.
+- So `lines` is built, tested and off: `BSGX_CLASSIFIER_USES` must name it
+  (default `drawing,sections,plates`).
+- `tools/recheck.py` keeps its list of what moved, and the records as they
+  were, with the run's logs (`changes.txt`, `before.json`): a list cut
+  short in the printout could not be had again.
+- 817 records: 109 pass, 276 review, 166 fail, 266 untraced.
+
+Next, Blake's to choose: placing the plates where lines are found and no
+map face is (45 of the 129: mine and site plans, maps of irregular areas,
+faces at an unexpected size), or why the ground rejects lines that look
+right (PP 235 F, 450 m along at r 0.96); or the full recheck and the
+release.

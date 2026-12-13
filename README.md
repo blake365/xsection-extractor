@@ -223,8 +223,10 @@ scale bar; and recognises black-and-white sections whose units are told
 apart by fill patterns, which are then read by their patterns: set `CLOUDFLARE_ACCOUNT_ID`
 and `CLOUDFLARE_API_TOKEN` (a token with Workers AI permission),
 `BSGX_CLASSIFIER_MODEL` to choose the model (default `clef-2`), and
-`BSGX_CLASSIFIER_USES` to ask only some of its questions (`plates`,
-`sections`, `drawing`; default all). Without them, or with
+`BSGX_CLASSIFIER_USES` to choose its questions (`plates`, `sections`,
+`drawing`, and `lines`, which picks a section's line among the straight
+lines of its length and is asked only when named; default the first
+three). Without them, or with
 `BSGX_CLASSIFIER=off`, every plate is searched, every frame is kept and
 patterned sections are read as other black-and-white drawings are.
 

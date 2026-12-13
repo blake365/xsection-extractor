@@ -38,7 +38,7 @@ from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, rectify,
                     strip_units)
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
-from .labels import length_only_trace, line_first_trace, section_end_letters  # noqa: E402
+from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import caches, classify, geology, mapmatch, namecheck, review  # noqa: E402
 from .vtrace import FRAMES_CLOSER_DPI, extend_line, margin_letters, section_frames, vision_trace  # noqa: E402
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
@@ -322,6 +322,40 @@ class Plate:
         self.drawings = page_drawings(page) if self.drawings is not None else None
         self.orig_page, self.page, self._doc, self.scale = src, page, doc, k
         self.prof = self.prof | {"page_scale": round(k, 4)}
+
+
+def _same_line(p, q, tol: float = 0.15 * IN) -> bool:
+    """Two straight lines (end, end) that are one drawn line found twice:
+    the shorter's ends on the longer's course, and most of it alongside."""
+    (a, b), (c, d) = sorted((p, q), key=lambda l: -np.hypot(*(np.subtract(l[1], l[0]))))
+    a, b, c, d = (np.asarray(v, float) for v in (a, b, c, d))
+    u = (b - a) / np.hypot(*(b - a))
+    off = [abs(u[0] * (v - a)[1] - u[1] * (v - a)[0]) for v in (c, d)]
+    t = sorted(float(u @ (v - a)) for v in (c, d))
+    overlap = min(t[1], np.hypot(*(b - a))) - max(t[0], 0.0)
+    return max(off) < tol and overlap > 0.5 * (t[1] - t[0])
+
+
+def clef_line(pl: Plate, length_pt: float, letter: str, exclude: list, log=print) -> tuple[list, dict] | None:
+    """The straight line of the section's length on a plate that the decision
+    model is sure is its line (classify.is_line), when no other line of that
+    length is near as sure: (points, evidence) or None."""
+    cands = straight_lines(pl.page, length_pt, exclude=exclude, tol=classify.LINE_TOL)[:classify.LINE_MAX]
+    answers = classify.are_lines(pl.page, [(a, b) for a, b, _ in cands], letter, log)
+    scored = [(r["p"], (list(map(float, a)), list(map(float, b))), length, r)
+              for (a, b, length), r in zip(cands, answers) if r]
+    scored.sort(key=lambda x: -x[0])
+    if not scored or scored[0][0] < classify.LINE_AT:
+        return None
+    best = scored[0]
+    rivals = [x for x in scored[1:] if x[0] >= best[0] - classify.LINE_MARGIN and not _same_line(best[1], x[1])]
+    if rivals:
+        log(f"  {letter}: {len(rivals) + 1} lines of its length on {pl.name} the decision model calls its line "
+            f"({', '.join(f'{x[0]:.2f}' for x in [best] + rivals)}); none taken")
+        return None
+    return [best[1][0], best[1][1]], {"p": best[0], "what": best[3]["what"], "candidates": len(scored),
+                                      "next": round(scored[1][0], 3) if len(scored) > 1 else None,
+                                      "length_vs_section": round(best[2] / length_pt, 3), "reader": best[3]["reader"]}
 
 
 def _none_drawn(pl: Plate) -> bool:
@@ -744,7 +778,8 @@ def _unplaceable(conn: sqlite3.Connection, ngmdb_id: int, m, plates_tried: list[
 # a line between OCR letters failed 31 times in 31; the fails were sections
 # with a wrong line, where "no line" is the truth and tells a reviewer so.
 WEAK_LINES = {"line_length": "the one straight line of its length on the map",
-              "labels": "a straight line between two letters read by OCR"}
+              "labels": "a straight line between two letters read by OCR",
+              "clef_line": "the straight line of its length the decision model took for its line"}
 WEAK_LINE_R = 0.9     # a review on such a line needs this shape match where it fits best
 
 
@@ -1540,6 +1575,16 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                             pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
                             trace = (cand, pts, "vision_letters" if hit[1].get("letters_only") else "vision_labels", hit[1])
                             break
+                if not trace and classify.available("lines"):
+                    # The straight lines of its length, each shown to the decision
+                    # model; the one it is sure is the section's (classify.is_line).
+                    for cand in printed:
+                        hit = clef_line(cand, Lp, letter, printed_frames(found, cand), log)
+                        if hit:
+                            log(f"  {letter}: the decision model takes a line of its length on {cand.name} for its "
+                                f"line ({hit[1]['p']:.2f}, of {hit[1]['candidates']})")
+                            trace = (cand, hit[0], "clef_line", hit[1])
+                            break
                 if trace:
                     break
             printed = first + others
@@ -1718,7 +1763,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         # (found from its axes; a targeted read can miss a prime): no
         # direction, so the ground picks the orientation.
         # (a reviewer's line runs from the drawing's left end to its right)
-        undirected = not placed and (tmethod.startswith("line_length") or s.get("label_source") != "labels")
+        undirected = not placed and (tmethod.startswith(("line_length", "clef_line")) or s.get("label_source") != "labels")
         part = None
         while True:
             if placed:
