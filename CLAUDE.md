@@ -78,6 +78,7 @@ uv run python tools/polygon_benchmark.py     # score the scan path's polygons ag
 uv run python tools/line_offsets.py          # where the along-line offsets come from: one shift per map, line length, bias
 uv run python tools/map_match.py             # what the map says about where each section lies along its line
 uv run python tools/name_check.py            # unit names against the legend's colours and the map: names to look at
+uv run python tools/decisions.py [sections]  # each use of the decision model on cases of known answer (sources/decisions/)
 uv run python tools/caches.py export         # the public maps' OCR and vision readings, for others to check them the same way
 uv run python tools/caches.py import F.zip   # take such a pack in (CONTRIBUTING.md)
 ```
@@ -190,18 +191,25 @@ field for field (two maps tried, 2026-12-11). If the subscription's usage limit 
 stops with "vision usage limit" and records nothing for that map; run it
 again after the reset. Don't edit pipeline code while a recheck is running.
 
-What kind of drawing a scanned section is (coloured, patterned or a plain
-line drawing) can be asked of a decision model (`classify.py`), optionally:
-a section it calls patterned (0.8 or more) is read by its patterns'
-textures (`regions.texture_regions`), every other one as without it.
-`BSGX_CLASSIFIER` picks `clef` (Cloudflare Workers AI), `cache` (cached
-replies only) or `off`; it is `clef` when `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` are set and `off` otherwise. `BSGX_CLASSIFIER_MODEL`
-picks the model (default `clef-2`); `CLOUDFLARE_API_TOKEN=wrangler` takes
-Wrangler's login. Replies are cached under `cache/classify/` and packed for
+Two things can be asked of a decision model (`classify.py`), optionally.
+Whether a frame found as a section is one at all (`sections`): a frame it
+puts under 0.25 a section (a piece of the map face, a scale bar, a column)
+is dropped before its line is looked for, and the log says so. And what
+kind of drawing a scanned section is (`drawing`: coloured, patterned, form
+lines or a plain line drawing): a section it calls patterned (0.8 or more)
+is read by its patterns' textures (`regions.texture_regions`), every other
+one as without it. `BSGX_CLASSIFIER` picks `clef` (Cloudflare Workers AI),
+`cache` (cached replies only) or `off`; it is `clef` when
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set and `off`
+otherwise. `BSGX_CLASSIFIER_USES` picks the uses asked (default both),
+`BSGX_CLASSIFIER_MODEL` the model (default `clef-2`);
+`CLOUDFLARE_API_TOKEN=wrangler` takes Wrangler's login. Each use is tried on
+cases of known answer (`sources/decisions/<use>.json`, `tools/decisions.py`)
+before it is switched on and whenever its question, its threshold or the
+model changes. Replies are cached under `cache/classify/` and packed for
 reviewers with the vision model's. Records say what it answered
-(`section.drawing`), and a section read by its patterns is `pattern
-segmentation` in a release (SPEC.md §10.1).
+(`section.figure`, `section.drawing`), and a section read by its patterns
+is `pattern segmentation` in a release (SPEC.md §10.1).
 
 There is no test suite. Correctness is checked against the ground: `check`
 writes a QA plot (`~/bsg-cross/out/<ngmdb_id>/<sha16>/<label>.png`) of the
@@ -263,9 +271,10 @@ numbers. Look at the plot.
 7. `namecheck.py`: each named polygon's colour against the legend's, and the
    map's colour along the line as a vote for the polygon at the surface.
    Written to the record as `name_check`; it renames nothing.
-8. `classify.py` (optional): what kind of drawing a scanned section is, asked
-   of Cloudflare's Clef; a patterned one is read by texture, not by its
-   drawn lines (`regions.texture_regions`).
+8. `classify.py` (optional): decisions asked of Cloudflare's Clef. Whether
+   a frame found in step 3 is a section at all (dropped where it is sure it
+   is not), and what kind of drawing a scanned section is; a patterned one
+   is read by texture, not by its drawn lines (`regions.texture_regions`).
 9. `geology.py`: the geology's grade (pass, review, fail) from the legend,
    the share of the section named with a legend unit, symbols the legend
    lacks, colours against names and how much of the line has a body. A

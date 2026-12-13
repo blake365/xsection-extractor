@@ -1132,3 +1132,19 @@
   only when Wrangler runs, and checks running side by side renewed it over
   each other: 38 of 189 calls were refused one run and every new call the
   next. Fine for trying things; a pipeline wants an API token.
+- **A frame found on a turned plate is in the turned page's coordinates.**
+  Drawn on the plate as printed it is some other piece of the sheet: a scan
+  of every section's frame read Map 181's and Map 240's sections as a
+  stratigraphic column and a map face, and four passes looked like false
+  frames. Draw it on `rotated_plate(pl, record["plate"]["rotation"])`.
+- **A decision model's answers move with the wording of its options.**
+  Asked whether frames were sections, Clef put sections with drill holes
+  through them at 0.17 and 0.20 (well logs, it said) and a scale bar with a
+  note at 0.78 (a section). With wells and drill holes named among what a
+  section shows, logs "on their own" and a blank-paper answer of its own,
+  they were 0.69, 0.75 and 0.08. Try the wording on known cases before a
+  threshold is set (`tools/decisions.py`).
+- **Wrangler hands back a token the API has stopped taking.** At its
+  expiry the token was refused while `wrangler whoami`, by Wrangler's own
+  clock, still had it current and renewed nothing; a minute later it did.
+  A refused call waits and asks again once.

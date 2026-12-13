@@ -1285,6 +1285,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     # A map NGMDB lists with a section, on which none is found, is looked at
     # again at twice the size (SIM 3073: one section an inch high on a sheet
     # 44 in wide, passed over at 45 dpi).
+    not_sections: list[str] = []   # frames the decision model says are no section
     for closer in (False, True):
         if closer:
             log("no section found on any plate; looking again at twice the size")
@@ -1330,6 +1331,22 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                         (s["label"] in own_letters or any(o["label"] == s["label"] for o in kept)):
                     log(f"  {pl.name}: a located drawing read as a second {s['label']}; dropped")
                     continue
+                kept.append(s)
+            secs = kept
+            # A frame that is not a section at all (a piece of the map face, a
+            # scale bar under the explanation), where a decision model is set up
+            # (classify.py): dropped before its line is looked for, and what the
+            # model called each kept one goes in its record.
+            kept = []
+            for s in secs:
+                fig = classify.is_section(pl.page, pymupdf.Rect(s["frame_pt"]), log)
+                if fig and not fig["section"]:
+                    log(f"  {pl.name}: the frame found as {s['label']} is not a section "
+                        f"({fig['what']} {fig['probabilities'].get(fig['what'], 0):.2f}, {fig['reader']}); dropped")
+                    not_sections.append(f"{s['label']} on {pl.name} ({fig['what']})")
+                    continue
+                if fig:
+                    s["figure"] = fig
                 kept.append(s)
             secs = kept
             for s in secs:
@@ -1921,6 +1938,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         note = None
         if not records and faceless and not any(faces.values()) and m["scale"] <= UNPLACEABLE_SCALE:
             note = _unplaceable(conn, ngmdb_id, m, sorted(faceless), len(plates), log)
+        elif not records and not found and not_sections:
+            note = (f"no section: every frame found as one is, by the decision model, something else: "
+                    f"{', '.join(dict.fromkeys(not_sections))}")
         conn.execute("UPDATE checks SET finished_at = datetime('now'), note = ? WHERE ngmdb_id = ?", (note, ngmdb_id))
         conn.commit()
         caches.write(ngmdb_id)

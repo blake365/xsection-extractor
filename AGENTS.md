@@ -60,7 +60,7 @@ These hold for every agent, whoever it works for.
 5. **Data stays out of the repository.** Sheets, caches, records, plots and
    the database live in `~/bsg-cross/` (or `$BSGX_HOME`). Secrets
    (`OPENROUTER_API_KEY`, `CLOUDFLARE_API_TOKEN`) go in the environment or
-   an ignored `.env`. The drawing classifier (`classify.py`) is off without
+   an ignored `.env`. The decision model (`classify.py`) is off without
    Cloudflare credentials; `BSGX_CLASSIFIER=cache` answers from a pack.
 6. **Generated files are not edited by hand**: `CENSUS.md` and `census/`
    (`tools/census.py`), `sources/recheck_core.json` (`tools/recheck.py

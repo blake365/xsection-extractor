@@ -2997,3 +2997,48 @@ on for every run and release; the other decisions it could take (plates
 sorted, sections checked, review order, faults, labels on leaders, a
 section's line among candidates), through one decision client and a test
 file of known answers for each.
+
+### 2026-12-12 (late night): the decision model checks that a frame is a section; one client for its uses
+
+- **One decision client** (`classify.py`): a use is a question, a
+  threshold and a file of cases with known answers
+  (`sources/decisions/<use>.json`), tried by `tools/decisions.py` before it
+  is switched on. `BSGX_CLASSIFIER_USES` picks the uses asked (`drawing`,
+  `sections`; default both). Answers cached by images, question and model.
+- **`sections`: is a frame found as a section one at all?** Asked of all
+  706 framed sections (folio strips aside). Two are not: PP 344-D B, a
+  piece of the map face its township grid made a scale for, and PP 1424-A
+  B, a scale bar and a note under the explanation, between two sections'
+  sea-level marks. Clef-2 put them at 0.003 and 0.08 a section; every other
+  frame at 0.62 or more (the least sure PP 152 K, Bulletin 969-F's mine
+  section D, OF-75-625 R with its wells). Under 0.25 a frame is dropped
+  before its line is looked for, the log saying so; each kept section has
+  the answer in its record (`section.figure`).
+- **The wording decided it, not the threshold.** First asked without a
+  blank-paper answer and without wells and drill holes among what a section
+  shows, Clef called the scale bar a section (0.78) and two sections drawn
+  with drill holes logs (OF-75-625 R 0.17, PP 526-A B 0.20): no threshold
+  separated them. On the 23 cases now, false frames 0.00 to 0.08, sections
+  0.64 to 0.99.
+- **Two false frames, and two sections found behind them.** The frames
+  the plan named for it (Map 169 A on its column, borehole logs) are now
+  the section on the turned plate and sections with wells; only these two
+  were false. Each had taken its letter from the real drawing: with them
+  dropped, PP 1424-A B is its hydrogeologic section, from untraced to a
+  review (r 0.86, 144 ft; 3% named), and PP 344-D B its coloured drawing in
+  place of the map face (r 0.00 to 0.74, 3,404 ft to 384 ft, 7 units), still
+  a placement fail: its top sits some 400 ft over the ground in the west.
+- A first scan drew frames found on turned plates on the plates as
+  printed, and four passes (Maps 181, 183, 240) looked like a column and a
+  map face; drawn turned, all 16 are sections at 0.98 or more (LESSONS).
+- Wrangler's token was refused at its expiry while Wrangler still had it
+  current: a refused call now waits 90 s and asks once more, and if still
+  refused the classifier asks nothing more that run.
+- **Rechecked** (core set and 4339, 16507, Clef on): those two sections
+  moved and nothing else (149 sections). 817 records: 110 pass, 275
+  review, 165 fail, 267 untraced.
+
+Next, Blake's to choose: plate sorting (what each plate of a publication
+is, before any vision call: fewer calls on PP 428 and OF-75-625, plans with
+no map recognised), then review order, faults, labels on leaders and a
+section's line among candidates.
