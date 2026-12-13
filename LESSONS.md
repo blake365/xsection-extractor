@@ -1164,3 +1164,14 @@
   line (43), as often as they lacked a line (41).
 - **NumPy 2 has no `np.cross` of 2-D vectors**; it raises. Write the
   determinant.
+- **A plate's face is found once and kept for every section on it.** A
+  plate of two maps, or one whose face was looked for around one line and
+  not found, then gave or denied the next section a face that was never
+  tried for it. A label fit made to hold one line must be checked for the
+  next.
+- **A plate at another scale changes the line's length, not its look.** A
+  line found at the section's page length on a plate fitted at another
+  scale is the section's only if the section is drawn at that scale too;
+  check it by what the section would be at that scale (its line its length,
+  its exaggeration near 1), not by the length at the map's scale, which
+  turns down every right one.

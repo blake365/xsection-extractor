@@ -663,15 +663,52 @@ def graticule_points(page: pymupdf.Page, words: list, bounds: dict, scale: int) 
                        for p, u in zip(pts, inl)]}
 
 
-def graticule_fit(words: list, scale: int, bounds: dict, cover: bool = True) -> dict | None:
+# The scales a plate of a publication may be at besides the publication's: a
+# district or a detail map, an index map. Two of them 1.4% apart (1:62,500
+# and 1:63,360) both pass the 4% test; the fit nearer its scale is kept.
+STANDARD_SCALES = (12_000, 20_000, 24_000, 31_680, 48_000, 62_500, 63_360, 96_000, 100_000, 125_000, 250_000)
+
+
+def graticule_fit(words: list, scale: int, bounds: dict, cover: bool = True, holds: list | None = None,
+                  scales: list | tuple | None = None, printed: list | tuple = ()) -> dict | None:
     """`_graticule_fit` on the plate's full labels, and only if those give no
     fit, with its minutes-only labels too. Where the full labels are enough
     the others add nothing but their own scatter: with them in, Map 180 lost
-    three passes and SIM 2997 one."""
-    return _graticule_fit(words, scale, bounds, cover, False) or _graticule_fit(words, scale, bounds, cover, True)
+    three passes and SIM 2997 one.
+
+    `scales` are other scales the plate may be at (the ones it prints, the
+    standard ones): a publication's plates are not all at its scale (Bulletin
+    1153's plate 3 is at 1:48,000 under a 1:24,000 publication, PP 478's
+    plate 2 at 1:96,000). `holds` are page points the fit is to take in (a
+    section's line): a plate can carry two maps of one area side by side,
+    labelled alike (PP 478's plate 5), and the one with more labels need not
+    be the line's. Of the fits found, the one kept holds the points, then
+    rests on most labels, then is at the map's own scale; one at another
+    scale says so (`graticule_fit.scale`). Minutes-only labels, each
+    offered as a latitude and as a longitude, are used only at the map's
+    scale and at scales the plate prints (`printed`): at an unprinted one
+    they made a fit at 1:48,000 across PP 478's two maps."""
+    best = None
+    for s in dict.fromkeys([scale] + list(printed) + list(scales or [])):
+        f = _graticule_fit(words, s, bounds, cover, False, holds) or \
+            (_graticule_fit(words, s, bounds, cover, True, holds) if s == scale or s in printed else None)
+        if not f:
+            continue
+        g = f["graticule_fit"]
+        key = (g["holds"], sum(lab["used"] for lab in g["labels"]), s == scale, abs(g["k"] - 1) < 0.02, -g["rms_pt"])
+        if best is None or key > best[0]:
+            best = (key, f, s)
+    if best is None:
+        return None
+    f, s = best[1], best[2]
+    if s != scale:
+        f["graticule_fit"]["scale"] = s
+        f["source"] += f", the plate at 1:{s:,}"
+    return f
 
 
-def _graticule_fit(words: list, scale: int, bounds: dict, cover: bool, minutes: bool) -> dict | None:
+def _graticule_fit(words: list, scale: int, bounds: dict, cover: bool, minutes: bool,
+                   holds: list | None = None) -> dict | None:
     """A map face from every latitude and longitude label on a plate, wherever
     it is printed: along a neatline, at the ragged edge of a strip of mapping,
     beside a tick inside the map.
@@ -692,7 +729,7 @@ def _graticule_fit(words: list, scale: int, bounds: dict, cover: bool, minutes: 
     squares. Labels of an index map or a figure (another scale), and misread
     ones, fall out. The fit must rest on five labels or more, two values of
     longitude and two of latitude among them, sit within 8 pt of all of them,
-    be turned under 3°, and put the page within 4% of the map's scale.
+    be turned under 1.5°, and put the page within 4% of the map's scale.
 
     Returns a face like `graticule_face`'s: `corners_pt` are where the
     corners of the bounds (widened to take in every label used, if `cover`)
@@ -760,7 +797,26 @@ def _graticule_fit(words: list, scale: int, bounds: dict, cover: bool, minutes: 
         if n < 1e-9:
             return False
         k, turn = 1 / n, math.degrees(math.atan2(sol[3], sol[2]))
-        return abs(k - 1) <= 0.04 and abs(turn) <= 3.0
+        # every fit placing a section was turned 1.25° or less (2026-12-13);
+        # SIM-2860's three wrong ones, chosen for holding their lines, 2.71°
+        return abs(k - 1) <= 0.04 and abs(turn) <= 1.5
+
+    # within the longitudes and latitudes the fit's labels span, give or take
+    # half an inch: a fit whose labels are another map's does not hold them
+    hold_pts = np.array(holds, float).reshape(-1, 2) if holds else None
+
+    def holding(sol, inl):
+        if hold_pts is None:
+            return True
+        lons, lats = V[inl & ~is_lat], V[inl & is_lat]
+        if len(set(np.round(lons, 5))) < 2 or len(set(np.round(lats, 5))) < 2:
+            return False
+        cE_, cN_, p_, q_ = sol
+        lon = (cE_ + p_ * hold_pts[:, 0] + q_ * hold_pts[:, 1]) / P_lon
+        lat = (cN_ + q_ * hold_pts[:, 0] - p_ * hold_pts[:, 1]) / P_lat
+        dlon, dlat = 0.5 * IN / P_lon, 0.5 * IN / P_lat
+        return bool(((lon >= lons.min() - dlon) & (lon <= lons.max() + dlon) &
+                     (lat >= lats.min() - dlat) & (lat <= lats.max() + dlat)).all())
 
     best = None
     combos = list(itertools.combinations(range(len(obs)), 4))
@@ -777,7 +833,7 @@ def _graticule_fit(words: list, scale: int, bounds: dict, cover: bool, minutes: 
             continue
         r = resid_pt(sol)
         inl = r < 12.0
-        key = (int(inl.sum()), -float(r[inl].sum()))
+        key = (holding(sol, inl), int(inl.sum()), -float(r[inl].sum()))
         if best is None or key > best[0]:
             best = (key, inl)
     if best is None:
@@ -818,6 +874,7 @@ def _graticule_fit(words: list, scale: int, bounds: dict, cover: bool, minutes: 
             "corners_pt": {c: [round(v, 2) for v in to_page(*ll[c])] for c in ll},
             "corners_lonlat": ll,
             "graticule_fit": {"k": round(k, 4), "turn_deg": round(math.degrees(math.atan2(q, p)), 3),
+                              "holds": holding(sol, inl),
                               "rms_pt": round(float(np.sqrt((r[inl] ** 2).mean())), 2),
                               "max_pt": round(float(r[inl].max()), 2),
                               "labels": [{"pt": [round(float(X[i]), 1), round(float(Y[i]), 1)],

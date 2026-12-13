@@ -3215,3 +3215,47 @@ publication's bounds), for the 34 on plates at another scale or with
 graticule labels; then anchors (named features, wells, the reports'
 locations) for the 26 on plans and unlabelled maps; the 42 with no true
 line are a matter of finding lines.
+
+### 2026-12-13 (later): each plate at its own scale and extent
+
+- **The label fit tries other scales** (`georef.graticule_fit`): besides
+  the map's, the scales the plate prints and the standard ones
+  (`STANDARD_SCALES`), each with the 4% test; minutes-only labels only at
+  the map's scale and printed ones (at an unprinted 1:48,000 they made a
+  fit across PP 478's two maps). A fit at another scale says so.
+- **And holds the line** (`holds`): of the fits, one within whose labelled
+  longitudes and latitudes the section's line lies is preferred. PP 478's
+  plate 5 is two maps of one area side by side, labelled alike; the one
+  with more labels was taken and none of the four lines on the other held.
+- **A fit to each line where the plate's will not do** (`check`): a plate's
+  face is kept for the next section on it; where it is a label fit that
+  does not hold this line, or no face was found for another's, this line
+  gets a fit of its own (PP 478's plates 2 and 3, Bulletin 1153's plate 3).
+- **A plate at another scale must show the section drawn true there**: a
+  line found at the section's length on the page is its line on the ground
+  only if the section is drawn at the plate's scale too; it is taken where,
+  read at that scale, the line is the section's length (15%) and the
+  heights unexaggerated (10%), and the section takes that scale. Fits that
+  would make sections 0.4 or 2.6 times exaggerated, or a line ten times
+  its length, are turned down (PP 349-D V, PP 478 B on plate 5).
+- **Label fits turned at most 1.5°** (was 3°): every fit placing a section
+  was within 1.25°; SIM-2860's three wrong ones, chosen for holding their
+  lines, were 2.71°.
+- **Rechecked** (the core set and the 37 maps, four times as the rules
+  above were found): against the start, PP 478 A and C on plate 3 from
+  fails to reviews (A r 0.14 to 0.993, 1,381 ft to 63), PP 478 A on plate 2
+  and Bulletin 1153 B and D from no line to reviews (r 0.91, 0.96, 0.97;
+  1153 drawn at its plate's 1:48,000), SIM-2860 C and OF-70-128 A from no
+  line to fails (OF-70-128 A drawn true at 1:48,000, its heights 1,000 to
+  2,000 ft under the ground); no core section moved but SIM-2880's RMSE
+  (37 to 35 ft).
+- Of the 34 sections this was for, 5 have a line now; the rest are on
+  plates whose labels make no fit (PP 367, PP 454-J, Bulletin 863), whose
+  fit is another map's or at a scale the section is not drawn at true
+  (PP 349-D V, PP 478 B), or that print no graticule (PP 349-D's 1:2,400
+  plate, PP 388-B's damsite map): anchors' work.
+- 817 records: 109 pass, 281 review, 166 fail, 261 untraced.
+
+Next, Blake's to choose: anchors (named features, wells, the reports'
+locations) for plans, unlabelled plates and the detail maps above; or the
+full recheck and the release.

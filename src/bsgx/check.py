@@ -51,6 +51,7 @@ from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
                      graticule_face, graticule_frame, graticule_points,
                      estimate_page_scale, graticule_fit, map_face, raster_face, snap_bounds, stroke_face,
+                     STANDARD_SCALES,
                      to_nad83)
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
@@ -602,25 +603,56 @@ def _face(pl: Plate, bounds: dict, scale: int, exclude: list, inside: list | Non
     return _with_size_check(face, bounds, scale)
 
 
-def _label_face(pl: Plate, bounds: dict, scale: int, vision: bool = True) -> dict | None:
+_RATIO = re.compile(r"\b1\s?:\s?(\d{1,3}(?:[ ,.]?\d{3})+)\b")
+
+
+def printed_scales(pl: Plate) -> list[int]:
+    """The scales a plate prints ("1:48,000", "SCALE 1:62 500")."""
+    printed = {int(re.sub(r"\D", "", v)) for v in _RATIO.findall(" ".join(w[4] for w in pl.words))}
+    return sorted(p for p in printed if 1000 <= p <= 5_000_000)
+
+
+def _label_face(pl: Plate, bounds: dict, scale: int, vision: bool = True, holds: list | None = None) -> dict | None:
     """A face fitted to the plate's latitude and longitude labels
     (`georef.graticule_fit`): the labels its own words give, and on a scan,
-    if those don't make a fit and `vision` allows, the ones a vision model
-    reads as well."""
-    face = graticule_fit(pl.words, scale, bounds)
-    if not face and vision and pl.prof["kind"] != "vector":
+    if those don't make a fit that holds `holds` (the section's line) and
+    `vision` allows, the ones a vision model reads as well. At the map's
+    scale or another the plate prints or is likely at (the standard ones)."""
+    printed = printed_scales(pl)
+    face = graticule_fit(pl.words, scale, bounds, holds=holds, scales=STANDARD_SCALES, printed=printed)
+    if (not face or not face["graticule_fit"]["holds"]) and vision and pl.prof["kind"] != "vector":
         from .vtrace import graticule_words
         src = pl.orig_page or pl.page
         f = 1.0 / pl.scale
         seen = [(w[0] * f, w[1] * f, w[2] * f, w[3] * f, w[4]) for w in graticule_words(src)]
-        face = graticule_fit(pl.words + seen, scale, bounds) if seen else None
-        if face:
+        both = graticule_fit(pl.words + seen, scale, bounds, holds=holds, scales=STANDARD_SCALES,
+                             printed=printed) if seen else None
+        if both and (not face or both["graticule_fit"]["holds"]):
+            face = both
             face["source"] += " (vision model)"
     if not face:
         return None
     ll = face["corners_lonlat"]
     box = {"west": ll["tl"][0], "east": ll["tr"][0], "north": ll["tl"][1], "south": ll["bl"][1]}
-    return _with_size_check(face, box, scale)
+    return _with_size_check(face, box, face["graticule_fit"].get("scale", scale))
+
+
+def _holds_line(face: dict, pt) -> bool:
+    """A label fit's face takes in a point: within the longitudes and
+    latitudes its labels span, give or take half an inch (as
+    `georef._graticule_fit` judges its `holds`)."""
+    used = [lab for lab in face["graticule_fit"]["labels"] if lab["used"]]
+    lons = sorted({lab["lon"] for lab in used if "lon" in lab})
+    lats = sorted({lab["lat"] for lab in used if "lat" in lab})
+    if len(lons) < 2 or len(lats) < 2:
+        return True
+    c, ll = face["corners_pt"], face["corners_lonlat"]
+    to_ll = PageToLonLat(c, None, ll)
+    lon, lat = (float(v[0]) for v in to_ll(np.array([pt[0]]), np.array([pt[1]])))
+    per_pt_lon = abs(ll["tr"][0] - ll["tl"][0]) / max(1.0, math.hypot(c["tr"][0] - c["tl"][0], c["tr"][1] - c["tl"][1]))
+    per_pt_lat = abs(ll["tl"][1] - ll["bl"][1]) / max(1.0, math.hypot(c["bl"][0] - c["tl"][0], c["bl"][1] - c["tl"][1]))
+    return (lons[0] - 0.5 * IN * per_pt_lon <= lon <= lons[-1] + 0.5 * IN * per_pt_lon and
+            lats[0] - 0.5 * IN * per_pt_lat <= lat <= lats[-1] + 0.5 * IN * per_pt_lat)
 
 
 def _edge_scale_error(face: dict, bounds: dict, scale: int) -> float:
@@ -781,6 +813,8 @@ WEAK_LINES = {"line_length": "the one straight line of its length on the map",
               "labels": "a straight line between two letters read by OCR",
               "clef_line": "the straight line of its length the decision model took for its line"}
 WEAK_LINE_R = 0.9     # a review on such a line needs this shape match where it fits best
+OTHER_SCALE_LENGTH = 0.15   # on a plate placed at another scale, a line this far off the section's length is not taken ...
+OTHER_SCALE_VE = 0.10       # ... unless the section, read at the plate's scale, is its length and this near unexaggerated
 
 
 def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s: dict, why: str | None = None,
@@ -1610,6 +1644,25 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             tpl, tpts, tmethod, tscore = trace
             key = id(tpl)
             mid = list(LineString(tpts).interpolate(0.5, normalized=True).coords[0])
+            if faces.get(key) and faces[key].get("method") == "graticule_fit" and not _holds_line(faces[key], mid):
+                # The plate's label fit was made for another section's line, on
+                # another of its maps (PP 478's plates 3 and 5 carry two, labelled
+                # alike): this line gets a fit of its own.
+                key = (id(tpl), round(mid[0]), round(mid[1]))
+            elif key in faces and faces[key] is None and not placed:
+                # No face was found for another section's line on this plate;
+                # its labels may still place this one (Bulletin 1153's plate 3:
+                # G's line held by no fit, B's and D's by one at 1:48,000).
+                key = (id(tpl), round(mid[0]), round(mid[1]))
+                if key not in faces:
+                    g = _label_face(tpl, bounds, m["scale"], holds=[mid])
+                    held = g and g["graticule_fit"]["holds"] and Polygon(
+                        [g["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(0.5 * IN).contains(Point(mid))
+                    faces[key] = g if held else None
+                    if held:
+                        f = g["graticule_fit"]
+                        log(f"  {tpl.name}: georeferenced for {letter}'s line from {g['source']} (RMS {f['rms_pt']} pt, "
+                            f"page at {f['k']:.3f}×, turned {f['turn_deg']:+.2f}°)")
             if key not in faces and placed_map and tpl.name == placed_map["plate"]:
                 # The reviewer's placement in place of the search for a face (SPEC.md §10.5).
                 faces[key] = review.placement_face(placed_map, tpl.page.rect)
@@ -1689,7 +1742,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 # (Map 180's has, on three edges, and is the better of the two).
                 weak = bool(faces[key]) and faces[key].get("method") == "content_edges" and not grat and \
                     "graticule_points" not in faces[key]
-                gfit = _label_face(tpl, bounds, m["scale"],
+                gfit = _label_face(tpl, bounds, m["scale"], holds=[mid],
                                    vision=size_err is None or size_err > POOR_FACE_SIZE_ERROR or weak)
                 if gfit and Polygon([gfit["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(
                         0.5 * IN).contains(Point(mid)):
@@ -1814,6 +1867,30 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 f"laid along the {part[0]} of it, {part[1] * whole_m:.0f} m in, where it fits the ground "
                 f"(r {part[3]:.3f} against {part[4]:.3f} over the whole line)")
         status = verdict(metrics, m["scale"])
+        other = (face.get("graticule_fit") or {}).get("scale")
+        ratio = ((sx1 - sx0) / IN * sec_scale * 0.0254) / length_m
+        if other and not placed and abs(ratio - 1) > OTHER_SCALE_LENGTH:
+            # A plate placed by its labels at another scale than the map's (its
+            # own, printed or a standard one): a line found at the section's
+            # length on the page is the section's on the ground only if the
+            # section is drawn at the plate's scale too. It is taken so where,
+            # read at that scale, the section is drawn true, its line its
+            # length and its heights unexaggerated (OF-70-128's A at 1:48,000);
+            # a scale that makes it squashed is wrong (PP 349-D's V at 1:24,000,
+            # exaggerated 0.5 times).
+            at_other, ve_other = ratio * other / sec_scale, (other / IN / 12.0) / ax.ft_per_pt
+            if not s.get("printed_scale") and abs(at_other - 1) <= OTHER_SCALE_LENGTH and \
+                    abs(ve_other - 1) <= OTHER_SCALE_VE:
+                log(f"  {letter}: drawn at its line's plate's 1:{other:,}, not the map's 1:{m['scale']:,} "
+                    f"(its line {1 / at_other:.2f} times its length, exaggerated {ve_other:.2f} times there)")
+                sec_scale, ratio = other, at_other
+            else:
+                why = (f"its line's plate, placed by its labels at 1:{other:,}, makes the line "
+                       f"{1 / ratio:.2f} times the section's length, and the section is not drawn true at that "
+                       f"scale (exaggerated {ve_other:.2f} times); not taken")
+                log(f"  {letter}: {why}; queued as needs_trace")
+                _record_untraced(conn, ngmdb_id, m, pl, s, why, unplaced.get(id(s)))
+                continue
         weak = WEAK_LINES.get(tmethod.split("+")[0])
         if weak and not (status == "qa_pass" or
                          (status == "qa_review" and metrics["corr_at_best_offset"] >= WEAK_LINE_R)):
@@ -1824,7 +1901,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             continue
         # Against the section's own scale: the map's, unless one is printed under it.
         scales = {
-            "section_length_vs_trace": ((sx1 - sx0) / IN * sec_scale * 0.0254) / length_m,
+            "section_length_vs_trace": ratio,
             "vertical_exaggeration": (sec_scale / IN / 12.0) / ax.ft_per_pt,
             "section_scale": sec_scale,
             "datum_slant_ft": round(slant_ft, 1),

@@ -267,7 +267,12 @@ numbers. Look at the plot.
    `raster.content_face`), all constrained by the size the map *should* be;
    bilinear page→lon/lat; NAD27→NAD83 with NADCON via pyproj. Where no face
    fits (a map of an irregular area), `graticule_fit` georeferences the plate
-   from its latitude and longitude labels.
+   from its latitude and longitude labels: at the map's scale or at another
+   the plate prints or a standard one (a publication's plates are not all at
+   its scale), and with a fit of its own for each section's line on a plate
+   of two maps; a section on a plate placed at another scale is taken only
+   where, read at that scale, it is drawn true (its line its length, its
+   heights unexaggerated), and then takes the plate's scale.
 5. `check.py` + `dem.py`: 3DEP `getSamples` along the trace vs the section's
    top surface. Verdict at the best along-line offset (≤ 60 m). Sections with
    no placeable trace are kept as `needs_trace`, with why in the record. A
