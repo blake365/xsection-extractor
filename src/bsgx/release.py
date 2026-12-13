@@ -317,15 +317,40 @@ def _json_rings(g: Polygon) -> list:
     return rings
 
 
-def section_letters(labels: list[str]) -> dict[str, str]:
-    """GeMS dataset letters (SPEC §5.1): printed letters kept, others (folio
-    strips S1, S2, …) take the next free letters in their order."""
-    taken = {lb for lb in labels if re.fullmatch(r"[A-Z]", lb)}
-    free = (c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if c not in taken)
-    out = {lb: lb for lb in labels if lb in taken}
-    for lb in sorted((x for x in labels if x not in taken), key=lambda s: (len(s), s)):
-        out[lb] = next(free)
+def _plate_order(plate: str) -> tuple:
+    """Plates in their order: p2 before p10."""
+    return tuple(int(t) if t.isdigit() else t for t in re.split(r"(\d+)", plate))
+
+
+def section_letters(sections: list[tuple[str, str, str]]) -> dict[str, str]:
+    """GeMS dataset letters (SPEC §5.1) for (SectionUID, label, plate):
+    printed letters kept, by the first plate's section where two share one;
+    the others, and labels that are no letter (folio strips S1, S2, …), take
+    the next free letters in their order."""
+    out, rest = {}, []
+    for uid, lb, plate in sorted(sections, key=lambda x: (x[1], _plate_order(x[2]))):
+        if re.fullmatch(r"[A-Z]", lb) and lb not in out.values():
+            out[uid] = lb
+        else:
+            rest.append((uid, lb, plate))
+    free = (c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if c not in out.values())
+    for uid, lb, plate in sorted(rest, key=lambda x: (len(x[1]), x[1], _plate_order(x[2]))):
+        out[uid] = next(free)
     return out
+
+
+def plate_token(conn, rec: dict) -> str:
+    """A section's plate as its source names its file (SPEC §4): `p3` for
+    plate-3.pdf or plate-03.pdf, any other name lowercased without its
+    extension, and `-<page>` for a page past the file's first."""
+    row = conn.execute("SELECT url, member FROM sheets WHERE ngmdb_id = ? AND sha256 = ?",
+                       (rec["ngmdb_id"], rec["sheet_sha256"])).fetchone()
+    name = (row["member"] or row["url"]) if row else rec["sheet_sha256"][:16]
+    stem = re.sub(r"\.[a-z0-9]{2,4}$", "", name.rsplit("/", 1)[-1].lower())
+    m = re.fullmatch(r"plate[-_ ]?0*(\d+)(.*)", stem)
+    token = f"p{m.group(1)}{m.group(2)}" if m else stem
+    token = re.sub(r"[^a-z0-9_-]+", "-", token).strip("-")
+    return token + (f"-{rec['page'] + 1}" if rec.get("page") else "")
 
 
 def _engineering_wkt(uid: str) -> tuple[str, str]:
@@ -388,8 +413,11 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
     licence = sheet["licence"]
     verified = licence not in UNVERIFIED
 
-    letters = section_letters([r["label"] for r in recs])
-    models = sorted((section_model(r) for r in recs), key=lambda s: letters[s["rec"]["label"]])
+    def uid_of(r: dict) -> str:
+        return f"ngmdb:{ngmdb_id}:{r['label']}" + (f".{r['_plate']}" if r.get("_plate") else "")
+
+    letters = section_letters([(uid_of(r), r["label"], r.get("_plate") or "") for r in recs])
+    models = sorted((section_model(r) for r in recs), key=lambda s: letters[uid_of(s["rec"])])
 
     # units across the map: MapUnit identifiers, unidentified units by fill colour
     units: dict[str, dict] = {}
@@ -506,8 +534,8 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
     catalog, records = [], []
     for idx, s in enumerate(models, start=1):
         rec = s["rec"]
-        letter = letters[rec["label"]]
-        uid = f"ngmdb:{ngmdb_id}:{rec['label']}"
+        uid = uid_of(rec)
+        letter = letters[uid]
         fid = uid.replace(":", "-")
         srs = SRS_BASE + idx
         wkt1, wkt2 = _engineering_wkt(uid)
@@ -702,18 +730,23 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
             held.append(f"ngmdb:{rec['ngmdb_id']}:{rec['label']}")
             continue
         by_map.setdefault(rec["ngmdb_id"], []).append(rec)
-    # Two sections of one letter on one map (two plates each lettered from A:
-    # PP 292's two Bs) would share a SectionUID. Neither is released until the
-    # spec says how such a pair is named (PLAN.md, 2026-12-10).
+    # Two sections of one letter on one map (plates each lettered from A:
+    # PP 292's two Bs, Bulletin 1153's) are each named with their plate
+    # (SPEC §4, Blake 2026-12-13); two that would still share a name, one
+    # label on one plate and page, are held out.
     twice: list[str] = []
     for nid, recs in list(by_map.items()):
         letters = [r["label"] for r in recs]
-        again = {x for x in letters if letters.count(x) > 1}
-        if again:
-            twice += [f"ngmdb:{nid}:{x}" for x in sorted(again)]
-            by_map[nid] = [r for r in recs if r["label"] not in again]
-            if not by_map[nid]:
-                del by_map[nid]
+        for x in sorted({x for x in letters if letters.count(x) > 1}):
+            group = [r for r in recs if r["label"] == x]
+            for r in group:
+                r["_plate"] = plate_token(conn, r)
+            tokens = [r["_plate"] for r in group]
+            if len(set(tokens)) < len(tokens):
+                twice.append(f"ngmdb:{nid}:{x}")
+                by_map[nid] = [r for r in by_map[nid] if r["label"] != x]
+        if not by_map[nid]:
+            del by_map[nid]
     if twice:
         log(f"held out, two sections of one letter on their map: {', '.join(sorted(twice))}")
     if rejected:

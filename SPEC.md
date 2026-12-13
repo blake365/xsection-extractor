@@ -117,8 +117,16 @@ use either.
 ### Identifiers
 
 - `SectionUID`: `<scheme>:<source id>:<label>`, e.g. `ngmdb:2349:S3`,
-  `ngmdb:87479:A`. Stable across releases for the same source and label. The
-  file name form replaces `:` with `-`.
+  `ngmdb:87479:A`. Where two or more released sections of one source share a
+  label (a publication whose plates are each lettered from A), each of them
+  is `<scheme>:<source id>:<label>.<plate>`: the plate as the source names
+  its file, `p` and its number for `plate-3.pdf` or `plate-03.pdf` (`p3`),
+  and any other name lowercased with its extension dropped, with `-<page>`
+  after it for a page past a file's first, e.g. `ngmdb:20901:B.p3`. Stable
+  across releases for the same source, label and plate; a section's
+  identifier takes the plate when a second section of its label is released
+  (Bulletin 1153 B and D, PP 478 A in 0.2.0). The file name form replaces
+  `:` with `-` (`ngmdb-20901-B.p3`).
 - Within a GeoPackage, GeMS IDs (`CSAMapUnitPolys_ID` = `CSAMUP1`, …) are
   unique within that file only, and section letters (§5.1) are assigned among
   the sections in that release: they can change between releases. Join on
@@ -142,9 +150,10 @@ table.
 ### 5.1 Section letters
 
 GeMS names cross-section datasets A, B, C… in order. Sections printed with
-letters keep them (`A–A′` → `CSA`). Sections without letters (folio strips)
-get letters in reading order. The printed label is kept in
-`CrossSections.Label`.
+letters keep them (`A–A′` → `CSA`). Of sections sharing a printed letter
+(§4), the one on the first plate keeps it and the others take free letters,
+as sections without letters (folio strips) do, in reading order. The
+printed label is kept in `CrossSections.Label`.
 
 ### 5.2 Spatial reference systems
 
@@ -586,9 +595,9 @@ having no identified unit (`SkippedUnidentifiedSections`), and those held
 out because the extraction of their source map was stopped before it had
 read the whole map (`SkippedUnfinishedSections`): a release holds every
 section found on a map or none of them. `SkippedLettersGivenTwice` lists
-`SectionUID`s that two sections of one map would share (two plates each
-lettered from A); neither is released, since the identifier has no way yet
-to tell them apart (open question, §15).
+`SectionUID`s that two sections of one map would share even with their
+plates (§4: the same label on the same plate and page); neither is
+released.
 
 ## 10. Provenance, extraction and QA
 
@@ -887,11 +896,10 @@ Known quality issues in the released data are in `DATA_QUALITY.md`.
    are not released now (§10.5). Releasing them on a person's word would
    need `fail` as a `QAStatus` value, or a way to say the check doesn't
    apply.
-8. **Two sections of one letter on one map.** A publication can letter the
-   sections on each of its plates from A (PP 292 has a B–B′ on two
-   plates). `SectionUID` is map and letter, so the two would share one.
-   Neither is released now (§9). Naming them needs the plate in the
-   identifier, for those maps or for all.
+8. **Two sections of one letter on one map.** Settled 2026-12-13 (Blake):
+   the plate goes in the identifier of those sections only (§4), so that
+   every other identifier stays as released. The cost: a released section's
+   identifier changes when a second section of its letter is released.
 
 ## References
 
