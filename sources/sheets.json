@@ -186,6 +186,9 @@
    "https://pubs.usgs.gov/bul/0863/plate-2.pdf",
    "https://pubs.usgs.gov/bul/0863/plate-3.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0863/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Moab held-out set (2026-12-06): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates."
@@ -210,6 +213,9 @@
    "https://pubs.usgs.gov/bul/0951/plate-1_south.pdf",
    "https://pubs.usgs.gov/bul/0951/plate-2_north.pdf",
    "https://pubs.usgs.gov/bul/0951/plate-2_south.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0951/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -323,6 +329,9 @@
    "https://pubs.usgs.gov/pp/0454j/plate-08.pdf",
    "https://pubs.usgs.gov/pp/0454j/plate-09.pdf",
    "https://pubs.usgs.gov/pp/0454j/plate-10.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0454j/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -453,6 +462,9 @@
    "https://pubs.usgs.gov/pp/0287/plate-13.pdf",
    "https://pubs.usgs.gov/pp/0287/plate-14.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0287/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "New Jersey-New York held-out set (2026-12-07): run once with the code as it stood, before any tuning on it. Pubs Warehouse plates, all fourteen as listed (plate 1 is the district map, 31x38 in; most of the rest are mine maps and sections). 1:31,680."
@@ -556,6 +568,9 @@
    "https://pubs.usgs.gov/pp/0349d/plate-4.pdf",
    "https://pubs.usgs.gov/pp/0349d/plate-5.pdf",
    "https://pubs.usgs.gov/pp/0349d/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0349d/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -868,6 +883,9 @@
    "https://pubs.usgs.gov/bul/1027c/plate-14.pdf",
    "https://pubs.usgs.gov/bul/1027c/plate-15.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1027c/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-14.pdf 22 x 18 in; plate-15.pdf 12 x 15 in). 1:2,400."
@@ -922,6 +940,9 @@
    "https://pubs.usgs.gov/bul/1131/plate-5.pdf",
    "https://pubs.usgs.gov/bul/1131/plate-6.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1131/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, in the order of census/WA.csv (2026-12-09). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 31 x 24 in; plate-2.pdf 10 x 9 in; plate-3.pdf 24 x 33 in; plate-4.pdf 23 x 30 in; plate-5.pdf 14 x 22 in; plate-6.pdf 10 x 10 in). 1:62,500."
@@ -932,6 +953,9 @@
   "urls": [
    "https://pubs.usgs.gov/bul/1142f/plate-1.pdf",
    "https://pubs.usgs.gov/bul/1142f/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1142f/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1173,6 +1197,9 @@
    "https://pubs.usgs.gov/pp/1424a/plate-7.pdf",
    "https://pubs.usgs.gov/pp/1424a/plate-8.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/pp/1424a/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 30 x 40 in; plate-2.pdf 24 x 40 in; plate-3.pdf 27 x 16 in; plate-4.pdf 24 x 40 in; plate-5.pdf 24 x 40 in; plate-6.pdf 24 x 40 in; plate-7.pdf 24 x 40 in; plate-8.pdf 24 x 40 in). 1:250,000."
@@ -1239,6 +1266,9 @@
   "urls": [
    "https://pubs.usgs.gov/of/1993/0715/plate-1.pdf",
    "https://pubs.usgs.gov/of/1993/0715/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1993/0715/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1372,6 +1402,9 @@
   "ngmdb_id": 13527,
   "label": "USGS OF-84-693, Preliminary geologic map of the Snoqualmie Pass 1:100,000 quadrangle, Washington (1984)",
   "url": "https://pubs.usgs.gov/of/1984/0693/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1984/0693/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 45 x 28 in). 1:100,000."
@@ -1426,6 +1459,9 @@
    "https://pubs.usgs.gov/of/1980/0802/plate-5.pdf",
    "https://pubs.usgs.gov/of/1980/0802/plate-6.pdf",
    "https://pubs.usgs.gov/of/1980/0802/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1980/0802/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1498,6 +1534,9 @@
    "https://pubs.usgs.gov/of/1975/0625/plate-36.pdf",
    "https://pubs.usgs.gov/of/1975/0625/plate-37.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/of/1975/0625/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 37 PDFs as listed (plate-01.pdf 13 x 17 in; plate-02.pdf 19 x 25 in; plate-03.pdf 25 x 17 in; plate-04.pdf 27 x 17 in; plate-05.pdf 27 x 17 in; plate-06.pdf 36 x 18 in; plate-07.pdf 18 x 18 in; plate-08.pdf 13 x 13 in; plate-09.pdf 22 x 13 in; plate-10.pdf 17 x 13 in; plate-11.pdf 19 x 18 in; plate-12.pdf 14 x 12 in; plate-13.pdf 10 x 19 in; plate-14.pdf 16 x 11 in; plate-15.pdf 14 x 12 in; plate-16.pdf 16 x 16 in; plate-17.pdf 14 x 12 in; plate-18.pdf 14 x 9 in; plate-19.pdf 14 x 10 in; plate-20.pdf 11 x 10 in; plate-21.pdf 11 x 15 in; plate-22.pdf 10 x 14 in; plate-23.pdf 13 x 14 in; plate-24.pdf 10 x 14 in; plate-25.pdf 8 x 13 in; plate-26.pdf 8 x 13 in; plate-27.pdf 14 x 13 in; plate-28.pdf 14 x 18 in; plate-29.pdf 16 x 10 in; plate-30.pdf 15 x 13 in; plate-31.pdf 27 x 17 in; plate-32.pdf 24 x 14 in; plate-33.pdf 18 x 23 in; plate-34.pdf 26 x 16 in; plate-35.pdf 12 x 16 in; plate-36.pdf 12 x 12 in; plate-37.pdf 17 x 13 in). 1:125,000."
@@ -1560,6 +1599,9 @@
    "https://pubs.usgs.gov/pp/0388b/plate-1.pdf",
    "https://pubs.usgs.gov/pp/0388b/plate-2.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0388b/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Washington, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 34 x 37 in; plate-2.pdf 18 x 24 in). 1:24,000."
@@ -1574,6 +1616,9 @@
    "https://pubs.usgs.gov/pp/0489/plate-4.pdf",
    "https://pubs.usgs.gov/pp/0489/plate-5.pdf",
    "https://pubs.usgs.gov/pp/0489/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0489/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1605,6 +1650,9 @@
    "https://pubs.usgs.gov/wsp/1595/plate-1.pdf",
    "https://pubs.usgs.gov/wsp/1595/plate-2.pdf",
    "https://pubs.usgs.gov/wsp/1595/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1595/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1643,6 +1691,9 @@
    "https://pubs.usgs.gov/pp/0367/plate-4.pdf",
    "https://pubs.usgs.gov/pp/0367/plate-5.pdf",
    "https://pubs.usgs.gov/pp/0367/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0367/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -1956,6 +2007,9 @@
    "https://pubs.usgs.gov/pp/0478/plate-9.pdf",
    "https://pubs.usgs.gov/pp/0478/plate-10.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0478/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 10 PDFs as listed (plate-1.pdf 44 x 31 in; plate-2.pdf 45 x 34 in; plate-3.pdf 45 x 34 in; plate-4.pdf 45 x 37 in; plate-5.pdf 43 x 33 in; plate-6.pdf 15 x 19 in; plate-7.pdf 20 x 18 in; plate-8.pdf 31 x 12 in; plate-9.pdf 26 x 16 in; plate-10.pdf 16 x 17 in). 1:24,000."
@@ -1971,6 +2025,9 @@
    "https://pubs.usgs.gov/bul/1153/plate-5.pdf",
    "https://pubs.usgs.gov/bul/1153/plate-6.pdf",
    "https://pubs.usgs.gov/bul/1153/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1153/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -2062,6 +2119,9 @@
    "https://pubs.usgs.gov/bul/1126/plate-4.pdf",
    "https://pubs.usgs.gov/bul/1126/plate-5.pdf",
    "https://pubs.usgs.gov/bul/1126/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1126/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -2184,6 +2244,9 @@
    "https://pubs.usgs.gov/pp/0238/plate-1.pdf",
    "https://pubs.usgs.gov/pp/0238/plate-2.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0238/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 19 x 39 in; plate-2.pdf 15 x 24 in). 1:62,500."
@@ -2200,6 +2263,9 @@
    "https://pubs.usgs.gov/bul/0969f/plate-43.pdf",
    "https://pubs.usgs.gov/bul/0969f/plate-44.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0969f/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Idaho, newest first (2026-12-09). Pubs Warehouse plates, all 7 PDFs as listed (plate-38.pdf 23 x 42 in; plate-39.pdf 27 x 46 in; plate-40.pdf 24 x 48 in; plate-41.pdf 25 x 19 in; plate-42.pdf 50 x 36 in; plate-43.pdf 19 x 22 in; plate-44.pdf 17 x 7 in). 1:6,000."
@@ -2211,6 +2277,9 @@
    "https://pubs.usgs.gov/bul/0955c/plate-05.pdf",
    "https://pubs.usgs.gov/bul/0955c/plate-06.pdf",
    "https://pubs.usgs.gov/bul/0955c/plate-07.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0955c/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -2325,6 +2394,9 @@
    "https://pubs.usgs.gov/pp/0152/plate-10.pdf",
    "https://pubs.usgs.gov/pp/0152/plate-11.pdf",
    "https://pubs.usgs.gov/pp/0152/plate-12.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0152/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -2541,6 +2613,9 @@
    "https://pubs.usgs.gov/of/1981/0870/plate-2.pdf",
    "https://pubs.usgs.gov/of/1981/0870/plate-3.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/of/1981/0870/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 39 x 36 in; plate-2.pdf 40 x 32 in; plate-3.pdf 36 x 53 in). 1:24,000."
@@ -2607,6 +2682,9 @@
    "https://pubs.usgs.gov/pp/0665/plate-3.pdf",
    "https://pubs.usgs.gov/pp/0665/plate-4.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0665/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 23 x 38 in; plate-2.pdf 26 x 28 in; plate-3.pdf 29 x 45 in; plate-4.pdf 28 x 18 in). 1:48,000."
@@ -2659,6 +2737,9 @@
    "https://pubs.usgs.gov/wsp/1550/plate-3.pdf",
    "https://pubs.usgs.gov/wsp/1550/plate-4.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1550/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 24 x 32 in; plate-2.pdf 27 x 35 in; plate-3.pdf 24 x 17 in; plate-4.pdf 28 x 29 in). 1:9,600."
@@ -2667,6 +2748,9 @@
   "ngmdb_id": 24758,
   "label": "USGS WSP 1576-F, Geology and hydrology of the Fort Belknap Indian Reservation, Montana (1965)",
   "url": "https://pubs.usgs.gov/wsp/1576f/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/wsp/1576f/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 54 in). 1:62,500."
@@ -2715,6 +2799,9 @@
   "ngmdb_id": 20818,
   "label": "USGS Bulletin 1121-J, Geology of the Duck Creek Pass quadrangle, Montana (1963)",
   "url": "https://pubs.usgs.gov/bul/1121j/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1121j/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 23 in). 1:62,500."
@@ -2804,6 +2891,9 @@
    "https://pubs.usgs.gov/pp/0428/plate-17.pdf",
    "https://pubs.usgs.gov/pp/0428/plate-18.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0428/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 18 PDFs as listed (plate-01.pdf 29 x 36 in; plate-02.pdf 16 x 7 in; plate-03.pdf 19 x 25 in; plate-04.pdf 13 x 12 in; plate-05.pdf 16 x 17 in; plate-06.pdf 12 x 18 in; plate-07.pdf 22 x 16 in; plate-08.pdf 19 x 12 in; plate-09.pdf 15 x 12 in; plate-10.pdf 21 x 26 in; plate-11.pdf 28 x 18 in; plate-12.pdf 14 x 17 in; plate-13.pdf 41 x 32 in; plate-14.pdf 23 x 39 in; plate-15.pdf 16 x 20 in; plate-16.pdf 14 x 15 in; plate-17.pdf 17 x 16 in; plate-18.pdf 18 x 31 in). 1:48,000."
@@ -2854,6 +2944,9 @@
    "https://pubs.usgs.gov/pp/0292/plate-7.pdf",
    "https://pubs.usgs.gov/pp/0292/plate-8.pdf"
   ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0292/report.pdf"
+  ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 42 x 26 in; plate-2.pdf 44 x 23 in; plate-3.pdf 33 x 20 in; plate-5.pdf 9 x 14 in; plate-6.pdf 26 x 26 in; plate-7.pdf 20 x 12 in; plate-8.pdf 20 x 13 in). 1:31,250."
@@ -2866,6 +2959,9 @@
    "https://pubs.usgs.gov/bul/1027j/plate-45_south.pdf",
    "https://pubs.usgs.gov/bul/1027j/plate-46.pdf",
    "https://pubs.usgs.gov/bul/1027j/plate-47.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1027j/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -2927,6 +3023,9 @@
   "urls": [
    "https://pubs.usgs.gov/bul/0956/plate-1.pdf",
    "https://pubs.usgs.gov/bul/0956/plate-9.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0956/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
@@ -2997,6 +3096,9 @@
   "urls": [
    "https://pubs.usgs.gov/pp/0057/plate-1.pdf",
    "https://pubs.usgs.gov/pp/0057/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0057/report.pdf"
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",

@@ -3165,3 +3165,53 @@ map face is (45 of the 129: mine and site plans, maps of irregular areas,
 faces at an unexpected size), or why the ground rejects lines that look
 right (PP 235 F, 450 m along at r 0.96); or the full recheck and the
 release.
+
+### 2026-12-13: why found lines go unplaced, measured
+
+- **Reports fetched** for the 37 maps with sections whose line was found
+  on plates with no map face: the 34 the Publications Warehouse lists
+  (528 MB, public domain), as `text` in `sources/sheets.json`, the three
+  over the 40 MB pamphlet limit too, since a report is read here for its
+  wells and locations, not only its legend. Rechecked (the core set and
+  the 37): three sections moved, Bulletin 863 D 51% to 65% named, PP 454-J
+  C 92% to 83%, PP 287 A 55 to 81 polygons.
+- **`check` keeps the lines it could not place**: a section with no line
+  lists each line found on a plate with no map face round it, with the
+  plate, its points and what found it (`unplaced_lines` in its record),
+  for a reviewer and for placing it some other way.
+- **`tools/faces.py`** says, for each such line, what its plate is, the
+  face its map's bounds and scale call for, the scales printed on it, its
+  graticule and township labels, the named features near it, and what the
+  section's drawing and the report hold that could locate it; and asks the
+  decision model whether the line is the section's at all.
+- **102 sections on 33 maps.** For 42 the lines found are not theirs: a
+  plate's edge, a legend column, a title, a scale bar, a drawn section's
+  frame (PP 349-D S to U, OF-81-870 A, PP 1424-A G, OF-75-625 E and G);
+  they need a line found, not a map face. The other 60, by the first plate
+  with a line the decision model takes for theirs:
+  - **17 on a plate at another scale than the map's**: PP 349-D's plate 5
+    prints 1:2,400 and PP 388-B's 1:4,800 (detail and damsite maps under a
+    1:62,500 and a 1:24,000 publication), Bulletin 1153's plate 3 1:48,000
+    (1:24,000), PP 478's plate 4 re-laid at 0.23× to fit the publication's
+    1:24,000 and grown to 197 x 161 in, too large to render.
+  - **17 on a plate with graticule labels (4 to 11) and no face**: PP 478
+    plates 2 and 5 (they print 1:62,500 as well as 1:24,000), PP 367 plate
+    2 (its face called for at 139 x 157 in: NGMDB's bounds are the
+    publication's, the plate a 12 x 20 in part of it), PP 489, OF-70-128,
+    Bulletin 863.
+  - **17 on plans** (WSP 1550 and Bulletin 969-F among the 37 have their
+    own records), **9 on maps with no geographic labels read** (Bulletin
+    1126, Bulletin 951, OF-84-693).
+  - No plate had township and range labels and no graticule.
+- **Anchors** (sections with): a report giving locations by township and
+  section 56, by latitude and longitude 32; places named on the section's
+  drawing 34; named features printed near its line 29; the section's
+  letter in the report 11; wells or holes on the drawing 8.
+- 817 records: 109 pass, 276 review, 166 fail, 266 untraced.
+
+Next, Blake's to choose: each plate at its own scale and extent (the
+scale it prints, and its own graticule labels rather than the
+publication's bounds), for the 34 on plates at another scale or with
+graticule labels; then anchors (named features, wells, the reports'
+locations) for the 26 on plans and unlabelled maps; the 42 with no true
+line are a matter of finding lines.

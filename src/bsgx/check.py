@@ -783,9 +783,12 @@ WEAK_LINES = {"line_length": "the one straight line of its length on the map",
 WEAK_LINE_R = 0.9     # a review on such a line needs this shape match where it fits best
 
 
-def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s: dict, why: str | None = None) -> None:
+def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s: dict, why: str | None = None,
+                     unplaced: list | None = None) -> None:
     """Keep a section whose line we couldn't place, so review can place it by
-    hand. `why` is the reason, for the record."""
+    hand. `why` is the reason, for the record; `unplaced`, the lines found on
+    plates with no map face round them (plate, points, method), where they
+    were found and what found them."""
     s.pop("_fills", None)
     out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -795,7 +798,7 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
         "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
         "label": s["label"], "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr, "rotation": pl.rotation},
         "section": s, "qa": {"status": "needs_trace"} | ({"reasons": [why]} if why else {}),
-    }, indent=1))
+    } | ({"unplaced_lines": unplaced} if unplaced else {}), indent=1))
     conn.execute(
         """INSERT OR REPLACE INTO sections
            (ngmdb_id, sha256, label, page, record_path, status, rmse_ft, corr, updated_at)
@@ -1480,6 +1483,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     # again: a line found on another plate with no map face around it sends the
     # section back here to look elsewhere.
     queue = [(pl, s, frozenset()) for pl, s in found]
+    unplaced: dict[int, list] = {}     # id(section) -> lines found on plates with no map face round them
     no_maps = {id(o) for o in plates if _no_map(o) and not (placed_map and placed_map["plate"] == o.name)}
     if no_maps and found:
         log(f"lines not looked for on {len(no_maps)} plate(s) the decision model calls no map: "
@@ -1600,7 +1604,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             trace = trace or fallback
             if not trace:
                 log(f"  {letter}: no {letter}/{letter}′ line found on any map face; queued as needs_trace")
-                _record_untraced(conn, ngmdb_id, m, pl, s, "no line found on any plate of the map")
+                _record_untraced(conn, ngmdb_id, m, pl, s, "no line found on any plate of the map",
+                                 unplaced.get(id(s)))
                 continue
             tpl, tpts, tmethod, tscore = trace
             key = id(tpl)
@@ -1710,6 +1715,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             face = faces[key]
             if not face and not placed:
                 faceless.add(tpl.name)
+                unplaced.setdefault(id(s), []).append(
+                    {"plate": tpl.name, "points": [[round(float(x), 1), round(float(y), 1)] for x, y in tpts],
+                     "method": tmethod})
             if not face and not placed and id(tpl) not in barred:
                 # A line on a plate with no map to it: look again without that
                 # plate. Bulletin 1142-F's C found one on a sheet of columnar
@@ -1720,7 +1728,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 continue
             if not face:
                 log(f"  {letter}: no map face found around its line on {tpl.name}; queued as needs_trace")
-                _record_untraced(conn, ngmdb_id, m, pl, s, f"a line was found on {tpl.name}, which has no map face round it")
+                _record_untraced(conn, ngmdb_id, m, pl, s, f"a line was found on {tpl.name}, which has no map face round it",
+                                 unplaced.get(id(s)))
                 continue
             to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
             # A line found from its labels can run on past the neatline to a label in
@@ -1811,7 +1820,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             why = (f"{weak} did not fit the ground (r {metrics['corr_at_best_offset']:.2f} where it fits best, "
                    f"{metrics['best_offset_m']:+.0f} m along) and is not taken as its line")
             log(f"  {letter}: {why}; queued as needs_trace")
-            _record_untraced(conn, ngmdb_id, m, pl, s, why)
+            _record_untraced(conn, ngmdb_id, m, pl, s, why, unplaced.get(id(s)))
             continue
         # Against the section's own scale: the map's, unless one is printed under it.
         scales = {
