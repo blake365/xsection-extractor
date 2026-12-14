@@ -207,6 +207,12 @@ Roughly in order of the sections each costs.
   were looked for on them and not found. Where the one straight line of a
   section's length was tried it was not taken (PP 855's seven, PP 145 A,
   PP 495-D L).
+  **Less since 2026-12-14** (PLAN.md): PP 855's lines run edge to edge,
+  their plain letters in the left margin unread; a line from the letter
+  read to the margin letter passes six and reviews one. PP 594-M's C, E
+  and G pass the same way (A and D by its face kept). Bulletin 804 is
+  lettered A–B, C–D: read so, its twelve records are its eight drawings,
+  A a review, the rest still with no line.
 - **Folio strips placed far along their lines**: 20 of the 27 strips read
   are reviews, most 400 to 800 m along at 1:125,000 (the review limit is
   312 m; the shape at that offset is right). Folio 107's five all lie to

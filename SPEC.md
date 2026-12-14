@@ -626,7 +626,11 @@ other line comes near it; kept only where the ground confirms it), `line
 of section length`, `label positions`, `folio strip on map face`, `ruled folio section between margin
 letters` (a folio section ruled on a sheet of its own with no map under it:
 its line runs between the two single letters a vision model read in the
-margins of the folio's map, not along the rule it is drawn under), each
+margins of the folio's map, not along the rule it is drawn under), `line
+from an end letter to a margin letter` (a line run from edge to edge of
+the map, one end letter read by a vision model and the other a letter of
+the same name in the map's margin, the section's length apart within 10%;
+kept only where the ground confirms it), each
 with `+clipped` when cut at the
 map's edge, `+oriented by elevation` when the A/A′ order came from 3DEP, and
 `+part of line by elevation` when the drawing is 1% to 15% shorter than the

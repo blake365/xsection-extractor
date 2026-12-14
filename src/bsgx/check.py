@@ -40,7 +40,8 @@ from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_d
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import caches, classify, geology, mapmatch, namecheck, review  # noqa: E402
-from .vtrace import FRAMES_CLOSER_DPI, extend_line, margin_letters, section_frames, vision_trace  # noqa: E402
+from .vtrace import (FRAMES_CLOSER_DPI, extend_line, margin_letters, pair_boxes, pair_ends, pair_lettered,  # noqa: E402
+                     section_frames, vision_trace)
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
@@ -839,6 +840,7 @@ def _unplaceable(conn: sqlite3.Connection, ngmdb_id: int, m, plates_tried: list[
 # a line between OCR letters failed 31 times in 31; the fails were sections
 # with a wrong line, where "no line" is the truth and tells a reviewer so.
 WEAK_LINES = {"line_length": "the one straight line of its length on the map",
+              "margin_letters": "a line from its one letter read to a margin letter",
               "labels": "a straight line between two letters read by OCR",
               "clef_line": "the straight line of its length the decision model took for its line"}
 WEAK_LINE_R = 0.9     # a review on such a line needs this shape match where it fits best
@@ -1208,6 +1210,72 @@ def printed_frames(found: list, plate: "Plate") -> list:
     return out
 
 
+def _on_edge(corners: dict, side: str, pos: float) -> np.ndarray:
+    """The point on one edge of a map face at `pos` (y on a side edge, x on the
+    top or bottom), along the edge between its corners."""
+    a, b = {"left": ("tl", "bl"), "right": ("tr", "br"), "top": ("tl", "tr"), "bottom": ("bl", "br")}[side]
+    p, q = np.array(corners[a], dtype=float), np.array(corners[b], dtype=float)
+    i = 1 if side in ("left", "right") else 0
+    f = 0.0 if q[i] == p[i] else min(1.0, max(0.0, (pos - p[i]) / (q[i] - p[i])))
+    return p + f * (q - p)
+
+
+def _nearest_edge_point(corners: dict, pt) -> np.ndarray:
+    ring = [np.array(corners[c], dtype=float) for c in ("tl", "tr", "br", "bl", "tl")]
+    x = np.array(pt, dtype=float)
+    best = None
+    for p, q in zip(ring, ring[1:]):
+        f = float(np.clip(np.dot(x - p, q - p) / max(np.dot(q - p, q - p), 1e-9), 0, 1))
+        c = p + f * (q - p)
+        if best is None or np.hypot(*(x - c)) < np.hypot(*(x - best)):
+            best = c
+    return best
+
+
+def _margin_trace(pl: "Plate", letter: str, partner: str | None, Lp: float, exclude: list, face_of,
+                  cache: dict) -> tuple[list, dict] | None:
+    """A line run from edge to edge of a map, lettered in its margins (PP 855:
+    A to G down the left, A′ to G′ down the right). The letter prompt passes
+    over margin letters beside the township labels as "grid letters", so one
+    end is read and not the other (`vtrace.section_labels`); the folio margin
+    reader (`vtrace.margin_letters`) reads them. Only where one end of this
+    letter was read on the plate: then the other end is the margin letter of
+    the same name the section's length from it (within 10%), on the face's
+    edge. The 3DEP check confirms the line (`WEAK_LINES`). `face_of` gives
+    the plate's map face, looked for only when one end was read."""
+    if Lp <= 0:
+        return None
+    from .vtrace import section_labels
+
+    own = [r + (-0.4 * IN, -0.7 * IN, 0.4 * IN, 0) for r in exclude]
+    labs = [lb for lb in section_labels(pl.page, f"{pl.sha}:p{pl.number}:k{pl.scale:.4f}")
+            if lb["letter"] in (letter, partner) and not any(r.contains(pymupdf.Point(lb["x"], lb["y"])) for r in own)]
+    un = [lb for lb in labs if (lb["letter"] == letter if partner else not lb["prime"])]
+    pr = [lb for lb in labs if (lb["letter"] == partner if partner else lb["prime"])]
+    if bool(un) == bool(pr):
+        return None
+    face = face_of()
+    if not face:
+        return None
+    if id(pl) not in cache:
+        cache[id(pl)] = margin_letters(pl.page, face["corners_pt"])
+    marks = [_on_edge(face["corners_pt"], side, pos) for side, got in cache[id(pl)].items()
+             for name, pos in got if name in (letter, partner)]
+    best = None
+    for lb in un or pr:
+        q = _nearest_edge_point(face["corners_pt"], (lb["x"], lb["y"]))
+        for e in marks:
+            ratio = float(np.hypot(*(e - q))) / Lp
+            if 0.9 <= ratio <= 1.1 and (best is None or abs(ratio - 1) < abs(best[2] - 1)):
+                best = (q, e, ratio, lb)
+    if best is None:
+        return None
+    q, e, ratio, lb = best
+    a, b = (q, e) if un else (e, q)       # from the unprimed end
+    return ([a.tolist(), b.tolist()],
+            {"length_vs_section": round(ratio, 3), "read": [round(lb["x"], 1), round(lb["y"], 1)]})
+
+
 def _map_line_legend(plates: list, cache: dict) -> dict:
     """Line symbols from every vector plate of the map, read once."""
     if "lines" not in cache:
@@ -1428,6 +1496,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     # again at twice the size (SIM 3073: one section an inch high on a sheet
     # 44 in wide, passed over at 45 dpi).
     not_sections: list[str] = []   # frames the decision model says are no section
+    # Sections lettered A–B, C–D: each drawing named by its first letter, its
+    # line run to the second (vtrace.pair_boxes).
+    pairs = not is_folio and any(pair_lettered(pl.words) for pl in plates)
+    if pairs:
+        log("sections lettered by pairs of letters (A-B), not A-A′")
     for closer in (False, True):
         if closer:
             log("no section found on any plate; looking again at twice the size")
@@ -1438,6 +1511,13 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             elif not is_folio and not pl.rotation:
                 # the section drawings a vision model sees on the plate as printed
                 pl.located = section_frames(pl.page, dpi=FRAMES_CLOSER_DPI) if closer else section_frames(pl.page)
+                if pairs and pl.located:
+                    was = len(pl.located)
+                    pl.located = pair_boxes(pl.page, f"{pl.sha}:p{pl.number}:k{pl.scale:.4f}", pl.located)
+                    named = [f"{b['letter']}-{b['to']}" for b in pl.located if b.get("to")]
+                    if named or len(pl.located) != was:
+                        log(f"  {pl.name}: drawings read as {', '.join(named) or 'none paired'}"
+                            + (f"; {was - len(pl.located)} box(es) of one drawing joined" if len(pl.located) != was else ""))
             secs = find_sections(pl.page, pl.words, pl.drawings)
             if pl.rotation:
                 secs = [s for s in secs if upright(pl.page, pymupdf.Rect(s["frame_pt"]))]
@@ -1465,6 +1545,18 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                         s["label"] = (u or p).letter
                         s["label_source"] += "+targeted"
                         s["end_label_boxes"] = [[l.x0, l.y0, l.x1, l.y1] for l in (u, p) if l]
+            if pairs:
+                # a section the plate's words gave, on a pair-lettered map: its
+                # two letters, from those read at its ends
+                for s in secs:
+                    if s.get("line_to") or s["label"] == "?":
+                        continue
+                    got = pair_ends(pl.page, f"{pl.sha}:p{pl.number}:k{pl.scale:.4f}",
+                                    pymupdf.Rect(s["frame_pt"]), s["label"])
+                    if got:
+                        if got[0] != s["label"]:
+                            log(f"  {pl.name}: the section read as {s['label']} is {got[0]}-{got[1]}")
+                        s["label"], s["line_to"] = got
             # One section to a letter on a plate. A located drawing that ends up with
             # the letter of a section the plate's own words gave (the targeted read
             # above can give it one) is that section seen again in a rough box, and
@@ -1547,6 +1639,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         found = [(pl, s) for pl, s in found if s["label"] == only]
 
     faces: dict[int, dict | None] = {}
+    margins: dict[int, dict] = {}     # margin letters read per plate (_margin_trace)
     faceless: set[str] = set()     # plates a section's line was found on, with no map face round it
     # the map's text, read for a legend when no plate has one (maptext.py)
     legends: dict = {"legend_fix": legend_fix, "texts": text_files(conn, ngmdb_id), "log": log}
@@ -1632,7 +1725,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     if not 0.8 <= r0 <= 1.25:
                         for cand in printed:
                             hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter, Lp,
-                                               exclude=printed_frames(found, cand))
+                                               exclude=printed_frames(found, cand), partner=s.get("line_to"))
                             ratio = hit[1]["length_vs_section"] if hit else None
                             if ratio is not None and 0.9 <= ratio <= 1.1:
                                 log(f"  {letter}: pixel trace {r0:.2f}× the section's length; "
@@ -1654,11 +1747,21 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     # length; the 3DEP check judges the rest.
                     for cand in printed:
                         hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter, Lp,
-                                           exclude=printed_frames(found, cand))
+                                           exclude=printed_frames(found, cand), partner=s.get("line_to"))
                         ratio = hit[1]["length_vs_section"] if hit else None
                         if hit and (ratio is None or 0.5 <= ratio <= 2.0):
                             pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
                             trace = (cand, pts, "vision_letters" if hit[1].get("letters_only") else "vision_labels", hit[1])
+                            break
+                if not trace:
+                    # A line from edge to edge, lettered in the margins, one end read
+                    for cand in printed:
+                        hit = _margin_trace(cand, letter, s.get("line_to"), Lp, printed_frames(found, cand),
+                                            lambda cand=cand: _face(cand, bounds, m["scale"], exclude=[]), margins)
+                        if hit:
+                            log(f"  {letter}: one end read on {cand.name}, the other a margin letter "
+                                f"{hit[1]['length_vs_section']:.2f}× the section's length from it")
+                            trace = (cand, hit[0], "margin_letters", hit[1])
                             break
                 if not trace and classify.available("lines"):
                     # The straight lines of its length, each shown to the decision
@@ -1684,7 +1787,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                         break
             trace = trace or fallback
             if not trace:
-                log(f"  {letter}: no {letter}/{letter}′ line found on any map face; queued as needs_trace")
+                log(f"  {letter}: no {letter}/{s.get('line_to') or letter + '′'} line found on any map face; queued as needs_trace")
                 _record_untraced(conn, ngmdb_id, m, pl, s, "no line found on any plate of the map",
                                  unplaced.get(id(s)))
                 continue

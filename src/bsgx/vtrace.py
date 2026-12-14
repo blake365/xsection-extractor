@@ -12,6 +12,7 @@ Coordinates are page points of the plate as printed.
 """
 
 import math
+import re
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -837,8 +838,90 @@ def _to_section_length(pts: list, a: tuple, b: tuple, length_pt: float) -> tuple
     return out, [round(v / IN, 2) for v in add]
 
 
+PAIR_WORD = re.compile(r"([A-Z])[-–—]([A-Z])['’′]?[.,;:]?")
+
+
+def pair_lettered(words: list) -> bool:
+    """Whether a map letters its sections by pairs of letters, A–B and C–D,
+    not A–A′: "Sections along lines A-B to O-P" (Bulletin 804). Bulletins
+    803, 804 and 806-D and PP 145 print such pairs beside their sections."""
+    return any((m := PAIR_WORD.fullmatch(w[4])) and ord(m[2]) == ord(m[1]) + 1 for w in words)
+
+
+def _end_letter(labs: list[dict], r: pymupdf.Rect, x: float) -> str | None:
+    """The letter the vision model read nearest a drawing's end at `x`."""
+    near = [lb for lb in labs if abs(lb["x"] - x) <= 0.8 * IN and r.y0 - 0.6 * IN <= lb["y"] <= r.y1 + 0.2 * IN]
+    return min(near, key=lambda lb: abs(lb["x"] - x))["letter"] if near else None
+
+
+def _next_letter(a: str | None, b: str | None) -> bool:
+    return bool(a and b and len(a) == len(b) == 1 and ord(b) == ord(a) + 1)
+
+
+def pair_ends(page: pymupdf.Page, key: str, frame: pymupdf.Rect, letter: str) -> tuple[str, str] | None:
+    """A drawing's two letters on a pair-lettered map, (A, B), where the
+    letters read at its ends follow one another and one is its own: for a
+    section found by the plate's own words, which reads one letter."""
+    labs = section_labels(page, key)
+    left, right = _end_letter(labs, frame, frame.x0), _end_letter(labs, frame, frame.x1)
+    if _next_letter(left, right) and letter in (left, right):
+        return left, right
+    if _next_letter(letter, right):
+        return letter, right
+    if _next_letter(left, letter):
+        return left, letter
+    return None
+
+
+def pair_boxes(page: pymupdf.Page, key: str, boxes: list[dict]) -> list[dict]:
+    """Section drawings boxed on a plate of a pair-lettered map, each named by
+    the letter at its left end, with the next letter, at its right end, the
+    far end of its line (`to`). Boxed by its two letters, one drawing came
+    back twice (Bulletin 804: A and B, K and L, M and N, O and P), and part of
+    it each time: two boxes on a row that meet, lettered one after the
+    other, are one drawing. The letters at a box's ends are the vision
+    model's (`section_labels`); the box's own letter stands where they are
+    not read."""
+    labs = section_labels(page, key)
+
+    def end_letter(r: pymupdf.Rect, x: float) -> str | None:
+        return _end_letter(labs, r, x)
+
+    nxt = _next_letter
+
+    out = [{"rect": list(b["rect"]), "letter": b.get("letter")} for b in boxes]
+    merged = True
+    while merged:
+        merged = False
+        for i, a in enumerate(out):
+            for b in out[i + 1:]:
+                ra, rb = pymupdf.Rect(a["rect"]), pymupdf.Rect(b["rect"])
+                rows = min(ra.y1, rb.y1) - max(ra.y0, rb.y0) >= 0.5 * min(ra.height, rb.height)
+                # two boxes of one drawing overlap (804's A and B by 1,300 pt of
+                # 2,000); neighbouring sections on a row only come near
+                meet = min(ra.x1, rb.x1) - max(ra.x0, rb.x0) > 0.25 * min(ra.width, rb.width)
+                lo, hi = sorted([a.get("letter"), b.get("letter")], key=lambda v: v or "")
+                if rows and meet and nxt(lo, hi):
+                    a["rect"], a["letter"], a["to"] = list(ra | rb), lo, hi
+                    out.remove(b)
+                    merged = True
+                    break
+            if merged:
+                break
+    for b in out:
+        r = pymupdf.Rect(b["rect"])
+        left, right, own = end_letter(r, r.x0), end_letter(r, r.x1), b.get("letter")
+        if nxt(left, right):
+            b["letter"], b["to"] = left, right
+        elif nxt(own, right) and not b.get("to"):
+            b["to"] = right
+        elif nxt(left, own) and not b.get("to"):
+            b["letter"], b["to"] = left, own
+    return out
+
+
 def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: float | None,
-                 exclude: list[pymupdf.Rect] | None = None) -> tuple[list, dict] | None:
+                 exclude: list[pymupdf.Rect] | None = None, partner: str | None = None) -> tuple[list, dict] | None:
     """The section line for `letter` on a plate: (points, evidence) or None.
 
     Pairs the model's unprimed and primed labels for the letter (outside any
@@ -860,10 +943,16 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
         own.append(r + (-0.4 * IN, 0, 0.4 * IN, 0))
         for x in (r.x0, r.x1):
             own.append(pymupdf.Rect(x - 0.6 * IN, r.y0 - 0.7 * IN, x + 0.6 * IN, r.y0))
-    labs = [lb for lb in section_labels(page, key) if lb["letter"] == letter and
+    # On a pair-lettered map the line runs from its letter to the next one
+    # (A to B), primed or not (`partner`, pair_boxes).
+    labs = [lb for lb in section_labels(page, key) if lb["letter"] in (letter, partner) and
             not any(r.contains(pymupdf.Point(lb["x"], lb["y"])) for r in own)]
-    un = [lb for lb in labs if not lb["prime"]]
-    pr = [lb for lb in labs if lb["prime"]]
+    if partner:
+        un = [lb for lb in labs if lb["letter"] == letter]
+        pr = [lb for lb in labs if lb["letter"] == partner]
+    else:
+        un = [lb for lb in labs if not lb["prime"]]
+        pr = [lb for lb in labs if lb["prime"]]
 
     def apart(u, p):
         return math.hypot(p["x"] - u["x"], p["y"] - u["y"])

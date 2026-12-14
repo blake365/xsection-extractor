@@ -1196,3 +1196,15 @@
   reports how near the page is to *that* scale; compared with a face's
   error at the map's scale, a fit at 1:125,000 and 0.996× beat a face 0.2%
   off at 1:62,500 (PP 594-M). Put both on the map's scale before comparing.
+- **A prompt's exclusions cost what they exclude.** The letter prompt rules
+  out "grid or township letters"; PP 855's plain section letters stand in
+  the left margin beside "T. 22 N." and were not read, its primes on the
+  right were, and seven sections had no line. The margin reader the folios
+  use read them, and six pass. Count which end of a pair was read before
+  asking for more of the same.
+- **Not every map pairs A with A′.** Bulletins 803, 804 and 806-D and PP 145
+  letter their sections A–B, C–D ("Sections along lines A-B to O-P"); the
+  vision model boxed each drawing once under each letter, in part, and the
+  map's line was looked for between A and an A′ that is not printed. Joined
+  and paired, 804's twelve records are its eight drawings; finding their
+  lines on the map is still the letters' reading.

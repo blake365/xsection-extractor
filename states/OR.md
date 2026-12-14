@@ -181,6 +181,8 @@ Roughly in order of the sections each costs.
   of two (*again*, PP 367). Where the one straight line of a section's
   length was tried, the ground confirmed it once in seven (OF-99-138 E);
   the other six were not taken.
+  **Less since 2026-12-14** (PLAN.md): I-680 E passes on a line from
+  its one letter read to a margin letter.
 - **Damsite and waterpower plans**: WSP 1610-C's seven and WSP 1610-B's
   four, none placed right; OF-80-865 skipped as plans (batches 7 to 9).
   *Again* (WSP 1550 in Montana). The rule that a section must be drawn

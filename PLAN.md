@@ -3550,3 +3550,36 @@ section's own drawing. What the cases looked at show:
 
 Next, Blake's to choose: pairs (about 25), margin letters for edge-to-edge
 lines (about 7), or anchors for the 112.
+
+### 2026-12-14 (night, later): sections lettered A–B; lines from one end letter to a margin letter
+
+Blake: pairs, then margins. Each rechecked with the core set.
+
+- **Sections lettered by pairs** (`vtrace.pair_lettered`, `pair_boxes`,
+  `pair_ends`): a map whose plates print "A-B" or "C—D" (two letters in
+  order) has each drawing named by its first letter and its line run to
+  the second, not to an A′; two boxes of one drawing on a row, lettered
+  one after the other, are joined. Bulletin 804's twelve records are its
+  eight drawings, A–B to O–P, at their full length; Bulletin 803's are
+  paired. No line came of it on 803, 806-D or PP 145: their map letters
+  are read at one end or neither, or 10% further apart than the drawing
+  (PP 145 A).
+- **A line from its one letter to a margin letter** (`_margin_trace`,
+  `GeoreferenceMethod` "line from an end letter to a margin letter"):
+  where the vision model read one end of a section's letter on a plate and
+  not the other, the plate's margins are read (`vtrace.margin_letters`, the
+  folio reader) and the line runs from the letter read, on the face's edge,
+  to a margin letter of its name the section's length away (within 10%);
+  the ground must confirm it (`WEAK_LINES`). It comes before the line of
+  its length alone.
+- **Rechecked** (core set and the 62 maps with a section with one end
+  read): PP 855's seven from no line to **six passes** and a review (r 0.95
+  to 0.999, 78 to 93% named); PP 594-M C, E and G and I-680 E to **pass**;
+  Bulletin 804 A to a review; OF-96-537 A's line, its length's alone
+  before, is now from its letter to a margin letter 30 m off it (r 0.996
+  against 0.999, a review either way). Nothing else moved.
+- 1,144 records (804's four duplicates gone): 151 pass, 383 review, 242
+  fail, 368 untraced.
+
+Next on the list: anchors for the 112 with a line on a plate with no map
+face, or the next state.

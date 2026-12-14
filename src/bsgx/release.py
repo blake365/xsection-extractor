@@ -69,6 +69,7 @@ GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length":
           "clef_line": "line of section length chosen by a decision model",
           "folio_strip": "folio strip on map face",
           "folio_ruled": "ruled folio section between margin letters",
+          "margin_letters": "line from an end letter to a margin letter",
           "reviewer": "line drawn by a reviewer"}
 
 

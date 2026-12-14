@@ -864,7 +864,9 @@ def add_located(page: pymupdf.Page, words: list, drawings: list | None, sections
         # records of one letter would overwrite each other
         if letter and any(o["label"] == letter for o in sections):
             letter = None
-        sections.append({"label": letter or "?", "label_source": "located", "end_label_boxes": []} | sec)
+        # a pair-lettered drawing's second letter, where its line ends (vtrace.pair_boxes)
+        to = {"line_to": located[i]["to"]} if letter and located[i].get("to") else {}
+        sections.append({"label": letter or "?", "label_source": "located", "end_label_boxes": []} | sec | to)
     return sections
 
 
