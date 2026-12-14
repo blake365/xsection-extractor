@@ -139,6 +139,51 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
                       "baseline_contrast": strip["contrast"]},
         })
     _apply_sheet_depth(out, scale)
+    return out + _other_readings(page, out, scale)
+
+
+def _depth_pt(s: dict) -> float:
+    """How far below sea level a strip's drawing goes, in points."""
+    p0, q0, b0 = (np.array(s[k][0], dtype=float) for k in ("trace_pt", "sealevel_pt", "base_pt"))
+    return float(np.linalg.norm(b0 - p0) - np.linalg.norm(q0 - p0))
+
+
+def _with_sea_level(s: dict, below_base_pt: float, scale: int, how: str) -> dict:
+    """A copy of a strip reading with sea level `below_base_pt` points below
+    its drawn base (negative: above it), its heights moved to match."""
+    p0, b0, b1 = (np.array(v, dtype=float) for v in (s["trace_pt"][0], s["base_pt"][0], s["base_pt"][1]))
+    down = (b0 - p0) / np.linalg.norm(b0 - p0)
+    rise_ft = (below_base_pt + _depth_pt(s)) / IN * scale / 12.0   # added to every height
+    return s | {"sealevel_pt": [(b0 + below_base_pt * down).tolist(), (b1 + below_base_pt * down).tolist()],
+                "profile_ft": (np.array(s["profile_ft"]) + rise_ft).tolist(), "sea_level_from": how}
+
+
+def _other_readings(page: pymupdf.Page, strips: list[dict], scale: int) -> list[dict]:
+    """Second readings of strips whose sea level may be elsewhere than where
+    it was read; the check keeps, of each strip's readings, the one that fits
+    the ground (check.py), so a misread here costs nothing.
+
+    - The sheet's depth below sea level, for a strip read to its drawing's
+      end: where a sheet's sections go below sea level, a strip with no rule
+      of its own sat high by the depth (Coos Bay's eight, 2,300 to 2,800 ft,
+      beside its one rule 2,550 ft deep; Port Orford's three rules, 0.03 in
+      apart, too far apart for `_apply_sheet_depth`). Not a correction: not
+      every sheet draws all its sections to one depth (Sundance's ruled S2
+      goes 470 ft below sea level, its other strips end at it).
+    - A height printed at the strip's base ("2500 feet above sea level",
+      Philipsburg; "5300' above sea level", Butte): the drawing stands on
+      that height, not on sea level, and its rule was read as sea level, so
+      the strips sat 2,300 to 5,500 ft under the ground."""
+    out = []
+    marked = [_depth_pt(s) for s in strips if s["sea_level_from"] == "mark"]
+    dz = float(np.median(marked)) if marked else 0.0
+    if dz >= 0.01 * IN:
+        out += [_with_sea_level(s, -dz, scale, "sheet_depth_tried")
+                for s in strips if s["sea_level_from"] == "body_end"]
+    for s in strips:
+        datum = ruled_datum_ft(page, s, step=100)
+        if datum:
+            out.append(_with_sea_level(s, datum * 12.0 / scale * IN, scale, "datum_label") | {"datum_ft": datum})
     return out
 
 
@@ -784,9 +829,10 @@ def place_ruled(strips: list[dict], frame: dict, marks: dict, map_corners: dict)
     return True
 
 
-def ruled_datum_ft(page: pymupdf.Page, strip: dict) -> float | None:
+def ruled_datum_ft(page: pymupdf.Page, strip: dict, step: int = 500) -> float | None:
     """The height printed at a ruled section's base ("9000' above Sea level"),
-    read beside the base rule's ends, upright or sideways."""
+    read beside the base rule's ends, upright or sideways: a round number of
+    feet, a multiple of `step` (Butte's strips stand on 5300')."""
     from .labels import ocr_region
 
     b0, b1 = np.array(strip["base_pt"][0]), np.array(strip["base_pt"][1])
@@ -799,7 +845,7 @@ def ruled_datum_ft(page: pymupdf.Page, strip: dict) -> float | None:
         for turn in (0, 90, 270):
             for w in ocr_region(page, rect, dpi=400, whitelist="0123456789,'’′", turn=turn):
                 digits = "".join(ch for ch in w[4] if ch.isdigit())
-                if 4 <= len(digits) <= 5 and int(digits) % 500 == 0 and 1000 <= int(digits) <= 15000:
+                if 4 <= len(digits) <= 5 and int(digits) % step == 0 and 1000 <= int(digits) <= 15000:
                     found.append(float(digits))
     return max(set(found), key=found.count) if found else None
 

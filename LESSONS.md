@@ -233,6 +233,17 @@
   as a rule 0.04 in up.
 - Low relief has to be judged on paper: an absolute 500 ft is 0.25 in at
   1:24k but 0.05 in at 1:125k, so it never covered the folios.
+- Mountain folios stand their strips on a printed height, not on sea level:
+  "2500 feet above sea level" (Philipsburg), "5300' above sea level" (Butte,
+  sideways). Read as sea level, the rule put the strips 2,300 to 5,500 ft
+  under the ground. And a sheet with one rule can still be drawn below sea
+  level throughout (Coos Bay: one rule 2,550 ft deep, eight strips with none,
+  each 2,300 to 2,800 ft high). Neither is safe as a correction, since a
+  misread number or a sheet of mixed depths is common, so both are second
+  readings the ground chooses between, and only where one fits clearly
+  better (under half the error): a second reading also gives the along-line
+  search a second chance, and Folio 24 S5 passed on that alone (615 ft
+  against 625).
 
 ## Faults (vector plates)
 

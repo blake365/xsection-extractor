@@ -3469,3 +3469,43 @@ rechecked alone (the core set and the maps it aims at).
 
 Next on the list: folio strips' sea level and their offsets along the
 line, and lines on map plates for sections drawn on plates of their own.
+
+### 2026-12-14 (evening, later): folio strips read again with sea level elsewhere
+
+Blake: continue. The folio strips' heights, from the five states' lists.
+A table of every strip's offset against how its sea level was read showed
+two faults, both in the sea level:
+
+- **High strips** (Port Orford S2 and S4, Roseburg S1, Coos Bay's eight):
+  read to their drawing's end on sheets whose ruled strips go 2,500 ft
+  below sea level. `_apply_sheet_depth` needs two rules agreeing within
+  0.015 in; Coos Bay has one, Port Orford's three are 0.03 in apart.
+- **Low strips** (Philipsburg, Butte, by the look of it Hartville and the
+  Little Belt Mountains): the strip stands on a printed height, "2500 feet
+  above sea level", "5300' above sea level" (sideways), and its rule was
+  read as sea level: 2,300 to 5,500 ft under the ground.
+- **The fix** (`folio._other_readings`): each strip read to its end gets
+  a second reading at its sheet's ruled depth, and each strip whose base
+  has a round height printed beside it (`ruled_datum_ft`, now to the
+  hundred) one standing on that height. Neither is safe as a correction
+  (Sundance draws strips to different depths; a number can be misread), so
+  the check keeps, of a strip's readings, the one that fits the ground, and
+  takes one of these only where it fits clearly better, under half the
+  error of the strip as read: a second reading alone made Folio 24 S5 a
+  pass at 615 ft against 625, and that is turned down.
+- **Rechecked** (core set and all 28 folios with strips, twice): Port
+  Orford S4 and Roseburg S1 fail to **pass** (2,756 and 2,661 ft to 400
+  and 248); Philipsburg S2, Butte S3 and Asheville S6 fail to review;
+  Port Orford S2's placement passes (a review for its geology); Butte S2
+  and S5 have their heights (27 and 190 ft off) and still fail along the
+  line at 1:15,000; Coos Bay's heights are right where the depth helped,
+  its strips still fail on their shape. Nothing else moved.
+- **Along-line offsets of strips** (Wyoming's 20 reviews 400 to 800 m
+  along): within a folio they mostly lie to one side, on faces within 0.3%
+  of their size, so by the look of it the 1890s base maps' own error. They
+  are reviews, which is what they are; left so.
+- 1,148 records: 141 pass, 381 review, 241 fail, 385 untraced.
+
+Next on the list: lines on map plates for sections drawn on plates of their
+own (most of Wyoming's 87 with no line), then the two-quadrangle folios
+(Folios 141, 142, 173: no face on their structure sheets).

@@ -566,7 +566,9 @@ map.
 
 - `VerticalDatum` is the datum the source states for its elevations (`NGVD29`,
   `NAVD88`), or `source sea level` when it states none (most older maps, and
-  the folios, which mark "sea level" on the section itself).
+  the folios, which mark "sea level" on the section itself, or stand a strip
+  on a height printed at its base, "2500 feet above sea level", which is
+  then its datum).
 - Every released section has been checked against USGS 3DEP elevations
   (NAVD88). The NGVD29–NAVD88 difference (about a metre or two in most of the
   US) is far below the data's uncertainty, so the 3-D layers place all

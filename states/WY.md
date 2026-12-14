@@ -211,6 +211,9 @@ Roughly in order of the sections each costs.
   are reviews, most 400 to 800 m along at 1:125,000 (the review limit is
   312 m; the shape at that offset is right). Folio 107's five all lie to
   one side. *Again* (Montana's Folios 24 and 55 at 1:250,000).
+  Looked at 2026-12-14: within a folio they mostly lie to one side, on
+  faces within 0.3% of their size, so by the look of it the 1890s base
+  maps' own error; a review is what they are, and they are left so.
 - **Same letters on several plates**: PP 495-C (K and M twice), Bulletin
   1147-F (A five times), Bulletin 1164, Bulletin 1030-I, Bulletin 1082-J,
   WSP 1490 (batches 6 to 12). *Again.*

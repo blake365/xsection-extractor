@@ -890,7 +890,9 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
             log(f"{pl.name}: folio structure sheet, but no map face found")
             return []
         strips = find_strips(pl.page, face["corners_pt"], m["scale"])
-        log(f"{pl.name}: folio structure sheet, {len(strips)} strip(s)")
+        tried = sum(1 for x in strips if x["sea_level_from"] in ("sheet_depth_tried", "datum_label"))
+        log(f"{pl.name}: folio structure sheet, {len({x['group'] for x in strips})} strip(s)"
+            + (f", {tried} reading(s) with sea level elsewhere tried" if tried else ""))
     to_ll = PageToLonLat(face["corners_pt"], bounds)
     out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -921,13 +923,29 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
     # Keep the best reading of each strip (see find_strips: one strip can be read twice).
     weight = {"qa_pass": 1.0, "qa_review": 0.6, "qa_fail": 0.0}
     best: dict[int, tuple] = {}
+    # A reading with its sea level elsewhere (folio._other_readings) counts
+    # only where it fits clearly better than the strip as read: under half
+    # its error. Port Orford S4 went from 2,756 ft to 400, Butte S3 from 5,340
+    # to 33; a second chance at the search alone made Folio 24 S5 a pass
+    # at 615 ft against 625.
+    other = ("sheet_depth_tried", "datum_label")
+    own_rmse: dict[int, float] = {}
+    for e in evaluated:
+        if e[0].get("sea_level_from") not in other:
+            g = e[0]["group"]
+            own_rmse[g] = min(own_rmse.get(g, np.inf), e[8]["rmse_at_best_offset_ft"])
+    evaluated = [e for e in evaluated if e[0].get("sea_level_from") not in other
+                 or e[8]["rmse_at_best_offset_ft"] < 0.5 * own_rmse.get(e[0]["group"], np.inf)]
     for e in evaluated:
         g = e[0]["group"]
         # A crossing strip can split one strip's sky band into partial readings.
         # Keep the reading with the most usable length: a passing piece doesn't
         # beat a full-length reading that only needs review. Fails go last.
-        key = (weight[e[9]] > 0, weight[e[9]] * e[5], e[5])
-        if g not in best or key > (weight[best[g][9]] > 0, weight[best[g][9]] * best[g][5], best[g][5]):
+        # Readings of one length (a strip with its sea level elsewhere,
+        # folio._other_readings) go by how well they fit.
+        def key(e):
+            return (weight[e[9]] > 0, weight[e[9]] * e[5], e[5], -e[8]["rmse_at_best_offset_ft"])
+        if g not in best or key(e) > key(best[g]):
             best[g] = e
     readings = {g: sum(1 for e in evaluated if e[0]["group"] == g) for g in best}
     known = {e["symbol"] for e in legend}
