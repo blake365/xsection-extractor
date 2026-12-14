@@ -231,6 +231,8 @@ Roughly in order of the sections each costs.
   metres by the look of it), PP 495-D M 12,100 ft above, Folio 91 S2
   4,630 ft under (batches 2, 6 and 15). A constant offset alone does not
   fail a section; at this size it should. *Again* (Oregon's folio strips).
+  **Fixed 2026-12-14** (PLAN.md): an offset larger than the ground's
+  relief, or heights read under 0.6 times exaggerated, fail; all three do.
 - **Folios of two quadrangles**: Folios 173, 141 and 142, nothing recorded;
   each sheet is one quadrangle of the folio's bounds and no face was found
   on the structure sheets (batches 13 and 14). Like OF-2000-351's Turner
@@ -240,6 +242,8 @@ Roughly in order of the sections each costs.
   label fit at 1:125,000 that put its lines 25 km away; D and F then
   turned down as drawn 2.0 times too long (batch 6). A regression of
   2026-12-13's plates at their own scale.
+  **Fixed 2026-12-14** (PLAN.md): the face is kept; A and D pass, F
+  fails.
 - **Strip and section tops read along a slant or a frame line**: Folio 127
   S1 and S8, Folio 150 S5, Bulletin 1147-F B (batches 8, 13 and 14).
 - **One frame holding two drawings**: WSP 1490 A, read 16,800 ft above

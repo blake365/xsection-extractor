@@ -696,6 +696,11 @@ two together (since 2026-12-12; before, it was the placement alone).
   best fit at the end of the search is no fit: the true one is further),
   unless the fit there is under a tenth better than in place (a profile
   with no relief fits as well anywhere).
+- `fail`, whatever the shape (since 2026-12-14): heights misread, a
+  constant offset from the ground larger than the ground's relief along
+  the line (and than 1 mm of map), or heights that read as drawn under 0.6
+  times exaggerated. A reviewer's height correction (`shift_ft`,
+  `vertical_scale`) is applied before the test.
 
 `QAGeologyStatus`, the grade of what is drawn below the surface. Shares are
 of the section's drawn area, each point given to the smallest polygon it is

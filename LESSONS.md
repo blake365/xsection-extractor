@@ -1175,3 +1175,13 @@
   check it by what the section would be at that scale (its line its length,
   its exaggeration near 1), not by the length at the map's scale, which
   turns down every right one.
+- **A shape that fits is not heights that fit.** The placement test let any
+  section with r ≥ 0.85 be a review, so a strip read off the wrong tick
+  (Folio 91 S2, 4,632 ft under 1,133 ft of relief) and a section read with
+  its feet taken for metres (OF-85-216 C, 17,950 ft above) were reviews,
+  and reviews go in the release. Sort each status by its worst numbers
+  now and then, not only the failures.
+- **A scale's yardstick must be the map's.** A label fit at another scale
+  reports how near the page is to *that* scale; compared with a face's
+  error at the map's scale, a fit at 1:125,000 and 0.996× beat a face 0.2%
+  off at 1:62,500 (PP 594-M). Put both on the map's scale before comparing.

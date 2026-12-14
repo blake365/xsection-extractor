@@ -185,6 +185,9 @@ def attempt(rec: dict, line: list | None, shift_ft: float, vertical_scale: float
     if np.isnan(dem).sum() > 0.5 * n:
         return {"status": "error", "reasons": ["3DEP returned no elevations for most of this line"], "profile": None}
     m = compare(t, sec, dem, length_m)
+    ve = (rec.get("scales") or {}).get("vertical_exaggeration")
+    if ve:      # as read, with the reviewer's factor on heights: too flat a reading fails (check.verdict)
+        m["vertical_exaggeration"] = ve / (vertical_scale or 1.0)
     scale = rec["map"]["scale"]
     own = section_m(rec)
     return {

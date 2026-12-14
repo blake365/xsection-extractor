@@ -3434,3 +3434,38 @@ thousands of feet off the ground through as reviews (Oregon and Wyoming),
 the label fit that overrides a good face (PP 594-M), folio strips' sea
 level and their offsets along the line, and lines on map plates for
 sections drawn on plates of their own.
+
+### 2026-12-14 (evening): heights misread fail; a label fit at another scale no longer beats a good face
+
+Blake: work on the fixes. The first two from the list above, each
+rechecked alone (the core set and the maps it aims at).
+
+- **Heights misread fail, whatever the shape** (`check._heights_wrong`,
+  Blake's choice of threshold): a constant offset from the ground larger
+  than the ground's relief along the line (and than 1 mm of map), or
+  heights that read as drawn under 0.6 times exaggerated. Before, any
+  section with r ≥ 0.85 could be a review, and reviews reached 17,950 ft
+  off (OF-85-216 C, feet read as metres by the look of it). Placement
+  passes have offsets under 0.15 of their relief; of 759 placed records,
+  9 read under 0.6 exaggerated, 7 of them fails already. A reviewer's
+  height correction is applied before the test, on the review page too.
+  A weak line (one laid by its length, between OCR letters) is still
+  confirmed by its shape, so OF-85-216 C keeps its line as a fail a
+  reviewer can mend.
+  - Rechecked: 8 reviews to fails, nothing else among 189 sections:
+    OF-85-216 C, PP 495-D M, Folio 91 S2, Folio 196 S1, Folio 49 S1
+    (another of its readings now kept), Folio 89 S4, Folio 56 S8,
+    Folio 116 S6. Folio 89 S2, 0.97 of its relief off, stays a review.
+- **A label fit at another scale is measured against the map's scale**
+  before it can replace a face: PP 594-M's labels, at 1:125,000 and
+  0.996×, put its 1:62,500 page at 0.5× yet beat a face 0.2% off, and its
+  lines were 25 km away (a regression of 2026-12-13).
+  - Rechecked: PP 594-M A and D from no line to **pass** (r 0.994 and
+    0.990), F from no line to a fail; Bulletin 1111-G A back on its face,
+    a fail (r −0.63), as before 2026-12-13. Nothing in the core set moved.
+- SPEC.md §10.3 (the fail rule), LESSONS.md (two), and the states' lists
+  marked.
+- 1,148 records: 139 pass, 378 review, 246 fail, 385 untraced.
+
+Next on the list: folio strips' sea level and their offsets along the
+line, and lines on map plates for sections drawn on plates of their own.

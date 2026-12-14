@@ -198,6 +198,9 @@ Roughly in order of the sections each costs.
   alone does not fail a strip. Folio 73 S3, S4, S6 and S9 have tops of
   text and blank paper, and Folio 218 has two strips found and not read
   (*again*).
+  **Less since 2026-12-14** (PLAN.md): an offset larger than the ground's
+  relief fails; Folio 89 S4 and Folio 49 S1 do now, Folio 89 S2 (0.97 of
+  its relief) is still a review.
 - **Sections whose lines are on a detail map**: SIM-3528's four, on the
   dam-site sheet fitted to the publication's bounds at its 1:12,000
   (batch 1). *Again* (PP 349-D, PP 388-B's damsite map).

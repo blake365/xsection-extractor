@@ -71,6 +71,12 @@ REVIEW_MIN_CORR = 0.85
 REVIEW_MAX_OFFSET_MM = 10.0    # review sections fit within 8.8 mm (I-2088 C, r 0.995); the two beyond
                                # (11.7, 12.8 mm) were a line from letter positions and columnar sections
 OFFSET_SEARCH_M = 800.0
+REVIEW_MAX_BIAS_RELIEF = 1.0   # a constant offset larger than the ground's own relief along the line
+                               # fails (Blake, 2026-12-14): reviews reached 4.1 times it (Folio 91 S2,
+                               # 4,632 ft under 1,133 ft of relief); placement passes stay under 0.15
+MIN_VERTICAL_EXAGGERATION = 0.6  # read flatter than this, a section's heights are misread: none is drawn
+                               # squashed (OF-85-216 C at 0.5, 17,950 ft above the ground; PP 495-D M at
+                               # 0.31); 9 of 759 placed records read so, 7 of them fails already
 QUAD_SCALES = {20_000, 24_000, 25_000}
 SNAP_MAX_DEG = 0.0125          # NGMDB bounds further than this from the 7.5′ grid aren't a quadrangle's
                                # (quads: 0 to 0.008°; maps of other areas: 0.025° and up)
@@ -138,6 +144,8 @@ def reasons(m: dict, scale: int = 24_000) -> list[str]:
     """Why a section isn't a clean pass, in words a reviewer can act on."""
     corr_min, off_max, rmse_floor = _limits(scale)
     out = []
+    if _heights_wrong(m, scale):
+        out.append(_heights_wrong(m, scale))
     if abs(m["best_offset_m"]) > off_max:
         out.append(f"profile fits best {m['best_offset_m']:+.0f} m along the line (limit ±{off_max:.0f})")
         if _misplaced(m, scale):
@@ -160,6 +168,8 @@ def reasons(m: dict, scale: int = 24_000) -> list[str]:
 
 def verdict(m: dict, scale: int = 24_000) -> str:
     corr_min, off_max, rmse_floor = _limits(scale)
+    if _heights_wrong(m, scale):
+        return "qa_fail"
     rmse_ok = m["rmse_at_best_offset_ft"] <= max(rmse_floor, PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"])
     if m["corr_at_best_offset"] >= corr_min and rmse_ok and abs(m["best_offset_m"]) <= off_max:
         return "qa_pass"
@@ -168,6 +178,25 @@ def verdict(m: dict, scale: int = 24_000) -> str:
     if m["corr_at_best_offset"] >= REVIEW_MIN_CORR or (_low_relief(m, scale) and rmse_ok):
         return "qa_review"
     return "qa_fail"
+
+
+def _heights_wrong(m: dict, scale: int) -> str | None:
+    """Why a section's heights are too far wrong to review, or None. Its shape
+    can match the ground while its heights are read off the wrong tick or the
+    wrong scale: a review held thousands of feet of error (Blake, 2026-12-14).
+    A reviewer's height shift or scale on the review page can put it right.
+    `vertical_exaggeration` is in `m` only where the drawing's scale is known
+    (scanned and vector sections; a folio strip is drawn true)."""
+    ve = m.get("vertical_exaggeration")
+    if ve is not None and ve < MIN_VERTICAL_EXAGGERATION:
+        return (f"drawn {ve:.2f} times exaggerated as read, flatter than any section is drawn: "
+                f"its heights are misread")
+    bias = m.get("bias_at_best_offset_ft")
+    _, _, rmse_floor = _limits(scale)
+    if bias is not None and abs(bias) > max(REVIEW_MAX_BIAS_RELIEF * m["dem_relief_ft"], rmse_floor):
+        return (f"its heights sit {abs(bias):.0f} ft {'above' if bias > 0 else 'below'} the ground, more than "
+                f"the ground's {m['dem_relief_ft']:.0f} ft of relief along the line: they are misread")
+    return None
 
 
 def _misplaced(m: dict, scale: int) -> str | None:
@@ -1758,8 +1787,14 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                         lo2, la2 = PageToLonLat(gfit["corners_pt"], bounds, gfit["corners_lonlat"])(xs, ys)
                         apart_m = max(GEOD_NAD83.inv(a1, b1, a2, b2)[2] for a1, b1, a2, b2 in zip(lo1, la1, lo2, la2))
                         if apart_m > 0.1 * m["scale"] * 0.0254:
+                            # How near the map's scale the labels put the page, as the
+                            # face's size error is: a fit at another scale puts it that
+                            # far off it. PP 594-M's labels, at 1:125,000 and 0.996×,
+                            # put its 1:62,500 page at 0.5× and replaced a face 0.2%
+                            # off, its lines 25 km away (2026-12-14).
+                            k_map = g["k"] * m["scale"] / g.get("scale", m["scale"])
                             better = (size_err > POOR_FACE_SIZE_ERROR or weak) and \
-                                abs(g["k"] - 1) < max(size_err, POOR_FACE_SIZE_ERROR)
+                                abs(k_map - 1) < max(size_err, POOR_FACE_SIZE_ERROR)
                             log(f"  {tpl.name}: {what} put the line up to {apart_m:.0f} m from where the face found "
                                 f"({100 * size_err:.1f}% off its size) does; " +
                                 ("georeferenced from the labels" if better else "face kept"))
@@ -1866,6 +1901,10 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             log(f"  {letter}: the drawing is {section_m / 1000:.2f} km on a line of {whole_m / 1000:.2f} km; "
                 f"laid along the {part[0]} of it, {part[1] * whole_m:.0f} m in, where it fits the ground "
                 f"(r {part[3]:.3f} against {part[4]:.3f} over the whole line)")
+        # How many times exaggerated the heights read, a reviewer's factor on
+        # them taken in: read flatter than any section is drawn, they are
+        # misread, and the section fails (verdict).
+        metrics["vertical_exaggeration"] = (sec_scale / IN / 12.0) / ax.ft_per_pt / (lift[0] or 1.0)
         status = verdict(metrics, m["scale"])
         other = (face.get("graticule_fit") or {}).get("scale")
         ratio = ((sx1 - sx0) / IN * sec_scale * 0.0254) / length_m
@@ -1884,6 +1923,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 log(f"  {letter}: drawn at its line's plate's 1:{other:,}, not the map's 1:{m['scale']:,} "
                     f"(its line {1 / at_other:.2f} times its length, exaggerated {ve_other:.2f} times there)")
                 sec_scale, ratio = other, at_other
+                metrics["vertical_exaggeration"] = ve_other / (lift[0] or 1.0)
+                status = verdict(metrics, m["scale"])
             else:
                 why = (f"its line's plate, placed by its labels at 1:{other:,}, makes the line "
                        f"{1 / ratio:.2f} times the section's length, and the section is not drawn true at that "
@@ -1892,8 +1933,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 _record_untraced(conn, ngmdb_id, m, pl, s, why, unplaced.get(id(s)))
                 continue
         weak = WEAK_LINES.get(tmethod.split("+")[0])
-        if weak and not (status == "qa_pass" or
-                         (status == "qa_review" and metrics["corr_at_best_offset"] >= WEAK_LINE_R)):
+        # A weak line is confirmed by how the drawing's shape fits along it;
+        # heights read wrong (the drawing's, not the line's fault) don't undo that.
+        shape = verdict(metrics | {"vertical_exaggeration": None, "bias_at_best_offset_ft": None}, m["scale"])
+        if weak and not (shape == "qa_pass" or
+                         (shape == "qa_review" and metrics["corr_at_best_offset"] >= WEAK_LINE_R)):
             why = (f"{weak} did not fit the ground (r {metrics['corr_at_best_offset']:.2f} where it fits best, "
                    f"{metrics['best_offset_m']:+.0f} m along) and is not taken as its line")
             log(f"  {letter}: {why}; queued as needs_trace")
