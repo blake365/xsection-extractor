@@ -3163,5 +3163,625 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Montana, newest first (2026-12-10). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 118270,
+  "label": "USGS SIM-3528, Geologic map of Scoggins Dam, Henry Hagg Lake, and Scoggins Valley, Washington C (2024)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3528/sim3528_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3528/sim3528_sheet2.pdf",
+   "https://pubs.usgs.gov/sim/3528/sim3528_sheet3.pdf",
+   "https://pubs.usgs.gov/sim/3528/sim3528_sheet4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 4 PDFs as listed (sim3528_sheet1.pdf 43 x 30 in; sim3528_sheet2.pdf 44 x 34 in; sim3528_sheet3.pdf 44 x 34 in; sim3528_sheet4.pdf 32 x 25 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 87512,
+  "label": "USGS OF-2009-1172, Geologic map of the Carlton quadrangle, Yamhill County, Oregon (2009)",
+  "url": "https://pubs.usgs.gov/of/2009/1172/OFR2009_1172.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2009/1172/Carltonmetadata.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (OFR2009_1172.pdf 35 x 35 in); left out as text: Carltonmetadata.pdf, 17 page(s) of 8 x 11 in; CarltonReadme.pdf, 3 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 87513,
+  "label": "USGS OF-2009-1186, Preliminary geologic map of the Buxton 7.5' quadrangle, Washington County, Orego (2009)",
+  "url": "https://pubs.usgs.gov/of/2009/1186/Buxton_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (Buxton_map.pdf 38 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 85260,
+  "label": "USGS SIM-2832, Geologic map of Mount Mazama and Crater Lake caldera, Oregon, including the data (2008)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/2832/data/sim2832_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/2832/data/sim2832_sheet2.pdf",
+   "https://pubs.usgs.gov/sim/2832/data/sim2832_sheet3.pdf",
+   "https://pubs.usgs.gov/sim/2832/data/sim2832_sheet4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/2832/data/sim2832_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse files from the map's index page, the 4 with a sheet in them (sim2832_sheet1.pdf 57 x 45 in; sim2832_sheet2.pdf 41 x 26 in; sim2832_sheet3.pdf 44 x 38 in; sim2832_sheet4.pdf 50 x 36 in); left out as text: sim2832_pamphlet.pdf, 49 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 83734,
+  "label": "USGS SIM-3017, Geologic map of the Camas quadrangle, Clark County, Washington, and Multnomah Co (2008)",
+  "url": "https://pubs.usgs.gov/sim/3017/camas_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3017/camas_text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (camas_map.pdf 48 x 36 in); left out as text: camas_text.pdf, 32 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 70449,
+  "label": "USGS I-2683, Geologic map of the Bend 30- x 60-minute quadrangle, central Oregon (2004)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/i2683/i2683_bend_sheet1.pdf",
+   "https://pubs.usgs.gov/imap/i2683/i2683_bend_sheet2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/i2683/i2683_bend_pamphlet.pdf",
+   "https://pubs.usgs.gov/imap/i2683/i2683_bend_pamphlet_tagged.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (i2683_bend_sheet1.pdf 52 x 41 in; i2683_bend_sheet2.pdf 39 x 32 in); left out as text: i2683_bend_pamphlet.pdf, 49 page(s) of 8 x 11 in; i2683_bend_pamphlet_tagged.pdf, 49 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 67707,
+  "label": "USGS SIM-2834, Geologic map of the Saint Helens quadrangle, Columbia County, Oregon, and Clark  (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2834/StHelens_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2834/STH_geol_text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (StHelens_map.pdf 34 x 44 in); left out as text: STH_geol_text.pdf, 24 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 42120,
+  "label": "USGS OF-2001-226, Reconnaissance geologic map of the Dixonville 7.5' quadrangle, Oregon (2001)",
+  "url": "https://pubs.usgs.gov/of/2001/0226/pdf/01-226m.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2001/0226/pdf/geol.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (01-226m.pdf 48 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 34045,
+  "label": "USGS OF-2000-351, Geologic map and database of the Salem East and Turner 7.5 minute quadrangles, M (2000)",
+  "urls": [
+   "https://pubs.usgs.gov/of/2000/0351/pdf/slmfinal.pdf",
+   "https://pubs.usgs.gov/of/2000/0351/pdf/tnrfinal.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (slmfinal.pdf 31 x 35 in; tnrfinal.pdf 32 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 34069,
+  "label": "USGS OF-2000-376, Geologic map and database of the Roseburg 30' X 60' quadrangle, Douglas and Coos (2000)",
+  "urls": [
+   "https://pubs.usgs.gov/of/2000/0376/pdf/rb_sh1.pdf",
+   "https://pubs.usgs.gov/of/2000/0376/pdf/rb_sh2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/2000/0376/pdf/rb_geol.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (rb_sh1.pdf 31 x 49 in; rb_sh2.pdf 44 x 34 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 13262,
+  "label": "USGS OF-99-141, Geologic map of the Scotts Mills, Silverton, and Stayton Northeast 7.5 minute qu (1999)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1999/0141/pdf/stn.pdf",
+   "https://pubs.usgs.gov/of/1999/0141/pdf/svsc.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (stn.pdf 32 x 34 in; svsc.pdf 42 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19453,
+  "label": "USGS OF-99-331, Preliminary geologic map of the Skull Spring quadrangle, Malheur County, Oregon (1999)",
+  "url": "https://pubs.usgs.gov/of/1999/0331/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1999/0331/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 23452,
+  "label": "USGS OF-99-583, Preliminary geologic map of the Star Creek Reservoir quadrangle, Malheur County, (1999)",
+  "url": "https://pubs.usgs.gov/of/1999/0583/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1999/0583/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 16266,
+  "label": "USGS OF-98-493, Geologic map of the Little Black Canyon quadrangle, Malheur County, Oregon (1999)",
+  "url": "https://pubs.usgs.gov/of/1998/0493/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1998/0493/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18903,
+  "label": "USGS OF-99-138, Geologic map of the Shumway Reservoir quadrangle, Malheur County, Oregon (1999)",
+  "url": "https://pubs.usgs.gov/of/1999/0138/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1999/0138/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 16445,
+  "label": "USGS OF-98-105, Geologic map of the Stemler Ridge quadrangle, Malheur County, southeastern Orego (1998)",
+  "url": "https://pubs.usgs.gov/of/1998/0105/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1998/0105/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 16446,
+  "label": "USGS OF-98-208, Geologic map of the Frederick Butte volcanic center, Deschutes and Lake Counties (1998)",
+  "url": "https://pubs.usgs.gov/of/1998/0208/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 33 in). 1:40,000."
+ },
+ {
+  "ngmdb_id": 16265,
+  "label": "USGS OF-98-494, Geologic map of the Alder Creek quadrangle, Malheur County, Oregon (1998)",
+  "url": "https://pubs.usgs.gov/of/1998/0494/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1998/0494/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18789,
+  "label": "USGS OF-97-481, Geologic map of the Westfall Butte 7 1/2' quadrangle, Malheur County, Oregon (1997)",
+  "url": "https://pubs.usgs.gov/of/1997/0481/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1997/0481/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18811,
+  "label": "USGS OF-97-527, Reconnaissance geologic map of the Myrtle Creek 7.5 minute quadrangle, southwest (1997)",
+  "url": "https://pubs.usgs.gov/of/1997/0527/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1997/0527/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 43 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18376,
+  "label": "USGS OF-95-18, Reconnaissance geologic map of the White Rock 7.5 minute quadrangle, southwest O (1996)",
+  "url": "https://pubs.usgs.gov/of/1995/0018/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1995/0018/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 48 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18377,
+  "label": "USGS OF-95-20, Reconnaissance geologic map of the Lane Mountain 7.5 minute quadrangle, southwes (1996)",
+  "url": "https://pubs.usgs.gov/of/1995/0020/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1995/0020/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 49 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 10285,
+  "label": "USGS I-2455, Geologic map of Newberry volcano, Deschutes, Klamath, and Lake Counties, Oregon (1995)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2455/i2455_newberry_sheet1.pdf",
+   "https://pubs.usgs.gov/imap/2455/i2455_newberry_sheet2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/2455/i2455_newberry_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (i2455_newberry_sheet1.pdf 54 x 41 in; i2455_newberry_sheet2.pdf 40 x 24 in); left out as text: i2455_newberry_pamphlet.pdf, 23 page(s) of 8 x 11 in. 1:62,500."
+ },
+ {
+  "ngmdb_id": 18357,
+  "label": "USGS OF-92-695, Preliminary geologic map of the Carberry Creek quadrangle, Oregon and California (1992)",
+  "url": "https://pubs.usgs.gov/of/1992/0695/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 37 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5800,
+  "label": "USGS MF-2171, Geologic map showing part of the May Creek Schist and related rocks, Jackson Cou (1991)",
+  "url": "https://pubs.usgs.gov/mf/1991/2171/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/mf/1991/2171/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 25 x 37 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 9970,
+  "label": "USGS I-1891, Geologic map of a part of the Cascade Range between latitudes 43 degrees - 44 de (1991)",
+  "url": "https://pubs.usgs.gov/imap/1891/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/1891/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 41 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 17906,
+  "label": "USGS OF-90-312, Preliminary geologic map of the Dooley Mountain quadrangle, Baker County, Oregon (1990)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1990/0312/plate-1-preview.pdf",
+   "https://pubs.usgs.gov/of/1990/0312/plate-1.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1-preview.pdf 41 x 60 in; plate-1.pdf 41 x 60 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17598,
+  "label": "USGS OF-89-212, Geologic map of the Windy Point quadrangle, Harney County, Oregon (1989)",
+  "url": "https://pubs.usgs.gov/of/1989/0212/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17648,
+  "label": "USGS OF-89-351, Geologic map of The V quadrangle, Harney County, Oregon (1989)",
+  "url": "https://pubs.usgs.gov/of/1989/0351/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11806,
+  "label": "USGS OF-80-865, Appraisal of waterpower and reservoir sites, Nestucca River Basin, Oregon, with  (1980)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1980/0865/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1980/0865/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1980/0865/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1980/0865/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 21 x 16 in; plate-2.pdf 21 x 26 in; plate-3.pdf 22 x 16 in). 1:4,800."
+ },
+ {
+  "ngmdb_id": 9455,
+  "label": "USGS I-680, Geologic map of the Burns quadrangle, Oregon (1972)",
+  "url": "https://pubs.usgs.gov/imap/0680/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 39 x 30 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 25500,
+  "label": "USGS WSP 1997, Geology and ground water of the Molalla - Salem Slope area, Oregon (1972)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1997/plate-1_north.pdf",
+   "https://pubs.usgs.gov/wsp/1997/plate-1_south.pdf",
+   "https://pubs.usgs.gov/wsp/1997/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1997/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1_north.pdf 46 x 28 in; plate-1_south.pdf 35 x 29 in; plate-2.pdf 34 x 42 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 2724,
+  "label": "USGS MF-302, Geologic map of the Myrtle Point area, Coos County, Oregon (1969)",
+  "url": "https://pubs.usgs.gov/mf/0302/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 27 x 21 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 905,
+  "label": "USGS GQ-438, Geologic map of the Aldrich Mountain quadrangle, Grant County, Oregon (1966)",
+  "url": "https://pubs.usgs.gov/gq/0438/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/0438/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 30 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24799,
+  "label": "USGS WSP 1610-C, Waterpower resources in Nehalem River basin, Oregon, with sections on geology of (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1610c/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1610c/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1610c/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1610c/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1610c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 22 x 23 in; plate-2.pdf 25 x 23 in; plate-3.pdf 11 x 20 in; plate-4.pdf 26 x 20 in). 1:4,800."
+ },
+ {
+  "ngmdb_id": 24902,
+  "label": "USGS WSP 1697, Geology and ground water of the Tualatin Valley, Oregon (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1697/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1697/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1697/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 42 x 50 in; plate-2.pdf 42 x 46 in; plate-3.pdf 48 x 19 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 24980,
+  "label": "USGS WSP 1793, Ground water in the East Portland area, Oregon (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1793/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1793/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1793/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 32 x 28 in; plate-2.pdf 19 x 15 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24786,
+  "label": "USGS WSP 1597, Geology and ground-water resources of the upper Grande Ronde River basin, Union  (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1597/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1597/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1597/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1597/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1597/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1597/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1597/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 16 x 15 in; plate-2.pdf 20 x 46 in; plate-3.pdf 33 x 48 in; plate-4.pdf 12 x 22 in; plate-5.pdf 20 x 28 in; plate-6.pdf 20 x 28 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24840,
+  "label": "USGS WSP 1620, Geology and ground water of the Umatilla River basin, Oregon (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1620/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1620/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1620/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 41 x 32 in; plate-2.pdf 12 x 17 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20825,
+  "label": "USGS Bulletin 1122-D, Geology of the Anlauf and Drain quadrangles, Douglas and Lane Counties, Oregon (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1122d/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1122d/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1122d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 32 x 27 in; plate-2.pdf 8 x 15 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24798,
+  "label": "USGS WSP 1610-B, Waterpower resources in Trask River basin, Oregon (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1610b/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1610b/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1610b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 24 x 26 in; plate-2.pdf 28 x 21 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 21246,
+  "label": "USGS Bulletin 982-B, Geology and coal deposits in part of the Coos Bay coal field, Oregon (1953)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0982b/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/0982b/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/0982b/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/0982b/plate-07.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0982b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 4 PDFs as listed (plate-04.pdf 14 x 24 in; plate-05.pdf 9 x 9 in; plate-06.pdf 25 x 42 in; plate-07.pdf 14 x 20 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 21215,
+  "label": "USGS Bulletin 955-F, Quicksilver deposits of the Bonanza - Nonpareil district, Douglas County, Oregon (1951)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0955f/plate-29.pdf",
+   "https://pubs.usgs.gov/bul/0955f/plate-30.pdf",
+   "https://pubs.usgs.gov/bul/0955f/plate-31.pdf",
+   "https://pubs.usgs.gov/bul/0955f/plate-32.pdf",
+   "https://pubs.usgs.gov/bul/0955f/plate-33.pdf",
+   "https://pubs.usgs.gov/bul/0955f/plate-34.pdf",
+   "https://pubs.usgs.gov/bul/0955f/plate-35.pdf",
+   "https://pubs.usgs.gov/bul/0955f/plate-36.pdf",
+   "https://pubs.usgs.gov/bul/0955f/plate-37.pdf",
+   "https://pubs.usgs.gov/bul/0955f/plate-38.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0955f/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 10 PDFs as listed (plate-29.pdf 23 x 10 in; plate-30.pdf 9 x 13 in; plate-31.pdf 25 x 10 in; plate-32.pdf 11 x 13 in; plate-33.pdf 15 x 11 in; plate-34.pdf 15 x 10 in; plate-35.pdf 19 x 12 in; plate-36.pdf 23 x 17 in; plate-37.pdf 16 x 12 in; plate-38.pdf 9 x 8 in). 1:22,800."
+ },
+ {
+  "ngmdb_id": 21063,
+  "label": "USGS Bulletin 893, Metalliferous mineral deposits of the Cascade Range in Oregon [Bohemia district] (1938)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0893/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/0893/plate-13.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0893/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-01.pdf 27 x 36 in; plate-13.pdf 22 x 28 in). 1:15,840."
+ },
+ {
+  "ngmdb_id": 21056,
+  "label": "USGS Bulletin 879, Geology and mineral resources of the Baker quadrangle, Oregon (1937)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0879/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0879/plate-1_over.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0879/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 22 x 20 in; plate-1_over.pdf 18 x 20 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24622,
+  "label": "USGS WSP 659, Geology and ground-water resources of the Dalles region, Oregon (1932)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/0659/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/0659/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/0659/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 15 x 21 in; plate-2.pdf 29 x 24 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2423,
+  "label": "USGS Folio 218, Riddle folio, Oregon (1924)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/218/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/218/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/218/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2496,
+  "label": "USGS Folio 89, Port Orford folio, Oregon (1903)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/089/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/089/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/089/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 24 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2479,
+  "label": "USGS Folio 73, Coos Bay folio, Oregon (1901)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/073/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/073/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/073/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/073/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/073/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 20 x 23 in; quad-historical.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in; quad-topography.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2455,
+  "label": "USGS Folio 49, Roseburg folio, Oregon (1898)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/049/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/049/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/049/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/049/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/049/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 18 x 22 in; quad-historical.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in; quad-topography.pdf 18 x 22 in). 1:125,000."
  }
 ]

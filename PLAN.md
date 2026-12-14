@@ -3342,3 +3342,52 @@ v0.1.0), and release v0.2.0 published with the notes and both assets:
 `xsection-extractor-data-v0.2.0.zip` (241 MB, SHA-256 c3294881…) and the
 first readings pack, `xsection-extractor-cache-v0.2.0.zip` (106 MB,
 SHA-256 33ecb2f9…); GitHub's digests match. Latest is v0.2.0.
+
+### 2026-12-14: Oregon's first run is done
+
+Blake: Oregon next, the decision model on through Wrangler. Run at
+806ecd0, nothing changed on the way; `states/OR.md` has every map.
+
+- **All 50 USGS maps with a listed plate, eleven batches.** 123 records:
+  **18 pass, 35 review, 30 fail, 40 with no line.** Seven maps gave no
+  section: SIM-2832 (Crater Lake) stopped at the 45-minute limit,
+  OF-80-865 skipped as plans, five with nothing found. 881 MB, 188
+  minutes of checking, 1,913 vision calls, 251 to the decision model, no
+  Wrangler refusals.
+- By age: 2000 on, 5 pass of 20; 1980 to 1999, 9 of 40; 1950 to 1979, 1
+  of 41; before 1950, 3 of 22 (all folio strips).
+- **The first state under both new rules.** By placement alone 29 pass,
+  against 71 of 193 in Washington, 29 of 170 in Idaho, 33 of 206 in
+  Montana; the geology makes reviews of 11 of the 29, four of them with
+  one to three legend units read. The decision model left 25 of 87 plates
+  unboxed and 15 unsearched for lines, and classed two drawings patterned
+  (OF-95-18, OF-95-20, read by texture); it dropped no frame. Vision calls
+  came to 38 a map (Montana 57), on a state with fewer large publications.
+- **Again, from the other states' lists**: damsite and waterpower plans (WSP
+  1610-B and 1610-C, eleven records, none placed right; OF-80-865 skipped
+  under the rule of 2026-12-10); lines not found on map plates of old
+  Water-Supply Papers and Bulletins; one sheet in two files read twice
+  (OF-90-312's plate and its preview, eleven records for five letters);
+  drawings with no letter dropped; folio strips with a sea level read in
+  the wrong place (here 1,700 to 2,800 ft above the ground: Folio 73's
+  four, Folio 89 S2 and S4, Folio 49 S1, Folio 218 S1). A line laid by its
+  length is now taken only where the ground confirms it: once in seven.
+- **New in Oregon**:
+  - *Black-and-white line drawings placed well and failed on their
+    geology*: seven Open-File quadrangles of the 1990s in Malheur and Baker
+    counties, none to four units read.
+  - *Low relief lets a wrong line through as a review*: I-680 A at
+    1:250,000 and Folio 73 S5 at 1:125,000, r −0.26 and −0.27 at the end
+    of the search.
+  - *Sections on a detail map fitted to the publication's bounds*:
+    SIM-3528's four, on its dam-site sheet read at 1:12,000.
+  - *Checks whose time is not accounted for*: SIM-2832's log keeps only
+    the stop line; Folio 218 took 31 minutes for one strip.
+- 940 records on 291 maps: 126 pass, 317 review, 195 fail, 302 untraced.
+  331 maps run. The release is not rebuilt and the core set not picked
+  again; as after Montana, both wait for the fixes.
+
+Next, Blake's to choose: fixes from the four states' lists (plans and
+damsites, the folio strips' sea level, a sheet in two files, the
+low-relief waiver, the black-and-white legends), or Wyoming (71 maps,
+mostly 1950 to 1979) first.
