@@ -1,0 +1,12 @@
+{
+  "slug": "wyoming",
+  "name": "Wyoming, the whole state",
+  "state": "WY",
+  "bbox": [
+    -112.0,
+    40.5,
+    -104.0,
+    45.972
+  ],
+  "notes": "Every map the census files under Wyoming with a cross section (266 on 2026-12-14), put into the pipeline's database by `tools/state.py area WY` from census.db. Not a held-out set: maps are added in the order of census/WY.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighbouring states' maps too, and is not how this area is filled."
+}

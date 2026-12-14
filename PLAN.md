@@ -3391,3 +3391,46 @@ Next, Blake's to choose: fixes from the four states' lists (plans and
 damsites, the folio strips' sea level, a sheet in two files, the
 low-relief waiver, the black-and-white legends), or Wyoming (71 maps,
 mostly 1950 to 1979) first.
+
+### 2026-12-14 (later): Wyoming's first run is done
+
+Blake: Wyoming now, and the pace of vision calls is fine for his limits
+(there is no cap in code; 400 a batch was never a rule). Run at 806ecd0's
+pipeline with the decision model on through Wrangler, as Oregon was;
+`states/WY.md` has every map.
+
+- **All 71 USGS maps with a listed plate, fifteen batches.** 208 records:
+  **11 pass, 69 review, 41 fail, 87 with no line.** Eleven maps gave no
+  section; no check failed or reached the limit. 1,158 MB, 196 minutes of
+  checking, 3,928 vision calls, 526 to the decision model, no Wrangler
+  refusals.
+- By age: 2000 on, nothing found on either map; 1980 to 1999, 2 pass of
+  24; 1950 to 1979, 8 of 133; before 1950, 1 of 51. Every record is on a
+  scan. By placement alone 28 pass; the geology makes reviews of 17.
+- **Again, from the other states' lists**: lines not found for sections
+  on plates of their own (most of the 87: Bulletin 804's twelve lettered
+  along the map, PP 495-C, Bulletin 1164, PP 855); folio strips placed
+  400 to 800 m along at 1:125,000 (20 of 27 strips are reviews); same
+  letters on several plates (Bulletin 1147-F's A five times); a constant
+  offset that leaves a review 4,600 to 18,000 ft off the ground (OF-85-216
+  C, PP 495-D M, Folio 91 S2); a plate of one quadrangle in a publication
+  of two (Folios 141, 142 and 173: nothing recorded).
+- **New in Wyoming**:
+  - *A label fit at another scale over a good face*: PP 594-M's map, its
+    face found 0.2% off its size at 1:62,500, placed instead by labels
+    at 1:125,000 with its lines 25 km away. A regression of 2026-12-13.
+  - *A label fit off by more than the search*: PP 495-D, thirteen of
+    twenty-one sections at −800 m with their shapes right.
+  - *Coloured coal maps with no legend read*, so their placed sections
+    are reviews (C-120, C-121, OF-80-489, OF-80-52).
+  - *One frame holding two drawings* (WSP 1490 A).
+- 1,148 records on 351 maps: 137 pass, 386 review, 236 fail, 389
+  untraced. 402 maps run. The release is not rebuilt and the core set not
+  picked again; they wait for the fixes.
+
+Next, Blake's to choose: fixes from five states' lists, or another state.
+For fixes, by what they cost: the constant-offset rule that lets sections
+thousands of feet off the ground through as reviews (Oregon and Wyoming),
+the label fit that overrides a good face (PP 594-M), folio strips' sea
+level and their offsets along the line, and lines on map plates for
+sections drawn on plates of their own.

@@ -3783,5 +3783,1060 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 18 x 22 in; quad-historical.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in; quad-topography.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 85239,
+  "label": "USGS SIM-3053, Geologic map of Upper Cretaceous and Tertiary strata and coal stratigraphy of th (2008)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3053/downloads/pdf/3053_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3053/downloads/pdf/3053_sheet2.pdf",
+   "https://pubs.usgs.gov/sim/3053/downloads/pdf/3053_sheet3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse files from the map's index page, all 3 PDFs as listed (3053_sheet1.pdf 49 x 42 in; 3053_sheet2.pdf 52 x 42 in; 3053_sheet3.pdf 69 x 34 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 68345,
+  "label": "USGS SIM-2835, Geologic map of the Peach Orchard Flat quadrangle, Carbon County, Wyoming, and d (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2835/2835.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2835/2835_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (2835.pdf 45 x 36 in, 11 pages); left out as text: 2835_508.pdf, 9 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 19711,
+  "label": "USGS C-141, Geologic map of the Elkol quadrangle, southwestern Wyoming (1992)",
+  "url": "https://pubs.usgs.gov/coal/141/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/141/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 10213,
+  "label": "USGS I-2280, Geologic map of Precambrian metasedimentary rocks of the Medicine Bow Mountains, (1992)",
+  "url": "https://pubs.usgs.gov/imap/2280/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2280/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 54 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 19688,
+  "label": "USGS C-120, Geologic map and measured coal sections of the Point of Rocks quadrangle, Sweetw (1989)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/120/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/120/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/120/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 44 x 34 in; plate-2.pdf 34 x 53 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19689,
+  "label": "USGS C-121, Geologic map and measured coal sections of the Bitter Creek NW quadrangle, Sweet (1989)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/121/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/121/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/121/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 48 x 36 in; plate-2.pdf 47 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4886,
+  "label": "USGS PP 1460, The Precambrian geology of Casper Mountain, Natrona County, Wyoming, with a sect (1988)",
+  "url": "https://pubs.usgs.gov/pp/1460/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/1460/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 56 x 22 in). 1:20,000."
+ },
+ {
+  "ngmdb_id": 19653,
+  "label": "USGS C-91, Geologic map and coal resources of the Maverick Spring quadrangle, Fremont Count (1985)",
+  "url": "https://pubs.usgs.gov/coal/091/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/091/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 16749,
+  "label": "USGS OF-85-216, Geologic map and structure sections of the Logan 30' x 60' quadrangle, Utah and  (1985)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1985/0216/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1985/0216/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1985/0216/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1985/0216/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 35 x 28 in; plate-2.pdf 37 x 19 in; plate-3.pdf 20 x 25 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 14208,
+  "label": "USGS OF-83-748, Bedrock geologic map of the Pine Mountain - Oil Mountain area, Natrona County, W (1983)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1983/0748/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1983/0748/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1983/0748/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1983/0748/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1983/0748/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 40 x 40 in; plate-2.pdf 30 x 43 in; plate-3.pdf 46 x 30 in; plate-4.pdf 24 x 79 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 4702,
+  "label": "USGS PP 1049-D, Geology and description of thorium and rare-earth deposits in the southern Bear  (1983)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1049d/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/1049d/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/1049d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 32 x 33 in; plate-2.pdf 38 x 39 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 12123,
+  "label": "USGS OF-81-717, Geologic map and coal deposits of the Seminoe Dam SE quadrangle, Carbon County,  (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1981/0717/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1981/0717/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1981/0717/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 37 x 41 in; plate-2.pdf 38 x 34 in; plate-3.pdf 61 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 12190,
+  "label": "USGS OF-81-869, Geologic map and coal sections of the Point of Rocks quadrangle, Sweetwater Coun (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1981/0869/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1981/0869/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1981/0869/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1981/0869/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 39 x 47 in; plate-2.pdf 25 x 45 in; plate-3.pdf 33 x 44 in; plate-4.pdf 34 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19647,
+  "label": "USGS C-85, Geologic map and coal resources of the Ragan quadrangle, Uinta County, Wyoming (1980)",
+  "url": "https://pubs.usgs.gov/coal/085/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/085/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11661,
+  "label": "USGS OF-80-489, Geologic map and coal sections of the Bitter Creek NW quadrangle, Sweetwater Cou (1980)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1980/0489/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1980/0489/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1980/0489/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1980/0489/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1980/0489/plate-5.pdf",
+   "https://pubs.usgs.gov/of/1980/0489/plate-6.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 47 x 37 in; plate-2.pdf 22 x 31 in; plate-3.pdf 45 x 42 in; plate-4.pdf 12 x 68 in; plate-5.pdf 39 x 18 in; plate-6.pdf 43 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11677,
+  "label": "USGS OF-80-52, Geologic map and coal sections of the Pats Bottom quadrangle, Carbon County, Wyo (1980)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1980/0052/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1980/0052/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 40 x 29 in; plate-2.pdf 40 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11683,
+  "label": "USGS OF-80-53, Preliminary geologic map and coal deposits of the Appel Butte quadrangle, Campbe (1980)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1980/0053/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1980/0053/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 29 x 32 in; plate-2.pdf 32 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11723,
+  "label": "USGS OF-80-648, Geologic map and coal deposits of the Four Bar J Ranch quadrangle, Campbell Coun (1980)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1980/0648/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1980/0648/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 28 x 32 in; plate-2.pdf 32 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 27268,
+  "label": "USGS PP 932-B, Eocene rocks, fossils, and geologic history, Teton Range, northwestern Wyoming (1978)",
+  "url": "https://pubs.usgs.gov/pp/0932b/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0932b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 14 in). 1:38,500."
+ },
+ {
+  "ngmdb_id": 19634,
+  "label": "USGS C-77, Geologic map and coal resources of the Scaper Reservoir quadrangle, Campbell Cou (1977)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/077/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/077/plate-2.pdf",
+   "https://pubs.usgs.gov/coal/077/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/077/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 36 x 34 in; plate-2.pdf 30 x 34 in; plate-3.pdf 32 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19635,
+  "label": "USGS C-78, Geologic map and coal resources of The Gap SW quadrangle, Campbell County, Wyomi (1977)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/078/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/078/plate-2.pdf",
+   "https://pubs.usgs.gov/coal/078/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/078/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 33 x 33 in; plate-2.pdf 30 x 34 in; plate-3.pdf 32 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19636,
+  "label": "USGS C-79, Geologic map and coal resources of the Saddle Horse Butte quadrangle, Campbell C (1977)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/079/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/079/plate-2.pdf",
+   "https://pubs.usgs.gov/coal/079/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/079/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 38 x 32 in; plate-2.pdf 30 x 34 in; plate-3.pdf 32 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 15426,
+  "label": "USGS OF-76-794, Preliminary geologic map of the Tullis quadrangle, Carbon County, Wyoming (1976)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1976/0794/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1976/0794/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1976/0794/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 20 x 35 in; plate-2.pdf 18 x 31 in; plate-3.pdf 15 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 15115,
+  "label": "USGS OF-75-195, Preliminary geologic map and coal resources of the Oriva quadrangle, Campbell Co (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1975/0195/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1975/0195/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 30 x 37 in; plate-2.pdf 42 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5092,
+  "label": "USGS PP 855, Geology of the Sage and Kemmerer 15-minute quadrangles, Lincoln County, Wyoming (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0855/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0855/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0855/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 39 x 22 in; plate-2.pdf 37 x 20 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 15056,
+  "label": "USGS OF-74-36, Preliminary geologic map and coal resources of the Fortin Draw quadrangle, Campb (1974)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1974/0036/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1974/0036/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 30 x 32 in; plate-2.pdf 34 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 15087,
+  "label": "USGS OF-74-98, Preliminary geologic map and coal resources of the Gap quadrangle, Campbell Coun (1974)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1974/0098/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1974/0098/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1974/0098/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 31 x 33 in; plate-2.pdf 13 x 25 in; plate-3.pdf 31 x 16 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4507,
+  "label": "USGS PP 495-C, Cenozoic geology of the Granite Mountains area, central Wyoming (1970)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0495c/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0495c/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0495c/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0495c/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0495c/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0495c/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0495c/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0495c/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0495c/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0495c/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0495c/plate-table_3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 11 PDFs as listed (plate-01.pdf 57 x 41 in; plate-02.pdf 24 x 18 in; plate-03.pdf 48 x 34 in; plate-04.pdf 57 x 40 in; plate-05.pdf 49 x 35 in; plate-06.pdf 49 x 35 in; plate-07.pdf 23 x 21 in; plate-08.pdf 9 x 23 in; plate-09.pdf 25 x 13 in; plate-10.pdf 58 x 34 in; plate-table_3.pdf 43 x 19 in). 1:126,300."
+ },
+ {
+  "ngmdb_id": 4508,
+  "label": "USGS PP 495-D, Structural geology of the Wind River Basin, Wyoming (1970)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0495d/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0495d/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0495d/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0495d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 47 x 34 in; plate-2.pdf 34 x 31 in; plate-3.pdf 48 x 35 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 4637,
+  "label": "USGS PP 594-M, Geology of the Fort Hill quadrangle, Lincoln County, Wyoming (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0594m/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0594m/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0594m/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 35 x 22 in; plate-2.pdf 20 x 35 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4940,
+  "label": "USGS PP 609, Geology of the Tepee Creek quadrangle, Montana-Wyoming (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0609/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0609/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0609/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 25 x 30 in; plate-2.pdf 14 x 10 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24761,
+  "label": "USGS WSP 1576-I, Ground-water resources of the Wind River Indian Reservation, Wyoming (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1576i/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1576i/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1576i/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1576i/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 40 x 37 in; plate-2.pdf 49 x 40 in; plate-3.pdf 38 x 18 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4632,
+  "label": "USGS PP 594-A, Stratigraphy of the Wind River Formation in south-central Wind River Basin, Wyom (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0594a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0594a/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0594a/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0594a/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0594a/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0594a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 33 x 29 in; plate-2.pdf 30 x 31 in; plate-3.pdf 38 x 37 in; plate-4.pdf 28 x 38 in; plate-5.pdf 17 x 12 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 20793,
+  "label": "USGS Bulletin 1107-H, Geology and uranium deposits of the Pumpkin Buttes area of the Powder River Basi (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1107h/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/1107h/plate-11_north.pdf",
+   "https://pubs.usgs.gov/bul/1107h/plate-11_south.pdf",
+   "https://pubs.usgs.gov/bul/1107h/plate-12.pdf",
+   "https://pubs.usgs.gov/bul/1107h/plate-13.pdf",
+   "https://pubs.usgs.gov/bul/1107h/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/1107h/plate-15.pdf",
+   "https://pubs.usgs.gov/bul/1107h/plate-16.pdf",
+   "https://pubs.usgs.gov/bul/1107h/plate-17.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1107h/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 9 PDFs as listed (plate-10.pdf 13 x 13 in; plate-11_north.pdf 52 x 37 in; plate-11_south.pdf 52 x 37 in; plate-12.pdf 42 x 27 in; plate-13.pdf 20 x 21 in; plate-14.pdf 18 x 20 in; plate-15.pdf 26 x 40 in; plate-16.pdf 11 x 12 in; plate-17.pdf 21 x 17 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20892,
+  "label": "USGS Bulletin 1147-D, Geology and uranium deposits of the southern part of the Powder River Basin, Wyo (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1147d/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1147d/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1147d/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1147d/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1147d/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1147d/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1147d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 48 x 34 in; plate-2.pdf 48 x 33 in; plate-3.pdf 12 x 15 in; plate-4.pdf 46 x 32 in; plate-5.pdf 10 x 13 in; plate-6.pdf 48 x 38 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20893,
+  "label": "USGS Bulletin 1147-F, Geology and uranium deposits at Crooks Gap, Fremont County, Wyoming, with a sect (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1147f/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1147f/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/1147f/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/1147f/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/1147f/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/1147f/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/1147f/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/1147f/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/1147f/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/1147f/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/1147f/plate-11.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1147f/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 11 PDFs as listed (plate-01.pdf 28 x 32 in; plate-02.pdf 18 x 26 in; plate-03.pdf 18 x 14 in; plate-04.pdf 18 x 22 in; plate-05.pdf 11 x 14 in; plate-06.pdf 15 x 14 in; plate-07.pdf 14 x 12 in; plate-08.pdf 14 x 12 in; plate-09.pdf 30 x 30 in; plate-10.pdf 30 x 30 in; plate-11.pdf 30 x 30 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20927,
+  "label": "USGS Bulletin 1164, Tertiary geology of the Beaver Rim area, Fremont and Natrona Counties, Wyoming (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1164/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1164/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1164/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1164/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1164/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1164/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/1164/plate-7.pdf",
+   "https://pubs.usgs.gov/bul/1164/plate-8.pdf",
+   "https://pubs.usgs.gov/bul/1164/plate-table_3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1164/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 9 PDFs as listed (plate-1.pdf 22 x 17 in; plate-2.pdf 55 x 27 in; plate-3.pdf 48 x 15 in; plate-4.pdf 47 x 34 in; plate-5.pdf 22 x 11 in; plate-6.pdf 14 x 11 in; plate-7.pdf 14 x 12 in; plate-8.pdf 14 x 10 in; plate-table_3.pdf 26 x 16 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20951,
+  "label": "USGS Bulletin 1181-J, Geology of the Upton quadrangle, Crook and Weston Counties, Wyoming (1964)",
+  "url": "https://pubs.usgs.gov/bul/1181j/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1181j/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 25 x 24 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20700,
+  "label": "USGS Bulletin 1063-H, Geology of the Clifton quadrangle, Wyoming and South Dakota (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1063h/plate-23.pdf",
+   "https://pubs.usgs.gov/bul/1063h/plate-24.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1063h/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-23.pdf 23 x 33 in; plate-24.pdf 7 x 17 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20701,
+  "label": "USGS Bulletin 1063-I, Geology of the Fanny Peak quadrangle, Wyoming - South Dakota (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1063i/plate-25.pdf",
+   "https://pubs.usgs.gov/bul/1063i/plate-26.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1063i/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-25.pdf 26 x 36 in; plate-26.pdf 20 x 15 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20815,
+  "label": "USGS Bulletin 1121-E, Geology of the Nefsy Divide quadrangle, Crook County, Wyoming (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1121e/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1121e/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1121e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 23 x 30 in; plate-2.pdf 30 x 30 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20821,
+  "label": "USGS Bulletin 1121-M, Geology of the Inyan Kara Mountain quadrangle, Crook and Weston Counties, Wyomin (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1121-M/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1121-M/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1121-M/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1121-M/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 24 x 33 in; plate-2.pdf 12 x 18 in; plate-3.pdf 23 x 15 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20865,
+  "label": "USGS Bulletin 1141-F, Geology of the Fort Laramie area, Platte and Goshen Counties, Wyoming (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1141f/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1141f/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1141f/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1141f/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 32 x 41 in; plate-2.pdf 17 x 19 in; plate-3.pdf 10 x 27 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 20872,
+  "label": "USGS Bulletin 1141-N, Geology of the Newcastle area, Weston County, Wyoming (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1141n/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1141n/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1141n/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1141n/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 27 x 35 in; plate-2.pdf 9 x 16 in; plate-3.pdf 14 x 29 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20877,
+  "label": "USGS Bulletin 1142-C, A preliminary report on the Precambrian iron deposits near Atlantic City, Wyomin (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1142c/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1142c/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1142c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 24 x 44 in; plate-2.pdf 24 x 40 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 20792,
+  "label": "USGS Bulletin 1107-G, Reconnaissance geology of Hiland - Clarkson Hill area, Natrona County, Wyoming (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1107g/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/1107g/plate-7.pdf",
+   "https://pubs.usgs.gov/bul/1107g/plate-8.pdf",
+   "https://pubs.usgs.gov/bul/1107g/plate-9.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1107g/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 4 PDFs as listed (plate-6.pdf 16 x 14 in; plate-7.pdf 44 x 24 in; plate-8.pdf 8 x 12 in; plate-9.pdf 20 x 10 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 20842,
+  "label": "USGS Bulletin 1127, Geology and uranium deposits of the Strawberry Hill quadrangle, Crook County, Wy (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1127/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1127/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1127/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1127/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1127/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1127/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1127/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 22 x 27 in; plate-2.pdf 20 x 16 in; plate-3.pdf 16 x 15 in; plate-4.pdf 24 x 24 in; plate-5.pdf 15 x 20 in; plate-6.pdf 20 x 15 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20694,
+  "label": "USGS Bulletin 1063-B, Geology of the Dewey quadrangle, Wyoming - South Dakota (1961)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1063b/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1063b/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1063b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 24 x 34 in; plate-2.pdf 16 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20751,
+  "label": "USGS Bulletin 1082-J, Geology and mineral deposits of the Carlile quadrangle, Crook County, Wyoming (1961)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1082j/plate-34.pdf",
+   "https://pubs.usgs.gov/bul/1082j/plate-35.pdf",
+   "https://pubs.usgs.gov/bul/1082j/plate-36.pdf",
+   "https://pubs.usgs.gov/bul/1082j/plate-37.pdf",
+   "https://pubs.usgs.gov/bul/1082j/plate-38.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1082j/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 5 PDFs as listed (plate-34.pdf 29 x 31 in; plate-35.pdf 16 x 10 in; plate-36.pdf 24 x 28 in; plate-37.pdf 18 x 27 in; plate-38.pdf 12 x 13 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20767,
+  "label": "USGS Bulletin 1087-J, Geology of the Lost Creek schroeckingerite deposits, Sweetwater County, Wyoming (1961)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1087j/plate-35.pdf",
+   "https://pubs.usgs.gov/bul/1087j/plate-36.pdf",
+   "https://pubs.usgs.gov/bul/1087j/plate-37.pdf",
+   "https://pubs.usgs.gov/bul/1087j/plate-38.pdf",
+   "https://pubs.usgs.gov/bul/1087j/plate-39.pdf",
+   "https://pubs.usgs.gov/bul/1087j/plate-40.pdf",
+   "https://pubs.usgs.gov/bul/1087j/plate-41.pdf",
+   "https://pubs.usgs.gov/bul/1087j/plate-42.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1087j/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 8 PDFs as listed (plate-35.pdf 13 x 10 in; plate-36.pdf 24 x 14 in; plate-37.pdf 46 x 29 in; plate-38.pdf 42 x 29 in; plate-39.pdf 32 x 21 in; plate-40.pdf 36 x 47 in; plate-41.pdf 37 x 37 in; plate-42.pdf 13 x 8 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 1290,
+  "label": "USGS I-332, Geologic map of a part of southwestern Wyoming and adjacent states (1961)",
+  "url": "https://pubs.usgs.gov/imap/0332/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 54 x 38 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 24431,
+  "label": "USGS WSP 1490, Geology and ground-water resources of Platte County, Wyoming, with a section on  (1960)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1490/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1490/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1490/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1490/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1490/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 27 x 40 in; plate-2.pdf 20 x 22 in; plate-3.pdf 16 x 19 in; plate-4.pdf 20 x 19 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20734,
+  "label": "USGS Bulletin 1074-F, Geology and uranium occurrences in the Miller Hill area, Carbon County, Wyoming (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1074f/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/1074f/plate-18.pdf",
+   "https://pubs.usgs.gov/bul/1074f/plate-19.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1074f/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-14.pdf 23 x 26 in; plate-18.pdf 18 x 20 in; plate-19.pdf 18 x 20 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20737,
+  "label": "USGS Bulletin 1078, Geology and coal resources of the Buffalo - Lake DeSmet area, Johnson and Sherid (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1078/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-12.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-13.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-16.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-17.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-18.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-19.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-20.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-21.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-22.pdf",
+   "https://pubs.usgs.gov/bul/1078/plate-23.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1078/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 18 PDFs as listed (plate-01.pdf 48 x 37 in; plate-03.pdf 12 x 14 in; plate-05.pdf 15 x 14 in; plate-06.pdf 8 x 18 in; plate-08.pdf 24 x 25 in; plate-10.pdf 16 x 18 in; plate-11.pdf 25 x 20 in; plate-12.pdf 18 x 14 in; plate-13.pdf 10 x 10 in; plate-14.pdf 27 x 17 in; plate-16.pdf 13 x 26 in; plate-17.pdf 13 x 20 in; plate-18.pdf 8 x 11 in; plate-19.pdf 13 x 24 in; plate-20.pdf 13 x 18 in; plate-21.pdf 13 x 19 in; plate-22.pdf 10 x 11 in; plate-23.pdf 12 x 17 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 24359,
+  "label": "USGS WSP 1377, Geology and ground-water resources of Goshen County, Wyoming (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1377/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1377/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1377/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1377/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1377/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 30 x 51 in; plate-2.pdf 23 x 18 in; plate-3.pdf 22 x 18 in; plate-4.pdf 27 x 51 in). 1:93,000."
+ },
+ {
+  "ngmdb_id": 20562,
+  "label": "USGS Bulletin 1021-I, Geology of Devils Tower National Monument, Wyoming (1956)",
+  "url": "https://pubs.usgs.gov/bul/1021i/plate-30.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1021i/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 1 PDFs as listed (plate-30.pdf 26 x 26 in). 1:4,800."
+ },
+ {
+  "ngmdb_id": 20613,
+  "label": "USGS Bulletin 1030-I, Reconnaissance study of uranium deposits in the Red Desert, Sweetwater County, W (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1030i/plate-16.pdf",
+   "https://pubs.usgs.gov/bul/1030i/plate-17.pdf",
+   "https://pubs.usgs.gov/bul/1030i/plate-18.pdf",
+   "https://pubs.usgs.gov/bul/1030i/plate-19.pdf",
+   "https://pubs.usgs.gov/bul/1030i/plate-20.pdf",
+   "https://pubs.usgs.gov/bul/1030i/plate-21.pdf",
+   "https://pubs.usgs.gov/bul/1030i/plate-22.pdf",
+   "https://pubs.usgs.gov/bul/1030i/plate-23.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1030i/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 8 PDFs as listed (plate-16.pdf 25 x 33 in; plate-17.pdf 11 x 27 in; plate-18.pdf 27 x 27 in; plate-19.pdf 27 x 29 in; plate-20.pdf 8 x 9 in; plate-21.pdf 27 x 29 in; plate-22.pdf 14 x 3 in; plate-23.pdf 13 x 14 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 20575,
+  "label": "USGS Bulletin 1027-B, Geology of the Crazy Woman Creek area, Johnson County, Wyoming (1955)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1027b/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/1027b/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/1027b/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/1027b/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/1027b/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/1027b/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/1027b/plate-12.pdf",
+   "https://pubs.usgs.gov/bul/1027b/plate-13.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1027b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 8 PDFs as listed (plate-06.pdf 36 x 44 in; plate-07.pdf 9 x 19 in; plate-08.pdf 12 x 16 in; plate-09.pdf 20 x 24 in; plate-10.pdf 14 x 10 in; plate-11.pdf 13 x 8 in; plate-12.pdf 11 x 6 in; plate-13.pdf 13 x 12 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 19576,
+  "label": "USGS C-23, Geology and coal resources of the Lake de Smet area, Johnson County, Wyoming (1954)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/023/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/023/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/023/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 47 x 36 in; plate-2.pdf 47 x 37 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20461,
+  "label": "USGS Bulletin 804, Geology and coal and oil resources of the Hanna and Carbon Basins, Carbon County (1929)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0804/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-12.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-13.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-15.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-16.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-17.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-18.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-19.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-20.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-21.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-22.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-23.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-24.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-25.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-26.pdf",
+   "https://pubs.usgs.gov/bul/0804/plate-27.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0804/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 17 PDFs as listed (plate-11.pdf 13 x 9 in; plate-12.pdf 22 x 10 in; plate-13.pdf 18 x 11 in; plate-14.pdf 10 x 10 in; plate-15.pdf 26 x 12 in; plate-16.pdf 19 x 11 in; plate-17.pdf 22 x 11 in; plate-18.pdf 20 x 11 in; plate-19.pdf 17 x 10 in; plate-20.pdf 28 x 11 in; plate-21.pdf 24 x 11 in; plate-22.pdf 23 x 11 in; plate-23.pdf 13 x 12 in; plate-24.pdf 20 x 10 in; plate-25.pdf 14 x 12 in; plate-26.pdf 14 x 27 in; plate-27.pdf 44 x 34 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20464,
+  "label": "USGS Bulletin 806-D, Geology of the Rock Creek oil field and adjacent areas, Carbon and Albany counti (1928)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0806d/plate-42.pdf",
+   "https://pubs.usgs.gov/bul/0806d/plate-43.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0806d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-42.pdf 24 x 31 in; plate-43.pdf 24 x 28 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 4151,
+  "label": "USGS PP 145, Geology and oil and coal resources of the Oregon Basin, Meeteetse, and Grass Cre (1926)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0145/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0145/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0145/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0145/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 20 x 21 in; plate-2.pdf 20 x 21 in; plate-3.pdf 18 x 24 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20117,
+  "label": "USGS Bulletin 543, Geology and geography of a portion of Lincoln County, Wyoming (1914)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0543/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0543/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0543/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 23 x 55 in; plate-3.pdf 16 x 17 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2375,
+  "label": "USGS Folio 173, Laramie-Sherman folio, Wyoming (1910)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/173/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/173/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/173/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/173/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/173/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2352,
+  "label": "USGS Folio 150, Devils Tower folio, Wyoming (1907)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/150/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/150/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/150/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2343,
+  "label": "USGS Folio 141, Bald Mountain-Dayton folio, Wyoming (1906)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/141/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/141/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/141/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/141/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/141/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2344,
+  "label": "USGS Folio 142, Cloud Peak-Fort McKinney folio, Wyoming (1906)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/142/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/142/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/142/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/142/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/142/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2328,
+  "label": "USGS Folio 127, Sundance folio, Wyoming-South Dakota (1905)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/127/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/127/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/127/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2329,
+  "label": "USGS Folio 128, Aladdin folio, Wyoming-South Dakota-Montana (1905)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/128/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/128/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/128/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2307,
+  "label": "USGS Folio 107, Newcastle folio, Wyoming-South Dakota (1904)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/107/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/107/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/107/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2499,
+  "label": "USGS Folio 91, Hartville folio, Wyoming (1903)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/091/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/091/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/091/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
  }
 ]
