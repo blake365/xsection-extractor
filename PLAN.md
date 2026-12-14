@@ -3509,3 +3509,44 @@ two faults, both in the sea level:
 Next on the list: lines on map plates for sections drawn on plates of their
 own (most of Wyoming's 87 with no line), then the two-quadrangle folios
 (Folios 141, 142, 173: no face on their structure sheets).
+
+### 2026-12-14 (night): why 385 sections have no line, counted
+
+Blake: go on, with lines for sections drawn on plates of their own. Before
+building anything, what blocks each (cached readings only, no change made):
+
+| Why it has no line | Both end letters read | One | Neither |
+|---|---|---|---|
+| No line found on any plate | 29 | 52 | 47 |
+| The one line of its length did not fit the ground | 46 | 24 | 27 |
+| A line between OCR letters did not fit | 14 | 14 | 7 |
+| A line found, on a plate with no map face | 80 | 16 | 16 |
+| Its plate placed at a scale it is not drawn true at | 12 | 1 | 0 |
+
+Letters are the vision model's (`vtrace.section_labels`), away from the
+section's own drawing. What the cases looked at show:
+
+- **Plates with no map face** (112) are the largest group: plans (Bulletin
+  969-F's lines are on plates the decision model calls plans, never
+  searched), detail maps and plates at other scales. Anchors' work
+  (2026-12-13).
+- **Sections lettered by pairs, A–B, C–D** ("Sections along lines A-B to
+  O-P", Bulletin 804): the search pairs A with A′, which is not printed,
+  and the drawings' right-hand letters are taken for sections of their
+  own (804's B, H, L, N, P). Bulletins 803, 804, 806-D and PP 145 print
+  such pairs; about 25 sections, and Idaho's Bulletin 713 by the look of
+  its letters.
+- **Lines run edge to edge, lettered in the margins** (PP 855): the
+  letter prompt rules out "grid or township letters", and the unprimed
+  ones beside "T. 22 N." were not read; the primes were. `margin_letters`
+  (the folio reader) reads B to F on the left; with the primes, D runs
+  edge to edge at its section's length. About 7.
+- **One end read, or none, on dense old scans**: a second ask naming the
+  letters wanted found 5 of Bulletin 804's 24 ends. Not worth its calls
+  as it stands.
+- `straight_lines` finds a neatline of a long section's length but not the
+  thin section lines across a coloured map (PP 855's), so "a line of its
+  length from its one letter" does not work with it.
+
+Next, Blake's to choose: pairs (about 25), margin letters for edge-to-edge
+lines (about 7), or anchors for the 112.
