@@ -3583,3 +3583,38 @@ Blake: pairs, then margins. Each rechecked with the core set.
 
 Next on the list: anchors for the 112 with a line on a plate with no map
 face, or the next state.
+
+### 2026-12-14 (night, last): anchors, looked at before building
+
+Blake: anchors next. `tools/faces.py` over every map (its output in
+`cache/states/faces-20261214.txt`): 147 sections have a line found on a
+plate with no map face; for 59 the line found is not theirs (a line to
+find, not a plate to place). The other 88, by their plate: plans 33 (+6),
+graticule labels and no fit 17 (+7), no geographic labels 16 (+5), another
+scale 13, township and range only 1.
+
+What would anchor them, looked at:
+
+- **Named features near the line** (for a gazetteer, GNIS): few and mostly
+  OCR fragments ("Dobbin Ranch range", "Seep Spring Je", "Tray Creek
+  Bull"); creeks and rivers, the commonest, are one point at the mouth in
+  GNIS, not where a line crosses. A label stands 0.2 to 0.5 in off its
+  point, 120 to 800 m at these scales. Ten to twenty sections at best, at
+  review precision.
+- **Plans** (Bulletin 969-F's mine levels at 1:6,000, WSP 1610-B and C's
+  damsites, PP 349-D's 1:2,400 detail): nothing geographic on them. Only a
+  mine's or damsite's location in its report, one point, would do, with
+  the plan's orientation unknown.
+- **Plates that are maps the face search missed** are the cases that can
+  be fixed, each its own: OF-2000-376's map sheet is printed turned 90°
+  (its three sections); SIR 2007-5046's 72 graticule labels lie partly
+  outside NGMDB's bounds (two); OF-81-869 is a faint blue-line print; PP
+  367 and Bulletin 1147-D read four and five labels.
+
+So anchors in the sense of 2026-12-13 have a small, uncertain return on
+what is left, and no change is made. Plans and detail maps are for a
+reviewer's point pairs on the review page (`placement`).
+
+Next, Blake's to choose: the turned sheet (OF-2000-376), then the full
+recheck, the core set picked again and a release with Oregon and Wyoming
+in; or the next state.
