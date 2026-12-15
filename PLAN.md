@@ -3725,3 +3725,75 @@ or its own number gives). Never tried before today. What is known:
   the old base maps' own error, by the look of it).
 - One quadrangle under two numbers (C-120 and OF-81-869, C-121 and
   OF-80-489), both run.
+
+### 2026-12-15: sections with no line, looked at by eye
+
+Blake: is "no line" sections with no line printed (schematic), or lines
+missed? Looked at by eye, changing nothing: all 121 sections where no line
+was found on any plate (and none on a plate with no face), and 55 of the 85
+whose one straight line of its length did not fit (all on the same 64 maps,
+and one or two on 14 others). Each map's plates and each drawing were
+rendered and the line looked for on the map plates; the plate, ends and
+bends of each line found are in `cache/states/lines-by-eye-20261215.json`.
+Eight of the lines given were checked again at both ends; all eight right.
+
+**The line is printed on a map for 156 of the 176.** One is not printed
+(WSP 1793's "diagrammatic sections", lettered SW and NE; its E read from
+NE). Three are on plans (a Hanford site grid, a mine grid, a prospect
+plan). Fourteen are not sections: PP 152's plate 10 (six topographic
+profiles of erosion surfaces), Bulletin 956's two profiles, the four I-1947
+canyon-wall profiles, a block diagram's face (Bulletin 1055-H) and a frame
+between two drawings. One duplicate (OF-90-312's preview), one not settled
+(Bulletin 713 G, very likely printed).
+
+Of the 156, by the first thing that stops the search as it is:
+
+| Why it was not found | Nothing found | Length rejected | All |
+|---|---|---|---|
+| Straight, right letter and length: only hard to find | 49 | 20 | 69 |
+| Drawn at another scale than the plate its line is on, or on an index map | 17 | 10 | 27 |
+| Bent (and nothing above) | 14 | 11 | 25 |
+| Drawing framed too long or short, or its line goes on to another sheet | 12 | 3 | 15 |
+| The record's letter is not the drawing's | 11 | 2 | 13 |
+| Lettered in pairs or chains not read so | 6 | 1 | 7 |
+
+- **Bent lines, 46 in all**: the drawings mostly print "BEND IN SECTION"
+  where the line turns, often at a well; the legs add to the drawing's
+  width within 1 to 2%. No straight line of the drawing's length exists,
+  which is why the one tried was wrong (PP 444's, Bulletin 1181-B's, WSP
+  1997's, PP 414-F's).
+- **Another scale**: PP 349-D's sections at 1:48,000 have their lines on
+  plate 3 at 1:24,000 (twice the drawing), Bulletin 713's are "twice scale
+  of map", PP 152's plate 9 is 1:125,000 in a 1:62,500 publication, PP
+  663-B's lines are only on a small index map on the sections plate (about
+  1:250,000, with graticule ticks), Bulletin 1164's at about 1:48,000 on a
+  1:62,500 map.
+- **The wrong letter**: a label taken from the axes or a neighbour (PP
+  292's A is B–B′, its two E's A–A′ and F–F′; PP 414-F's F is G–G′;
+  Bulletins 1042-A, 1141-P and 1074-F and OF 52-82 carry E, D, D and F on
+  drawings captioned A–A′). The drawing's own end letters would have
+  given the right one.
+- **Frames**: two drawings side by side framed as one (PP 414-F C, WSP 1697
+  D), one cut short (Bulletin 1164 E, PP 238 M); drawings that run on past
+  this map (I-2540-A C and D, Bulletin 803 H, a line split over two half
+  sheets).
+- **Hard to find**, on scans of the 1920s to 1960s with no text layer: a
+  hairline of the weight of the township grid, contacts and faults, often
+  within a few points of a grid line and parallel to it; small italic
+  letters, rotated along the line or upside down, in the margins or on the
+  neatline, set among place names in the same type (NATIONAL FOREST), or
+  among U/D fault marks and vein letters. Bulletin 804's pairs (read as
+  pairs since 2026-12-14) are here. 20 of these were "length rejected": five
+  look like the very line tried (PP 349-D D, OF-98-494 A, PP 235 B, PP 428
+  C, WSP 1997 E), as does PP 292's F among the wrong letters: a fit to
+  check rather than a line to find.
+
+So almost every section with no line has one printed; what is missing is
+the reading. Not looked at: the 108 with a line on a plate with no face
+(`tools/faces.py`, 2026-12-14), 31 between OCR letters, 7 to a margin
+letter, 13 turned down for their scale.
+
+Next, Blake's to choose, cheapest first: the drawing's own end letters,
+bend marks and printed scale read before the search (the wrong letter, the
+frames, the pairs, and the scale to search at: about 60); lines bent at
+their marks (46); then the hairlines between letters on old scans (69).
