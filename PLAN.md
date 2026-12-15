@@ -3637,3 +3637,91 @@ had been counted (2026-12-13) and never tried.
   OF-2000-376's three from no line to a **pass** (A, r 0.984), a review (C,
   785 ft low) and a fail (B, 600 m along). Nothing else moved.
 - 1,144 records: 152 pass, 384 review, 243 fail, 365 untraced.
+
+### 2026-12-14 (end of day): where things stand, to pick up from
+
+**Done today** (all on `main`, not pushed; v0.2.0 is the last release):
+
+| Commit | What |
+|---|---|
+| 64b16f3 | Oregon's first run: 50 maps, 123 records (`states/OR.md`) |
+| 0c8140c | Wyoming's first run: 71 maps, 208 records (`states/WY.md`) |
+| 8d4ddcc | Heights misread fail whatever the shape (offset beyond the ground's relief, or read under 0.6 times exaggerated); a label fit at another scale weighed at the map's scale (PP 594-M) |
+| b969828 | Folio strips read again at their sheet's ruled depth or on a height printed at their base, kept where clearly better |
+| b392bb1 | Why 385 sections had no line, counted |
+| c8c3349 | Sections lettered A–B; a line from its one letter read to a margin letter (PP 855) |
+| 1fc2b06 | Anchors by gazetteer looked at: a long tail, not built |
+| 9d357e6 | Sheets that print their map turned across it (OF-2000-376) |
+
+Both states were run, and every fix rechecked, with the decision model on
+through Wrangler: `CLOUDFLARE_API_TOKEN=wrangler CLOUDFLARE_ACCOUNT_ID=…`
+(the account's ID: `wrangler whoami`). No refusals all day.
+
+**Numbers:** 1,144 records on 351 maps, 402 maps run: **152 pass, 384
+review, 243 fail, 365 with no line** (after Wyoming: 137, 386, 236, 389).
+States run: Washington, Idaho, Montana, Oregon, Wyoming.
+
+**Outstanding, not urgent** (Blake: no hurry for a release):
+
+- A full recheck (`tools/recheck.py`, about 1.5 hours at 402 maps): six
+  changes that can move a result went in since the last one (b96a37c),
+  checked only on the core set and the maps each aimed at.
+- The core set picked again with Oregon and Wyoming in
+  (`tools/recheck.py --pick-core`), then a release with them (v0.3.0),
+  README and DATA_QUALITY brought up to date.
+
+**Next, agreed in principle: wells and boreholes as anchors** (Blake's
+meaning of "anchors": a well or hole on a section whose location the text
+or its own number gives). Never tried before today. What is known:
+
+- *Well labels are locations.* WSP 1697's section B is drawn through
+  "1N/3W-1K2": Oregon's and Washington's USGS numbering, township 1 N,
+  range 3 W, section 1, 40-acre tract K, well 2 (tracts A to R, I and O
+  left out; as remembered, D C B A across the top row from the east, then
+  E F G H, M L K J, N P Q R; check it against a report's own explanation).
+  Idaho, Montana and Wyoming number "21-89-15ccb": township, range,
+  section, then quarters (a NE, b NW, c SW, d SE), largest first. Wells
+  named otherwise ("Smith 1") need the report's well table: a later step.
+- *They can be read.* The labels stand sideways over the drawing, and the
+  page OCR (upright) misses them; `labels.ocr_region(..., turn=90)` over
+  the band above section B read 1N/3W-1K2, 1N/3W-36R3 and four partly
+  ("W-19A1", "W-24R1", "W-25R1", "N-1A1"): the band must take in the
+  labels' full height. Some are marked "projected" (off the line).
+- *They can be placed.* BLM's PLSS service, public, no key:
+  `https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/2/query`
+  with `where=PLSSID='OR330010N0030W0'` (state, meridian code, township 3
+  digits + fraction + N/S, range 3 digits + fraction + E/W, duplicate
+  flag), `outFields=FRSTDIVNO`, `returnGeometry=true`, `outSR=4326`,
+  `f=pjson` gives the 36 sections; section 01 of T1N R3W (Willamette, 33)
+  is −123.012 to −122.991, 45.5925 to 45.607, at North Plains, where the
+  drawing puts that well. Layer 1 is townships. Other states' meridian
+  codes to look up (Idaho's Boise, Montana's Principal, Wyoming's Sixth
+  and Wind River). Cache the replies like 3DEP's; the honest User-Agent.
+- *Then:* two located wells or more on a section give its line (the
+  drawing's distances between them check the scale); the 3DEP check
+  judges it as any line.
+- *First step:* count, changing nothing: OCR sideways the band over every
+  section with no line or a failing line, parse well numbers, and say how
+  many sections have two or more that can be located. The Water-Supply
+  Papers whose lines were not found (Oregon's WSP 1697, 1793, 1597, 1997;
+  Wyoming's and Montana's) and coal and oil reports with drill holes are
+  where it should tell.
+
+**Seen and not fixed, still open** (details in `states/*.md`):
+
+- Low relief lets a wrong line through as a review (I-680 A, Folio 73 S5,
+  PP 495-C E: r −0.27 to 0.45 at the end of the search).
+- A plate and its preview read as two plates (OF-90-312; SIM-3413 in
+  Montana).
+- A check stopped at the 45-minute limit keeps no log (SIM-2832, Crater
+  Lake, still unrecorded); Folio 218 took 31 minutes for one strip.
+- Folios of two quadrangles find no face on their structure sheets
+  (Folios 141, 142, 173).
+- Legends barely or not read: black-and-white Open-File quadrangles of
+  eastern Oregon, coloured coal maps of Wyoming.
+- Born-digital maps with nothing found (SIM-3053, SIM-2835).
+- PP 495-D's label fit off by more than the search (thirteen sections at
+  −800 m); Wyoming's folio strips 400 to 800 m along (left as reviews:
+  the old base maps' own error, by the look of it).
+- One quadrangle under two numbers (C-120 and OF-81-869, C-121 and
+  OF-80-489), both run.
