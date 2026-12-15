@@ -332,6 +332,8 @@ def straight_between(page: pymupdf.Page, a: tuple, b: tuple, dpi: int = TRACE_DP
     pad = 0.5 * IN
     clip = pymupdf.Rect(min(a[0], b[0]) - pad, min(a[1], b[1]) - pad,
                         max(a[0], b[0]) + pad, max(a[1], b[1]) + pad) & page.rect
+    if clip.is_empty or clip.width < 2 or clip.height < 2:
+        return None, 0.0     # off the page
     img = render(page, dpi, clip=clip)
     k = dpi / 72.0
     thin, _ = thin_linework(img, dpi)
@@ -653,6 +655,157 @@ def polyline_between(page: pymupdf.Page, a: tuple, b: tuple, dpi: int = 100,
     return res
 
 
+BENT_DPI = 100          # the bent-line search's resolution (polyline_between's)
+BENT_BEAM = 12          # polylines kept from leg to leg
+BENT_TURN = (1.5, 120.0)   # a bend turns the line by this much, in degrees
+BENT_SLIP = 0.03        # a bend found this share of its leg either side of where the drawing puts it
+
+
+def _coverage(dark: np.ndarray, p: np.ndarray, U: np.ndarray, n: int, t0: int = 0) -> np.ndarray:
+    """The share of ink along straight runs from p, one along each row of U,
+    from t0 to n px out: a run off the picture counts as no ink."""
+    h, w = dark.shape
+    t = np.arange(t0, max(n, t0 + 1))
+    xi = (p[0] + t[None, :] * U[:, 0:1]).round().astype(int)
+    yi = (p[1] + t[None, :] * U[:, 1:2]).round().astype(int)
+    inside = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
+    on = inside & dark[np.clip(yi, 0, h - 1), np.clip(xi, 0, w - 1)]
+    return on.mean(axis=1)
+
+
+def _bent_search(dark: np.ndarray, A: np.ndarray, legs: list[float], B: np.ndarray | None, dpi: int) -> list:
+    """Polylines of the given leg lengths (px) from near A (and to near B),
+    best first, as (vertices, coverage): a beam search over the legs'
+    directions, each leg scored by the ink along it."""
+    def unit(angs):
+        return np.stack([np.cos(angs), np.sin(angs)], axis=1)
+
+    every = np.radians(np.arange(0.0, 360.0, 0.5))
+    # Where the line starts near its letter, and which way: the first 1.5 in
+    # of the first leg from each point within 0.25 in of the letter.
+    R, step, head = int(0.25 * dpi), max(2, int(0.03 * dpi)), int(min(legs[0], 1.5 * dpi))
+    starts = []
+    for dx in range(-R, R + 1, step):
+        for dy in range(-R, R + 1, step):
+            if dx * dx + dy * dy <= R * R:
+                p = A + [dx, dy]
+                c = _coverage(dark, p, unit(every), head)
+                i = int(np.argmax(c))
+                starts.append((float(c[i]), p, float(every[i])))
+    starts.sort(key=lambda s: -s[0])
+    beam, seen = [], []
+    for c, p, ang in starts:
+        if any(np.hypot(*(p - q)) < 0.1 * dpi and abs((ang - a2 + math.pi) % (2 * math.pi) - math.pi) < math.radians(4)
+               for q, a2 in seen):
+            continue
+        seen.append((p, ang))
+        full = float(_coverage(dark, p, unit(np.array([ang])), int(legs[0]))[0])
+        beam.append(([p, p + legs[0] * unit(np.array([ang]))[0]], full * legs[0], ang))
+        if len(seen) >= BENT_BEAM:
+            break
+    for i, L in enumerate(legs[1:], start=1):
+        last = i == len(legs) - 1
+        grown = []
+        for verts, score, ang in beam:
+            prev = verts[-1] - verts[-2]
+            plen = float(np.hypot(*prev))
+            u_prev = prev / max(plen, 1e-9)
+            for slip in (-BENT_SLIP, 0.0, BENT_SLIP):
+                V = verts[-1] + slip * plen * u_prev
+                hi = math.radians(BENT_TURN[1])
+                if last and B is not None:
+                    d = B - V
+                    dist = float(np.hypot(*d))
+                    turn = abs((math.atan2(d[1], d[0]) - ang + math.pi) % (2 * math.pi) - math.pi)
+                    if not (0.75 * L <= dist <= 1.25 * L and turn <= hi):
+                        continue
+                    angs = np.array([math.atan2(d[1], d[0])])
+                    n = int(dist)
+                else:
+                    offs = np.radians(np.arange(BENT_TURN[0], BENT_TURN[1] + 0.25, 0.5))
+                    angs = ang + np.concatenate([offs, -offs])
+                    n = int(L)
+                c = _coverage(dark, V, unit(angs), n)
+                for j in np.argsort(-c)[:4]:
+                    end = V + n * unit(angs[j:j + 1])[0]
+                    grown.append((verts[:-1] + [V, end], score + float(c[j]) * n, float(angs[j])))
+        if not grown:
+            return []
+        grown.sort(key=lambda g: -g[1])
+        beam = grown[:BENT_BEAM]
+    out = []
+    for verts, score, _ in beam:
+        length = sum(float(np.hypot(*(q - p))) for p, q in zip(verts, verts[1:]))
+        out.append((verts, score / max(length, 1.0)))
+    return sorted(out, key=lambda o: -o[1])
+
+
+def bent_trace(page: pymupdf.Page, a: tuple, legs_pt: list[float], b: tuple | None = None,
+               dpi: int = BENT_DPI) -> tuple[list, float] | None:
+    """A section line that bends where its drawing says (`BEND IN SECTION`):
+    legs of the given lengths, in order, from the line's letter read at `a`
+    and, where its other letter is read, to `b`. ((points), coverage) in
+    page points, or None.
+
+    The drawing gives each leg's length, and the letter where it starts; a
+    beam search over the legs' directions keeps the polylines most on ink
+    (`_bent_search`, each bend free to fall 3% of its leg either side of
+    where the drawing puts it), and the best is fitted leg by leg to its
+    ink at full resolution (`straight_between`), its bends where the fitted
+    legs meet. With both letters it is searched from each end. Bulletin
+    1181-B's lines bend two to six times through dense colour; the
+    pipeline's other tracers, which follow ink from a letter, left them
+    within an inch of it."""
+    from scipy import ndimage
+
+    from .lines import linework
+    from .raster import render
+
+    total = float(sum(legs_pt))
+    ends = [np.asarray(a, float)] + ([np.asarray(b, float)] if b is not None else [])
+    pad = 0.6 * IN
+    if b is None:
+        clip = pymupdf.Rect(a[0] - total - pad, a[1] - total - pad, a[0] + total + pad, a[1] + total + pad)
+    else:
+        clip = pymupdf.Rect(min(a[0], b[0]) - total / 2 - pad, min(a[1], b[1]) - total / 2 - pad,
+                            max(a[0], b[0]) + total / 2 + pad, max(a[1], b[1]) + total / 2 + pad)
+    clip &= page.rect
+    if clip.is_empty:
+        return None
+    img = render(page, dpi, clip=clip)
+    k = dpi / 72.0
+    thin, _ = thin_linework(img, dpi)
+    heavy, _ = linework(img)
+    dark = ndimage.binary_dilation(thin | heavy, iterations=1)
+    to_px = lambda p: np.array([(p[0] - clip.x0) * k, (p[1] - clip.y0) * k])  # noqa: E731
+    to_pt = lambda q: [clip.x0 + float(q[0]) / k, clip.y0 + float(q[1]) / k]  # noqa: E731
+    legs = [L * k for L in legs_pt]
+    found = _bent_search(dark, to_px(ends[0]), legs, to_px(ends[1]) if b is not None else None, dpi)
+    if b is not None:
+        back = _bent_search(dark, to_px(ends[1]), legs[::-1], to_px(ends[0]), dpi)
+        found = sorted(found + [(v[::-1], c) for v, c in back], key=lambda o: -o[1])
+    best = None
+    inside = page.rect + (-0.1 * IN, -0.1 * IN, 0.1 * IN, 0.1 * IN)
+    for verts, _ in found[:3]:
+        pts = [to_pt(v) for v in verts]
+        if not all(inside.contains(pymupdf.Point(q)) for q in pts):
+            continue     # a line does not run off its page
+        fitted, covs = [], []
+        for p0, p1 in zip(pts, pts[1:]):
+            seg, cov = straight_between(page, tuple(p0), tuple(p1), shift_in=0.1)
+            fitted.append((seg[0], seg[1]) if seg and cov >= 0.5 else (p0, p1))
+            covs.append((cov if seg else 0.0, math.hypot(p1[0] - p0[0], p1[1] - p0[1])))
+        res = [list(fitted[0][0])]
+        for (a0, a1), (b0, b1) in zip(fitted, fitted[1:]):
+            x = _meet(a0, a1, b0, b1)
+            res.append(list(x) if x is not None else [(a1[0] + b0[0]) / 2, (a1[1] + b0[1]) / 2])
+        res.append(list(fitted[-1][1]))
+        cov = sum(c * L for c, L in covs) / max(sum(L for _, L in covs), 1.0)
+        if best is None or cov > best[1]:
+            best = (res, cov)
+    return best
+
+
 def _meet(a0, a1, b0, b1):
     """Where lines a0-a1 and b0-b1 cross, or None if nearly parallel or the
     crossing is far (over 0.3 in) from the legs' shared end."""
@@ -914,15 +1067,21 @@ def own_letters(labs: list[dict], frame: pymupdf.Rect, extent: tuple[float, floa
             if not these:
                 continue
             # a chain read as X, X′, X′: the nearer is X′, if far enough along
-            p = these[0] if len(these) > 1 and abs(these[0]["x"] - u["x"]) >= OWN_CHAIN_MIN * W else these[-1]
+            # and the letters are read clean (I-589's B reads B′ on its B too,
+            # and a B′ two-thirds along that is no end)
+            noisy = any(q["prime"] and q["letter"] == u["letter"] and abs(q["x"] - u["x"]) < 0.1 * W for q in band)
+            chain = len(these) > 1 and abs(these[0]["x"] - u["x"]) >= OWN_CHAIN_MIN * W and not noisy
+            p = these[0] if chain else these[-1]
             a, b = sorted((u["x"], p["x"]))
             low = 0.0 if top_y is None else \
                 max(0.0, (u["y"] + p["y"]) / 2 - (top_y + 0.3 * IN)) / max(frame.height, 1.0)
-            pairs.append({"letter": u["letter"], "span": [a, b], "cost": (abs(a - e0) + abs(b - e1)) / W + low})
+            pairs.append({"letter": u["letter"], "span": [a, b], "cost": (abs(a - e0) + abs(b - e1)) / W + low,
+                          "reversed": p["x"] < u["x"]})
     if pairs:
         own = [q for q in pairs if q["letter"] == label]
         best = min(own or pairs, key=lambda q: q["cost"])
-        return {"letter": best["letter"], "to": None, "span": best["span"], "read": read}
+        return {"letter": best["letter"], "to": None, "span": best["span"], "read": read,
+                "reversed": best["reversed"]}
     # Pair-lettered: the first letter at the left end, the next one at least
     # half the drawing along (Bulletin 803's H runs on past I into the next
     # quadrangle); the furthest such.
@@ -934,8 +1093,9 @@ def own_letters(labs: list[dict], frame: pymupdf.Rect, extent: tuple[float, floa
                and v["x"] - u["x"] >= OWN_CHAIN_MIN * W]
         if nxt:
             v = max(nxt, key=lambda v: v["x"])
-            return {"letter": u["letter"], "to": v["letter"], "span": [u["x"], v["x"]], "read": read}
-    return {"letter": None, "to": None, "span": None, "read": read}
+            return {"letter": u["letter"], "to": v["letter"], "span": [u["x"], v["x"]], "read": read,
+                    "reversed": False}
+    return {"letter": None, "to": None, "span": None, "read": read, "reversed": False}
 
 
 def pair_boxes(page: pymupdf.Page, key: str, boxes: list[dict]) -> list[dict]:
@@ -985,18 +1145,11 @@ def pair_boxes(page: pymupdf.Page, key: str, boxes: list[dict]) -> list[dict]:
     return out
 
 
-def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: float | None,
-                 exclude: list[pymupdf.Rect] | None = None, partner: str | None = None) -> tuple[list, dict] | None:
-    """The section line for `letter` on a plate: (points, evidence) or None.
-
-    Pairs the model's unprimed and primed labels for the letter (outside any
-    section frame on the plate). Pairs within 5% of the section's length apart
-    come first: the drawn line is traced between them (run on to the section's
-    length where it stops short of a letter), and if none can be followed the
-    letters themselves are the ends. Otherwise, for each pair, the drawn line
-    between them is traced and the pair whose line covers most of the distance
-    between its labels is kept. A trace must cover 60% of that distance: a
-    line that stops short is something else."""
+def _map_letters(page: pymupdf.Page, key: str, letter: str, partner: str | None,
+                 exclude: list[pymupdf.Rect] | None) -> tuple[list, list, list]:
+    """A section's letters as the vision model reads them on a plate, its
+    own drawings' letters left out: (all of them, its first letter, its
+    second: X′, or the next letter on a pair-lettered map)."""
     # A section's own end letters stand over its scales: just outside its
     # frame sideways (the frame runs from scale to scale), and above it when
     # the frame starts at a top tick that wasn't the scale's highest. On a
@@ -1018,6 +1171,96 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
     else:
         un = [lb for lb in labs if not lb["prime"]]
         pr = [lb for lb in labs if lb["prime"]]
+    return labs, un, pr
+
+
+def line_coverage(page: pymupdf.Page, pts: list) -> float:
+    """How much of a line is on ink, leg by leg as bent_trace scores its
+    lines (`straight_between` on each leg), weighted by length: to set a
+    line some other method found against a bent one."""
+    covs = []
+    for p0, p1 in zip(pts, pts[1:]):
+        L = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
+        if L >= 1.0:
+            seg, cov = straight_between(page, tuple(p0), tuple(p1), shift_in=0.1)
+            covs.append((cov if seg else 0.0, L))
+    return sum(c * L for c, L in covs) / max(sum(L for _, L in covs), 1.0)
+
+
+BENT_MIN_COVER = 0.75   # a bent line's legs are this much on ink, fitted
+BENT_STRETCH = (1.0, 1.1, 1.2, 0.9)   # its length, from one letter, as a share of the drawing's
+
+
+def bent_line(page: pymupdf.Page, key: str, letter: str, partner: str | None, length_pt: float,
+              bends: list[float], reversed_: bool = False,
+              exclude: list[pymupdf.Rect] | None = None) -> tuple[list, dict] | None:
+    """A section's line with the bends its drawing marks (`bends`, shares of
+    its width from its left end), on a plate: from its letters as the vision
+    model reads them there, both if both are read (letters no further apart
+    than the line is long, nor less than half), else from one. The legs run
+    from the drawing's left-hand letter (its unprimed one, unless the
+    drawing runs from X′ to X: `reversed_`). (points from the unprimed end,
+    evidence) or None; the best line whose fitted legs are BENT_MIN_COVER
+    on ink."""
+    if not bends or length_pt <= 0:
+        return None
+    labs, un, pr = _map_letters(page, key, letter, partner, exclude)
+    cuts = [0.0] + list(bends) + [1.0]
+    legs = [(b - a) * length_pt for a, b in zip(cuts, cuts[1:])]
+    if reversed_:
+        legs = legs[::-1]     # from the unprimed end, which is the drawing's right
+    tries = []
+    # Letters up to a quarter further apart than the drawing is wide: the
+    # surface can be read short of its ends (OF-94-591's B, 13%); the legs
+    # are then stretched to them, a bent line a little longer than its chord.
+    pairs = sorted(((u, p) for u in un for p in pr
+                    if 0.5 * length_pt <= math.hypot(p["x"] - u["x"], p["y"] - u["y"]) <= 1.25 * length_pt),
+                   key=lambda q: -math.hypot(q[1]["x"] - q[0]["x"], q[1]["y"] - q[0]["y"]))
+    for u, p in pairs[:3]:
+        tries.append(("both", u, p))
+    if not tries:
+        tries = [("one", u, None) for u in un[:3]] + [("one", None, p) for p in pr[:3]]
+    best = None
+    for how, u, p in tries:
+        if how == "both":
+            chord = math.hypot(p["x"] - u["x"], p["y"] - u["y"])
+            k = max(1.0, 1.02 * chord / length_pt)
+            hit = bent_trace(page, (u["x"], u["y"]), [L * k for L in legs], (p["x"], p["y"]))
+        else:
+            # From one letter nothing fixes the line's length but the
+            # drawing, whose surface can be read short (WSP 1997's D: its
+            # line's chord is longer than the drawing is wide): at a tenth
+            # and a fifth longer, and a tenth shorter, too, taken only where
+            # clearly more on ink.
+            hit = None
+            for k in BENT_STRETCH:
+                if u is not None:
+                    h = bent_trace(page, (u["x"], u["y"]), [L * k for L in legs])
+                else:
+                    h = bent_trace(page, (p["x"], p["y"]), [L * k for L in legs[::-1]])
+                    h = (h[0][::-1], h[1]) if h else None
+                if h and (hit is None or h[1] > hit[1] + 0.03):
+                    hit = h
+        if hit and hit[1] >= BENT_MIN_COVER and (best is None or hit[1] > best[1]["coverage"]):
+            used = [q for q in (u, p) if q is not None]
+            best = (hit[0], {"coverage": round(hit[1], 3), "bends": list(bends), "letters_read": how,
+                             "labels": [[round(q["x"], 1), round(q["y"], 1)] for q in used]})
+    return best
+
+
+def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: float | None,
+                 exclude: list[pymupdf.Rect] | None = None, partner: str | None = None) -> tuple[list, dict] | None:
+    """The section line for `letter` on a plate: (points, evidence) or None.
+
+    Pairs the model's unprimed and primed labels for the letter (outside any
+    section frame on the plate). Pairs within 5% of the section's length apart
+    come first: the drawn line is traced between them (run on to the section's
+    length where it stops short of a letter), and if none can be followed the
+    letters themselves are the ends. Otherwise, for each pair, the drawn line
+    between them is traced and the pair whose line covers most of the distance
+    between its labels is kept. A trace must cover 60% of that distance: a
+    line that stops short is something else."""
+    labs, un, pr = _map_letters(page, key, letter, partner, exclude)
 
     def apart(u, p):
         return math.hypot(p["x"] - u["x"], p["y"] - u["y"])

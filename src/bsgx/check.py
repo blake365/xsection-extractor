@@ -40,8 +40,9 @@ from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_d
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import caches, classify, geology, mapmatch, namecheck, review  # noqa: E402
-from .vtrace import (FRAMES_CLOSER_DPI, extend_line, margin_letters, own_letters, pair_boxes, pair_ends,  # noqa: E402
-                     pair_lettered, section_frames, section_labels, vision_trace)
+from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
+                     own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
+                     vision_trace)
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
@@ -845,7 +846,8 @@ def _unplaceable(conn: sqlite3.Connection, ngmdb_id: int, m, plates_tried: list[
 WEAK_LINES = {"line_length": "the one straight line of its length on the map",
               "margin_letters": "a line from its one letter read to a margin letter",
               "labels": "a straight line between two letters read by OCR",
-              "clef_line": "the straight line of its length the decision model took for its line"}
+              "clef_line": "the straight line of its length the decision model took for its line",
+              "bent_letter": "a line bent at its drawing's bend marks from one letter read"}
 WEAK_LINE_R = 0.9     # a review on such a line needs this shape match where it fits best
 OTHER_SCALE_LENGTH = 0.15   # on a plate placed at another scale, a line this far off the section's length is not taken ...
 OTHER_SCALE_VE = 0.10       # ... unless the section, read at the plate's scale, is its length and this near unexaggerated
@@ -858,6 +860,7 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
     plates with no map face round them (plate, points, method), where they
     were found and what found them."""
     s.pop("_fills", None)
+    s.pop("_bent_over", None)
     out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
     out_dir.mkdir(parents=True, exist_ok=True)
     rec_path = out_dir / f"{s['label']}.json"
@@ -1413,6 +1416,7 @@ def _own_letters(pl: "Plate", secs: list[dict], log) -> list[dict]:
             log(f"  {pl.name}: the drawing read as {s['label']} has {X} at its ends ({g['read']}); read as {X}")
             s["drawing_letters"]["was"] = s["label"]
             s["label"], s["label_source"] = X, s["label_source"] + "+own_letters"
+        s["drawing_reversed"] = g["reversed"]
         if g["to"] and not s.get("line_to"):
             s["line_to"] = g["to"]
             log(f"  {pl.name}: {X}'s drawing runs from {X} to {g['to']} (a pair-lettered section)")
@@ -1513,6 +1517,65 @@ def printed_section_scale(page: pymupdf.Page, words: list, sec: dict, ocr: bool)
                 if 5_000 <= scale <= 1_000_000:
                     return scale
     return None
+
+
+def _runs_back(s: dict) -> bool:
+    """Whether a drawing runs from its primed letter to its unprimed one,
+    left to right (A′ to A): by its own letters as read (_own_letters), else
+    by its end labels."""
+    if "drawing_reversed" in s:
+        return bool(s["drawing_reversed"])
+    b = s.get("end_label_boxes") or []
+    return len(b) == 2 and b[0][0] > b[1][0]
+
+
+BEND_RE = re.compile(r"^bend", re.I)
+SECTION_RE = re.compile(r"^sect", re.I)
+BEND_PART_RE = re.compile(r"^(?:in|1n|ln|ben\w*|\w*nd)$", re.I)
+CROSSING_RE = re.compile(r"^[A-Z][-—–]+[A-Z]")
+
+
+def bend_marks(page: pymupdf.Page, words: list, sec: dict, ocr: bool) -> list[float]:
+    """Where a section's line bends, as shares of the drawing's width: its
+    "BEND IN SECTION" marks. They stand over the ground at each bend, set
+    sideways up the page (Bulletin 1181-B, WSP 1997, PP 444), which the
+    page's OCR, upright, never reads: on a scan the band over the drawing
+    is read again turned both ways, 8 in at a time. "SECTION" alone is
+    another line crossing (WSP 1997's "SECTION E-E′"), not a bend."""
+    from .labels import ocr_region
+
+    f = pymupdf.Rect(sec["frame_pt"])
+    e0, e1 = sec["extent_x_pt"]
+    top = min(q[1] for q in sec["surface_pt"]) if sec.get("surface_pt") else f.y0 + 0.3 * IN
+    band = pymupdf.Rect(e0 - 0.2 * IN, top - 1.3 * IN, e1 + 0.2 * IN, top + 0.4 * IN) & page.rect
+    if band.is_empty:
+        return []
+    read = [w for w in words if band.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2))]
+    if ocr:
+        x = band.x0
+        while x < band.x1:
+            piece = pymupdf.Rect(x, band.y0, min(band.x1, x + 8 * IN), band.y1)
+            for turn in (90, 270):
+                read += ocr_region(page, piece, dpi=400, turn=turn)
+            x += 7.5 * IN
+    hits = [w for w in read if BEND_RE.match(w[4])]
+    # BEND misread, SECTION read: a bend where IN or what is left of BEND
+    # stands in its column (OF-94-591's "nd in section", GQ-1729's "BENQ
+    # SECTION IN"), not where another line's letters do (PP 444's "SECTION
+    # E-E′" where C crosses E).
+    for w in read:
+        if SECTION_RE.match(w[4]):
+            xc = (w[0] + w[2]) / 2
+            col = [v[4] for v in read if v is not w and abs((v[0] + v[2]) / 2 - xc) < 0.12 * IN
+                   and abs(v[1] - w[1]) < 1.5 * IN]
+            if any(BEND_PART_RE.match(t) for t in col) and not any(CROSSING_RE.match(t) for t in col):
+                hits.append(w)
+    # one mark's words, and its readings turned each way, within 0.15 in
+    xs: list[float] = []
+    for x in sorted((w[0] + w[2]) / 2 for w in hits):
+        if not (xs and x - xs[-1] < 0.15 * IN):
+            xs.append(x)
+    return [round((x - e0) / (e1 - e0), 4) for x in xs if 0.03 < (x - e0) / (e1 - e0) < 0.97]
 
 
 SCALE_WORD_RE = re.compile(r"\bscale\s*(?:of\s+)?1\s*:\s*(\d{1,3}(?:[ ,.]?\d{3})+)\b", re.I)
@@ -1971,6 +2034,40 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 if trace:
                     break
             printed = first + others
+            # Where its drawing marks bends (BEND IN SECTION), a straight line
+            # is not its line: the line with those bends, from its letters,
+            # where nothing found one or what was found is straight, or bends
+            # but lies less on ink.
+            if "bends" not in s:
+                s["bends"] = bend_marks(pl.page, pl.words, s, ocr=pl.prof["kind"] != "vector") \
+                    if vision_mod.available() else []
+                if s["bends"]:
+                    log(f"  {letter}: its drawing bends at {', '.join(f'{b:.2f}' for b in s['bends'])} of its width")
+            if s["bends"] and (not trace or not trace[2].startswith("stroke")):
+                # (on scans: a vector map's strokes keep a line's bends, and
+                # find_trace follows them)
+                for cand in (c for c in printed if c.prof["kind"] != "vector"):
+                    hit = bent_line(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter,
+                                    s.get("line_to"), Lp_of(cand), s["bends"], _runs_back(s),
+                                    exclude=printed_frames(found, cand))
+                    if hit and trace and len(trace[1]) > 2 and trace[0].prof["kind"] != "vector":
+                        # A line another method followed round its own bends
+                        # stands unless the bent one is more on ink (C-97-A's C:
+                        # 0.96 against 0.79; PP 414-F's G: 0.54 against 0.87).
+                        had = line_coverage(trace[0].page, trace[1])
+                        if had >= hit[1]["coverage"]:
+                            log(f"  {letter}: a line with its {len(s['bends'])} bend(s) on {cand.name} is "
+                                f"{hit[1]['coverage']:.2f} on ink, the line {trace[2]} found {had:.2f}; that one kept")
+                            break
+                    if hit:
+                        both = hit[1]["letters_read"] == "both"
+                        log(f"  {letter}: a line with its {len(s['bends'])} bend(s) on {cand.name}, from "
+                            f"{'both its letters' if both else 'one letter'} ({hit[1]['coverage']:.2f} on ink)"
+                            + (f", not the line {trace[2]} found" if trace else ""))
+                        if trace:
+                            s["_bent_over"] = True     # the line found before, to go back to
+                        trace = (cand, hit[0], "bent_letters" if both else "bent_letter", hit[1])
+                        break
             if not trace:
                 # The only straight line of the section's length (letters unread).
                 # A straight line between two OCR'd letters, the weakest evidence,
@@ -2264,9 +2361,16 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                          (shape == "qa_review" and metrics["corr_at_best_offset"] >= WEAK_LINE_R)):
             why = (f"{weak} did not fit the ground (r {metrics['corr_at_best_offset']:.2f} where it fits best, "
                    f"{metrics['best_offset_m']:+.0f} m along) and is not taken as its line")
+            if tmethod.startswith("bent_letter") and s.pop("_bent_over", False):
+                # back to the line the other methods found, judged as before
+                log(f"  {letter}: {why}; the line found before it is checked instead")
+                s["bends_tried"], s["bends"] = s["bends"], []
+                queue.insert(0, (pl, s, barred))
+                continue
             log(f"  {letter}: {why}; queued as needs_trace")
             _record_untraced(conn, ngmdb_id, m, pl, s, why, unplaced.get(id(s)))
             continue
+        s.pop("_bent_over", None)
         # Against the section's own scale: the map's, unless one is printed under it.
         scales = {
             "section_length_vs_trace": ratio,

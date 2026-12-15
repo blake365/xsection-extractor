@@ -268,7 +268,11 @@ numbers. Look at the plot.
    the sections (a note by them, "TWICE SCALE OF MAP", the one scale a sheet
    of sections prints) sets the line's length on each map plate at the scale
    that plate prints. `find_trace`: vector stroke → dark-pixel line → labels,
-   length-checked against the section.
+   length-checked against the section. Where a drawing marks its bends
+   (BEND IN SECTION, set sideways and read by OCR turned: `check.bend_marks`),
+   its line is looked for as legs of the lengths the marks give, from its
+   letters on the map (`vtrace.bent_line`), in place of a straight line or of
+   a bent one less on ink.
 4. `georef.py`: NGMDB bounds snapped to the 7.5′ grid for quads; map-face
    corners by a cascade (geology fills → strokes → dark pixel runs →
    `raster.content_face`), all constrained by the size the map *should* be;

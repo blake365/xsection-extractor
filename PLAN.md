@@ -3856,3 +3856,72 @@ Next, Blake's to choose: lines bent at their marks (46 in the eye pass,
 and Bulletin 1074-F's and OF 52-82's fails here); or letters on a map's
 neatlines and margins read for the hairlines (PP 349-D's plate 3, PP
 238), the third of the three.
+
+### 2026-12-15 (evening): lines bent where their drawings say
+
+Blake: bent lines next. Measured first, on the 44 bent lines of the eye
+pass with their ends: both end letters read on the map for 14 (the
+pipeline's ink-follower, `polyline_between`, kept to the line for about
+five and wandered off within an inch or two on eight), one for 21,
+neither for 9. 35 of the 46 drawings mark their bends, BEND IN SECTION,
+set sideways over the ground at each bend; the page's OCR, upright, read
+one of them on six maps.
+
+- **The marks read** (`check.bend_marks`): the band over each drawing OCR'd
+  turned both ways, 8 in at a time (cached; 1 to 5 s a drawing), BEND read
+  where it is, and SECTION where IN or what is left of BEND stands in its
+  column ("nd in section", "BENQ SECTION IN"), not where another line's
+  letters do ("SECTION E-E′", a crossing). Bulletin 1181-B's A, B and C read
+  four, six and two, as counted by eye; OF-81-717 B three; Bulletin 1141-P
+  A and B at 26% and 30%, as by eye.
+- **The line with those bends** (`vtrace.bent_line`, `bent_trace`): legs of
+  the lengths the marks give (each bend free 3% either way), from a letter
+  the vision model reads on the map, a beam search over the legs'
+  directions on the map's ink at 100 dpi, the best three fitted leg by leg
+  at full resolution (`straight_between`) and the one most on ink kept,
+  0.75 at least. With both letters the last leg ends at the second, and
+  letters up to a quarter further apart than the drawing is wide stretch
+  the legs to them (OF-94-591's B, its surface read 13% short); from one
+  letter the line is also tried a tenth and a fifth longer and a tenth
+  shorter. A line from one letter is weak evidence (`bent_letter`, kept
+  only where the ground confirms it: PP 444's G from one letter was 12 in
+  off at 0.94 on ink).
+- **When**: after the other methods, where they found nothing, or a
+  straight line on a section whose drawing bends, or a bent one less on
+  ink (`vtrace.line_coverage`, each leg scored alike). First tried ahead of
+  them: C-97-A's C, which `polyline_between` follows round its bends, fell
+  from a pass to a review (0.79 on ink against its own 0.95); after them
+  only for straight lines, PP 414-F's G pass went back to a fail (its own
+  bent line 0.54 on ink against 0.87). Set by coverage, both hold. A bent
+  line from one letter the ground turns down goes back to the line found
+  before it (PP 152's W, PP 806's A, fails as they were).
+- **SPEC §10.1**: two `GeoreferenceMethod` values, `line bent at the
+  drawing's bend marks between end letters read by a vision model` and
+  `… from an end letter read by a vision model`.
+- **Two fixes on the way**: a polyline off the page is dropped and
+  `straight_between` gives nothing on an empty clip (WSP 1576-I's check
+  failed on one); and step 1's cut at a first X′ of a chain is not made
+  where the drawing's own letter also reads primed (I-589's B: B′ on its B,
+  and a B′ two-thirds along that is no end; cut there, it took a wrong
+  line on plate 1 and failed).
+- **Rechecked** (the core set and the 28 maps with bent lines, three
+  times): 16 sections now on bent lines. **PP 414-F G passes** (a fail at
+  −530 m), **C-97-A A passes** (a review), C-97-A B passes as before on its
+  bent line. New reviews: OF-94-591 B, GQ-1729 A (r 0.998, the V into
+  Ennis Lake), OF-81-717 B (three bends), I-1450 A (bends at B and C),
+  Bulletin 1181-B C, Bulletin 1081-E A (a fail before), Bulletin 1181-L E
+  (a fail before, core set). Better fits: PP 444 D (−380 to −10 m),
+  Bulletin 1147-F E (430 to 20 m). Bulletin 1147-F's A and D fail on bent
+  lines as they did before. Eight bent lines from one letter were turned
+  down by the ground.
+- **Not reached**: nine of the eye pass's bent lines have neither letter
+  read on the map, and PP 152's chains run across plates (K–K′–K″–K‴ over
+  three quadrangle sheets).
+- 1,151 records: **156 pass, 396 review, 245 fail, 354 with no line**
+  (154, 390, 248 and 359 after the drawings' own letters).
+
+Next, Blake's to choose: letters on a map's neatlines and margins and on
+old scans read for the hairlines (the third of the three: PP 349-D's
+plate 3, PP 238, the nine bent lines with no letter read); or the full
+recheck (six changes that can move a result went in before today since the
+last one, b96a37c, and today's two) and a release.

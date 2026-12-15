@@ -630,7 +630,12 @@ margins of the folio's map, not along the rule it is drawn under), `line
 from an end letter to a margin letter` (a line run from edge to edge of
 the map, one end letter read by a vision model and the other a letter of
 the same name in the map's margin, the section's length apart within 10%;
-kept only where the ground confirms it), each
+kept only where the ground confirms it), `line bent at the drawing's bend
+marks between end letters read by a vision model` and `line bent at the
+drawing's bend marks from an end letter read by a vision model` (a line
+whose drawing marks where it bends, BEND IN SECTION: legs of the lengths
+the marks give, laid on the map's ink from the letters read there; kept
+only where the ground confirms it), each
 with `+clipped` when cut at the
 map's edge, `+oriented by elevation` when the A/A′ order came from 3DEP, and
 `+part of line by elevation` when the drawing is 1% to 15% shorter than the

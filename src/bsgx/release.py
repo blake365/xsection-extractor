@@ -70,6 +70,8 @@ GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length":
           "folio_strip": "folio strip on map face",
           "folio_ruled": "ruled folio section between margin letters",
           "margin_letters": "line from an end letter to a margin letter",
+          "bent_letters": "line bent at the drawing's bend marks between end letters read by a vision model",
+          "bent_letter": "line bent at the drawing's bend marks from an end letter read by a vision model",
           "reviewer": "line drawn by a reviewer"}
 
 
