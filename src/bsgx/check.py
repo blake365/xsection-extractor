@@ -40,8 +40,8 @@ from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_d
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import caches, classify, geology, mapmatch, namecheck, review  # noqa: E402
-from .vtrace import (FRAMES_CLOSER_DPI, extend_line, margin_letters, pair_boxes, pair_ends, pair_lettered,  # noqa: E402
-                     section_frames, vision_trace)
+from .vtrace import (FRAMES_CLOSER_DPI, extend_line, margin_letters, own_letters, pair_boxes, pair_ends,  # noqa: E402
+                     pair_lettered, section_frames, section_labels, vision_trace)
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
@@ -57,7 +57,8 @@ from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, g
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
 from .raster import TooLarge, content_face, merge_words, ocr_words, render  # noqa: E402
-from .section import add_located, axis_from_dict, find_sections, find_trace, labels, trace_label_pairs  # noqa: E402
+from .section import (_overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
+                      trace_label_pairs, trim_section)
 from .sources import sheet_files, text_files  # noqa: E402
 from .maptext import text_legend  # noqa: E402
 
@@ -736,7 +737,7 @@ PART_OF_LINE_TIE = (0.005, 1.05)   # at its own length a drawing may fit this mu
 
 
 def _part_of_line(t: np.ndarray, drawn_ft: np.ndarray, dem_ft: np.ndarray, length_m: float,
-                  section_m: float, undirected: bool, whole: dict) -> tuple | None:
+                  section_m: float, undirected: bool, whole: dict, least: float = PART_OF_LINE[0]) -> tuple | None:
     """Whether a drawing shorter than the line found for it covers part of
     that line, not all of it: (which part, from, to, r, r over the whole line)
     with from and to as shares of the line, or None.
@@ -756,9 +757,11 @@ def _part_of_line(t: np.ndarray, drawn_ft: np.ndarray, dem_ft: np.ndarray, lengt
     needs no offset where stretched needed +120 m). A drawing that fits
     worse at its own length stays stretched (Oteen E: r 0.991 against
     0.983), and so does one that fits nowhere: a tie between two bad fits
-    says nothing (Bulletin 908 A: r 0.01 against 0.05)."""
+    says nothing (Bulletin 908 A: r 0.01 against 0.05). A surface read
+    short of the letters over its drawing (`line_span_pt`) can be a smaller
+    share of its line (`least`)."""
     share = section_m / length_m
-    if not PART_OF_LINE[0] <= share < PART_OF_LINE[1]:
+    if not least <= share < PART_OF_LINE[1]:
         return None
     spare = 1.0 - share
     starts = np.append(np.arange(0.0, spare, PART_OF_LINE_STEP_M / length_m), spare)
@@ -1344,6 +1347,99 @@ def _folio_legend(plates: list, bounds: dict, scale: int, log) -> tuple[list[dic
     return list(entries.values()), has_faults
 
 
+OWN_TRIM = 0.07      # a drawing's letters this share of its width inside its surface's end: the frame holds more
+OWN_BEYOND = 0.07    # ... this share outside it: the surface was read short of its line
+OWN_KEEP = 0.4       # a part kept between its letters is at least this share of what was read
+
+
+def _own_letters(pl: "Plate", secs: list[dict], log) -> list[dict]:
+    """The plate's sections, each with what the letters over its drawing say
+    of it, as a vision model reads them (vtrace.own_letters): those the
+    plate's words did not give as a pair at its ends (`label_source`
+    "labels"), on a plate as printed.
+
+    Three things are read off them before the section's line is looked for
+    (the 2026-12-15 eye pass found 156 of 176 unplaced lines printed, 35 of
+    them missed for these): its letter, where the one it had came from its
+    scales or a neighbour (PP 292's "A" is B–B′, its plate-2 "E" A–A′); the
+    second letter of a pair-lettered drawing (Bulletin 803's F to G); and
+    how much of what was read is the drawing. A frame can hold two drawings
+    (WSP 1697's D: C, C′, D, D′ along it) or one that runs on past the end
+    of its line on this map (I-2540-A's C and D, to C″ and D″ on another
+    sheet): the section is cut to the part between its letters. And a
+    surface read short of the drawing (PP 238's M, its M′ an inch past the
+    end) has its line looked for at the length its letters give
+    (`line_span_pt`).
+
+    A letter another section on the plate keeps is not taken: where the two
+    frames are one drawing this one is a second reading of it, and goes."""
+    if pl.rotation or not vision_mod.available() or all(s["label_source"] == "labels" for s in secs):
+        return secs
+    labs = section_labels(pl.page, f"{pl.sha}:p{pl.number}:k{pl.scale:.4f}")
+    if not labs:
+        return secs
+    got = {}
+    for s in secs:
+        if s["label_source"] != "labels":
+            g = own_letters(labs, pymupdf.Rect(s["frame_pt"]), tuple(s["extent_x_pt"]),
+                            None if s["label"] == "?" else s["label"], s["axis"]["y_top"])
+            if g:
+                got[id(s)] = g
+                s["drawing_letters"] = {"read": g["read"]}
+
+    def final(s):
+        g = got.get(id(s))
+        return g["letter"] if g and g["letter"] else s["label"]
+
+    out = []
+    for s in secs:
+        g = got.get(id(s))
+        if not g or not g["letter"]:
+            out.append(s)
+            continue
+        X = g["letter"]
+        if X != s["label"]:
+            # another section that is X, by its own letters or with none read
+            twins = [o for o in secs if o is not s and final(o) == X]
+            if any(min(_overlap(pymupdf.Rect(o["frame_pt"]), pymupdf.Rect(s["frame_pt"]))) >= 0.5 for o in twins):
+                log(f"  {pl.name}: the drawing read as {s['label']} has {X} at its ends ({g['read']}): "
+                    f"a second reading of {X}; dropped")
+                continue
+            if twins:
+                log(f"  {pl.name}: the drawing read as {s['label']} has {X} at its ends ({g['read']}), "
+                    f"which another section on the plate is; left as {s['label']}")
+                out.append(s)
+                continue
+            log(f"  {pl.name}: the drawing read as {s['label']} has {X} at its ends ({g['read']}); read as {X}")
+            s["drawing_letters"]["was"] = s["label"]
+            s["label"], s["label_source"] = X, s["label_source"] + "+own_letters"
+        if g["to"] and not s.get("line_to"):
+            s["line_to"] = g["to"]
+            log(f"  {pl.name}: {X}'s drawing runs from {X} to {g['to']} (a pair-lettered section)")
+        a, b = g["span"]
+        e0, e1 = s["extent_x_pt"]
+        W = e1 - e0
+        left = a if a - e0 > OWN_TRIM * W else e0
+        right = b if e1 - b > OWN_TRIM * W else e1
+        if (left, right) != (e0, e1) and right - left >= max(OWN_KEEP * W, 1.0 * IN):
+            cut = trim_section(s, left, right)
+            if cut:
+                log(f"  {pl.name}: {X}'s letters stand {(left - e0) / IN:.1f} in and {(e1 - right) / IN:.1f} in inside "
+                    f"the ends of what was read as it ({g['read']}); cut to the part between them")
+                cut["drawing_letters"] = dict(s["drawing_letters"], cut_to_pt=[round(left, 1), round(right, 1)])
+                s.clear()
+                s.update(cut)
+                e0, e1 = s["extent_x_pt"]
+                W = e1 - e0
+        if (e0 - a > OWN_BEYOND * W or b - e1 > OWN_BEYOND * W) and b - a > W:
+            s["line_span_pt"] = b - a
+            s["drawing_letters"]["span_pt"] = [round(a, 1), round(b, 1)]
+            log(f"  {pl.name}: {X}'s letters stand {(b - a) / W:.2f}× the width of its surface as read apart; "
+                f"its line is looked for at their length")
+        out.append(s)
+    return out
+
+
 def _seen_labels(pl: "Plate", sec: dict, cache: dict, pointed: bool = False) -> list:
     """What a vision model reads as unit labels on a section's frame, as
     (x, y, text) in page points; [] without a backend. Marks the section as
@@ -1416,6 +1512,51 @@ def printed_section_scale(page: pymupdf.Page, words: list, sec: dict, ocr: bool)
                 scale = int(re.sub(r"[,.]", "", hit.group(1)))
                 if 5_000 <= scale <= 1_000_000:
                     return scale
+    return None
+
+
+SCALE_WORD_RE = re.compile(r"\bscale\s*(?:of\s+)?1\s*:\s*(\d{1,3}(?:[ ,.]?\d{3})+)\b", re.I)
+TIMES_MAP_RE = re.compile(r"\b(twice|two times|three times|four times|half)\s+(?:the\s+)?scale\s+of\s+(?:the\s+)?map",
+                          re.I)
+TIMES = {"twice": 2.0, "two times": 2.0, "three times": 3.0, "four times": 4.0, "half": 0.5}
+
+
+def plate_scale(pl: "Plate") -> int | None:
+    """The one scale a plate prints after the word (SCALE 1:24 000), if it
+    prints one: a plate of a publication can be at another scale than the
+    publication (PP 349-D's plate 3 is the Kinzel Springs quadrangle at
+    1:24,000 in a 1:62,500 paper). Several, or none, say nothing."""
+    found = set()
+    # the words after each SCALE along its row, up to 2 in on: titles are set
+    # spaced out (PP 349-D's "SCALE   1:48 000", too far apart to be one line)
+    rows = []
+    for w in pl.words:
+        if w[4].strip(".:").lower() == "scale":
+            yc = (w[1] + w[3]) / 2
+            after = sorted((v for v in pl.words if w[0] <= v[0] <= w[2] + 2.0 * IN
+                            and abs((v[1] + v[3]) / 2 - yc) <= 0.05 * IN), key=lambda v: v[0])
+            rows.append({"text": " ".join(v[4] for v in after)})
+    for ln in _word_lines(pl.words) + rows:
+        for v in SCALE_WORD_RE.findall(ln["text"]):
+            n = int(re.sub(r"\D", "", v))
+            if 1000 <= n <= 5_000_000:
+                found.add(n)
+    distinct = [n for n in sorted(found) if not any(o < n and n / o - 1 < 0.02 for o in found)]
+    return distinct[0] if len(distinct) == 1 else None
+
+
+def sheet_section_scale(pl: "Plate", map_scale: int) -> int | None:
+    """The scale a plate says its sections are drawn at, where no note by
+    a section says so (`printed_section_scale`): "TWICE SCALE OF MAP"
+    anywhere on it (Bulletin 713), or the one scale a sheet of sections
+    prints (PP 349-D's plate 4, "SCALE 1:48 000", in a 1:62,500 paper), as
+    the decision model sorts plates (classify.plate_kind)."""
+    for ln in _word_lines(pl.words):
+        hit = TIMES_MAP_RE.search(ln["text"])
+        if hit:
+            return int(round(map_scale / TIMES[hit.group(1).lower()]))
+    if (pl.sorted or {}).get("kind") == "sections":
+        return plate_scale(pl)
     return None
 
 
@@ -1578,6 +1719,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                         s["label"] = (u or p).letter
                         s["label_source"] += "+targeted"
                         s["end_label_boxes"] = [[l.x0, l.y0, l.x1, l.y1] for l in (u, p) if l]
+            # The letters over each drawing, as a vision model reads them: its
+            # letter, its pair's second letter, and its part of the frame.
+            secs = _own_letters(pl, secs, log)
             if pairs:
                 # a section the plate's words gave, on a pair-lettered map: its
                 # two letters, from those read at its ends
@@ -1619,8 +1763,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     s["figure"] = fig
                 kept.append(s)
             secs = kept
+            sheet_scale = sheet_section_scale(pl, m["scale"]) if secs else None
             for s in secs:
-                ps = printed_section_scale(pl.page, pl.words, s, ocr=pl.prof["kind"] != "vector")
+                ps = printed_section_scale(pl.page, pl.words, s, ocr=pl.prof["kind"] != "vector") or sheet_scale
                 if ps and abs(ps / m["scale"] - 1) > 0.02:
                     s["printed_scale"] = ps
                 pl.used_labels.update(tuple(b) for b in s["end_label_boxes"])
@@ -1706,9 +1851,24 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         # The section's length on the map, in points: its paper length, unless
         # it says it is drawn at another scale than the map.
         sec_scale = s.get("printed_scale") or m["scale"]
-        Lp = (s["extent_x_pt"][1] - s["extent_x_pt"][0]) * sec_scale / m["scale"]
+        # Where the letters over its drawing stand further apart than the
+        # surface read (_own_letters), their distance.
+        width = s.get("line_span_pt") or (s["extent_x_pt"][1] - s["extent_x_pt"][0])
+        Lp = width * sec_scale / m["scale"]
         if sec_scale != m["scale"]:
-            log(f"  {letter}: drawn at 1:{sec_scale:,} (printed under it), not the map's 1:{m['scale']:,}")
+            log(f"  {letter}: drawn at 1:{sec_scale:,} (printed with it), not the map's 1:{m['scale']:,}")
+        plate_scales: dict[int, int] = {}
+
+        def Lp_of(cand, s=s, width=width, sec_scale=sec_scale, Lp=Lp, plate_scales=plate_scales):
+            """The section's length on a plate: at the one scale the plate
+            prints, for a section whose own scale is printed (PP 349-D's
+            sections at 1:48,000 have their lines on its plate 3 at 1:24,000,
+            twice their length); else at the map's."""
+            if not s.get("printed_scale"):
+                return Lp
+            if id(cand) not in plate_scales:
+                plate_scales[id(cand)] = plate_scale(cand.parent if cand.rotation else cand) or m["scale"]
+            return width * sec_scale / plate_scales[id(cand)]
         # A reviewer's corrections to this drawing (review.py): a line drawn on
         # a map replaces the search for one, and the map face with it.
         fix = review.corrections(review.find(fixes, ngmdb_id, pl.sha, pl.number, review.place(s), letter, pl.member))
@@ -1735,29 +1895,31 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             for printed in (first, others):
                 for cand in printed:
                     pts, method, score = find_trace(cand.page, cand.words, cand.drawings, letter,
-                                                    cand.used_labels, expected_len_pt=Lp)
+                                                    cand.used_labels, expected_len_pt=Lp_of(cand))
                     if pts and method != "labels":
                         trace = (cand, pts, method, score)
                         break
                     if pts and fallback is None:
                         fallback = (cand, pts, method, score)
-                if trace and trace[2].startswith("pixels") and Lp > 0 and len(trace[1]) == 2 and \
-                        LineString(trace[1]).length < 0.95 * Lp:
+                Lt = Lp_of(trace[0]) if trace else Lp
+                if trace and trace[2].startswith("pixels") and Lt > 0 and len(trace[1]) == 2 and \
+                        LineString(trace[1]).length < 0.95 * Lt:
                     # A straight dark-pixel line shorter than its section may stop
                     # short of a stretch it can't see: follow its ink on outward.
-                    ext = extend_line(trace[0].page, trace[1], Lp - LineString(trace[1]).length)
+                    ext = extend_line(trace[0].page, trace[1], Lt - LineString(trace[1]).length)
                     if LineString(ext).length > LineString(trace[1]).length + 0.1 * IN:
                         log(f"  {letter}: pixel trace followed on from "
-                            f"{LineString(trace[1]).length / Lp:.2f}× to {LineString(ext).length / Lp:.2f}× the section")
+                            f"{LineString(trace[1]).length / Lt:.2f}× to {LineString(ext).length / Lt:.2f}× the section")
                         trace = (trace[0], ext, trace[2] + "+extended", trace[3])
-                if trace and trace[2].startswith("pixels") and Lp > 0:
+                if trace and trace[2].startswith("pixels") and Lt > 0:
                     # A dark-pixel line between OCR letters that's far from the
                     # section's length is suspect (GMS-13 D: 0.78). If the vision-read
                     # letters give a line of the right length, it wins.
-                    r0 = LineString(trace[1]).length / Lp
+                    r0 = LineString(trace[1]).length / Lt
                     if not 0.8 <= r0 <= 1.25:
                         for cand in printed:
-                            hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter, Lp,
+                            hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter,
+                                               Lp_of(cand),
                                                exclude=printed_frames(found, cand), partner=s.get("line_to"))
                             ratio = hit[1]["length_vs_section"] if hit else None
                             if ratio is not None and 0.9 <= ratio <= 1.1:
@@ -1770,7 +1932,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     # Line first: a straight line of the section's length on a map face,
                     # confirmed by its end letters read by OCR.
                     for cand in printed:
-                        hit = line_first_trace(cand.page, Lp, letter, exclude=printed_frames(found, cand))
+                        hit = line_first_trace(cand.page, Lp_of(cand), letter, exclude=printed_frames(found, cand))
                         if hit:
                             trace = (cand, hit[0], "line_letters", None)
                             break
@@ -1779,8 +1941,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     # between them (vtrace.py). Within a factor of two of the section's
                     # length; the 3DEP check judges the rest.
                     for cand in printed:
-                        hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter, Lp,
-                                           exclude=printed_frames(found, cand), partner=s.get("line_to"))
+                        hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter,
+                                           Lp_of(cand), exclude=printed_frames(found, cand), partner=s.get("line_to"))
                         ratio = hit[1]["length_vs_section"] if hit else None
                         if hit and (ratio is None or 0.5 <= ratio <= 2.0):
                             pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
@@ -1789,7 +1951,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 if not trace:
                     # A line from edge to edge, lettered in the margins, one end read
                     for cand in printed:
-                        hit = _margin_trace(cand, letter, s.get("line_to"), Lp, printed_frames(found, cand),
+                        hit = _margin_trace(cand, letter, s.get("line_to"), Lp_of(cand), printed_frames(found, cand),
                                             lambda cand=cand: _face(cand, bounds, m["scale"], exclude=[]), margins)
                         if hit:
                             log(f"  {letter}: one end read on {cand.name}, the other a margin letter "
@@ -1800,7 +1962,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     # The straight lines of its length, each shown to the decision
                     # model; the one it is sure is the section's (classify.is_line).
                     for cand in printed:
-                        hit = clef_line(cand, Lp, letter, printed_frames(found, cand), log)
+                        hit = clef_line(cand, Lp_of(cand), letter, printed_frames(found, cand), log)
                         if hit:
                             log(f"  {letter}: the decision model takes a line of its length on {cand.name} for its "
                                 f"line ({hit[1]['p']:.2f}, of {hit[1]['candidates']})")
@@ -1814,7 +1976,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 # A straight line between two OCR'd letters, the weakest evidence,
                 # is the fallback after this.
                 for cand in printed:
-                    hit = length_only_trace(cand.page, Lp, exclude=printed_frames(found, cand))
+                    hit = length_only_trace(cand.page, Lp_of(cand), exclude=printed_frames(found, cand))
                     if hit:
                         trace = (cand, hit[0], "line_length", None)
                         break
@@ -2046,7 +2208,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 if rev["corr_at_best_offset"] > metrics["corr_at_best_offset"]:
                     metrics, sec_ft, turned = rev, sec_ft[::-1].copy(), True
             if part is None and not placed:
-                part = _part_of_line(t, drawn_ft, dem_ft, length_m, section_m, undirected, metrics)
+                least = min(PART_OF_LINE[0], (sx1 - sx0) / s["line_span_pt"] - 0.05) if s.get("line_span_pt") \
+                    else PART_OF_LINE[0]
+                part = _part_of_line(t, drawn_ft, dem_ft, length_m, section_m, undirected, metrics, least)
                 if part:
                     # The drawing covers one end of the line found: go again
                     # on that part of it.

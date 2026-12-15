@@ -3797,3 +3797,62 @@ Next, Blake's to choose, cheapest first: the drawing's own end letters,
 bend marks and printed scale read before the search (the wrong letter, the
 frames, the pairs, and the scale to search at: about 60); lines bent at
 their marks (46); then the hairlines between letters on old scans (69).
+
+### 2026-12-15 (later): each drawing's own letters and printed scale, read before its line is looked for
+
+Blake: the first of the three (the drawing's letters, frames, pairs and
+scale). Nothing new is asked of the vision model for the letters: the
+section letters it reads on each plate (`vtrace.section_labels`) were
+already cached for nearly every section's plate.
+
+- **The letters over each drawing** (`vtrace.own_letters`,
+  `check._own_letters`): for a section whose letter did not come from its
+  own two end labels (`label_source` other than "labels"), the letters
+  read within 0.8 in of its ends. The pair (X, X′) nearest its ends, and
+  standing over its own scale rather than a drawing's below it, is its
+  letter: PP 292's plate-2 "A" is B–B′ and its "E" A–A′, Bulletin 1141-P's
+  "D" A–A′, OF-2000-351's "H" C–C′, Oteen's "E" A–A′ (the E was NE's, from
+  "Skyland 193-NE" beside it). A letter another section on the plate is
+  keeps it as it was; a frame over that one's is a second reading and goes.
+  With no primed partner, a letter at the left end and the next letter half
+  the drawing on or more is a pair (Bulletin 803's H to I). Letters 7% of
+  the surface's width inside its ends cut the section to the part between
+  them (`section.trim_section`): WSP 1697's D (C, C′, D, D′ along one
+  frame), I-2540-A's C and D (C′ and D′ partway, C″ and D″ at the end, on
+  another sheet). Letters 7% beyond them (PP 238's M′ an inch past its
+  end) are the length its line is looked for at (`line_span_pt`), and the
+  drawing may lie along part of that line.
+- **Printed scales**: "TWICE SCALE OF MAP" on a plate (Bulletin 713's
+  sections, at 1:62,500 on a 1:125,000 map), and the one scale a sheet of
+  sections prints (`sheet_section_scale`: PP 349-D's plate 4, "SCALE
+  1:48 000"); with a section's scale printed, its line is looked for on
+  each plate at the one scale that plate prints after the word SCALE
+  (`plate_scale`: PP 349-D's plate 3 at 1:24,000, its lines twice their
+  drawings).
+- **Rechecked** (the core set and the 27 maps aimed at; PP 292 first with
+  cached readings): 31 sections moved, three of them on the core set; the
+  relabels on Oteen, OF-64-108 and PP 292 looked at on the plates.
+  **OF-2000-351 C passes** (it was "H", no line), **PP
+  349-B H passes** (a fail before: the drawing read as H was I–I′, now a
+  section of its own with no line). New reviews: Bulletin 1042-A A,
+  Bulletin 1081-F C, PP 152's plate-11 H (an "A" that failed), PP 292's
+  plate-2 A and plate-1 D and F (drawings with no letter, given E or
+  dropped before). Oteen's A is its E as it was, a review. Placed and
+  failing: I-2540-A C and D, on the lines found by eye but 1,750 and
+  2,870 ft above the ground, as its A and B are; Bulletin 1074-F A and
+  OF 52-82 A on straight lines where theirs bend; PP 414-F F and G, PP
+  292's plate-2 B (2,600 ft high) and OF-64-108 D (630 m along).
+- **What it did not do**: the letters were the only thing wrong for few
+  of the 35. Most of them, now named right or cut right, still have no
+  line: the lines are hairlines whose letters the vision model did not
+  read on the map (PP 238's, Bulletin 803's, WSP 1697's), or they bend.
+  PP 349-D's sections are read at 1:48,000, but only V and W are read on
+  plate 3, where its lines run from neatline to neatline. Bulletin 713's
+  read at 1:62,500 have none found either.
+- 1,151 records: **154 pass, 390 review, 248 fail, 359 with no line**
+  (1,144, 152, 384, 243 and 365 before).
+
+Next, Blake's to choose: lines bent at their marks (46 in the eye pass,
+and Bulletin 1074-F's and OF 52-82's fails here); or letters on a map's
+neatlines and margins read for the hairlines (PP 349-D's plate 3, PP
+238), the third of the three.

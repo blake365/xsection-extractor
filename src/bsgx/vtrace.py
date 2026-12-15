@@ -873,6 +873,71 @@ def pair_ends(page: pymupdf.Page, key: str, frame: pymupdf.Rect, letter: str) ->
     return None
 
 
+OWN_PAIR_MIN = 0.4      # a drawing's two letters are at least this share of its width apart
+OWN_CHAIN_MIN = 0.5     # a first X′ along a chain (X, X′, X″) is its end only this far along
+
+
+def own_letters(labs: list[dict], frame: pymupdf.Rect, extent: tuple[float, float],
+                label: str | None, top_y: float | None = None) -> dict | None:
+    """What the section letters a vision model read over a drawing
+    (`section_labels`) say it is: {"letter", "to", "span", "read"}, or None.
+
+    The letters are those within 0.8 in of the frame's ends, from 0.7 in
+    above it to 0.2 in below. The drawing's own are an unprimed letter and
+    its primed partner the most of its width apart from end to end (either
+    way round: a drawing can run from A′ to A): the record's own letter's
+    pair where it is there, else the pair nearest the drawing's ends. A
+    letter taken from the axes or a neighbour is wrong this way (PP 292's
+    "A" reads B and B′ at its ends, Bulletin 1141-P's "D" A and A′), and two
+    drawings framed as one read X, X′, Y, Y′ (WSP 1697's D). Along a chain
+    (X, X′, X″, read as one letter primed twice) the first X′ is the end
+    of the line on this map, if it is half the drawing along (I-2540-A's C
+    and D run on to C″ and D″ on another sheet). With no primed partner, an
+    unprimed letter at each end, one after the other, is a pair-lettered
+    drawing (C to D: Bulletin 803, Bulletin 1164). `span` is where its two
+    letters stand, left to right, in page points. A drawing's own letters
+    stand over the top of its scale (`top_y`); a pair further down is the
+    letters of a drawing below, in the frame's foot (OF-64-108's D, with
+    E and E′ under it)."""
+    e0, e1 = extent
+    W = max(e1 - e0, 1.0)
+    band = sorted((lb for lb in labs if frame.x0 - 0.8 * IN <= lb["x"] <= frame.x1 + 0.8 * IN
+                   and frame.y0 - 0.7 * IN <= lb["y"] <= frame.y1 + 0.2 * IN), key=lambda lb: lb["x"])
+    if not band:
+        return None
+    read = " ".join(f"{lb['letter']}{'′' if lb['prime'] else ''}@{(lb['x'] - e0) / W:.2f}" for lb in band)
+    pairs = []
+    for u in (lb for lb in band if not lb["prime"]):
+        mates = [p for p in band if p["prime"] and p["letter"] == u["letter"] and abs(p["x"] - u["x"]) >= OWN_PAIR_MIN * W]
+        for side in (-1, 1):
+            these = sorted((p for p in mates if (p["x"] - u["x"]) * side > 0), key=lambda p: abs(p["x"] - u["x"]))
+            if not these:
+                continue
+            # a chain read as X, X′, X′: the nearer is X′, if far enough along
+            p = these[0] if len(these) > 1 and abs(these[0]["x"] - u["x"]) >= OWN_CHAIN_MIN * W else these[-1]
+            a, b = sorted((u["x"], p["x"]))
+            low = 0.0 if top_y is None else \
+                max(0.0, (u["y"] + p["y"]) / 2 - (top_y + 0.3 * IN)) / max(frame.height, 1.0)
+            pairs.append({"letter": u["letter"], "span": [a, b], "cost": (abs(a - e0) + abs(b - e1)) / W + low})
+    if pairs:
+        own = [q for q in pairs if q["letter"] == label]
+        best = min(own or pairs, key=lambda q: q["cost"])
+        return {"letter": best["letter"], "to": None, "span": best["span"], "read": read}
+    # Pair-lettered: the first letter at the left end, the next one at least
+    # half the drawing along (Bulletin 803's H runs on past I into the next
+    # quadrangle); the furthest such.
+    tol = max(0.5 * IN, 0.1 * W)
+    for u in (lb for lb in band if not lb["prime"] and abs(lb["x"] - e0) <= tol):
+        if any(lb["prime"] and lb["letter"] == u["letter"] for lb in band):
+            continue
+        nxt = [v for v in band if not v["prime"] and _next_letter(u["letter"], v["letter"])
+               and v["x"] - u["x"] >= OWN_CHAIN_MIN * W]
+        if nxt:
+            v = max(nxt, key=lambda v: v["x"])
+            return {"letter": u["letter"], "to": v["letter"], "span": [u["x"], v["x"]], "read": read}
+    return {"letter": None, "to": None, "span": None, "read": read}
+
+
 def pair_boxes(page: pymupdf.Page, key: str, boxes: list[dict]) -> list[dict]:
     """Section drawings boxed on a plate of a pair-lettered map, each named by
     the letter at its left end, with the next letter, at its right end, the

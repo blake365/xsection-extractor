@@ -870,5 +870,33 @@ def add_located(page: pymupdf.Page, words: list, drawings: list | None, sections
     return sections
 
 
+def trim_section(sec: dict, left: float, right: float) -> dict | None:
+    """The part of a section between two places along its row, or None if
+    too little of its surface is there: its surface, extent and frame cut
+    to them and its fills clipped. For a frame that holds more than the
+    drawing (two drawings side by side, or one that runs on past the end of
+    its line on this map: check._own_letters). The left scale still gives
+    the heights; a right scale cut away is no longer the section's."""
+    from shapely.geometry import box
+
+    surf = [q for q in sec["surface_pt"] if left <= q[0] <= right]
+    if len(surf) < 20:
+        return None
+    out = dict(sec)
+    out["surface_pt"] = surf
+    out["extent_x_pt"] = [float(surf[0][0]), float(surf[-1][0])]
+    f = sec["frame_pt"]
+    out["frame_pt"] = [max(f[0], left), f[1], min(f[2], right), f[3]]
+    if right < sec["extent_x_pt"][1] - 0.1 * IN:
+        out["axis_right"] = None
+    if sec.get("_fills"):
+        cut = box(left, f[1] - 100 * IN, right, f[3] + 100 * IN)
+        fills = [(g.intersection(cut), col) for g, col in sec["_fills"]]
+        out["_fills"] = [(g, col) for g, col in fills if not g.is_empty and g.area > 0.5]
+        out["n_fills"] = len(out["_fills"])
+        out["fill_colors"] = sorted({col for _, col in out["_fills"]})
+    return out
+
+
 def axis_from_dict(d: dict) -> Axis:
     return Axis(**d)

@@ -260,8 +260,15 @@ numbers. Look at the plot.
 3. `section.py`: words come from the text layer and/or `raster.ocr_words`.
    A section is an `A`…`A′` label pair with an elevation axis (`find_axes`,
    RANSAC), or two axes over the same height range. Land surface from the
-   union of vector fills, else `raster.surface_from_pixels`. `find_trace`:
-   vector stroke → dark-pixel line → labels, length-checked against the section.
+   union of vector fills, else `raster.surface_from_pixels`. The letters a
+   vision model reads over each drawing (`check._own_letters`) then give a
+   section whose letter didn't come from its own end labels the drawing's
+   letter, a pair-lettered drawing its second letter, and a frame that holds
+   more than the drawing the part between its letters; a scale printed for
+   the sections (a note by them, "TWICE SCALE OF MAP", the one scale a sheet
+   of sections prints) sets the line's length on each map plate at the scale
+   that plate prints. `find_trace`: vector stroke → dark-pixel line → labels,
+   length-checked against the section.
 4. `georef.py`: NGMDB bounds snapped to the 7.5′ grid for quads; map-face
    corners by a cascade (geology fills → strokes → dark pixel runs →
    `raster.content_face`), all constrained by the size the map *should* be;
