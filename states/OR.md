@@ -183,6 +183,8 @@ Roughly in order of the sections each costs.
   the other six were not taken.
   **Less since 2026-12-14** (PLAN.md): I-680 E passes on a line from
   its one letter read to a margin letter.
+  OF-2000-376's sheet prints its map turned across it; found so, A
+  passes, C is a review and B fails.
 - **Damsite and waterpower plans**: WSP 1610-C's seven and WSP 1610-B's
   four, none placed right; OF-80-865 skipped as plans (batches 7 to 9).
   *Again* (WSP 1550 in Montana). The rule that a section must be drawn

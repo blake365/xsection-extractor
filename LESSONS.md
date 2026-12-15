@@ -1208,3 +1208,10 @@
   map's line was looked for between A and an A′ that is not printed. Joined
   and paired, 804's twelve records are its eight drawings; finding their
   lines on the map is still the letters' reading.
+- **A sheet can print its map turned across it** (OF-2000-376: a 30 x 60
+  minute map along a 31 x 49 in sheet, the title up the side); the face
+  search looked only upright. On a turned copy, the face is found by its
+  strokes 0.45% off its size. But a turned plan or detail map gives a
+  rectangle of dark pixels of about the right size too (2.8 to 3.9% off on
+  three Bulletins), and lines on it fail: take a turned face only where it
+  is as near its size as a map face is.

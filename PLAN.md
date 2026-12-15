@@ -3618,3 +3618,22 @@ reviewer's point pairs on the review page (`placement`).
 Next, Blake's to choose: the turned sheet (OF-2000-376), then the full
 recheck, the core set picked again and a release with Oregon and Wyoming
 in; or the next state.
+
+### 2026-12-14 (night, last, later): sheets that print their map turned
+
+Blake: turned plates should be handled; no hurry for a release. And by
+anchors he meant wells and boreholes whose locations the text gives, which
+had been counted (2026-12-13) and never tried.
+
+- **A face found on the sheet turned** (`_turned_face`): where no face is
+  found and the one the map's bounds call for lies across the sheet, the
+  plate's turned copy (made for the section search) is searched, the
+  turning whose words read, and the face is put back on the plate as
+  printed with its corners' compass points. Only a face as near its size
+  as a map face is (`POOR_FACE_SIZE_ERROR`): on Bulletins 1126, 1147-F and
+  955-F a turned rectangle of dark pixels 2.8 to 3.9% off was found, and
+  the six lines on it failed; they are turned down.
+- **Rechecked** (core set and the ten maps where it could fire):
+  OF-2000-376's three from no line to a **pass** (A, r 0.984), a review (C,
+  785 ft low) and a fail (B, 600 m along). Nothing else moved.
+- 1,144 records: 152 pass, 384 review, 243 fail, 365 untraced.

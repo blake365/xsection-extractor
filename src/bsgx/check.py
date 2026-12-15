@@ -1210,6 +1210,38 @@ def printed_frames(found: list, plate: "Plate") -> list:
     return out
 
 
+def _turned_face(pl: "Plate", copies: list, bounds: dict, scale: int, mid) -> dict | None:
+    """The map face of a sheet that prints its map turned across it
+    (OF-2000-376's 30 x 60 minute map lies along a 31 x 49 in sheet, its
+    title running up the side), found on the plate's turned copy
+    (`rotated_plate`, made for the section search) and put back on the plate
+    as printed, its corners keeping their compass points. Only where the
+    face the map's bounds call for lies the other way to the sheet and fits
+    it turned; of the two turnings, the one whose words read (more of them
+    are words), since the other holds the map upside down."""
+    ws, wn, hh = expected_face_in(bounds, scale)
+    fw, fh = max(ws, wn), hh
+    W, H = pl.page.rect.width / IN, pl.page.rect.height / IN
+    if (fw > fh) == (W > H) or fw > 1.02 * H or fh > 1.02 * W:
+        return None
+
+    def reads(p) -> int:
+        return sum(1 for w in p.words if len(w[4]) >= 4 and w[4].isalpha())
+
+    for tp in sorted((p for p in copies if p.rotation in (90, 270)), key=reads, reverse=True)[:1]:
+        Wp, Hp = pl.page.rect.width, pl.page.rect.height
+        inside = (mid[1], Wp - mid[0]) if tp.rotation == 90 else (Hp - mid[1], mid[0])   # printed -> turned
+        f = _face(tp, bounds, scale, [], inside=[inside])
+        # Of the right size, as a face of the map is: on Bulletins 1126, 1147-F
+        # and 955-F's plans and detail maps, turned, a rectangle of dark pixels
+        # 2.8% to 3.9% off it was found, and lines on it failed. Roseburg's,
+        # found by its strokes, is 0.45% off.
+        if f and _edge_scale_error(f, bounds, scale) <= POOR_FACE_SIZE_ERROR:
+            return f | {"corners_pt": {c: list(tp.to_printed(*f["corners_pt"][c])) for c in f["corners_pt"]},
+                        "turned": tp.rotation}
+    return None
+
+
 def _on_edge(corners: dict, side: str, pos: float) -> np.ndarray:
     """The point on one edge of a map face at `pos` (y on a side edge, x on the
     top or bottom), along the edge between its corners."""
@@ -1492,6 +1524,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     f"map {pl.sorted['probabilities'].get('map', 0):.2f}), a section drawn "
                     f"{pl.sorted['drawn']:.2f} ({pl.sorted['reader']})")
     turned = [] if is_folio else [rotated_plate(pl, d) for pl in plates for d in (90, 270)]
+    turned_copies = list(turned)     # `turned` is reused as a flag in the section loop
     # A map NGMDB lists with a section, on which none is found, is looked at
     # again at twice the size (SIM 3073: one section an inch high on a sheet
     # 44 in wide, passed over at 45 dpi).
@@ -1827,6 +1860,12 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     faces[key] = _face(tpl, face_bounds, m["scale"], printed_frames(found, tpl), inside=[mid])
                     if faces[key]:
                         log(f"  {tpl.name}: map face found at the size of its graticule labels")
+                if not faces[key] and not tpl.rotation:
+                    tf = _turned_face(tpl, [p for p in turned_copies if p.parent is tpl], bounds, m["scale"], mid)
+                    if tf:
+                        log(f"  {tpl.name}: map face found with the sheet turned {tf['turned']}° "
+                            f"(the map is printed across it)")
+                        faces[key] = tf
                 if tpl.graticule and face_bounds is bounds:
                     # Where the labels put the bounds' corners: if the face found is
                     # elsewhere (Bat Cave's content rectangle took in the section
