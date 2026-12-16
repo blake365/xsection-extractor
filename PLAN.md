@@ -895,3 +895,62 @@ read, which want a finder for hairlines (local contrast, as
 `thin_linework`) before close-up reads can confirm anything, or the
 plate's letters read again closer, plate by plate (about 35 reads a
 plate at 200 dpi).
+
+### 2026-12-16 (night): the 32 with no letter read: the plates read again closer (opt-in)
+
+Blake: the 32 hairlines with no letter read. Measured first:
+
+- **A line finder for hairlines, tried and dropped.** The plate's thin ink
+  (local contrast, as `thin_linework`) turned through every angle and every
+  stretch of the section's length scored by its ink, less the ink running on
+  past its ends (a section line stops at its letters; land lines and
+  contacts run on): the true line was among the best 60 for 3 of 34
+  sections, as with `straight_lines` (3 of 57). Old scans are full of
+  straight linework of every length; ink does not find these lines.
+- **The plate read again closer.** For ten of the 32, the 200 dpi tile of
+  the plate's grid holding each true end (realistic placement, not
+  centred): the plate's own prompt read the letter at 11 of 20 ends; one
+  naming the letters wanted and saying they may be small, italic, turned,
+  in the margin or among place names, 16 of 20: both letters for 7 of the
+  10, one for 2 more. Bulletin 804 C at neither.
+
+Built (`vtrace.section_labels_closer`, `REREAD_PROMPT`): where a section
+still has no line after every other method, each scanned plate of its map
+the decision model does not call no map is read again at 200 dpi, the whole
+plate (the same tiles each run), naming the map's section letters as they
+are before the line search; its letters join the first reading for the
+letter pairs (`vision_trace`) and the close-up search from one letter
+(`close_letter_line`). Lines so found carry `+reread` (SPEC §10.1:
+`+letters read again closer`).
+
+- **Rechecked the 21 maps of the 32 with it on** (45 min; PP 152 passed
+  the 45-minute limit and was run again, 21 min with its readings
+  cached). From no line: **27 reviews and 25 fails**, among them PP 152 I,
+  M, Q, R and V, PP 238 D, H, I and K, Bulletin 804 K, PP 235 F, PP 428 C
+  (r 0.997), WSP 1697 C and D, Bulletin 1162-D B and C, PP 349-D R, T and
+  W, WSP 1997 C and D; some (MF-117 A, I-589 C, PP 296 C and D, PP 444 C,
+  WSP 1697 B) are steps 1 and 2 on maps not rechecked since.
+- **Against the eye pass**: of the lines found by re-reading that the eye
+  pass traced, 30 lie on its lines (within 0.25 in), two near them (PP
+  349-D T and PP 444 G, about 0.3 in: letters taken for the ends, beside
+  the line). PP 444 C (step 2's close-up search) is a wrong line, a fail;
+  PP 152 K lies 4.75 in from the eye's, a fail. Many of the fails are
+  right lines on maps placed off (Bulletin 1142-F C fits r 0.970 at 440
+  m, with its A at 800 and B at 500).
+- **Cost: about 4,100 vision calls** for the 21 maps (1.7 a tile: the
+  plate tiles, the close-up reads, and plates never asked before). The 92
+  other maps with a section with no line hold some 8,700 such tiles: about
+  15,000 calls at that rate. So **off by default**: `BSGX_VISION_REREAD=on`
+  (CLAUDE.md). The core set rechecked with it off: nothing moved.
+- **The 21 maps' records were made with it on.** A recheck of them without
+  it puts their 52 sections back to no line; with it, their readings are
+  cached and cost nothing.
+- 1,152 records: **157 pass, 436 review, 283 fail, 276 with no line** (157,
+  409, 258 and 328 after step 2).
+
+For Blake: whether the full recheck runs with `BSGX_VISION_REREAD=on`
+(about 15,000 calls, days of the subscription, big maps past the
+45-minute limit on their first run), on a chosen set of maps, or not at
+all. Before that, the 1.7 calls a tile says some plates are read twice;
+worth finding. Then the full recheck (eleven changes since b96a37c) and a
+release.

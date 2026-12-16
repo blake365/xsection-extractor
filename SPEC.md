@@ -653,7 +653,9 @@ line found on the map and was laid at its own length along the part of it
 where it fits 3DEP best, at an end or between the ends (the section line in
 the release is then that part), and `+map placed by a reviewer` when the map
 the line was found on was georeferenced by a person's points (§10.5) and
-not by its neatline or labels. That is done where the drawing fits there
+not by its neatline or labels, and `+letters read again closer` when the
+end letters were found only when the map was read a second time at higher
+resolution, asked for the section letters by name. That is done where the drawing fits there
 no worse than stretched over the whole line, and the fit reaches the review
 correlation.
 `line drawn by a reviewer` is a line a person placed on a map in place of

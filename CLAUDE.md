@@ -198,7 +198,12 @@ every such reading it used in `out/<ngmdb_id>/caches.json` (`caches.py`);
 inventory rows, as a release asset (the first in v0.2.0, 261 maps; none in
 v0.1.0), and with it taken in and
 `BSGX_VISION=cache` a fresh `BSGX_HOME` checks a map to the same record,
-field for field (two maps tried, 2026-12-11). If the subscription's usage limit is hit, `check`
+field for field (two maps tried, 2026-12-11). `BSGX_VISION_REREAD=on` (off
+by default) reads a map's scanned map plates again at 200 dpi, naming its
+section letters, where a section still has no line after every other
+method (`vtrace.section_labels_closer`; lines so found say `+reread`): about
+140 calls a map, and a large map's first such check can pass the
+recheck's 45 minutes (PP 152 did; cached, it took 21). If the subscription's usage limit is hit, `check`
 stops with "vision usage limit" and records nothing for that map; run it
 again after the reset. Don't edit pipeline code while a recheck is running.
 

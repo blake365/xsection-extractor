@@ -42,7 +42,7 @@ from .labels import length_only_trace, line_first_trace, section_end_letters, st
 from . import caches, classify, geology, mapmatch, namecheck, review  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
-                     close_letter_line, vision_trace)
+                     close_letter_line, vision_trace, REREAD)
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
@@ -1906,6 +1906,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     # again: a line found on another plate with no map face around it sends the
     # section back here to look elsewhere.
     queue = [(pl, s, frozenset()) for pl, s in found]
+    # the map's section letters, for a plate read again closer (named in its prompt)
+    map_letters = sorted({t["label"] for _, t in found if t.get("label")} |
+                         {t["line_to"] for _, t in found if t.get("line_to")})
     unplaced: dict[int, list] = {}     # id(section) -> lines found on plates with no map face round them
     no_maps = {id(o) for o in plates if _no_map(o) and not (placed_map and placed_map["plate"] == o.name)}
     if no_maps and found:
@@ -2052,6 +2055,33 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                             log(f"  {letter}: the decision model takes a line of its length on {cand.name} for its "
                                 f"line ({hit[1]['p']:.2f}, of {hit[1]['candidates']})")
                             trace = (cand, hit[0], "clef_line", hit[1])
+                            break
+                if not trace and REREAD:
+                    # Its letters still unread: each scanned map plate read again closer,
+                    # the whole plate, naming the map's section letters as they were before
+                    # this search (vtrace.section_labels_closer: the same tiles and prompt
+                    # each run, so read once); then the letter pairs, and a letter with its
+                    # far end read close up, as above.
+                    wanted = sorted(set(map_letters) | {letter} | ({s["line_to"]} if s.get("line_to") else set()))
+                    for cand in printed:
+                        if cand.prof["kind"] == "vector" or _no_map(cand):
+                            continue
+                        closer = (wanted, None)
+                        ckey = f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}"
+                        hit = vision_trace(cand.page, ckey, letter, Lp_of(cand), exclude=printed_frames(found, cand),
+                                           partner=s.get("line_to"), closer=closer)
+                        ratio = hit[1]["length_vs_section"] if hit else None
+                        if hit and (ratio is None or 0.5 <= ratio <= 2.0):
+                            pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
+                            trace = (cand, pts, _vision_method(hit[1]) + "+reread", hit[1])
+                        else:
+                            hit = close_letter_line(cand.page, ckey, letter, s.get("line_to"), Lp_of(cand),
+                                                    exclude=printed_frames(found, cand), log=log, closer=closer)
+                            if hit:
+                                trace = (cand, hit[0], "vision_close_letter+reread", hit[1])
+                        if trace:
+                            log(f"  {letter}: its letters read again closer on {cand.name} "
+                                f"({trace[2]}, {trace[3]['length_vs_section']:.2f}× the section's length)")
                             break
                 if trace:
                     break

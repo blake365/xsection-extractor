@@ -12,6 +12,7 @@ Coordinates are page points of the plate as printed.
 """
 
 import math
+import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 
@@ -78,6 +79,72 @@ def section_labels(page: pymupdf.Page, key: str) -> list[dict]:
                    math.hypot(m["x"] - f["x"], m["y"] - f["y"]) < 0.15 * IN for m in merged):
             merged.append(f)
     _labels_cache[key] = merged
+    return merged
+
+
+# Plates read again closer where a section's letters went unread: only when
+# asked for. On the 21 maps of the eye pass's hairlines with no letter read
+# (2026-12-16) it placed 52 sections, nearly all on the lines found by eye,
+# for about 4,100 vision calls; the other 92 maps with a section with no line
+# would want some 15,000 more.
+REREAD = os.environ.get("BSGX_VISION_REREAD", "off") == "on"
+REREAD_DPI = 200         # letters about 20 px high to the model, against 11 at TILE_DPI
+REREAD_PROMPT = (
+    "It is a tile of an old scanned geologic map. Lines of cross section cross it: thin straight lines, often as "
+    "fine as the land-grid lines, with a capital letter at each end ({wanted}), the second with a prime. "
+    "The letters can be small, italic, set at an angle or upside down, in the map's margin or on its border, or "
+    "beside place names. List every one of these letters you can find: {wanted}. Reply with ONLY a JSON array of "
+    "{{\"letter\": str, \"prime\": bool, \"x\": int, \"y\": int}} giving its centre in pixels of this tile, "
+    "or [] if there are none.")
+
+_closer_cache: dict[tuple, list[dict]] = {}
+
+
+def section_labels_closer(page: pymupdf.Page, key: str, letters: list[str],
+                          within: pymupdf.Rect | None = None) -> list[dict]:
+    """The section letters `letters` (and their primes) on a page, read
+    again at REREAD_DPI with a prompt that names them and says what they can
+    look like: {"letter", "prime", "x", "y"} in page points. For the letters
+    the plate's tiles at TILE_DPI missed on old scans, small italic letters
+    among place names, at an angle or in a margin (the eye pass's hairlines,
+    2026-12-15): on ten of those sections, the tile at 200 dpi holding a
+    true end read its letter at 11 of 20 ends with PROMPT and 16 of 20 so.
+    `within`: the part of the page to read (a map face and its margins),
+    else all of it; about 35 tiles a plate of 30 by 40 in."""
+    wanted = sorted({x for x in letters if x and len(x) == 1 and x.isalpha()})
+    if not wanted or not vision.available():
+        return []
+    region = (within & page.rect) if within is not None else page.rect
+    ck = (key, tuple(wanted), tuple(round(v, 1) for v in region))
+    if ck in _closer_cache:
+        return _closer_cache[ck]
+    k = REREAD_DPI / 72.0
+    step = (TILE_PX - OVERLAP_PX) / k
+    clips = []
+    y = region.y0
+    while y < region.y1:
+        x = region.x0
+        while x < region.x1:
+            clips.append(pymupdf.Rect(x, y, min(region.x1, x + TILE_PX / k), min(region.y1, y + TILE_PX / k)))
+            x += step
+        y += step
+    prompt = REREAD_PROMPT.format(wanted=", ".join(f"{x} and {x}'" for x in wanted))
+    found = []
+    for clip, got in _ask_tiles(page, clips, k, prompt, "section letters closer"):
+        for g in got if isinstance(got, list) else []:
+            try:
+                letter = str(g["letter"]).strip().upper()[:1]
+                if letter in wanted:
+                    found.append({"letter": letter, "prime": bool(g.get("prime")),
+                                  "x": clip.x0 + float(g["x"]) / k, "y": clip.y0 + float(g["y"]) / k})
+            except (KeyError, TypeError, ValueError):
+                continue
+    merged: list[dict] = []
+    for f in found:
+        if not any(m["letter"] == f["letter"] and m["prime"] == f["prime"] and
+                   math.hypot(m["x"] - f["x"], m["y"] - f["y"]) < 0.15 * IN for m in merged):
+            merged.append(f)
+    _closer_cache[ck] = merged
     return merged
 
 
@@ -1146,10 +1213,12 @@ def pair_boxes(page: pymupdf.Page, key: str, boxes: list[dict]) -> list[dict]:
 
 
 def _map_letters(page: pymupdf.Page, key: str, letter: str, partner: str | None,
-                 exclude: list[pymupdf.Rect] | None) -> tuple[list, list, list]:
+                 exclude: list[pymupdf.Rect] | None, closer: tuple | None = None) -> tuple[list, list, list]:
     """A section's letters as the vision model reads them on a plate, its
     own drawings' letters left out: (all of them, its first letter, its
-    second: X′, or the next letter on a pair-lettered map)."""
+    second: X′, or the next letter on a pair-lettered map). With `closer`
+    ((letters, within), `section_labels_closer`), the plate read again
+    closer too, its letters added where the first reading has none."""
     # A section's own end letters stand over its scales: just outside its
     # frame sideways (the frame runs from scale to scale), and above it when
     # the frame starts at a top tick that wasn't the scale's highest. On a
@@ -1163,7 +1232,13 @@ def _map_letters(page: pymupdf.Page, key: str, letter: str, partner: str | None,
             own.append(pymupdf.Rect(x - 0.6 * IN, r.y0 - 0.7 * IN, x + 0.6 * IN, r.y0))
     # On a pair-lettered map the line runs from its letter to the next one
     # (A to B), primed or not (`partner`, pair_boxes).
-    labs = [lb for lb in section_labels(page, key) if lb["letter"] in (letter, partner) and
+    read = list(section_labels(page, key))
+    if closer:
+        for lb in section_labels_closer(page, key, closer[0], closer[1]):
+            if not any(m["letter"] == lb["letter"] and m["prime"] == lb["prime"] and
+                       math.hypot(m["x"] - lb["x"], m["y"] - lb["y"]) < 0.15 * IN for m in read):
+                read.append(lb)
+    labs = [lb for lb in read if lb["letter"] in (letter, partner) and
             not any(r.contains(pymupdf.Point(lb["x"], lb["y"])) for r in own)]
     if partner:
         un = [lb for lb in labs if lb["letter"] == letter]
@@ -1249,7 +1324,8 @@ def bent_line(page: pymupdf.Page, key: str, letter: str, partner: str | None, le
 
 
 def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: float | None,
-                 exclude: list[pymupdf.Rect] | None = None, partner: str | None = None) -> tuple[list, dict] | None:
+                 exclude: list[pymupdf.Rect] | None = None, partner: str | None = None,
+                 closer: tuple | None = None) -> tuple[list, dict] | None:
     """The section line for `letter` on a plate: (points, evidence) or None.
 
     Pairs the model's unprimed and primed labels for the letter (outside any
@@ -1263,7 +1339,7 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
     line, two letters read alike (the prime missed) the section's length
     apart are its ends (`same_prime` in the evidence; the direction is the
     ground's to pick)."""
-    labs, un, pr = _map_letters(page, key, letter, partner, exclude)
+    labs, un, pr = _map_letters(page, key, letter, partner, exclude, closer)
 
     def apart(u, p):
         return math.hypot(p["x"] - u["x"], p["y"] - u["y"])
@@ -1482,7 +1558,8 @@ def _over_a_drawing(a: tuple, b: tuple, frames: list[pymupdf.Rect]) -> pymupdf.R
 
 
 def close_letter_line(page: pymupdf.Page, key: str, letter: str, partner: str | None, length_pt: float,
-                      exclude: list[pymupdf.Rect] | None = None, log=print) -> tuple[list, dict] | None:
+                      exclude: list[pymupdf.Rect] | None = None, log=print,
+                      closer: tuple | None = None) -> tuple[list, dict] | None:
     """A section's line from one end letter the vision model read on the
     plate, its other end confirmed by a letter read close up: (points,
     evidence) or None. For each letter of its name read there, the lines of
@@ -1496,7 +1573,7 @@ def close_letter_line(page: pymupdf.Page, key: str, letter: str, partner: str | 
     Two lines found so, not one drawn line, are none. On the eye pass's
     hairlines with one letter read: 12 of 14 true lines among the first four
     confirmed, 1 false line of 83."""
-    labs, un, pr = _map_letters(page, key, letter, partner, exclude)
+    labs, un, pr = _map_letters(page, key, letter, partner, exclude, closer)
     want = partner or letter
     anchors = un if partner else un + pr
     if not anchors or not length_pt or length_pt < 1.0 * IN:

@@ -1238,3 +1238,13 @@
   the map's A and A′ stand over drawing A's two ends, 2.7 in above it. A
   guard against a drawing's own letters (`vtrace._over_a_drawing`) has to
   stop close to the drawing (1 in), or it throws such lines away.
+- **On a dense old scan, ink can't single out a hairline even knowing its
+  length.** Every straight stretch of the section's length scored by ink
+  along it, less ink running on past its ends (the plate's thin ink turned
+  through every angle): the true line was among the best 60 for 3 of 34
+  sections. Contours, land lines and contacts are as straight and as long.
+  The letters are what mark it.
+- **Name what you want read, and say what it looks like.** The same 200
+  dpi tiles read a section letter at 11 of 20 true ends with the plate's
+  general prompt and 16 of 20 with one that names the letters and says they
+  may be small, italic, turned or in the margin.
