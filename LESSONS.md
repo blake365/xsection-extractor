@@ -1215,3 +1215,9 @@
   rectangle of dark pixels of about the right size too (2.8 to 3.9% off on
   three Bulletins), and lines on it fail: take a turned face only where it
   is as near its size as a map face is.
+- **A letter read twice the same is a pair with its prime missed.** On
+  the eye pass's hairlines, all ten sections whose two end letters the
+  vision model read on the map came back B and B, never B and B′ (110 dpi
+  tiles; a faint prime, or none printed), and an X/X′ pairing gave them no
+  line. Paired by their distance alone, all nine within it are the lines
+  the eye pass found. Which end is which then has to come from the ground.

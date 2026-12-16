@@ -96,7 +96,10 @@ section; what the records show is common to all of them:
   the section: a tower thousands of feet high on its sections' surfaces,
   lower since lettering came off the surface but still there on A and C.
 
-Most of Bulletin 863's seven sections aren't found at all. Two of Bulletin
+Most of Bulletin 863's seven sections aren't found at all. Since 2026-12-16
+H and F have lines, from their two letters read on the map with the prime
+missed (H's is the line found by eye on 2026-12-15): both fail at the end of
+the search (−780 and −800 m), as B does, the map's placement again. Two of Bulletin
 951's four (A and E) are read since 2026-12-08, when a located drawing's
 sideways tick labels began to be read; neither has a line yet.
 

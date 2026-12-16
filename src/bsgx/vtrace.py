@@ -1259,7 +1259,10 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
     letters themselves are the ends. Otherwise, for each pair, the drawn line
     between them is traced and the pair whose line covers most of the distance
     between its labels is kept. A trace must cover 60% of that distance: a
-    line that stops short is something else."""
+    line that stops short is something else. With no X/X′ pair to give a
+    line, two letters read alike (the prime missed) the section's length
+    apart are its ends (`same_prime` in the evidence; the direction is the
+    ground's to pick)."""
     labs, un, pr = _map_letters(page, key, letter, partner, exclude)
 
     def apart(u, p):
@@ -1298,17 +1301,19 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
         ev["length_vs_section"] = round(length / expected_len_pt, 3) if expected_len_pt else None
         return pts, ev
 
-    every = [(u, p) for u in un for p in pr]
-    # Letters the section's length apart are its ends, whatever else is on the
-    # plate: I-2201's B and B′ are, and a third "B" by the neatline made a
-    # pair with a fully inked line between (the neatline) that won on coverage.
-    close = sorted(((abs(apart(u, p) / expected_len_pt - 1), i) for i, (u, p) in enumerate(every)
-                    if abs(apart(u, p) / expected_len_pt - 1) <= 0.05)) if expected_len_pt else []
-    if close:
-        best = traced([every[i] for _, i in close])
+    def at_length(pairs):
+        """Letters the section's length apart (within 5%) are its ends,
+        whatever else is on the plate: I-2201's B and B′ are, and a third "B"
+        by the neatline made a pair with a fully inked line between (the
+        neatline) that won on coverage."""
+        close = sorted(((abs(apart(u, p) / expected_len_pt - 1), i) for i, (u, p) in enumerate(pairs)
+                        if abs(apart(u, p) / expected_len_pt - 1) <= 0.05)) if expected_len_pt else []
+        if not close:
+            return None
+        best = traced([pairs[i] for _, i in close])
         if best:
             pts, ev = best
-            u, p = next((u, p) for u, p in every if [round(u["x"], 1), round(u["y"], 1)] == ev["labels"][0]
+            u, p = next((u, p) for u, p in pairs if [round(u["x"], 1), round(u["y"], 1)] == ev["labels"][0]
                         and [round(p["x"], 1), round(p["y"], 1)] == ev["labels"][1])
             if len(pts) == 2:
                 pts, grown = _to_section_length(pts, (u["x"], u["y"]), (p["x"], p["y"]), expected_len_pt)
@@ -1319,12 +1324,28 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
         # colour is covered for a quarter of its length (PP 413: four
         # sections, each pair of letters within 3% of its section's length).
         # The letters are the ends, and the 3DEP check judges the result.
-        u, p = every[close[0][1]]
+        u, p = pairs[close[0][1]]
         return [[u["x"], u["y"]], [p["x"], p["y"]]], {
             "coverage": None, "letters_only": True,
             "labels": [[round(u["x"], 1), round(u["y"], 1)], [round(p["x"], 1), round(p["y"], 1)]],
             "length_vs_section": round(apart(u, p) / expected_len_pt, 3)}
+
+    every = [(u, p) for u in un for p in pr]
+    hit = at_length(every)
+    if hit:
+        return hit
     best = traced(every)
+    if best is None and not partner:
+        # Both ends read and the prime missed at one (B and B, never B′): on
+        # the eye pass's hairlines (2026-12-15) all ten sections with both
+        # letters read came back so, and with no X/X′ pair had no line. Two
+        # letters of its name its length apart, primed alike, are a pair too;
+        # which end is which is not known, and the ground picks it.
+        same = [(a, b) for group in (un, pr) for i, a in enumerate(group) for b in group[i + 1:]]
+        hit = at_length(same)
+        if hit:
+            hit[1]["same_prime"] = True
+            return hit
     if best:
         best = with_ratio(best)
     if best is None and expected_len_pt and expected_len_pt >= 3 * IN and len(labs) == 1:

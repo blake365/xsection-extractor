@@ -853,6 +853,14 @@ OTHER_SCALE_LENGTH = 0.15   # on a plate placed at another scale, a line this fa
 OTHER_SCALE_VE = 0.10       # ... unless the section, read at the plate's scale, is its length and this near unexaggerated
 
 
+def _vision_method(ev: dict) -> str:
+    """The trace method of a line from letters a vision model read on a map
+    (vtrace.vision_trace): traced between them or the letters themselves its
+    ends, and with its X and X′ told apart or the prime missed at one end."""
+    kind = "letters" if ev.get("letters_only") else "labels"
+    return f"vision_same_{kind}" if ev.get("same_prime") else f"vision_{kind}"
+
+
 def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s: dict, why: str | None = None,
                      unplaced: list | None = None) -> None:
     """Keep a section whose line we couldn't place, so review can place it by
@@ -1989,7 +1997,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                                 log(f"  {letter}: pixel trace {r0:.2f}× the section's length; "
                                     f"vision-read letters give {ratio:.2f}×")
                                 pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
-                                trace = (cand, pts, "vision_letters" if hit[1].get("letters_only") else "vision_labels", hit[1])
+                                trace = (cand, pts, _vision_method(hit[1]), hit[1])
                                 break
                 if not trace:
                     # Line first: a straight line of the section's length on a map face,
@@ -2009,7 +2017,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                         ratio = hit[1]["length_vs_section"] if hit else None
                         if hit and (ratio is None or 0.5 <= ratio <= 2.0):
                             pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
-                            trace = (cand, pts, "vision_letters" if hit[1].get("letters_only") else "vision_labels", hit[1])
+                            trace = (cand, pts, _vision_method(hit[1]), hit[1])
                             break
                 if not trace:
                     # A line from edge to edge, lettered in the margins, one end read
@@ -2279,7 +2287,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         # (found from its axes; a targeted read can miss a prime): no
         # direction, so the ground picks the orientation.
         # (a reviewer's line runs from the drawing's left end to its right)
-        undirected = not placed and (tmethod.startswith(("line_length", "clef_line")) or s.get("label_source") != "labels")
+        # (and a line between two letters read alike on the map, the prime missed)
+        undirected = not placed and (tmethod.startswith(("line_length", "clef_line", "vision_same")) or
+                                     s.get("label_source") != "labels")
         part = None
         while True:
             if placed:

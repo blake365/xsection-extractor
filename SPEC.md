@@ -619,7 +619,11 @@ released.
 with OCR'd end letters`, `line traced between end letters read by a vision
 model`, `straight line between end letters read by a vision model` (the
 letters are the section's length apart, within 5%, and the drawn line
-between them couldn't be followed), `line of section length chosen by a
+between them couldn't be followed), `line traced between end letters read
+by a vision model, the prime not read` and `straight line between end
+letters read by a vision model, the prime not read` (the same, where the
+two letters were read primed alike, B and B; always `+oriented by
+elevation`), `line of section length chosen by a
 decision model` (of the straight lines of the section's length on the map,
 the one a decision model is sure is lettered as the section's, where no
 other line comes near it; kept only where the ground confirms it), `line

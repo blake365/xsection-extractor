@@ -768,3 +768,55 @@ topic rather than by date), `DATA_QUALITY.md` (remeasured with each
 release), `VECTORIZING.md` (its results are the benchmark's record),
 `SPEC.md` and `states/`. Nothing that can move a result changed, so no
 recheck.
+
+### 2026-12-16 (later): two letters read alike are a pair, the prime missed
+
+Blake: the hairlines next, the same-letter pairs first; and not a softer
+ground gate. Measured first, changing nothing, on the 69 sections of the
+eye pass whose line is straight and only hard to find, with the vision
+model's cached readings: on the map plate at the line's true ends, both
+letters were read for 10, one for 24, neither for 32 (3 not measured: no
+ends, or the plate never asked). All ten with both read came back B and B,
+never B and B′, so `vision_trace`, which pairs X with X′, gave them no line.
+Between the true ends the line is on ink (`straight_between` 0.75 or more)
+for 45 of the 66: the letters, not the line, are what is missing.
+
+On the gate: it already leaves heights out (bias and exaggeration are
+dropped before a weak line is judged); it asks for shape (r 0.9) and
+place. The six lines the gate turned down that the eye pass took for the
+right ones fit at r 0.10 to 0.66, four of them at or near the end of the
+800 m search; the wrong ones it turned down reach 0.89 (PP 152 R), and r
+0.45 would let in about 18 of them for 4. Not changed. What is wanted
+instead is other evidence for a line (its letters confirmed at its ends),
+which takes it past the gate.
+
+- **Two letters read alike are a pair** (`vtrace.vision_trace`): where no
+  X/X′ pair gives a line, two letters of its name, primed alike, the
+  section's length apart within 5% are its ends, traced between as any
+  pair, or the letters themselves where no line can be followed. The
+  ground picks the direction (`+oriented_by_dem`). Methods
+  `vision_same_labels` and `vision_same_letters` (`check._vision_method`);
+  SPEC §10.1 `… read by a vision model, the prime not read`.
+- **Rechecked** (the core set and the nine maps aimed at, 11 min): 13
+  sections moved, all on the new pairs. Twelve from no line: reviews C-23 A
+  (r 0.983), WSP 1697 B (0.993), MF-2171 C (0.969), GQ-273 C (0.999) and PP
+  349-B I (0.944, the drawing split off H on 2026-12-15); fails OF-79-1283
+  B, OF-89-142 A, C-23 B, Bulletin 863 F and H, MF-117 A and PP 1460 A.
+  OF-96-537 A, a review on a line found after the letters before, is on
+  its letters now (r 0.996 to 0.999, 30 to 0 m along).
+- **Against the eye pass**: nine of the ten have a line, and every one is
+  the line found by eye (ends within 0.2 in, or on it where clipped at the
+  map face). PP 1460 A's traced line wanders 0.4 in off it at one vertex.
+  I-2593 B is not paired: its letters as read are more than 5% further
+  apart than its drawing is wide (4.6% at the eye's ends).
+- The seven fails are right lines that fit badly, now fails with a line a
+  reviewer can work from, not "no line": Bulletin 863's are its map's
+  placement (FAILED_SECTIONS.md), PP 1460 A fits best at +800 m.
+- 1,151 records: **156 pass, 401 review, 252 fail, 342 with no line**
+  (156, 396, 245 and 354 before).
+
+Next, Blake's to choose: the full recheck (nine changes that can move a
+result since b96a37c, today's among them) and a release; or the next
+step on the hairlines, a line from one letter read (24) or none (32)
+confirmed by the letters at its ends, read close up, and taken past the
+ground gate when they are.
