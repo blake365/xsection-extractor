@@ -1221,3 +1221,20 @@
   tiles; a faint prime, or none printed), and an X/X′ pairing gave them no
   line. Paired by their distance alone, all nine within it are the lines
   the eye pass found. Which end is which then has to come from the ground.
+- **Close up, the vision model reads the letters it missed on the plate's
+  tiles.** At 110 dpi a section letter on an old scan is a dozen pixels and
+  goes unread; a square an inch or three across round where a letter must
+  be, at 200 dpi and asked openly what single letters stand there, read
+  the right one at 12 of 14 true line ends and a wrong one at 1 of 83 other
+  places. Ask where the answer must be, not everywhere.
+- **A line finder made for dark lines doesn't see hairlines.** The Hough
+  search for straight lines of a section's length (`straight_lines`, a
+  darkness cut) held the true line for 3 of 57 hairline sections; the ink
+  measure the vision tracer uses (`thin_linework`, local contrast) found
+  most of them on ink. Check what a candidate generator returns against
+  known lines before building on it.
+- **A drawing printed under its line lines up with the line's letters.**
+  PP 454-J prints each section at the map's scale right under the map, so
+  the map's A and A′ stand over drawing A's two ends, 2.7 in above it. A
+  guard against a drawing's own letters (`vtrace._over_a_drawing`) has to
+  stop close to the drawing (1 in), or it throws such lines away.

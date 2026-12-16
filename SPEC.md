@@ -623,7 +623,13 @@ between them couldn't be followed), `line traced between end letters read
 by a vision model, the prime not read` and `straight line between end
 letters read by a vision model, the prime not read` (the same, where the
 two letters were read primed alike, B and B; always `+oriented by
-elevation`), `line of section length chosen by a
+elevation`), `line of section length from an end letter read by a
+vision model, the other end's letter read close up` (of the lines of the
+section's length leaving the one letter read, the first four on ink, the
+one at whose far end a letter of the section's name is read in a piece of
+the map enlarged, at the section's length or up to 0.9 in past it;
+`+oriented by elevation` unless the two letters' primes say which end is
+which), `line of section length chosen by a
 decision model` (of the straight lines of the section's length on the map,
 the one a decision model is sure is lettered as the section's, where no
 other line comes near it; kept only where the ground confirms it), `line

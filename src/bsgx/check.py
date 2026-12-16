@@ -42,7 +42,7 @@ from .labels import length_only_trace, line_first_trace, section_end_letters, st
 from . import caches, classify, geology, mapmatch, namecheck, review  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
-                     vision_trace)
+                     close_letter_line, vision_trace)
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
@@ -2020,6 +2020,20 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                             trace = (cand, pts, _vision_method(hit[1]), hit[1])
                             break
                 if not trace:
+                    # One end letter read on the plate, the other read close up at the
+                    # far end of a line of its length leaving it (vtrace.close_letter_line):
+                    # letters too small for the plate's tiles on hairlines of old scans.
+                    for cand in printed:
+                        hit = close_letter_line(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter,
+                                                s.get("line_to"), Lp_of(cand), exclude=printed_frames(found, cand),
+                                                log=log)
+                        if hit:
+                            log(f"  {letter}: a line from its letter on {cand.name}, the other end's letter read "
+                                f"close up ({hit[1]['length_vs_section']:.2f}× the section's length, line "
+                                f"{hit[1]['rank']} of its length from the letter)")
+                            trace = (cand, hit[0], "vision_close_letter", hit[1])
+                            break
+                if not trace:
                     # A line from edge to edge, lettered in the margins, one end read
                     for cand in printed:
                         hit = _margin_trace(cand, letter, s.get("line_to"), Lp_of(cand), printed_frames(found, cand),
@@ -2287,8 +2301,10 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         # (found from its axes; a targeted read can miss a prime): no
         # direction, so the ground picks the orientation.
         # (a reviewer's line runs from the drawing's left end to its right)
-        # (and a line between two letters read alike on the map, the prime missed)
+        # (and a line between two letters read alike on the map, the prime missed,
+        # or one of them read close up without a prime to tell them apart)
         undirected = not placed and (tmethod.startswith(("line_length", "clef_line", "vision_same")) or
+                                     (tmethod.startswith("vision_close") and not (tscore or {}).get("directed")) or
                                      s.get("label_source") != "labels")
         part = None
         while True:

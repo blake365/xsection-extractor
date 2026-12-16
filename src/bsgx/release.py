@@ -68,6 +68,8 @@ GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length":
           "vision_letters": "straight line between end letters read by a vision model",
           "vision_same_labels": "line traced between end letters read by a vision model, the prime not read",
           "vision_same_letters": "straight line between end letters read by a vision model, the prime not read",
+          "vision_close_letter": "line of section length from an end letter read by a vision model, the other end's "
+                                 "letter read close up",
           "clef_line": "line of section length chosen by a decision model",
           "folio_strip": "folio strip on map face",
           "folio_ruled": "ruled folio section between margin letters",

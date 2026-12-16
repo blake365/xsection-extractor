@@ -99,7 +99,11 @@ section; what the records show is common to all of them:
 Most of Bulletin 863's seven sections aren't found at all. Since 2026-12-16
 H and F have lines, from their two letters read on the map with the prime
 missed (H's is the line found by eye on 2026-12-15): both fail at the end of
-the search (−780 and −800 m), as B does, the map's placement again. Two of Bulletin
+the search (−780 and −800 m), as B does, the map's placement again. I has
+one too, from its one letter read and the other read close up: on the line
+found by eye, failing at −800 m. So do Bulletin 908's A and C (no longer
+lines of their length): C on the line found by eye (r 0.18), A on a
+township line 0.5 in beside it, its far letter right (r 0.31). Two of Bulletin
 951's four (A and E) are read since 2026-12-08, when a located drawing's
 sideways tick labels began to be read; neither has a line yet.
 

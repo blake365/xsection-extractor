@@ -820,3 +820,78 @@ result since b96a37c, today's among them) and a release; or the next
 step on the hairlines, a line from one letter read (24) or none (32)
 confirmed by the letters at its ends, read close up, and taken past the
 ground gate when they are.
+
+### 2026-12-16 (evening): one letter read, the other read close up
+
+Blake: step 2 of the hairlines. Measured first, changing nothing, on the
+eye pass's hairlines (the 24 with one letter read on the map, the 32 with
+none):
+
+- **Candidate lines.** Of the ten lines of the section's length leaving the
+  one letter read that lie most on ink, one was the true line for 15 of 24,
+  ranked first to fourth (the first for 6). For the 32 with no letter read,
+  the straight lines of its length the pipeline finds (`straight_lines`, a
+  Hough search over a darkness cut) held the true line for 3 of 57: it does
+  not see hairlines. Line first, as planned, is not open to them yet.
+- **Close-up reads** at the far ends of the first four lines from each
+  letter (96 reads; a square 1 to 3 in across at 200 dpi, the model asked
+  openly which single letters stand there): 12 of 14 true lines confirmed,
+  1 false line of 83 (PP 454-J's B, from the B of "BM 4552", 5% short of
+  the section's length).
+
+Built (`vtrace.letters_close`, `anchored_lines`, `close_letter_line`): where
+no letter pair gave a line, from each letter of its name read on a plate
+(three at most) the four lines of its length most on ink, and the first
+whose far end has a letter of its name (the partner on a pair-lettered
+map) read close up, within 0.35 in of the line and from 0.97 of the
+length to 0.9 in past 5% over it, is its line; two such lines, none. The
+line between the letters is refined as between two letters read on the
+plate (`straight_between`, cut at the letters, run on to the length), or
+the letters are its ends. Method `vision_close_letter` (SPEC §10.1), not a
+weak line: the ground does not gate it; oriented by the ground unless the
+two letters' primes say which end is which.
+
+- **A drawing's own letters taken for a line**, twice on the way: Bulletin
+  944-C A on the first try (the letters 2.5 in above a frame found on C's
+  drawing), and OF-70-333 C by the X/X′ pairing (its C and C′ 0.55 in
+  beside its drawing, just past what `_map_letters` leaves out; it had no
+  line before 2026-12-15, whose `line_span_pt` set the search to exactly
+  their distance). `vtrace._over_a_drawing`: two letters within 0.8 in of
+  a found drawing's two ends, level with it or up to 1 in above, are its
+  own, in both searches. At 3 in it dropped PP 454-J A, a review, whose
+  map letters stand 2.7 in above its drawing printed under its line at
+  the map's scale. 944-C A's frame is wrong, so its letters get through:
+  a fail (r −0.32).
+- **Rechecked** (the core set and the 23 maps of steps 1 and 2, three
+  times, 20 to 27 min each). From no line: **1 pass**, Bulletin 944-C D (r
+  0.999); **7 reviews**, 944-C C (0.997), Bulletin 1162-D A (0.994),
+  Bulletin 877 F (0.917), PP 296 C, D and E (0.929, 0.952, 0.987), PP
+  349-B F (0.948); **6 fails**, Bulletin 863 I, Bulletin 908 A and C,
+  Bulletin 956 A, PP 152 B, 944-C A. And PP 235 B a review (r 0.997) on
+  step 1's pairs, its map not rechecked then.
+- **Against the eye pass**: ten of the new lines are the eye's (ends within
+  0.1 in of it), three of them fails (863 I and 908 C, maps the
+  georeferencing can't place, FAILED_SECTIONS.md; PP 152 B, its heights
+  1,160 ft off). 908 A runs along a township line 0.5 in beside its
+  hairline, its far letter right. 944-C A is a drawing's letters. 956 A is
+  one of Bulletin 956's topographic profiles, not a section. PP 296 E was
+  not in the eye pass; PP 235 B is 0.3 in off the eye's ends.
+- **Not reached** of the 24: OF-80-802 B and Bulletin 877 B, C and D (the
+  far letter not read close up, or the true line not among the first
+  four); WSP 1576-F B found its line on a plate with no map face; PP 238 D
+  and H, PP 152 M, PP 624 B, Bulletin 956 E not found; OF-70-333 C is now
+  looked for at its drawing's letters' distance, 501 pt, where its line
+  is 418.
+- Also moved, from changes made before today on maps not rechecked since
+  2026-12-14: OF-70-333 C (above), and a new record without a line on
+  Bulletin 956 (D, a drawing the drawings' own letters named).
+- About 450 vision calls in the rechecks, 96 in the measurement.
+- 1,152 records: **157 pass, 409 review, 258 fail, 328 with no line** (156,
+  401, 252 and 342 of 1,151 after step 1).
+
+Next, Blake's to choose: the full recheck (ten changes that can move a
+result since b96a37c) and a release; or the 32 hairlines with no letter
+read, which want a finder for hairlines (local contrast, as
+`thin_linework`) before close-up reads can confirm anything, or the
+plate's letters read again closer, plate by plate (about 35 reads a
+plate at 200 dpi).

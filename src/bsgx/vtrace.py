@@ -1330,7 +1330,12 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
             "labels": [[round(u["x"], 1), round(u["y"], 1)], [round(p["x"], 1), round(p["y"], 1)]],
             "length_vs_section": round(apart(u, p) / expected_len_pt, 3)}
 
-    every = [(u, p) for u in un for p in pr]
+    # Not two letters standing over the ends of a drawing on the plate: its
+    # own, beside its frame further out than `_map_letters` leaves out
+    # (OF-70-333's C and C′, 0.55 in either side of its drawing, made a line
+    # of exactly its length).
+    apart_from_drawings = (lambda u, p: _over_a_drawing((u["x"], u["y"]), (p["x"], p["y"]), exclude or []) is None)
+    every = [(u, p) for u in un for p in pr if apart_from_drawings(u, p)]
     hit = at_length(every)
     if hit:
         return hit
@@ -1341,7 +1346,8 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
         # letters read came back so, and with no X/X′ pair had no line. Two
         # letters of its name its length apart, primed alike, are a pair too;
         # which end is which is not known, and the ground picks it.
-        same = [(a, b) for group in (un, pr) for i, a in enumerate(group) for b in group[i + 1:]]
+        same = [(a, b) for group in (un, pr) for i, a in enumerate(group) for b in group[i + 1:]
+                if apart_from_drawings(a, b)]
         hit = at_length(same)
         if hit:
             hit[1]["same_prime"] = True
@@ -1367,3 +1373,186 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
                                   "anchored": "prime" if lb["prime"] else "unprimed",
                                   "length_vs_section": round(ratio, 3)})
     return best
+
+
+CLOSE_DPI = 200          # a letter read close up: about 20 px high to the model, against 11 in the plate's tiles
+CLOSE_PROMPT = (
+    "It is a small piece of a scanned geologic map, enlarged. Lines of cross section are thin lines with a single "
+    "capital letter printed alone at each end (A and A', B and B'; the second often with a prime mark). List every "
+    "capital letter in this image that stands alone like that: not part of a word, a place name, a number or a "
+    "map-unit symbol such as Qal or Tb. Reply with ONLY a JSON array of {\"letter\": str, \"prime\": bool, "
+    "\"x\": int, \"y\": int}, the letter's centre in pixels of this image, or [] if there are none.")
+CLOSE_LINES = 4          # lines leaving a letter whose far ends are read close up, best on ink first
+CLOSE_OFF_IN = 0.35      # the far letter this near the line, across it ...
+CLOSE_SHORT = 0.97       # ... and from this share of the section's length (a letter stands at its line's end
+                         # or past it: true lines' letters 0.99 to 1.08 of it apart, PP 454-J's false B 0.96) ...
+CLOSE_BEYOND_IN = 0.9    # ... to this far past 5% over it (margin letters)
+
+
+def letters_close(page: pymupdf.Page, centre: tuple, half_in: float) -> list[dict]:
+    """The single letters a vision model reads in a square of the plate
+    `half_in` either side of `centre`, at CLOSE_DPI: {"letter", "prime", "x",
+    "y"} in page points. Asked openly, not for one letter, so that it can't
+    just agree."""
+    clip = pymupdf.Rect(centre[0] - half_in * IN, centre[1] - half_in * IN,
+                        centre[0] + half_in * IN, centre[1] + half_in * IN) & page.rect
+    if clip.is_empty or clip.width < 0.2 * IN or clip.height < 0.2 * IN:
+        return []
+    k = CLOSE_DPI / 72.0
+    out = []
+    for c, got in _ask_tiles(page, [clip], k, CLOSE_PROMPT, "close letters"):
+        for g in got if isinstance(got, list) else []:
+            try:
+                letter = str(g["letter"]).strip().upper()[:1]
+                if letter.isalpha():
+                    out.append({"letter": letter, "prime": bool(g.get("prime")),
+                                "x": c.x0 + float(g["x"]) / k, "y": c.y0 + float(g["y"]) / k})
+            except (KeyError, TypeError, ValueError):
+                continue
+    return out
+
+
+def anchored_lines(page: pymupdf.Page, anchor: tuple, length_pt: float, exclude: list[pymupdf.Rect],
+                   n: int = CLOSE_LINES, dpi: int = 50, jitter_in: float = 0.25) -> list[tuple[list, float]]:
+    """The straight lines of a known length leaving one end label, best on
+    ink first, one to a direction (peaks 3° apart at least): [(ends,
+    coverage)], the end near the label first. `anchored_line` keeps only
+    the best; on the eye pass's hairlines (2026-12-15) the true line was the
+    best for 6 of 15 where it was among the first ten, and second to fourth
+    for the rest: a grid line or a contact beside it is as much on ink."""
+    from scipy import ndimage
+
+    from .lines import linework
+    from .raster import render
+
+    k = dpi / 72.0
+    img = render(page, dpi)
+    thin, _ = thin_linework(img, dpi)
+    heavy, _ = linework(img)
+    dark = ndimage.binary_dilation(thin | heavy, iterations=1)
+    for r in exclude:
+        dark[max(0, int(r.y0 * k)):int(r.y1 * k) + 1, max(0, int(r.x0 * k)):int(r.x1 * k) + 1] = False
+    h, w = dark.shape
+    A = np.array([anchor[0] * k, anchor[1] * k])
+    L = length_pt * k
+    J = int(jitter_in * dpi)
+    t = np.linspace(0, 1, max(2, int(L)))
+    angs = np.radians(np.arange(0, 360, 0.5))
+    U = np.stack([np.cos(angs), np.sin(angs)], axis=1)
+    best = np.full(len(angs), -1.0)
+    ends: list = [None] * len(angs)
+    for dx in range(-J, J + 1, 2):
+        for dy in range(-J, J + 1, 2):
+            P0 = A + [dx, dy]
+            if not (0 <= P0[0] < w - 1 and 0 <= P0[1] < h - 1):
+                continue
+            P1 = P0[None, :] + L * U
+            ok = (P1[:, 0] >= 0) & (P1[:, 0] < w - 1) & (P1[:, 1] >= 0) & (P1[:, 1] < h - 1)
+            xs = (P0[0] + t[None, :] * (P1[:, 0:1] - P0[0])).round().astype(int).clip(0, w - 1)
+            ys = (P0[1] + t[None, :] * (P1[:, 1:2] - P0[1])).round().astype(int).clip(0, h - 1)
+            cov = np.where(ok, dark[ys, xs].mean(axis=1), -1.0)
+            for i in np.where(cov > best)[0]:
+                best[i], ends[i] = cov[i], (P0 / k, P1[i] / k)
+    m, win = len(angs), 6
+    peaks = sorted(((best[i], i) for i in range(m) if best[i] > 0 and
+                    best[i] >= max(best[(i + j) % m] for j in range(-win, win + 1))), reverse=True)
+    out: list = []
+    for c, i in peaks:
+        if all(abs((i - j + m / 2) % m - m / 2) > win for _, j in out):
+            out.append((c, i))
+        if len(out) >= n:
+            break
+    return [([[float(v) for v in ends[i][0]], [float(v) for v in ends[i][1]]], float(c)) for c, i in out]
+
+
+def _over_a_drawing(a: tuple, b: tuple, frames: list[pymupdf.Rect]) -> pymupdf.Rect | None:
+    """The section drawing whose two ends two letters stand beside (within
+    0.8 in of its ends across, between its base and 1 in above its top), if
+    any: its own end letters, which `_map_letters` leaves out only within
+    0.4 in of its sides and 0.7 in of its top (OF-70-333's C and C′, 0.55 in
+    either side of its drawing and level with it). Not further up: PP 454-J
+    prints each drawing at the map's scale under the map, its ends under its
+    line's, and its A and A′ on the map stand 2.7 in above drawing A."""
+    for f in frames:
+        for p, q in ((a, b), (b, a)):
+            if abs(p[0] - f.x0) <= 0.8 * IN and abs(q[0] - f.x1) <= 0.8 * IN and \
+                    all(f.y0 - 1.0 * IN <= y <= f.y1 for y in (p[1], q[1])):
+                return f
+    return None
+
+
+def close_letter_line(page: pymupdf.Page, key: str, letter: str, partner: str | None, length_pt: float,
+                      exclude: list[pymupdf.Rect] | None = None, log=print) -> tuple[list, dict] | None:
+    """A section's line from one end letter the vision model read on the
+    plate, its other end confirmed by a letter read close up: (points,
+    evidence) or None. For each letter of its name read there, the lines of
+    its length leaving it best on ink (`anchored_lines`) are tried, and the
+    far end of each read at CLOSE_DPI (`letters_close`). A line whose far
+    end has the other letter (the same letter, primed or not, the prime
+    being easily missed; the partner on a pair-lettered map) beside it,
+    from the section's length to CLOSE_BEYOND_IN past it, is its line. A
+    letter short of the length is some other (PP 454-J's B of "BM 4552"),
+    and two standing over a drawing's ends are its own (`_over_a_drawing`).
+    Two lines found so, not one drawn line, are none. On the eye pass's
+    hairlines with one letter read: 12 of 14 true lines among the first four
+    confirmed, 1 false line of 83."""
+    labs, un, pr = _map_letters(page, key, letter, partner, exclude)
+    want = partner or letter
+    anchors = un if partner else un + pr
+    if not anchors or not length_pt or length_pt < 1.0 * IN:
+        return None
+    if len(anchors) > 3:
+        log(f"  {letter}: {len(anchors)} letters {letter} read on the plate; the first three tried close up")
+    found = []
+    for anc in anchors[:3]:
+        a = (anc["x"], anc["y"])
+        lines = anchored_lines(page, a, length_pt, exclude or [])
+        half = min(1.5, 0.05 * length_pt / IN + 0.45)
+        for rank, (pts, cov) in enumerate(lines, 1):
+            p0, p1 = np.asarray(pts[0]), np.asarray(pts[1])
+            u = (p1 - p0) / max(float(np.hypot(*(p1 - p0))), 1e-9)
+            for lb in letters_close(page, tuple(p1), half):
+                if lb["letter"] != want:
+                    continue
+                v = np.array([lb["x"], lb["y"]]) - np.asarray(a)
+                off, along = abs(float(u[0] * v[1] - u[1] * v[0])), float(u @ v)
+                if off <= CLOSE_OFF_IN * IN and CLOSE_SHORT * length_pt <= along <= \
+                        1.05 * length_pt + CLOSE_BEYOND_IN * IN:
+                    found.append((anc, lb, rank, cov))
+                    break
+    if not found:
+        return None
+    distinct = []
+    for f in found:
+        if not any(math.hypot(f[1]["x"] - g[1]["x"], f[1]["y"] - g[1]["y"]) < 0.5 * IN and
+                   math.hypot(f[0]["x"] - g[0]["x"], f[0]["y"] - g[0]["y"]) < 0.5 * IN for g in distinct):
+            distinct.append(f)
+    if len(distinct) > 1:
+        log(f"  {letter}: {len(distinct)} lines from a letter to a letter read close up; none taken")
+        return None
+    anc, far, rank, cov = distinct[0]
+    a, b = (anc["x"], anc["y"]), (far["x"], far["y"])
+    over = _over_a_drawing(a, b, exclude or [])
+    if over is not None:
+        log(f"  {letter}: the letters read stand over the ends of the drawing at "
+            f"{[round(v) for v in over]}, not on a map; not taken")
+        return None
+    # unprimed (or the pair's first letter) first where the primes say which is which
+    directed = bool(partner) or anc["prime"] != far["prime"]
+    if not partner and anc["prime"] and not far["prime"]:
+        a, b = b, a
+    pts, line_cov = straight_between(page, a, b)
+    ev = {"labels": [[round(a[0], 1), round(a[1], 1)], [round(b[0], 1), round(b[1], 1)]],
+          "read_close": [round(far["x"], 1), round(far["y"], 1)], "rank": rank, "coverage": round(cov, 3),
+          "line_coverage": round(line_cov, 3), "directed": directed}
+    if pts and math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) >= 0.5 * math.dist(a, b):
+        # as between two letters read on the plate (vision_trace): cut at the
+        # letters, and run on to the section's length where it stops short
+        pts, grown = _to_section_length(_short_of_letters(pts, a, b), a, b, length_pt)
+        if grown:
+            ev["extended_in"] = grown
+    else:
+        # a hairline over dense colour, not followed: the letters are its ends
+        pts, ev["letters_only"] = [list(a), list(b)], True
+    ev["length_vs_section"] = round(math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) / length_pt, 3)
+    return pts, ev
