@@ -1,5 +1,7 @@
 """Turn PyMuPDF drawing paths into shapely geometry (PDF points, y grows downward)."""
 
+import re
+
 import pymupdf
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
@@ -23,6 +25,37 @@ def drawings(page: pymupdf.Page) -> list:
     if key not in _DRAWINGS:
         _DRAWINGS[key] = page.get_drawings()
     return _DRAWINGS[key]
+
+
+_NOT_TEXT = re.compile(r"^<(?:image|/?block)\b[^\n]*\n", re.M)
+
+
+def text_blocks(page: pymupdf.Page, kind: str = "dict", clip=None, flags: int | None = None) -> list[dict]:
+    """The text blocks of `page.get_text(kind, clip=clip, flags=flags)` ("dict"
+    or "rawdict"), without the time its image blocks take.
+
+    PyMuPDF hands back every image on the page with the text, each encoded as
+    a PNG, on every call and for a clip too: a scan laid down as 1,700 tiles
+    (SIR 2007-5046's plates) took 5 s a call for text that takes 0.1 s, and
+    nothing here reads the images (200 s of the core set's 2,180). Leaving the images
+    out of the reading is not the same reading, though: an image between two
+    words ends a line, and without it they can join ("46", "°00'" as one
+    line). So the text is read both ways, which is quick, and the lines of
+    the two compared (MuPDF's own listing of blocks, lines and characters);
+    where they are the same the one without images is used, and where they
+    are not, the slow one, as before."""
+    if kind not in ("dict", "rawdict"):
+        raise ValueError(kind)
+    if flags is None:
+        flags = pymupdf.TEXTFLAGS_RAWDICT if kind == "rawdict" else pymupdf.TEXTFLAGS_DICT
+    if clip is not None:
+        clip = pymupdf.Rect(clip)
+    read = page.get_textpage(clip=clip, flags=flags)
+    if flags & pymupdf.TEXT_PRESERVE_IMAGES:
+        bare = page.get_textpage(clip=clip, flags=flags & ~pymupdf.TEXT_PRESERVE_IMAGES)
+        if _NOT_TEXT.sub("", read.extractXML()) == _NOT_TEXT.sub("", bare.extractXML()):
+            read = bare
+    return [b for b in page.get_text(kind, clip=clip, textpage=read)["blocks"] if b["type"] == 0]
 
 
 def _cubic(p0, p1, p2, p3, n: int = 8) -> list[tuple[float, float]]:

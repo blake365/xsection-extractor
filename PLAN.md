@@ -986,3 +986,103 @@ commits: Oregon and Wyoming, the fixes of 2026-12-14 and 12-15, the
 documents' history moved out, and today's three steps on the hairlines;
 no credential in them). No tag, no release: v0.2.0 is still the latest.
 The full recheck has not been run since b96a37c.
+
+### 2026-12-16 (night, after the push): the checks' own time, before the full recheck
+
+Blake: look for what can be made faster before the next recheck, the local
+parts, everything on the table. Profiled first, with replies from the cache
+only so that nothing was asked of a model: the core set (51 maps, 2,183 s
+of work, 7.9 min five at a time) and the slowest maps apart from it. With
+caches warm a check is one core of Python and nothing else, no subprocess
+at all. The two groups spend their time differently (LESSONS.md, Speed):
+the core set on reading plates, the slow maps on looking for lines.
+
+What went in, each one leaving every record as it was:
+
+- **Text without its images** (`pdfgeom.text_blocks`). PyMuPDF encodes
+  every image on a page as a PNG each time text is asked for as a dict;
+  5 s a call on a scan laid down in tiles, 200 s of the core set.
+- **The axis fit** (`section._fit_axes_in_column`) bounds each line's
+  count before counting it: the same axes from all 10,222 columns of the
+  core set, 58 s for 261.
+- **A line's letters to its strokes** (`section._trace_for`) picks out the
+  strokes that end near both labels before weighing any: 750 s of
+  I-2683's check.
+- **Words**: OCR words merged by a 50 pt grid (`raster.merge_words`), rows
+  of words tried only against rows at their height (`check._word_lines`).
+  Both were every pair, 1.2 and 1.3 billion comparisons on the core set.
+- **Lines on pixels**: every pair of ends sampled together
+  (`raster.trace_from_pixels`, 8 million calls before); rays from a start
+  sampled a stretch at a time and only those still on ink sampled further
+  (`vtrace._ray_runs`); Hough segments grouped by cells
+  (`labels._straight_lines`), a plate's ink kept between sections, a
+  transform asked for twice given once.
+- **Channels**: brightness, largest and smallest channel as three whole
+  arrays, not a reduction over an axis three long; the paper's brightness
+  from a count of channel sums, not a sort of a gigabyte of floats
+  (`raster.below_paper`); stroke thickness made only where it is used.
+- **Renders kept by bytes**, least recently used out first, clips too
+  (`raster.render`; 800 MB). They were kept seven at a time and all
+  dropped at the eighth.
+- **Classifier answers found by place** (`classify.ask_of`, index under
+  `cache/classify/at/`, packed for reviewers as the vision index is): no
+  plate or frame is drawn again only to look its answer up.
+
+Measured, same machine, replies from the cache:
+
+| | before | after |
+|---|---|---|
+| Core set, work | 2,183 s | about 1,040 s |
+| Core set, five at a time | 7.9 min | 3.2 min |
+| I-589 | 1,909 s | 629 s |
+| PP 152 | 1,683 s | 639 s |
+| SIM-2860 | 1,598 s | 629 s |
+| PP 478 | 1,135 s | 591 s |
+| I-2683 | 840 s | 157 s |
+| PP 349-D | 403 s | 104 s |
+| I-2455 | 164 s | 63 s |
+
+Every file the checks of those 58 maps write was compared with the old
+code's, field by field: all the same. The axis fit was also run beside the
+old one on every column. `tools/recheck.py
+--core` on the real records: 0 of 141 sections changed.
+
+Memory, which is what limits the workers: the core set's median peak 2.9 GB
+to 1.9, its largest 5.9 to 4.1, its five largest together 27 GB to 19. PP
+478 6.3 to 4.2. Not the maps drawn in half a million paths: SIM-2860 still
+peaks near 11 GB (not looked into).
+
+Found and not done:
+
+- **SIM-2832 (Crater Lake) has never been checked because one render does
+  not end.** It is in MuPDF's colour management from the first whole-page
+  render, at 20 MB of memory; with colour management off each of its four
+  sheets draws in seconds. Off for every map changes the pixels of 12 of the
+  core set's 51. A switch for one map (a field in `sources/sheets.json`)
+  would give it its first check, and take 45 minutes of a worker off every
+  full recheck. Blake's to choose.
+- **Workers.** With the memory above, 7 checks fit where 5 did, on 15
+  cores, as long as SIM-2860 is not among them. A limit by memory
+  (each map's last peak, recorded by the recheck) would be the sound way;
+  not built.
+- **Rendering is now the largest share**, a quarter of the core set. Eight
+  vision questions outside the tile reads still draw their picture to find
+  a cached reply (`vision.py`: strip labels, legends, faults); an index by
+  place, as for tiles and now the classifier, would spare those.
+- **The Hough transform**, a third of PP 478's check at 0.8 s a search;
+  searched per section because each excludes its own frame.
+- **Recorded durations mislead**: most of the 25 longest in
+  `durations.json` are first runs waiting on the vision model.
+
+One thing went wrong and was put right. The comparisons ran in scratch
+homes made by copying `bsgx.db`, and a check begins by deleting the record
+files its rows name: 220 records and their plots, on 58 maps, were deleted
+from the real `out/`. All were put back: 56 maps from the unchanged code's
+output, which matches the database's rows to the last digit, and I-2455
+and I-2683, last checked on 2026-12-14, from that day's code, which matches
+likewise. Every one of the 1,152 rows has its file again and the counts
+are as they were (157 pass, 436 review, 283 fail, 276 with no line).
+LESSONS.md says how to make a scratch home that cannot do this.
+
+Next, Blake's: the full recheck (re-read on, `RECHECK_MINUTES=90`), now
+with twelve changes since b96a37c, this one moving nothing.

@@ -73,7 +73,7 @@ uv run bsgx release [--include-unverified] [--include-unidentified]
 uv run bsgx near --lat 39.58 --lon -107.19   # sections near a point, and what's beneath it
 uv run bsgx review [--status]                # a local page to accept, reject or correct sections (127.0.0.1:8765)
 
-uv run python tools/recheck.py --core [--ids 20846 4499]  # the core set (~5 min) and the maps a change is aimed at; print what changed
+uv run python tools/recheck.py --core [--ids 20846 4499]  # the core set (~3 min) and the maps a change is aimed at; print what changed
 uv run python tools/recheck.py [--area moab] # every map with a sheet (~35 min at 160 maps): before a release is rebuilt
 uv run python tools/recheck.py --pick-core   # choose the core set again (sources/recheck_core.json): after a state is added
 uv run python tools/census.py crawl          # every map NGMDB lists and its sheet listing (hours; cached, resumes)

@@ -28,12 +28,14 @@ of the regressions caught on 2026-12-07 were on maps that passed). The list
 is kept with the run's logs (`cache/recheck/<time>/changes.txt`), with the
 records as they were before (`before.json`).
 
-Each check uses one core, and from under 1 GB to 5 GB at its peak (large
-scans: I-2088). Measured on 28 maps with the default 5 workers: 6.3 min
-against 33 min one after another, 12.9 GB at the peak, and the same records
-to the last field. Vision calls are capped across processes
-(BSGX_VISION_SLOTS, default 6), so a run on maps the model hasn't seen is
-slower, not riskier.
+Each check uses one core, and from under 1 GB to 4 GB at its peak (half the
+core set under 1.9 GB; the largest sheets more: SIM-2860 6.7 GB). Measured
+on 28 maps with the default 5 workers: 6.3 min against 33 min one after
+another, and the same records to the last field. Memory is what limits the
+workers, not cores: the core set's five largest checks together are 19 GB
+(27 GB before 2026-12-16, when 5 was chosen). Vision calls are capped
+across processes (BSGX_VISION_SLOTS, default 6), so a run on maps the model
+hasn't seen is slower, not riskier.
 
 Logs go to ~/bsg-cross/cache/recheck/<time>/<id>.log.
 """

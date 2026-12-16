@@ -613,6 +613,65 @@
   save.
 - Check a rewrite for speed against the old code on real inputs, and then
   on everything: every optimisation here left all 59 records identical.
+- Profile the slow maps apart from the quick ones. The core set is quick
+  maps by construction, and its time went to reading plates (rendering,
+  text, axes, legends); the five slowest maps spent theirs looking for
+  lines, each section's on every plate (`polyline_between`, the Hough
+  transform, whole pages drawn again). A recorded duration is no guide to
+  either: most of the 25 longest in `durations.json` were first runs
+  waiting on the vision model (I-2455, 1,246 s recorded, is 164 s of work).
+- cProfile under Python 3.13 charged 77% of the core set to matplotlib's
+  `get_text_width_height_descent`, 440 calls: once a figure has been drawn
+  everything after it is counted there as well as where it happens. Leave
+  that line out and the rest add up to the clock.
+- numpy over an axis three long is a slow loop. `img.mean(axis=2)`,
+  `.max(axis=2)` and `.min(axis=2)` of a plate at 300 dpi were 1.4 s each
+  and over half of `dark_segments`; the channels added, or compared, as
+  three whole arrays give the same numbers in a tenth of the time
+  (`raster.brightness`, `channel_max`, `near_grey`, `off_colour`).
+- PyMuPDF's `get_text("dict")` hands back every image on the page, each
+  encoded as a PNG, on every call, clip or no clip: 5 s a call on a scan
+  laid down as 1,700 tiles, for text that takes 0.1 s. Asking for the text
+  without the images is not the same reading (an image between two words
+  ends a line), so the two are compared and the quick one used where they
+  agree (`pdfgeom.text_blocks`).
+- A count over every pair can often be bounded first. The axis fit counted
+  the numbers on the line through every pair in a column, cubic in its
+  length; an upper bound for each line from sorted intervals, and the count
+  itself only where the bound beats the best so far, gives the same axes
+  from all 10,222 of the core set's columns in 58 s for 261. A bound may be
+  loose; it may not be low, so its tolerance is wider than the count's by
+  far more than the arithmetic can err.
+- Something made and thrown away is the cheapest time there is. Twelve of
+  fourteen callers of `linework` and `thin_linework` dropped the stroke
+  thickness, a distance transform that was 180 s of four maps' checks.
+- A cache that is emptied when it is full forgets what the next call wants.
+  Whole-page renders were kept seven at a time and all dropped at the
+  eighth: on a map of a dozen plates, with each section's line looked for
+  on every plate, every plate was drawn again for every section. Kept by
+  bytes, least recently used out first, they are drawn once.
+- Vectorised is not always quicker. All the dark runs of a mask found at
+  once with `nonzero` were slower than the loop over its rows on real
+  scans (0.64 s for 0.27): few rows have a run, and the loop's `where` on
+  one row is cheap. The rewrite was measured on real plates and taken out.
+- What limits how many checks run at once is memory, and a check's peak is
+  a few lines: a plate's brightness as 64-bit numbers with a second copy
+  for the percentile's sort (2 GB at 300 dpi), `img.astype(int)` three
+  channels wide (72 bytes a pixel). The percentile of brightness read off a
+  count of the 766 channel sums there can be, and the rest a channel at a
+  time in 8 bits, took the median peak from 2.9 GB to 1.9 and the largest
+  of the core set from 5.9 to 4.1. What is left is MuPDF's own, inside a
+  render.
+- **A scratch `BSGX_HOME` made by copying the database deletes the real
+  records.** A check begins by deleting the files its map's `sections`
+  rows name, and the rows hold whole paths. Runs in a scratch home with a
+  copy of `bsgx.db` and its own `out/` removed 220 records and their plots
+  from the real `out/`, map by map, as each was first checked there
+  (2026-12-16). They were put back from the same code's output where it
+  matched the database's rows to the last digit (56 maps), and for two maps
+  last checked two days before, from the code of that day. Empty the copy's
+  `sections` table first (`DELETE FROM sections`), or start from a fresh
+  database and `sources/inventory.json`.
 
 ## Finding sections (Death Valley)
 
@@ -1014,6 +1073,15 @@
   every column that had ever been fitted. When a fix has a threshold, look
   for the maps just under what it was built for before trusting a clean
   core set.
+- A check that never ends with almost no memory in use is inside one call
+  to a library. SIM-2832 (Crater Lake) has been stopped at 45 minutes every
+  time, its log empty: `sample <pid>` shows MuPDF's colour management
+  (lcms2) building tone curves, from the first whole-page render (the one
+  the plate question is asked on), at 20 MB of memory. With colour
+  management off (`pymupdf.TOOLS.set_icc(False)`) each of its four sheets
+  draws in 2 s. Off for every map is not the answer: 12 of the core set's
+  51 maps then draw differently. Python's alarm does not interrupt it
+  either; only the recheck's limit on the whole process does.
 - A check that was stopped twice can still be a check that finishes. PP 152
   was stopped at 45 minutes on its first run and at the recheck of every
   map; alone, with its vision replies cached, it ends in 27. Time a slow

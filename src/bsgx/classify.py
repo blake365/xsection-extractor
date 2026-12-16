@@ -66,7 +66,7 @@ import pymupdf
 
 from . import caches
 from .config import CACHE_DIR, USER_AGENT
-from .raster import render
+from .raster import page_print, render
 
 _TOKEN_ENV = os.environ.get("CLOUDFLARE_API_TOKEN")
 ACCOUNT = os.environ.get("CLOUDFLARE_ACCOUNT_ID")
@@ -164,6 +164,36 @@ def pieces(page: pymupdf.Page, frame: pymupdf.Rect) -> list[bytes]:
     return out
 
 
+def ask_of(page: pymupdf.Page, frame: pymupdf.Rect, question: dict, state: str, log=print) -> dict | None:
+    """`ask` of a frame's pieces, without drawing them where the answer is
+    cached. Answers are cached by the pictures asked about, so each run drew
+    every plate and every section's frame again only to look its answer up
+    (58 s of the core set, 274 pictures; LESSONS.md, Speed). An index from
+    the place (the page's fingerprint, the frame, how pieces are cut, the
+    question and the model) to the cached answer finds it first; the index
+    is packed for reviewers with the answers."""
+    frame = pymupdf.Rect(frame) & page.rect
+    where = hashlib.sha1(f"{page_print(page)}:{[float(v) for v in frame]}:{DPI}:{PIECE_PX}:{MAX_PX}:"
+                         f"{json.dumps(question, sort_keys=True)}:{MODEL}:{pymupdf.VersionBind}".encode()).hexdigest()[:24]
+    index = CACHE_DIR / "classify" / "at" / where
+    if index.exists():
+        cache = CACHE_DIR / "classify" / f"{index.read_text().strip()}.json"
+        if cache.exists():
+            caches.note(index, cache)
+            return json.loads(cache.read_text())
+    images = pieces(page, frame)
+    answer = ask(images, question, state, log)
+    if answer is not None:
+        index.parent.mkdir(parents=True, exist_ok=True)
+        index.write_text(_key(images, question))
+        caches.note(index)
+    return answer
+
+
+def _key(images: list[bytes], question: dict) -> str:
+    return hashlib.sha1(b"".join(images) + json.dumps(question, sort_keys=True).encode() + MODEL.encode()).hexdigest()[:24]
+
+
 def ask(images: list[bytes], question: dict, state: str, log=print) -> dict | None:
     """The answer to a question (a dict of {id: {type, instructions,
     criteria}}) about these images, cached; None where nothing answered. Of
@@ -172,8 +202,7 @@ def ask(images: list[bytes], question: dict, state: str, log=print) -> dict | No
     global failed_calls, not_cached, _refused
     if not images:
         return None
-    key = hashlib.sha1(b"".join(images) + json.dumps(question, sort_keys=True).encode() + MODEL.encode()).hexdigest()[:24]
-    cache = CACHE_DIR / "classify" / f"{key}.json"
+    cache = CACHE_DIR / "classify" / f"{_key(images, question)}.json"
     if cache.exists():
         caches.note(cache)
         return json.loads(cache.read_text())
@@ -223,7 +252,7 @@ def drawing_kind(page: pymupdf.Page, frame: pymupdf.Rect, log=print) -> dict | N
     or None where the classifier is off or got no answer."""
     if not available("drawing"):
         return None
-    answer = ask(pieces(page, frame), QUESTION, STATE, log)
+    answer = ask_of(page, frame, QUESTION, STATE, log)
     if answer is None:
         return None
     probs = _probabilities(answer)
@@ -266,7 +295,7 @@ def is_section(page: pymupdf.Page, frame: pymupdf.Rect, log=print) -> dict | Non
     section, or None where the classifier is off or got no answer."""
     if not available("sections"):
         return None
-    answer = ask(pieces(page, frame), SECTION_QUESTION, SECTION_STATE, log)
+    answer = ask_of(page, frame, SECTION_QUESTION, SECTION_STATE, log)
     if answer is None:
         return None
     probs = _probabilities(answer)
@@ -323,7 +352,7 @@ def plate_kind(page: pymupdf.Page, log=print) -> dict | None:
     classifier is off or got no answer."""
     if not available("plates"):
         return None
-    answers = ask(pieces(page, page.rect), PLATE_QUESTION, PLATE_STATE, log)
+    answers = ask_of(page, page.rect, PLATE_QUESTION, PLATE_STATE, log)
     if not answers:
         return None
     return {"kind": answers["kind"].get("choice"), "probabilities": _probabilities(answers["kind"]),

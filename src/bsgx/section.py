@@ -151,6 +151,37 @@ def _cluster(items: list, key, tol: float) -> list[list]:
 AXIS_TOL_PT = 3.5  # a tick label's centre may sit this far from the fitted axis
 
 
+AXIS_PRUNE_FROM = 48     # numbers in a column from which lines are ruled out before they are counted
+AXIS_PRUNE_SLACK = 0.01  # points added to the tolerance for that: a thousand times the arithmetic's error
+
+
+def _most_on_lines(dy: np.ndarray, dv: np.ndarray, group: np.ndarray, slopes: np.ndarray, tol: float) -> np.ndarray:
+    """For lines through one number of a column, no fewer than the tick values
+    each has within `tol` of it: an upper bound, quick to make.
+
+    The others are given by their offsets from that number, down the page
+    (dy) and in value (dv), in order of value, with `group` counting the
+    values; a line by its points per unit of value (`slopes`). A number is on
+    a line if dv x slope is within tol of dy, so on every line whose slope is
+    in an interval. A value's intervals are joined where they meet, and the
+    intervals holding a slope are counted from their two ends, sorted. The
+    number itself is on all of them."""
+    other = dv != 0
+    dy, dv, group = dy[other], dv[other], group[other]
+    if not len(dv):
+        return np.ones(len(slopes), dtype=np.intp)
+    e1, e2 = (dy - tol) / dv, (dy + tol) / dv
+    lo, hi = np.minimum(e1, e2), np.maximum(e1, e2)
+    o = np.lexsort((lo, group))
+    lo, hi, group = lo[o], hi[o], group[o]
+    apart = 2.0 * (float(hi.max()) - float(lo.min()) + 1.0)        # sets each value's intervals clear of the next's
+    reach = np.maximum.accumulate(hi + group * apart) - group * apart
+    new = np.r_[True, (group[1:] != group[:-1]) | (lo[1:] > reach[:-1])]
+    begins = np.sort(lo[new])
+    ends = np.sort(reach[np.r_[new[1:], True]])
+    return 1 + np.searchsorted(begins, slopes, "right") - np.searchsorted(ends, slopes, "left")
+
+
 def _fit_axes_in_column(column: list, min_span: float = 0.5 * IN) -> list[list]:
     """RANSAC over one column of numbers: each consistent linear run is an axis.
 
@@ -161,6 +192,14 @@ def _fit_axes_in_column(column: list, min_span: float = 0.5 * IN) -> list[list]:
     on it wins. The count over all pairs is done in numpy: as three nested
     Python loops it took 4.5 of the 5 minutes NCGS GMS-14 needs (a plate with
     long columns of numbers, 2.8 billion residuals).
+
+    That count is cubic in the column's length, and was still a seventh of the
+    core set's time and a fifth of the slowest maps' (2,500 numbers: 12 s a
+    fit). In a long column a line is first given an upper bound on its count
+    (`_most_on_lines`), and counted only if that is over the best count so
+    far: few are, and the winner is the same line, its count made by the same
+    arithmetic as before (the core set's 10,222 columns: the same axes from
+    each, 58 s for 261).
     """
     pts = [((nv[0][1] + nv[0][3]) / 2, nv[1], nv) for nv in column]
     axes = []
@@ -170,6 +209,12 @@ def _fit_axes_in_column(column: list, min_span: float = 0.5 * IN) -> list[list]:
         # columns grouped by tick value, to count each value once
         order = np.argsort(vs, kind="stable")
         starts = np.flatnonzero(np.r_[True, np.diff(vs[order]) != 0])
+        # The numbers in order of value, so that each line's residuals come
+        # out grouped by value as they are made (not made, then copied into
+        # that order), and made in one array, not four.
+        ys_by, vs_by = ys[order][None, :], vs[order][None, :]
+        each_once = len(starts) == len(pts)     # no value read twice: nothing to group
+        group = np.cumsum(np.r_[True, np.diff(vs_by[0]) != 0]) - 1.0
         top, pair = 0, None
         for i in range(len(pts)):
             ok = (ys - ys[i] >= 0.15 * IN) & (vs < vs[i])
@@ -177,9 +222,20 @@ def _fit_axes_in_column(column: list, min_span: float = 0.5 * IN) -> list[list]:
                 continue
             js = np.flatnonzero(ok)
             b = (vs[js] - vs[i]) / (ys[js] - ys[i])
+            if top and len(pts) >= AXIS_PRUNE_FROM:
+                may = _most_on_lines(ys_by[0] - ys[i], vs_by[0] - vs[i], group, (ys[js] - ys[i]) / (vs[js] - vs[i]),
+                                     AXIS_TOL_PT + AXIS_PRUNE_SLACK) > top
+                if not may.any():
+                    continue
+                js, b = js[may], b[may]
             a = vs[i] - b * ys[i]
-            on = np.abs((vs[None, :] - a[:, None]) / b[:, None] - ys[None, :]) <= AXIS_TOL_PT
-            count = np.logical_or.reduceat(on[:, order], starts, axis=1).sum(axis=1)
+            off = vs_by - a[:, None]
+            off /= b[:, None]
+            off -= ys_by
+            np.abs(off, out=off)
+            on = off <= AXIS_TOL_PT
+            count = np.count_nonzero(on, axis=1) if each_once else \
+                np.logical_or.reduceat(on, starts, axis=1).sum(axis=1)
             k = int(np.argmax(count))                 # the first pair with the most, as the loops had it
             if count[k] > top:
                 top, pair = int(count[k]), (i, int(js[k]))
@@ -369,8 +425,23 @@ def _trace_for(letter: str, cands: list[Label], strokes: list[list],
     whose length matches the section's is preferred.
     """
     best = None
-    for u, p in trace_label_pairs(cands, letter):
-        for pts in strokes:
+    pairs = trace_label_pairs(cands, letter)
+    if not pairs or not strokes:
+        return None
+    # The strokes with an end near each label are picked out first, all at
+    # once, and only those are weighed, in the order and by the arithmetic
+    # they always were. A map drawn in half a million strokes, with a letter
+    # that is also in its unit symbols (dozens of pairs of "labels"), was
+    # every stroke against every pair, one call at a time: 750 s of I-2683's
+    # 1,025.
+    first = np.array([pts[0] for pts in strokes], dtype=float)
+    last = np.array([pts[-1] for pts in strokes], dtype=float)
+    near = 1.0 * IN + 1e-6
+    for u, p in pairs:
+        at_u = (np.hypot(first[:, 0] - u.xc, first[:, 1] - u.yc) < near, np.hypot(last[:, 0] - u.xc, last[:, 1] - u.yc) < near)
+        at_p = (np.hypot(first[:, 0] - p.xc, first[:, 1] - p.yc) < near, np.hypot(last[:, 0] - p.xc, last[:, 1] - p.yc) < near)
+        for i in np.flatnonzero((at_u[0] & at_p[1]) | (at_u[1] & at_p[0])):
+            pts = strokes[i]
             for seq in (pts, pts[::-1]):
                 da = np.hypot(seq[0][0] - u.xc, seq[0][1] - u.yc)
                 db = np.hypot(seq[-1][0] - p.xc, seq[-1][1] - p.yc)

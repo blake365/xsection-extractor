@@ -12,6 +12,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import subprocess
 import tempfile
 from pathlib import Path
@@ -152,6 +153,9 @@ def straight_lines(page: pymupdf.Page, expected_len_pt: float, within: pymupdf.R
     return []
 
 
+_HOUGH: dict[tuple, np.ndarray | None] = {}     # segments found, by the pixels searched and how
+
+
 def _straight_lines(page: pymupdf.Page, expected_len_pt: float, within: pymupdf.Rect | None,
                     exclude: list[pymupdf.Rect] | None, dpi: int, tol: float,
                     margin: int) -> list[tuple[np.ndarray, np.ndarray, float]]:
@@ -162,12 +166,13 @@ def _straight_lines(page: pymupdf.Page, expected_len_pt: float, within: pymupdf.
     """
     import cv2
 
-    from .raster import render
+    from .raster import below_paper, kept, near_grey, render
 
     img = render(page, dpi)
-    lum = img.mean(axis=2)
-    dark = ((lum < np.percentile(lum, 90) - margin) &
-            (img.max(axis=2).astype(int) - img.min(axis=2) < 80)).astype(np.uint8) * 255
+    # Asked of one picture of a map for every section and at up to three
+    # margins: its ink at each margin is worked out once.
+    dark = kept(img, ("dark", margin),
+                lambda: (below_paper(img, 90, margin) & near_grey(img, 80)).astype(np.uint8) * 255).copy()
     if within is not None:
         s = dpi / 72.0
         mask = np.zeros_like(dark)
@@ -181,20 +186,36 @@ def _straight_lines(page: pymupdf.Page, expected_len_pt: float, within: pymupdf.
         g = (r + (-0.3 * IN, -0.3 * IN, 0.3 * IN, 0.3 * IN)) & page.rect
         dark[int(g.y0 * s):int(g.y1 * s), int(g.x0 * s):int(g.x1 * s)] = 0
     min_len = max(int(0.2 * expected_len_pt / 72.0 * dpi), int(0.5 * dpi))
-    segs = cv2.HoughLinesP(dark, 1, np.pi / 720, threshold=60, minLineLength=min_len,
-                           maxLineGap=int(0.15 * dpi))
+    # The same ink is searched again where two sections ask alike (a fifth of
+    # PP 478's 243 searches, 0.9 s each); the transform gives the same
+    # segments for the same pixels, so they are kept by a hash of the pixels.
+    asked = (hashlib.sha1(dark).hexdigest(), dark.shape, min_len, int(0.15 * dpi))
+    if asked not in _HOUGH:
+        _HOUGH[asked] = cv2.HoughLinesP(dark, 1, np.pi / 720, threshold=60, minLineLength=min_len,
+                                        maxLineGap=int(0.15 * dpi))
+    segs = _HOUGH[asked]
     segs = np.asarray(segs).reshape(-1, 4).astype(float) if segs is not None else np.zeros((0, 4))
+    # A segment joins the first group within a degree of its direction and 4
+    # px of its line. Groups are kept by distance from the origin in cells 4
+    # px wide, so a segment is tried against the few in its cell and the two
+    # beside it, not against every group: a dense map gives thousands of
+    # segments, and every pair of them was 218 s of PP 152's check.
     groups: list[dict] = []
+    cells: dict[int, list[int]] = {}
+    half_turn, quarter_turn, degree = math.pi, math.pi / 2, math.radians(1.0)
     for x1, y1, x2, y2 in segs:
         ang = np.arctan2(y2 - y1, x2 - x1) % np.pi
         nrm = np.array([-np.sin(ang), np.cos(ang)])
         rho = float(nrm @ [x1, y1])
-        for g in groups:
-            if abs((g["ang"] - ang + np.pi / 2) % np.pi - np.pi / 2) < np.radians(1.0) and abs(g["rho"] - rho) < 4:
-                g["pts"] += [(x1, y1), (x2, y2)]
-                break
+        a, cell = float(ang), math.floor(rho / 4)
+        k = min((k for c in (cell - 1, cell, cell + 1) for k in cells.get(c, ())
+                 if abs((groups[k]["a"] - a + quarter_turn) % half_turn - quarter_turn) < degree
+                 and abs(groups[k]["rho"] - rho) < 4), default=None)
+        if k is None:
+            cells.setdefault(cell, []).append(len(groups))
+            groups.append({"ang": ang, "a": a, "rho": rho, "pts": [(x1, y1), (x2, y2)]})
         else:
-            groups.append({"ang": ang, "rho": rho, "pts": [(x1, y1), (x2, y2)]})
+            groups[k]["pts"] += [(x1, y1), (x2, y2)]
     out = []
     for g in groups:
         pts = np.array(g["pts"])

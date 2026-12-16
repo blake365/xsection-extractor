@@ -29,7 +29,7 @@ import pymupdf
 from shapely.geometry import LineString, Polygon
 
 from .pdfgeom import PT_PER_IN as IN
-from .raster import pixmap
+from .raster import render
 
 DPI = 150
 SAMPLE_IN = 0.02               # one sample this far along the line, on paper
@@ -51,9 +51,7 @@ def _render(page: pymupdf.Page, pts: np.ndarray, pad_in: float):
     pad = pad_in * IN
     clip = pymupdf.Rect(pts[:, 0].min() - pad, pts[:, 1].min() - pad,
                         pts[:, 0].max() + pad, pts[:, 1].max() + pad) & page.rect
-    pix = pixmap(page, dpi=DPI, clip=clip, alpha=False, colorspace=pymupdf.csRGB)
-    img = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)[:, :, :3]
-    return img, clip
+    return render(page, DPI, clip=clip), clip
 
 
 def _along(pts: np.ndarray, n: int):

@@ -29,7 +29,8 @@ from shapely.strtree import STRtree
 
 from .pdfgeom import PT_PER_IN as IN
 from .pdfgeom import drawings as page_drawings
-from .pdfgeom import subpaths
+from .pdfgeom import subpaths, text_blocks
+from .raster import below_paper, near_grey
 
 # Legend entries for line symbols that are faults (GeMS Type terms on the right).
 FAULT_ENTRY = re.compile(
@@ -72,7 +73,7 @@ def read_line_legend(page: pymupdf.Page) -> dict:
     ds = [d for d in page_drawings(page)
           if d.get("color") is not None and d["rect"].height < 14 and d["rect"].width > 3]
     faults, contacts = [], []
-    for b in page.get_text("dict")["blocks"]:
+    for b in text_blocks(page):
         for ln in b.get("lines", []):
             txt = "".join(s["text"] for s in ln["spans"]).strip()
             if len(txt) > 200:
@@ -311,7 +312,7 @@ def drop_motion_arrows(faults: list[dict]) -> list[dict]:
 def annotate_faults(page: pymupdf.Page, frame: pymupdf.Rect, faults: list[dict]) -> None:
     """Names ("GRIZZLY CREEK FAULT") and queries ("?") printed beside faults."""
     lines = []
-    for b in page.get_text("dict", clip=frame)["blocks"]:
+    for b in text_blocks(page, clip=frame):
         for ln in b.get("lines", []):
             txt = "".join(s["text"] for s in ln["spans"]).strip()
             if txt:
@@ -450,14 +451,15 @@ def _line(g: LineString, gems_type: str, how: str, fault: dict | None = None) ->
 
 # ---------------------------------------------------------------- faults on scans and strips
 
-def linework(img: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Dark linework of an image and each pixel's stroke thickness (px)."""
+def linework(img: np.ndarray, thick: bool = True) -> tuple[np.ndarray, np.ndarray | None]:
+    """Dark linework of an image and each pixel's stroke thickness (px), or
+    None for the thickness where it isn't wanted: twelve of the fourteen
+    callers threw it away, and it is the costlier half (180 s of four slow
+    maps' checks)."""
     from scipy import ndimage
 
-    lum = img.mean(axis=2)
-    sat = img.max(axis=2).astype(int) - img.min(axis=2)
-    dark = (lum < np.percentile(lum, 95) - 100) & (sat < 100)
-    return dark, 2 * ndimage.distance_transform_edt(dark)
+    dark = below_paper(img, 95, 100) & near_grey(img, 100)
+    return dark, 2 * ndimage.distance_transform_edt(dark) if thick else None
 
 
 def trace_fault(dark: np.ndarray, thick: np.ndarray, points, dpi: int, half_in: float = 0.08) -> list | None:

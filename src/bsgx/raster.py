@@ -8,6 +8,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -30,7 +31,9 @@ TILE_OVERLAP_PX = 300
 OCR_TILE_SECONDS = 180      # for one tile; an ordinary one takes seconds
 
 
-_RENDERS: dict[tuple, np.ndarray] = {}
+_RENDERS: dict[tuple, tuple] = {}          # whole pages and clips, each with its page's document, the last used last
+RENDERS_MOST = 800_000_000                 # bytes of them kept
+_KEPT: dict[int, dict] = {}                # what `kept` holds for a picture in _RENDERS, by its id
 
 
 _DARK_SEGMENTS: dict[tuple, tuple] = {}
@@ -66,6 +69,113 @@ def page_print(page: pymupdf.Page) -> str:
     return _PAGE_PRINTS[key]
 
 
+def channel_sum(img: np.ndarray) -> np.ndarray:
+    """An 8-bit RGB picture's channels added up, each pixel a whole number to 765."""
+    s = img[..., 0].astype(np.uint16)
+    s += img[..., 1]
+    s += img[..., 2]
+    return s
+
+
+def brightness(img: np.ndarray) -> np.ndarray:
+    """`img.mean(axis=2)` of an RGB picture, the same numbers.
+
+    A reduction over an axis three long is the slowest loop numpy has: on a
+    plate at 300 dpi the mean, the maximum and the minimum over the channels
+    took 1.4 s each, and they were over half of `dark_segments` and a tenth
+    of a check. The channels summed as whole numbers and divided once give
+    the mean to the last bit (the sum is exact either way)."""
+    if img.dtype != np.uint8 or img.ndim != 3 or img.shape[2] != 3:
+        return img.mean(axis=2)
+    return channel_sum(img) / 3.0
+
+
+def brightness_cut(sums: np.ndarray, q: float, less: float = 0.0) -> int | None:
+    """The channel sum from which a pixel is as bright as the picture's q-th
+    percentile of brightness less `less`: with lum = sums / 3.0,
+    `lum < np.percentile(lum, q) - less` is `sums < brightness_cut(...)`,
+    pixel for pixel. None where it can't be said without the brightnesses
+    themselves (an empty picture, or a percentile that falls between two
+    different values, which numpy interpolates).
+
+    The percentile is read off a count of the 766 sums there can be. Made the
+    plain way, a plate at 300 dpi is a gigabyte of brightnesses and a second
+    gigabyte for numpy to sort them in, held at once: the peak of a check's
+    memory, which is what limits how many checks run together."""
+    flat = sums.reshape(-1)
+    n = flat.size
+    if n == 0:
+        return None
+    counts = np.zeros(766, dtype=np.int64)
+    for a in range(0, n, 1 << 24):
+        counts += np.bincount(flat[a:a + (1 << 24)], minlength=766)
+    at = (n - 1) * (q / 100)                    # where numpy's "linear" percentile reads the sorted values
+    lo = min(math.floor(at), n - 1)
+    hi = min(lo + 1, n - 1)
+    upto = np.cumsum(counts)
+    k, k_next = (int(np.searchsorted(upto, i, side="right")) for i in (lo, hi))
+    if k != k_next:
+        return None
+    return int(np.count_nonzero(np.arange(766) / 3.0 < k / 3.0 - less))
+
+
+def below_paper(img: np.ndarray, q: float, less: float) -> np.ndarray:
+    """`lum < np.percentile(lum, q) - less` with lum = `img.mean(axis=2)`:
+    the pixels darker than the picture's paper by `less`, the same pixels,
+    without the brightnesses where `brightness_cut` can say."""
+    if img.dtype == np.uint8 and img.ndim == 3 and img.shape[2] == 3:
+        sums = channel_sum(img)
+        cut = brightness_cut(sums, q, less)
+        if cut is not None:
+            return sums < cut
+    lum = brightness(img)
+    return lum < np.percentile(lum, q) - less
+
+
+def channel_max(img: np.ndarray) -> np.ndarray:
+    """`img.max(axis=2)` of an RGB picture (see `brightness`)."""
+    if img.ndim != 3 or img.shape[2] != 3:
+        return img.max(axis=2)
+    return np.maximum(np.maximum(img[..., 0], img[..., 1]), img[..., 2])
+
+
+def channel_min(img: np.ndarray) -> np.ndarray:
+    """`img.min(axis=2)` of an RGB picture (see `brightness`)."""
+    if img.ndim != 3 or img.shape[2] != 3:
+        return img.min(axis=2)
+    return np.minimum(np.minimum(img[..., 0], img[..., 1]), img[..., 2])
+
+
+def off_colour(img: np.ndarray, colour: np.ndarray) -> np.ndarray:
+    """`np.abs(img.astype(int) - colour).sum(axis=2)`: how far each pixel is
+    from a colour, summed over the channels. A channel at a time: the whole
+    picture as 64-bit numbers, three times over, was 72 bytes a pixel (2 GB
+    for a plate at 150 dpi), and the sum over the channels numpy's slow
+    loop. The terms are whole or half numbers, so the sum is the same."""
+    if img.dtype != np.uint8 or img.ndim != 3 or img.shape[2] != 3:
+        return np.abs(img.astype(int) - colour).sum(axis=2)
+    colour = np.asarray(colour, dtype=float)
+    d = np.abs(img[..., 0] - colour[0])
+    for c in (1, 2):
+        d += np.abs(img[..., c] - colour[c])
+    return d
+
+
+def chroma(img: np.ndarray) -> np.ndarray:
+    """`img.max(axis=2).astype(int) - img.min(axis=2)`: how far a pixel is
+    from grey."""
+    return channel_max(img).astype(int) - channel_min(img)
+
+
+def near_grey(img: np.ndarray, under: int) -> np.ndarray:
+    """`chroma(img) < under`, in the picture's own 8 bits where it has them
+    (the largest channel is never under the smallest): as 64-bit numbers a
+    plate re-laid 236 in wide (PP 478) is 3.6 GB at 100 dpi."""
+    if img.dtype != np.uint8:
+        return chroma(img) < under
+    return channel_max(img) - channel_min(img) < under
+
+
 class TooLarge(Exception):
     """A page, or a clip of one, that is over the renderer's limit for one
     picture at the size asked for.
@@ -78,11 +188,23 @@ class TooLarge(Exception):
 
 
 def render(page: pymupdf.Page, dpi: int, clip: pymupdf.Rect | None = None) -> np.ndarray:
-    """RGB pixels of a page (or a clip of it). Whole-page renders are memoised.
-    Raises TooLarge where the renderer will not make a picture that big."""
-    key = (id(page.parent), page.parent.name, page.number, dpi) if clip is None else None
-    if key and key in _RENDERS:
-        return _RENDERS[key]
+    """RGB pixels of a page (or a clip of it), not to be written to. Raises
+    TooLarge where the renderer will not make a picture that big.
+
+    Pictures are kept, the least recently used dropped first once they pass
+    RENDERS_MOST. They were kept seven at a time and all dropped at the
+    eighth, whatever their size: a map of a dozen plates, each section's
+    line looked for on every one, drew every plate again for every section
+    (584 whole pages for PP 152 and three others, 96 s), and seven plates at
+    300 dpi are 2.8 GB. Clips are kept too: a line fitted between the same
+    two letters is fitted more than once (a sixth of PP 349-B's renders were
+    repeats). A picture drawn again is the same picture (`pixmap`), so what
+    is kept changes no result."""
+    key = (id(page.parent), page.parent.name, page.number, dpi,
+           None if clip is None else tuple(float(v) for v in clip))
+    if key in _RENDERS:
+        _RENDERS[key] = _RENDERS.pop(key)
+        return _RENDERS[key][0]
     try:
         pix = pixmap(page, dpi=dpi, clip=clip, alpha=False, colorspace=pymupdf.csRGB)
     except Exception as e:  # noqa: BLE001 - MuPDF's limit error, which pymupdf gives no class to name
@@ -91,11 +213,37 @@ def render(page: pymupdf.Page, dpi: int, clip: pymupdf.Rect | None = None) -> np
         r = clip or page.rect
         raise TooLarge(f"{r.width / 72:.0f} x {r.height / 72:.0f} in at {dpi} dpi") from e
     arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)[:, :, :3]
-    if key:
-        if len(_RENDERS) > 6:
-            _RENDERS.clear()
-        _RENDERS[key] = arr
+    # with the document the key names by its id, so that no other can be
+    # given that id while the picture is kept
+    _RENDERS[key] = (arr, page.parent)
+    while _held() > RENDERS_MOST and len(_RENDERS) > 1:
+        _KEPT.pop(id(_RENDERS.pop(next(iter(_RENDERS)))[0]), None)
     return arr
+
+
+def _bytes(made) -> int:
+    if isinstance(made, np.ndarray):
+        return made.nbytes
+    return sum(_bytes(m) for m in made) if isinstance(made, (tuple, list)) else 0
+
+
+def _held() -> int:
+    """Bytes in the pictures kept and in what is kept with them."""
+    return sum(a.nbytes for a, _ in _RENDERS.values()) + sum(_bytes(m) for d in _KEPT.values() for m in d.values())
+
+
+def kept(img: np.ndarray, name, make):
+    """`make()`, worked out once for a picture `render` is keeping and held
+    as long as the picture is, where there is room (RENDERS_MOST): each
+    section's line is looked for on the same picture of a map, and its dark
+    pixels were made again for each."""
+    made = _KEPT.get(id(img), {})
+    if name in made:
+        return made[name]
+    value = make()
+    if any(a is img for a, _ in _RENDERS.values()) and _held() + _bytes(value) <= RENDERS_MOST:
+        _KEPT.setdefault(id(img), {})[name] = value
+    return value
 
 
 # ---------------------------------------------------------------- OCR
@@ -214,17 +362,32 @@ def merge_words(pdf_words: list, ocr: list[tuple], keep_both: bool = False) -> l
     out = [tuple(w[:5]) + (100.0,) for w in pdf_words]
     if keep_both:
         return out + list(ocr)
+    # Words within 50 pt of each other (left and top) are in the same cell of
+    # a 50 pt grid or in neighbouring ones. Every OCR word against every word
+    # kept so far was 1.2 billion comparisons on the core set, a twentieth of
+    # its time; the words kept are the same.
+    cells: dict[tuple, list] = {}
+    for p in out:
+        cells.setdefault((math.floor(p[0] / 50), math.floor(p[1] / 50)), []).append(p)
     for w in ocr:
-        if not any(_iou(w, p) > 0.2 for p in out
+        cx, cy = math.floor(w[0] / 50), math.floor(w[1] / 50)
+        if not any(_iou(w, p) > 0.2
+                   for i in (cx - 1, cx, cx + 1) for j in (cy - 1, cy, cy + 1) for p in cells.get((i, j), ())
                    if abs(p[0] - w[0]) < 50 and abs(p[1] - w[1]) < 50):
             out.append(w)
+            cells.setdefault((cx, cy), []).append(w)
     return out
 
 
 # ---------------------------------------------------------------- land surface
 
 def _paper_colour(img: np.ndarray) -> np.ndarray:
-    lum = img.mean(axis=2)
+    if img.dtype == np.uint8 and img.ndim == 3 and img.shape[2] == 3:
+        sums = channel_sum(img)
+        cut = brightness_cut(sums, 90)
+        if cut is not None:
+            return np.median(img[sums >= cut], axis=0)
+    lum = brightness(img)
     bright = img[lum >= np.percentile(lum, 90)]
     return np.median(bright, axis=0)
 
@@ -301,7 +464,7 @@ def _drawing_ink(img: np.ndarray, dpi: int) -> np.ndarray:
     coloured, aged-paper tones aside): on a coloured section a tile can lie
     inside one pale fill, which would pass for paper, and fills are ink."""
     whole = _paper_colour(img)
-    plain = np.abs(img.astype(int) - whole).sum(axis=2) > 60
+    plain = off_colour(img, whole) > 60
     h, w = img.shape[:2]
     step = max(8, int(1.5 * dpi))
 
@@ -311,8 +474,8 @@ def _drawing_ink(img: np.ndarray, dpi: int) -> np.ndarray:
         return (r >= g - 3) & (g >= b - 3) & (r - g <= 25) & (r + g + b >= 0.75 * whole.sum())
 
     old = aged(img)
-    chroma = img.max(axis=2).astype(int) - img.min(axis=2)
-    if w < 2 * step or ((chroma > (whole.max() - whole.min()) + 40) & ~old).mean() >= 0.02:
+    grey_off = chroma(img)
+    if w < 2 * step or ((grey_off > (whole.max() - whole.min()) + 40) & ~old).mean() >= 0.02:
         return plain
     ys = list(range(0, max(1, h - step // 2), step)) + [h]
     xs = list(range(0, w - step // 2, step)) + [w]
@@ -335,7 +498,7 @@ def _drawing_ink(img: np.ndarray, dpi: int) -> np.ndarray:
         lo = np.floor(f).astype(int).clip(0, len(cy) - 2)
         t = (f - lo)[:, None]
         rows = rows[lo] * (1 - t) + rows[lo + 1] * t
-    return (rows - img.max(axis=2)) > 25
+    return (rows - channel_max(img)) > 25
 
 
 def swatch_boxes(page: pymupdf.Page, dpi: int = 150) -> list[tuple]:
@@ -355,7 +518,7 @@ def swatch_boxes(page: pymupdf.Page, dpi: int = 150) -> list[tuple]:
         # PP 478's whole check ended here, 29 minutes in, on a legend it didn't need.
         print(f"  a plate of {e} is too large to render; no legend boxes are looked for on it")
         return []
-    ink = np.abs(img.astype(int) - _paper_colour(img)).sum(axis=2) > 60
+    ink = off_colour(img, _paper_colour(img)) > 60
     lab, _ = ndimage.label(ink)
     k = 72.0 / dpi
     m = max(2, int(0.03 * dpi))
@@ -643,7 +806,7 @@ def _runs_1d(mask: np.ndarray, min_len: int):
     """(index, start, stop) of every True run at least min_len long, per row of `mask`."""
     out = []
     padded = np.pad(mask, ((0, 0), (1, 1)))
-    d = np.diff(padded.astype(np.int8), axis=1)
+    d = np.diff(padded.view(np.int8), axis=1)      # a mask's bytes are 0 and 1: no copy
     for i in range(mask.shape[0]):
         starts = np.where(d[i] == 1)[0]
         stops = np.where(d[i] == -1)[0]
@@ -676,10 +839,8 @@ def dark_segments(page: pymupdf.Page, dpi: int | None = None, min_len_in: float 
     # 5 s each). Copies, since callers filter the arrays.
     key = (page_key(page), dpi, min_len_in)
     if key not in _DARK_SEGMENTS:
-        img = render(page, dpi).astype(np.int16)
-        lum = img.mean(axis=2)
-        paper = float(np.percentile(lum, 90))
-        dark = (lum < paper - 80) & (img.max(axis=2) - img.min(axis=2) < 70)
+        img = render(page, dpi)
+        dark = below_paper(img, 90, 80) & near_grey(img, 70)
         s = dpi / 72.0
         m = int(min_len_in * dpi)
         v = [((c + 0.5) / s, a / s, b / s, (b - a) / s) for c, a, b in _runs_1d(dark.T, m)]
@@ -724,7 +885,7 @@ def content_face(page: pymupdf.Page, expected_pt: tuple[float, float], dpi: int 
     is not modelled; the DEM check absorbs that.
     """
     img = render(page, dpi)
-    ink = np.abs(img.astype(int) - _paper_colour(img)).sum(axis=2) > 60
+    ink = off_colour(img, _paper_colour(img)) > 60
     s = dpi / 72.0
     win = max(3, int(0.25 * dpi))
     ex, ey = expected_pt[0] * s, expected_pt[1] * s
@@ -743,11 +904,20 @@ def content_face(page: pymupdf.Page, expected_pt: tuple[float, float], dpi: int 
 
 # ---------------------------------------------------------------- trace on the map face
 
-def _darkness_along(dark: np.ndarray, p0, p1, n: int = 160) -> float:
+def _darkness_between(dark: np.ndarray, starts: list, ends: list, n: int = 160) -> np.ndarray:
+    """The share of dark pixels along the straight line from each start to
+    each end, sampled at n points: one row a start, one column an end. A
+    start's lines to every end are sampled together; one line a call was 8
+    million calls on the core set, a twentieth of its time, for the same
+    numbers."""
     t = np.linspace(0.0, 1.0, n)
-    xs = np.clip((p0[0] + t * (p1[0] - p0[0])).astype(int), 0, dark.shape[1] - 1)
-    ys = np.clip((p0[1] + t * (p1[1] - p0[1])).astype(int), 0, dark.shape[0] - 1)
-    return float(dark[ys, xs].mean())
+    ends = np.array(ends, dtype=float)
+    out = np.empty((len(starts), len(ends)))
+    for i, p0 in enumerate(starts):
+        xs = np.clip((p0[0] + t[None, :] * (ends[:, 0] - p0[0])[:, None]).astype(int), 0, dark.shape[1] - 1)
+        ys = np.clip((p0[1] + t[None, :] * (ends[:, 1] - p0[1])[:, None]).astype(int), 0, dark.shape[0] - 1)
+        out[i] = dark[ys, xs].mean(axis=1)
+    return out
 
 
 def trace_from_pixels(page: pymupdf.Page, a_xy, b_xy, dpi: int = 100,
@@ -758,7 +928,7 @@ def trace_from_pixels(page: pymupdf.Page, a_xy, b_xy, dpi: int = 100,
     then walks each end outward while the line continues.
     """
     img = render(page, dpi)
-    dark = ndimage.binary_dilation(img.max(axis=2) < 120, iterations=1)
+    dark = kept(img, "dark, grown", lambda: ndimage.binary_dilation(channel_max(img) < 120, iterations=1))
     s = dpi / 72.0
     A = np.array(a_xy) * s
     B = np.array(b_xy) * s
@@ -767,18 +937,19 @@ def trace_from_pixels(page: pymupdf.Page, a_xy, b_xy, dpi: int = 100,
         o = np.arange(-r, r + 1e-9, step)
         return [c + np.array([dx, dy]) for dx in o for dy in o]
 
-    best = (0.0, A, B)
-    for step, r, ca, cb in ((0.1 * dpi, radius_in * dpi, A, B),):
-        for p in grid(ca, r, step):
-            for q in grid(cb, r, step):
-                sc = _darkness_along(dark, p, q)
-                if sc > best[0]:
-                    best = (sc, p, q)
+    def darkest(ps, qs):
+        """(share dark, start, end) of the darkest line: the first of them, starts in order and then ends."""
+        sc = _darkness_between(dark, ps, qs)
+        i, j = np.unravel_index(int(np.argmax(sc)), sc.shape)
+        return float(sc[i, j]), ps[i], qs[j]
+
+    best = darkest(grid(A, radius_in * dpi, 0.1 * dpi), grid(B, radius_in * dpi, 0.1 * dpi))
+    if not best[0] > 0.0:
+        best = (0.0, A, B)
     _, p, q = best
     for step, r in ((0.02 * dpi, 0.1 * dpi), (0.005 * dpi, 0.02 * dpi)):
-        cands = [(pp, qq) for pp in grid(p, r, step) for qq in grid(q, r, step)]
-        sc, p, q = max(((_darkness_along(dark, pp, qq), pp, qq) for pp, qq in cands), key=lambda t: t[0])
-        best = (sc, p, q)
+        best = darkest(grid(p, r, step), grid(q, r, step))
+        _, p, q = best
     if best[0] < min_dark:
         return None, best[0]
 

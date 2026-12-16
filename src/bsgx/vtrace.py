@@ -365,7 +365,7 @@ def graticule_words(page: pymupdf.Page) -> list[tuple]:
     return [w for tile in _ask_tiles(page, _tiles(page), k, GRATICULE_PROMPT, "graticule labels") for w in read(tile)]
 
 
-def thin_linework(img: np.ndarray, dpi: int) -> tuple[np.ndarray, np.ndarray]:
+def thin_linework(img: np.ndarray, dpi: int, thick: bool = True) -> tuple[np.ndarray, np.ndarray | None]:
     """Thin dark lines by local contrast: darker than their neighbourhood's
     median by 30 grey levels and unsaturated (brown contours and red lines drop
     out). Section lines on scanned quads are thin grey lines that an absolute
@@ -373,12 +373,13 @@ def thin_linework(img: np.ndarray, dpi: int) -> tuple[np.ndarray, np.ndarray]:
     import cv2
     from scipy import ndimage
 
-    lum = img.mean(axis=2).astype(np.float32)
-    sat = img.max(axis=2).astype(int) - img.min(axis=2)
+    from .raster import brightness, near_grey
+
+    lum = brightness(img).astype(np.float32)
     size = max(5, int(0.06 * dpi)) | 1
     background = cv2.medianBlur(lum.astype(np.uint8), size).astype(np.float32)
-    dark = ((background - lum) > 30) & (sat < 90)
-    return dark, 2 * ndimage.distance_transform_edt(dark)
+    dark = ((background - lum) > 30) & near_grey(img, 90)
+    return dark, 2 * ndimage.distance_transform_edt(dark) if thick else None     # as `linework`
 
 
 def straight_between(page: pymupdf.Page, a: tuple, b: tuple, dpi: int = TRACE_DPI,
@@ -404,8 +405,8 @@ def straight_between(page: pymupdf.Page, a: tuple, b: tuple, dpi: int = TRACE_DP
         return None, 0.0     # off the page
     img = render(page, dpi, clip=clip)
     k = dpi / 72.0
-    thin, _ = thin_linework(img, dpi)
-    heavy, _ = linework(img)
+    thin, _ = thin_linework(img, dpi, thick=False)
+    heavy, _ = linework(img, thick=False)
     dark = ndimage.binary_dilation(thin | heavy, iterations=1)
     h, w = dark.shape
     A = np.array([(a[0] - clip.x0) * k, (a[1] - clip.y0) * k])
@@ -480,8 +481,8 @@ def extend_line(page: pymupdf.Page, pts: list, extra_pt: float, dpi: int = TRACE
                         max(a[0], b[0]) + pad, max(a[1], b[1]) + pad) & page.rect
     img = render(page, dpi, clip=clip)
     k = dpi / 72.0
-    thin, _ = thin_linework(img, dpi)
-    heavy, _ = linework(img)
+    thin, _ = thin_linework(img, dpi, thick=False)
+    heavy, _ = linework(img, thick=False)
     dark = ndimage.binary_dilation(thin | heavy, iterations=1)
     to_px = lambda p: np.array([(p[0] - clip.x0) * k, (p[1] - clip.y0) * k])  # noqa: E731
     to_pt = lambda q: [clip.x0 + float(q[0]) / k, clip.y0 + float(q[1]) / k]  # noqa: E731
@@ -545,11 +546,35 @@ def _ray_run(dark: np.ndarray, start: np.ndarray, u: np.ndarray, n: int, gap: in
 def _ray_runs(dark: np.ndarray, start: np.ndarray, U: np.ndarray, n: int, gap: int) -> np.ndarray:
     """`_ray_run` for many directions at once (rows of U), the same numbers:
     polyline_between tries 241 directions from each of hundreds of starts,
-    and one call per direction was a third of a large scan's time."""
-    h, w = dark.shape
+    and one call per direction was a third of a large scan's time.
+
+    Most directions run into blank paper within an inch, and a run is settled
+    by its first gap: what lies beyond changes nothing. So the rays are
+    sampled a stretch at a time, four times as far each round, and only those
+    still on ink at the end of a stretch are sampled further. Every ray to
+    its full length (a foot or two of samples, when the far label is that far
+    off) was a sixth to a third of the slowest maps' checks."""
     t = np.arange(2, n)
-    if len(t) == 0:
-        return np.zeros(len(U), int)
+    out = np.zeros(len(U), int)
+    rows = np.arange(len(U))
+    reach = 4 * gap + 8             # more than gap + 1: ink that starts later than `gap` is no run
+    while len(rows) and len(t):
+        if reach >= len(t):
+            out[rows] = _runs_along(dark, start, U[rows], t, gap)[0]
+            break
+        runs, settled = _runs_along(dark, start, U[rows], t[:reach], gap)
+        out[rows[settled]] = runs[settled]
+        rows = rows[~settled]
+        reach *= 4
+    return out
+
+
+def _runs_along(dark: np.ndarray, start: np.ndarray, U: np.ndarray, t: np.ndarray,
+                gap: int) -> tuple[np.ndarray, np.ndarray]:
+    """Each ray's run over the samples `t`, and whether more samples could not
+    change it: no ink in them, ink that starts too late, or a gap that ends
+    the run."""
+    h, w = dark.shape
     xi = (start[0] + t[None, :] * U[:, 0:1]).round().astype(int)
     yi = (start[1] + t[None, :] * U[:, 1:2]).round().astype(int)
     inside = (xi >= 0) & (xi < w) & (yi >= 0) & (yi < h)
@@ -568,7 +593,7 @@ def _ray_runs(dark: np.ndarray, start: np.ndarray, U: np.ndarray, n: int, gap: i
     last = np.clip(last, 0, len(t) - 1)
     inked = np.take_along_axis(np.cumsum(on, axis=1), last[:, None], axis=1)[:, 0] / (last + 1)
     ok = any_on & (first <= gap) & (inked >= 0.75)
-    return np.where(ok, t[last], 0)
+    return np.where(ok, t[last], 0), ~any_on | (first > gap) | broke.any(axis=1)
 
 
 def _track(strict: np.ndarray, start: np.ndarray, u: np.ndarray, max_len: float, dpi: int) -> list:
@@ -630,8 +655,8 @@ def polyline_between(page: pymupdf.Page, a: tuple, b: tuple, dpi: int = 100,
                         max(a[0], b[0]) + pad, max(a[1], b[1]) + pad) & page.rect
     img = render(page, dpi, clip=clip)
     k = dpi / 72.0
-    thin, _ = thin_linework(img, dpi)
-    heavy, _ = linework(img)
+    thin, _ = thin_linework(img, dpi, thick=False)
+    heavy, _ = linework(img, thick=False)
     strict = ndimage.binary_dilation(thin | heavy, iterations=1)
     loose = ndimage.binary_dilation(strict, iterations=1)
     A = np.array([(a[0] - clip.x0) * k, (a[1] - clip.y0) * k])
@@ -842,8 +867,8 @@ def bent_trace(page: pymupdf.Page, a: tuple, legs_pt: list[float], b: tuple | No
         return None
     img = render(page, dpi, clip=clip)
     k = dpi / 72.0
-    thin, _ = thin_linework(img, dpi)
-    heavy, _ = linework(img)
+    thin, _ = thin_linework(img, dpi, thick=False)
+    heavy, _ = linework(img, thick=False)
     dark = ndimage.binary_dilation(thin | heavy, iterations=1)
     to_px = lambda p: np.array([(p[0] - clip.x0) * k, (p[1] - clip.y0) * k])  # noqa: E731
     to_pt = lambda q: [clip.x0 + float(q[0]) / k, clip.y0 + float(q[1]) / k]  # noqa: E731
@@ -933,8 +958,8 @@ def anchored_line(page: pymupdf.Page, anchor: tuple, length_pt: float, exclude: 
 
     k = dpi / 72.0
     img = render(page, dpi)
-    thin, _ = thin_linework(img, dpi)
-    heavy, _ = linework(img)
+    thin, _ = thin_linework(img, dpi, thick=False)
+    heavy, _ = linework(img, thick=False)
     dark = ndimage.binary_dilation(thin | heavy, iterations=1)
     for r in exclude:
         dark[max(0, int(r.y0 * k)):int(r.y1 * k) + 1, max(0, int(r.x0 * k)):int(r.x1 * k) + 1] = False
@@ -1504,8 +1529,8 @@ def anchored_lines(page: pymupdf.Page, anchor: tuple, length_pt: float, exclude:
 
     k = dpi / 72.0
     img = render(page, dpi)
-    thin, _ = thin_linework(img, dpi)
-    heavy, _ = linework(img)
+    thin, _ = thin_linework(img, dpi, thick=False)
+    heavy, _ = linework(img, thick=False)
     dark = ndimage.binary_dilation(thin | heavy, iterations=1)
     for r in exclude:
         dark[max(0, int(r.y0 * k)):int(r.y1 * k) + 1, max(0, int(r.x0 * k)):int(r.x1 * k) + 1] = False

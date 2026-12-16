@@ -57,6 +57,7 @@ from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, g
                      to_nad83)
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
+from .pdfgeom import text_blocks  # noqa: E402
 from .raster import TooLarge, content_face, merge_words, ocr_words, render  # noqa: E402
 from .section import (_overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
                       trace_label_pairs, trim_section)
@@ -427,7 +428,7 @@ def upright(page: pymupdf.Page, frame: pymupdf.Rect) -> bool:
     rotated copy turned the wrong way holds the other copy's sections upside
     down, and their number columns can still fit an axis."""
     fwd = back = 0
-    for b in page.get_text("dict", clip=frame)["blocks"]:
+    for b in text_blocks(page, clip=frame):
         for ln in b.get("lines", []):
             dx = ln.get("dir", (1, 0))[0]
             fwd += dx > 0.9
@@ -1482,9 +1483,15 @@ def _printed_labels(pl: "Plate", sec: dict, cache: dict) -> list | None:
 def _word_lines(words: list) -> list[dict]:
     """Group words into text lines (for scans, where there's no line structure)."""
     rows: list[list] = []
+    first = 0   # rows before this began too far up the page for this word or any after it
     for w in sorted(words, key=lambda w: ((w[1] + w[3]) / 2, w[0])):
         yc = (w[1] + w[3]) / 2
-        for row in rows:
+        # Words come down the page and so do the rows they begin: only the
+        # last few rows can be at a word's height. Trying every row for every
+        # word was 1.3 billion comparisons on the core set.
+        while first < len(rows) and not abs(rows[first][0][0] - yc) < 0.04 * IN:
+            first += 1
+        for row in rows[first:]:
             if abs(row[0][0] - yc) < 0.04 * IN and 0 <= w[0] - row[-1][1][2] < 0.25 * IN:
                 row.append((yc, w))
                 break

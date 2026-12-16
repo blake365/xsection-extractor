@@ -21,7 +21,7 @@ from scipy import ndimage
 from shapely import STRtree
 from shapely.geometry import Point, Polygon
 
-from .raster import render
+from .raster import brightness, near_grey, render
 
 DPI = 200
 TEXT_MAX_IN = 0.2            # a word taller than this in a section is linework read as text (labels are ~0.1 in)
@@ -568,10 +568,9 @@ def segment_image_colour(img: np.ndarray, body: np.ndarray, text: np.ndarray, to
     h, w = img.shape[:2]
     if body.sum() < 1000:
         return []
-    lum = img.mean(axis=2)
+    lum = brightness(img)
     paper = float(np.percentile(lum[body], 95))
-    sat = img.max(axis=2).astype(int) - img.min(axis=2)
-    lines = (lum < paper - 110) & (sat < 90) & ~text
+    lines = (lum < paper - 110) & near_grey(img, 90) & ~text
 
     # Smooth patterns, then cluster colours (Lab) inside the body.
     blur = cv2.GaussianBlur(img, (0, 0), sigmaX=3.0 * dpi / DPI)

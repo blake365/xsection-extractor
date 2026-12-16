@@ -473,9 +473,9 @@ def _legend_boxes(img: np.ndarray, dpi: int) -> list[dict]:
     h, w = img.shape[:2]
     piece, overlap = min(h, 1400), 220
     starts = list(range(0, max(1, h - overlap), piece - overlap)) or [0]
-    lum = img.mean(axis=2)
-    sat = img.max(axis=2).astype(int) - img.min(axis=2)
-    ink = (lum < np.percentile(lum, 90) - 110) & (sat < 90)
+    from .raster import below_paper, near_grey
+
+    ink = below_paper(img, 90, 110) & near_grey(img, 90)
     out = []
     for a in starts:
         part = img[a:a + piece]

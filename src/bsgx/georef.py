@@ -927,7 +927,7 @@ def graticule_face(page: pymupdf.Page, gf: dict, bounds: dict, scale: int) -> di
                 pymupdf.Rect(a, pos - span, b, pos + span)) & page.rect
         if clip.is_empty:
             return None
-        mask, _ = thin_linework(render(page, dpi, clip=clip), dpi)
+        mask, _ = thin_linework(render(page, dpi, clip=clip), dpi, thick=False)
         rr, cc = np.nonzero(mask)
         along, across = (rr, cc) if vertical else (cc, rr)
         n_along = mask.shape[0] if vertical else mask.shape[1]

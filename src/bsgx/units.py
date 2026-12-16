@@ -21,6 +21,7 @@ from shapely.geometry import Point
 
 from .pdfgeom import PT_PER_IN as IN
 from .pdfgeom import drawings as page_drawings
+from .pdfgeom import text_blocks
 
 # Each geology symbol font's stand-ins for age glyphs, where they are the same
 # in every document (checked against the ages the legends give: PLAN.md,
@@ -80,7 +81,7 @@ def glyphs(page: pymupdf.Page) -> dict:
     if key in _GLYPHS:
         return _GLYPHS[key]
     votes: dict = {}
-    spans = [sp for b in page.get_text("dict")["blocks"] for ln in b.get("lines", []) for sp in ln["spans"]]
+    spans = [sp for b in text_blocks(page) for ln in b.get("lines", []) for sp in ln["spans"]]
     for sp in spans:
         if _family(sp["font"]) != "fgdcgeoage":
             continue
@@ -116,7 +117,7 @@ def _spans(page: pymupdf.Page, clip: pymupdf.Rect | None = None) -> list[dict]:
     key = (page_key(page), tuple(clip) if clip is not None else None)
     if key not in _SPANS:
         out = []
-        for b in page.get_text("dict", clip=clip)["blocks"]:
+        for b in text_blocks(page, clip=clip):
             for line in b.get("lines", []):
                 for s in line["spans"]:
                     if s["text"].strip():
@@ -137,14 +138,14 @@ def _lines(page: pymupdf.Page) -> list[dict]:
     real spaces fall back to synthesized ones.
     """
     flags = pymupdf.TEXTFLAGS_RAWDICT | pymupdf.TEXT_INHIBIT_SPACES
-    real = page.get_text("rawdict", flags=flags)
-    n_real = sum(ch["c"] == " " for b in real["blocks"] for l in b.get("lines", [])
+    real = text_blocks(page, "rawdict", flags=flags)
+    n_real = sum(ch["c"] == " " for b in real for l in b.get("lines", [])
                  for sp in l["spans"] for ch in sp["chars"])
-    n_chars = sum(len(sp["chars"]) for b in real["blocks"] for l in b.get("lines", []) for sp in l["spans"])
-    d = real if n_chars and n_real / n_chars > 0.05 else page.get_text("rawdict")
+    n_chars = sum(len(sp["chars"]) for b in real for l in b.get("lines", []) for sp in l["spans"])
+    blocks = real if n_chars and n_real / n_chars > 0.05 else text_blocks(page, "rawdict")
     table = glyphs(page)
     out = []
-    for b in d["blocks"]:
+    for b in blocks:
         for line in b.get("lines", []):
             text = re.sub(r"\s+", " ", _line_text(line, table)).strip()
             if text:
