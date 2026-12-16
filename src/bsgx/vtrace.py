@@ -82,12 +82,13 @@ def section_labels(page: pymupdf.Page, key: str) -> list[dict]:
     return merged
 
 
-# Plates read again closer where a section's letters went unread: only when
-# asked for. On the 21 maps of the eye pass's hairlines with no letter read
-# (2026-12-16) it placed 52 sections, nearly all on the lines found by eye,
-# for about 4,100 vision calls; the other 92 maps with a section with no line
-# would want some 15,000 more.
-REREAD = os.environ.get("BSGX_VISION_REREAD", "off") == "on"
+# Plates read again closer where a section's letters went unread (off with
+# BSGX_VISION_REREAD=off). On the 21 maps of the eye pass's hairlines with no
+# letter read (2026-12-16) it placed 52 sections, nearly all on the lines
+# found by eye, for about 4,100 vision calls; the other 92 maps with a
+# section with no line want some 15,000 more, once (Blake: not a cost to
+# avoid).
+REREAD = os.environ.get("BSGX_VISION_REREAD", "on") != "off"
 REREAD_DPI = 200         # letters about 20 px high to the model, against 11 at TILE_DPI
 REREAD_PROMPT = (
     "It is a tile of an old scanned geologic map. Lines of cross section cross it: thin straight lines, often as "

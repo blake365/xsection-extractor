@@ -955,3 +955,25 @@ For Blake: whether the full recheck runs with `BSGX_VISION_REREAD=on`
 all. Before that, the 1.7 calls a tile says some plates are read twice;
 worth finding. Then the full recheck (eleven changes since b96a37c) and a
 release.
+
+### 2026-12-16 (night, later): the closer re-read on by default
+
+Blake: the vision calls are not noticeably using his subscription; don't
+shy away from them on a cost basis for now. Measured first, so the cost is
+on record: a call is 10,000 to 15,000 input tokens (about 8,000 to 9,000 of
+them Claude Code's own context, read twice over the call's two turns, the
+image a few thousand for a 200 dpi tile and a few hundred for a close-up
+crop) and 200 to 650 out, at a reported $0.01 to $0.04; 3,555 calls today
+for about $57 reported, 24,568 before today for about $647. A backend that
+sends the image straight to the API would be about a fifth of that, not
+built.
+
+- `BSGX_VISION_REREAD` on by default (`off` skips it); CLAUDE.md says so,
+  and that a large map's first such check wants `RECHECK_MINUTES` above 45
+  (PP 152 took longer than that, 21 min cached).
+- The core set rechecked with it on (10.9 min, 90-minute limit): nothing
+  moved; its three sections with no line stay so.
+
+Next, Blake's to choose: the full recheck with the re-read on (about 15,000
+calls once; `RECHECK_MINUTES=90`; eleven changes since b96a37c) and a
+release (v0.3.0, with Oregon and Wyoming and the core set picked again).
