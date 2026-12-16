@@ -934,7 +934,8 @@ letter pairs (`vision_trace`) and the close-up search from one letter
   pass traced, 30 lie on its lines (within 0.25 in), two near them (PP
   349-D T and PP 444 G, about 0.3 in: letters taken for the ends, beside
   the line). PP 444 C (step 2's close-up search) is a wrong line, a fail;
-  PP 152 K lies 4.75 in from the eye's, a fail. Many of the fails are
+  PP 152 K lies 4.75 in from the eye's and PP 478 D 71 in (on another of
+  its sheets, or a wrong line), both fails. Many of the fails are
   right lines on maps placed off (Bulletin 1142-F C fits r 0.970 at 440
   m, with its A at 800 and B at 500).
 - **Cost: about 4,100 vision calls** for the 21 maps (1.7 a tile: the
