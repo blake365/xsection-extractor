@@ -249,7 +249,9 @@ Data (downloaded sheets, caches, outputs) lives in `~/bsg-cross/` (or
 `$BSGX_HOME`), outside the repository. [`CLAUDE.md`](CLAUDE.md) describes the
 code's layout; [`AGENTS.md`](AGENTS.md) is for coding agents working on a
 fork; [`PLAN.md`](PLAN.md) is the running log of what was tried and
-what happened; [`LESSONS.md`](LESSONS.md) is what went wrong along the way.
+what happened (since the last release; earlier parts are in
+[`docs/history/`](docs/history/)); [`LESSONS.md`](LESSONS.md) is what went
+wrong along the way.
 
 ## Contributing
 

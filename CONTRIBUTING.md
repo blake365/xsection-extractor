@@ -141,7 +141,8 @@ rejected one is left out of it.
 ## Changing the code
 
 [`CLAUDE.md`](CLAUDE.md) describes the code; [`PLAN.md`](PLAN.md) is the
-log of what was tried. There is no test suite: a change is checked by
+log of what was tried, and [`docs/history/`](docs/history/) its earlier
+parts. There is no test suite: a change is checked by
 rechecking maps before and after it and looking at what moved.
 [`AGENTS.md`](AGENTS.md) has the steps, the rules every change keeps, and
 what a pull request should carry; it is written for coding agents and reads

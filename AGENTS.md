@@ -22,9 +22,11 @@ before a release.
   data lives.
 - [`LESSONS.md`](LESSONS.md): what went wrong before. Read the part about the
   code you are about to change before you change it.
-- [`PLAN.md`](PLAN.md): the dated log of what was tried and measured. Search
-  it for the step or the map you are working on; a fix you have in mind may
-  have been tried.
+- [`PLAN.md`](PLAN.md): the dated log of what was tried and measured since
+  the last release; the log before it is in
+  [`docs/history/`](docs/history/), a file to each release. Search both for
+  the step or the map you are working on; a fix you have in mind may have
+  been tried.
 - [`SPEC.md`](SPEC.md): the output format. A change to the format goes here
   first.
 - [`FAILED_SECTIONS.md`](FAILED_SECTIONS.md),

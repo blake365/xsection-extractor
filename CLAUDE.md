@@ -32,6 +32,17 @@ pipeline stages and their status, and a dated running log; `LESSONS.md` holds
 gotchas found the hard way. When you finish a milestone, append to the `PLAN.md`
 status log in the same dated style rather than editing history.
 
+`docs/history/` holds the older parts of the working documents, moved there
+unchanged so the documents stay short. `PLAN.md`'s log keeps the entries
+since the last public release; the entries up to each release are in
+`docs/history/PLAN_LOG_<version>.md` (v0.1.0: 2026-12-06 to 12-11; v0.2.0:
+12-12 and 12-13), and a reference to "PLAN.md" with an earlier date is to
+one of them. When a release goes public, move its entries there the same
+way. `FAILED_SECTIONS_EARLIER.md` has the failure counts before 2026-12-13
+and the diagnoses of sections that stopped failing. Search `docs/history/`
+too before trying a fix: it may have been tried. `docs/baselines/` has
+each held-out set's first run.
+
 ## What this is
 
 `bsgx` (Backseat Geologist cross sections) turns the cross sections printed on
