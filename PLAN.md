@@ -977,3 +977,12 @@ built.
 Next, Blake's to choose: the full recheck with the re-read on (about 15,000
 calls once; `RECHECK_MINUTES=90`; eleven changes since b96a37c) and a
 release (v0.3.0, with Oregon and Wyoming and the core set picked again).
+
+### 2026-12-16 (night, last): pushed, no release
+
+Blake: push without a release. `main` pushed to
+https://github.com/blake365/xsection-extractor (efa8984..689872d, 19
+commits: Oregon and Wyoming, the fixes of 2026-12-14 and 12-15, the
+documents' history moved out, and today's three steps on the hairlines;
+no credential in them). No tag, no release: v0.2.0 is still the latest.
+The full recheck has not been run since b96a37c.
