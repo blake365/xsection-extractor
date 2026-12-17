@@ -1452,3 +1452,24 @@ upright on the page); hence both reads.
 - Off, `tools/recheck.py --core`: 0 of 141.
 
 Next, at Blake's word: window lines on by default.
+
+### 2026-12-17 (night, last): window lines on by default
+
+Blake: on by default, after the letter read. `linefind.ON` is now true
+unless `BSGX_WINDOW_LINES=off`; a release names the method "line of
+section length that stops at both ends, an end letter read close up by a
+vision model".
+
+`tools/recheck.py --core --ids 20460 20461 4266`, live: 6 sections changed
+of 166, none of them in the core set. The window step tried lines for the
+sections with none on PP 806 and SIR-2007-5046, and took none. Of the six,
+one line is the window step's: Bulletin 804's E, a review (r 0.905). The
+other five came from the plate re-read, already on, which these maps'
+records predated: Bulletin 803's F and H (reviews; the window lines had
+taken them in the trial, with the re-read off), and PP 292's D and E
+(reviews) and A (a fail, r 0.66, on the d42f plate). So on the trial's
+maps, as a recheck runs, the window step gains 1 line, not the 2 the trial
+suggested.
+
+The full recheck, not run since b96a37c, is where the window step meets
+every map's sections with no line; it is due before the next release.

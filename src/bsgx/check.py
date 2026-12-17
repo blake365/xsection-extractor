@@ -2258,7 +2258,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             if not trace and linefind.ON:
                 # Nothing found, or what was found turned down by the ground:
                 # the best straight lines of its length that stop at both ends,
-                # one after another (linefind.py; BSGX_WINDOW_LINES=on).
+                # one after another (linefind.py; BSGX_WINDOW_LINES=off turns it off).
                 trace = _window_line(s, printed, Lp_of, found, barred, letter, log)
             if not trace:
                 whys = s.get("_whys") or []

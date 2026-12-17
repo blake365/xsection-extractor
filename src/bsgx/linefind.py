@@ -37,11 +37,12 @@ import pymupdf
 from .pdfgeom import PT_PER_IN as IN
 from .raster import kept, render
 
-# Off unless asked for (BSGX_WINDOW_LINES=on): its lines are offered to the
+# On unless turned off (BSGX_WINDOW_LINES=off): its lines are offered to the
 # ground as a line known by its length alone is, for sections that would
-# otherwise have none (check.py), and what it gains and what wrong lines it
-# lets in are measured before it is on by default.
-ON = os.environ.get("BSGX_WINDOW_LINES", "off") == "on"
+# otherwise have none, and one is taken only with the section's letter read
+# at an end (check.py). In the live trials of 2026-12-17, 5 lines gained over
+# 84 maps, all right; the wrong lines the ground let in had no letter read.
+ON = os.environ.get("BSGX_WINDOW_LINES", "on") != "off"
 TRIED = 3               # a section's best lines of its length offered to the ground, one after another
 
 DPI = 150               # the tracer's (vtrace.TRACE_DPI): its thin-line ink is made for this

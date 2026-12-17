@@ -301,7 +301,7 @@ numbers. Look at the plot.
    (BEND IN SECTION, set sideways and read by OCR turned: `check.bend_marks`),
    its line is looked for as legs of the lengths the marks give, from its
    letters on the map (`vtrace.bent_line`), in place of a straight line or of
-   a bent one less on ink. With `BSGX_WINDOW_LINES=on` (off by default), a
+   a bent one less on ink. Unless `BSGX_WINDOW_LINES=off`, a
    section still with no line, or whose line the ground turned down, is
    offered the best three straight lines of its length that stop at both
    ends (`linefind.window_lines`: the plate's thin ink, the standard Hough
