@@ -924,7 +924,11 @@ def _window_lettered(pl: "Plate", ev: dict, letter: str, partner: str | None) ->
     """Whether the section's letter (or its partner on a map lettered in
     pairs) is read close up at either end of a window line the ground has
     accepted (vtrace.letters_close, the vision model asked openly what
-    single letters it sees). The letters read at each end go into the
+    single letters it sees). Each end is read twice, as it is and turned so
+    that the line runs level, with a prompt that says a letter may be small,
+    italic or turned (vtrace.CLOSE_TURNED_PROMPT): Bulletin 804's E and F
+    are printed along their line, and one reading as it is read neither
+    (2026-12-17). The letters read at each end, either way, go into the
     evidence (`letters_at_ends`).
 
     The ground alone lets wrong lines in: in the trial of 2026-12-17 a
@@ -932,21 +936,25 @@ def _window_lettered(pl: "Plate", ev: dict, letter: str, partner: str | None) ->
     on 400 m of relief over 60 km), and a straight line from B to a point
     on no line as I-2683's bent B. Lines found by length alone have no word
     on them; a letter at an end is one."""
-    from .vtrace import letters_close
+    from .vtrace import CLOSE_TURNED_PROMPT, letters_close
 
     want = {letter} | ({partner} if partner else set())
     a, b = (np.asarray(e, float) for e in ev["ends"])
     L = float(np.hypot(*(b - a)))
     u = (b - a) / max(L, 1e-9)
+    th = math.degrees(math.atan2(u[1], u[0]))
     seen = []
     for end, sign in ((a, -1.0), (b, 1.0)):
         got = []
-        for lb in letters_close(pl.page, (float(end[0]), float(end[1])), WINDOW_LETTER_HALF_IN):
-            v = np.array([lb["x"], lb["y"]]) - end
-            off, along = abs(float(u[0] * v[1] - u[1] * v[0])), sign * float(u @ v)
-            if off <= WINDOW_LETTER_OFF_IN * IN and \
-                    WINDOW_LETTER_ALONG_IN[0] * IN <= along <= WINDOW_LETTER_ALONG_IN[1] * IN:
-                got.append(lb["letter"] + ("′" if lb["prime"] else ""))
+        for level, tag in ((None, "window letters"), (th, "window letters level")):
+            for lb in letters_close(pl.page, (float(end[0]), float(end[1])), WINDOW_LETTER_HALF_IN,
+                                    prompt=CLOSE_TURNED_PROMPT, tag=tag, level_deg=level):
+                v = np.array([lb["x"], lb["y"]]) - end
+                off, along = abs(float(u[0] * v[1] - u[1] * v[0])), sign * float(u @ v)
+                read = lb["letter"] + ("′" if lb["prime"] else "")
+                if off <= WINDOW_LETTER_OFF_IN * IN and read not in got and \
+                        WINDOW_LETTER_ALONG_IN[0] * IN <= along <= WINDOW_LETTER_ALONG_IN[1] * IN:
+                    got.append(read)
         seen.append(got)
     ev["letters_at_ends"] = seen
     return any(t.rstrip("′") in want for end in seen for t in end)

@@ -1403,3 +1403,52 @@ down), and the change would gain none of the near misses it was meant for:
 
 What loses these lines is where along the line the drawing fits, and the
 letter read, not the r a weak line needs.
+
+### 2026-12-17 (night, later): a window line's letters read as printed and turned level
+
+Blake: find why Bulletin 804's E got no letter read, then window lines on
+by default. He saw that its ends are an E and an F: Bulletin 804 is
+lettered in pairs (E to F), and the step already took either letter.
+
+Close up both are there, small and italic, printed along the line at 58°.
+In the trial the model answered `[]` at both window ends; asked again at
+the eye pass's ends, a few points away, it read the F. Measured live, one
+square an end (0.6 in either side, 200 dpi): at the ends of the 102
+straight lines found by eye with their letters printed, at the ends of 47
+window lines the trial tried that are not the eye pass's line, and at PP
+495-C's two township lines the ground took.
+
+| | right letter at an end of a true line | at both ends | wrong windows | PP 495-C's two |
+|---|---|---|---|---|
+| as now (`CLOSE_PROMPT`) | 75 | 50 | 1 | 0 |
+| a prompt that says letters may be small, italic, faint or turned along their line | 84 | 57 | 1 | 0 |
+| the square turned so its line runs level | 87 | 55 | 1 | 0 |
+| both | 87 | 65 | 1 | 0 |
+| the new prompt, read as printed and turned level, either counting | 92 | | 1 | 0 |
+
+The one wrong window is PP 292's E, read E and E′ at its ends: the record
+the eye pass marked with a wrong letter, and most likely its true line. Of
+the 10 true lines no way read, 7 read other letters, and those are
+sections whose record's letter the eye pass marks wrong. Turned level, 3
+lines near north–south read as printed were missed (their letters stand
+upright on the page); hence both reads.
+
+- **Built:** `check._window_lettered` reads each end twice, as printed and
+  turned so that the line runs level (`vtrace.letters_close(level_deg=)`),
+  both with `vtrace.CLOSE_TURNED_PROMPT`; a letter read either way counts.
+  The other close reads keep `CLOSE_PROMPT`, so nothing else asked
+  changes. Two more vision calls a window line the ground takes (8 in the
+  live trial).
+- **The five maps where the ground took a window line in the live trial,
+  again** (live, the re-read off as then): Bulletin 804's E gained, a
+  review (r 0.905, 10 m along, the F read at its northeast end, on the eye
+  pass's line). PP 495-C's G and M still read nothing at either end and
+  stay without a line. PP 292's D and E and Bulletin 803's F and H as
+  before. Bulletin 1081-E's B, which the live trial took, is now skipped
+  by the bend rule: its drawing marks bends. (The afternoon's entry named
+  I-2683's B for the bend rule in the live trial; I-2683 was not in it.
+  Its B was in the trial on cached readings, and Bulletin 1081-E's B is
+  the live trial's.)
+- Off, `tools/recheck.py --core`: 0 of 141.
+
+Next, at Blake's word: window lines on by default.

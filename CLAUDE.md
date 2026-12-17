@@ -308,8 +308,9 @@ numbers. Look at the plot.
    transform once a plate, a window of the length slid along its strongest
    lines), one after another; one is taken only where the ground takes it
    as it takes a line known by its length and the vision model, reading its
-   ends close up, finds the section's letter at one of them
-   (`check._window_lettered`; method `line_window`).
+   ends close up (as printed and turned so that the line runs level), finds
+   the section's letter at one of them (`check._window_lettered`; method
+   `line_window`).
 4. `georef.py`: NGMDB bounds snapped to the 7.5′ grid for quads; map-face
    corners by a cascade (geology fills → strokes → dark pixel runs →
    `raster.content_face`), all constrained by the size the map *should* be;

@@ -1484,34 +1484,76 @@ CLOSE_PROMPT = (
     "capital letter in this image that stands alone like that: not part of a word, a place name, a number or a "
     "map-unit symbol such as Qal or Tb. Reply with ONLY a JSON array of {\"letter\": str, \"prime\": bool, "
     "\"x\": int, \"y\": int}, the letter's centre in pixels of this image, or [] if there are none.")
-CLOSE_LINES = 4          # lines leaving a letter whose far ends are read close up, best on ink first
+# The same, saying what a hard letter looks like: at the ends of the lines found by eye, the right letter was read at
+# an end of 84 of 102 with it and 75 with CLOSE_PROMPT; 87 with the square turned level as well, 92 either way
+# (2026-12-17). Used where a window line's letters are read (check._window_lettered).
+CLOSE_TURNED_PROMPT = CLOSE_PROMPT.replace(
+    "the second often with a prime mark). ",
+    "the second often with a prime mark). The letters may be small, italic or faint, may be turned at an angle to run "
+    "along their line, and may stand on coloured or patterned ground. ")
+CLOSE_LINES = 4         # lines leaving a letter whose far ends are read close up, best on ink first
 CLOSE_OFF_IN = 0.35      # the far letter this near the line, across it ...
 CLOSE_SHORT = 0.97       # ... and from this share of the section's length (a letter stands at its line's end
                          # or past it: true lines' letters 0.99 to 1.08 of it apart, PP 454-J's false B 0.96) ...
 CLOSE_BEYOND_IN = 0.9    # ... to this far past 5% over it (margin letters)
 
 
-def letters_close(page: pymupdf.Page, centre: tuple, half_in: float) -> list[dict]:
+def letters_close(page: pymupdf.Page, centre: tuple, half_in: float, prompt: str = CLOSE_PROMPT,
+                  tag: str = "close letters", level_deg: float | None = None) -> list[dict]:
     """The single letters a vision model reads in a square of the plate
     `half_in` either side of `centre`, at CLOSE_DPI: {"letter", "prime", "x",
     "y"} in page points. Asked openly, not for one letter, so that it can't
-    just agree."""
+    just agree. With `level_deg`, the angle of a line through the square
+    (page y down), the square is turned so that the line runs level before it
+    is shown: a letter printed along its line then stands upright
+    (`_turned_level`)."""
     clip = pymupdf.Rect(centre[0] - half_in * IN, centre[1] - half_in * IN,
                         centre[0] + half_in * IN, centre[1] + half_in * IN) & page.rect
     if clip.is_empty or clip.width < 0.2 * IN or clip.height < 0.2 * IN:
         return []
     k = CLOSE_DPI / 72.0
+    if level_deg is None:
+        asked = [(c, got, lambda x, y: (x, y)) for c, got in _ask_tiles(page, [clip], k, prompt, tag)]
+    else:
+        th = (level_deg + 90.0) % 180.0 - 90.0
+        pix = pixmap(page, matrix=pymupdf.Matrix(k, k), clip=clip, alpha=False)
+        png, w, h, back = _turned_level(pix.tobytes("png"), th)
+        where = f"{page_print(page)}:{[round(v, 2) for v in clip]}:{k:.5f}:level {th:.2f}"
+        asked = [(clip, vision.ask_image(png, f"The tile is {w}x{h} px. " + prompt, at=(where, tag)), back)]
     out = []
-    for c, got in _ask_tiles(page, [clip], k, CLOSE_PROMPT, "close letters"):
+    for c, got, back in asked:
         for g in got if isinstance(got, list) else []:
             try:
                 letter = str(g["letter"]).strip().upper()[:1]
                 if letter.isalpha():
-                    out.append({"letter": letter, "prime": bool(g.get("prime")),
-                                "x": c.x0 + float(g["x"]) / k, "y": c.y0 + float(g["y"]) / k})
+                    x, y = back(float(g["x"]), float(g["y"]))
+                    out.append({"letter": letter, "prime": bool(g.get("prime")), "x": c.x0 + x / k, "y": c.y0 + y / k})
             except (KeyError, TypeError, ValueError):
                 continue
     return out
+
+
+def _turned_level(png: bytes, th: float) -> tuple:
+    """An image turned by `th` degrees (a line at that angle, page y down,
+    comes out level), white where the turn uncovers, and its size; with a map
+    from its pixels back to the image's."""
+    import io
+
+    from PIL import Image
+
+    im = Image.open(io.BytesIO(png)).convert("RGB")
+    W, H = im.size
+    out = im.rotate(th, expand=True, fillcolor="white", resample=Image.BICUBIC)
+    W2, H2 = out.size
+    c, s = math.cos(math.radians(th)), math.sin(math.radians(th))
+
+    def back(x: float, y: float) -> tuple[float, float]:
+        dx, dy = x - W2 / 2, y - H2 / 2
+        return W / 2 + dx * c - dy * s, H / 2 + dx * s + dy * c
+
+    buf = io.BytesIO()
+    out.save(buf, "PNG")
+    return buf.getvalue(), W2, H2, back
 
 
 def anchored_lines(page: pymupdf.Page, anchor: tuple, length_pt: float, exclude: list[pymupdf.Rect],
