@@ -1473,3 +1473,79 @@ suggested.
 
 The full recheck, not run since b96a37c, is where the window step meets
 every map's sections with no line; it is due before the next release.
+
+### 2026-12-17 (night, after the last): the full recheck
+
+Blake: start the full recheck. `tools/recheck.py`, every map, at 9e8f0f3
+(`RECHECK_MINUTES=90`, the vision model and the decision model live, the
+plate re-read and window lines on): 402 maps in 117.8 min, the largest
+check 9.2 GB; no map hit the vision usage limit, the time limit or failed.
+It is the first since b96a37c, so it carries every change that can move a
+result since then, each checked before only on the core set and the maps
+it was aimed at. Logs and `before.json` in
+`~/bsg-cross/cache/recheck/20261217-145239/`.
+
+153 sections changed of 1,161 (1,152 before):
+
+| | Pass | Review | Fail | No line |
+|---|---|---|---|---|
+| before | 157 | 441 | 284 | 270 |
+| after | 168 | 474 | 301 | 218 |
+
+**Gained:** 53 sections are now a pass or a review that were not (11 of
+them passes), by what found their line: the plate re-read 18, lines bent
+where their drawings say 16 (7 of the passes), other letters read on the
+map 10, the close-up letter read 3, two letters read alike as a pair 3,
+pixels, strokes and a drawing's own letters 3. Three reviews became
+passes (PP 495-D N, PP 855 F, C-77 A). Every plot looked at. Most sit on
+the ground. Doubtful, all reviews by the rules as they stand (a low-relief
+fit, or a fit near the end of the search): Bulletin 713's R (r 0.37) and
+PP 495-C's L and Q (r 0.41, 0.52) on low relief; GMS-13 A (r 0.71, +750 m);
+Bulletin 856 A (r 0.87, −800 m); PP 1424-A's new C (r 0.89, −790 m); and
+I-1311 A, which now fits in shape (r 0.87) with its heights about 2,500 ft
+below the ground.
+
+**The window step** took one line over every map: Bulletin 804's E, as in
+the trial. It offered lines to 144 sections and tried 368; the ground
+turned down 295 and the scale 4, and took 3: Bulletin 804's E, and PP
+495-C's G and M (the township lines), which the letter read turned down
+(nothing read at either end).
+
+**Lost:** 9 sections were a pass or a review and are not; one (OF-99-138's
+E) is now its drawing's letter, B, still a review. The other 8, by cause:
+
+- *A drawing's own letters, with its primed letter read twice*
+  (2026-12-15): the frame is cut to the nearer. I-2201's A (a pass, r
+  0.999) read `A@0.00 B@0.00 A′@0.65 B′@0.73 A′@1.00`, cut at 0.65, and no
+  line of the shorter length fits; I-2660's I (a review, r 0.87) read
+  `I@0.00 I′@0.34 I′@0.65`. I-1882's A (a fail) lost its line the same
+  way, while its B, cut at the nearer of three B′, became a review (r
+  0.98).
+- *A line bent from both its letters in place of one that fitted*
+  (2026-12-15, evening): GQ-438's A (r 0.979 to 0.02) and Bulletin
+  1107-G's A (r 0.975 to 0.94 at +510 m). A bent line from one letter
+  (`bent_letter`) goes back to the line found before it when the ground
+  turns it down; one from both (`bent_letters`) is not weak and does not.
+- *One letter twice on a sheet*: Bulletin 1153 prints two plates of
+  sections, A–F for its 1:24,000 map and A–H drawn at 1:48,000. The
+  printed scale (2026-12-15, later) now finds the second plate's B and D
+  lines on the first map, the same lines as the first plate's B and D;
+  they fail there (r 0.49, 0.43 at +800 m), and the record kept for each
+  letter is the one written last, not the better (the first plate's: r
+  0.996 and 0.993).
+- *Not diagnosed:* PP 1424-A's B and F, at VE 20 with their geology
+  failing, fit best at −800 m now, where before they fit at −230 and +190
+  m.
+
+Of the 9 fails that lost their line, I-2773's four have no map face
+found around their lines now; the rest were turned down by the ground
+after other changes. None was a review.
+
+`FAILED_SECTIONS.md` is as of 2026-12-13 and none of its diagnosed
+sections changed; its counts are brought up to date with the release.
+
+Next, Blake's to choose: fix the three causes of loss (keep the better
+of a section's two readings on one sheet; a bent line from both letters
+goes back to the line before it when the ground turns it down; a primed
+letter read twice cut at the end that fits) and recheck their maps, then
+the release (v0.3.0).
