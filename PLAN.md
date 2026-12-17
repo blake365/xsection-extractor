@@ -1376,3 +1376,30 @@ segments and display lists, the notes on the Hough search and on finding
 lines, and the window lines, off by default; no credential, local path or
 address in them). No tag, no release: v0.2.0 is still the latest. The full
 recheck has not been run since b96a37c.
+
+### 2026-12-17 (night): a lettered window line judged as a lettered line, measured first; not built
+
+Blake: go ahead with judging a window line whose letter is read at an end
+as a lettered line, and the live trial again. Measured first on the live
+trial's records (every window tried keeps its fit and why it was turned
+down), and the change would gain none of the near misses it was meant for:
+
+- Of the five true lines the ground turned down at r 0.87 to 0.95, four
+  fit best far along the line, past the review limit of 10 mm of map at
+  any r: PP 349-A's E +510 m and OF-70-333's C +700 m and F −800 m at
+  1:24,000 (limit 240 m), Bulletin 804's I −800 m at 1:62,500 (limit
+  625 m). Judged as a lettered line, each is a fail, and a fail reaches no
+  release. The fifth, Bulletin 804's E, passed the ground and was lost to
+  the letter read (none read at either end).
+- The windows themselves are not displaced: their ends are within 2 to
+  24 mm of the eye pass's on lines 150 to 600 mm long. OF-70-333's lettered
+  lines fail the same way (A −800 m, C −700 m, D +800 m): that map's
+  placement is off, not the window step's. PP 349-A's E fits 510 m along
+  where its four sister sections fit within 60 m.
+- What the change would let in: the windows at r 0.85 to 0.9 inside the
+  limits, three after the bend rule (Bulletin 1111-G's A, OF-64-108's E,
+  and PP 238's M, which is not the eye pass's line), each still to have
+  its letter read.
+
+What loses these lines is where along the line the drawing fits, and the
+letter read, not the r a weak line needs.
