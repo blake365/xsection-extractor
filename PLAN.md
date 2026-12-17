@@ -1366,3 +1366,13 @@ lines more per recheck of these maps, at about 1 s a plate and a few
 vision calls); or first judge a window line with its letter read at an end
 as a lettered line, not a weak one, and run the live trial again; or the
 interoperability work.
+
+### 2026-12-17 (evening): pushed, no release
+
+Blake: push. `main` pushed to https://github.com/blake365/xsection-extractor
+(689872d..03db011, 7 commits: this session's speed work, SIM-2832 drawn
+without colour management, rechecks started by memory, the kept Hough
+segments and display lists, the notes on the Hough search and on finding
+lines, and the window lines, off by default; no credential, local path or
+address in them). No tag, no release: v0.2.0 is still the latest. The full
+recheck has not been run since b96a37c.
