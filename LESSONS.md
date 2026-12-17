@@ -753,6 +753,12 @@
   cache had gone unanswered, and those maps' records predate the plate
   re-read. Measure a late step with what comes before it running as it
   will.
+- A line turned down at a good r was turned down for something else. Five
+  true window lines fit at r 0.87 to 0.95 and were taken for near misses
+  of the weak lines' r 0.9; four of them fit best 500 to 800 m along the
+  line, past the 10 mm a review allows at any r, and the fifth was lost to
+  the letter read. A looser r would have gained none (PLAN.md, 2026-12-17,
+  night). Read why each was turned down before saying what would let it in.
 - Measure an idea before building it. Eight vision questions draw their
   picture to find a reply already cached, which looked worth an index by
   place like the tiles' and the classifier's. Their pictures come to about
