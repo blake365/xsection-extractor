@@ -3210,6 +3210,7 @@
   ],
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
+  "colour_management": "off",
   "notes": "Oregon, newest first (2026-12-14). Pubs Warehouse files from the map's index page, the 4 with a sheet in them (sim2832_sheet1.pdf 57 x 45 in; sim2832_sheet2.pdf 41 x 26 in; sim2832_sheet3.pdf 44 x 38 in; sim2832_sheet4.pdf 50 x 36 in); left out as text: sim2832_pamphlet.pdf, 49 page(s) of 8 x 11 in. 1:24,000."
  },
  {

@@ -662,6 +662,34 @@
   time in 8 bits, took the median peak from 2.9 GB to 1.9 and the largest
   of the core set from 5.9 to 4.1. What is left is MuPDF's own, inside a
   render.
+- Read for use, not in case. Each plate is also looked at turned a quarter
+  turn either way, and each turned copy had its drawings read when it was
+  made; they are wanted only once a column of numbers on the copy fits an
+  axis, and on most copies none does. Read when first asked for
+  (`pdfgeom.DrawingsWhenAsked`), SIM-2860's check went from 629 s to 349
+  and I-2683's from 157 to 78.
+- Some time cannot be had back without moving results. The Hough transform
+  is a sixth of the slow maps' time, run again for each section on each
+  plate, and the runs cannot share work: OpenCV's probabilistic transform
+  takes a line's votes out of the accumulator only if the line is as long
+  as the least length asked for, so what it finds after its first line
+  depends on that length, and each section asks its own. One transform a
+  plate with the segments sorted afterwards would be quick and would not
+  be the same segments.
+- Measure an idea before building it. Eight vision questions draw their
+  picture to find a reply already cached, which looked worth an index by
+  place like the tiles' and the classifier's. Their pictures come to about
+  30 s over 58 maps, under one part in a hundred: the legend's render is
+  wanted for its boxes anyway. Not built.
+- A check's peak memory moves with what else the machine is doing:
+  SIM-2860 read 6.7 GB with eight other checks running and 11.5 GB with
+  one. Compare peaks only between runs made the same way, and leave room
+  when they decide how many checks run at once (`tools/recheck.py`, a
+  third again).
+- A map drawn in half a million paths is memory in PyMuPDF's own objects:
+  7.5 GB for SIM-2860's four plates as `get_drawings` gives them (a Python
+  object a point), then 3 GB more inside MuPDF for a render. Nothing short
+  of holding the paths another way would lower it.
 - **A scratch `BSGX_HOME` made by copying the database deletes the real
   records.** A check begins by deleting the files its map's `sections`
   rows name, and the rows hold whole paths. Runs in a scratch home with a
@@ -1081,7 +1109,9 @@
   management off (`pymupdf.TOOLS.set_icc(False)`) each of its four sheets
   draws in 2 s. Off for every map is not the answer: 12 of the core set's
   51 maps then draw differently. Python's alarm does not interrupt it
-  either; only the recheck's limit on the whole process does.
+  either; only the recheck's limit on the whole process does. It is off
+  for that map alone, by its entry in `sources/sheets.json`
+  (`"colour_management": "off"`, `sources.colour_managed`).
 - A check that was stopped twice can still be a check that finishes. PP 152
   was stopped at 45 minutes on its first run and at the recheck of every
   map; alone, with its vision replies cached, it ends in 27. Time a slow

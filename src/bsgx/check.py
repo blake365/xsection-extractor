@@ -57,11 +57,11 @@ from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, g
                      to_nad83)
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
-from .pdfgeom import text_blocks  # noqa: E402
+from .pdfgeom import DrawingsWhenAsked, text_blocks  # noqa: E402
 from .raster import TooLarge, content_face, merge_words, ocr_words, render  # noqa: E402
 from .section import (_overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
                       trace_label_pairs, trim_section)
-from .sources import sheet_files, text_files  # noqa: E402
+from .sources import colour_managed, sheet_files, text_files  # noqa: E402
 from .maptext import text_legend  # noqa: E402
 
 # Tolerances are in millimetres on the map, so they scale with the map: a
@@ -412,7 +412,7 @@ def rotated_plate(pl: Plate, deg: int) -> Plate:
     page.show_pdf_page(page.rect, src.parent, src.number, rotate=deg)
     words = [tuple(w[:5]) for w in page.get_text("words")]
     rp = Plate(pl.pdf, pl.sha, pl.member, page, pl.prof | {"rotation": deg}, words,
-               page_drawings(page) if pl.drawings is not None else None, scale=pl.scale,
+               DrawingsWhenAsked(page) if pl.drawings is not None else None, scale=pl.scale,
                rotation=deg, src_number=pl.number, parent=pl)
     rp._doc = doc
     if pl.prof["kind"] != "vector":
@@ -450,11 +450,15 @@ def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = N
     looking for the map face at the size it must be, across scale factors.
     """
     plates = []
-    for pdf, sha, member in sheet_files(conn, ngmdb_id):
+    files = sheet_files(conn, ngmdb_id)
+    unmanaged = not colour_managed(ngmdb_id)
+    if unmanaged:
+        log("its sheets are drawn without colour management (sources/sheets.json)")
+    for pdf, sha, member in files:
         doc = pymupdf.open(pdf)
         for pno in plate_mod.plate_pages(doc):
             page = doc[pno]
-            prof = plate_mod.profile(page)
+            prof = plate_mod.profile(page) | ({"colour_management": "off"} if unmanaged else {})
             pl = Plate(pdf, sha, member, page, prof, [tuple(w[:5]) for w in page.get_text("words")],
                        page_drawings(page) if prof["kind"] != "raster" else None)
             if prof["kind"] != "vector":

@@ -94,7 +94,7 @@ found.
 | SIM-3528 (2024), Scoggins Dam, Henry Hagg Lake and Scoggins Valley, 1:12,000 | 4 | All four fail, the sections' tops 100 to 700 ft under the ground and 130 to 800 m along. The sections (sheet 4) are of the Option 3 dam site, and their lines are on sheet 3, a detail map of the site; sheet 3 was fitted to the publication's 1:12,000 bounds by its edges and the sections read at 1:12,000. 99% of each named. |
 | OF-2009-1172 (2009), Carlton quadrangle, 1:24,000 | 1 | A fails at the end of the search (r 0.50), on a line between letters the vision model read. The section is drawn at true scale (VE 1.0) to 6,000 ft deep, so its surface has 1,000 ft of relief in 16 km. |
 | OF-2009-1186 (2009), Buxton quadrangle, 1:24,000 | 1 | **A and B pass** (r 0.994 and 0.996), lines read as strokes, all or nearly all named. |
-| SIM-2832 (2008), Mount Mazama and Crater Lake caldera, 1:24,000 | 4 | **Stopped at 45 minutes; nothing recorded.** Four sheets, 208 MB, the largest 57 x 45 in. The log holds only the stop line, so what the check was doing is not known. |
+| SIM-2832 (2008), Mount Mazama and Crater Lake caldera, 1:24,000 | 4 | **Stopped at 45 minutes; nothing recorded.** Four sheets, 208 MB, the largest 57 x 45 in. The log holds only the stop line, so what the check was doing is not known. *2026-12-16: it was in MuPDF's colour management, on its first render; drawn without it (`"colour_management": "off"` in `sources/sheets.json`) the check ends in 4 minutes and finds no section. Rightly: sheet 4, which NGMDB lists as cross sections, is eleven panoramas of the caldera walls drawn from photographs (A to K, located on an index map), not sections along lines.* |
 | SIM-3017 (2008), Camas quadrangle, 1:24,000 | 1 | **A and B pass** (r 0.990 and 0.999), 99% named. |
 | I-2683 (2004), Bend 30 x 60 minute, 1:100,000 | 2 | Both on lines between letters the vision model read, and both far along: B a review 490 m along (r 0.993, RMSE 267 ft), A a fail at the end of the search, 800 m. Drawn at true scale, so 267 ft is under a millimetre of drawing. Named in full from a legend of 146 units. 21 minutes. |
 | SIM-2834 (2004), Saint Helens quadrangle, 1:24,000 | 1 | A and B are reviews: A placed (r 0.997, RMSE 9 ft) with 50% named; B named 78% on low relief (115 ft). |
@@ -232,7 +232,8 @@ Roughly in order of the sections each costs.
 - **Drawings with no letter dropped**: OF-2000-376, WSP 1610-B (batches 2
   and 9). *Again.*
 - **Checks whose time is not accounted for**: SIM-2832 stopped at 45
-  minutes, and `tools/recheck.py` keeps only the stop line in its log;
+  minutes, and `tools/recheck.py` keeps only the stop line in its log
+  (*found 2026-12-16: one render that does not end; see its row above*);
   Folio 218 took 31 minutes for one strip with an eleven-line log
   (batches 1 and 10).
 - **pubs.usgs.gov 502s** stop a map being added; `add` leaves it for the

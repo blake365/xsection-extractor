@@ -104,7 +104,11 @@ For a change that can move a result, run `tools/recheck.py --core --ids
 included, and lists each section whose status, fit, polygons, named area,
 faults or map offset moved. No change means no line. The core set
 (`sources/recheck_core.json`) is 51 maps that between them go through every
-way the pipeline reads a plate, with a pass or a review on each; rechecking
+way the pipeline reads a plate, with a pass or a review on each. Checks are
+started by memory, not by a fixed number: each map's peak at its last check
+is on record (`cache/recheck/usage.json`) and a map starts when it fits in
+`--memory` (three fifths of the machine's), up to `--workers` at once; a map
+with no peak on record counts as a fifth of it. Rechecking
 every map after every change stopped being possible at 160 maps (Blake,
 2026-12-09). Every map is rechecked before a release is rebuilt if a change
 that can move a result has gone in since the last full recheck; that is
@@ -252,6 +256,8 @@ numbers. Look at the plot.
   it), `out/` (records + plots).
 - In the repo, curated: `areas/<slug>.json` (area bboxes), `sources/sheets.json`
   (sheet download URLs with publisher and licence, verified in code on fetch;
+  `"colour_management": "off"` has a map's sheets drawn without MuPDF's
+  colour management, for one whose render never ends with it: SIM-2832;
   `text` is the pamphlet published with the plates, fetched to
   `sheets/<id>/text/` and the `texts` table, never searched for sections,
   and read for its description of map units when no plate has a legend:

@@ -1086,3 +1086,59 @@ LESSONS.md says how to make a scratch home that cannot do this.
 
 Next, Blake's: the full recheck (re-read on, `RECHECK_MINUTES=90`), now
 with twelve changes since b96a37c, this one moving nothing.
+
+### 2026-12-16 (night, last, later): the rest of what the profiles found
+
+Blake: go on with the other things found. Four were left; two are built,
+two were measured and left alone.
+
+- **SIM-2832 (Crater Lake) is checked, for the first time.** Its entry in
+  `sources/sheets.json` says `"colour_management": "off"`, and its sheets
+  are drawn without MuPDF's colour management (`sources.colour_managed`,
+  set wherever a map's sheets are opened; its plates' records say so).
+  The check ends in 4 minutes. It finds no section, and that is right:
+  sheet 4, which NGMDB lists as cross sections, is eleven panoramas of the
+  caldera walls drawn from photographs, not sections along lines; the
+  decision model calls the sheet sections and the vision model boxes none.
+  Every other map is drawn as before.
+- **Turned copies' drawings are read when asked for**
+  (`pdfgeom.DrawingsWhenAsked`), not when the copy is made: SIM-2860 629 s
+  to 349, I-2683 157 to 78, the same records. A page with no image in its
+  text reading is read once, not twice (`pdfgeom.text_blocks`).
+- **Rechecks start checks by memory** (`tools/recheck.py`): each map's
+  peak and processor time at its last check are kept
+  (`cache/recheck/usage.json`), a map starts when its peak and a third
+  again fits in `--memory` (three fifths of the machine's, 14 GB here), up
+  to `--workers` at once (8), and a map with no peak on record counts as a
+  fifth of the memory, which is five at a time as before. On this machine
+  that is no faster: the core set's peaks, with their margin, come to 5.3
+  at once. What it buys is that SIM-2860, at 11.7 GB, no longer starts
+  beside four others. The peaks of the core set and of seven slow maps are
+  on record.
+- **Not built: an index by place for the other vision questions.** Their
+  pictures come to about 30 s over 58 maps.
+- **Not built: anything for the Hough transform**, a sixth of the slow
+  maps' time. Its runs cannot share work and give the same segments
+  (LESSONS.md, Speed). One transform a plate would move lines, and is
+  Blake's to weigh against about 450 s over the seven slow maps.
+- **SIM-2860's 11.7 GB** is PyMuPDF's own objects for half a million
+  paths, 7.5 GB for its four plates, and 3 GB inside MuPDF at a render.
+  Left.
+
+Checked in scratch homes whose databases name no real file: the core
+set's 51 maps, every field the same as the real records; SIM-2860 and
+I-2683 the same as before the change. Then `tools/recheck.py --core --ids
+85260` with the models on: 0 of 141 sections changed, 4.2 min, SIM-2832
+251 s of it.
+
+The first run of the new scheduling had a mistake of mine in it: it
+started, for each place in the queue, the map after the one it meant to,
+so SIM-2832 was never started and the run ended on an error with no
+report. The 51 checks it did run wrote the same records as before (all
+compared). Fixed, tried on three small maps and on a time limit, and run
+again.
+
+Next, Blake's: the full recheck, `RECHECK_MINUTES=90 uv run python
+tools/recheck.py` with the decision model's two variables set. Its first
+run has peaks on record for 59 of the 402 maps, so most start five at a
+time; the second starts them by what the first measured.

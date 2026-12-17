@@ -29,13 +29,19 @@ is kept with the run's logs (`cache/recheck/<time>/changes.txt`), with the
 records as they were before (`before.json`).
 
 Each check uses one core, and from under 1 GB to 4 GB at its peak (half the
-core set under 1.9 GB; the largest sheets more: SIM-2860 6.7 GB). Measured
-on 28 maps with the default 5 workers: 6.3 min against 33 min one after
-another, and the same records to the last field. Memory is what limits the
-workers, not cores: the core set's five largest checks together are 19 GB
-(27 GB before 2026-12-16, when 5 was chosen). Vision calls are capped
-across processes (BSGX_VISION_SLOTS, default 6), so a run on maps the model
-hasn't seen is slower, not riskier.
+core set under 1.9 GB; the largest sheets more: SIM-2860 11 GB). Measured
+on 28 maps five at a time: 6.3 min against 33 min one after another, and
+the same records to the last field. Memory is what limits how many run at
+once, not cores, so checks are started by memory: each map's peak at its
+last check is kept (`cache/recheck/usage.json`, with the processor time it
+took, which a first run's wait on the vision model is not part of), and a
+map is started when its peak and a third again fits in what is left of
+`--memory` (three fifths of the machine's, unless given), up to `--workers`
+at once. A map not checked before counts as a fifth of the memory: five at
+a time, as it always was. Maps start in order, slowest first, and one that
+does not fit yet holds back those after it. Vision calls are capped across
+processes (BSGX_VISION_SLOTS, default 6), so a run on maps the model hasn't
+seen is slower, not riskier.
 
 Logs go to ~/bsg-cross/cache/recheck/<time>/<id>.log.
 """
@@ -48,7 +54,7 @@ import shutil
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 from shapely.geometry import Polygon
@@ -159,30 +165,50 @@ def snapshot(conn, ids: list[int]) -> dict[str, dict]:
 
 
 MINUTES = float(os.environ.get("RECHECK_MINUTES", "45"))    # for one map's check
+MACHINE_GB = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 2**30
+MEMORY_MARGIN = 1.3     # a map's peak moves from run to run, and with what else the machine is doing
 
 
-def run_one(ngmdb_id: int, log_dir: Path) -> tuple[int, float, int]:
+MAXRSS_GB = 2**30 if sys.platform == "darwin" else 2**20      # ru_maxrss is bytes on macOS, kilobytes on Linux
+
+
+def run_one(ngmdb_id: int, log_dir: Path) -> tuple[int, float, int, float, float]:
     """One map's check, stopped after MINUTES: Bulletin 944-C ran 97 minutes
     with nothing in its log and held a state's run until that was stopped
     too. The longest check that did finish took 50 (Bulletin 1055-H, 47
-    plates, five fails)."""
+    plates, five fails). Returns the map, the seconds it took, its exit
+    code, the processor seconds it and its children used, and its peak
+    memory in GB (the process is waited for with `os.wait4`, which says)."""
     start = time.time()
     exe = shutil.which("bsgx")
     cmd = [exe, "check", "--id", str(ngmdb_id)] if exe else ["uv", "run", "bsgx", "check", "--id", str(ngmdb_id)]
     with open(log_dir / f"{ngmdb_id}.log", "w") as log:
-        try:
-            code = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, timeout=MINUTES * 60).returncode
-        except subprocess.TimeoutExpired:
-            log.write(f"\nstopped after {MINUTES:.0f} minutes; nothing is recorded for this map\n")
-            code = 124
-    return ngmdb_id, time.time() - start, code
+        proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
+        while True:
+            pid, status, used = os.wait4(proc.pid, os.WNOHANG)
+            if pid:
+                code = os.waitstatus_to_exitcode(status)
+                break
+            if time.time() - start > MINUTES * 60:
+                proc.kill()
+                _, _, used = os.wait4(proc.pid, 0)
+                log.write(f"\nstopped after {MINUTES:.0f} minutes; nothing is recorded for this map\n")
+                code = 124
+                break
+            time.sleep(0.5)
+        proc.returncode = code      # it has been waited for: nothing is left for Popen to collect
+    return ngmdb_id, time.time() - start, code, used.ru_utime + used.ru_stime, used.ru_maxrss / MAXRSS_GB
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--ids", type=int, nargs="*", help="NGMDB ids (default: every map with sections)")
     ap.add_argument("--area", help="only maps of this area")
-    ap.add_argument("--workers", type=int, default=5, help="checks at once (1-5 GB each; default 5)")
+    ap.add_argument("--workers", type=int, default=max(1, min(8, (os.cpu_count() or 6) - 4)),
+                    help="the most checks at once, memory allowing (default: 8, or four fewer than the cores)")
+    ap.add_argument("--memory", type=float, default=round(0.6 * MACHINE_GB, 1),
+                    help="GB the checks running at once may use between them, by each map's peak at its last "
+                         "check (default: three fifths of the machine's)")
     ap.add_argument("--core", action="store_true", help="the core set (sources/recheck_core.json), with --ids added to it")
     ap.add_argument("--pick-core", action="store_true", help="choose the core set again and stop")
     args = ap.parse_args()
@@ -211,24 +237,46 @@ def main() -> None:
     last = json.loads(times_path.read_text()) if times_path.exists() else {}
     ids.sort(key=lambda i: -last.get(str(i), 1e9))
 
+    # What each map's last check used: its peak memory decides how many run at once.
+    usage_path = CACHE_DIR / "recheck" / "usage.json"
+    usage = json.loads(usage_path.read_text()) if usage_path.exists() else {}
+
+    def needs(i: int) -> float:
+        known = usage.get(str(i), {}).get("peak_gb")
+        return min(args.memory, MEMORY_MARGIN * known) if known else args.memory / 5
+
     before = snapshot(conn, ids)
     log_dir = CACHE_DIR / "recheck" / time.strftime("%Y%m%d-%H%M%S")
     log_dir.mkdir(parents=True, exist_ok=True)
-    print(f"{len(ids)} map(s), {args.workers} at a time; logs in {log_dir}")
+    print(f"{len(ids)} map(s), up to {args.workers} at a time in {args.memory:.0f} GB "
+          f"({sum(str(i) in usage for i in ids)} with a peak on record); logs in {log_dir}")
     start = time.time()
     failed, limited, unanswered = [], [], 0
+    waiting, running, most = list(ids), {}, 0.0
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        for done in as_completed([pool.submit(run_one, i, log_dir) for i in ids]):
-            ngmdb_id, secs, code = done.result()
-            last[str(ngmdb_id)] = round(secs, 1)
-            text = (log_dir / f"{ngmdb_id}.log").read_text()
-            if code != 0 or "Traceback" in text:
-                failed.append(ngmdb_id)
-            if re.search(r"^vision usage limit", text, re.M):   # the message itself, not a traceback quoting it
-                limited.append(ngmdb_id)
-            unanswered += sum(int(n) for n in re.findall(r"^(\d+) vision call\(s\) got no reply", text, re.M))
-            print(f"  {ngmdb_id}: {secs:.0f} s" + ("  FAILED, see its log" if ngmdb_id in failed else ""), flush=True)
+        while waiting or running:
+            # in order: a map that does not fit yet holds back those after it, so none is left to the end
+            while waiting and len(running) < args.workers and (
+                    not running or sum(running.values()) + needs(waiting[0]) <= args.memory):
+                ngmdb_id = waiting.pop(0)
+                running[pool.submit(run_one, ngmdb_id, log_dir)] = needs(ngmdb_id)
+            for done in wait(running, return_when=FIRST_COMPLETED)[0]:
+                del running[done]
+                ngmdb_id, secs, code, cpu, peak = done.result()
+                last[str(ngmdb_id)] = round(secs, 1)
+                if code == 0:       # a check that was stopped says nothing of what the whole of it takes
+                    usage[str(ngmdb_id)] = {"cpu_s": round(cpu, 1), "peak_gb": round(peak, 2)}
+                most = max(most, peak)
+                text = (log_dir / f"{ngmdb_id}.log").read_text()
+                if code != 0 or "Traceback" in text:
+                    failed.append(ngmdb_id)
+                if re.search(r"^vision usage limit", text, re.M):   # the message itself, not a traceback quoting it
+                    limited.append(ngmdb_id)
+                unanswered += sum(int(n) for n in re.findall(r"^(\d+) vision call\(s\) got no reply", text, re.M))
+                print(f"  {ngmdb_id}: {secs:.0f} s, {peak:.1f} GB" +
+                      ("  FAILED, see its log" if ngmdb_id in failed else ""), flush=True)
     times_path.write_text(json.dumps(last, indent=1))
+    usage_path.write_text(json.dumps(usage, indent=1))
     wall = time.time() - start
 
     after = snapshot(db.connect(), ids)
@@ -254,7 +302,7 @@ def main() -> None:
         counts[v["status"]] = counts.get(v["status"], 0) + 1
     print(f"\n{changed} section(s) changed of {len(after)}; " +
           ", ".join(f"{k}: {v}" for k, v in sorted(counts.items(), key=lambda kv: str(kv[0]))) +
-          f"; {wall / 60:.1f} min")
+          f"; {wall / 60:.1f} min, the largest check {most:.1f} GB")
     if unanswered:
         print(f"{unanswered} vision call(s) got no reply; they are asked again on the next run")
     if limited:

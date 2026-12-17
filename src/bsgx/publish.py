@@ -43,6 +43,7 @@ def _page(conn: sqlite3.Connection, rec: dict) -> pymupdf.Page:
     rescaled, then turned if the section was found on a rotated copy (the same
     steps, in the same order, as check.load_plates and check.rotated_plate)."""
     row = conn.execute("SELECT path FROM sheets WHERE sha256 = ?", (rec["sheet_sha256"],)).fetchone()
+    pymupdf.TOOLS.set_icc(rec.get("plate", {}).get("colour_management") != "off")      # sources.colour_managed
     src = pymupdf.open(row["path"])[rec["page"]]
     page, keep = src, [src]
     k = rec.get("plate", {}).get("page_scale")

@@ -13,6 +13,7 @@ import zipfile
 from pathlib import Path
 
 import httpx
+import pymupdf
 
 from .config import REPO_ROOT, SHEET_SOURCES, SHEETS_DIR
 
@@ -25,6 +26,23 @@ def load_sources() -> list[dict]:
 
 def source_for(ngmdb_id: int) -> dict | None:
     return next((s for s in load_sources() if s["ngmdb_id"] == ngmdb_id), None)
+
+
+def colour_managed(ngmdb_id: int) -> bool:
+    """Whether a map's sheets are drawn with MuPDF's colour management, and
+    the switch set that way for this process: on, unless its entry in
+    sources/sheets.json says `"colour_management": "off"`.
+
+    SIM-2832 (Crater Lake) says so. Drawn with it, one page of that map does
+    not end: MuPDF sits in lcms2 building tone curves, at 20 MB of memory,
+    and the map was stopped at 45 minutes at every check for want of its
+    first picture. Without it each of its four sheets draws in seconds. It
+    is not off for every map: 12 of the core set's 51 maps then draw in
+    other colours (2026-12-16), and colours name units. Called wherever a
+    map's sheets are opened (`sheet_files`); records say so on their plate."""
+    managed = (source_for(ngmdb_id) or {}).get("colour_management") != "off"
+    pymupdf.TOOLS.set_icc(managed)
+    return managed
 
 
 def sync_inventory(conn: sqlite3.Connection, ngmdb_id: int) -> None:
@@ -176,4 +194,5 @@ def sheet_files(conn: sqlite3.Connection, ngmdb_id: int) -> list[tuple[Path, str
     ).fetchall()
     if not rows:
         raise SystemExit(f"no sheet fetched for NGMDB {ngmdb_id}; run `bsgx fetch --id {ngmdb_id}`")
+    colour_managed(ngmdb_id)
     return [(Path(r["path"]), r["sha256"], r["member"]) for r in rows]

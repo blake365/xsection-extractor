@@ -1,6 +1,7 @@
 """Turn PyMuPDF drawing paths into shapely geometry (PDF points, y grows downward)."""
 
 import re
+from collections.abc import Sequence
 
 import pymupdf
 from shapely.geometry import LineString, Polygon
@@ -27,6 +28,29 @@ def drawings(page: pymupdf.Page) -> list:
     return _DRAWINGS[key]
 
 
+class DrawingsWhenAsked(Sequence):
+    """A page's drawings (`drawings(page)`), read when first looked at.
+
+    For the copies of each plate turned a quarter turn either way, on which
+    sections drawn up the page are looked for: their drawings are wanted only
+    once a number column on the copy has fitted an axis, and on most copies
+    none does. Read up front for every copy, a map drawn in half a million
+    paths (SIM-2860) held its four plates' paths three times over, 12 GB
+    where the plates as printed are 7.5, and spent minutes reading them."""
+
+    def __init__(self, page: pymupdf.Page):
+        self.page = page
+
+    def __len__(self) -> int:
+        return len(drawings(self.page))
+
+    def __getitem__(self, i):
+        return drawings(self.page)[i]
+
+    def __iter__(self):
+        return iter(drawings(self.page))
+
+
 _NOT_TEXT = re.compile(r"^<(?:image|/?block)\b[^\n]*\n", re.M)
 
 
@@ -51,9 +75,10 @@ def text_blocks(page: pymupdf.Page, kind: str = "dict", clip=None, flags: int | 
     if clip is not None:
         clip = pymupdf.Rect(clip)
     read = page.get_textpage(clip=clip, flags=flags)
-    if flags & pymupdf.TEXT_PRESERVE_IMAGES:
+    listed = read.extractXML() if flags & pymupdf.TEXT_PRESERVE_IMAGES else ""
+    if "<image" in listed:      # with no image in the reading there is nothing to leave out
         bare = page.get_textpage(clip=clip, flags=flags & ~pymupdf.TEXT_PRESERVE_IMAGES)
-        if _NOT_TEXT.sub("", read.extractXML()) == _NOT_TEXT.sub("", bare.extractXML()):
+        if _NOT_TEXT.sub("", listed) == _NOT_TEXT.sub("", bare.extractXML()):
             read = bare
     return [b for b in page.get_text(kind, clip=clip, textpage=read)["blocks"] if b["type"] == 0]
 
