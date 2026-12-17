@@ -1275,3 +1275,94 @@ unless asked for: its first three lines of the section's length offered
 to the ground under the rule for a line known only by its length, tried in
 a scratch home on the maps with sections with no line, counting lines
 gained and wrong lines passed.
+
+### 2026-12-17 (afternoon): window lines, built and measured; off by default
+
+Blake: go ahead with both proposed steps, the scoring kept as a tool and
+the finder as a step. Both built; the step is off unless asked for
+(`BSGX_WINDOW_LINES=on`).
+
+- **`tools/line_finders.py`** scores ways of finding a straight section
+  line against two sets: the lines found by eye on 2026-12-15, now in the
+  repo as `sources/lines_by_eye.json` (159 with ends, by sheet hash), and
+  the 389 straight lines the ground has confirmed. Asked at the drawing's
+  length, as the pipeline asks:
+
+  | | first | first three | first twelve |
+  |---|---|---|---|
+  | By eye, sections still with no line (48): length search | 1 | 2 | 6 |
+  | ... window lines | 7 | 18 | 22 |
+  | Confirmed by the ground (389): length search | 70 | 110 | 129 |
+  | ... window lines | 156 | 206 | 236 |
+
+- **`linefind.window_lines`**: the tracer's thin ink at 150 dpi, the
+  standard Hough transform once a plate at a sixteenth of a degree, and
+  along its strongest lines a window of the length wanted scored for being
+  on ink, thin and stopping at both ends; each window's ends then moved to
+  where its line's ink starts and stops (on the confirmed lines, ends
+  within 10 mm of the true ones 98 of 206 times before, 139 after).
+- **The step** (`check._window_line`): for a section still with no line,
+  or whose line the ground turned down, the best three window lines over
+  the map plates, one after another. One is taken where the ground takes
+  it as it takes a line known by its length (WEAK_LINES), and the vision
+  model, reading both ends close up, finds the section's letter or its
+  partner at one of them (`_window_lettered`). Not for a section whose
+  drawing marks bends. Records keep every window tried (`window_lines`:
+  plate, ends, score, fit, letters read) and the reasons each was turned
+  down.
+
+Measured, in scratch homes whose databases name no real file:
+
+- A first trial on cached readings over the 107 maps with sections with
+  no line gave 9 lines, 3 of them wrong: two township lines in PP 495-C on
+  flat ground (one a review), and a straight line for I-2683's B, which is
+  bent. The ground alone lets wrong lines in; hence the letter read and the
+  bend rule.
+- The live trial (vision model and classifier asked, the plate re-read
+  off) over the 84 maps where windows were tried: 668 window lines tried
+  for 196 sections; the ground took 8; the letter read turned down 3 (PP
+  495-C's G and M, no letter at either end, and Bulletin 804's E, a true
+  line by the eye pass, no letter read); the bend rule 1 (I-2683's B).
+  **4 lines gained, all right**: PP 292's D (a pass, D and D′ read at its
+  ends) and E (E and E′), Bulletin 803's F and H (pair-lettered, F–G and
+  H–I; both on the eye pass's lines). 869 vision calls in all, most of
+  them other steps' first questions on maps whose records predate them.
+- With the re-read on, as a recheck runs, PP 292's D and E get their lines
+  from their letters before the window step is reached; the step's own
+  gain on these maps is then about 2.
+- Off, nothing moves: `tools/recheck.py --core`, 0 of 141.
+
+**Where the rest are lost.** Of the eye pass's straight lines whose
+sections were in the live trial (78), the true line was among the windows
+tried for 15: 3 gained, 12 turned down. Five of the twelve fit at r 0.87
+to 0.95 (PP 349-A's E 0.945, OF-70-333's C 0.927 and F 0.87, Bulletin
+804's E 0.905, its letters not read, and I 0.887); the rest from 0.11 to
+0.78 (Bulletin 877's B and D, Bulletin 804's G and M, I-680's C, Bulletin
+1081-E's C, OF-98-494's A). For 57 it was not among the three tried. So finding is
+no longer the only loss: a true line found by its length alone must pass
+as a weak line (a pass, or a review at r 0.9), and many fit nearly as
+well and no better. A line whose letter is read at its end is no longer
+known by its length alone, and could be judged as lettered lines are.
+
+Found and not fixed:
+
+- **A check's memory is its footprint, not its resident size.** I-589
+  alone: 10.5 GB resident, 14.3 GB of footprint (it read 6 GB with five
+  checks running, under compression). Before this session's speed work:
+  24.8 GB and 1,426 s; now 14.3 GB and 386 s. The window step adds
+  nothing to it (14.6 GB on, 14.9 off). `tools/recheck.py` records peaks
+  as resident size, which understates what a busy machine needs; reading
+  the child's lifetime peak footprint (`proc_pid_rusage`) would not.
+- **games-1 cannot share rechecks as things are** (LESSONS.md): it draws
+  14 of the core set's 96 plates differently by a level here and there,
+  and cached readings are keyed by the bytes of what the model was shown.
+  Set up and verified for read-only work (the scoring tool). Proposed to
+  Blake: readings found by where a picture was cut, records that say what
+  kind of machine made them, and rechecks that compare like with like;
+  the window lines finished first, at his word.
+
+Next, Blake's to choose: window lines on by default as they are (about 2
+lines more per recheck of these maps, at about 1 s a plate and a few
+vision calls); or first judge a window line with its letter read at an end
+as a lettered line, not a weak one, and run the live trial again; or the
+interoperability work.

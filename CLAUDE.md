@@ -86,6 +86,7 @@ uv run python tools/state.py run WA --batches 3   # add five, check them, and ag
 uv run python tools/state.py look 20846 23518 # one picture of those maps' check plots and one of their plates
 uv run python tools/examples.py              # the README's example sections from a built release, drawn with their symbols
 uv run python tools/polygon_benchmark.py     # score the scan path's polygons against vector sections (VECTORIZING.md)
+uv run python tools/line_finders.py          # score the ways of finding a straight section line against lines whose place is known
 uv run python tools/line_offsets.py          # where the along-line offsets come from: one shift per map, line length, bias
 uv run python tools/map_match.py             # what the map says about where each section lies along its line
 uv run python tools/name_check.py            # unit names against the legend's colours and the map: names to look at
@@ -267,6 +268,9 @@ numbers. Look at the plot.
   `sources/inventory.json` (NGMDB's catalogue row of every map with a sheet,
   so a clone can check one without `inventory`; `fetch` adds new maps' rows
   to it and fills a database that lacks a row from it),
+  `sources/lines_by_eye.json` (section lines found by eye on the plates for
+  sections that had none, 2026-12-15: plate, page and ends; what
+  `tools/line_finders.py` scores finders on),
   `sources/unavailable.json` (maps we looked for and found no usable open
   file of: the list to download by hand), `sources/recheck_core.json` (the
   core set for rechecks; `tools/recheck.py --pick-core` writes it),
@@ -297,7 +301,15 @@ numbers. Look at the plot.
    (BEND IN SECTION, set sideways and read by OCR turned: `check.bend_marks`),
    its line is looked for as legs of the lengths the marks give, from its
    letters on the map (`vtrace.bent_line`), in place of a straight line or of
-   a bent one less on ink.
+   a bent one less on ink. With `BSGX_WINDOW_LINES=on` (off by default), a
+   section still with no line, or whose line the ground turned down, is
+   offered the best three straight lines of its length that stop at both
+   ends (`linefind.window_lines`: the plate's thin ink, the standard Hough
+   transform once a plate, a window of the length slid along its strongest
+   lines), one after another; one is taken only where the ground takes it
+   as it takes a line known by its length and the vision model, reading its
+   ends close up, finds the section's letter at one of them
+   (`check._window_lettered`; method `line_window`).
 4. `georef.py`: NGMDB bounds snapped to the 7.5′ grid for quads; map-face
    corners by a cascade (geology fills → strokes → dark pixel runs →
    `raster.content_face`), all constrained by the size the map *should* be;

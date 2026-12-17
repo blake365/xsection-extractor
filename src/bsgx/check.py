@@ -39,6 +39,7 @@ from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, rectify,
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
+from . import linefind  # noqa: E402
 from . import caches, classify, geology, mapmatch, namecheck, review  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
@@ -849,6 +850,7 @@ def _unplaceable(conn: sqlite3.Connection, ngmdb_id: int, m, plates_tried: list[
 # a line between OCR letters failed 31 times in 31; the fails were sections
 # with a wrong line, where "no line" is the truth and tells a reviewer so.
 WEAK_LINES = {"line_length": "the one straight line of its length on the map",
+              "line_window": "a straight line of its length that stops at both ends",
               "margin_letters": "a line from its one letter read to a margin letter",
               "labels": "a straight line between two letters read by OCR",
               "clef_line": "the straight line of its length the decision model took for its line",
@@ -866,6 +868,105 @@ def _vision_method(ev: dict) -> str:
     return f"vision_same_{kind}" if ev.get("same_prime") else f"vision_{kind}"
 
 
+def _drop_windows(s: dict) -> None:
+    """The window search's working keys, not for a record (its tries are, as `window_lines`)."""
+    for k in ("_windows", "_windows_only", "_whys"):
+        s.pop(k, None)
+
+
+def _window_line(s: dict, printed: list, Lp_of, found: list, barred: frozenset, letter: str, log) -> tuple | None:
+    """The next straight line of the section's length that stops at both
+    ends (linefind.window_lines), as a trace (plate, points, method,
+    evidence), or None where none is left. The best `linefind.TRIED` of
+    them over the map plates are found once a section, and offered to the
+    ground one after another (`_try_next_window`): a line known by its
+    length alone, kept only where the ground says so (WEAK_LINES).
+
+    Not for a section whose drawing marks bends (BEND IN SECTION): its line
+    is not straight, and a straight line of its length from its first
+    letter passed the ground and the letter read as I-2683's B (2026-12-17)."""
+    if s.get("bends") or s.get("bends_tried"):
+        return None
+    if "_windows" not in s:
+        got = []
+        for cand in printed:
+            if _no_map(cand):
+                continue
+            for w in linefind.window_lines(cand.page, Lp_of(cand), printed_frames(found, cand), n=linefind.TRIED):
+                got.append((w["score"], cand, w))
+        got.sort(key=lambda g: -g[0])
+        s["_windows"] = [(cand, w) for _, cand, w in got[:linefind.TRIED]]
+        s["window_lines"] = []
+        if s["_windows"]:
+            scores = ", ".join(f"{w['score']:.2f}" for _, w in s["_windows"])
+            log(f"  {letter}: {len(s['_windows'])} straight line(s) of its length that stop at both ends, "
+                f"to be tried against the ground (scores {scores})")
+    s["_windows"] = [(c, w) for c, w in s["_windows"] if id(c) not in barred]
+    if not s["_windows"]:
+        return None
+    cand, w = s["_windows"].pop(0)
+    k = len(s["window_lines"]) + 1
+    s["window_lines"].append({"plate": cand.name, "points": [[round(x, 1), round(y, 1)] for x, y in w["ends"]],
+                              "score": w["score"], "cover": w["cover"]})
+    log(f"  {letter}: line {k} of its length that stops at both ends, on {cand.name} "
+        f"(score {w['score']:.2f}, {w['cover']:.2f} on ink)")
+    return cand, [list(e) for e in w["ends"]], "line_window", {
+        "score": w["score"], "cover": w["cover"], "tried": k, "length_vs_section": round(w["length_pt"] / Lp_of(cand), 3),
+        "ends": [[round(x, 1), round(y, 1)] for x, y in w["ends"]]}
+
+
+WINDOW_LETTER_HALF_IN = 0.6   # the square read close up round each end of a window line, this far either side
+WINDOW_LETTER_OFF_IN = 0.35   # a letter this near the line, across it (vtrace.CLOSE_OFF_IN) ...
+WINDOW_LETTER_ALONG_IN = (-0.6, 0.9)   # ... and from this far inside its end to this far past it
+
+
+def _window_lettered(pl: "Plate", ev: dict, letter: str, partner: str | None) -> bool:
+    """Whether the section's letter (or its partner on a map lettered in
+    pairs) is read close up at either end of a window line the ground has
+    accepted (vtrace.letters_close, the vision model asked openly what
+    single letters it sees). The letters read at each end go into the
+    evidence (`letters_at_ends`).
+
+    The ground alone lets wrong lines in: in the trial of 2026-12-17 a
+    township line on flat ground in Wyoming passed as PP 495-C's G (r 0.93
+    on 400 m of relief over 60 km), and a straight line from B to a point
+    on no line as I-2683's bent B. Lines found by length alone have no word
+    on them; a letter at an end is one."""
+    from .vtrace import letters_close
+
+    want = {letter} | ({partner} if partner else set())
+    a, b = (np.asarray(e, float) for e in ev["ends"])
+    L = float(np.hypot(*(b - a)))
+    u = (b - a) / max(L, 1e-9)
+    seen = []
+    for end, sign in ((a, -1.0), (b, 1.0)):
+        got = []
+        for lb in letters_close(pl.page, (float(end[0]), float(end[1])), WINDOW_LETTER_HALF_IN):
+            v = np.array([lb["x"], lb["y"]]) - end
+            off, along = abs(float(u[0] * v[1] - u[1] * v[0])), sign * float(u @ v)
+            if off <= WINDOW_LETTER_OFF_IN * IN and \
+                    WINDOW_LETTER_ALONG_IN[0] * IN <= along <= WINDOW_LETTER_ALONG_IN[1] * IN:
+                got.append(lb["letter"] + ("′" if lb["prime"] else ""))
+        seen.append(got)
+    ev["letters_at_ends"] = seen
+    return any(t.rstrip("′") in want for end in seen for t in end)
+
+
+def _try_next_window(s: dict, tmethod: str, why: str, metrics: dict | None) -> bool:
+    """After a line was turned down: whether a straight line of its length
+    that stops at both ends is still to be tried (`_window_line`). The
+    reasons each line was turned down are kept for the record."""
+    s.setdefault("_whys", []).append(why)
+    if tmethod.startswith("line_window") and s.get("window_lines") and metrics:
+        s["window_lines"][-1]["fit_r"] = round(float(metrics["corr_at_best_offset"]), 3)
+    if not linefind.ON or s.get("bends") or s.get("bends_tried"):
+        return False
+    if "_windows" in s and not s["_windows"]:
+        return False
+    s["_windows_only"] = True
+    return True
+
+
 def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s: dict, why: str | None = None,
                      unplaced: list | None = None) -> None:
     """Keep a section whose line we couldn't place, so review can place it by
@@ -874,6 +975,7 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
     were found and what found them."""
     s.pop("_fills", None)
     s.pop("_bent_over", None)
+    _drop_windows(s)
     out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
     out_dir.mkdir(parents=True, exist_ok=True)
     rec_path = out_dir / f"{s['label']}.json"
@@ -1977,7 +2079,11 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             others = [o for o in plates if o is not own and id(o) not in barred and id(o) not in no_maps and not any(
                 (p.parent if p.rotation else p) is o and t is not s and t.get("label") == letter for p, t in found)]
             first = [own] if id(own) not in barred else []
-            for printed in (first, others):
+            # Back here after a line was turned down by the ground, with
+            # straight lines of its length that stop at both ends still to try
+            # (linefind.py): those, and not every method again.
+            windows_only = s.get("_windows_only", False)
+            for printed in (() if windows_only else (first, others)):
                 for cand in printed:
                     pts, method, score = find_trace(cand.page, cand.words, cand.drawings, letter,
                                                     cand.used_labels, expected_len_pt=Lp_of(cand))
@@ -2106,7 +2212,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     if vision_mod.available() else []
                 if s["bends"]:
                     log(f"  {letter}: its drawing bends at {', '.join(f'{b:.2f}' for b in s['bends'])} of its width")
-            if s["bends"] and (not trace or not trace[2].startswith("stroke")):
+            if s["bends"] and not windows_only and (not trace or not trace[2].startswith("stroke")):
                 # (on scans: a vector map's strokes keep a line's bends, and
                 # find_trace follows them)
                 for cand in (c for c in printed if c.prof["kind"] != "vector"):
@@ -2131,7 +2237,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                             s["_bent_over"] = True     # the line found before, to go back to
                         trace = (cand, hit[0], "bent_letters" if both else "bent_letter", hit[1])
                         break
-            if not trace:
+            if not trace and not windows_only:
                 # The only straight line of the section's length (letters unread).
                 # A straight line between two OCR'd letters, the weakest evidence,
                 # is the fallback after this.
@@ -2141,9 +2247,17 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                         trace = (cand, hit[0], "line_length", None)
                         break
             trace = trace or fallback
+            if not trace and linefind.ON:
+                # Nothing found, or what was found turned down by the ground:
+                # the best straight lines of its length that stop at both ends,
+                # one after another (linefind.py; BSGX_WINDOW_LINES=on).
+                trace = _window_line(s, printed, Lp_of, found, barred, letter, log)
             if not trace:
-                log(f"  {letter}: no {letter}/{s.get('line_to') or letter + '′'} line found on any map face; queued as needs_trace")
-                _record_untraced(conn, ngmdb_id, m, pl, s, "no line found on any plate of the map",
+                whys = s.get("_whys") or []
+                log(f"  {letter}: no {letter}/{s.get('line_to') or letter + '′'} line found on any map face" +
+                    (f" that fits the ground ({len(whys)} turned down)" if whys else "") + "; queued as needs_trace")
+                _record_untraced(conn, ngmdb_id, m, pl, s,
+                                 "; then ".join(whys) if whys else "no line found on any plate of the map",
                                  unplaced.get(id(s)))
                 continue
             tpl, tpts, tmethod, tscore = trace
@@ -2344,7 +2458,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         # (a reviewer's line runs from the drawing's left end to its right)
         # (and a line between two letters read alike on the map, the prime missed,
         # or one of them read close up without a prime to tell them apart)
-        undirected = not placed and (tmethod.startswith(("line_length", "clef_line", "vision_same")) or
+        undirected = not placed and (tmethod.startswith(("line_length", "line_window", "clef_line", "vision_same")) or
                                      (tmethod.startswith("vision_close") and not (tscore or {}).get("directed")) or
                                      s.get("label_source") != "labels")
         part = None
@@ -2417,8 +2531,13 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 why = (f"its line's plate, placed by its labels at 1:{other:,}, makes the line "
                        f"{1 / ratio:.2f} times the section's length, and the section is not drawn true at that "
                        f"scale (exaggerated {ve_other:.2f} times); not taken")
+                if tmethod.startswith("line_window") and _try_next_window(s, tmethod, why, metrics):
+                    log(f"  {letter}: {why}; the next line of its length that stops at both ends is tried")
+                    queue.insert(0, (pl, s, barred))
+                    continue
                 log(f"  {letter}: {why}; queued as needs_trace")
-                _record_untraced(conn, ngmdb_id, m, pl, s, why, unplaced.get(id(s)))
+                _record_untraced(conn, ngmdb_id, m, pl, s, "; then ".join(s.get("_whys") or [why]),
+                                 unplaced.get(id(s)))
                 continue
         weak = WEAK_LINES.get(tmethod.split("+")[0])
         # A weak line is confirmed by how the drawing's shape fits along it;
@@ -2434,10 +2553,31 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 s["bends_tried"], s["bends"] = s["bends"], []
                 queue.insert(0, (pl, s, barred))
                 continue
+            if _try_next_window(s, tmethod, why, metrics):
+                log(f"  {letter}: {why}; " + ("the next" if tmethod.startswith("line_window") else "a") +
+                    " straight line of its length that stops at both ends is tried")
+                queue.insert(0, (pl, s, barred))
+                continue
             log(f"  {letter}: {why}; queued as needs_trace")
-            _record_untraced(conn, ngmdb_id, m, pl, s, why, unplaced.get(id(s)))
+            _record_untraced(conn, ngmdb_id, m, pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
+            continue
+        if tmethod.startswith("line_window") and not _window_lettered(tpl, tscore, letter, s.get("line_to")):
+            # The ground took it; its letters must be at its ends too.
+            got = tscore["letters_at_ends"]
+            why = (f"a straight line of its length that stops at both ends fitted the ground (r "
+                   f"{metrics['corr_at_best_offset']:.2f}), but no {letter} was read at its ends close up (read: "
+                   f"{', '.join(got[0]) or 'none'} and {', '.join(got[1]) or 'none'}); not taken as its line")
+            if s.get("window_lines"):
+                s["window_lines"][-1]["letters_at_ends"] = got
+            if _try_next_window(s, tmethod, why, metrics):
+                log(f"  {letter}: {why}; the next straight line of its length that stops at both ends is tried")
+                queue.insert(0, (pl, s, barred))
+                continue
+            log(f"  {letter}: {why}; queued as needs_trace")
+            _record_untraced(conn, ngmdb_id, m, pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
             continue
         s.pop("_bent_over", None)
+        _drop_windows(s)
         # Against the section's own scale: the map's, unless one is printed under it.
         scales = {
             "section_length_vs_trace": ratio,

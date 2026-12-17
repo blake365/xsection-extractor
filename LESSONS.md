@@ -724,6 +724,35 @@
   A window of the wanted length slid along the transform's strongest
   lines, scored for being thin and for stopping at its ends, had 20 of the
   48 in its first three (PLAN.md, 2026-12-17).
+- A resident-size peak is not a check's memory on macOS. Under pressure
+  the system compresses pages, and compressed pages are not resident: I-589
+  read 6 GB with five checks running and 10.5 GB alone, and its physical
+  footprint, what macOS goes by, was 14.3 GB (`/usr/bin/time -l`, "peak
+  memory footprint"). Measure footprint, alone, before saying what a map
+  needs. (Before this session's speed work the same check was 24.8 GB of
+  footprint and 1,426 s; after, 14.3 GB and 386 s.)
+- The same library versions on another chip are not the same pixels.
+  games-1 (Intel, Linux under WSL) and this Mac (Apple silicon) drew 14 of
+  the core set's 96 plates differently somewhere (a pixel a level apart
+  here and there: 2 of 70 pages of JPEG scans, 10 of 23 with PNG images
+  and vector paths, both JPEG 2000 pages), and every reply the vision
+  model and the classifier gave is cached by the bytes of what it was
+  shown: 44 of the 51 core maps missed a cached reply there, and Folio
+  2435's legend read 26 units here and none there. Records made on two
+  kinds of machine are not comparable field by field, and a recheck that
+  mixes them shows the machine, not the code (PLAN.md, 2026-12-17).
+- A line the ground accepts can still be the wrong line. On flat ground a
+  straight line has the shape of every other straight line: in the window
+  lines' first trial a township line in Wyoming passed as PP 495-C's G (r
+  0.93 on 400 m of relief over 60 km), and a straight line from a bent
+  section's first letter passed as I-2683's B. A line found by its length
+  needs a word of its own: its letter read at an end.
+- A trial on cached readings is not the run. With the vision model live,
+  sections the window lines had gained in a cached-only trial (PP 292's D
+  and E) got their lines from their letters first: questions not in the
+  cache had gone unanswered, and those maps' records predate the plate
+  re-read. Measure a late step with what comes before it running as it
+  will.
 - Measure an idea before building it. Eight vision questions draw their
   picture to find a reply already cached, which looked worth an index by
   place like the tiles' and the classifier's. Their pictures come to about
