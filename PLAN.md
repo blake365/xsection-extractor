@@ -1225,3 +1225,53 @@ gives only three sections their line today. It is the better thing to
 build on if the search is to be used for the 276 sections with no line:
 one transform a plate can be asked many questions. The trial's script is
 not in the repo.
+
+### 2026-12-17 (later still): finding the lines of sections with none, measured on the lines found by eye
+
+Blake: finding lines for the sections with none is a large thing to
+improve, beside speed. 276 have none: 171 "no line found on any plate", 55
+whose one straight line of its length did not fit the ground, 27 between
+OCR letters that did not fit, 10 turned down for scale, 11 bent or to a
+margin letter that did not fit, 2 others. Measured before building, on the
+lines found by eye on 2026-12-15 (`cache/states/lines-by-eye-20261215.json`):
+113 of them straight with both ends given, 104 an inch or more on a plate
+that loads; the sections of 48 still have no line.
+
+- **The search by length as it is does not find them.** Asked for lines of
+  the true line's length, it has the true line among its first twelve for
+  9 of the 104 (6 of the 48), and so does the standard transform put in
+  its place (13; 17 at 150 dpi; 19 on the tracer's thin-line ink).
+- **The ink is not what is missing.** The tracer's ink at 150 dpi
+  (`vtrace.thin_linework` with `lines.linework`) holds a median 96% of
+  each of the 48 lines, 70% or more of 35 of them, with 6% of the plate
+  inked. The lines are lost in the finding: pieces shorter than a fifth of
+  the line are dropped before pieces are joined, and a line of 15 in at
+  150 dpi leaves a quarter-degree angle bin within a few inches.
+- **A finder made for the case does three times better**, untuned: the
+  standard transform at a sixteenth of a degree on that ink, and along
+  each of its strongest lines a window of the wanted length, scored by the
+  share of it on ink, less the ink 6 px either side (a hairline is thin; a
+  pattern is not), less the ink that runs on past its ends (a section line
+  stops; a grid line does not). The true line is first for 21 of the 104,
+  in the first three for 38 and the first twelve for 42; of the 48 with no
+  line, first for 11, first three for 20. About 1 s a plate and 0.6 s a
+  line.
+- **Asked as the pipeline would ask, by the drawing's width**: 26 of the 48
+  lines are within 5% of their drawing's width (11 are drawn at another
+  scale than their line's plate, others are framed long or short). 13 of
+  those are in the finder's first three, 8 first. So on this set about a
+  quarter could come back, the ground choosing among three; the rest want
+  the scale or the frame put right first, or a better finder (12 lines
+  well inked are in no candidate: bowed scans, most likely).
+- Not known: what it does on the 228 sections with no line that the eye
+  pass did not cover, and how often the ground confirms a wrong line when
+  offered three. Both want the step built and run.
+
+Proposed next, Blake's to choose: (1) the scoring kept as a tool
+(`tools/line_finders.py`: any finder against the lines found by eye and
+the 389 the ground has confirmed), so a change to the search is scored as
+polygons are; (2) the finder as a step after the vision model's, off
+unless asked for: its first three lines of the section's length offered
+to the ground under the rule for a line known only by its length, tried in
+a scratch home on the maps with sections with no line, counting lines
+gained and wrong lines passed.

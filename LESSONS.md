@@ -716,6 +716,14 @@
   A finder built on it found as many of the 389 confirmed lines (130 for
   129) and not the same ones (PLAN.md, 2026-12-17). Same count, other
   results: a swap to weigh, not an optimisation.
+- When a search finds little, measure the ink before the search. The
+  lines found by eye for sections with none were 96% on the tracer's ink
+  (median) and in the search's first twelve candidates for 6 of 48: the
+  loss was all in how segments are made into lines (a least length of a
+  fifth of the line for each piece; angle bins a long line walks out of).
+  A window of the wanted length slid along the transform's strongest
+  lines, scored for being thin and for stopping at its ends, had 20 of the
+  48 in its first three (PLAN.md, 2026-12-17).
 - Measure an idea before building it. Eight vision questions draw their
   picture to find a reply already cached, which looked worth an index by
   place like the tiles' and the classifier's. Their pictures come to about
