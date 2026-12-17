@@ -251,7 +251,8 @@ numbers. Look at the plot.
 
 - `~/bsg-cross/` (override with `BSGX_HOME`): `bsgx.db` (SQLite), `sheets/`
   (downloaded PDFs, one directory per NGMDB id; untrusted input, never
-  executed), `cache/` (NGMDB and 3DEP JSON replies; under `cache/review/`
+  executed), `cache/` (NGMDB and 3DEP JSON replies; under `cache/hough/`
+  the segments of each straight-line search, by its pixels; under `cache/review/`
   the review page's check logs and each map's georeference as it last saw
   it), `out/` (records + plots).
 - In the repo, curated: `areas/<slug>.json` (area bboxes), `sources/sheets.json`

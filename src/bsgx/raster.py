@@ -11,6 +11,7 @@ import json
 import math
 import subprocess
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -39,7 +40,13 @@ _KEPT: dict[int, dict] = {}                # what `kept` holds for a picture in 
 _DARK_SEGMENTS: dict[tuple, tuple] = {}
 
 
-def pixmap(page: pymupdf.Page, **kw) -> pymupdf.Pixmap:
+_LISTS: dict[tuple, tuple] = {}     # display lists slow to make, each with its page's document, the last used last
+LISTS_KEPT = 2
+LIST_SLOW = 0.05                    # seconds to make one, from which it is kept
+
+
+def pixmap(page: pymupdf.Page, *, matrix=pymupdf.Identity, dpi: float | None = None, colorspace=None,
+           clip=None, alpha: bool = False) -> pymupdf.Pixmap:
     """`page.get_pixmap`, with pixels that don't depend on what was rendered
     before.
 
@@ -49,9 +56,36 @@ def pixmap(page: pymupdf.Page, **kw) -> pymupdf.Pixmap:
     two different in a few pixels. That was enough to move results: a legend
     render added before a trace search turned C-97-A B's bent line into a
     straight one (pass to review), and re-asks a vision model whose replies
-    are cached by image. Emptying the store first makes every render fresh."""
+    are cached by image. Emptying the store first makes every render fresh.
+
+    `get_pixmap` makes the page's display list (every path and image on it,
+    in drawing order) and draws from that, each time. On a plate of half a
+    million paths the list is nearly all of it: 1.6 s of the 1.9 a clip of
+    SIM-2860 takes, 0.1 s with the list in hand, the same pixels. So a list
+    that was slow to make is kept, the last LISTS_KEPT of them (SIM-2860's
+    largest is 290 MB), and this is `get_pixmap` step for step otherwise. A
+    scan's list is made in no time and is not kept: its render is the
+    decoding of the scan, which is what must stay fresh."""
     pymupdf.TOOLS.store_shrink(100)
-    return page.get_pixmap(**kw)
+    if colorspace is None:
+        colorspace = pymupdf.csRGB
+    if dpi:
+        matrix = pymupdf.Matrix(dpi / 72, dpi / 72)
+    key = page_key(page)
+    if key in _LISTS:
+        _LISTS[key] = _LISTS.pop(key)
+        drawn = _LISTS[key][0]
+    else:
+        began = time.perf_counter()
+        drawn = page.get_displaylist()
+        if time.perf_counter() - began >= LIST_SLOW:
+            _LISTS[key] = (drawn, page.parent)      # the document, so that its id names no other while the list is kept
+            while len(_LISTS) > LISTS_KEPT:
+                del _LISTS[next(iter(_LISTS))]
+    pix = drawn.get_pixmap(matrix=matrix, colorspace=colorspace, alpha=alpha, clip=clip)
+    if dpi:
+        pix.set_dpi(dpi, dpi)
+    return pix
 
 
 _PAGE_PRINTS: dict[tuple, str] = {}

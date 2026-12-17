@@ -676,6 +676,38 @@
   depends on that length, and each section asks its own. One transform a
   plate with the segments sorted afterwards would be quick and would not
   be the same segments.
+- The same pixels can be had sooner only where MuPDF is doing something
+  other than drawing. A clip of a scan is 0.3 s and all of it is decoding
+  the scan again, which is the point (`raster.pixmap`): with the decoded
+  scan kept it is nothing, and not the same pixels. Nor is a clip the same
+  pixels as that part of a whole-page render (most of 126 clips differed,
+  by up to 200 levels). A clip of a plate of half a million paths is 1.9 s
+  and 1.6 of it is listing the paths again, and that list can be kept: 572
+  renders on 56 maps, scans and turned copies among them, the same pixels
+  and the same PNG bytes. It buys little (SIM-2860 349 s to 339): few
+  maps are drawn in that many paths. Another renderer, or MuPDF built on
+  a faster JPEG decoder, is other pixels, and every reply cached by its
+  picture would be asked for again.
+- A cache by what was read turns a step that cannot be made faster into
+  one that is not run. The Hough transform's segments, kept on disk by a
+  hash of the mask searched, its settings and OpenCV's version
+  (`cache/hough/`, `labels._hough`): PP 478 591 s to 293 on its second
+  check, PP 152 639 to 332, 15 MB for 56 maps.
+- Score a replacement on what the ground has confirmed before building it.
+  OpenCV's line segment detector runs once a plate where the Hough search
+  runs for every section, and looked like the way to cut that. On the 389
+  straight section lines of passing and reviewed sections (186 maps,
+  each plate loaded as a check loads it, each finder asked for lines of
+  the section's length), the Hough search has the true line among its
+  first twelve for 129; the detector for 61 with its scraps merged across
+  the page as the Hough segments are, among 283 candidates, and for 11
+  when they are joined only across gaps up to half an inch. Thin section
+  lines across map detail come out of it as scraps. Not built. The same
+  count says what the Hough search is worth as it is used: it has the
+  line for a third of these sections and gives it to three of 1,152 (two
+  reviews and a fail), since it is taken only with both letters read by
+  OCR at its ends or when it is the one line of its length, and 61 times
+  the one line of the length is another line.
 - Measure an idea before building it. Eight vision questions draw their
   picture to find a reply already cached, which looked worth an index by
   place like the tiles' and the classifier's. Their pictures come to about

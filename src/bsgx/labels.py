@@ -13,6 +13,7 @@ import hashlib
 import io
 import json
 import math
+import os
 import subprocess
 import tempfile
 from pathlib import Path
@@ -153,7 +154,41 @@ def straight_lines(page: pymupdf.Page, expected_len_pt: float, within: pymupdf.R
     return []
 
 
-_HOUGH: dict[tuple, np.ndarray | None] = {}     # segments found, by the pixels searched and how
+_HOUGH: dict[str, np.ndarray] = {}     # segments found, by the pixels searched and how
+
+
+def _hough(dark: np.ndarray, min_len: int, gap: int) -> np.ndarray:
+    """`cv2.HoughLinesP` of a mask, its segments as rows of x1, y1, x2, y2,
+    kept: in this check, and under `cache/hough/` for the next.
+
+    The transform is a sixth of the slowest maps' time (0.4 millionths of a
+    second a dark pixel: 0.4 to 1.7 s a search on PP 478, 243 searches), and
+    its work cannot be shared between searches: each section masks its own
+    frame and asks its own least length, and what the transform finds after
+    its first line depends on both. But it gives the same segments for the
+    same pixels and settings (it draws its points with a generator seeded
+    the same on every call), so they are kept by a hash of the pixels, the
+    settings and OpenCV's version, like every other reading here that is
+    cached by what was read. A recheck then looks its searches up (5 ms to
+    hash a plate) where nothing about them has changed. Not packed for
+    reviewers: a clone makes them again, the same, with the OpenCV the lock
+    file names."""
+    import cv2
+
+    key = hashlib.sha1(dark.tobytes() + f"{dark.shape}:1:720:60:{min_len}:{gap}:{cv2.__version__}".encode()).hexdigest()[:24]
+    if key not in _HOUGH:
+        cache = CACHE_DIR / "hough" / f"{key}.npy"
+        if cache.exists():
+            _HOUGH[key] = np.load(cache)
+        else:
+            segs = cv2.HoughLinesP(dark, 1, np.pi / 720, threshold=60, minLineLength=min_len, maxLineGap=gap)
+            _HOUGH[key] = np.zeros((0, 4), np.int32) if segs is None else np.asarray(segs).reshape(-1, 4)
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            part = cache.with_suffix(f".{os.getpid()}.part")
+            with open(part, "wb") as f:
+                np.save(f, _HOUGH[key])
+            part.replace(cache)         # whole or not there: another check may be reading
+    return _HOUGH[key]
 
 
 def _straight_lines(page: pymupdf.Page, expected_len_pt: float, within: pymupdf.Rect | None,
@@ -164,8 +199,6 @@ def _straight_lines(page: pymupdf.Page, expected_len_pt: float, within: pymupdf.
     Hough segments are merged when collinear, so a line broken by labels or
     crossing symbols still counts at its full length.
     """
-    import cv2
-
     from .raster import below_paper, kept, near_grey, render
 
     img = render(page, dpi)
@@ -186,15 +219,8 @@ def _straight_lines(page: pymupdf.Page, expected_len_pt: float, within: pymupdf.
         g = (r + (-0.3 * IN, -0.3 * IN, 0.3 * IN, 0.3 * IN)) & page.rect
         dark[int(g.y0 * s):int(g.y1 * s), int(g.x0 * s):int(g.x1 * s)] = 0
     min_len = max(int(0.2 * expected_len_pt / 72.0 * dpi), int(0.5 * dpi))
-    # The same ink is searched again where two sections ask alike (a fifth of
-    # PP 478's 243 searches, 0.9 s each); the transform gives the same
-    # segments for the same pixels, so they are kept by a hash of the pixels.
-    asked = (hashlib.sha1(dark).hexdigest(), dark.shape, min_len, int(0.15 * dpi))
-    if asked not in _HOUGH:
-        _HOUGH[asked] = cv2.HoughLinesP(dark, 1, np.pi / 720, threshold=60, minLineLength=min_len,
-                                        maxLineGap=int(0.15 * dpi))
-    segs = _HOUGH[asked]
-    segs = np.asarray(segs).reshape(-1, 4).astype(float) if segs is not None else np.zeros((0, 4))
+    segs = _hough(dark, min_len, int(0.15 * dpi))
+    segs = segs.astype(float)
     # A segment joins the first group within a degree of its direction and 4
     # px of its line. Groups are kept by distance from the origin in cells 4
     # px wide, so a segment is tried against the few in its cell and the two

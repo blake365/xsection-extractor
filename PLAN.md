@@ -1142,3 +1142,51 @@ Next, Blake's: the full recheck, `RECHECK_MINUTES=90 uv run python
 tools/recheck.py` with the decision model's two variables set. Its first
 run has peaks on record for 59 of the 402 maps, so most start five at a
 time; the second starts them by what the first measured.
+
+### 2026-12-17: MuPDF and the Hough transform, asked whether either can be swapped for something faster
+
+Blake: in other work numpy was replaced by numba; is there the like for
+MuPDF, or for the Hough transform? Both are compiled code already, so not
+in that sense. Measured, then in the order proposed: the two changes that
+give the same results, then a trial of another line finder.
+
+- **A page's display list is kept where it was slow to make**
+  (`raster.pixmap`; the last two such lists). `get_pixmap` lists every
+  path on the page before it draws, each time: 1.6 s of the 1.9 a clip of
+  SIM-2860 takes. Tried on 572 renders of 56 maps against fresh ones, with
+  the lists kept even for scans: the same pixels and PNG bytes. Worth
+  little outside such maps (SIM-2860 349 s to 339).
+- **Hough segments are kept on disk** by the pixels searched
+  (`cache/hough/`, `labels._hough`). The first check of a map makes them,
+  later ones read them: PP 478 591 s to 293, PP 152 639 to 332.
+- Not possible with the same pixels: sparing a scan's decoding (0.3 s a
+  clip, all of a clip's time), by keeping the decoded scan or by cutting
+  clips from a whole page. Both give other pixels (LESSONS.md, Speed).
+  Another renderer would too, and would ask every cached reply again.
+- Not worth its change: `get_cdrawings`, the same paths as plain tuples
+  (2.9 s and 1.4 GB for one SIM-2860 sheet, for 5.3 s and 2.2 GB), about
+  fifty places to change.
+
+Checked: the core set and five slow maps twice over in scratch homes, the
+second time off the kept segments, every field the same as the records;
+`tools/recheck.py --core`, 0 of 141 changed, 3.4 min.
+
+**The line segment detector, tried and not built.** It runs once a plate
+(0.6 s) where the Hough search runs for each section, so it was scored on
+the 389 straight lines of passing and reviewed sections, 186 maps: is the
+true line among a finder's first twelve lines of the section's length?
+The Hough search as it is: 129 (a third; 87 of 312 on scans, 42 of 77 on
+vector plates). The detector: 61 at best, among hundreds of candidates,
+and 11 with its scraps joined sensibly. It is no replacement.
+
+The same count shows something about the search itself. It has the true
+line for a third of these sections, and in the records it is the source of
+three lines in 1,152: one by its letters (`line_letters`, a review) and two
+by length alone (`line_length`, a review and a fail). It is asked before
+the vision model and taken only with both end letters read by OCR, or as
+the one line of its length; and where there is one line within 5% of the
+length, 61 times in 101 it is not the section's. Whether a line it has,
+with one letter read or none, could be offered to the ground more often
+is a question for the 276 sections with no line; not looked into here.
+
+Next, Blake's: the full recheck, as before.
