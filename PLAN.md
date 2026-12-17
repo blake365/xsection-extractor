@@ -1190,3 +1190,38 @@ with one letter read or none, could be offered to the ground more often
 is a question for the 276 sections with no line; not looked into here.
 
 Next, Blake's: the full recheck, as before.
+
+### 2026-12-17 (later): inside the Hough search, measured; nothing built
+
+Blake: can the Hough transform itself be made faster? Measured on PP 478's
+largest plate at 100 dpi (4,479 x 3,656 px; 1.6 M dark pixels at the first
+margin, 4.2 M at the last) and scored on the 389 confirmed lines as the
+segment detector was.
+
+- **OpenCV's probabilistic transform, as used**: 0.42 s a search at the
+  first margin and 1.7 s at the last. Its time goes with the dark pixels,
+  the angles (half of them, half the time) and the least length asked for
+  (0.96 s at 50 px, 0.30 at 1,200: short lines are walked and taken out
+  one by one). Every one of those settings changes the segments. Its work
+  is a point at a time across all 720 rows of a 45 MB accumulator, which
+  is why it is slow; a port of it could not go about it another way and
+  give the same segments.
+- **The standard transform does the same voting in 0.11 s** (0.22 s at
+  the last margin), an angle at a time, and what it finds does not depend
+  on the section. A finder made from it for the trial: once a plate and
+  margin, its peaks; for each section, the peaks with votes enough for its
+  length, the inked runs along them, then merged and cut by length as the
+  segments are now. 0.6 s a plate for the three margins and 0.05 s a
+  section, where the search now is 0.4 to 1.7 s a section and margin.
+- **Scored, it finds as many and not the same**: the true line among the
+  first twelve for 130 of 389 (129 now), 96 by both, 33 by the one now
+  only, 34 by the other only. It is the one line of its length less often
+  (25 right and 67 wrong, for 40 and 61), untuned.
+
+Not built. The search's time on a map already checked is gone with the
+kept segments, so this would pay only on first checks, which wait on the
+vision model anyway; and it moves which lines are found, though the search
+gives only three sections their line today. It is the better thing to
+build on if the search is to be used for the 276 sections with no line:
+one transform a plate can be asked many questions. The trial's script is
+not in the repo.

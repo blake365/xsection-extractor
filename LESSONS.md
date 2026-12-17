@@ -708,6 +708,14 @@
   reviews and a fail), since it is taken only with both letters read by
   OCR at its ends or when it is the one line of its length, and 61 times
   the one line of the length is another line.
+- The probabilistic Hough transform is slow for how it goes about its
+  votes, not for how many there are. The standard transform casts the same
+  votes in a quarter of the time (0.11 s for 0.42 on a plate of 1.6 M dark
+  pixels), an angle at a time where the other goes a point at a time
+  across every angle's row, and its peaks are the same for every section.
+  A finder built on it found as many of the 389 confirmed lines (130 for
+  129) and not the same ones (PLAN.md, 2026-12-17). Same count, other
+  results: a swap to weigh, not an optimisation.
 - Measure an idea before building it. Eight vision questions draw their
   picture to find a reply already cached, which looked worth an index by
   place like the tiles' and the classifier's. Their pictures come to about
