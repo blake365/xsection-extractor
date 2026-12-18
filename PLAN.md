@@ -1549,3 +1549,61 @@ of a section's two readings on one sheet; a bent line from both letters
 goes back to the line before it when the ground turns it down; a primed
 letter read twice cut at the end that fits) and recheck their maps, then
 the release (v0.3.0).
+
+### 2026-12-17 (night, after the full recheck): the three causes of loss fixed
+
+Blake: work on the three causes. One of them was not what the entry
+before says. Bulletin 1153's plates are files of their own, so its two
+B's and two D's each keep a record; nothing was written over. Its plate
+4, sections drawn at 1:48,000 for the 1:48,000 map on plate 3, prints
+its scale (2026-12-15, later), so its lines are looked for on plate 1,
+the 1:24,000 map, at twice their length: there they are plate 2's B and
+D, its 1:24,000 sections', and they failed. Before, at the drawing's
+own length, plate 3 gave them theirs.
+
+What I-2201's A was cut at: the A′ printed at the end of the line on
+the map face just above the drawing, read with the drawing's letters
+(WSP 659's A the same). A rule by the letters' height would not do: PP
+152's L–L′–L″ is a true chain whose L′ stands 0.54 in above L and L″,
+higher than I-2201's stray A′ (0.45 in). So the ground decides.
+
+- **Two readings of one letter on one sheet** (`check_map`, `keeps`):
+  the better kept, not the later, by `_reading_rank` (a pass before a
+  review before a fail before no line, then the smaller RMSE; the order
+  `_one_record_a_sheet` already used for a sheet in two files).
+- **A frame cut at its letters** (`_own_letters`) keeps the whole as it
+  was read; where the cut doesn't place as a pass or a review, the whole
+  is checked next and the better kept.
+- **A line bent from both its letters** that took another line's place
+  and that the ground fails: the line found before is checked too, and
+  the better kept. (The first try went back to the line found before
+  outright; OF-70-128's A and PP 495-D's F, fails both ways, came out
+  worse than bent.)
+- **One line, one section:** a line on a map placed as a pass or a
+  review is that section's; another of its letter, from another sheet,
+  that finds the same line (`_same_line`) looks again without that plate.
+
+`tools/recheck.py --core --ids` the 70 maps they can touch (a bent line
+over another, a frame cut, a letter read twice), live, in two rounds,
+and Bulletin 1153, OF-70-128, PP 495-D, GQ-438 and Bulletin 1107-G
+between them. Nothing in the core set moved. Status moves, every plot
+looked at:
+
+| Section | Was | Now | |
+|---|---|---|---|
+| I-2201 A | no line | pass (r 0.999) | the whole, after the cut placed nothing |
+| OF-2014-1063 A | fail | pass (r 0.999) | a second A on its sheet, a fail, had been kept over it |
+| I-2660 I | fail | review (r 0.874) | the whole |
+| GQ-438 A | fail | review (r 0.979) | the line found before the bent one |
+| Bulletin 1107-G A | fail | review (r 0.975) | the same |
+| Bulletin 1153 B, D (plate 4) | fail | review (r 0.961, 0.971) | on plate 3, plate 1's lines being plate 2's |
+| Bulletin 1153 C (plate 4) | fail | pass (r 0.98) | the same |
+| Bulletin 1153 E (plate 4) | fail | no line | plate 1's E line was plate 2's; plate 3 has no face found round its own |
+| WSP 659 A, I-1882 A | no line | fail | the whole, as before the cut |
+
+Other moves are fails to fails (the better of two readings). The
+database now: 171 pass, 479 review, 295 fail, 216 with no line. PP
+1424-A's B and F, the fourth of the losses, are not looked at.
+
+Next, Blake's to choose: the release (v0.3.0: `--pick-core`, README and
+DATA_QUALITY brought up to date), or PP 1424-A's B and F first.

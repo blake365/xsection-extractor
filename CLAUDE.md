@@ -293,7 +293,8 @@ numbers. Look at the plot.
    vision model reads over each drawing (`check._own_letters`) then give a
    section whose letter didn't come from its own end labels the drawing's
    letter, a pair-lettered drawing its second letter, and a frame that holds
-   more than the drawing the part between its letters; a scale printed for
+   more than the drawing the part between its letters (where that part
+   doesn't place as a pass or a review, the whole is checked too); a scale printed for
    the sections (a note by them, "TWICE SCALE OF MAP", the one scale a sheet
    of sections prints) sets the line's length on each map plate at the scale
    that plate prints. `find_trace`: vector stroke → dark-pixel line → labels,
@@ -301,7 +302,8 @@ numbers. Look at the plot.
    (BEND IN SECTION, set sideways and read by OCR turned: `check.bend_marks`),
    its line is looked for as legs of the lengths the marks give, from its
    letters on the map (`vtrace.bent_line`), in place of a straight line or of
-   a bent one less on ink. Unless `BSGX_WINDOW_LINES=off`, a
+   a bent one less on ink; where the ground fails one bent from both its
+   letters, the line found before is checked too. Unless `BSGX_WINDOW_LINES=off`, a
    section still with no line, or whose line the ground turned down, is
    offered the best three straight lines of its length that stop at both
    ends (`linefind.window_lines`: the plate's thin ink, the standard Hough
@@ -327,7 +329,11 @@ numbers. Look at the plot.
    no placeable trace are kept as `needs_trace`, with why in the record. A
    line with nothing for it but its length, or two letters OCR read, is kept
    only where the ground confirms it. A sheet that comes in two files is
-   read from both and each section kept once, the better reading.
+   read from both and each section kept once, the better reading; so are
+   two readings of one letter on one sheet (a record is one to a letter a
+   sheet). A line on a map placed as a pass or a review is that section's:
+   another of its letter, from another sheet, that finds it looks on the
+   other plates.
 6. `mapmatch.py`: the map's colours along the line against the colours along
    the section's top, and where along the line they match best. Written to
    the record as `map_match`; a measurement, not a verdict.

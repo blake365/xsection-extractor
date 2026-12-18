@@ -558,6 +558,16 @@ def _same_sheet(a: Plate, b: Plate) -> bool:
     return min(na, nb) >= 50 and sum((wa & wb).values()) >= 0.97 * max(na, nb)
 
 
+_RANK = {"qa_pass": 0, "qa_review": 1, "qa_fail": 2, "needs_trace": 3}
+
+
+def _reading_rank(placement: str, rmse_ft: float | None) -> tuple:
+    """Which of two readings of a section is kept, the smaller first: by the
+    3DEP check, a pass before a review before a fail before no line, and the
+    smaller RMSE between two alike."""
+    return _RANK.get(placement, 9), rmse_ft if rmse_ft is not None else 1e9
+
+
 def _placement(row) -> str:
     """A section row's 3DEP verdict, without its geology's grade."""
     if row["status"] in ("qa_pass", "qa_review"):
@@ -579,7 +589,6 @@ def _one_record_a_sheet(conn: sqlite3.Connection, ngmdb_id: int, plates: list, r
     three passes, whose lines are found on the other file. So both are read
     and the 3DEP check chooses, a pass before a review before a fail before
     no line, and the smaller RMSE between two alike."""
-    rank = {"qa_pass": 0, "qa_review": 1, "qa_fail": 2, "needs_trace": 3}
     for k, a in enumerate(plates):
         for b in plates[k + 1:]:
             if not _same_sheet(a, b):
@@ -591,7 +600,7 @@ def _one_record_a_sheet(conn: sqlite3.Connection, ngmdb_id: int, plates: list, r
             for label, rows in by.items():
                 if len({r["sha256"] for r in rows}) < 2:
                     continue
-                rows.sort(key=lambda r: (rank.get(_placement(r), 9), r["rmse_ft"] if r["rmse_ft"] is not None else 1e9))
+                rows.sort(key=lambda r: _reading_rank(_placement(r), r["rmse_ft"]))
                 for r in rows[1:]:
                     for f in (Path(r["record_path"]), Path(r["record_path"]).with_suffix(".png")):
                         f.unlink(missing_ok=True)
@@ -1554,8 +1563,15 @@ def _own_letters(pl: "Plate", secs: list[dict], log) -> list[dict]:
                 log(f"  {pl.name}: {X}'s letters stand {(left - e0) / IN:.1f} in and {(e1 - right) / IN:.1f} in inside "
                     f"the ends of what was read as it ({g['read']}); cut to the part between them")
                 cut["drawing_letters"] = dict(s["drawing_letters"], cut_to_pt=[round(left, 1), round(right, 1)])
+                # The cut is the letters' word, and a letter can be another's:
+                # I-2201's A read A′ at 0.65 and at 1.00, the first the map's
+                # own A′, at the end of the line on the face just above the
+                # drawing. Where the cut doesn't place, the whole is checked
+                # too, and the better kept (check_map).
+                whole = dict(s, drawing_letters=dict(s["drawing_letters"], cut_tried_pt=[round(left, 1), round(right, 1)]))
                 s.clear()
                 s.update(cut)
+                s["_whole"] = whole
                 e0, e1 = s["extent_x_pt"]
                 W = e1 - e0
         if (e0 - a > OWN_BEYOND * W or b - e1 > OWN_BEYOND * W) and b - a > W:
@@ -2035,6 +2051,58 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     if no_maps and found:
         log(f"lines not looked for on {len(no_maps)} plate(s) the decision model calls no map: "
             + ", ".join(f"{o.name} ({o.sorted['kind']})" for o in plates if id(o) in no_maps))
+    # The best reading kept so far of each letter on each sheet (a record is
+    # one to a letter a sheet): a later one takes its place only if better
+    # (_reading_rank). OF-2014-1063 reads two drawings as A on its sheet 1;
+    # the second, a fail, was kept over the first, a pass, because it came
+    # later.
+    kept_readings: dict[tuple, tuple] = {}
+    said = {"qa_pass": "pass", "qa_review": "review", "qa_fail": "fail", "needs_trace": "no line"}
+
+    def keeps(pl, label: str, placement: str, rmse_ft: float | None) -> bool:
+        new = _reading_rank(placement, rmse_ft)
+        old = kept_readings.get((pl.sha, label))
+        if old and old[0] <= new:
+            log(f"  {label}: a reading of {label} on this sheet is kept already ({said[old[1]]}"
+                + (f", RMSE {old[0][1]:.0f} ft" if old[0][1] < 1e9 else "") + f"); this one ({said[placement]}"
+                + (f", RMSE {rmse_ft:.0f} ft" if rmse_ft is not None else "") + ") is not")
+            return False
+        kept_readings[(pl.sha, label)] = (new, placement)
+        return True
+
+    # A line on a map is one section's, the first placed on it as a pass or a
+    # review: (plate, letter, its ends, sheet, plate name). Another section of
+    # the letter, from another sheet, that finds it looks elsewhere. Bulletin
+    # 1153's sections drawn at 1:48,000 (its plate 4) found, at twice their
+    # length on the 1:24,000 map (plate 1), the lines of its sections at
+    # 1:24,000 (plate 2), and failed there; theirs are on the 1:48,000 map.
+    lines_taken: list[tuple] = []
+
+    def settled(pl, s: dict, placement: str, later: list) -> None:
+        """A section's last reading made: one that doesn't place as a pass or
+        a review sends on its other readings to be checked next, the better
+        kept (`keeps`): the line found before a bent one the ground failed,
+        and the whole of a frame cut at its letters (_own_letters)."""
+        if placement in ("qa_pass", "qa_review"):
+            return
+        for what, other, barred in reversed([x for x in later if x[1] is not None]):
+            if what == "whole":
+                other.update({k: s[k] for k in ("figure", "printed_scale") if k in s})
+                log(f"  {s['label']}: cut at its letters, it is {'a fail' if placement == 'qa_fail' else 'without a line'}; "
+                    f"the whole of what was read as it is checked too")
+            queue.insert(0, (pl, other, barred))
+
+    def later_of(s: dict) -> list:
+        """A section's other readings, to check if this one doesn't place (settled)."""
+        straight, barred = s.pop("_straight", (None, frozenset()))
+        return [("straight", straight, barred), ("whole", s.pop("_whole", None), frozenset())]
+
+    def untraced(pl, s: dict, why: str, lines: list | None = None) -> None:
+        later = later_of(s)
+        if keeps(pl, s["label"], "needs_trace", None):
+            _record_untraced(conn, ngmdb_id, m, pl, s, why, lines)
+        settled(pl, s, "needs_trace", later)
+
     while queue:
         pl, s, barred = queue.pop(0)
         letter = _resolve_letter(s, plates, taken)
@@ -2043,6 +2111,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             continue
         s["label"] = letter
         trace = fallback = None
+        line_found = None      # (plate, its ends) as found, before any part of it is taken
         # The section's length on the map, in points: its paper length, unless
         # it says it is drawn at another scale than the map.
         sec_scale = s.get("printed_scale") or m["scale"]
@@ -2264,11 +2333,19 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 whys = s.get("_whys") or []
                 log(f"  {letter}: no {letter}/{s.get('line_to') or letter + '′'} line found on any map face" +
                     (f" that fits the ground ({len(whys)} turned down)" if whys else "") + "; queued as needs_trace")
-                _record_untraced(conn, ngmdb_id, m, pl, s,
-                                 "; then ".join(whys) if whys else "no line found on any plate of the map",
-                                 unplaced.get(id(s)))
+                untraced(pl, s, "; then ".join(whys) if whys else "no line found on any plate of the map",
+                         unplaced.get(id(s)))
                 continue
             tpl, tpts, tmethod, tscore = trace
+            ends = (list(tpts[0]), list(tpts[-1]))
+            owner = next((o for o in lines_taken if o[0] == id(tpl) and o[1] == letter and o[3] != pl.sha
+                          and _same_line(o[2], ends)), None)
+            if owner:
+                log(f"  {letter}: its line on {tpl.name} is {letter}'s of {owner[4]}, placed there already; "
+                    f"looking again without that plate")
+                queue.insert(0, (pl, s, barred | {id(tpl)}))
+                continue
+            line_found = (tpl, ends)
             key = id(tpl)
             mid = list(LineString(tpts).interpolate(0.5, normalized=True).coords[0])
             if faces.get(key) and faces[key].get("method") == "graticule_fit" and not _holds_line(faces[key], mid):
@@ -2420,8 +2497,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 continue
             if not face:
                 log(f"  {letter}: no map face found around its line on {tpl.name}; queued as needs_trace")
-                _record_untraced(conn, ngmdb_id, m, pl, s, f"a line was found on {tpl.name}, which has no map face round it",
-                                 unplaced.get(id(s)))
+                untraced(pl, s, f"a line was found on {tpl.name}, which has no map face round it", unplaced.get(id(s)))
                 continue
             to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
             # A line found from its labels can run on past the neatline to a label in
@@ -2544,13 +2620,25 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     queue.insert(0, (pl, s, barred))
                     continue
                 log(f"  {letter}: {why}; queued as needs_trace")
-                _record_untraced(conn, ngmdb_id, m, pl, s, "; then ".join(s.get("_whys") or [why]),
-                                 unplaced.get(id(s)))
+                untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
                 continue
         weak = WEAK_LINES.get(tmethod.split("+")[0])
         # A weak line is confirmed by how the drawing's shape fits along it;
         # heights read wrong (the drawing's, not the line's fault) don't undo that.
         shape = verdict(metrics | {"vertical_exaggeration": None, "bias_at_best_offset_ft": None}, m["scale"])
+        if tmethod.startswith("bent_letters") and shape == "qa_fail" and s.pop("_bent_over", False):
+            # A line bent from both its letters, taken over a line another
+            # method found, is no weak line; but where the ground fails it the
+            # line found before is checked too, and the better kept (GQ-438's
+            # A: r 0.98 straight, 0.02 bent; Bulletin 1107-G's A: 0.975, and
+            # 0.94 510 m along, bent; OF-70-128's A fails both ways, nearer
+            # the ground bent).
+            log(f"  {letter}: a line with its bends from both its letters did not fit the ground (r "
+                f"{metrics['corr_at_best_offset']:.2f} where it fits best, {metrics['best_offset_m']:+.0f} m along); "
+                f"the line found before it is checked too")
+            straight = {k: v for k, v in s.items() if k not in ("_whole", "_straight")}
+            straight["bends_tried"], straight["bends"] = s["bends"], []
+            s["_straight"] = (straight, barred)
         if weak and not (shape == "qa_pass" or
                          (shape == "qa_review" and metrics["corr_at_best_offset"] >= WEAK_LINE_R)):
             why = (f"{weak} did not fit the ground (r {metrics['corr_at_best_offset']:.2f} where it fits best, "
@@ -2567,7 +2655,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 queue.insert(0, (pl, s, barred))
                 continue
             log(f"  {letter}: {why}; queued as needs_trace")
-            _record_untraced(conn, ngmdb_id, m, pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
+            untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
             continue
         if tmethod.startswith("line_window") and not _window_lettered(tpl, tscore, letter, s.get("line_to")):
             # The ground took it; its letters must be at its ends too.
@@ -2582,10 +2670,14 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 queue.insert(0, (pl, s, barred))
                 continue
             log(f"  {letter}: {why}; queued as needs_trace")
-            _record_untraced(conn, ngmdb_id, m, pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
+            untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
             continue
         s.pop("_bent_over", None)
         _drop_windows(s)
+        later = later_of(s)
+        if not keeps(pl, letter, status, metrics["rmse_ft"]):
+            settled(pl, s, status, later)
+            continue
         # Against the section's own scale: the map's, unless one is printed under it.
         scales = {
             "section_length_vs_trace": ratio,
@@ -2780,7 +2872,12 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
              metrics["rmse_ft"], metrics["corr"]),
         )
         conn.commit()
+        # a worse reading of this letter on this sheet, kept before, is replaced
+        records = [r for r in records if not (r["sheet_sha256"] == pl.sha and r["label"] == letter)]
         records.append(record)
+        if line_found and record["qa"]["placement"] in ("qa_pass", "qa_review"):
+            lines_taken.append((id(line_found[0]), letter, line_found[1], pl.sha, pl.name))
+        settled(pl, s, record["qa"]["placement"], later)
     if only is None:
         records = _one_record_a_sheet(conn, ngmdb_id, plates, records, log)
         note = None
