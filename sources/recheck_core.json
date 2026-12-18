@@ -1,37 +1,36 @@
 [
  {
-  "ngmdb_id": 247,
-  "series": "Professional Paper 413",
-  "seconds": 38,
+  "ngmdb_id": 273,
+  "series": "Geologic Quadrangle Map GQ-1682",
+  "seconds": 21,
   "sections": {
-   "qa_review": 4
+   "qa_pass": 1,
+   "qa_review": 2
   },
   "taken_for": [
-   "a reviewer's correction",
-   "face: reviewer",
-   "line: reviewer"
+   "line: extended"
   ]
  },
  {
-  "ngmdb_id": 273,
-  "series": "Geologic Quadrangle Map GQ-1682",
-  "seconds": 37,
+  "ngmdb_id": 905,
+  "series": "Geologic Quadrangle Map GQ-438",
+  "seconds": 19,
   "sections": {
    "needs_trace": 1,
-   "qa_pass": 2
+   "qa_fail": 1,
+   "qa_review": 2
   },
   "taken_for": [
-   "line: extended",
+   "line: vision_close_letter",
    "series: Geologic Quadrangle Map"
   ]
  },
  {
   "ngmdb_id": 1193,
   "series": "Geologic Quadrangle Map GQ-1681",
-  "seconds": 33,
+  "seconds": 17,
   "sections": {
-   "qa_pass": 1,
-   "qa_review": 2
+   "qa_review": 3
   },
   "taken_for": [
    "series: Geologic Quadrangle Map"
@@ -40,7 +39,7 @@
  {
   "ngmdb_id": 1336,
   "series": "Miscellaneous Geologic Investigations Map I-367",
-  "seconds": 15,
+  "seconds": 9,
   "sections": {
    "qa_review": 1
   },
@@ -52,9 +51,9 @@
  {
   "ngmdb_id": 1379,
   "series": "Miscellaneous Geologic Investigations Map I-330",
-  "seconds": 28,
+  "seconds": 18,
   "sections": {
-   "qa_pass": 2
+   "qa_review": 2
   },
   "taken_for": [
    "series: Miscellaneous Geologic Investigations Map"
@@ -63,56 +62,41 @@
  {
   "ngmdb_id": 1800,
   "series": "Mineral Investigations Resources Map MR-72",
-  "seconds": 27,
+  "seconds": 16,
   "sections": {
    "qa_fail": 1,
-   "qa_pass": 2
+   "qa_review": 2
   },
   "taken_for": [
-   "line: end_part_by_dem",
    "series: Mineral Investigations Resources Map"
   ]
  },
  {
   "ngmdb_id": 2299,
   "series": "Geologic Atlas of the United States Folio GF-1",
-  "seconds": 12,
+  "seconds": 9,
   "sections": {
-   "qa_pass": 2,
-   "qa_review": 1
+   "qa_review": 3
   },
   "taken_for": [
    "scale: smaller"
   ]
  },
  {
-  "ngmdb_id": 2345,
-  "series": "Geologic Atlas of the United States Folio GF-143",
-  "seconds": 12,
+  "ngmdb_id": 2304,
+  "series": "Geologic Atlas of the United States Folio GF-104",
+  "seconds": 9,
   "sections": {
-   "qa_fail": 1,
-   "qa_pass": 3,
-   "qa_review": 2
+   "qa_review": 1
   },
   "taken_for": [
    "scale: to 1:125,000"
   ]
  },
  {
-  "ngmdb_id": 2359,
-  "series": "Geologic Atlas of the United States Folio GF-157",
-  "seconds": 12,
-  "sections": {
-   "qa_review": 4
-  },
-  "taken_for": [
-   "face: content_edges"
-  ]
- },
- {
   "ngmdb_id": 2364,
   "series": "Geologic Atlas of the United States Folio GF-161",
-  "seconds": 10,
+  "seconds": 9,
   "sections": {
    "qa_pass": 2,
    "qa_review": 3
@@ -127,40 +111,27 @@
   ]
  },
  {
-  "ngmdb_id": 2398,
-  "series": "Geologic Atlas of the United States Folio GF-196",
-  "seconds": 10,
-  "sections": {
-   "qa_fail": 3,
-   "qa_review": 1
-  },
-  "taken_for": [
-   "age: before 1930",
-   "face: edge_fit",
-   "letters: folio_strip",
-   "line: folio_strip",
-   "scale: to 1:125,000",
-   "series: Geologic Atlas of the United States Folio",
-   "surface: folio_strip"
-  ]
- },
- {
   "ngmdb_id": 2435,
   "series": "Geologic Atlas of the United States Folio GF-24",
-  "seconds": 10,
+  "seconds": 8,
   "sections": {
    "qa_fail": 1,
    "qa_pass": 1,
    "qa_review": 4
   },
   "taken_for": [
-   "scale: smaller"
+   "age: before 1930",
+   "letters: folio_strip",
+   "line: folio_strip",
+   "scale: smaller",
+   "series: Geologic Atlas of the United States Folio",
+   "surface: folio_strip"
   ]
  },
  {
   "ngmdb_id": 2454,
   "series": "Geologic Atlas of the United States Folio GF-48",
-  "seconds": 23,
+  "seconds": 22,
   "sections": {
    "qa_fail": 4,
    "qa_review": 8
@@ -172,85 +143,120 @@
   ]
  },
  {
-  "ngmdb_id": 4225,
-  "series": "Professional Paper 237",
-  "seconds": 27,
+  "ngmdb_id": 2496,
+  "series": "Geologic Atlas of the United States Folio GF-89",
+  "seconds": 9,
+  "sections": {
+   "qa_pass": 2,
+   "qa_review": 3
+  },
+  "taken_for": [
+   "scale: to 1:125,000"
+  ]
+ },
+ {
+  "ngmdb_id": 2724,
+  "series": "Mineral Investigations Field Studies Map MF-302",
+  "seconds": 20,
   "sections": {
    "qa_fail": 1,
    "qa_review": 1
   },
   "taken_for": [
-   "line: vision_letters"
+   "series: Mineral Investigations Field Studies Map"
+  ]
+ },
+ {
+  "ngmdb_id": 4225,
+  "series": "Professional Paper 237",
+  "seconds": 12,
+  "sections": {
+   "qa_fail": 1,
+   "qa_review": 1
+  },
+  "taken_for": [
+   "series: Professional Paper"
+  ]
+ },
+ {
+  "ngmdb_id": 4266,
+  "series": "Professional Paper 292",
+  "seconds": 95,
+  "sections": {
+   "needs_trace": 2,
+   "qa_fail": 2,
+   "qa_review": 9
+  },
+  "taken_for": [
+   "letters: located+own_letters"
   ]
  },
  {
   "ngmdb_id": 4345,
   "series": "Professional Paper 349-B",
-  "seconds": 148,
+  "seconds": 67,
   "sections": {
-   "needs_trace": 1,
-   "qa_fail": 4,
-   "qa_review": 3
+   "qa_fail": 3,
+   "qa_pass": 1,
+   "qa_review": 5
   },
   "taken_for": [
-   "a reviewer's correction",
-   "face: reviewer",
-   "line: reviewer"
+   "letters: axes+targeted+own_letters"
+  ]
+ },
+ {
+  "ngmdb_id": 4405,
+  "series": "Professional Paper 414-F",
+  "seconds": 59,
+  "sections": {
+   "needs_trace": 2,
+   "qa_fail": 1,
+   "qa_pass": 1,
+   "qa_review": 2
+  },
+  "taken_for": [
+   "letters: located+own_letters"
   ]
  },
  {
   "ngmdb_id": 5020,
   "series": "Professional Paper 726-C",
-  "seconds": 14,
+  "seconds": 10,
   "sections": {
    "qa_pass": 2
   },
   "taken_for": [
-   "letters: located+targeted",
    "series: Professional Paper"
   ]
  },
  {
-  "ngmdb_id": 5055,
-  "series": "Professional Paper 806",
-  "seconds": 24,
+  "ngmdb_id": 5800,
+  "series": "Miscellaneous Field Studies Map MF-2171",
+  "seconds": 32,
   "sections": {
-   "needs_trace": 1,
    "qa_fail": 1,
    "qa_pass": 1,
    "qa_review": 1
   },
   "taken_for": [
-   "series: Professional Paper"
+   "series: Miscellaneous Field Studies Map"
   ]
  },
  {
   "ngmdb_id": 5879,
   "series": "Miscellaneous Field Studies Map MF-2259",
-  "seconds": 17,
+  "seconds": 12,
   "sections": {
    "qa_review": 1
   },
   "taken_for": [
-   "line: middle_part_by_dem",
    "series: Miscellaneous Field Studies Map"
-  ]
- },
- {
-  "ngmdb_id": 9171,
-  "series": "Miscellaneous Investigations Series Map I-1362",
-  "seconds": 34,
-  "sections": {
-   "qa_pass": 2
-  },
-  "taken_for": [
-   "series: Miscellaneous Investigations Series Map"
   ]
  },
  {
   "ngmdb_id": 9270,
   "series": "Miscellaneous Investigations Series Map I-1508-B",
-  "seconds": 19,
+  "seconds": 13,
   "sections": {
    "qa_review": 1
   },
@@ -259,23 +265,38 @@
   ]
  },
  {
+  "ngmdb_id": 9455,
+  "series": "Miscellaneous Geologic Investigations Map I-680",
+  "seconds": 26,
+  "sections": {
+   "needs_trace": 1,
+   "qa_pass": 2,
+   "qa_review": 2
+  },
+  "taken_for": [
+   "line: margin_letters"
+  ]
+ },
+ {
   "ngmdb_id": 11847,
   "series": "Open-File Report OF-80-983",
-  "seconds": 15,
+  "seconds": 8,
   "sections": {
    "qa_pass": 1
   },
   "taken_for": [
-   "letters: axes+located+targeted"
+   "age: 1980s and 1990s",
+   "letters: axes+located+targeted",
+   "line: on another plate"
   ]
  },
  {
   "ngmdb_id": 11954,
   "series": "Open-File Report OF-81-169",
-  "seconds": 23,
+  "seconds": 14,
   "sections": {
    "qa_fail": 1,
-   "qa_pass": 1
+   "qa_review": 1
   },
   "taken_for": [
    "letters: axes+located"
@@ -284,106 +305,205 @@
  {
   "ngmdb_id": 12087,
   "series": "Open-File Report OF-81-581",
-  "seconds": 16,
+  "seconds": 9,
   "sections": {
    "qa_pass": 1,
    "qa_review": 1
   },
   "taken_for": [
-   "letters: axes+located+targeted"
+   "letters: axes+located+targeted",
+   "letters: located+targeted",
+   "line: on another plate"
+  ]
+ },
+ {
+  "ngmdb_id": 12743,
+  "series": "Open-File Report OF-93-391",
+  "seconds": 17,
+  "sections": {
+   "qa_fail": 1,
+   "qa_review": 2
+  },
+  "taken_for": [
+   "letters: located+targeted+own_letters"
+  ]
+ },
+ {
+  "ngmdb_id": 16266,
+  "series": "Open-File Report OF-98-493",
+  "seconds": 17,
+  "sections": {
+   "qa_review": 1
+  },
+  "taken_for": [
+   "line: bent_letters"
   ]
  },
  {
   "ngmdb_id": 18117,
   "series": "Open-File Report OF-91-314",
-  "seconds": 14,
+  "seconds": 10,
   "sections": {
    "qa_review": 2
   },
   "taken_for": [
-   "line: on another plate",
    "surface: pixels/component"
+  ]
+ },
+ {
+  "ngmdb_id": 18377,
+  "series": "Open-File Report OF-95-20",
+  "seconds": 21,
+  "sections": {
+   "qa_review": 1
+  },
+  "taken_for": [
+   "line: line_letters"
   ]
  },
  {
   "ngmdb_id": 18643,
   "series": "Open-File Report OF-96-537",
-  "seconds": 12,
+  "seconds": 11,
   "sections": {
-   "qa_pass": 1
-  },
-  "taken_for": [
-   "letters: axes+targeted",
-   "line: line_length",
-   "line: reversed_by_dem"
-  ]
- },
- {
-  "ngmdb_id": 18682,
-  "series": "Open-File Report OF-96-704",
-  "seconds": 17,
-  "sections": {
-   "qa_pass": 2,
    "qa_review": 1
   },
   "taken_for": [
-   "line: pixels"
+   "line: reversed_by_dem",
+   "line: vision_same_labels"
   ]
  },
  {
   "ngmdb_id": 18740,
   "series": "Open-File Report OF-97-157",
-  "seconds": 11,
+  "seconds": 10,
   "sections": {
-   "qa_pass": 2
+   "qa_pass": 1,
+   "qa_review": 1
   },
   "taken_for": [
-   "age: 1980s and 1990s",
    "letters: axes",
-   "line: clipped",
    "line: middle_part_by_dem",
-   "line: on another plate",
-   "line: vision_labels",
    "surface: pixels/component"
   ]
  },
  {
-  "ngmdb_id": 19665,
-  "series": "Coal Investigations Map C-97-A",
-  "seconds": 43,
+  "ngmdb_id": 19647,
+  "series": "Coal Investigations Map C-85",
+  "seconds": 12,
   "sections": {
-   "qa_pass": 2,
-   "qa_review": 1
+   "qa_pass": 1
   },
   "taken_for": [
    "series: Coal Investigations Map"
   ]
  },
  {
-  "ngmdb_id": 20817,
-  "series": "Bulletin 1121-G",
-  "seconds": 9,
+  "ngmdb_id": 19711,
+  "series": "Coal Investigations Map C-141",
+  "seconds": 13,
+  "sections": {
+   "qa_pass": 1
+  },
+  "taken_for": [
+   "series: Coal Investigations Map"
+  ]
+ },
+ {
+  "ngmdb_id": 20460,
+  "series": "Bulletin 803",
+  "seconds": 15,
+  "sections": {
+   "needs_trace": 2,
+   "qa_review": 2
+  },
+  "taken_for": [
+   "line: reread"
+  ]
+ },
+ {
+  "ngmdb_id": 20461,
+  "series": "Bulletin 804",
+  "seconds": 67,
+  "sections": {
+   "needs_trace": 4,
+   "qa_fail": 1,
+   "qa_review": 3
+  },
+  "taken_for": [
+   "line: line_window",
+   "line: margin_letters"
+  ]
+ },
+ {
+  "ngmdb_id": 20583,
+  "series": "Bulletin 1027-M",
+  "seconds": 13,
   "sections": {
    "qa_review": 1
   },
   "taken_for": [
-   "age: 1930s to 1970s",
+   "a reviewer's correction",
+   "face: reviewer",
+   "line: reviewer"
+  ]
+ },
+ {
+  "ngmdb_id": 20631,
+  "series": "Bulletin 1042-A",
+  "seconds": 17,
+  "sections": {
+   "qa_pass": 1,
+   "qa_review": 3
+  },
+  "taken_for": [
+   "letters: axes+own_letters"
+  ]
+ },
+ {
+  "ngmdb_id": 20742,
+  "series": "Bulletin 1081-E",
+  "seconds": 35,
+  "sections": {
+   "needs_trace": 1,
+   "qa_fail": 1,
+   "qa_review": 1
+  },
+  "taken_for": [
+   "line: bent_letter"
+  ]
+ },
+ {
+  "ngmdb_id": 20817,
+  "series": "Bulletin 1121-G",
+  "seconds": 8,
+  "sections": {
+   "qa_review": 1
+  },
+  "taken_for": [
    "face: content_edges",
    "letters: axes+targeted",
-   "line: oriented_by_dem",
-   "line: vision_labels",
-   "plate: raster",
    "scale: to 1:62,500",
-   "series: Bulletin",
-   "text: none"
+   "series: Bulletin"
+  ]
+ },
+ {
+  "ngmdb_id": 20825,
+  "series": "Bulletin 1122-D",
+  "seconds": 15,
+  "sections": {
+   "qa_review": 2
+  },
+  "taken_for": [
+   "line: bent_letters"
   ]
  },
  {
   "ngmdb_id": 20869,
   "series": "Bulletin 1141-K",
-  "seconds": 20,
+  "seconds": 14,
   "sections": {
-   "qa_pass": 4
+   "qa_review": 4
   },
   "taken_for": [
    "letters: axes+located"
@@ -392,34 +512,68 @@
  {
   "ngmdb_id": 20875,
   "series": "Bulletin 1142-A",
-  "seconds": 13,
+  "seconds": 7,
   "sections": {
    "qa_review": 1
   },
   "taken_for": [
-   "series: Bulletin"
+   "a reviewer's correction",
+   "age: 1930s to 1970s",
+   "face: reviewer",
+   "letters: axes+targeted",
+   "line: reviewer",
+   "plate: raster",
+   "series: Bulletin",
+   "text: none"
+  ]
+ },
+ {
+  "ngmdb_id": 20920,
+  "series": "Bulletin 1162-D",
+  "seconds": 11,
+  "sections": {
+   "qa_review": 3
+  },
+  "taken_for": [
+   "letters: located",
+   "line: end_part_by_dem",
+   "line: reread",
+   "line: reversed_by_dem",
+   "line: vision_close_letter",
+   "line: vision_letters",
+   "line: vision_same_labels"
   ]
  },
  {
   "ngmdb_id": 20953,
   "series": "Bulletin 1181-L",
-  "seconds": 20,
+  "seconds": 18,
   "sections": {
-   "qa_fail": 1,
-   "qa_review": 4
+   "qa_review": 5
   },
   "taken_for": [
-   "letters: located",
-   "line: start_part_by_dem"
+   "line: bent_letter"
+  ]
+ },
+ {
+  "ngmdb_id": 21028,
+  "series": "Bulletin 856",
+  "seconds": 18,
+  "sections": {
+   "qa_review": 1
+  },
+  "taken_for": [
+   "line: vision_same_letters"
   ]
  },
  {
   "ngmdb_id": 21184,
   "series": "Bulletin 944-C",
-  "seconds": 667,
+  "seconds": 36,
   "sections": {
-   "needs_trace": 3,
-   "qa_review": 1
+   "qa_fail": 1,
+   "qa_pass": 1,
+   "qa_review": 2
   },
   "taken_for": [
    "letters: labels+located"
@@ -428,7 +582,7 @@
  {
   "ngmdb_id": 23046,
   "series": "Geologic Investigations Series Map I-2656",
-  "seconds": 12,
+  "seconds": 9,
   "sections": {
    "qa_pass": 1,
    "qa_review": 1
@@ -440,7 +594,7 @@
  {
   "ngmdb_id": 23269,
   "series": "Geologic Investigations Series Map I-2634",
-  "seconds": 72,
+  "seconds": 28,
   "sections": {
    "qa_review": 1
   },
@@ -451,34 +605,55 @@
  {
   "ngmdb_id": 24787,
   "series": "Water-Supply Paper 1598",
-  "seconds": 35,
+  "seconds": 18,
   "sections": {
    "qa_fail": 2,
-   "qa_pass": 1,
-   "qa_review": 2
+   "qa_review": 3
   },
   "taken_for": [
    "series: Water-Supply Paper"
   ]
  },
  {
-  "ngmdb_id": 37098,
-  "series": "Geologic Investigations Series Map I-2463",
-  "seconds": 17,
+  "ngmdb_id": 24840,
+  "series": "Water-Supply Paper 1620",
+  "seconds": 16,
   "sections": {
    "qa_review": 1
   },
   "taken_for": [
-   "plate: read turned",
+   "series: Water-Supply Paper"
+  ]
+ },
+ {
+  "ngmdb_id": 25500,
+  "series": "Water-Supply Paper 1997",
+  "seconds": 71,
+  "sections": {
+   "needs_trace": 1,
+   "qa_review": 4
+  },
+  "taken_for": [
+   "line: vision_same_letters"
+  ]
+ },
+ {
+  "ngmdb_id": 34355,
+  "series": "Geologic Investigations Series Map I-2722",
+  "seconds": 11,
+  "sections": {
+   "qa_pass": 1
+  },
+  "taken_for": [
    "series: Geologic Investigations Series Map"
   ]
  },
  {
   "ngmdb_id": 41269,
   "series": "Open-File Report OF-98-03",
-  "seconds": 8,
+  "seconds": 6,
   "sections": {
-   "qa_pass": 1
+   "qa_review": 1
   },
   "taken_for": [
    "age: 1980s and 1990s",
@@ -491,32 +666,33 @@
  {
   "ngmdb_id": 41271,
   "series": "Open-File Report OF-97-04",
-  "seconds": 13,
+  "seconds": 9,
   "sections": {
-   "qa_pass": 1
+   "qa_review": 1
   },
   "taken_for": [
+   "face: content_edges",
    "line: pixels",
    "plate: mixed",
    "text: ocr"
   ]
  },
  {
-  "ngmdb_id": 55053,
-  "series": "Geologic Map - 7.5-minute quadrangle maps and mineral resource summary GM 202-NE",
-  "seconds": 12,
+  "ngmdb_id": 52730,
+  "series": "Miscellaneous Investigations Series Map I-2719",
+  "seconds": 20,
   "sections": {
+   "qa_fail": 1,
    "qa_review": 1
   },
   "taken_for": [
-   "face: graticule",
-   "series: Geologic Map -"
+   "series: Miscellaneous Investigations Series Map"
   ]
  },
  {
-  "ngmdb_id": 55062,
-  "series": "Geologic Map - 7.5-minute quadrangle maps and mineral resource summary GM 201-SW",
-  "seconds": 9,
+  "ngmdb_id": 55053,
+  "series": "Geologic Map - 7.5-minute quadrangle maps and mineral resource summary GM 202-NE",
+  "seconds": 7,
   "sections": {
    "qa_review": 1
   },
@@ -525,31 +701,56 @@
    "face: graticule",
    "letters: axes",
    "line: clipped",
-   "line: line_length",
    "line: oriented_by_dem",
+   "line: vision_labels",
    "plate: raster",
    "series: Geologic Map -",
    "text: none"
   ]
  },
  {
-  "ngmdb_id": 67308,
-  "series": "Map 169",
-  "seconds": 23,
+  "ngmdb_id": 55062,
+  "series": "Geologic Map - 7.5-minute quadrangle maps and mineral resource summary GM 201-SW",
+  "seconds": 8,
   "sections": {
-   "qa_pass": 1,
    "qa_review": 1
   },
   "taken_for": [
+   "face: graticule",
+   "letters: axes+own_letters",
+   "line: clipped",
+   "line: vision_labels",
+   "series: Geologic Map -"
+  ]
+ },
+ {
+  "ngmdb_id": 67308,
+  "series": "Map 169",
+  "seconds": 15,
+  "sections": {
+   "qa_review": 2
+  },
+  "taken_for": [
    "line: end_part_by_dem",
-   "line: reversed_by_dem",
+   "plate: read turned",
    "series: Map"
+  ]
+ },
+ {
+  "ngmdb_id": 72187,
+  "series": "Scientific Investigations Map SIM-2885",
+  "seconds": 6,
+  "sections": {
+   "qa_pass": 1
+  },
+  "taken_for": [
+   "face: edge_fit"
   ]
  },
  {
   "ngmdb_id": 76688,
   "series": "Scientific Investigations Map SIM-2901",
-  "seconds": 5,
+  "seconds": 6,
   "sections": {
    "qa_fail": 1,
    "qa_pass": 1
@@ -572,8 +773,7 @@
   "series": "Scientific Investigations Map SIM-2924",
   "seconds": 4,
   "sections": {
-   "qa_pass": 1,
-   "qa_review": 1
+   "qa_review": 2
   },
   "taken_for": [
    "age: since 2000",
@@ -593,7 +793,7 @@
  {
   "ngmdb_id": 81470,
   "series": "Scientific Investigations Report SIR-2007-5046",
-  "seconds": 308,
+  "seconds": 159,
   "sections": {
    "needs_trace": 2,
    "qa_fail": 1,
@@ -606,21 +806,35 @@
  {
   "ngmdb_id": 83762,
   "series": "Open-File Report OF-2008-1103",
-  "seconds": 10,
+  "seconds": 7,
   "sections": {
    "qa_review": 3
   },
   "taken_for": [
    "letters: located",
    "letters: located+targeted",
+   "line: oriented_by_dem",
    "line: start_part_by_dem",
    "series: Open-File Report"
   ]
  },
  {
+  "ngmdb_id": 87152,
+  "series": "Geologic Map Series GMS-13",
+  "seconds": 32,
+  "sections": {
+   "needs_trace": 1,
+   "qa_fail": 4,
+   "qa_review": 1
+  },
+  "taken_for": [
+   "series: Geologic Map Series"
+  ]
+ },
+ {
   "ngmdb_id": 87154,
   "series": "Geologic Map Series GMS-14",
-  "seconds": 36,
+  "seconds": 8,
   "sections": {
    "qa_pass": 1,
    "qa_review": 1
@@ -632,7 +846,7 @@
  {
   "ngmdb_id": 87479,
   "series": "Map Series MS-35",
-  "seconds": 16,
+  "seconds": 6,
   "sections": {
    "qa_pass": 1
   },
@@ -643,7 +857,7 @@
  {
   "ngmdb_id": 87713,
   "series": "Map 240",
-  "seconds": 18,
+  "seconds": 8,
   "sections": {
    "qa_pass": 1
   },
@@ -654,20 +868,54 @@
   ]
  },
  {
-  "ngmdb_id": 94638,
-  "series": "Map Series MS-36",
-  "seconds": 20,
+  "ngmdb_id": 94610,
+  "series": "Map Series MS-38",
+  "seconds": 9,
   "sections": {
-   "qa_pass": 1
+   "qa_pass": 2
   },
   "taken_for": [
    "series: Map Series"
   ]
  },
  {
+  "ngmdb_id": 95299,
+  "series": "Scientific Investigations Map SIM-3160",
+  "seconds": 7,
+  "sections": {
+   "qa_pass": 1
+  },
+  "taken_for": [
+   "line: start_part_by_dem"
+  ]
+ },
+ {
+  "ngmdb_id": 96925,
+  "series": "Scientific Investigations Map SIM-3191",
+  "seconds": 10,
+  "sections": {
+   "qa_pass": 2,
+   "qa_review": 1
+  },
+  "taken_for": [
+   "line: middle_part_by_dem"
+  ]
+ },
+ {
+  "ngmdb_id": 101352,
+  "series": "Open-File Report OF-14-14",
+  "seconds": 13,
+  "sections": {
+   "qa_review": 1
+  },
+  "taken_for": [
+   "line: pixels"
+  ]
+ },
+ {
   "ngmdb_id": 119158,
   "series": "Scientific Investigations Map 3542",
-  "seconds": 242,
+  "seconds": 42,
   "sections": {
    "qa_pass": 2
   },
