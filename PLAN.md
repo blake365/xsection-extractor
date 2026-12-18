@@ -1607,3 +1607,48 @@ database now: 171 pass, 479 review, 295 fail, 216 with no line. PP
 
 Next, Blake's to choose: the release (v0.3.0: `--pick-core`, README and
 DATA_QUALITY brought up to date), or PP 1424-A's B and F first.
+
+### 2026-12-17 (night, last of all): release v0.3.0 built
+
+Blake: the next release, without another full recheck ("we just did a
+recheck"). The last full one was at 9e8f0f3; the fixes after it
+(bb5629a) were rechecked on the core set and the 70 maps they can touch.
+Built at 3ba3958 with nothing uncommitted.
+
+- **Version 0.3.0** in `pyproject.toml` and `CITATION.cff`; the release's
+  software version is now read from `pyproject.toml` (it said "0.2" by
+  hand). Versions go on past 0.9 as 0.10.0, 0.11.0 (Blake asked).
+- **The core set picked again** (`--pick-core`): 72 maps, 86 ways of
+  reading a plate (51 before, picked without Oregon, Wyoming and the new
+  ways of finding a line). CLAUDE.md says so.
+- **589 sections from 233 USGS sources, 156 pass and 433 review**; by the
+  geology alone 263 pass, 244 review, 82 fail. Held out: 30 unverified,
+  30 with no unit. Local build with everything: 649 from 262 (171 pass,
+  478 review).
+- **Against v0.2.0**: 337 of its 343 are in, one moved (C-97-A A, review
+  to pass). Two have new identifiers, a second section of their letter
+  now released (`ngmdb:20901:C` is `C.p2`, `ngmdb:4266:A` is `A.p3`);
+  four are out: Philipsburg S1 and Little Belt Mountains S8, heights
+  misread (2026-12-14), and PP 1424-A B and F, not diagnosed. 248 new
+  sections, 61 of them passes: Oregon 62 and Wyoming 106 in all, and
+  among the new, lines from the plates read again closer 46, bends 35,
+  a letter read close up 24, the prime missed 16, margin letters 2, a
+  line that stops at both ends 1.
+- **Brought up to date**: `README.md` (release and run counts; the
+  held-out table kept as measured for v0.2.0 and said so: Smokies has 10
+  records more than were found then, Leadville 5, and which are printed
+  sections and which other drawings is for a look by eye),
+  `DATA_QUALITY.md` (header, per-section table at 3ba3958, the held-out
+  list, identifiers, Oregon's and Wyoming's rows, the reviews to doubt),
+  `FAILED_SECTIONS.md` (counts, every set and state; its Pass is now the
+  placement and the geology both, as the state rows before were not),
+  `examples/` (the software version only).
+- **The assets** in `~/bsg-cross/dist/`: `xsection-extractor-data-v0.3.0.zip`
+  (434 MB, 2,003 files, SHA-256 9a8f5af6…), `xsection-extractor-cache-v0.3.0.zip`
+  (382 public maps, 157,799 readings: Tesseract 93,029, vision 59,198,
+  decision model 5,572; 169 MB, SHA-256 2f361113…; 20 maps left out for
+  an unverified licence), and `RELEASE_NOTES-v0.3.0.md`.
+
+Not done, and Blake's: pushing, tagging v0.3.0, publishing the release
+with the two zips, and then moving this log's entries since v0.2.0 to
+`docs/history/PLAN_LOG_v0.3.0.md`.

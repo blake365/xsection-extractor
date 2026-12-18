@@ -27,7 +27,7 @@ Backseat Geologist, but can have many more applications.
 
 The data is attached to each
 [release](https://github.com/blake365/xsection-extractor/releases) as a zip.
-v0.2.0 holds 343 sections from 147 USGS maps. Unzipped, it is
+v0.3.0 holds 589 sections from 233 USGS maps. Unzipped, it is
 a folder per source map:
 
 ```
@@ -107,7 +107,8 @@ at true scale, 61 km long; correlation with 3DEP 0.993.
 
 Measured on six sets of maps the pipeline was not built on (Moab, Death
 Valley, New Jersey and New York, the Great Smoky Mountains, the Missouri
-Ozarks, Leadville), each frozen before its first run. The first four have
+Ozarks, Leadville), each frozen before its first run; these numbers are as
+measured for v0.2.0 (2026-12-13) and were not measured again for v0.3.0. The first four have
 been worked on since; the last two have had their first fixes
 ([`OZARKS_LEADVILLE_BASELINE.md`](docs/baselines/OZARKS_LEADVILLE_BASELINE.md)
 keeps the first-run numbers):
@@ -132,9 +133,9 @@ failure failed; [`FAILED_SECTIONS.md`](FAILED_SECTIONS.md) and
 [`DATA_QUALITY.md`](DATA_QUALITY.md) keep the current account.
 We would rather publish these numbers than a demo that hides them.
 
-The current release holds 343 sections from 147 USGS maps (93 pass,
-250 review; 334 and 183 pass by the surface alone in v0.1.0). Another 29
-from state survey maps are extracted and held back (see below).
+The current release holds 589 sections from 233 USGS maps (156 pass,
+433 review; v0.2.0 held 343, 93 of them passes). Another 30 from state
+survey maps are extracted and held back (see below).
 
 ## What is out there
 
@@ -145,9 +146,10 @@ catalogue that carries a cross section, by state, publisher and series:
 per map.
 
 For 1,614 of the USGS maps the USGS Publications Warehouse lists a plate as
-an open file, and the worklists give its address. 281 maps have been run so
-far, among them every such map of Washington (73), Idaho (58) and Montana
-(62), a state at a time and newest first ([`states/`](states/)). Most of the
+an open file, and the worklists give its address. 402 maps have been run so
+far, among them every such map of Washington (73), Idaho (58), Montana
+(62), Oregon (50) and Wyoming (71), a state at a time and newest first
+([`states/`](states/)). Most of the
 rest of the USGS maps are quadrangle maps whose full scan is behind a
 download form at NGMDB, which this project does not automate.
 

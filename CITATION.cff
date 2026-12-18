@@ -7,7 +7,7 @@ type: software
 authors:
   - name: "the xsection-extractor contributors"
 version: 0.3.0
-date-released: 2026-12-17
+date-released: 2026-12-18
 license: MIT
 repository-code: "https://github.com/blake365/xsection-extractor"
 url: "https://github.com/blake365/xsection-extractor"

@@ -15,11 +15,16 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 817 records, 108 pass, 282 need review, 262 have no trace and 165 fail
-(2026-12-13, every map rechecked; since 2026-12-12 a pass needs its geology
-to pass too, which moved 100-odd passes to review without a fail among them:
-PLAN.md has each change since. The diagnoses below are of placement fails
-and stand). The counts before that, back to 2026-12-07, are in
+Of 1,161 records, 171 pass, 479 need review, 216 have no trace and 295
+fail (2026-12-17, every map rechecked, and the maps the fixes after it
+touch rechecked again; at 2026-12-13, of 817 records, 108 passed, 282
+needed review, 262 had no trace and 165 failed. Since 2026-12-12 a pass
+needs its geology to pass too, which moved 100-odd passes to review
+without a fail among them: PLAN.md has each change since. The diagnoses
+below are of placement fails and stand; the table's found-of-printed
+counts are as of 2026-12-13, its other numbers 2026-12-17, its Pass the
+placement and the geology both, as `qa.status`: the state rows before
+counted placement alone). The counts before that, back to 2026-12-07, are in
 [docs/history/FAILED_SECTIONS_EARLIER.md](docs/history/FAILED_SECTIONS_EARLIER.md),
 with the diagnoses of sections that have stopped failing since. The state
 runs' maps are in `states/<ST>.md` and not below. The counts rose
@@ -34,15 +39,18 @@ docs/baselines/OZARKS_LEADVILLE_BASELINE.md, not here.
 
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
-| Tuned areas (38 sections) | 21 | 10 | 0 | 7 |
-| Moab held-out (32 found of 33 printed and more on Bulletin 863 and 951) | 16 | 3 | 5 | 9 |
-| Death Valley held-out (26 found of 28 printed) | 5 | 15 | 3 | 3 |
-| New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 10 | 14 | 5 | 4 |
-| Great Smoky Mountains held-out (40 found of 63 printed; docs/baselines/SMOKIES_BASELINE.md) | 6 | 15 | 16 | 12 |
-| Ozarks held-out (22 found of 22 printed, and 2 other drawings; docs/baselines/OZARKS_LEADVILLE_BASELINE.md) | 14 | 6 | 0 | 4 |
-| Leadville held-out (39 found of 40 printed) | 12 | 15 | 3 | 9 |
-| Washington, a state run, 73 maps (188 found; states/WA.md) | 71 | 29 | 45 | 43 |
-| Idaho, a state run, 58 maps (213 found; states/ID.md) | 31 | 29 | 113 | 40 |
+| Tuned areas (38 sections) | 14 | 18 | 1 | 5 |
+| Moab held-out (32 found of 33 printed and more on Bulletin 863 and 951) | 15 | 4 | 2 | 12 |
+| Death Valley held-out (26 found of 28 printed) | 2 | 21 | 1 | 2 |
+| New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 9 | 15 | 4 | 5 |
+| Great Smoky Mountains held-out (40 found of 63 printed; 50 records; docs/baselines/SMOKIES_BASELINE.md) | 2 | 28 | 10 | 10 |
+| Ozarks held-out (22 found of 22 printed, and 2 other drawings; docs/baselines/OZARKS_LEADVILLE_BASELINE.md) | 5 | 16 | 0 | 3 |
+| Leadville held-out (39 found of 40 printed) | 6 | 26 | 0 | 7 |
+| Washington, a state run, 73 maps (189 found; states/WA.md) | 38 | 73 | 27 | 51 |
+| Idaho, a state run, 58 maps (216 found; states/ID.md) | 13 | 82 | 57 | 64 |
+| Montana, a state run, 62 maps (179 found; states/MT.md) | 15 | 68 | 40 | 56 |
+| Oregon, a state run, 50 maps (124 found; states/OR.md) | 24 | 48 | 24 | 28 |
+| Wyoming, a state run, 71 maps (210 found; states/WY.md) | 28 | 80 | 50 | 52 |
 
 Three of the fails were reviews until a review had to fit within 10 mm of
 map along its line and short of the end of the search: GMS-13 D (+800 m),
