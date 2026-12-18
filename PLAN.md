@@ -1652,3 +1652,12 @@ Built at 3ba3958 with nothing uncommitted.
 Not done, and Blake's: pushing, tagging v0.3.0, publishing the release
 with the two zips, and then moving this log's entries since v0.2.0 to
 `docs/history/PLAN_LOG_v0.3.0.md`.
+
+### 2026-12-17 (night, pushed): v0.3.0 pushed, not yet tagged or published
+
+Blake: push. `main` pushed to
+https://github.com/blake365/xsection-extractor (03db011..6c8a37b, 10
+commits: the window lines on by default, the full recheck and the three
+causes of loss fixed, version 0.3.0 and the release's documents; no
+credential in them). No tag and no release yet: v0.2.0 is still the
+latest. The assets wait in `~/bsg-cross/dist/`.
