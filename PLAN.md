@@ -131,22 +131,18 @@ hand-traced sections; review minutes per section.
 - Closed: usage limits and failed vision calls (2026-12-07, d5db2d2;
   moved to `docs/history/PLAN_LOG_v0.1.0.md`, "Follow-ups closed").
 
-## API (proposed, not built)
+## API
 
-For the app, on ridecast-server, additive and fail-open:
-
-- Storage: D1 `xsec_sections` (id, ngmdb_id, label, status, bbox columns,
-  length_m, scale, year, licence_verified, line GeoJSON, R2 key); R2
-  `xsec/sections/<id>.json` and `xsec/img/<id>.webp`.
-- `GET /xsec/near?lat&lon&radius_m` — bbox prefilter in SQL, exact distance and
-  along-line position in the Worker, surface and unit column at that point
-  (what `bsgx near` returns).
-- `POST /xsec/route` with a route polyline — sections the route crosses or runs
-  along, with where; for attaching sections to routes at analysis time.
-- `GET /xsec/sections/:id` — the product; `GET /xsec/index.geojson?bbox=` — the
-  map layer.
-- Only `qa_pass` sections from licence-verified sheets are served to clients;
-  review sections stay admin-only.
+Its own repo and Worker since 2026-12-17: `~/Programming/bsg-cross-api`
+(Hono, D1, R2), open, serving a release as is, every section whatever its
+status, each with its placement and geology statuses apart (Blake). Its
+README has the endpoints. Built so far: sections near a point
+(`/v1/near`: distance, side, position along the line, the drawn land
+surface there and where that is on the image), the lines as GeoJSON, one
+section, its image and record. Next, in order: what's beneath the point
+(the unit column, with the units' names and ages); then a public review
+app, later. Routes (`POST` a polyline: the sections it crosses or runs
+along) are not built.
 
 ## Status log
 
@@ -1661,3 +1657,41 @@ commits: the window lines on by default, the full recheck and the three
 causes of loss fixed, version 0.3.0 and the release's documents; no
 credential in them). No tag and no release yet: v0.2.0 is still the
 latest. The assets wait in `~/bsg-cross/dist/`.
+
+### 2026-12-17 (night, after the push): the API, step 1, built in a repo of its own
+
+Blake: pivot toward serving the data, an API first (a point gives the
+nearest section, its image, how far the line is and where along it the
+point falls), "what rocks are here and below" next, a public review app
+down the road; all on Cloudflare; its own Worker and repo; open; every
+section to start with. D1 holds everything that needs (no spatial
+extension: a bounding-box prefilter on indexed columns, the geometry in
+the Worker); a record can be 2 MB, D1's row limit, so records and images
+go to R2.
+
+- **`~/Programming/bsg-cross-api`** (4fa3902, not pushed, nothing
+  deployed): a Worker over release 0.3.0, all 589 sections, loaded from
+  `~/bsg-cross/release` as is. Images as WebP, 44 MB against the PNGs'
+  375 (quality 85; side by side the same), and thumbnails. Endpoints in
+  its README.
+- **Positions on the ellipsoid.** The first version flattened each
+  segment by the cosine of latitude: a sphere's scales, 0.3% off the
+  ellipsoid's, which tilts a line enough to move the foot of the
+  perpendicular 25–46 m for a point 8 km away. Now the line is laid on
+  the plane tangent at the point (through Earth-centred coordinates) and
+  lengths are chords made arcs: against an independent reference
+  (azimuthal equidistant, pyproj geodesics; `scripts/check_near.py`),
+  the worst of 5,351 positions is 6 cm, to 100 km.
+- **The image marker** lands on the drawn land surface (looked at, on a
+  folio strip and on an image that starts 2.8 km before its line).
+- **The 3DEP offset is not applied**: the release's frame is the line's,
+  and `qa.offset_m` says how far the drawing fits best shifted.
+- **Seen, not fixed (the pipeline's):** two released lines end in a hook
+  that doubles back, ngmdb:67706:B (a metre) and ngmdb:108200:D (43 m,
+  turning 174°), both traced from vector strokes. Nothing else in the
+  release turns by more than 120°.
+
+Not done, and Blake's: creating the D1 database and R2 bucket, loading
+them and deploying (and at what address: workers.dev or a domain of his).
+The rate limit can only be tried deployed; `wrangler dev` doesn't enforce
+it. Next, step 2: what's beneath the point.
