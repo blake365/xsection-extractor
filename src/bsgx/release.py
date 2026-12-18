@@ -16,6 +16,7 @@ otherwise; those builds say so in their manifest and catalog.
 import json
 import re
 import subprocess
+import tomllib
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
@@ -82,7 +83,10 @@ GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length":
 
 
 def software_version() -> str:
+    """The release's software version: pyproject.toml's, the one place it is
+    set (v0.2.0's builds wrote "0.2" here by hand), and the commit."""
     repo = Path(__file__).resolve().parents[2]
+    version = tomllib.loads((repo / "pyproject.toml").read_text())["project"]["version"]
     try:
         sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=repo, capture_output=True,
                              text=True).stdout.strip()
@@ -90,7 +94,7 @@ def software_version() -> str:
                                text=True).stdout.strip()
     except OSError:
         sha, dirty = "unknown", ""
-    return f"xsection-extractor 0.2 ({sha}{'+changes' if dirty else ''})"
+    return f"xsection-extractor {version} ({sha}{'+changes' if dirty else ''})"
 
 
 def ascii_map_unit(symbol: str) -> str:

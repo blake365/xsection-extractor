@@ -1,6 +1,6 @@
 [project]
 name = "bsgx"
-version = "0.2.0"
+version = "0.3.0"
 description = "xsection-extractor: cross sections extracted from published geologic maps, as open data"
 readme = "README.md"
 license = "MIT"
