@@ -1,0 +1,12 @@
+{
+  "slug": "utah",
+  "name": "Utah, the whole state",
+  "state": "UT",
+  "bbox": [
+    -114.8603,
+    36.75,
+    -108.525,
+    42.0
+  ],
+  "notes": "Every map the census files under Utah with a cross section (660 on 2026-12-19), put into the pipeline's database by `tools/state.py area UT` from census.db. Not a held-out set: maps are added in the order of census/UT.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighbouring states' maps too, and is not how this area is filled."
+}

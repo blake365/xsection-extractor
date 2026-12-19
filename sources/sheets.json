@@ -4839,5 +4839,1253 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Wyoming, newest first (2026-12-14). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 95171,
+  "label": "USGS OF-2010-1334, Preliminary geologic map of the Cottonwood Mountain quadrangle, Iron County, Uta (2011)",
+  "url": "https://pubs.usgs.gov/of/2010/1334/downloads/OF10-1334.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (OF10-1334.pdf 43 x 38 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 68831,
+  "label": "USGS I-2655, Geologic map of the Kanab 30' X 60' quadrangle, Utah and Arizona (2004)",
+  "url": "https://pubs.usgs.gov/imap/2655/i-2655.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2655/i-2655_text_only.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (i-2655.pdf 58 x 44 in); left out as text: i-2655_text_only.pdf, 11 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 51457,
+  "label": "USGS I-2645-A, Geologic map of the central Marysvale volcanic field, southwestern Utah (2002)",
+  "url": "https://pubs.usgs.gov/imap/i-2645-a/i-2645-a_print.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/i-2645-a/i-2645-a_textonly.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (i-2645-a_print.pdf 58 x 36 in); left out as text: i-2645-a_textonly.pdf, 19 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 22507,
+  "label": "USGS OF-98-581, Geologic map of the Oquirrh Mountains and adjoining south and western Traverse M (1998)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1998/0581/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1998/0581/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 41 x 52 in; plate-2.pdf 44 x 40 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 13049,
+  "label": "USGS I-2547, Geologic map of the central Escalante Desert area, Iron County, Utah (1997)",
+  "url": "https://pubs.usgs.gov/imap/2547/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2547/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 34 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 1225,
+  "label": "USGS GQ-1722, Geologic map of the Hatch Rock quadrangle, San Juan County, Utah (1994)",
+  "url": "https://pubs.usgs.gov/gq/1722/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/1722/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 25 x 28 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 5872,
+  "label": "USGS MF-2250, Geologic map of the Nutters Hole quadrangle, Uintah and Carbon Counties, Utah (1994)",
+  "url": "https://pubs.usgs.gov/mf/1994/2250/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 28 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19714,
+  "label": "USGS C-144, Geologic map of the Horse Flat quadrangle, Kane County, Utah (1993)",
+  "url": "https://pubs.usgs.gov/coal/144/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/144/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19707,
+  "label": "USGS C-137, Geologic map and coal deposits of the Horse Mountain quadrangle, Kane County, Ut (1991)",
+  "url": "https://pubs.usgs.gov/coal/137/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/137/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19710,
+  "label": "USGS C-140, Geologic map of the Fourmile Bench quadrangle, Kane County, Utah (1991)",
+  "url": "https://pubs.usgs.gov/coal/140/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/140/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 10011,
+  "label": "USGS I-1937, Geologic map of the Nephi 30' X 60' quadrangle, Carbon, Emery, Juab, Sanpete, Ut (1991)",
+  "url": "https://pubs.usgs.gov/imap/1937/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/1937/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 55 x 42 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 18069,
+  "label": "USGS OF-91-124, Preliminary geologic map of the Panaca Summit and Prohibition Flat quadrangles,  (1991)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1991/0124/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1991/0124/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1991/0124/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 38 x 28 in; plate-2.pdf 36 x 11 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18136,
+  "label": "USGS OF-91-433, Surficial geologic map of the Oak City area, Millard County, Utah (1991)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1991/0433/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1991/0433/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1991/0433/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1991/0433/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 35 x 50 in; plate-2.pdf 18 x 23 in; plate-3.pdf 40 x 21 in; plate-4.pdf 36 x 11 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 19699,
+  "label": "USGS C-129, Geologic map and coal stratigraphy of the Needle Eye Point quadrangle, Kane Coun (1990)",
+  "url": "https://pubs.usgs.gov/coal/129/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/129/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19700,
+  "label": "USGS C-130, Geologic map and coal stratigraphy of the East of the Navajo quadrangle, Kane Co (1990)",
+  "url": "https://pubs.usgs.gov/coal/130/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/130/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 55 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19701,
+  "label": "USGS C-131, Geologic map and coal stratigraphy of the Ship Mountain Point quadrangle and the (1990)",
+  "url": "https://pubs.usgs.gov/coal/131/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/131/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 54 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19702,
+  "label": "USGS C-132, Geologic map and coal stratigraphy of the Petes Cove quadrangle, Kane County, Ut (1990)",
+  "url": "https://pubs.usgs.gov/coal/132/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/132/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 10058,
+  "label": "USGS I-1981, Geologic map of the Price 30' X 60' quadrangle, Carbon, Duchesne, Uintah, Utah,  (1990)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/1981/plate-1-preview.pdf",
+   "https://pubs.usgs.gov/imap/1981/plate-1.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1-preview.pdf 59 x 41 in; plate-1.pdf 59 x 41 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 10072,
+  "label": "USGS I-1999, Geologic map of the Nevershine Hollow area, eastern Black Mountains, southern Tu (1990)",
+  "url": "https://pubs.usgs.gov/imap/1999/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/1999/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 32 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 10136,
+  "label": "USGS I-2108, Geologic map of Bryce Canyon National Park and vicinity, southwestern Utah (1990)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2108/plate-1-preview.pdf",
+   "https://pubs.usgs.gov/imap/2108/plate-1.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1-preview.pdf 42 x 58 in; plate-1.pdf 42 x 58 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17521,
+  "label": "USGS OF-88-646, Bedrock geologic map of the Promontory Mountains, Box Elder County, Utah (1988)",
+  "url": "https://pubs.usgs.gov/of/1988/0646/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 27 x 29 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 17536,
+  "label": "USGS OF-88-699, Preliminary geologic map, cross-sections, and explanation pamphlet for the Bingh (1988)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1988/0699/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1988/0699/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1988/0699/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 28 x 30 in; plate-2.pdf 28 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17147,
+  "label": "USGS OF-87-152, Preliminary geologic maps, cross sections, and explanation pamphlet for the Ophi (1987)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1987/0152/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1987/0152/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1987/0152/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1987/0152/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 29 x 27 in; plate-2.pdf 29 x 27 in; plate-3.pdf 17 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 16721,
+  "label": "USGS OF-85-119, Geologic map of the Shivwits and West Mountain Peak quadrangles Washington Count (1985)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1985/0119/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1985/0119/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1985/0119/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1985/0119/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 23 x 30 in; plate-2.pdf 23 x 30 in; plate-3.pdf 32 x 12 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 16722,
+  "label": "USGS OF-85-120, Geologic map of the Castle Cliff and Jarvis Peak quadrangles, Washington County, (1985)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1985/0120/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1985/0120/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1985/0120/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1985/0120/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 24 x 30 in; plate-2.pdf 23 x 30 in; plate-3.pdf 27 x 12 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 13521,
+  "label": "USGS OF-84-683, Geology of the Cricket Mountains, Millard County, Utah (1984)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1984/0683/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1984/0683/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1984/0683/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1984/0683/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1984/0683/plate-5.pdf",
+   "https://pubs.usgs.gov/of/1984/0683/plate-6.pdf",
+   "https://pubs.usgs.gov/of/1984/0683/plate-7.pdf",
+   "https://pubs.usgs.gov/of/1984/0683/plate-8.pdf",
+   "https://pubs.usgs.gov/of/1984/0683/plate-9.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1984/0683/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 9 PDFs as listed (plate-1.pdf 52 x 31 in; plate-2.pdf 24 x 30 in; plate-3.pdf 24 x 30 in; plate-4.pdf 25 x 31 in; plate-5.pdf 24 x 31 in; plate-6.pdf 24 x 30 in; plate-7.pdf 24 x 31 in; plate-8.pdf 24 x 31 in; plate-9.pdf 36 x 25 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19662,
+  "label": "USGS C-95, Geologic map and coal sections of the Butler Valley quadrangle, Kane County, Uta (1983)",
+  "url": "https://pubs.usgs.gov/coal/095/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/095/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 35 x 44 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 13650,
+  "label": "USGS OF-82-1093, Geological map and coal sections of the Old Woman Plateau quadrangle, Sevier Cou (1982)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1982/1093/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1982/1093/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1982/1093/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 35 x 34 in; plate-2.pdf 19 x 40 in; plate-3.pdf 48 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 13825,
+  "label": "USGS OF-82-778, Preliminary geologic map of The Tetons quadrangle, and adjacent part of the Obse (1982)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1982/0778/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1982/0778/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1982/0778/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1982/0778/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 22 x 28 in; plate-2.pdf 22 x 25 in; plate-3.pdf 9 x 22 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 13837,
+  "label": "USGS OF-82-834, Preliminary geologic map of Patterson Pass and Crater Island NW quadrangles, Box (1982)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1982/0834/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1982/0834/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1982/0834/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 36 x 27 in; plate-2.pdf 27 x 27 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 14194,
+  "label": "USGS OF-83-725, Preliminary geologic map of Tecoma and Lucin quadrangles, Box Elder County, Utah (1982)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1983/0725/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1983/0725/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1983/0725/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 37 x 28 in; plate-2.pdf 26 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19652,
+  "label": "USGS C-90, Geologic map and coal deposits of the Canaan Peak quadrangle, Garfield and Kane  (1981)",
+  "url": "https://pubs.usgs.gov/coal/090/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/090/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 43 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11919,
+  "label": "USGS OF-81-1213, Geologic map of the Steamboat Mountain and Bible Spring quadrangles, western Iro (1981)",
+  "url": "https://pubs.usgs.gov/of/1981/1213/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1981/1213/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 46 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11971,
+  "label": "USGS OF-81-247, Geology of the southeastern Stansbury Mountains and southern Onaqui Mountains, T (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1981/0247/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1981/0247/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1981/0247/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 25 x 36 in; plate-2.pdf 15 x 18 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 12004,
+  "label": "USGS OF-81-319, Geologic map and coal sections of the Ferron Canyon quadrangle, Sanpete and Emer (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1981/0319/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1981/0319/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 40 x 34 in; plate-2.pdf 46 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 12108,
+  "label": "USGS OF-81-658, Geologic map of the Pilot Peak and adjacent quadrangles, Elko County, Nevada, an (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1981/0658/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1981/0658/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1981/0658/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 39 x 27 in; plate-2.pdf 28 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4745,
+  "label": "USGS PP 1166, Bedrock, surficial, and economic geology of the Sunnyside coal-mining district,  (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1166/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/1166/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/1166/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 21 x 36 in; plate-2.pdf 39 x 42 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 19646,
+  "label": "USGS C-84, Geologic map and coal deposits of the Big Hollow Wash quadrangle, Kane County, U (1980)",
+  "url": "https://pubs.usgs.gov/coal/084/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/084/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 42 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11664,
+  "label": "USGS OF-80-491, Geologic map and coal sections of Johns Peak quadrangle, Sevier County, Utah (1980)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1980/0491/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1980/0491/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 41 x 38 in; plate-2.pdf 53 x 26 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19644,
+  "label": "USGS C-82, Geologic map and coal resources of the Emery West quadrangle, Emery and Sevier C (1979)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/082/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/082/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/082/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 29 x 33 in; plate-2.pdf 56 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19645,
+  "label": "USGS C-83, Geologic map and coal resources of the Flagstaff Peak quadrangle, Emery, Sanpete (1979)",
+  "url": "https://pubs.usgs.gov/coal/083/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/083/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 42 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11193,
+  "label": "USGS OF-79-1612, Geologic map of the Miners Cabin Wash and Buckhorn Springs quadrangles, Beaver C (1979)",
+  "url": "https://pubs.usgs.gov/of/1979/1612/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1979/1612/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 53 x 38 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11212,
+  "label": "USGS OF-79-1656, Geologic map of the Pinto Spring and part of the Atchison Creek quadrangles, Bea (1979)",
+  "url": "https://pubs.usgs.gov/of/1979/1656/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1979/1656/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 39 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4685,
+  "label": "USGS PP 1024, General geology and mines of the East Tintic mining district, Utah and Juab Coun (1979)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1024/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/1024/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/1024/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/1024/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 41 x 42 in; plate-2.pdf 39 x 30 in; plate-3.pdf 20 x 20 in; plate-4.pdf 24 x 21 in). 1:9,600."
+ },
+ {
+  "ngmdb_id": 19637,
+  "label": "USGS C-80, Geologic map and coal resources of the Collet Top quadrangle, Kane County, Utah (1978)",
+  "url": "https://pubs.usgs.gov/coal/080/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/080/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4074,
+  "label": "USGS MF-874, Preliminary geologic map of the Cooper Canyon quadrangle, Uintah County, Utah (1977)",
+  "url": "https://pubs.usgs.gov/mf/1977/0874/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4075,
+  "label": "USGS MF-875, Preliminary geologic map of the Burnt Timber Canyon quadrangle, Uintah County, U (1977)",
+  "url": "https://pubs.usgs.gov/mf/1977/0875/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5121,
+  "label": "USGS PP 971, Structural geology of the Confusion Range, west-central Utah (1977)",
+  "url": "https://pubs.usgs.gov/pp/0971/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0971/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 26 x 27 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 19631,
+  "label": "USGS C-74, Geologic map and coal resources of the Henrieville quadrangle, Garfield and Kane (1975)",
+  "url": "https://pubs.usgs.gov/coal/074/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/074/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 51 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3688,
+  "label": "USGS MF-579, Geologic map of the Southam Canyon quadrangle, Unitah County, Utah (1974)",
+  "url": "https://pubs.usgs.gov/mf/1974/0579/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 31 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19612,
+  "label": "USGS C-55, Geologic map and coal resources of the Wide Hollow Reservoir quadrangle, Garfiel (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/055/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/055/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/055/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 29 x 31 in; plate-2.pdf 20 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19613,
+  "label": "USGS C-56, Geologic map and coal resources of the Carcass Canyon quadrangle, Garfield and K (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/056/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/056/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/056/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 25 x 31 in; plate-2.pdf 29 x 27 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19614,
+  "label": "USGS C-57, Geologic map and coal and oil resources of the Canaan Creek quadrangle, Garfield (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/057/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/057/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/057/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 30 x 33 in; plate-2.pdf 33 x 27 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19615,
+  "label": "USGS C-58, Geologic map and coal resources of the Death Ridge quadrangle, Garfield and Kane (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/058/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/058/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/058/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 25 x 32 in; plate-2.pdf 26 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19616,
+  "label": "USGS C-59, Geologic map and coal resources of the Dave Canyon quadrangle, Garfield County,  (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/059/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/059/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/059/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 36 x 31 in; plate-2.pdf 36 x 24 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19617,
+  "label": "USGS C-60, Geologic map and coal resources of the Upper Valley quadrangle, Garfield County, (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/060/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/060/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/060/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 28 x 37 in; plate-2.pdf 35 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19618,
+  "label": "USGS C-61, Geologic map and coal resources of the Griffin Point quadrangle, Garfield County (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/061/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/061/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/061/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 30 x 35 in; plate-2.pdf 45 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19620,
+  "label": "USGS C-63, Geologic map and coal resources of the northeast quarter of the Cummings Mesa qu (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/063/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/063/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/063/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 26 x 36 in; plate-2.pdf 41 x 26 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19621,
+  "label": "USGS C-64, Geologic map and coal resources of the northwest quarter of the Cummings Mesa qu (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/064/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/064/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/064/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 29 x 35 in; plate-2.pdf 22 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19623,
+  "label": "USGS C-66, Geologic map and coal resources of the Pine Lake quadrangle, Garfield County, Ut (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/066/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/066/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/066/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 38 x 32 in; plate-2.pdf 22 x 25 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4544,
+  "label": "USGS PP 516-D, Geologic interpretation of gravity and aeromagnetic maps of Tintic Valley and ad (1967)",
+  "url": "https://pubs.usgs.gov/pp/0516d/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0516d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 27 x 34 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 25041,
+  "label": "USGS WSP 1836, Ground-water conditions and geologic reconnaissance of the upper Sevier River ba (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1836/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1836/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1836/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1836/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 24 x 29 in; plate-2.pdf 35 x 50 in; plate-3.pdf 22 x 17 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 4546,
+  "label": "USGS PP 518, Lake Bonneville: geology and hydrology of the Weber Delta district, including Og (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0518/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0518/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0518/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0518/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0518/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0518/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0518/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0518/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0518/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0518/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0518/plate-11.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0518/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 11 PDFs as listed (plate-01.pdf 32 x 34 in; plate-02.pdf 32 x 31 in; plate-03.pdf 25 x 33 in; plate-04.pdf 20 x 22 in; plate-05.pdf 20 x 26 in; plate-06.pdf 20 x 26 in; plate-07.pdf 30 x 12 in; plate-08.pdf 16 x 20 in; plate-09.pdf 25 x 25 in; plate-10.pdf 19 x 24 in; plate-11.pdf 20 x 18 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20964,
+  "label": "USGS Bulletin 1186, Geology of the Cedar Mesa - Boundary Butte area, San Juan County, Utah (1965)",
+  "url": "https://pubs.usgs.gov/bul/1186/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1186/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 43 x 30 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20966,
+  "label": "USGS Bulletin 1190, Geology and uranium deposits of Montezuma Canyon area, San Juan County, Utah (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1190/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1190/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1190/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1190/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1190/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1190/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/1190/plate-7.pdf",
+   "https://pubs.usgs.gov/bul/1190/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1190/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 28 x 34 in; plate-2.pdf 12 x 15 in; plate-3.pdf 26 x 29 in; plate-4.pdf 20 x 14 in; plate-5.pdf 19 x 14 in; plate-6.pdf 24 x 15 in; plate-7.pdf 18 x 19 in; plate-8.pdf 14 x 14 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20967,
+  "label": "USGS Bulletin 1192, Geology and uranium deposits of the Temple Mountain district, Emery County, Utah (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1192/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1192/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1192/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1192/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1192/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1192/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/1192/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1192/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 30 x 19 in; plate-2.pdf 13 x 8 in; plate-3.pdf 22 x 27 in; plate-4.pdf 24 x 23 in; plate-5.pdf 14 x 19 in; plate-6.pdf 13 x 19 in; plate-7.pdf 30 x 19 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4501,
+  "label": "USGS PP 490, Geology of the Flaming Gorge area, Utah-Colorado-Wyoming (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0490/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0490/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0490/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0490/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 55 x 31 in; plate-2.pdf 22 x 10 in; plate-3.pdf 28 x 26 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20840,
+  "label": "USGS Bulletin 1125, Geology and ore deposits of the White Canyon area, San Juan and Garfield Countie (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1125/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1125/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1125/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1125/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1125/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 45 x 38 in; plate-2.pdf 15 x 29 in; plate-3.pdf 15 x 12 in; plate-4.pdf 32 x 27 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20884,
+  "label": "USGS Bulletin 1142-K, Geology of the Eureka quadrangle, Utah and Juab Counties, Utah (1964)",
+  "url": "https://pubs.usgs.gov/bul/1142k/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1142k/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 29 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20885,
+  "label": "USGS Bulletin 1142-L, Geology of the Tintic Junction quadrangle, Tooele, Juab, and Utah Counties, Utah (1964)",
+  "url": "https://pubs.usgs.gov/bul/1142l/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1142l/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 25 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20957,
+  "label": "USGS Bulletin 1181-S, Geology of the Paradise quadrangle, Cache County, Utah (1964)",
+  "url": "https://pubs.usgs.gov/bul/1181s/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1181s/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 28 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 695,
+  "label": "USGS GQ-241, Geology of the Orem quadrangle, Utah (1964)",
+  "url": "https://pubs.usgs.gov/gq/0241/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/0241/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 26 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4407,
+  "label": "USGS PP 415, Geology and mineral deposits of the Thomas and Dugway Ranges, Juab and Tooele Co (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0415/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0415/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0415/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0415/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0415/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0415/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0415/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0415/plate-8.pdf",
+   "https://pubs.usgs.gov/pp/0415/plate-9.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 9 PDFs as listed (plate-1.pdf 39 x 50 in; plate-2.pdf 30 x 10 in; plate-3.pdf 11 x 19 in; plate-4.pdf 20 x 16 in; plate-5.pdf 10 x 16 in; plate-6.pdf 15 x 27 in; plate-7.pdf 10 x 12 in; plate-8.pdf 27 x 26 in; plate-9.pdf 14 x 13 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 4456,
+  "label": "USGS PP 454-D, Glaciation of Little Cottonwood and Bells Canyons, Wasatch Mountains, Utah (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0454d/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0454d/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0454d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 36 x 27 in; plate-2.pdf 18 x 12 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20847,
+  "label": "USGS Bulletin 1132, Geology, ore deposits, and exploratory drilling in the Deer Flat area, White Can (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1132/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1132/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1132/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1132/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1132/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1132/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/1132/plate-7.pdf",
+   "https://pubs.usgs.gov/bul/1132/plate-8.pdf",
+   "https://pubs.usgs.gov/bul/1132/plate-table_5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1132/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 9 PDFs as listed (plate-1.pdf 24 x 42 in; plate-2.pdf 19 x 19 in; plate-3.pdf 16 x 10 in; plate-4.pdf 16 x 10 in; plate-5.pdf 20 x 29 in; plate-6.pdf 27 x 14 in; plate-7.pdf 16 x 17 in; plate-8.pdf 24 x 23 in; plate-table_5.pdf 26 x 10 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4361,
+  "label": "USGS PP 363, Geology of the Capitol Reef area, Wayne and Garfield Counties, Utah (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0363/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0363/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0363/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 39 x 45 in; plate-2.pdf 18 x 19 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 532,
+  "label": "USGS PP 257-C, Lake Bonneville: geology of southern Cache Valley, Utah (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0257c/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0257c/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0257c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-6.pdf 28 x 46 in; plate-7.pdf 20 x 45 in). 1:55,000."
+ },
+ {
+  "ngmdb_id": 4388,
+  "label": "USGS PP 389, Geology and coal resources of the Cedar Mountain quadrangle, Iron County, Utah (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0389/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0389/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0389/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0389/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 30 x 30 in; plate-2.pdf 24 x 25 in; plate-3.pdf 22 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20765,
+  "label": "USGS Bulletin 1087-H, Geology of the Clay Hills area, San Juan County, Utah (1960)",
+  "url": "https://pubs.usgs.gov/bul/1087h/plate-27.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1087h/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-27.pdf 23 x 22 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20707,
+  "label": "USGS Bulletin 1069, Geology of the Thomas Range fluorspar district, Juab County, Utah (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1069/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1069/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/1069/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/1069/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/1069/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/1069/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/1069/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/1069/plate-12.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1069/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 8 PDFs as listed (plate-01.pdf 32 x 46 in; plate-02.pdf 29 x 11 in; plate-03.pdf 20 x 17 in; plate-04.pdf 16 x 22 in; plate-09.pdf 13 x 10 in; plate-10.pdf 9 x 9 in; plate-11.pdf 10 x 15 in; plate-12.pdf 11 x 9 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 20727,
+  "label": "USGS Bulletin 1072-O, Geology and oil-shale resources of Naval Oil-Shale Reserve No. 2, Uintah and Car (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1072o/plate-54.pdf",
+   "https://pubs.usgs.gov/bul/1072o/plate-55.pdf",
+   "https://pubs.usgs.gov/bul/1072o/plate-56.pdf",
+   "https://pubs.usgs.gov/bul/1072o/plate-57.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1072o/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 4 PDFs as listed (plate-54.pdf 23 x 21 in; plate-55.pdf 12 x 8 in; plate-56.pdf 16 x 29 in; plate-57.pdf 7 x 14 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20560,
+  "label": "USGS Bulletin 1021-E, Geology of Comb Ridge and vicinity north of San Juan River, San Juan County, Uta (1956)",
+  "url": "https://pubs.usgs.gov/bul/1021e/plate-17.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1021e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-17.pdf 13 x 27 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 20527,
+  "label": "USGS Bulletin 1007, Geology of the Uinta River - Brush Creek area, Duchesne and Uintah Counties, Uta (1955)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1007/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1007/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1007/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1007/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1007/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1007/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1007/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 55 x 35 in; plate-2.pdf 14 x 26 in; plate-3.pdf 55 x 35 in; plate-4.pdf 36 x 20 in; plate-5.pdf 17 x 21 in; plate-6.pdf 7 x 14 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 2553,
+  "label": "USGS MF-14, Geology and iron ore deposits of the Granite Mountain area, Iron County, Utah (1954)",
+  "url": "https://pubs.usgs.gov/mf/0014/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 54 x 40 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 93501,
+  "label": "USGS PP 257-A, Lake Bonneville; geology of northern Utah Valley, Utah (1953)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0257a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0257a/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0257a/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0257a/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0257a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 20 x 22 in; plate-2.pdf 19 x 22 in; plate-3.pdf 18 x 22 in; plate-4.pdf 21 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4217,
+  "label": "USGS PP 226, The geology and geography of the Paunsaugunt region, Utah (1951)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0226/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0226/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0226/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0226/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 28 x 44 in; plate-2.pdf 43 x 15 in; plate-3.pdf 22 x 10 in; plate-4.pdf 10 x 13 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 4211,
+  "label": "USGS PP 220, Geology and geography of the Zion Park region, Utah and Arizona (1950)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0220/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0220/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0220/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0220/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0220/plate-5.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 30 x 30 in; plate-2.pdf 36 x 40 in; plate-3.pdf 14 x 7 in; plate-4.pdf 11 x 10 in; plate-5.pdf 17 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24698,
+  "label": "USGS WSP 993, Geology and ground-water resources of Cedar City and Parowan Valleys, Iron Count (1946)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/0993/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-03.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-06.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-07.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-10.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-11.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-12.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-13.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-14.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-15.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-16.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-17.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-18.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-19.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-20.pdf",
+   "https://pubs.usgs.gov/wsp/0993/plate-21.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/0993/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 21 PDFs as listed (plate-01.pdf 10 x 14 in; plate-02.pdf 16 x 20 in; plate-03.pdf 34 x 40 in; plate-04.pdf 8 x 10 in; plate-05.pdf 7 x 10 in; plate-06.pdf 10 x 8 in; plate-07.pdf 15 x 33 in; plate-08.pdf 15 x 33 in; plate-09.pdf 8 x 7 in; plate-10.pdf 12 x 10 in; plate-11.pdf 15 x 33 in; plate-12.pdf 15 x 33 in; plate-13.pdf 12 x 10 in; plate-14.pdf 12 x 11 in; plate-15.pdf 12 x 6 in; plate-16.pdf 15 x 20 in; plate-17.pdf 15 x 20 in; plate-18.pdf 15 x 20 in; plate-19.pdf 15 x 20 in; plate-20.pdf 10 x 8 in; plate-21.pdf 12 x 14 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 21038,
+  "label": "USGS Bulletin 865, Geology of the Monument Valley - Navajo Mountain region, San Juan County, Utah (1936)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0865/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0865/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0865/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 43 x 27 in; plate-2.pdf 33 x 15 in). 1:96,000."
+ },
+ {
+  "ngmdb_id": 4174,
+  "label": "USGS PP 177, The Gold Hill mining district, Utah (1935)",
+  "url": "https://pubs.usgs.gov/pp/0177/pdf/pp177.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (pp177.pdf 9 x 11 in, 193 pages). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20434,
+  "label": "USGS Bulletin 793, Economic geology of the Castlegate, Wellington, and Sunnyside quadrangles, Carbo (1928)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0793/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/0793/plate-22.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0793/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-05.pdf 47 x 17 in; plate-22.pdf 48 x 24 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4121,
+  "label": "USGS PP 107, Geology and ore deposits of the Tintic mining district, Utah (1919)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0107/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0107/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0107/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0107/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0107/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0107/plate-35.pdf",
+   "https://pubs.usgs.gov/pp/0107/plate-36.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 7 PDFs as listed (plate-01.pdf 17 x 20 in; plate-02.pdf 15 x 10 in; plate-03.pdf 20 x 33 in; plate-04.pdf 22 x 33 in; plate-05.pdf 21 x 16 in; plate-35.pdf 33 x 13 in; plate-36.pdf 36 x 10 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4659,
+  "label": "USGS PP 80, Geology and ore deposits of the San Francisco and adjacent districts, Utah (1913)",
+  "url": "https://pubs.usgs.gov/pp/0080/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 19 x 20 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4656,
+  "label": "USGS PP 77, Geology and ore deposits of the Park City district, Utah (1912)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0077/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0077/plate-31.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-3.pdf 32 x 23 in; plate-31.pdf 42 x 13 in). 1:25,000."
+ },
+ {
+  "ngmdb_id": 2471,
+  "label": "USGS Folio 65, Tintic special folio, Utah (1900)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/065/quad-1_historical.pdf",
+   "https://pubs.usgs.gov/gf/065/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/065/quad-1_topography.pdf",
+   "https://pubs.usgs.gov/gf/065/quad-2_economic.pdf",
+   "https://pubs.usgs.gov/gf/065/quad-2_topography.pdf",
+   "https://pubs.usgs.gov/gf/065/quad-3_economic.pdf",
+   "https://pubs.usgs.gov/gf/065/quad-3_structure.pdf",
+   "https://pubs.usgs.gov/gf/065/quad-3_topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/065/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_historical.pdf 20 x 23 in; quad-1_structure.pdf 19 x 23 in; quad-1_topography.pdf 20 x 23 in; quad-2_economic.pdf 19 x 23 in; quad-2_topography.pdf 20 x 23 in; quad-3_economic.pdf 20 x 23 in; quad-3_structure.pdf 19 x 23 in; quad-3_topography.pdf 20 x 23 in). 1:62,500."
  }
 ]

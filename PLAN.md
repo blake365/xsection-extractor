@@ -1695,3 +1695,33 @@ Not done, and Blake's: creating the D1 database and R2 bucket, loading
 them and deploying (and at what address: workers.dev or a domain of his).
 The rate limit can only be tried deployed; `wrangler dev` doesn't enforce
 it. Next, step 2: what's beneath the point.
+
+### 2026-12-19: Utah run, all 95 maps; the decision model on a token of its own
+
+Blake: "lets go for Utah", and more states after it before failures and
+fixes are assessed. The pipeline as at c96e7ce (v0.3.0), nothing changed.
+
+- **The decision model off Wrangler.** An account API token with Workers
+  AI Read and Edit, in `~/.config/bsgx/cloudflare.env` (mode 600, with
+  the account id) and sourced from `~/.zshenv`, so every shell has it.
+  1,255 replies over the state and no refusal.
+- **Utah, 95 USGS maps in nineteen batches** (`states/UT.md`): 209
+  records, **32 pass, 88 reviews, 56 fail, 33 with no line**; fourteen
+  maps gave no section. By placement alone 77 of 176 placed pass
+  (Wyoming 28 of 121). All five maps from 2000 on pass; nothing before
+  1950 does.
+- **Seen and not fixed** (listed in `states/UT.md`): heights about
+  5,000 ft low with the shape right (ten fails, Utah's ground being high);
+  tops taken from a frame or box (MF-14, Bulletin 1007, PP 257-A); two
+  reviews that should fail (WSP 1836 D and F, "low relief" on 3,178 ft);
+  every section of a map at the end of the search (OF-82-834, C-83); two
+  drawings read as one (PP 220); a plate and its preview read twice
+  (I-2108, I-1981, as Oregon's OF-90-312).
+- **Two hours is the most a background command runs here**: two
+  `state.py run` calls passed it on old maps, and the maps then being
+  checked were left marked not finished (as they should be) and checked
+  again on their own (PP 490, PP 107, Bulletin 1192). Old maps want
+  fewer batches a call.
+- Cost: 3.7 GB fetched (MF-14's one PDF 1,045 MB, PP 107's plates 1,287
+  MB), over four hours of checking, over 5,284 vision calls (two cut-off
+  batches not counted).

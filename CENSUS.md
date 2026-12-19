@@ -36,7 +36,7 @@ Warehouse lists a plate file (see "What we can get"). The worklist has one row p
 
 | State | USGS | State survey | Other | Maps | Quadrangles | In pipeline | By hand | Plate listed |
 |---|---|---|---|---|---|---|---|---|
-| [Utah](census/UT.csv) | 251 | 408 | 1 | 660 | 576 | 12 |  | 97 |
+| [Utah](census/UT.csv) | 251 | 408 | 1 | 660 | 576 | 107 |  | 2 |
 | [Kentucky](census/KY.csv) | 496 | 68 | 0 | 564 | 560 |  |  | 11 |
 | [New Mexico](census/NM.csv) | 134 | 400 | 0 | 534 | 524 |  |  | 45 |
 | [California](census/CA.csv) | 282 | 124 | 68 | 474 | 467 | 4 | 1 | 169 |
@@ -45,7 +45,7 @@ Warehouse lists a plate file (see "What we can get"). The worklist has one row p
 | [Alaska](census/AK.csv) | 213 | 150 | 1 | 364 | 342 |  |  | 112 |
 | [Idaho](census/ID.csv) | 101 | 258 | 1 | 360 | 355 | 58 |  | 1 |
 | [Montana](census/MT.csv) | 142 | 197 | 1 | 340 | 330 | 66 |  | 6 |
-| [Arizona](census/AZ.csv) | 171 | 154 | 3 | 328 | 323 |  |  | 68 |
+| [Arizona](census/AZ.csv) | 171 | 154 | 3 | 328 | 323 | 1 |  | 67 |
 | [Missouri](census/MO.csv) | 24 | 297 | 0 | 321 | 243 | 17 |  | 6 |
 | [Virginia](census/VA.csv) | 92 | 201 | 7 | 300 | 293 | 1 |  | 44 |
 | [Oregon](census/OR.csv) | 98 | 179 | 0 | 277 | 275 | 51 |  | 2 |
@@ -170,20 +170,20 @@ Each is a separate licence question. Publishers with ten or more maps with secti
 
 | Series | Maps with sections | Years | In pipeline | By hand |
 |---|---|---|---|---|
-| Geologic Quadrangle Map | 1,308 | 1949 to 2013 | 8 | 21 |
-| Open-File Report | 492 | 1949 to 2026 | 77 | 8 |
-| Miscellaneous Investigations Series Map | 340 | 1973 to 2003 | 24 | 4 |
-| Bulletin | 290 | 1896 to 1996 | 87 |  |
-| Professional Paper | 261 | 1904 to 2010 | 55 |  |
-| Miscellaneous Geologic Investigations Map | 218 | 1956 to 1998 | 7 | 3 |
-| Miscellaneous Field Studies Map | 163 | 1971 to 2001 | 3 |  |
-| Geologic Atlas of the United States Folio | 148 | 1894 to 1945 | 32 |  |
+| Geologic Quadrangle Map | 1,308 | 1949 to 2013 | 10 | 21 |
+| Open-File Report | 492 | 1949 to 2026 | 98 | 8 |
+| Miscellaneous Investigations Series Map | 340 | 1973 to 2003 | 28 | 4 |
+| Bulletin | 290 | 1896 to 1996 | 102 |  |
+| Professional Paper | 261 | 1904 to 2010 | 73 |  |
+| Miscellaneous Geologic Investigations Map | 218 | 1956 to 1998 | 8 | 3 |
+| Miscellaneous Field Studies Map | 163 | 1971 to 2001 | 7 |  |
+| Geologic Atlas of the United States Folio | 148 | 1894 to 1945 | 33 |  |
 | Scientific Investigations Map | 139 | 2004 to 2025 | 41 |  |
-| Mineral Investigations Field Studies Map | 116 | 1950 to 1973 | 2 |  |
-| Water-Supply Paper | 103 | 1915 to 1989 | 15 |  |
+| Mineral Investigations Field Studies Map | 116 | 1950 to 1973 | 3 |  |
+| Water-Supply Paper | 103 | 1915 to 1989 | 17 |  |
 | Oil and Gas Investigations Map | 82 | 1943 to 1966 |  |  |
-| Coal Investigations Map | 61 | 1951 to 1993 | 11 |  |
-| Geologic Investigations Series Map | 44 | 1998 to 2007 | 17 | 1 |
+| Coal Investigations Map | 61 | 1951 to 1993 | 35 |  |
+| Geologic Investigations Series Map | 44 | 1998 to 2007 | 19 | 1 |
 
 ## By decade, scale and kind
 
@@ -220,7 +220,7 @@ Each is a separate licence question. Publishers with ten or more maps with secti
 
 ## What we can get
 
-402 of the 9,454 maps are in the pipeline.
+497 of the 9,454 maps are in the pipeline.
 
 - **USGS.** Public domain. NGMDB has a full scan of nearly every map behind a download form that
   this project does not automate; a person can fetch them. What can be fetched without a person is
@@ -266,7 +266,7 @@ A listed file has not been opened. It may be a plate without the section, or a s
 | other series | 22 | 8 | 2 | 4 |  | 2 | 6 |
 | **All** | 3,787 | 1,444 | 170 | 77 | 1,219 | 857 | 20 |
 
-1,234 USGS maps outside the pipeline have a plate file or an index
+1,139 USGS maps outside the pipeline have a plate file or an index
 page with files. 2 records were matched by series number alone, with a title that differs
 from NGMDB's and no link back to it; the worklists say which.
 
