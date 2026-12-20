@@ -1925,3 +1925,35 @@ Folios 108 and 219 have 12 reviews 360 to 800 m along their lines. One
 shift per map was turned down on 2026-12-08 (a map's sections run nearly
 parallel), with folios whose lines run two ways left to decide
 (`docs/history/PLAN_LOG_v0.1.0.md`).
+
+### 2026-12-20 (later still): the four checks that crashed run to their end
+
+Blake: "I agree with your proposals. Let's start with the crashes." The
+order and the rule for reviews that should fail are as proposed above
+(a low-relief review also needs r of 0.5 or more, or a top that is not
+flat); one shift per map for old folios is left for later. Item 1.
+
+- **I-2670** (`vtrace.margin_letters`): its face is placed from its
+  graticule and has a corner off the page, so a margin strip cut to the
+  page was empty, a picture 0 px high that MuPDF would not write. Strips
+  wholly off the page are not asked.
+- **OF-84-684, OF-84-685** (`labels.ocr_region`): Tesseract's error, read
+  by running the check again from the cache, was "Image too large:
+  (32817, 301)": the strip under an 80-inch section at 400 dpi, over its
+  limit of 32,767 px. A crop that large is read at the dpi that fits; no
+  smaller crop reads differently. Tesseract's errors are still not caught,
+  so another one leaves its map not finished, where `bsgx status` shows it.
+- **I-2725** (`section._vector_fills`): every fill in a frame was a
+  pattern's marks, and the body was looked for among none. Now no fills,
+  and the section is read from its pixels.
+- **Rechecked** (core set and the four, 11 minutes): nothing in the core
+  set moved. I-2670 16 records (P a review at r 0.984; 10 fail, on lines
+  from vector strokes or 560 to 800 m along: the later item "vector
+  strokes taken for section lines"; 5 with no line); OF-84-684 F and G,
+  OF-84-685 D and I-2725 A to C read, with no line. No check in the
+  database is left not finished.
+- The seven states: 830 records, 92 pass, 299 reviews, 236 fail, 203 with
+  no line. LESSONS.md (two, under Rendering); `states/NV.md` and
+  `states/NE.md` marked.
+
+Next: item 2, heights in metres read as feet.

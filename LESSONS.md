@@ -554,6 +554,15 @@
   140 levels at 100 and 200 dpi on a 141 dpi scan): the scaler's phase
   follows the clip. So "render the page once and crop" is not a free
   speed-up; it would change results.
+- A clip cut to the page (`r & page.rect`) can be empty, and an empty
+  clip renders as a picture 0 px high that MuPDF won't write as a PNG
+  ("Invalid bandwriter header dimensions"). A face placed from its
+  graticule can have a corner off the page, so its margins can lie wholly
+  off it (I-2670). Skip such clips before rendering.
+- Tesseract reads no picture over 32,767 px a side and says only "Image
+  too large" on stderr, exiting 1. A strip under an 80-inch section at
+  400 dpi is 32,817 px (OF-84-684). `ocr_region` reads such a crop at the
+  dpi that fits.
 
 ## Units on scans
 

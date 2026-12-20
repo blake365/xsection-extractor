@@ -28,6 +28,7 @@ from .pdfgeom import PT_PER_IN as IN
 from .section import LABEL_RE, Label
 
 LETTERS = "ABCDEFGHIJK'’′"
+TESSERACT_MAX_PX = 32_000      # Tesseract's limit is 32,767 px a side; MuPDF rounds a crop out a pixel or two
 
 
 def _otsu(gray: np.ndarray) -> int:
@@ -65,6 +66,10 @@ def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int 
     rect = rect & page.rect
     if rect.is_empty or rect.width < 4 or rect.height < 4:
         return []
+    # Tesseract reads no picture over 32,767 px a side: the strip under
+    # OF-84-684's 80-inch section was 32,817 at 400 dpi. Such a crop is read
+    # coarser, its longest side within the limit.
+    dpi = min(dpi, int(TESSERACT_MAX_PX * 72.0 / max(rect.width, rect.height)))
     from .raster import page_print, pixmap
 
     settings = f"{psm}:{whitelist}{':tsv2' if not whitelist else ''}{f':turn{turn}' if turn else ''}"

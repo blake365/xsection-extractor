@@ -79,6 +79,9 @@ and the check says so on each.
 ## Seen and not fixed
 
 - **A crash on a vector section with no fills** (I-2725, `section.py:587`).
+  **Fixed 2026-12-20** (PLAN.md): every fill in the frame was a pattern's
+  marks; the section is now read from its pixels. A, B and C are read and
+  have no line.
 - **Reviews that should fail**: a top flat at the frame's base (WSP 1358
   C, 500 ft under the ground); a drawing 300 ft under it (WSP 1410 B).
 - **Grey one-colour drawings that pass as named** (WSP 943 A to C, 91 to

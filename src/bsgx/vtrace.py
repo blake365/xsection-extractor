@@ -190,6 +190,11 @@ def margin_letters(page: pymupdf.Page, corners_pt: dict) -> dict[str, list[tuple
             else:
                 a, b = x0 + (x1 - x0) * (i / 3) - 0.2 * IN, x0 + (x1 - x0) * ((i + 1) / 3) + 0.2 * IN
                 r = pymupdf.Rect(a, y0 - d, b, y0 + inn) if side == "top" else pymupdf.Rect(a, y1 - inn, b, y1 + d)
+            # A face placed from its graticule can have a corner off the
+            # page, and a margin beyond it is then no picture at all (I-2670:
+            # a strip 0 px high, which MuPDF can't write as a PNG).
+            if (r & page.rect).is_empty:
+                continue
             clips.append(r & page.rect)
             sides.append(side)
     out: dict[str, list[tuple[str, float]]] = {"left": [], "right": [], "top": [], "bottom": []}

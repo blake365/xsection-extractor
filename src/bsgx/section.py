@@ -577,6 +577,8 @@ def _vector_fills(drawings: list, frame: pymupdf.Rect) -> list:
     if not fills:
         return fills
     fills = _without_pattern_marks(fills)
+    if not fills:       # every fill was a pattern's marks (I-2725): nothing to keep a body of
+        return fills
     # Keep the section body. Shaded label panels and legend boxes inside the
     # frame float free of it, and are small; but a body can also be split into
     # blocks that don't touch (a fault drawn as a gap: UGS M-183 kept only its

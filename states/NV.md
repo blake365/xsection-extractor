@@ -281,6 +281,12 @@ again to their end.
   letters: an empty strip to picture, `vtrace.py:317`), OF-84-684 and
   OF-84-685 (the strip under a section read for a printed scale:
   Tesseract exits 1, uncaught, `labels.py:100`). Three maps not finished.
+  **Fixed 2026-12-20** (PLAN.md): a margin strip off the page is not
+  asked; Tesseract's error was "Image too large" (a strip 32,817 px long
+  under an 80-inch section), and such a crop is read coarser. All three
+  run to their end: I-2670 16 records (1 review, 10 fail, 5 no line, its
+  fails on lines from vector strokes or far along), OF-84-684 F and G and
+  OF-84-685 D with no line.
 - **Vector strokes taken for section lines** that are not: I-2680, eight
   sections, all failing.
 - **A plate and its preview read as two plates** again (I-2601), as in
