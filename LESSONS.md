@@ -171,6 +171,15 @@
 - A legend read that way may be partial, and a label it lacks should keep
   its symbol. But only a vision model's label: Tesseract reads hatching as
   TT, TTT, SS, and kept, they outvote real labels.
+- A legend swatch that is the paper (a unit printed uncoloured, or a box
+  read white) is no colour evidence: every blank polygon is "in its
+  colour". On coloured scans it was half of what the colour check flagged.
+  Nor is a blank polygon evidence against its name: pale scanned fills
+  read as paper (flagging them took 16 passes, tried and undone).
+- Line drawings whose contacts are dashed or dotted (approximate,
+  hypothetical below the surface) come out undivided: the regions are cut
+  along unbroken lines and leak through the gaps. 119 records are over 20%
+  undivided, nearly all plain or form-line scans (VECTORIZING.md step 2).
 - On born-digital plates a polygon's fill is exactly its legend swatch's colour.
   Trust that over a label: labels for thin units sit beside them, and "same
   colour as a labelled polygon" then spreads one misplaced label to every

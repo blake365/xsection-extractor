@@ -36,6 +36,7 @@ FAR = 10.0        # ... and this much nearer to it than to its own unit's contra
 MAP_NEAR = 12.0   # the map's tint, sampled through linework, within this of a legend colour
 MAP_MARGIN = 3.0  # ... and this much nearer to it than to the next
 MAP_SHARE = 0.5   # the share of a polygon's surface the map's unit must cover to speak for it
+PAPER_L, PAPER_CHROMA = 88.0, 10.0   # a swatch this light and grey is the paper: a unit printed uncoloured
 
 
 def _legend_lab(legend: list[dict]) -> tuple[list[str], np.ndarray]:
@@ -55,16 +56,26 @@ def by_colour(polygons: list[dict], syms: list[str], lab: np.ndarray) -> dict:
     the area of named polygons whose unit has a legend colour."""
     checked = against = 0.0
     found = []
+    # A unit printed uncoloured (Bulletin 1042-C's quartz veins), or whose
+    # box was read as white (Bulletin 1131's greenstone), has the paper for
+    # its swatch, and every blank polygon is "in its colour": on coloured
+    # scans that was half of what this flagged (2026-12-20). It speaks for
+    # no polygon; its own polygons are still checked against the rest.
+    paper = (lab[:, 0] > PAPER_L) & (np.hypot(lab[:, 1], lab[:, 2]) < PAPER_CHROMA)
     for k, p in enumerate(polygons):
         sym = p.get("symbol")
         if not sym or sym not in syms or not p.get("fill_rgb") or len(p.get("exterior") or []) < 3:
             continue
         area = Polygon(p["exterior"]).buffer(0).area
         dist = np.linalg.norm(lab - mapmatch._lab(np.array([p["fill_rgb"]], dtype=float))[0], axis=1)
-        own = float(dist[syms.index(sym)])
-        dist[syms.index(sym)] = np.inf
-        other = int(np.argmin(dist))
+        i = syms.index(sym)
+        own = float(dist[i])
+        dist[i] = np.inf
+        dist[paper] = np.inf
         checked += area
+        if not np.isfinite(dist).any():
+            continue
+        other = int(np.argmin(dist))
         if dist[other] <= NEAR and own - dist[other] >= FAR:
             against += area
             found.append((area, {"polygon": k, "symbol": sym, "colour_says": syms[other],

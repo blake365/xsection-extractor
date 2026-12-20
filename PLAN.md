@@ -2156,3 +2156,45 @@ Blake: "Go on". Item 6 of the plan, measured first.
 
 Items 1 to 6 done. The plan's next: item 7, maps with no section (Utah's,
 Nevada's and Arizona's 45 to sort by eye first).
+
+### 2026-12-20 (evening): colours that disagree with names, and undivided drawings, looked into
+
+Blake: "The left for later items seem worth exploring deeper." The two
+left from item 6.
+
+- **Colours that disagree with names** (`namecheck.by_colour`: a named
+  polygon within ΔE 6 of another unit's swatch and 10 nearer it than its
+  own). On coloured scans it flags 10% of the labelled area: half of it
+  against a swatch that is the paper (a unit printed uncoloured, Bulletin
+  1042-C's quartz veins; a box read white, Bulletin 1131's greenstone),
+  where every blank polygon is "in its colour"; 4.5% with both swatches
+  coloured, much of it real (a Quaternary label printed on a thin cover
+  naming the bedrock body under it: C-89's drift labels on the Fort Union,
+  I-1882, PP 292, PP 415; a dike's label naming the body it cuts, PP 416
+  G's Tl on the Pinal schist; PP 238's Ppp 71 from its own colour and 3
+  from Ꞓm's).
+- **Fixed**: a paper-coloured swatch speaks for no polygon (its own
+  polygons are still checked). Replayed on every record first: 33 maps,
+  65 records less contradicted, none more. Rechecked (core set and the
+  33): **I-2541 A, I-2547 A, Bulletin 1131 B, Bulletin 1181-L E, PP 495-D
+  A and I-1882 D review to pass**; nothing else moved.
+- **Tried and not kept**: counting a blank polygon named for a coloured
+  unit as contradicted (I-1882 D's Qc is such a one). Replayed, it took 28
+  geology grades from pass to review: pale scanned fills read as paper.
+- **Not done, for Blake**: the real disagreements could be acted on by the
+  test vector plates already use (`regions.label_regions`, own_swatches:
+  a label whose swatch is 10 further from a region than another's within
+  6 does not name it), on scans against coloured swatches only. It would
+  unname or rename the misnamed bedrock; on scans the colours are noisy
+  (item 6), so it wants a trial recheck and a look before it is kept.
+- **Undivided drawings**: 119 records are over 20% undivided, nearly all
+  scanned line drawings (plain 43, form lines 22) or pale coloured ones
+  (45), in few regions each. Looked at (OF-59-90 A, OF-79-1612 B): their
+  contacts are dashed or dotted (approximate; hypothetical below the
+  surface), and regions are cut along unbroken lines, so they leak through
+  the gaps and one region holds several units' labels. Closing those gaps
+  is VECTORIZING.md's step 2 (line-first polygons), not built; a milestone
+  of its own, scored on `tools/polygon_benchmark.py`.
+- The seven states: 830 records, **103 pass**, 305 review, 219 fail, 203
+  with no line. The database: 1,991 records, 285 pass.
+- LESSONS.md (two).
