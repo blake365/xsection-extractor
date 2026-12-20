@@ -251,3 +251,10 @@ pass and 22 are reviews of 61 records; 26 fail. Batch 17 failed 11 of 13.
   **Fixed in part 2026-12-20** (PLAN.md): where a map has no legend from
   anything else, the columns under its EXPLANATION, DESCRIPTION and
   CORRELATION headings are read by a vision model; C-90 A, C-95 A and B, OF-82-778 D and Bulletin 793 C and F pass.
+- **Maps with no section, sorted by eye (2026-12-20, PLAN.md)**: of 15,
+  7 have sections that were drawn and missed (PP 80 and PP 971, coloured
+  sections beside their maps; OF-83-725, six lettered line sections on
+  sheet 2; OF-81-247, OF-88-646 turned 90°, OF-91-433, Bulletin 1021-E);
+  6 have none to find (maps, hydrology, mine plans, well and water
+  profiles); PP 177 is one PDF of the whole report, its plates not looked
+  at.

@@ -264,3 +264,9 @@ failing for its heights**.
   **Fixed in part 2026-12-20** (PLAN.md): where a map has no legend from
   anything else, the columns under its EXPLANATION, DESCRIPTION and
   CORRELATION headings are read by a vision model; OF-85-277 A and D pass (its description runs over three columns).
+- **Maps with no section, sorted by eye (2026-12-20, PLAN.md)**: of 10,
+  5 have sections drawn and missed (PP 655-D's inset, OF-80-788 faint,
+  I-2608 and I-2662 born-digital at 1:2,000, Bulletin 1141-E's schematic
+  section along its line on the map); 3 have none to find (PP 521-A,
+  I-1310-E, OF-92-241); Bulletin 1027-H is a plan that cannot be
+  georeferenced.

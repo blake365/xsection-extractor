@@ -315,3 +315,12 @@ again to their end.
   two or three calls.
 - **A flat one-colour drawing that passes** for being named by that colour:
   OF-59-90 F (its eight siblings, the same fill, are 0 to 7% named).
+- **Maps with no section, sorted by eye (2026-12-20, PLAN.md)**: of 23,
+  10 have sections drawn and missed (PP 401 plate 8, SIM-2892, OF-99-533-B,
+  OF-92-681, OF-96-26, OF-84-686, OF-51-89, Bulletin 798, WSP 1754,
+  OF-68-342); 2 have a frame whose letters were not read (OF-86-438) or are
+  not printed (OF-98-530); 4 have none to find; 4 are plans that cannot be
+  georeferenced. The vision model boxes the missed drawings; their
+  vertical scales are not read (ticks every 20 ft, labels in kilometres,
+  two labels and METERS, faint print), and with no scale read a boxed
+  drawing is dropped.

@@ -2242,3 +2242,36 @@ lines (I-2670, I-2680, OF-2022-1016); the 193 with no line, into
 
 **Open for Blake**: loosening colour naming on scans (item 6: about ten
 more passes at about one name in six wrong on what it adds); proposed: no.
+
+### 2026-12-20 (night): item 7, the maps with no section, sorted by eye
+
+Blake: "ok lets go for 7." Step one of the item: Utah's, Nevada's and
+Arizona's 43 maps that gave no section, each map's plates looked at.
+
+- **22 have sections drawn and missed**: UT 7 (PP 80, PP 971, OF-83-725,
+  OF-81-247, OF-88-646, OF-91-433, Bulletin 1021-E), NV 10 (PP 401 plate 8,
+  SIM-2892, OF-99-533-B, OF-92-681, OF-96-26, OF-84-686, OF-51-89,
+  Bulletin 798, WSP 1754, OF-68-342), AZ 5 (PP 655-D, OF-80-788, I-2608,
+  I-2662, Bulletin 1141-E). Born-digital ones among them (SIM-2892,
+  I-2608, I-2662, OF-99-533-B). **2 have a frame and no letters read**
+  (OF-86-438, A and A′ printed plainly) or none printed (OF-98-530). **13
+  have none to find** (maps, hydrology, geochemistry, mine plans, trench
+  logs, water profiles). **5 are plans at 1:1,200 to 1:6,000** that
+  cannot be georeferenced. PP 177 is one PDF of the whole report, not
+  looked into.
+- **Why they are missed.** The decision model is right about these plates
+  ("a section drawn" 0.96 to 1.00), and the vision model boxes the
+  drawings (`vtrace.section_frames`: SIM-2892 A, PP 401 A, OF-99-533-B A
+  and B, OF-92-681 A). A boxed drawing becomes a section only where an
+  elevation axis is read at an end (`section._end_axis`, OCR at 500 dpi,
+  then `find_axes`), and none is: ticks every 20 ft (PP 401: 4060′ to
+  3940′ read cleanly, and `_round_tick` takes multiples of 50 only);
+  labels in kilometres or thousands (OF-99-533-B: 4 to −4); two labels and
+  METERS (SIM-2892: 1000 and SEA LEVEL); print too faint for OCR
+  (OF-92-681). Older coloured sections print no scale at all (PP 80,
+  Bulletin 798), a case of its own.
+- **Proposed next**: read a boxed drawing's vertical scale with a vision
+  model where OCR gives none (tick values, their places, the unit), as
+  letters and graticule labels are read; kept only where the ground fits,
+  as every reading is. The sections with no scale printed, later.
+- `states/UT.md`, `NV.md`, `AZ.md` have the lists.
