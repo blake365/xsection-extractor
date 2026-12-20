@@ -14,7 +14,7 @@ Nevada has 455 maps with sections, 253 from the USGS; 78 of those have a
 listed plate, are the newest edition of their quadrangle and were not yet
 in the pipeline. Eight Nevada maps were in the pipeline before.
 
-**All 78 were run on 2026-12-19 and 20, in sixteen batches. 279 records:
+**All 78 were run on 2026-12-19, in sixteen batches. 279 records:
 23 pass, 91 are reviews, 88 fail and 77 have no line.** Twenty maps gave
 no section. By placement alone 59 of 202 placed pass. **Three maps are
 left not finished**, their checks having crashed on a strip at the page's
@@ -260,7 +260,7 @@ limit and are checked again below; their lines here are as they stood.
 | PP 162 (1931), Goodsprings quadrangle, 1:62,500 | 3 | **C and E pass** (r 0.998, 0.993), 93% named. I a review 270 m along (r 0.917), 472 ft under the ground; A fails at the end of the search; G has no line. |
 | Bulletin 798 (1928), Muddy Mountains, 1:250,000 | 2 | Nothing found. |
 
-## Batch 16 (2026-12-20): 1910 to 1924
+## Batch 16 (2026-12-19): 1910 to 1924
 
 The state's last three maps, stopped by the six-hour limit and checked
 again to their end.

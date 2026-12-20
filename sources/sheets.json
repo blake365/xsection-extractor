@@ -7124,5 +7124,882 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 22 x 19 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 112843,
+  "label": "USGS OF-2022-1016, Preliminary geologic map of early Miocene felsic eruptive centers in the Aquariu (2022)",
+  "url": "https://pubs.usgs.gov/of/2022/1016/ofr20221016_sheet.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (ofr20221016_sheet.pdf 65 x 42 in). 1:15,000."
+ },
+ {
+  "ngmdb_id": 105856,
+  "label": "USGS SIM-3372, Geologic map of the northern White Hills, Mohave County, Arizona (2017)",
+  "url": "https://pubs.usgs.gov/sim/3372/sim3372_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3372/sim3372_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (sim3372_map.pdf 30 x 31 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 104156,
+  "label": "USGS SIM-3354, Geologic map of the Rio Rico and Nogales 7.5' quadrangles, Santa Cruz County, Ar (2016)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3354/sim3354_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3354/sim3354_sheet1_geo.pdf",
+   "https://pubs.usgs.gov/sim/3354/sim3354_sheet2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/3354/sim3354_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (sim3354_sheet1.pdf 38 x 40 in; sim3354_sheet1_geo.pdf 38 x 40 in; sim3354_sheet2.pdf 24 x 27 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 103671,
+  "label": "USGS OF-2015-1023, Geologic map of the Patagonia Mountains, Santa Cruz County, Arizona (2015)",
+  "url": "https://pubs.usgs.gov/of/2015/1023/downloads/ofr2015-1023_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2015/1023/downloads/ofr2015-1023_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (ofr2015-1023_map.pdf 39 x 31 in); left out as text: ofr2015-1023_pamphlet.pdf, 13 page(s) of 8 x 11 in. 1:48,000."
+ },
+ {
+  "ngmdb_id": 100395,
+  "label": "USGS OF-2014-1124, Preliminary bedrock and surficial geologic map of the west half of the Sanders 3 (2014)",
+  "urls": [
+   "https://pubs.usgs.gov/of/2014/1124/pdf/ofr2014-1124_sheet1.pdf",
+   "https://pubs.usgs.gov/of/2014/1124/pdf/ofr2014-1124_sheet2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/2014/1124/pdf/ofr2014-1124_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (ofr2014-1124_sheet1.pdf 42 x 55 in; ofr2014-1124_sheet2.pdf 30 x 28 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 86238,
+  "label": "USGS SIM-3035, Geologic map of the Fredonia 30' x 60' quadrangle, Mohave and Coconino Counties, (2008)",
+  "url": "https://pubs.usgs.gov/sim/3035/sim3035_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3035/sim3035_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (sim3035_map.pdf 49 x 36 in); left out as text: sim3035_pamphlet.pdf, 25 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 93280,
+  "label": "USGS SIM-2977, Geologic map of the Cameron 30' x 60' quadrangle, Coconino County, northern Ariz (2007)",
+  "url": "https://pubs.usgs.gov/sim/2007/2977/SIM-2977_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2007/2977/SIM-2977_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM-2977_map.pdf 52 x 38 in); left out as text: SIM-2977_pamphlet.pdf, 35 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 76910,
+  "label": "USGS SIM-2895, Geologic map of the Valle 30' x 60' quadrangle, Coconino County, northern Arizon (2006)",
+  "url": "https://pubs.usgs.gov/sim/2006/2895/SIM2895_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2006/2895/SIM2895_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM2895_map.pdf 55 x 33 in); left out as text: SIM2895_pamphlet.pdf, 23 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 78280,
+  "label": "USGS SIM-2900, Geologic map of the Peach Springs 30' x 60' quadrangle, Mohave and Coconino Coun (2006)",
+  "url": "https://pubs.usgs.gov/sim/2006/2900/SIM-2900_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2006/2900/SIM-2900_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM-2900_map.pdf 54 x 33 in); left out as text: SIM-2900_pamphlet.pdf, 17 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 70025,
+  "label": "USGS SIM-2863, Geologic map of Pipe Spring National Monument and the western Kaibab-Paiute Indi (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2863/pispmap.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2863/pispgeo.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (pispmap.pdf 40 x 54 in); left out as text: pispgeo.pdf, 22 page(s) of 8 x 11 in. 1:31,680."
+ },
+ {
+  "ngmdb_id": 62285,
+  "label": "USGS I-2766, Geologic map of the Mount Trumbull 30' X 60' quadrangle, Mohave and Coconino Cou (2003)",
+  "url": "https://pubs.usgs.gov/imap/i2766/i2766_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/i2766/i2766_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (i2766_map.pdf 39 x 55 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 30333,
+  "label": "USGS I-2628, Geologic map of the Littlefield 30' X 60' quadrangle, Mohave County, northwester (2000)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/i2628/i2628.pdf",
+   "https://pubs.usgs.gov/imap/i2628/i2628_p1.pdf",
+   "https://pubs.usgs.gov/imap/i2628/i2628_p2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/2628/report.pdf",
+   "https://pubs.usgs.gov/imap/i2628/i2628pamph.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 3 with a sheet in them (i2628.pdf 38 x 49 in; i2628_p1.pdf 26 x 38 in; i2628_p2.pdf 24 x 38 in); left out as text: i2628pamph.pdf, 25 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 28426,
+  "label": "USGS I-2662, Quaternary geology and geomorphology of the Granite Park area, Grand Canyon, Ari (2000)",
+  "url": "https://pubs.usgs.gov/imap/i2662/i2662.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (i2662.pdf 39 x 41 in). 1:2,000."
+ },
+ {
+  "ngmdb_id": 34288,
+  "label": "USGS I-2688, Geologic map of the Grand Canyon 30' X 60' quadrangle, Coconino and Mohave Count (2000)",
+  "url": "https://pubs.usgs.gov/imap/i-2688/i-2688.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/i-2688/i-2688_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (i-2688.pdf 58 x 42 in); left out as text: i-2688_pamphlet.pdf, 16 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 26881,
+  "label": "USGS I-2308, Geologic map of the Mohave Mountains area, Mohave County, western Arizona [GIS d (1999)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/i2308/i2308_sheet1.pdf",
+   "https://pubs.usgs.gov/imap/i2308/i2308_sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse files from the map's index page, all 2 PDFs as listed (i2308_sheet1.pdf 51 x 39 in; i2308_sheet2.pdf 43 x 33 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 13121,
+  "label": "USGS I-2608, Quaternary geology and geomorphology of the Nankoweap Rapids area, Marble Canyon (1998)",
+  "url": "https://pubs.usgs.gov/imap/2608/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2608/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 50 in). 1:2,000."
+ },
+ {
+  "ngmdb_id": 13028,
+  "label": "USGS I-2541, Interpretive map and guide to the volcanic geology of Chiricahua National Monume (1997)",
+  "url": "https://pubs.usgs.gov/imap/2541/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2541/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 58 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18576,
+  "label": "USGS OF-96-6, Geologic map of the Silver Bell and West Silver Bell Mountains, southern Arizona (1996)",
+  "url": "https://pubs.usgs.gov/of/1996/0006/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1996/0006/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 55 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 1222,
+  "label": "USGS GQ-1718, Geologic map of the Centennial Wash quadrangle, Mohave and La Paz, Arizona (1994)",
+  "url": "https://pubs.usgs.gov/gq/1718/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/1718/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 12778,
+  "label": "USGS OF-93-590-A, Preliminary geologic map of the Chiricahua National Monument, Cochise County, Ar (1993)",
+  "url": "https://pubs.usgs.gov/of/1993/0590a/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1993/0590a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 27 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18261,
+  "label": "USGS OF-92-241, Geologic map of the Rustler Park quadrangle: southeast Arizona (1992)",
+  "url": "https://pubs.usgs.gov/of/1992/0241/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1992/0241/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 22 x 27 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17876,
+  "label": "USGS OF-90-201, Geologic map of the Valentine SE quadrangle, Mohave County, Arizona (1990)",
+  "url": "https://pubs.usgs.gov/of/1990/0201/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 50 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17892,
+  "label": "USGS OF-90-258, Geologic map of the Jumpup Canyon and Big Springs quadrangles, Mohave and Coconi (1990)",
+  "url": "https://pubs.usgs.gov/of/1990/0258/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1990/0258/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 31 x 27 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 9134,
+  "label": "USGS I-1310-E, Geochemical interpretive and summary maps, Silver City 1 degree x 2 degrees quad (1988)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/1310e/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/1310e/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/1310e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 48 x 41 in; plate-2.pdf 41 x 27 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 9878,
+  "label": "USGS I-1663, Geologic map of San Francisco Mountain, Elden Mountain, and Dry Lake Hills, Coco (1988)",
+  "url": "https://pubs.usgs.gov/imap/1663/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/1663/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 58 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17475,
+  "label": "USGS OF-88-547, Geologic map of the Planet 2 SW quadrangle, Mohave County, Arizona (1988)",
+  "url": "https://pubs.usgs.gov/of/1988/0547/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 39 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17488,
+  "label": "USGS OF-88-597, Preliminary geologic map of the Monkeys Head quadrangle, Mohave and La Paz Count (1988)",
+  "url": "https://pubs.usgs.gov/of/1988/0597/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1988/0597/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 16764,
+  "label": "USGS OF-85-277, Geologic map of the Artillery Peak Northwest quadrangle, Mohave County, Arizona (1985)",
+  "url": "https://pubs.usgs.gov/of/1985/0277/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 45 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11765,
+  "label": "USGS OF-80-788, Geologic map and sections of the Sonsela Butte 4 SE quadrangle, Apache County, A (1980)",
+  "url": "https://pubs.usgs.gov/of/1980/0788/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 15402,
+  "label": "USGS OF-76-703, Preliminary geologic map and sections of the Wupatki NE quadrangle, Arizona (1976)",
+  "url": "https://pubs.usgs.gov/of/1976/0703/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1976/0703/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4492,
+  "label": "USGS PP 486-G, Geohydrology of the Parker-Blythe-Cibola area, Arizona and California (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0486g/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0486g/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0486g/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0486g/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0486g/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0486g/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0486g/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 31 x 43 in; plate-2.pdf 37 x 24 in; plate-3.pdf 30 x 13 in; plate-4.pdf 20 x 12 in; plate-5.pdf 21 x 37 in; plate-6.pdf 30 x 21 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4493,
+  "label": "USGS PP 486-H, Geohydrology of the Yuma area, Arizona and California (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0486h/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-15.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-16.pdf",
+   "https://pubs.usgs.gov/pp/0486h/plate-17.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0486h/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 17 PDFs as listed (plate-01.pdf 21 x 20 in; plate-02.pdf 21 x 27 in; plate-03.pdf 32 x 28 in; plate-04.pdf 18 x 16 in; plate-05.pdf 38 x 34 in; plate-06.pdf 38 x 34 in; plate-07.pdf 19 x 17 in; plate-08.pdf 30 x 23 in; plate-09.pdf 16 x 15 in; plate-10.pdf 18 x 14 in; plate-11.pdf 38 x 34 in; plate-12.pdf 19 x 24 in; plate-13.pdf 19 x 26 in; plate-14.pdf 19 x 26 in; plate-15.pdf 19 x 26 in; plate-16.pdf 19 x 26 in; plate-17.pdf 19 x 26 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 8739,
+  "label": "USGS OF-72-51, Geological and geophysical investigations of an Apollo 9 photo near Point of Pin (1972)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1972/0051/plate-01.pdf",
+   "https://pubs.usgs.gov/of/1972/0051/plate-02.pdf",
+   "https://pubs.usgs.gov/of/1972/0051/plate-03.pdf",
+   "https://pubs.usgs.gov/of/1972/0051/plate-04.pdf",
+   "https://pubs.usgs.gov/of/1972/0051/plate-05.pdf",
+   "https://pubs.usgs.gov/of/1972/0051/plate-06.pdf",
+   "https://pubs.usgs.gov/of/1972/0051/plate-07.pdf",
+   "https://pubs.usgs.gov/of/1972/0051/plate-08.pdf",
+   "https://pubs.usgs.gov/of/1972/0051/plate-09.pdf",
+   "https://pubs.usgs.gov/of/1972/0051/plate-10.pdf",
+   "https://pubs.usgs.gov/of/1972/0051/plate-11.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1972/0051/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 11 PDFs as listed (plate-01.pdf 24 x 30 in; plate-02.pdf 24 x 30 in; plate-03.pdf 24 x 29 in; plate-04.pdf 24 x 32 in; plate-05.pdf 45 x 43 in; plate-06.pdf 33 x 37 in; plate-07.pdf 31 x 10 in; plate-08.pdf 25 x 22 in; plate-09.pdf 18 x 22 in; plate-10.pdf 11 x 17 in; plate-11.pdf 16 x 16 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5029,
+  "label": "USGS PP 748, Structural geology of the Santa Rita Mountains, southeast of Tucson, Arizona (1972)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0748/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0748/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0748/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0748/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0748/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 19 x 26 in; plate-2.pdf 25 x 25 in; plate-3.pdf 34 x 32 in; plate-4.pdf 48 x 40 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 4973,
+  "label": "USGS PP 655-D, Geology and ground-water system in the Gila River Phreatophyte Project area, Gra (1971)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0655d/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0655d/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0655d/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0655d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 47 x 26 in; plate-2.pdf 46 x 26 in; plate-3.pdf 46 x 26 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4550,
+  "label": "USGS PP 521-A, Regional hydrogeology of the Navajo and Hopi Indian Reservations, Arizona, New M (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0521a/plate-1_sheet_1.pdf",
+   "https://pubs.usgs.gov/pp/0521a/plate-1_sheet_2.pdf",
+   "https://pubs.usgs.gov/pp/0521a/plate-1_sheet_3.pdf",
+   "https://pubs.usgs.gov/pp/0521a/plate-1_sheet_4.pdf",
+   "https://pubs.usgs.gov/pp/0521a/plate-1_sheet_5.pdf",
+   "https://pubs.usgs.gov/pp/0521a/plate-1_sheet_6.pdf",
+   "https://pubs.usgs.gov/pp/0521a/plate-1_sheet_7.pdf",
+   "https://pubs.usgs.gov/pp/0521a/plate-1_sheet_8.pdf",
+   "https://pubs.usgs.gov/pp/0521a/plate-1_sheet_9.pdf",
+   "https://pubs.usgs.gov/pp/0521a/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0521a/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0521a/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0521a/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0521a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 13 PDFs as listed (plate-1_sheet_1.pdf 27 x 43 in; plate-1_sheet_2.pdf 24 x 35 in; plate-1_sheet_3.pdf 30 x 50 in; plate-1_sheet_4.pdf 31 x 34 in; plate-1_sheet_5.pdf 30 x 51 in; plate-1_sheet_6.pdf 30 x 34 in; plate-1_sheet_7.pdf 25 x 38 in; plate-1_sheet_8.pdf 29 x 24 in; plate-1_sheet_9.pdf 36 x 34 in; plate-2.pdf 32 x 24 in; plate-3.pdf 52 x 38 in; plate-4.pdf 41 x 34 in; plate-5.pdf 33 x 25 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4475,
+  "label": "USGS PP 471, Geology of the San Manuel area, Pinal County, Arizona, with a section on ore dep (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0471/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0471/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0471/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0471/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0471/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0471/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 26 x 40 in; plate-2.pdf 21 x 17 in; plate-3.pdf 16 x 18 in; plate-4.pdf 22 x 37 in; plate-5.pdf 16 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20914,
+  "label": "USGS Bulletin 1161-E, Geology of the Christmas quadrangle, Gila and Pinal Counties, Arizona (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1161e/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1161e/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1161e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 29 x 30 in; plate-2.pdf 16 x 12 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4408,
+  "label": "USGS PP 416, Geology and ore deposits of the Dragoon quadrangle, Cochise County, Arizona (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0416/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0416/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0416/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0416/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0416/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0416/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0416/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0416/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0416/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0416/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0416/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0416/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0416/plate-13.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0416/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 13 PDFs as listed (plate-01.pdf 42 x 38 in; plate-02.pdf 25 x 23 in; plate-03.pdf 17 x 11 in; plate-04.pdf 14 x 9 in; plate-05.pdf 12 x 12 in; plate-06.pdf 23 x 18 in; plate-07.pdf 24 x 32 in; plate-08.pdf 24 x 23 in; plate-09.pdf 24 x 23 in; plate-10.pdf 40 x 23 in; plate-11.pdf 17 x 20 in; plate-12.pdf 12 x 18 in; plate-13.pdf 21 x 19 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 4467,
+  "label": "USGS PP 461, Geology of the Klondyke quadrangle, Graham and Pinal Counties, Arizona (1964)",
+  "url": "https://pubs.usgs.gov/pp/0461/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0461/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 35 x 38 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24948,
+  "label": "USGS WSP 1771, Geology and ground water in the central part of Apache County, Arizona (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1771/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1771/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1771/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1771/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 40 x 44 in; plate-2.pdf 10 x 16 in; plate-3.pdf 14 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20788,
+  "label": "USGS Bulletin 1103, Geology and uranium-vanadium deposits of the Monument Valley area, Apache and Na (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1103/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1103/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1103/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1103/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1103/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1103/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/1103/plate-7.pdf",
+   "https://pubs.usgs.gov/bul/1103/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1103/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 52 x 20 in; plate-2.pdf 15 x 13 in; plate-3.pdf 20 x 16 in; plate-4.pdf 18 x 20 in; plate-5.pdf 14 x 18 in; plate-6.pdf 26 x 37 in; plate-7.pdf 15 x 14 in; plate-8.pdf 10 x 8 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20858,
+  "label": "USGS Bulletin 1137, Geology of the Lees Ferry area, Coconino County, Arizona (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1137/plate-1_north.pdf",
+   "https://pubs.usgs.gov/bul/1137/plate-1_south.pdf",
+   "https://pubs.usgs.gov/bul/1137/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1137/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1137/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 4 PDFs as listed (plate-1_north.pdf 55 x 30 in; plate-1_south.pdf 38 x 44 in; plate-2.pdf 12 x 16 in; plate-3.pdf 16 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20864,
+  "label": "USGS Bulletin 1141-E, Cenozoic geology in the Mammoth area, Pinal County, Arizona (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1141e/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1141e/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1141e/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1141e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 19 x 17 in; plate-2.pdf 10 x 14 in; plate-3.pdf 11 x 18 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 20867,
+  "label": "USGS Bulletin 1141-H, Geology of the Pinal Ranch quadrangle, Arizona (1963)",
+  "url": "https://pubs.usgs.gov/bul/1141h/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1141h/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 27 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20943,
+  "label": "USGS Bulletin 1177, Geology and ground water in Verde Valley - the Mogollon Rim region, Arizona (1963)",
+  "url": "https://pubs.usgs.gov/bul/1177/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1177/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 36 x 41 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 1376,
+  "label": "USGS I-352, Geology of the Leupp quadrangle, Arizona (1962)",
+  "url": "https://pubs.usgs.gov/imap/0352/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 36 x 25 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24753,
+  "label": "USGS WSP 1576-A, Geology and promising areas for ground-water development in the Hualapai Indian  (1962)",
+  "url": "https://pubs.usgs.gov/wsp/1576a/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/wsp/1576a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 45 x 40 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24754,
+  "label": "USGS WSP 1576-B, Geology and ground water of the Red Lake area, Navajo Indian Reservation, Arizon (1962)",
+  "url": "https://pubs.usgs.gov/wsp/1576b/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/wsp/1576b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 23 x 20 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 24775,
+  "label": "USGS WSP 1589, Geology and the availability of water in the lower Bonita Creek area, Graham Cou (1961)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1589/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1589/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1589/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 29 x 22 in; plate-2.pdf 20 x 8 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20565,
+  "label": "USGS Bulletin 1021-N, Geology of the Clarkdale quadrangle, Arizona (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1021n/plate-45.pdf",
+   "https://pubs.usgs.gov/bul/1021n/plate-46.pdf",
+   "https://pubs.usgs.gov/bul/1021n/plate-47.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1021n/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-45.pdf 26 x 26 in; plate-46.pdf 26 x 19 in; plate-47.pdf 14 x 15 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4290,
+  "label": "USGS PP 308, Geology and ore deposits of the Jerome area, Yavapai County, Arizona (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0308/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0308/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0308/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0308/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0308/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0308/plate-9.pdf",
+   "https://pubs.usgs.gov/pp/0308/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0308/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0308/plate-12.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 9 PDFs as listed (plate-1.pdf 49 x 63 in; plate-2.pdf 31 x 26 in; plate-5.pdf 29 x 14 in; plate-6.pdf 11 x 15 in; plate-7.pdf 33 x 35 in; plate-9.pdf 17 x 22 in; plate-10.pdf 25 x 20 in; plate-11.pdf 17 x 20 in; plate-12.pdf 35 x 24 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20580,
+  "label": "USGS Bulletin 1027-H, Geology of the Christmas copper mine, Gila County, Arizona (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1027h/plate-33.pdf",
+   "https://pubs.usgs.gov/bul/1027h/plate-34.pdf",
+   "https://pubs.usgs.gov/bul/1027h/plate-35.pdf",
+   "https://pubs.usgs.gov/bul/1027h/plate-36.pdf",
+   "https://pubs.usgs.gov/bul/1027h/plate-37.pdf",
+   "https://pubs.usgs.gov/bul/1027h/plate-38.pdf",
+   "https://pubs.usgs.gov/bul/1027h/plate-39.pdf",
+   "https://pubs.usgs.gov/bul/1027h/plate-40.pdf",
+   "https://pubs.usgs.gov/bul/1027h/plate-41.pdf",
+   "https://pubs.usgs.gov/bul/1027h/plate-42.pdf",
+   "https://pubs.usgs.gov/bul/1027h/plate-43.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1027h/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 11 PDFs as listed (plate-33.pdf 24 x 16 in; plate-34.pdf 20 x 16 in; plate-35.pdf 22 x 16 in; plate-36.pdf 21 x 15 in; plate-37.pdf 14 x 13 in; plate-38.pdf 27 x 8 in; plate-39.pdf 11 x 7 in; plate-40.pdf 15 x 9 in; plate-41.pdf 22 x 27 in; plate-42.pdf 11 x 25 in; plate-43.pdf 19 x 8 in). 1:3,600."
+ },
+ {
+  "ngmdb_id": 20584,
+  "label": "USGS Bulletin 1027-N, Mineral resources of the San Carlos Indian Reservation, Arizona (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1027n/plate-52.pdf",
+   "https://pubs.usgs.gov/bul/1027n/plate-53.pdf",
+   "https://pubs.usgs.gov/bul/1027n/plate-54.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1027n/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-52.pdf 24 x 20 in; plate-53.pdf 20 x 16 in; plate-54.pdf 7 x 10 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 4257,
+  "label": "USGS PP 281, General geology of central Cochise County, Arizona (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0281/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0281/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0281/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0281/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0281/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0281/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0281/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0281/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0281/plate-13.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0281/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-19). Pubs Warehouse plates, all 9 PDFs as listed (plate-05.pdf 47 x 37 in; plate-06.pdf 42 x 22 in; plate-07.pdf 8 x 14 in; plate-08.pdf 27 x 9 in; plate-09.pdf 16 x 14 in; plate-10.pdf 9 x 11 in; plate-11.pdf 12 x 16 in; plate-12.pdf 17 x 11 in; plate-13.pdf 21 x 19 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20579,
+  "label": "USGS Bulletin 1027-F, Copper deposits of part of Helvetia mining district, Pima County, Arizona (1955)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1027f/plate-28.pdf",
+   "https://pubs.usgs.gov/bul/1027f/plate-29.pdf",
+   "https://pubs.usgs.gov/bul/1027f/plate-30.pdf",
+   "https://pubs.usgs.gov/bul/1027f/plate-31.pdf",
+   "https://pubs.usgs.gov/bul/1027f/plate-32.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1027f/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-20). Pubs Warehouse plates, all 5 PDFs as listed (plate-28.pdf 14 x 16 in; plate-29.pdf 17 x 10 in; plate-30.pdf 18 x 20 in; plate-31.pdf 26 x 33 in; plate-32.pdf 15 x 12 in). 1:12,200."
+ },
+ {
+  "ngmdb_id": 4237,
+  "label": "USGS PP 256, Geology of the San Manuel copper deposit, Arizona (1953)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0256/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0256/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0256/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0256/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0256/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0256/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0256/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0256/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0256/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0256/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0256/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0256/plate-12.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0256/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-20). Pubs Warehouse plates, all 12 PDFs as listed (plate-01.pdf 19 x 16 in; plate-02.pdf 10 x 8 in; plate-03.pdf 19 x 12 in; plate-04.pdf 24 x 18 in; plate-05.pdf 14 x 18 in; plate-06.pdf 11 x 17 in; plate-07.pdf 13 x 17 in; plate-08.pdf 17 x 18 in; plate-09.pdf 15 x 15 in; plate-10.pdf 36 x 16 in; plate-11.pdf 22 x 16 in; plate-12.pdf 11 x 16 in). 1:4,800."
+ },
+ {
+  "ngmdb_id": 21229,
+  "label": "USGS Bulletin 971, Geology and ore deposits of the Castle Dome area, Gila County, Arizona (1951)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0971/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0971/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/0971/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/0971/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/0971/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/0971/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/0971/plate-7.pdf",
+   "https://pubs.usgs.gov/bul/0971/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0971/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-20). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 38 x 28 in; plate-2.pdf 37 x 33 in; plate-3.pdf 24 x 14 in; plate-4.pdf 23 x 29 in; plate-5.pdf 20 x 20 in; plate-6.pdf 16 x 25 in; plate-7.pdf 16 x 20 in; plate-8.pdf 19 x 19 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 2422,
+  "label": "USGS Folio 217, Ray folio, Arizona (1923)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/217/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/217/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/217/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-20). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2327,
+  "label": "USGS Folio 126, Bradshaw Mountains folio, Arizona (1905)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/126/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/126/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/126/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-20). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2330,
+  "label": "USGS Folio 129, Clifton folio, Arizona (1905)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/129/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/129/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/129/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-20). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2311,
+  "label": "USGS Folio 111, Globe folio, Arizona (1904)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/111/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/111/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/111/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/111/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-20). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_structure.pdf 23 x 20 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2312,
+  "label": "USGS Folio 112, Bisbee folio, Arizona (1904)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/112/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/112/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/112/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/112/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arizona, newest first (2026-12-20). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
  }
 ]

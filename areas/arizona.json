@@ -1,0 +1,12 @@
+{
+  "slug": "arizona",
+  "name": "Arizona, the whole state",
+  "state": "AZ",
+  "bbox": [
+    -114.9667,
+    31.33,
+    -105.6,
+    37.5167
+  ],
+  "notes": "Every map the census files under Arizona with a cross section (328 on 2026-12-19), put into the pipeline's database by `tools/state.py area AZ` from census.db. Not a held-out set: maps are added in the order of census/AZ.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighbouring states' maps too, and is not how this area is filled."
+}

@@ -1726,7 +1726,7 @@ fixes are assessed. The pipeline as at c96e7ce (v0.3.0), nothing changed.
   MB), over four hours of checking, over 5,284 vision calls (two cut-off
   batches not counted).
 
-### 2026-12-20: Nevada run, all 78 maps
+### 2026-12-19 (night): Nevada run, all 78 maps
 
 Blake: "Ok let's start Nevada", more states to come before fixes. The
 pipeline as at c96e7ce, nothing changed. The background limit raised to
@@ -1759,3 +1759,31 @@ request) and the state run as one call, each batch written up as it ended.
 - Cost: 5.3 GB fetched (PP 459-B's plates 2.5 GB, PP 931's 0.6 GB), about
   6½ hours of checking, over 6,485 vision calls (batch 16 and the recheck
   not counted), 1,450 decision-model replies.
+
+### 2026-12-20: Arizona run, all 63 maps
+
+Blake: "Let's do a smaller state. Arizona." The pipeline as at c96e7ce,
+nothing changed; two `state.py run` calls (seven and six batches), each
+under the six-hour limit, each batch written up as it ended.
+
+- **Arizona, 63 USGS maps in thirteen batches** (`states/AZ.md`): 214
+  records, **30 pass, 71 reviews, 59 fail, 54 with no line**; nine maps
+  gave no section. By placement alone 53 of 160 placed pass. Every check
+  ran to its end (PP 486-H and PP 281 checked again with
+  `RECHECK_MINUTES=120`).
+- **Born-digital maps carry it**: 19 of the 37 records from 2000 on pass;
+  batch 2 (the Grand Canyon 30′ × 60′ maps and SIM-2863) passed 14 of 18,
+  the best batch of any state.
+- **Seen and not fixed** (in `states/AZ.md`): **folio strips' heights read
+  thousands of feet low with their shapes right** (Folios 217, 129, 111,
+  112, as Utah's Folio 65: the strip's base taken for sea level, by the
+  look of it), the state's largest single cause of failure; coloured
+  drawings placed closely and barely named (Bulletin 1137, PP 748: the
+  legend's colours not matched); maps placed off by one shift (PP 471,
+  Bulletin 1021-N); frames holding more than one drawing (WSP 1576-A); a
+  white drawing that passes as named (OF-88-597 A); I-2688 (Grand Canyon
+  30′ × 60′, born-digital) with no line found, to look at.
+- Earlier entries' dates: Nevada's was 2026-12-20 by UTC and is now
+  2026-12-19 (night), the local day, as `states/NV.md`.
+- Cost: 1.4 GB fetched, about 4¾ hours of checking, over 5,572 vision
+  calls, about 1,100 decision-model replies. Disk: 32 GB free.
