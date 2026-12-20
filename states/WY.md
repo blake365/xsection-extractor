@@ -267,3 +267,8 @@ Roughly in order of the sections each costs.
 - **One quadrangle under two numbers**: C-120 and OF-81-869, C-121 and
   OF-80-489; the later map places its A, the earlier does not (batches 1
   to 3).
+- **No legend read on scans whose legend is not boxes** (small boxes
+  beside their names, a correlation chart, a description with no boxes).
+  **Fixed in part 2026-12-20** (PLAN.md): where a map has no legend from
+  anything else, the columns under its EXPLANATION, DESCRIPTION and
+  CORRELATION headings are read by a vision model; C-121 A passes.

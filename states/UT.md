@@ -246,3 +246,8 @@ pass and 22 are reviews of 61 records; 26 fail. Batch 17 failed 11 of 13.
   `state.py run` with several batches passes it on old maps; the check
   stopped partway is marked not finished, as it should be. Run old maps
   in fewer batches a call.
+- **No legend read on scans whose legend is not boxes** (small boxes
+  beside their names, a correlation chart, a description with no boxes).
+  **Fixed in part 2026-12-20** (PLAN.md): where a map has no legend from
+  anything else, the columns under its EXPLANATION, DESCRIPTION and
+  CORRELATION headings are read by a vision model; C-90 A, C-95 A and B, OF-82-778 D and Bulletin 793 C and F pass.

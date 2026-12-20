@@ -259,3 +259,8 @@ failing for its heights**.
   and fail on their shape. Bisbee S1, S2 and S9, Clifton S1 and S5, Globe S4 and
   Ray S2 fail still: their strips' edges are misread (lines off the strip,
   or the strip read from the wrong side), another fault.
+- **No legend read on scans whose legend is not boxes** (small boxes
+  beside their names, a correlation chart, a description with no boxes).
+  **Fixed in part 2026-12-20** (PLAN.md): where a map has no legend from
+  anything else, the columns under its EXPLANATION, DESCRIPTION and
+  CORRELATION headings are read by a vision model; OF-85-277 A and D pass (its description runs over three columns).

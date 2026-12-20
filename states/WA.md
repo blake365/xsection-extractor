@@ -322,3 +322,8 @@ fit (PP 489).
 - **A pass allows 2.5 mm of map**, which is 10 m at 1:4,000 (I-2463) and
   30 m at 1:12,000 (SIM-3065): tighter than a line can be drawn or 3DEP
   placed. Whether very large scales want a floor is Blake's to say.
+- **No legend read on scans whose legend is not boxes** (small boxes
+  beside their names, a correlation chart, a description with no boxes).
+  **Fixed in part 2026-12-20** (PLAN.md): where a map has no legend from
+  anything else, the columns under its EXPLANATION, DESCRIPTION and
+  CORRELATION headings are read by a vision model; I-330 A and B and WSP 1598 D pass.

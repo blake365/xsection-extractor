@@ -500,14 +500,15 @@ LIGATURES = ("TR", "IP", "pꞒ", "Ꞓ")
 LIGATURE_READINGS = ("TR", "Tr", "Ƭr", "Ƭ", "T", "IP", "lP", "pꞒ", "Ꞓ", "C", "P", "p")
 
 
-def read_symbol(text: str, known: set[str]) -> str | None:
+def read_symbol(text: str, known: set[str], strict: bool = True) -> str | None:
     """The legend symbol a label read by a vision model stands for.
 
     The age ligatures come out many ways: the Triassic TR as 'Tr', 'T', 'Ƭr'
     or the Cambrian glyph (USGS I-2088's 'TRk' was read 'Trk', 'Tk' and
     'Ꞓk'). A label that is one of those readings and a tail is the legend's
     ligature symbol with that tail, when there is exactly one. With no legend
-    to go by, any symbol-shaped label counts."""
+    to go by, or one that may be partial (`strict` False), any
+    symbol-shaped label counts."""
     t = text.strip(".,:;()[]{}'’ ").rstrip("?")
     if not t or len(t) > 8:
         return None
@@ -522,7 +523,7 @@ def read_symbol(text: str, known: set[str]) -> str | None:
             hits = [k for k in known if any(k.startswith(lig) and k[len(lig):] == tail for lig in LIGATURES)]
             if len(hits) == 1:
                 return hits[0]
-    return None
+    return None if strict else canonical_symbol(t, known, strict=False)
 
 
 # Age characters a keyboard has no key for, and the letters typed for them.

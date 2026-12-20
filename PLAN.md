@@ -2112,3 +2112,47 @@ whose edges were misread.
 
 Next on the plan: item 6, naming on scans (111 records placed within the
 pass limits and held by their geology), measured first.
+
+### 2026-12-20 (later still): legends read under their headings; colour naming measured
+
+Blake: "Go on". Item 6 of the plan, measured first.
+
+- **What holds back a section that places as a pass** (292 in the
+  database): for 137 a named share under 75% alone, 39 colours that
+  disagree with the names, **27 no legend read**, 6 undivided drawings.
+- **Colour naming on scans, measured, not changed.** For polygons named by
+  a label (9,919 on 794 coloured scanned records), their unit's own swatch
+  is the nearest colour for a third of the area (ΔE to it: median 6.7, a
+  quarter over 14). The swatches are sampled right (no shift between
+  swatch and drawing on average); the units vary. The rule as it is (ΔE
+  under 6, the next swatch 6 further) is right on 86% of what it names;
+  ΔE 12 with a margin of 4 is right on 84% and names 13% of the unnamed
+  area, not 0.6%, and would make 10 placement passes pass; requiring the
+  legend's swatch and the drawing's labelled colours to agree is right on
+  91% and names 1 to 3%. **For Blake**: a looser rule buys about ten
+  passes at about one name in six wrong on what it adds.
+- **Legends under their headings** (`check._headed_legend`,
+  `_dmu_columns`): where a map has no legend from boxes, its text layer or
+  OCR, or its pamphlet, the column under each EXPLANATION, DESCRIPTION or
+  CORRELATION heading its scanned plates' OCR reads in capitals is read by
+  a vision model (`vision.legend_entries`, as a folio's columns); under a
+  DESCRIPTION, that column and each to its right, in full-size pieces 10
+  in tall, as a pamphlet's pages are read (`vision.dmu_entries`). A label
+  a vision model reads that such a legend lacks keeps its symbol, as a
+  symbol the legend lacks (OF-56-38's legend read gave 2 of its units);
+  OCR words still must match (kept, Tesseract's hatching read as TT, TTT,
+  SS cost I-330 A and OF-85-277 A their passes, tried and undone).
+- **Rechecked** (core set and the 42 maps with no legend, five times as
+  the parts went in): nothing in the core set moved. **14 reviews pass**:
+  I-330 A and B, WSP 1598 D, C-90 A, C-95 A and B, C-121 A, OF-82-778 D,
+  OF-85-277 A and D, Bulletin 793 C and F, PP 349-A C, OF-64-108 B.
+  None worse; PP 322, Bulletin 1121-M and OF-56-38 name 76 to 99% of their
+  sections now (their placement holds them). The seven states: 830
+  records, **101 pass**, 307 reviews, 219 fail, 203 with no line.
+- Not done: undivided drawings (54 records with the reason, 6 held by it
+  alone; `regions.py` and its benchmark); colours that disagree with names
+  (39 alone), not looked into.
+- LESSONS.md (three); `states/UT.md`, `AZ.md`, `WY.md`, `WA.md` marked.
+
+Items 1 to 6 done. The plan's next: item 7, maps with no section (Utah's,
+Nevada's and Arizona's 45 to sort by eye first).

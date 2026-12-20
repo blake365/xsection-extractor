@@ -1859,8 +1859,97 @@ def _map_legend(plates: list, found: list, cache: dict) -> list[dict]:
             # no plate has a legend: the units are described in the map's text
             for e in text_legend(cache["texts"], cache.get("log") or print):
                 merged.setdefault(e["symbol"], e)
+        if not merged:
+            # nor its text: the columns under a scanned plate's legend headings
+            for e in _headed_legend(plates, cache.get("log") or print):
+                merged.setdefault(e["symbol"], e)
         cache["map"] = review.legend_with(list(merged.values()), cache.get("legend_fix") or [])
     return cache["map"]
+
+
+LEGEND_HEADING = re.compile(r"^(EXPLANATION|DESCRIPTION|CORRELATION)$")
+
+
+def _headed_legend(plates: list, log) -> list[dict]:
+    """A scanned map's legend where nothing else gave one (no swatch boxes
+    found, no legend in its text layer or OCR, none in its pamphlet): the
+    column under each EXPLANATION, DESCRIPTION or CORRELATION (of map units)
+    heading the plate's OCR reads in capitals, 6 in wide and up to 20 in
+    long, read by a vision model as a folio's legend columns are
+    (`vision.legend_entries`). Small boxes beside their names, a chart of
+    units joined by lines, or names with no boxes at all are not boxes
+    `raster.swatch_boxes` takes: 18 maps whose sections place as passes
+    had no legend, 19 of their 27 sections with printed symbols on 75% of
+    their area or more (C-90, C-95, Bulletin 793, I-330, 2026-12-20)."""
+    from . import vision
+
+    entries: dict[str, dict] = {}
+    heads = 0
+    for p in plates:
+        if p.prof.get("kind") not in ("raster", "mixed"):
+            continue
+        done: list = []
+        # A description of map units first, and always: a CORRELATION chart
+        # above it in its column (OF-85-277) reads only the start of it.
+        for w in sorted((w for w in p.words if LEGEND_HEADING.match(str(w[4]).strip(".:,"))),
+                        key=lambda w: (str(w[4]).strip(".:,") != "DESCRIPTION", w[1], w[0])):
+            cx = (w[0] + w[2]) / 2
+            dmu = str(w[4]).strip(".:,") == "DESCRIPTION"
+            rect = pymupdf.Rect(cx - 3 * IN, w[1] - 0.1 * IN, cx + 3 * IN, w[1] + 20 * IN) & p.page.rect
+            if rect.is_empty or any(d.contains(pymupdf.Point(cx, w[1])) for d in done):
+                continue        # under a heading already read
+            done.append(rect)
+            heads += 1
+            if dmu:
+                got = _dmu_columns(p, w)
+            else:
+                try:
+                    got = vision.legend_entries(render(p.page, 200, clip=rect)) or []
+                except TooLarge:
+                    got = []
+            for e in got:
+                prev = entries.get(e["symbol"])
+                if prev is None or (not prev.get("name") and e.get("name")):
+                    entries[e["symbol"]] = e | {"source": f"vision:{vision.READER} (under {w[4]})"}
+    if heads:
+        named = sum(1 for e in entries.values() if e.get("name"))
+        log(f"legend: none found as boxes or text; read under {heads} heading(s) by vision ({vision.READER}): "
+            f"{len(entries)} unit(s), {named} named")
+    return list(entries.values())
+
+
+def _dmu_columns(p, head) -> list[dict]:
+    """Units described under a DESCRIPTION (of map units) heading on a
+    scanned plate: the column below it and each column to its right, 6.5 in
+    wide on 6 in steps, read in pieces 10 in tall at full size by a vision
+    model as a page of a map's text is (`vision.dmu_entries`), until the
+    page's edge or a column with no unit. OF-85-277's runs on over two more
+    columns after its heading, and the first alone gave its 14 Quaternary
+    units, not the Tertiary ones its sections are labelled with."""
+    from . import vision
+
+    out: list[dict] = []
+    page = p.page.rect
+    x0 = (head[0] + head[2]) / 2 - 3.25 * IN
+    y0 = head[1] - 0.1 * IN
+    while x0 < page.x1 - 1 * IN:
+        col = pymupdf.Rect(x0, y0, x0 + 6.5 * IN, page.y1) & page
+        found = 0
+        y = col.y0
+        while y < col.y1 - 0.5 * IN:
+            piece = pymupdf.Rect(col.x0, y, col.x1, min(col.y1, y + 10 * IN))
+            try:
+                got = vision.dmu_entries(render(p.page, 200, clip=piece)) or []
+            except TooLarge:
+                got = []
+            out += got
+            found += len(got)
+            y += 9.5 * IN
+        if not found:
+            break
+        x0 += 6 * IN
+        y0 = page.y0        # the columns after the first run from the top
+    return out
 
 
 def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
@@ -2801,6 +2890,14 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 regs = [r | {"geom": g} for g, r in pairs]
             fills = [(r["geom"], r["rgb"]) for r in regs]
             known = {e["symbol"] for e in legend}
+            # A legend read under its plate's headings (_headed_legend) may be
+            # part of one: OF-56-38's gave 2 units, and its sections' labels
+            # of seven others lost their symbols. Labels a vision model reads
+            # that it lacks are kept, as symbols the legend lacks, if they are
+            # symbol-shaped; OCR words still must match it (Tesseract reads
+            # hatching as TT, TTT, SS: kept, they cost I-330 A and OF-85-277 A
+            # their passes).
+            partial = any("(under " in (e.get("source") or "") for e in legend)
             words = (decoded_words(pl.page, frame) if pl.drawings is not None else []) + \
                 [w for w in pl.words if len(w) > 5 and w[5] < 100]
             near = None
@@ -2809,7 +2906,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 # lines, and Tesseract reads few of them. A vision model reads
                 # them; each names a region near it (label_regions).
                 near = [(Point(x, y), sym) for x, y, text in _seen_labels(pl, s, legends, pointed=True)
-                        if (sym := read_symbol(text, known))]
+                        if (sym := read_symbol(text, known, strict=not partial))]
             # OCR words (they carry a confidence) must match the legend; text-layer labels needn't.
             attribution = label_regions(regs, words, frame, known,
                                         lambda w: canonical_symbol(w[4], known, strict=len(w) > 5),

@@ -157,6 +157,20 @@
 
 ## Legends and unit names
 
+- On a scan, a unit's colour in its drawing is a poor guide to its legend
+  swatch: for polygons whose label names them, the own swatch is the
+  nearest for a third of the area (median ΔE 6.7, a quarter over 14). The
+  swatches are sampled right (no shift on average); the units vary. Any
+  colour rule there names about one polygon in six or seven wrongly.
+- A scan whose legend finder finds no boxes usually still has a legend:
+  small boxes beside their names, a correlation chart, a description of
+  map units in columns. Its OCR reads the heading (EXPLANATION,
+  DESCRIPTION, CORRELATION) on every such map tried; read the columns
+  under it. A description runs on across columns and wants full-size
+  pieces, not a shrunk column.
+- A legend read that way may be partial, and a label it lacks should keep
+  its symbol. But only a vision model's label: Tesseract reads hatching as
+  TT, TTT, SS, and kept, they outvote real labels.
 - On born-digital plates a polygon's fill is exactly its legend swatch's colour.
   Trust that over a label: labels for thin units sit beside them, and "same
   colour as a labelled polygon" then spreads one misplaced label to every
