@@ -228,7 +228,9 @@ pass and 22 are reviews of 61 records; 26 fail. Batch 17 failed 11 of 13.
   scales are in metres, read in feet (3.28 times exaggerated as read). A
   to D and B are reviews, OF-82-778 A, C and D passing on placement (r
   0.977 to 0.982, RMSE 68 to 73 ft) with no legend read. Folio 65 is the
-  folio strips' item; Bulletin 1192 stays.
+  folio strips' item; Bulletin 1192 stays. **Folio 65 2026-12-20**
+  (PLAN.md): its strips print "4000 feet above sea level"; read so, S2 is
+  a review (r 0.90, 163 ft); S1 and S3 are not read and fail still.
 - **A top taken from the frame or a box, not the land**: MF-14 A to C
   (the frame's pale fill), Bulletin 1007 A, PP 1024 E, OF-88-699 B, the
   white drawings of PP 257-A.

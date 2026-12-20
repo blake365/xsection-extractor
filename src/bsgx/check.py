@@ -1084,14 +1084,22 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
     # its error. Port Orford S4 went from 2,756 ft to 400, Butte S3 from 5,340
     # to 33; a second chance at the search alone made Folio 24 S5 a pass
     # at 615 ft against 625.
-    other = ("sheet_depth_tried", "datum_label")
+    other = ("sheet_depth_tried", "datum_label", "base_tried")
     own_rmse: dict[int, float] = {}
     for e in evaluated:
         if e[0].get("sea_level_from") not in other:
             g = e[0]["group"]
             own_rmse[g] = min(own_rmse.get(g, np.inf), e[8]["rmse_at_best_offset_ft"])
+    # Sea level at the drawing's base (folio._other_readings) has nothing
+    # printed for it, so it counts only where it also puts the drawing on
+    # the ground, its constant offset within 1 mm of map: it put Philipsburg
+    # S1 and the Little Belt Mountains' S8 1,700 and 1,800 ft off, clearly
+    # better than as read and as wrong; the strips it mends sit 45 to 377 ft
+    # off at 1:125,000 and 354 at 1:250,000.
+    floor_ft = _limits(m["scale"])[2]
     evaluated = [e for e in evaluated if e[0].get("sea_level_from") not in other
-                 or e[8]["rmse_at_best_offset_ft"] < 0.5 * own_rmse.get(e[0]["group"], np.inf)]
+                 or (e[8]["rmse_at_best_offset_ft"] < 0.5 * own_rmse.get(e[0]["group"], np.inf) and
+                     (e[0]["sea_level_from"] != "base_tried" or abs(e[8]["bias_at_best_offset_ft"]) <= floor_ft))]
     for e in evaluated:
         g = e[0]["group"]
         # A crossing strip can split one strip's sky band into partial readings.

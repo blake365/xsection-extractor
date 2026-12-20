@@ -124,6 +124,44 @@ def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int 
     return words
 
 
+def ocr_turned(page: pymupdf.Page, rect: pymupdf.Rect, angle_deg: float, dpi: int = 400, psm: int = 11) -> str:
+    """Tesseract's text in a region turned `angle_deg` counterclockwise, for
+    lettering set at a slant (a folio strip's "3000 feet above sea level"
+    runs along the strip, at whatever angle the strip lies on the map). One
+    line of text a line; no word positions, which would not be the page's.
+
+    The crop is turned grey and smoothly, then binarised: turning the black
+    and white picture pixel by pixel broke Ray's "1000 feet" so that
+    Tesseract did not read it. Cached by the turned crop's pixels."""
+    rect = rect & page.rect
+    if rect.is_empty or rect.width < 4 or rect.height < 4:
+        return ""
+    from .raster import pixmap
+
+    dpi = min(dpi, int(TESSERACT_MAX_PX * 72.0 / (math.hypot(rect.width, rect.height))))
+    pix = pixmap(page, dpi=dpi, clip=rect, alpha=False, colorspace=pymupdf.csGRAY)
+    gray = Image.fromarray(np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width))
+    turned = np.asarray(gray.rotate(angle_deg, expand=True, fillcolor=255, resample=Image.BICUBIC))
+    binary = np.where(turned <= _otsu(turned), 0, 255).astype(np.uint8)
+    buf = io.BytesIO()
+    Image.fromarray(binary).save(buf, format="PNG")
+    png = buf.getvalue()
+    settings = f"{psm}:text"
+    cache = CACHE_DIR / "ocr_region" / f"{hashlib.sha1(png + settings.encode()).hexdigest()[:24]}.json"
+    if cache.exists():
+        caches.note(cache)
+        return json.loads(cache.read_text())["text"]
+    with tempfile.TemporaryDirectory() as td:
+        img = Path(td) / "crop.png"
+        img.write_bytes(png)
+        text = subprocess.run(["tesseract", str(img), "stdout", "--psm", str(psm)],
+                              capture_output=True, text=True, check=True).stdout
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps({"text": text}))
+    caches.note(cache)
+    return text
+
+
 def letters_in(page: pymupdf.Page, rect: pymupdf.Rect) -> list[Label]:
     """Section letters (A, A′, …) in a region, most confident first."""
     found = []

@@ -126,6 +126,19 @@
   a unique line of the right length plus the 3DEP check is the fallback.
 - A section's own frame lines are straight, the right length and carry its
   letters at their ends: exclude section frames from line-first searches.
+- Later folios lay their strips on the map itself, aslant along their lines
+  (Globe, Bisbee, Clifton, Ray, Central Black Hills). Their base heights
+  ("3000 feet above sea level") run along the strip at its angle, so an
+  OCR that reads only level or sideways never sees them; turn the crop to
+  the strip. Turn it in grey and smoothly, then binarise: turning the black
+  and white crop pixel by pixel broke Ray's lettering.
+- On a strip laid on the map, the map's own lines past its end look like a
+  sea-level rule beside it. Central Black Hills' strips took one inside the
+  body and sat 1,700 to 4,700 ft under the ground, with "Sea level" printed
+  at their base.
+- A second reading with nothing printed for it (sea level at the base) must
+  put the drawing on the ground, not only beat the first: halving a
+  3,500 ft error left Philipsburg S1 1,700 ft off, and a review.
 
 ## Legends and unit names
 

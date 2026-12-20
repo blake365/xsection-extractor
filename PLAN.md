@@ -1992,3 +1992,44 @@ Blake: "Continue". Item 2 of the plan.
   `MT.md` marked.
 
 Next: item 3, folio strips' sea level.
+
+### 2026-12-20 (later still): folio strips' sea level
+
+Blake: "Go ahead". Item 3 of the plan.
+
+- **The table first.** Each of the 55 strips in the seven states 250 ft or
+  more off the ground, with its ends cropped and the reader's lines drawn
+  on them. Four kinds: (a) a base height printed along a strip that lies
+  aslant on the map, not read: Globe "2500 feet above sea level", Bisbee
+  and Clifton "3000", Ray "1000", Tintic "4000", about 17 strips; (b) a
+  sea-level "mark" that is the map's linework past a strip's end, inside
+  the body, with "Sea level" printed at the base: Central Black Hills,
+  about 7; (c) strips whose edges are misread (lines off the strip, across
+  another, the strip read from the wrong side), about 17, not a sea-level
+  fault and not touched here; (d) Edgemont's and Oelrichs' 250 to 400 ft,
+  their sea level read where it is printed, not touched.
+- **The fix** (`folio.strip_datum_ft`, `labels.ocr_turned`): where
+  `ruled_datum_ft` (level and sideways only, `folio.py:845`) reads no base
+  height, the strip's base is read turned to its own angle, both ways, for
+  a round number followed by "feet". And a strip whose sea level was a
+  mark gets a second reading with it at the drawn base (`base_tried`).
+  Both are among `folio._other_readings`, kept only where they fit under
+  half the error of the strip as read; and the base reading, with nothing
+  printed for it, only where its constant offset is within 1 mm of map
+  (the first recheck took it for Philipsburg S1 and S4 and the Little Belt
+  Mountains' S8, halving their error and leaving them 1,700 to 2,100 ft
+  off; two had become reviews).
+- **Rechecked** (core set and the 38 folios with strips, twice): nothing
+  outside the folios moved. 28 strips read better, none worse: **Clifton
+  S2 and Fort Benton S6 fail to pass**; Globe S2 and S3, Clifton S3 and S7,
+  Tintic S2, Central Black Hills S2, S11 and S15, Edgemont S6, Belle
+  Fourche S5, Newcastle S4 and the Little Belt Mountains' S3 fail to
+  review; Globe S5, Ray S1, Central Black Hills S9 and S13, Newcastle S2
+  and others within 100 to 400 ft. Belle Fourche S5 is a review at r 0.05
+  on low relief: item 4's rule. The seven states: 830 records, 93 pass,
+  316 reviews, 218 fail, 203 with no line.
+- LESSONS.md (three, under Folios and small labels); the states' lists
+  marked (UT, AZ, SD, WY, MT).
+
+Next: item 4, reviews that should fail (a low-relief review needs r of
+0.5 or more, or a top that is not flat).

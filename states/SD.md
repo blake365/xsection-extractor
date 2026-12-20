@@ -139,6 +139,12 @@ vision replies of the two states came to about $20 (1,219 replies) (each reply's
 - **Folio strips' heights read thousands of feet low with the shape
   right** (Folio 219 S2, S8, S11, S15; less so Folio 108's strips, 250 to
   400 ft low), as Utah's Folio 65 and Arizona's four folios.
+  **Fixed in part 2026-12-20** (PLAN.md): Folio 219 prints "Sea level" at
+  each strip's base, and the rule taken for it was the map's linework past
+  a strip's end, inside the body. Read from the base, S2, S11 and S15 are
+  reviews and S9 and S13 within 250 ft; S8 stays a fail. Folio 108 S6 and
+  Folio 164 S5 (r 0.05, low relief: item 4) are reviews. Folio 108's 250
+  to 400 ft is not this: its sea level is read where it is printed.
 - **Folio strips whose top is a straight slope** (Folio 219 S12, S17, S18;
   Folio 85 S4 to S6): a frame or the strip's edge taken for the land.
 - **Small framed sections with height scales not boxed on large-scale

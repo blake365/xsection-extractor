@@ -220,6 +220,8 @@ Roughly in order of the sections each costs.
   Looked at 2026-12-14: within a folio they mostly lie to one side, on
   faces within 0.3% of their size, so by the look of it the 1890s base
   maps' own error; a review is what they are, and they are left so.
+  **2026-12-20** (PLAN.md): Folio 107 S4, read with sea level at its drawn
+  base, is a review (r 0.951, 136 ft), S2 within 155 ft.
 - **Same letters on several plates**: PP 495-C (K and M twice), Bulletin
   1147-F (A five times), Bulletin 1164, Bulletin 1030-I, Bulletin 1082-J,
   WSP 1490 (batches 6 to 12). *Again.*

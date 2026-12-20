@@ -251,3 +251,11 @@ failing for its heights**.
   cause in the state. Also heights read high: Bulletin 1027-F
   (554 to 1,620 ft above a flat ground). **A constant offset of 1,300 ft
   still makes a review** (Folio 217 S1 and S4), as Utah's I-1937.
+  **Fixed in part 2026-12-20** (PLAN.md): the strips' bases are printed
+  "2500 feet above sea level" (Globe), "3000" (Bisbee, Clifton) and "1000"
+  (Ray) along the strips, aslant on the map, and are read so now. Globe
+  S2, S3 and S5 and Clifton S3 and S7 are reviews, **Clifton S2 passes**
+  (r 0.979), Ray S1 sits 297 ft low, Bisbee S4, S7 and S8 within 500 ft
+  and fail on their shape. Bisbee S1, S2 and S9, Clifton S1 and S5, Globe S4 and
+  Ray S2 fail still: their strips' edges are misread (lines off the strip,
+  or the strip read from the wrong side), another fault.

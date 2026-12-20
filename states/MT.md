@@ -233,6 +233,10 @@ Marked *again* where they showed the same.
   an offset larger than the ground's relief fails; Folio 196 S1 and Folio
   56 S8, the reviews, do now. Philipsburg's strips stand on "2500 feet
   above sea level": read so, S2 is a review 130 m along.
+  **2026-12-20** (PLAN.md): read with sea level at their drawn base, Folio
+  55 S6 passes (r 0.953) and Folio 56 S3 is a review; Folio 196 S1 and S4
+  and Folio 56 S8 come within half their error so, but stay 1,700 to 2,100
+  ft off and are left as they were.
 - **Folio strips found and not read**: 45 strips on five folios, 37
   records (batches 11 to 13).
 - **A folio with no sheet called "area"** takes every sheet: Folios 55, 56

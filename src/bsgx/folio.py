@@ -13,6 +13,8 @@ cut edge on the sky side. So a strip carries its own georeferencing and
 elevations; no axes or labels needed.
 """
 
+import re
+
 import numpy as np
 import pymupdf
 from matplotlib.path import Path as MplPath
@@ -173,7 +175,14 @@ def _other_readings(page: pymupdf.Page, strips: list[dict], scale: int) -> list[
     - A height printed at the strip's base ("2500 feet above sea level",
       Philipsburg; "5300' above sea level", Butte): the drawing stands on
       that height, not on sea level, and its rule was read as sea level, so
-      the strips sat 2,300 to 5,500 ft under the ground."""
+      the strips sat 2,300 to 5,500 ft under the ground. Where it is set
+      along a strip that lies aslant on the map (Globe, Bisbee, Clifton,
+      Ray), it is read turned to the strip's angle (`strip_datum_ft`).
+    - Sea level at the drawing's base, for a strip whose sea level was a
+      mark: on a sheet whose strips lie on the map, the map's own lines past
+      a strip's end can read as a sea-level rule (Central Black Hills: the
+      mark inside the body, "Sea level" printed at its base, the strips
+      1,700 to 4,700 ft under the ground)."""
     out = []
     marked = [_depth_pt(s) for s in strips if s["sea_level_from"] == "mark"]
     dz = float(np.median(marked)) if marked else 0.0
@@ -181,9 +190,11 @@ def _other_readings(page: pymupdf.Page, strips: list[dict], scale: int) -> list[
         out += [_with_sea_level(s, -dz, scale, "sheet_depth_tried")
                 for s in strips if s["sea_level_from"] == "body_end"]
     for s in strips:
-        datum = ruled_datum_ft(page, s, step=100)
+        datum = ruled_datum_ft(page, s, step=100) or strip_datum_ft(page, s, step=100)
         if datum:
             out.append(_with_sea_level(s, datum * 12.0 / scale * IN, scale, "datum_label") | {"datum_ft": datum})
+        if s["sea_level_from"] == "mark":
+            out.append(_with_sea_level(s, 0.0, scale, "base_tried"))
     return out
 
 
@@ -846,6 +857,34 @@ def ruled_datum_ft(page: pymupdf.Page, strip: dict, step: int = 500) -> float | 
             for w in ocr_region(page, rect, dpi=400, whitelist="0123456789,'’′", turn=turn):
                 digits = "".join(ch for ch in w[4] if ch.isdigit())
                 if 4 <= len(digits) <= 5 and int(digits) % step == 0 and 1000 <= int(digits) <= 15000:
+                    found.append(float(digits))
+    return max(set(found), key=found.count) if found else None
+
+
+DATUM_PHRASE = re.compile(r"(\d[\d,.]{2,5})\s*(?:feet|ft\b)", re.I)
+
+
+def strip_datum_ft(page: pymupdf.Page, strip: dict, step: int = 100) -> float | None:
+    """The height printed along a strip's base where the strip lies aslant
+    ("3000 feet above sea level"), read beside the base's ends with the crop
+    turned level both ways: a round number of feet, a multiple of `step`,
+    followed by "feet". `ruled_datum_ft` reads only upright or sideways, and
+    missed it on every strip of Globe, Bisbee and Clifton (33° to 47°) and
+    Ray (65°); the word "feet" keeps other numbers out."""
+    from .labels import ocr_turned
+
+    b0, b1 = np.array(strip["base_pt"][0]), np.array(strip["base_pt"][1])
+    u = (b1 - b0) / np.linalg.norm(b1 - b0)
+    angle = float(np.degrees(np.arctan2(u[1], u[0])))
+    found = []
+    for end, out in ((b0, -u), (b1, u)):
+        a, b = end - out * 1.6 * IN, end + out * 0.9 * IN
+        rect = pymupdf.Rect(min(a[0], b[0]) - 0.3 * IN, min(a[1], b[1]) - 0.3 * IN,
+                            max(a[0], b[0]) + 0.3 * IN, max(a[1], b[1]) + 0.3 * IN)
+        for turn in (angle, angle + 180.0):
+            for hit in DATUM_PHRASE.findall(ocr_turned(page, rect, turn, dpi=400)):
+                digits = re.sub(r"[,.]", "", hit)
+                if digits.isdigit() and 1000 <= int(digits) <= 15000 and int(digits) % step == 0:
                     found.append(float(digits))
     return max(set(found), key=found.count) if found else None
 
