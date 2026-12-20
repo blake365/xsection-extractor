@@ -257,6 +257,9 @@ Roughly in order of the sections each costs.
   fails.
 - **Strip and section tops read along a slant or a frame line**: Folio 127
   S1 and S8, Folio 150 S5, Bulletin 1147-F B (batches 8, 13 and 14).
+  **2026-12-20** (PLAN.md): Folio 127 S1 was read upside down, from the
+  wrong side of its strip; read from its other side it is a review (r
+  0.946). S8 and Folio 150 S5 read no better so and fail still.
 - **One frame holding two drawings**: WSP 1490 A, read 16,800 ft above
   the ground (batch 11).
 - **Born-digital maps with nothing found**: SIM-3053 and SIM-2835 (batch

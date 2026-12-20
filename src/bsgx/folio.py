@@ -79,6 +79,7 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
 
     lab, n = ndimage.label(light)
     out = []
+    sides = []      # other-side readings of strips read upside down
     for k, sl in enumerate(ndimage.find_objects(lab), start=1):
         if sl is None:
             continue
@@ -99,49 +100,69 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
                             raw_light=raw_light | ~inside)
         if strip is None:
             continue
-        u, nrm = strip["u"], strip["n"]
-        p0 = (c + strip["t0"] * u + strip["d_line"] * nrm) / s
-        p1 = (c + strip["t1"] * u + strip["d_line"] * nrm) / s
-        q0 = (c + strip["t0"] * u + strip["d0"] * nrm) / s   # sea level under p0
-        q1 = (c + strip["t1"] * u + strip["d0"] * nrm) / s
-        b0 = (c + strip["t0"] * u + strip["d_base"] * nrm) / s   # bottom of the drawn section
-        b1 = (c + strip["t1"] * u + strip["d_base"] * nrm) / s
-        heights_in = strip["heights_px"] / dpi
-        prof_t = strip["t"]
-        angle = float(np.degrees(np.arctan2(u[1], u[0])))
-        # A strip runs from its left end as printed to its right, like a
-        # framed section: read the other way, straightening it gives a mirror
-        # image, with its labels backwards.
-        if is_mirrored(p0, p1, q0):
-            p0, p1, q0, q1, b0, b1 = p1, p0, q1, q0, b1, b0
-            heights_in, prof_t = heights_in[::-1], (1.0 - prof_t)[::-1]
-            angle = (angle + 360.0) % 360.0 - 180.0
-        # A strip whose drawing is under 0.1 in tall at its tallest (1,000 ft at
-        # 1:125k) is a margin sliver, not a section. Measured from the bottom
-        # of the drawing, not from sea level: a section across the Newark
-        # basin never stands 0.1 in above the sea but is drawn 0.15 in below it.
-        if np.max(heights_in) + abs(strip["d0"] - strip["d_base"]) / dpi < 0.1:
+        main = _strip_reading(strip, c, s, dpi, scale)
+        if main is None:
             continue
+        p0, p1 = (np.array(p) for p in main["trace_pt"])
         # The sky band and the thin margin of one strip can both start a read.
         # Group readings of the same line; the caller keeps the best of a group.
         dup = _duplicate_of(out, p0, p1)
         group = out[dup]["group"] if dup is not None else len({o["group"] for o in out})
-        out.append({
-            "label": "?",
-            "group": group,
-            "label_source": "folio_strip",
-            "surface_method": "folio_strip",
-            "trace_pt": [p0.tolist(), p1.tolist()],
-            "sealevel_pt": [q0.tolist(), q1.tolist()],
-            "base_pt": [b0.tolist(), b1.tolist()],
-            "sea_level_from": "mark" if strip["sea_level_mark"] else "body_end",
-            "profile_t": prof_t.tolist(),
-            "profile_ft": (heights_in * scale / 12.0).tolist(),
-            "strip": {"length_in": float((strip["t1"] - strip["t0"]) / dpi), "angle_deg": angle,
-                      "baseline_contrast": strip["contrast"]},
-        })
+        out.append(main | {"group": group})
+        # A strip read upside down, its sea level above its line on the page,
+        # is mostly read from the wrong side: of 31 so read, 27 failed and
+        # none passed (Bisbee S1, S2 and S9, Clifton S1, Central Black Hills
+        # S12 and S17). Its other side is offered too, as a reading the check
+        # takes only where it fits clearly better: Mount Mitchell's strip is
+        # printed upside down and reads right so.
+        alt = strip.get("_other_side")
+        if abs(main["strip"]["angle_deg"]) > 90 and alt is not None:
+            other_side = _strip_reading(alt, c, s, dpi, scale)
+            if other_side is not None and abs(other_side["strip"]["angle_deg"]) <= 90:
+                sides.append(other_side | {"group": group, "side_tried": True})
     _apply_sheet_depth(out, scale)
-    return out + _other_readings(page, out, scale)
+    return out + _other_readings(page, out, scale) + sides
+
+
+def _strip_reading(strip: dict, c: np.ndarray, s: float, dpi: int, scale: int) -> dict | None:
+    """One reading of a strip (`_read_strip`'s pixels) as page points and
+    heights in feet, left to right as printed; None for a margin sliver."""
+    u, nrm = strip["u"], strip["n"]
+    p0 = (c + strip["t0"] * u + strip["d_line"] * nrm) / s
+    p1 = (c + strip["t1"] * u + strip["d_line"] * nrm) / s
+    q0 = (c + strip["t0"] * u + strip["d0"] * nrm) / s   # sea level under p0
+    q1 = (c + strip["t1"] * u + strip["d0"] * nrm) / s
+    b0 = (c + strip["t0"] * u + strip["d_base"] * nrm) / s   # bottom of the drawn section
+    b1 = (c + strip["t1"] * u + strip["d_base"] * nrm) / s
+    heights_in = strip["heights_px"] / dpi
+    prof_t = strip["t"]
+    angle = float(np.degrees(np.arctan2(u[1], u[0])))
+    # A strip runs from its left end as printed to its right, like a
+    # framed section: read the other way, straightening it gives a mirror
+    # image, with its labels backwards.
+    if is_mirrored(p0, p1, q0):
+        p0, p1, q0, q1, b0, b1 = p1, p0, q1, q0, b1, b0
+        heights_in, prof_t = heights_in[::-1], (1.0 - prof_t)[::-1]
+        angle = (angle + 360.0) % 360.0 - 180.0
+    # A strip whose drawing is under 0.1 in tall at its tallest (1,000 ft at
+    # 1:125k) is a margin sliver, not a section. Measured from the bottom
+    # of the drawing, not from sea level: a section across the Newark
+    # basin never stands 0.1 in above the sea but is drawn 0.15 in below it.
+    if np.max(heights_in) + abs(strip["d0"] - strip["d_base"]) / dpi < 0.1:
+        return None
+    return {
+        "label": "?",
+        "label_source": "folio_strip",
+        "surface_method": "folio_strip",
+        "trace_pt": [p0.tolist(), p1.tolist()],
+        "sealevel_pt": [q0.tolist(), q1.tolist()],
+        "base_pt": [b0.tolist(), b1.tolist()],
+        "sea_level_from": "mark" if strip["sea_level_mark"] else "body_end",
+        "profile_t": prof_t.tolist(),
+        "profile_ft": (heights_in * scale / 12.0).tolist(),
+        "strip": {"length_in": float((strip["t1"] - strip["t0"]) / dpi), "angle_deg": angle,
+                  "baseline_contrast": strip["contrast"]},
+    }
 
 
 def _depth_pt(s: dict) -> float:
@@ -445,7 +466,9 @@ def _read_strip(img, lum, light, c, u, nrm, t_lo, t_hi, dpi, raw_light=None) -> 
               f"other {other and round(other['body_paper'], 2)}")
     if first is None or (other is not None and first["body_paper"] > 0.5
                          and other["body_paper"] < first["body_paper"] - 0.3):
-        return other
+        first, other = other, first
+    if first is not None and other is not None:
+        first["_other_side"] = other      # for find_strips, where a strip reads upside down
     return first
 
 

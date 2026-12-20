@@ -2065,3 +2065,50 @@ only WSP 1358 C. Blake chose the narrow rule.
 Items 1 to 4 done. Next on the plan: item 5, frames and boxes taken for
 the land (measured before built); the strips with misread edges (about 17,
 item 3's table) to be added to it.
+
+### 2026-12-20 (later still): frames taken for the land, and strips read from the wrong side
+
+Blake: "Fold that in and start on item 5". Item 5 with item 3's strips
+whose edges were misread.
+
+- **Framed sections, measured.** The 28 named in the states' lists are
+  four kinds: a straight line in the sky read as the top (a frame's top, a
+  FLIGHT LEVEL line: MF-14 A to C, Bulletin 1175 Z, OF-88-699 B, PP 257-A
+  A, E, F and others); label boxes standing on the drawing read as steps
+  (PP 798-B A, PP 461 I, SIM-3354 F, MF-136 A, B, D); the whole frame read
+  as drawing on beige paper, coloured sections getting no allowance for it
+  (PP 96 A); and frames holding more than one drawing (Bulletin 1175 C,
+  Bulletin 1007 A, PP 1024 E). What marks them is a top with almost no
+  relief of its own against the ground's (WSP 1358 C 8 ft on 213, OF-75-625
+  R 2 on 2,422); a top merely straight also takes passes on steady slopes
+  (PP 495-D N).
+- **Tried and not kept**: the scan's rule against a line in the sky
+  (`raster.surface_from_pixels`, one row of pixels across 70% of the span
+  with paper under it) widened to a line up to 1° aslant, as a turned scan
+  spreads a frame over several rows. On the 15 flat-topped maps it made
+  Bulletin 1175 Z a review (3,270 ft to 202), put MF-14 A on the land with
+  frame remnants standing on it (a fail still), and took PP 257-A E's
+  ruled land line across a flat lake plain (162 ft to 229). Nothing tells
+  the two apart (the gap under them is about 0.3 in on paper for both);
+  reverted, and the 15 rechecked back to as they were.
+- **Strips read upside down** (sea level above the line on the page): 31
+  in the database, 27 fail, 4 reviews, no pass; mostly read from the wrong
+  side of the strip. `_read_strip` reads both sides and kept one; now a
+  strip read upside down also gives its other side as a reading
+  (`side_tried`), which the check takes only where it fits under half the
+  error of the strip as read (Mount Mitchell's strip is printed upside down
+  and reads right).
+- **Rechecked** (core set and the 38 folios): **Folio 127 S1** (Sundance,
+  r −0.30 to 0.946) and **Folio 85 S4** (Oelrichs, 3,178 ft to 136) fail to
+  review; nothing else moved. The other upside-down strips read no better
+  from their other side: Bisbee S1, S2, S9, Clifton S1, Globe S4, Ray S2
+  and Central Black Hills S12, S17, S18 are misread otherwise, and those at
+  90° along the face's edge (Central Black Hills S1, S7, Butte's three,
+  Oelrichs S5, S6) are margin paper, not strips. Not fixed.
+- Left for later, each a fix of its own for one to eight records: label
+  boxes on the drawing, beige paper under coloured sections, frames of two
+  drawings, margin bands taken for strips.
+- LESSONS.md (two); `states/WY.md`, `SD.md` marked.
+
+Next on the plan: item 6, naming on scans (111 records placed within the
+pass limits and held by their geology), measured first.

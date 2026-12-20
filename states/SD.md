@@ -147,6 +147,11 @@ vision replies of the two states came to about $20 (1,219 replies) (each reply's
   to 400 ft is not this: its sea level is read where it is printed.
 - **Folio strips whose top is a straight slope** (Folio 219 S12, S17, S18;
   Folio 85 S4 to S6): a frame or the strip's edge taken for the land.
+  **2026-12-20** (PLAN.md): all six were read upside down. Folio 85 S4,
+  read from its other side, is a review (r 0.807, 136 ft). Folio 85 S5
+  and S6 and Folio 219 S1 and S7 (at 90°) are bands of paper along the map
+  face's edge, not strips; Folio 219 S12, S17, S18 read no better from
+  their other side. Not fixed.
 - **Small framed sections with height scales not boxed on large-scale
   scans** (Bulletins 1063-C, 1072-I, 1015-C): ten maps of 25 gave no
   section. At 1:240 to 1:960 they may not place on 3DEP anyway, as the

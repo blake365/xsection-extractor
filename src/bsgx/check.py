@@ -1109,7 +1109,7 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
     other = ("sheet_depth_tried", "datum_label", "base_tried")
     own_rmse: dict[int, float] = {}
     for e in evaluated:
-        if e[0].get("sea_level_from") not in other:
+        if e[0].get("sea_level_from") not in other and not e[0].get("side_tried"):
             g = e[0]["group"]
             own_rmse[g] = min(own_rmse.get(g, np.inf), e[8]["rmse_at_best_offset_ft"])
     # Sea level at the drawing's base (folio._other_readings) has nothing
@@ -1119,7 +1119,9 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
     # better than as read and as wrong; the strips it mends sit 45 to 377 ft
     # off at 1:125,000 and 354 at 1:250,000.
     floor_ft = _limits(m["scale"])[2]
-    evaluated = [e for e in evaluated if e[0].get("sea_level_from") not in other
+    # So does a strip read from its other side (folio.find_strips, where the
+    # first reading is upside down).
+    evaluated = [e for e in evaluated if (e[0].get("sea_level_from") not in other and not e[0].get("side_tried"))
                  or (e[8]["rmse_at_best_offset_ft"] < 0.5 * own_rmse.get(e[0]["group"], np.inf) and
                      (e[0]["sea_level_from"] != "base_tried" or abs(e[8]["bias_at_best_offset_ft"]) <= floor_ft))]
     for e in evaluated:

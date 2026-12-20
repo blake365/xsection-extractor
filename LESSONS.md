@@ -145,6 +145,15 @@
 - A second reading with nothing printed for it (sea level at the base) must
   put the drawing on the ground, not only beat the first: halving a
   3,500 ft error left Philipsburg S1 1,700 ft off, and a review.
+- A strip read upside down (sea level above its line on the page) is
+  nearly always misread: 27 of 31 failed, none passed. Mount Mitchell's is
+  printed so and reads right, so upside down is a reason to try the other
+  side, not to drop it. Strips at exactly 90° along the face's edge are
+  bands of margin paper, not strips.
+- A ruled land line across a flat plain looks like a frame line in the sky:
+  straight, thin, paper under it, more drawing below. A rule taking out
+  such lines a little aslant fixed one frame top (Bulletin 1175 Z) and
+  removed PP 257-A E's land; it was not kept (2026-12-20).
 
 ## Legends and unit names
 
