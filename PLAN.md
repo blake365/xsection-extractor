@@ -2198,3 +2198,47 @@ left from item 6.
 - The seven states: 830 records, **103 pass**, 305 review, 219 fail, 203
   with no line. The database: 1,991 records, 285 pass.
 - LESSONS.md (two).
+
+### 2026-12-20 (evening, later): the plan, brought up to date
+
+Blake: "add these to the current plan". The plan of 2026-12-20 ("a plan
+for the fixes from seven states") had items 1 to 7; 1 to 6 are done (the
+entries since). What is left, in order:
+
+7. **Maps with no section** (59 of 278; unchanged from the plan): sort
+   Utah's, Nevada's and Arizona's 45 by eye first, as the Dakotas',
+   Nebraska's and Minnesota's were; then fix the kinds that recur (faint
+   scans, small framed sections at 1:240 to 1:960, sections from well logs
+   beside a map).
+8. **Labels against colour on scans** (from the name check, above): the
+   test vector plates already use in `regions.label_regions` (a label whose
+   unit's swatch is 10 further from a region than another unit's swatch
+   within 6 does not name it), on scans, against coloured swatches only. It
+   is for the real disagreements: Quaternary labels on a thin cover naming
+   the bedrock under it (C-89, I-1882, PP 292, PP 415), a dike's label
+   naming the body it cuts (PP 416 G), PP 238's Ppp. Scan colours are noisy
+   (item 6: a unit's own swatch is its nearest for a third of the area), so
+   a trial recheck and a look at what it renames before it is kept.
+9. **Line-first polygons for line drawings** (VECTORIZING.md, step 2):
+   close the gaps in dashed and dotted contacts, node the lines, take the
+   faces as polygons. 119 records are over 20% undivided, nearly all
+   scanned line drawings whose contacts are dashed or dotted (OF-59-90,
+   OF-79-1612). A milestone of its own, scored on
+   `tools/polygon_benchmark.py` before anything is kept, and looked at on
+   the scans themselves.
+
+**Later**, each a fix for one to eight records (item 5): label boxes
+standing on a drawing read as its top (PP 798-B A, PP 461 I, SIM-3354 F,
+MF-136); coloured sections on beige paper read whole (PP 96 A); frames of
+two drawings (Bulletin 1175 C, Bulletin 1007 A, PP 1024 E); bands of
+margin paper along the map face taken for folio strips (Central Black
+Hills S1 and S7, Butte's three, Oelrichs S5 and S6); the folio strips read
+upside down and wrong from both sides (Bisbee S1, S2, S9 and others). From
+the earlier plan: a plate and its preview read twice; a second set of
+letters read on the first set's lines; vector strokes taken for section
+lines (I-2670, I-2680, OF-2022-1016); the 193 with no line, into
+`sources/lines_by_eye.json` first. One shift per map for folios before
+1927 (Blake: later).
+
+**Open for Blake**: loosening colour naming on scans (item 6: about ten
+more passes at about one name in six wrong on what it adds); proposed: no.
