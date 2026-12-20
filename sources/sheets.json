@@ -8400,5 +8400,240 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 24 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 72183,
+  "label": "USGS PP 1706, Geologic studies of the Platte River, south-central Nebraska and adjacent areas  (2005)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/pp1706/pp1706_plate1.pdf",
+   "https://pubs.usgs.gov/pp/pp1706/pp1706_plate2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/pp1706/pp1706.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nebraska, newest first (2026-12-20). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (pp1706_plate1.pdf 38 x 36 in; pp1706_plate2.pdf 32 x 36 in); left out as text: pp1706.pdf, 68 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 28120,
+  "label": "USGS I-2725, Geologic map and cross sections showing configurations of bedrock surfaces, Brok (2000)",
+  "url": "https://pubs.usgs.gov/imap/i-2725/i-2725.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nebraska, newest first (2026-12-20). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (i-2725.pdf 44 x 34 in, 13 pages). 1:250,000."
+ },
+ {
+  "ngmdb_id": 25053,
+  "label": "USGS WSP 1839-L, Geology and ground-water resources of Fillmore County, Nebraska, with a section  (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1839l/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1839l/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1839l/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nebraska, newest first (2026-12-20). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 46 x 36 in; plate-2.pdf 37 x 16 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24970,
+  "label": "USGS WSP 1779-W, Geology and ground-water resources of Richardson County, Nebraska (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1779w/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1779w/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1779w/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1779w/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nebraska, newest first (2026-12-20). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 22 x 13 in; plate-2.pdf 15 x 13 in; plate-3.pdf 22 x 13 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20848,
+  "label": "USGS Bulletin 1133-B, Geology and hydrology of the site of the Hallam Nuclear Power Facility, Nebraska (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1133b/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1133b/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1133b/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1133b/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1133b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nebraska, newest first (2026-12-20). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 10 x 15 in; plate-2.pdf 14 x 16 in; plate-3.pdf 10 x 14 in; plate-4.pdf 8 x 20 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 24400,
+  "label": "USGS WSP 1468, Geology and ground-water resources of Clay County, Nebraska (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1468/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1468/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1468/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1468/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1468/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nebraska, newest first (2026-12-20). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 18 x 15 in; plate-2.pdf 15 x 15 in; plate-3.pdf 18 x 15 in; plate-4.pdf 17 x 15 in). 1:126,720."
+ },
+ {
+  "ngmdb_id": 24364,
+  "label": "USGS WSP 1410, Geology and ground-water resources of the lower Lodgepole Creek drainage basin,  (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1410/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1410/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1410/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1410/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1410/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nebraska, newest first (2026-12-20). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 28 x 24 in; plate-2.pdf 27 x 20 in; plate-3.pdf 48 x 20 in; plate-4.pdf 48 x 20 in). 1:126,720."
+ },
+ {
+  "ngmdb_id": 24334,
+  "label": "USGS WSP 1358, Geology and ground-water resources of Buffalo County and adjacent areas, Nebrask (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1358/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1358/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1358/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1358/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1358/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1358/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nebraska, newest first (2026-12-20). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 20 x 22 in; plate-2.pdf 19 x 11 in; plate-3.pdf 19 x 12 in; plate-4.pdf 19 x 12 in; plate-5.pdf 11 x 12 in). 1:237,600."
+ },
+ {
+  "ngmdb_id": 24691,
+  "label": "USGS WSP 943, Geology and ground-water resources of Scotts Bluff County, Nebraska (1946)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/0943/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/0943/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/0943/plate-03.pdf",
+   "https://pubs.usgs.gov/wsp/0943/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/0943/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/0943/plate-06.pdf",
+   "https://pubs.usgs.gov/wsp/0943/plate-07.pdf",
+   "https://pubs.usgs.gov/wsp/0943/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/0943/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/0943/plate-10.pdf",
+   "https://pubs.usgs.gov/wsp/0943/plate-11.pdf",
+   "https://pubs.usgs.gov/wsp/0943/plate-12.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/0943/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nebraska, newest first (2026-12-20). Pubs Warehouse plates, all 12 PDFs as listed (plate-01.pdf 23 x 19 in; plate-02.pdf 22 x 14 in; plate-03.pdf 22 x 14 in; plate-04.pdf 12 x 9 in; plate-05.pdf 20 x 8 in; plate-06.pdf 9 x 8 in; plate-07.pdf 10 x 8 in; plate-08.pdf 10 x 8 in; plate-09.pdf 10 x 8 in; plate-10.pdf 14 x 12 in; plate-11.pdf 12 x 14 in; plate-12.pdf 24 x 8 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24697,
+  "label": "USGS WSP 969, Geology and ground-water resources of Box Butte County, Nebraska (1946)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/0969/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/0969/plate-7.pdf",
+   "https://pubs.usgs.gov/wsp/0969/plate-8.pdf",
+   "https://pubs.usgs.gov/wsp/0969/plate-9.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/0969/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nebraska, newest first (2026-12-20). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 22 x 18 in; plate-7.pdf 20 x 25 in; plate-8.pdf 22 x 18 in; plate-9.pdf 16 x 20 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 8998,
+  "label": "USGS I-1157, Geologic and hydrologic aspects of tunneling in the Twin Cities area, Minnesota (1979)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/1157/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/1157/plate-2.pdf",
+   "https://pubs.usgs.gov/imap/1157/plate-3.pdf",
+   "https://pubs.usgs.gov/imap/1157/plate-4.pdf",
+   "https://pubs.usgs.gov/imap/1157/plate-5.pdf",
+   "https://pubs.usgs.gov/imap/1157/plate-6.pdf",
+   "https://pubs.usgs.gov/imap/1157/plate-7.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Minnesota, newest first (2026-12-20). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 38 x 33 in; plate-2.pdf 43 x 32 in; plate-3.pdf 38 x 31 in; plate-4.pdf 38 x 23 in; plate-5.pdf 40 x 33 in; plate-6.pdf 39 x 32 in; plate-7.pdf 33 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24874,
+  "label": "USGS WSP 1669-R, Geology and ground-water conditions of the Redwood Falls area, Redwood County, M (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1669r/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/1669r/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/1669r/plate-03.pdf",
+   "https://pubs.usgs.gov/wsp/1669r/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/1669r/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/1669r/plate-06.pdf",
+   "https://pubs.usgs.gov/wsp/1669r/plate-07.pdf",
+   "https://pubs.usgs.gov/wsp/1669r/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/1669r/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/1669r/plate-10.pdf",
+   "https://pubs.usgs.gov/wsp/1669r/plate-11.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1669r/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Minnesota, newest first (2026-12-20). Pubs Warehouse plates, all 11 PDFs as listed (plate-01.pdf 14 x 10 in; plate-02.pdf 27 x 22 in; plate-03.pdf 37 x 22 in; plate-04.pdf 23 x 24 in; plate-05.pdf 8 x 15 in; plate-06.pdf 17 x 10 in; plate-07.pdf 12 x 8 in; plate-08.pdf 22 x 15 in; plate-09.pdf 20 x 16 in; plate-10.pdf 25 x 22 in; plate-11.pdf 15 x 13 in). 1:33,300."
+ },
+ {
+  "ngmdb_id": 24926,
+  "label": "USGS WSP 1749, Geology and ground-water resources of Nobles County and part of Jackson County,  (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1749/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1749/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1749/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1749/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1749/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1749/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Minnesota, newest first (2026-12-20). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 25 x 16 in; plate-2.pdf 23 x 24 in; plate-3.pdf 14 x 12 in; plate-4.pdf 13 x 23 in; plate-5.pdf 10 x 26 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4400,
+  "label": "USGS PP 407, Geology and ore deposits of the Cuyuna North Range, Minnesota (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0407/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0407/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0407/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0407/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0407/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0407/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0407/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0407/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0407/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0407/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0407/plate-11.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0407/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Minnesota, newest first (2026-12-20). Pubs Warehouse plates, all 11 PDFs as listed (plate-01.pdf 19 x 16 in; plate-02.pdf 25 x 20 in; plate-03.pdf 47 x 38 in; plate-04.pdf 23 x 30 in; plate-05.pdf 16 x 10 in; plate-06.pdf 26 x 10 in; plate-07.pdf 39 x 23 in; plate-08.pdf 38 x 22 in; plate-09.pdf 26 x 12 in; plate-10.pdf 26 x 12 in; plate-11.pdf 26 x 12 in). 1:31,680."
  }
 ]

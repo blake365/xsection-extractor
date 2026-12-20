@@ -1812,3 +1812,25 @@ South Dakota's five), about 50 minutes in all.
   (about $20 at the API's price), 226 decision-model replies. The vision
   calls of the 24 hours to this morning came to about $323 at the API's
   price (20,077 replies, Utah to Arizona).
+
+### 2026-12-20: Nebraska and Minnesota runs, all 14 maps
+
+Blake: "Check out Nebraska and Minnesota as the next options", then "Run
+them". The pipeline as at c96e7ce, nothing changed; one call (Nebraska's
+two batches, then Minnesota's one), about 55 minutes. Only USGS maps: the
+two states' survey maps (15 and 75) have licences not checked.
+
+- **Nebraska, 10 USGS maps** (`states/NE.md`): 36 records, **5 pass, 11
+  reviews, 2 fail, 18 with no line**. The two 1946 Water-Supply Papers
+  (Scotts Bluff, Box Butte) give all five passes; the later ones are
+  reviews on low relief. **I-2725 crashes** (`section.py:587`, `max()` of
+  no fills in a vector frame) and is held out until a check of it ends.
+- **Minnesota, 4 USGS maps** (`states/MN.md`): 14 records, **4 reviews, 3
+  fail, 7 with no line**. I-1157 (Twin Cities tunnelling) places E closely
+  (r 0.986) and names a quarter of it.
+- **Seen and not fixed**: the crash above; reviews that should fail where
+  a top is the frame's base or a box (WSP 1358 C, WSP 1749 A) or sits 300
+  ft under the ground (WSP 1410 B); grey one-colour drawings that pass as
+  named (WSP 943); well-log sections beside a map not boxed (WSP 1669-R).
+- Cost: 75 files, 251 MB, 53 minutes of checking, 1,616 vision calls
+  (about $24 at the API's price), 304 decision-model replies.
