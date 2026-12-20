@@ -16,7 +16,7 @@ from collections import Counter
 import math
 import re
 import sqlite3
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import httpx
@@ -60,7 +60,7 @@ from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
 from .pdfgeom import DrawingsWhenAsked, text_blocks  # noqa: E402
 from .raster import TooLarge, content_face, merge_words, ocr_words, render  # noqa: E402
-from .section import (_overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
+from .section import (FT_PER_M, _overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
                       trace_label_pairs, trim_section)
 from .sources import colour_managed, sheet_files, text_files  # noqa: E402
 from .maptext import text_legend  # noqa: E402
@@ -82,6 +82,9 @@ REVIEW_MAX_BIAS_RELIEF = 1.0   # a constant offset larger than the ground's own 
 MIN_VERTICAL_EXAGGERATION = 0.6  # read flatter than this, a section's heights are misread: none is drawn
                                # squashed (OF-85-216 C at 0.5, 17,950 ft above the ground; PP 495-D M at
                                # 0.31); 9 of 759 placed records read so, 7 of them fails already
+METRES_AS_FEET_VE = (3.1, 3.45)  # a section drawn true with its scale in metres, read in feet, reads 3.28
+                               # times exaggerated: 13 of 1,561 placed records read 3.19 to 3.35 and sat
+                               # 2,500 to 5,300 ft under the ground; 3 drawn so in feet (3.18 to 3.34) fit it
 QUAD_SCALES = {20_000, 24_000, 25_000}
 SNAP_MAX_DEG = 0.0125          # NGMDB bounds further than this from the 7.5′ grid aren't a quadrangle's
                                # (quads: 0 to 0.008°; maps of other areas: 0.025° and up)
@@ -717,6 +720,19 @@ def _edge_scale_error(face: dict, bounds: dict, scale: int) -> float:
         page_in = math.hypot(cn[a][0] - cn[b][0], cn[a][1] - cn[b][1]) / IN
         worst = max(worst, abs(page_in / ground_in - 1))
     return worst
+
+
+def _axes_in_metres(sec: dict) -> dict:
+    """A section's axes as its record keeps them once its scale is read in
+    metres: the left one, and the right one where it is the same scale (as
+    read, in feet), so that the review page draws it as checked and finds
+    the same slant between the two."""
+    out = {"axis": sec["axis"] | {"unit": "m"}}
+    right = sec.get("axis_right")
+    if right and right.get("unit") == "ft" and \
+            abs(axis_from_dict(right).ft_per_pt / axis_from_dict(sec["axis"]).ft_per_pt - 1) <= 0.02:
+        out["axis_right"] = right | {"unit": "m"}
+    return out
 
 
 def _datum_slant_ft(sec: dict, length_pt: float) -> float:
@@ -2622,6 +2638,32 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 log(f"  {letter}: {why}; queued as needs_trace")
                 untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
                 continue
+        # Its scale in metres, read in feet. The unit is set sideways along
+        # the axis (OF-84-494's "Meters"), beside the top value on one of two
+        # scales side by side ("3000 m", OF-79-1656), elsewhere on the sheet,
+        # or not at all (OF-82-1030's ticks at 305 and 1525, round feet in
+        # metres). Drawn true, such a section reads 3.28 times exaggerated and
+        # its heights fail; read in metres it is kept where the ground fits it
+        # clearly better, under half the error, as a folio strip's other
+        # readings are. A reviewer's factor on the heights stands instead.
+        in_metres = None
+        if lift == (1.0, 0.0) and ax.unit == "ft" and \
+                METRES_AS_FEET_VE[0] <= metrics["vertical_exaggeration"] <= METRES_AS_FEET_VE[1] and \
+                _heights_wrong(metrics, m["scale"]):
+            as_m = compare(t, sec_ft * FT_PER_M, dem_ft, length_m)
+            if as_m["rmse_at_best_offset_ft"] < 0.5 * metrics["rmse_at_best_offset_ft"]:
+                log(f"  {letter}: read {metrics['vertical_exaggeration']:.2f} times exaggerated, its heights "
+                    f"{abs(metrics['bias_at_best_offset_ft']):.0f} ft off; its scale read in metres fits the ground "
+                    f"(RMSE {as_m['rmse_at_best_offset_ft']:.0f} ft against {metrics['rmse_at_best_offset_ft']:.0f})")
+                in_metres = {"rmse_as_feet_ft": round(metrics["rmse_at_best_offset_ft"], 1),
+                             "rmse_as_metres_ft": round(as_m["rmse_at_best_offset_ft"], 1)}
+                ax, slant_ft, sec_ft = replace(ax, unit="m"), slant_ft * FT_PER_M, sec_ft * FT_PER_M
+
+                def elev_ft(x, y, ax=ax, sx0=sx0, sx1=sx1, slant_ft=slant_ft, lift=lift):
+                    e = ax.elev_ft(y) + slant_ft * (np.asarray(x, dtype=float) - sx0) / (sx1 - sx0)
+                    return e * lift[0] + lift[1]
+                metrics = as_m | {"vertical_exaggeration": (sec_scale / IN / 12.0) / ax.ft_per_pt}
+                status = verdict(metrics, m["scale"])
         weak = WEAK_LINES.get(tmethod.split("+")[0])
         # A weak line is confirmed by how the drawing's shape fits along it;
         # heights read wrong (the drawing's, not the line's fault) don't undo that.
@@ -2687,6 +2729,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         }
         if fix:
             scales["reviewer"] = {"line": bool(placed), "vertical_scale": lift[0], "shift_ft": lift[1]}
+        if in_metres:
+            scales["metres_by_ground"] = in_metres
 
         def to_dz(x, y, sx0=sx0, sx1=sx1, L=length_m, elev_ft=elev_ft):
             return (x - sx0) / (sx1 - sx0) * L / 1000.0, elev_ft(x, y)
@@ -2834,7 +2878,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             "bounds_snap_deg": snap,
             "datum": {"epsg": epsg, "note": datum_note, "transform": xform},
             "map_face": face | {"plate": tpl.name if tpl else None},
-            "section": {k: v for k, v in s.items() if k not in ("surface_pt",)},
+            "section": {k: v for k, v in s.items() if k not in ("surface_pt",)} | (_axes_in_metres(s) if in_metres else {}),
             "trace": {
                 "plate": tpl.name if tpl else None,
                 "method": tmethod,

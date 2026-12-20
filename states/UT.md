@@ -224,6 +224,11 @@ pass and 22 are reviews of 61 records; 26 fail. Batch 17 failed 11 of 13.
   OF-79-1656 B, Folio 65's three strips; and near 0 ft on Bulletin 1192.
   Utah's ground is high (5,000 to 7,000 ft), and an axis read low by its
   base or a label stands out. Ten fails.
+  **Fixed 2026-12-20** (PLAN.md) for OF-82-778 and OF-79-1656 B: their
+  scales are in metres, read in feet (3.28 times exaggerated as read). A
+  to D and B are reviews, OF-82-778 A, C and D passing on placement (r
+  0.977 to 0.982, RMSE 68 to 73 ft) with no legend read. Folio 65 is the
+  folio strips' item; Bulletin 1192 stays.
 - **A top taken from the frame or a box, not the land**: MF-14 A to C
   (the frame's pale fill), Bulletin 1007 A, PP 1024 E, OF-88-699 B, the
   white drawings of PP 257-A.

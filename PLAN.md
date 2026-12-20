@@ -1957,3 +1957,38 @@ flat); one shift per map for old folios is left for later. Item 1.
   `states/NE.md` marked.
 
 Next: item 2, heights in metres read as feet.
+
+### 2026-12-20 (later still): scales in metres read as feet
+
+Blake: "Continue". Item 2 of the plan.
+
+- **Why the unit was missed.** The axis reader takes a unit word above
+  the top tick, or pairs a feet scale with a metres one 3.28 apart. These
+  maps print it otherwise: "Meters" sideways along the axis (OF-84-494);
+  "3000 m" on one of two scales side by side at one end, the metres one
+  taken at both (OF-79-1656); ticks at 305, 1525 and 2745, round feet in
+  metres, no unit (OF-82-1030); no unit by the axis (OF-82-778, SIM-3469).
+- **The fix** (`check.py`, `METRES_AS_FEET_VE`): a section that reads 3.1
+  to 3.45 times exaggerated and whose heights are misread is read again
+  with its scale in metres, and that is kept where the ground fits it
+  clearly better, under half the error (as `folio._other_readings`). Its
+  polygons' heights go with it; its record has the axes in metres (the
+  right one where it is the same scale), so the review page draws it as
+  checked, and `scales.metres_by_ground` the two errors. A reviewer's
+  factor on the heights stands instead. The three sections drawn 3.2 to
+  3.3 times in feet (PP 388-A A, I-2803 A, WSP 1576-B A) have their heights
+  right and are not tried.
+- **Rechecked** (core set and eight maps, 11 minutes): nothing in the core
+  set moved, nor the three. 14 sections read in metres, their RMSE from
+  2,500 to 5,300 ft to 26 to 785: **OF-82-778 A to D fail to review** (A,
+  C, D passing on placement, r 0.98, RMSE 68 to 73 ft; no legend read),
+  **OF-84-494 A and D fail to review** (A passing on placement, r 0.999),
+  **OF-79-1656 B fail to review** (130 m along). OF-84-494 B (RMSE 26 ft,
+  230 m along) and E, OF-82-1030 A (its left half under the ground) and
+  SIM-3469 W to Z still fail: SIM-3469's drawings are slices of a 3-D
+  model, flat-topped at about 1,250 m, not the land surface. The review
+  page's check of the records agrees with the pipeline's.
+- LESSONS.md (one, under Elevation and datums); `states/UT.md`, `NV.md`,
+  `MT.md` marked.
+
+Next: item 3, folio strips' sea level.

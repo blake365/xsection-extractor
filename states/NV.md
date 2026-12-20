@@ -277,6 +277,12 @@ again to their end.
   section lines are on oblique views and plan slices, not a map face.
 - **Heights perhaps in metres read as feet**: SIM-3469 (four) and
   OF-84-494 (four), all failing with the shape right.
+  **Fixed 2026-12-20** (PLAN.md): read in metres where they read 3.1 to
+  3.45 times exaggerated and the ground fits clearly better. OF-84-494 A
+  and D are reviews (A passing on placement, r 0.999, RMSE 47 ft), B fails
+  230 m along (RMSE 26 ft), E fails on its line. SIM-3469 W to Z are in
+  metres and still fail some 700 ft low: they are slices of its 3-D model,
+  flat-topped at about 1,250 m, not the land surface.
 - **Checks that crash on a strip at the page's edge**: I-2670 (margin
   letters: an empty strip to picture, `vtrace.py:317`), OF-84-684 and
   OF-84-685 (the strip under a section read for a printed scale:

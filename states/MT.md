@@ -94,7 +94,7 @@ Scans. Three of batch 3's five maps gave nothing.
 | I-2267 (1992), Kalispell 1 x 2 degree, 1:250,000 | 1 | Nothing found. |
 | PP 1495 (1990), southwestern Ruby Range, 1:24,000 | 2 | Nothing found on either plate. |
 | I-1508-B (1989), central Glacier National Park, 1:69,500 | 2 | A is a review (r 0.968, RMSE 454 ft), laid along the middle of its line. 37 of 42 polygons named. |
-| OF-82-1030 (1983), Glacier Park quadrangles, 1:48,000 | 1 | A fails 3,400 ft under the ground, on a straight line between letters. |
+| OF-82-1030 (1983), Glacier Park quadrangles, 1:48,000 | 1 | A fails 3,400 ft under the ground, on a straight line between letters. Its ticks are round feet in metres (305, 1525, 2745) and read as feet; read in metres since 2026-12-20 (PLAN.md) it fails still, its right half on the ground and its left some 800 ft under it, 800 m along. |
 | I-1300 (1982), Choteau 1 x 2 degree, 1:250,000 | 1 | Nothing found. |
 | I-1362 (1982), north and south Moccasin Mountains, 1:24,000 | 1 | **A and B pass** (r 0.995, RMSE 40 and 49 ft), 63 of 71 and 44 of 49 polygons named. A colour scan. |
 | OF-81-870 (1981), Pearl School quadrangle, coal sections, 1:24,000 | 3 | A has no line: no map face was found round it on either plate tried. |

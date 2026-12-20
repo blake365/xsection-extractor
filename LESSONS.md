@@ -68,6 +68,14 @@
   called" even after a transform; use `get_last_used_operation()`. NAD27 →
   NAD83 in western Colorado is about 52 m west, 2 m south (op "NAD27 to NAD83
   (7)", NADCON).
+- A section drawn true with its scale in metres, read in feet, reads 3.28
+  times exaggerated and sits thousands of feet under the ground with its
+  shape right. The unit is often not where an axis reader looks: set
+  sideways along the axis ("Meters"), on one of two scales side by side
+  ("3000 m" beside "10,000 ft"), in a note elsewhere, or not printed (ticks
+  at 305, 1525 and 2745: round feet in metres). The exaggeration says it
+  where the word doesn't. Correlation is the same in either unit; the
+  error and the best offset are not.
 
 ## QA
 
