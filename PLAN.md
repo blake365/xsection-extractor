@@ -1834,3 +1834,94 @@ two states' survey maps (15 and 75) have licences not checked.
   named (WSP 943); well-log sections beside a map not boxed (WSP 1669-R).
 - Cost: 75 files, 251 MB, 53 minutes of checking, 1,616 vision calls
   (about $24 at the API's price), 304 decision-model replies.
+
+### 2026-12-20 (later): a plan for the fixes from seven states
+
+Blake: "Ok let's make a plan for fixes for this latest set of states", then
+"Let's document this plan". Utah, Nevada, Arizona, the Dakotas, Nebraska
+and Minnesota: 278 maps (those `sources/sheets.json` gained since
+c96e7ce), 809 records: **92 pass, 298 reviews, 226 fail, 193 with no
+line**. Of the 616 placed, 203 are within the pass limits: 92 pass and
+111 are held by their geology alone. Measured from the records; nothing
+changed in the pipeline.
+
+**In order** (each fix rechecked with `recheck.py --core --ids` and the
+maps it aims at; every map before the next release):
+
+1. **Four checks that crash**, their maps held out whole: I-2670 (an empty
+   margin strip given to MuPDF, `vtrace.py:317` from
+   `check._margin_trace`); OF-84-684 and OF-84-685 (Tesseract on a crop
+   off the page, `labels.py:100` from `check.printed_section_scale`, the
+   error not caught); I-2725 (`max()` of no fills in a vector frame,
+   `section.py:587`; three sections under its map unread).
+2. **Heights in metres read as feet** (14 records, all fails). A drawing
+   at true scale with its axis in metres, read in feet, reads 3.28 times
+   exaggerated: OF-82-778 A–D, OF-84-494 A, B, D, E, SIM-3469 W–Z,
+   OF-79-1656 B and OF-82-1030 A read 3.19 to 3.35 times and sit 2,500 to
+   5,300 ft under the ground. Fix: where a section reads 3.1 to 3.45 times
+   exaggerated and its heights are misread, a second reading in metres,
+   kept only where the ground fits it clearly better (as
+   `folio._other_readings`). Three sections drawn about 3.3 times with
+   their heights right must not move: PP 388-A A, I-2803 A, WSP 1576-B A.
+   OF-82-778 A, C, D have r 0.98.
+3. **Folio strips' sea level** (71 strips in ten folios: 31 fail on their
+   heights, most with their shapes right). The fails are mostly strips
+   drawn on the map along their own lines, at an angle (Folios 65, 111,
+   112, 129, 217, 219). Two causes seen:
+   - A height printed along a tilted strip's base is not read:
+     `ruled_datum_ft` reads level and turned 90° and 270° only
+     (`folio.py:845`). Folio 129 S2 prints "3000 feet above sea level"
+     along its rule and reads 2,709 ft low.
+   - A sea-level rule found by its pixels that is not the one printed
+     "Sea level": Folio 219 S8 prints it at its base and reads 4,519 ft
+     low, 229 ft off without that constant.
+   First a table of every strip that is off, with its ends cropped (as on
+   2026-12-14); then reading along the strip's angle, and a rule with "Sea
+   level" printed by it taken over a mark found by pixels, under the same
+   keep-only-if-clearly-better rule.
+4. **Reviews that should fail** (about 10 records; Blake's rule to set).
+   At small scales the RMSE floor is 1 mm of map (780 ft at 1:237,600), so
+   on low relief a drawing with no shape is a review: WSP 1358 C (flat at
+   its frame's base, r 0.10), WSP 1749 A (a box, r 0.22), Folio 164 S2 (r
+   0.08), WSP 1779-W A (r 0.15); and weak fits near the end of the search
+   (WSP 1836 D and F, PP 651 C). One rule to offer: a low-relief review
+   also needs r of 0.5 or more, or a top that is not flat.
+5. **Frames and boxes taken for the land** (about 20 records): tops that
+   are a straight line or slope where the ground has relief. MF-14,
+   Bulletin 1007, PP 257-A, PP 1024 E, Bulletin 1175 Z, PP 798-B,
+   OF-69-309, MF-136, Folio 219 S12, S17, S18, Folio 85 S4–S6, WSP 1358
+   C, WSP 1749 A. A top straight across most of the drawing is its frame,
+   and the land is looked for below it. Measured before it is built.
+6. **Naming on scans** (the 111 placed within the pass limits and held by
+   their geology). Of their area, summed over the records, 64% is named by
+   a printed label, 42% matches nothing and 1% is named by the legend's
+   colours. Three parts, each measured before anything is built:
+   - The lines between units not followed (47 records): one polygon holds
+     labels of several units (OF-59-90). `regions.py`, scored with
+     `tools/polygon_benchmark.py`.
+   - Coloured scans named little by colour (Bulletins 1137, 1063-E to M,
+     407, PP 748, PP 1471): the scan's colours against the legend's
+     swatches, and the tolerance.
+   - No legend read (9 records: C-84, C-90, C-95, Bulletin 793,
+     OF-85-277).
+7. **Maps with no section** (59 of 278). Seven cannot be georeferenced
+   (1:1,200 to 1:12,000); 52 found no frame. The Dakotas', Nebraska's and
+   Minnesota's were looked at: some have none to find (resistivity
+   transects, sections of pits and of element contents), others were
+   missed (a faint scan, C-38; small framed sections at 1:240 to 1:960;
+   sections from well logs beside a map, WSP 1669-R). Utah's, Nevada's
+   and Arizona's 45 are to be sorted the same way first.
+
+**Later:** a plate and its preview read twice (I-2108, I-1981, I-2601); a
+second set of letters read on the first set's lines (PP 1267, PP 465);
+vector strokes taken for section lines (I-2680, OF-2022-1016); the 193
+with no line, whose sections go into `sources/lines_by_eye.json` before
+any finder is tried on them (the finders were worked on 2026-12-14 to
+17).
+
+**To decide (Blake):** the order (1 to 3 first, proposed); the rule in 4;
+and whether to take up one shift per map for folios before 1927 now.
+Folios 108 and 219 have 12 reviews 360 to 800 m along their lines. One
+shift per map was turned down on 2026-12-08 (a map's sections run nearly
+parallel), with folios whose lines run two ways left to decide
+(`docs/history/PLAN_LOG_v0.1.0.md`).
