@@ -324,3 +324,9 @@ again to their end.
   vertical scales are not read (ticks every 20 ft, labels in kilometres,
   two labels and METERS, faint print), and with no scale read a boxed
   drawing is dropped.
+  **2026-12-20** (PLAN.md): those scales are read by a vision model now.
+  OF-92-681 A and OF-96-26 D and WSP 1754 A pass; SIM-2892 A is a review;
+  OF-99-533-B's scale (thousands of feet, read as kilometres, the ground
+  says) and OF-96-26 A to C, OF-84-686 E, OF-68-342 and PP 401 (drawn at
+  its own scale) fail on other things; OF-51-89's mine sections and
+  OF-86-438's have no line; Bulletin 798 prints no scale.

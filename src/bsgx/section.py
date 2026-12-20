@@ -919,8 +919,13 @@ def add_located(page: pymupdf.Page, words: list, drawings: list | None, sections
         if i in covered:
             continue
         lax, rax = _end_axis(page, words, box, "left"), _end_axis(page, words, box, "right")
+        scale_read = None
         if lax is None and rax is None:
-            continue
+            # no scale OCR reads as one: a vision model reads each end
+            lax, rax = _vision_end_axes(page, box)
+            if lax is None and rax is None:
+                continue
+            scale_read = "vision"
         if lax is not None and rax is not None:
             _pair_units(lax, rax)
         # not into a located drawing above this one
@@ -939,8 +944,62 @@ def add_located(page: pymupdf.Page, words: list, drawings: list | None, sections
             letter = None
         # a pair-lettered drawing's second letter, where its line ends (vtrace.pair_boxes)
         to = {"line_to": located[i]["to"]} if letter and located[i].get("to") else {}
-        sections.append({"label": letter or "?", "label_source": "located", "end_label_boxes": []} | sec | to)
+        how = {"scale_read": scale_read} if scale_read else {}
+        sections.append({"label": letter or "?", "label_source": "located", "end_label_boxes": []} | sec | to | how)
     return sections
+
+
+SCALE_STRIP_IN = (1.2, 1.0)   # a strip round each end of a boxed drawing: outward, inward (the box is rough)
+SCALE_FIT_IN = 0.04           # ticks this far off one straight line of value against height are no scale
+
+
+def _vision_end_axes(page: pymupdf.Page, box: pymupdf.Rect, dpi: int = 200) -> tuple:
+    """The elevation axes at the two ends of a boxed drawing, read by a
+    vision model (`vision.section_scale`) where OCR reads none (`_end_axis`):
+    a strip round each end at full size, its tick values, their heights and
+    the unit. A reading counts as an axis only with two ticks or more, their
+    values falling down the page, on one straight line within 0.04 in. The
+    section it gives is placed and checked against the ground like any
+    other. (None, None) without a backend or with no scale read."""
+    from . import vision
+    from .raster import render
+
+    if not vision.available():
+        return None, None
+    out = []
+    for side in ("left", "right"):
+        edge = box.x0 if side == "left" else box.x1
+        a, b = SCALE_STRIP_IN if side == "left" else SCALE_STRIP_IN[::-1]
+        strip = pymupdf.Rect(edge - a * IN, box.y0 - 0.5 * IN, edge + b * IN, box.y1 + 0.5 * IN) & page.rect
+        if strip.is_empty:
+            out.append(None)
+            continue
+        d = min(dpi, int(vision.MAX_SIDE * 72.0 / max(strip.height, strip.width)))
+        k = d / 72.0
+        got = vision.section_scale(render(page, d, clip=strip)) or []
+        best = None
+        for g in got:
+            ticks = sorted({(round(v, 3), y) for v, y in g["ticks"]}, key=lambda t: t[1])
+            if len(ticks) < 2:
+                continue
+            vals = np.array([v for v, _ in ticks])
+            ys = np.array([strip.y0 + y / k for _, y in ticks])
+            if np.any(np.diff(vals) >= 0) or np.ptp(ys) < 0.2 * IN:
+                continue        # values must fall down the page
+            bb, aa = np.polyfit(ys, vals, 1)
+            if len(ticks) > 2 and np.max(np.abs((vals - aa) / bb - ys)) > SCALE_FIT_IN * IN:
+                continue        # off a straight line: not one scale
+            x = strip.x0 + g["x"] / k
+            ax = Axis(x, x, float(ys.min()), float(ys.max()), float(aa), float(bb), g["unit"],
+                      vals.tolist(), float(np.max(np.abs(aa + bb * ys - vals))))
+            if best is None or len(ticks) > len(best.values):
+                best = ax
+        out.append(best)
+    lax, rax = out
+    if lax is not None and rax is not None and not _same_scale(lax, rax) and \
+            abs(rax.ft_per_pt / lax.ft_per_pt - 1) > 0.02:
+        rax = None      # two different scales: the left one gives the heights
+    return lax, rax
 
 
 def trim_section(sec: dict, left: float, right: float) -> dict | None:

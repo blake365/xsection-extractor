@@ -258,3 +258,8 @@ pass and 22 are reviews of 61 records; 26 fail. Batch 17 failed 11 of 13.
   6 have none to find (maps, hydrology, mine plans, well and water
   profiles); PP 177 is one PDF of the whole report, its plates not looked
   at.
+  **2026-12-20** (PLAN.md): a boxed drawing's scale is read by a vision
+  model where OCR reads none. OF-83-725's six sections are reviews (r 0.99
+  and up, 80 to 180 ft high); OF-91-433's two have no line; PP 80, PP 971,
+  OF-81-247, OF-88-646 and Bulletin 1021-E give nothing still (no scale
+  printed, or none read).

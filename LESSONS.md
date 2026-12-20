@@ -854,6 +854,13 @@
 
 ## Finding sections (Death Valley)
 
+- A section the vision model boxes is dropped where no elevation scale is
+  read at its ends, and OCR's scale reader wants ticks that are multiples
+  of 50 at steps of 50 or more: ticks every 20 ft, labels in kilometres or
+  thousands (4 to −4), two labels and METERS, or faint print all fail it.
+  Reading the scale with a vision model found 32 sections on 15 maps. Its
+  unit is what it is least sure of (OF-99-533-B's thousands of feet read
+  as kilometres): try the other where the heights come out misread.
 - The section finder needs the page's OCR to read a section's end letters
   and three of its ticks. On plates it wasn't tuned on it mostly doesn't:
   15 of 28 sections weren't found (ticks 4 pt high on sections an inch and a

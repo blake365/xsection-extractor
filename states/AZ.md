@@ -270,3 +270,6 @@ failing for its heights**.
   section along its line on the map); 3 have none to find (PP 521-A,
   I-1310-E, OF-92-241); Bulletin 1027-H is a plan that cannot be
   georeferenced.
+  **2026-12-20** (PLAN.md): with scales read by a vision model, OF-80-788
+  A and I-2608 C are reviews; I-2608 A and B, I-2662's three (1:2,000) and
+  OF-80-788 B fail; Bulletin 1141-E has no line; PP 655-D gives nothing.

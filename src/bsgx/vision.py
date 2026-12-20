@@ -380,6 +380,48 @@ def section_labels(img: np.ndarray, pointed: bool = False) -> list[dict] | None:
     return out
 
 
+SECTION_SCALE = (
+    "It is one end of a geologic cross section, cut from a map plate. Read the section's vertical "
+    "(elevation) scale at this end, if there is one: a vertical line or column of tick labels beside the "
+    "drawing, numbered in feet, meters, kilometers or thousands of feet (as printed, e.g. '4000', '1,000', "
+    "'4060'', '2'), often with 'Sea level' for 0 and negative numbers below it. Give the x pixel of the "
+    "scale's vertical line (or of the tick labels' inner edge if no line is drawn), the unit ('feet', "
+    "'meters', 'kilometers' or 'thousands of feet', as printed or as the numbers make plain), and every tick "
+    "label: its value as a number (Sea level as 0, below it negative) and the y pixel of its tick. Do not "
+    "read numbers that are not elevation ticks (distances along the section, well depths, years). Reply "
+    "with ONLY a JSON array of {\"x\": int, \"unit\": str, \"ticks\": [{\"value\": number, \"y\": int}]} "
+    "(one entry per scale; usually one), or [] if this end has no vertical scale.")
+
+SCALE_UNITS = {"feet": ("ft", 1.0), "foot": ("ft", 1.0), "ft": ("ft", 1.0), "meters": ("m", 1.0),
+               "metres": ("m", 1.0), "m": ("m", 1.0), "kilometers": ("m", 1000.0), "kilometres": ("m", 1000.0),
+               "km": ("m", 1000.0), "thousands of feet": ("ft", 1000.0)}
+
+
+def section_scale(img: np.ndarray) -> list[dict] | None:
+    """The vertical scales a vision model reads on one end of a section:
+    [{"x", "unit" ("ft" | "m"), "ticks": [(value in that unit, y)]}] in `img`
+    pixels, kilometres and thousands of feet multiplied out. None without a
+    backend. For a section the vision model boxed whose ticks OCR does not
+    read as an axis (section._end_axis): ticks every 20 ft (PP 401), labels
+    in kilometres (OF-99-533-B), two labels and METERS (SIM-2892), faint
+    print."""
+    if not available():
+        return None
+    h, w = img.shape[:2]
+    got = ask_image(_png(img), f"The image is {w}x{h} px. " + SECTION_SCALE)
+    if not isinstance(got, list):
+        return []
+    out = []
+    for g in got:
+        try:
+            unit, times = SCALE_UNITS[str(g.get("unit") or "feet").strip().lower()]
+            ticks = [(float(t["value"]) * times, float(t["y"])) for t in g.get("ticks") or []]
+            out.append({"x": float(g["x"]), "unit": unit, "ticks": ticks})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
 def legend_entries(img: np.ndarray, dpi: int = 200) -> list[dict] | None:
     """Legend entries read from a (tall) legend column image.
 

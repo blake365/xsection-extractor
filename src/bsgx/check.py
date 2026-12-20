@@ -744,16 +744,16 @@ def _edge_scale_error(face: dict, bounds: dict, scale: int) -> float:
     return worst
 
 
-def _axes_in_metres(sec: dict) -> dict:
+def _axes_in(sec: dict, unit: str) -> dict:
     """A section's axes as its record keeps them once its scale is read in
-    metres: the left one, and the right one where it is the same scale (as
-    read, in feet), so that the review page draws it as checked and finds
-    the same slant between the two."""
-    out = {"axis": sec["axis"] | {"unit": "m"}}
+    the other unit (`unit`, by the ground): the left one, and the right one
+    where it is the same scale as read, so that the review page draws it as
+    checked and finds the same slant between the two."""
+    out = {"axis": sec["axis"] | {"unit": unit}}
     right = sec.get("axis_right")
-    if right and right.get("unit") == "ft" and \
+    if right and right.get("unit") == sec["axis"].get("unit") and \
             abs(axis_from_dict(right).ft_per_pt / axis_from_dict(sec["axis"]).ft_per_pt - 1) <= 0.02:
-        out["axis_right"] = right | {"unit": "m"}
+        out["axis_right"] = right | {"unit": unit}
     return out
 
 
@@ -2767,18 +2767,28 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         # its heights fail; read in metres it is kept where the ground fits it
         # clearly better, under half the error, as a folio strip's other
         # readings are. A reviewer's factor on the heights stands instead.
+        # A scale a vision model read (section._vision_end_axes) can have its
+        # unit wrong either way: OF-99-533-B's 4 to −4 is thousands of feet,
+        # read as kilometres, and sat 9,000 ft high. Its other unit is tried
+        # where its heights are misread, under the same rule.
         in_metres = None
-        if lift == (1.0, 0.0) and ax.unit == "ft" and \
-                METRES_AS_FEET_VE[0] <= metrics["vertical_exaggeration"] <= METRES_AS_FEET_VE[1] and \
-                _heights_wrong(metrics, m["scale"]):
-            as_m = compare(t, sec_ft * FT_PER_M, dem_ft, length_m)
+        other_unit = None
+        if lift == (1.0, 0.0) and _heights_wrong(metrics, m["scale"]):
+            if ax.unit == "ft" and METRES_AS_FEET_VE[0] <= metrics["vertical_exaggeration"] <= METRES_AS_FEET_VE[1]:
+                other_unit = "m"
+            elif s.get("scale_read") == "vision":
+                other_unit = "ft" if ax.unit == "m" else "m"
+        if other_unit:
+            factor = FT_PER_M if other_unit == "m" else 1.0 / FT_PER_M
+            as_m = compare(t, sec_ft * factor, dem_ft, length_m)
             if as_m["rmse_at_best_offset_ft"] < 0.5 * metrics["rmse_at_best_offset_ft"]:
                 log(f"  {letter}: read {metrics['vertical_exaggeration']:.2f} times exaggerated, its heights "
-                    f"{abs(metrics['bias_at_best_offset_ft']):.0f} ft off; its scale read in metres fits the ground "
+                    f"{abs(metrics['bias_at_best_offset_ft']):.0f} ft off; its scale read in "
+                    f"{'metres' if other_unit == 'm' else 'feet'} fits the ground "
                     f"(RMSE {as_m['rmse_at_best_offset_ft']:.0f} ft against {metrics['rmse_at_best_offset_ft']:.0f})")
-                in_metres = {"rmse_as_feet_ft": round(metrics["rmse_at_best_offset_ft"], 1),
-                             "rmse_as_metres_ft": round(as_m["rmse_at_best_offset_ft"], 1)}
-                ax, slant_ft, sec_ft = replace(ax, unit="m"), slant_ft * FT_PER_M, sec_ft * FT_PER_M
+                in_metres = {"unit": other_unit, "rmse_as_read_ft": round(metrics["rmse_at_best_offset_ft"], 1),
+                             "rmse_in_it_ft": round(as_m["rmse_at_best_offset_ft"], 1)}
+                ax, slant_ft, sec_ft = replace(ax, unit=other_unit), slant_ft * factor, sec_ft * factor
 
                 def elev_ft(x, y, ax=ax, sx0=sx0, sx1=sx1, slant_ft=slant_ft, lift=lift):
                     e = ax.elev_ft(y) + slant_ft * (np.asarray(x, dtype=float) - sx0) / (sx1 - sx0)
@@ -2851,7 +2861,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         if fix:
             scales["reviewer"] = {"line": bool(placed), "vertical_scale": lift[0], "shift_ft": lift[1]}
         if in_metres:
-            scales["metres_by_ground"] = in_metres
+            scales["unit_by_ground"] = in_metres
 
         def to_dz(x, y, sx0=sx0, sx1=sx1, L=length_m, elev_ft=elev_ft):
             return (x - sx0) / (sx1 - sx0) * L / 1000.0, elev_ft(x, y)
@@ -3007,7 +3017,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             "bounds_snap_deg": snap,
             "datum": {"epsg": epsg, "note": datum_note, "transform": xform},
             "map_face": face | {"plate": tpl.name if tpl else None},
-            "section": {k: v for k, v in s.items() if k not in ("surface_pt",)} | (_axes_in_metres(s) if in_metres else {}),
+            "section": {k: v for k, v in s.items() if k not in ("surface_pt",)} | (_axes_in(s, in_metres["unit"]) if in_metres else {}),
             "trace": {
                 "plate": tpl.name if tpl else None,
                 "method": tmethod,

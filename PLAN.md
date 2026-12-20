@@ -2275,3 +2275,36 @@ Arizona's 43 maps that gave no section, each map's plates looked at.
   letters and graticule labels are read; kept only where the ground fits,
   as every reading is. The sections with no scale printed, later.
 - `states/UT.md`, `NV.md`, `AZ.md` have the lists.
+
+### 2026-12-20 (night, later): a boxed section's scale read by a vision model
+
+Blake: "Build it". Item 7's fix.
+
+- **The reader** (`vision.section_scale`, `section._vision_end_axes`): where
+  a drawing the vision model boxed has no elevation scale OCR reads at
+  either end (`_end_axis`), a strip round each end, at full size, is shown
+  to the vision model for its scale: the line's x, the unit (feet, metres,
+  kilometres, thousands of feet) and each tick's value and height. An axis
+  is made only from two ticks or more, falling down the page, on one
+  straight line within 0.04 in. The record says so (`scale_read`).
+- **Its unit by the ground** (`check.py`, generalising item 2): a scale a
+  vision model read whose heights come out misread is read in its other
+  unit too, kept where it fits under half the error
+  (`scales.unit_by_ground`, which replaces `metres_by_ground`).
+  OF-99-533-B's 4 to −4 is thousands of feet, read as kilometres: 9,008 ft
+  of error to 450.
+- **Rechecked** (core set and 36 maps: the 22 with sections missed, the
+  two with letters unread, the earlier states' misses, item 2's five):
+  nothing in the core set that was there moved; it gained PP 237 C, D and
+  E (reviews). 32 sections on 15 maps placed with a scale read so: **3
+  pass** (OF-92-681 A, OF-96-26 D, WSP 1754 A), **13 reviews** (OF-83-725
+  A to F at r 0.99 and up, SIM-2892 A, I-2608 C, OF-80-788 A, OF-60-107 A,
+  PP 237 C to E), 16 fail on other things (tops along a frame, OF-99-533-B
+  and WSP 1669-R; PP 401 drawn at its own scale; schematic OF-68-342;
+  I-2662's sections at 1:2,000). Their plots looked at.
+- Still none: sections that print no scale (PP 80, PP 971, Bulletin 798,
+  Bulletin 1021-E), and a few with none read (OF-81-247, OF-88-646, PP
+  655-D). Later: a section drawn at its own bar scale (PP 401).
+- The seven states: 872 records, **106 pass**, 315 review, 235 fail, 216
+  with no line. The database: 2,036 records, 288 pass.
+- LESSONS.md (one); `states/UT.md`, `NV.md`, `AZ.md` marked.
