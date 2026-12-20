@@ -1787,3 +1787,28 @@ under the six-hour limit, each batch written up as it ended.
   2026-12-19 (night), the local day, as `states/NV.md`.
 - Cost: 1.4 GB fetched, about 4¾ hours of checking, over 5,572 vision
   calls, about 1,100 decision-model replies. Disk: 32 GB free.
+
+### 2026-12-20: North and South Dakota runs, all 28 maps
+
+Blake: "I want to do the dakotas next." The pipeline as at c96e7ce,
+nothing changed; one `state.py run` call (North Dakota's one batch, then
+South Dakota's five), about 50 minutes in all.
+
+- **North Dakota, 3 USGS maps** (`states/ND.md`): 4 records, **2 reviews,
+  2 with no line**. C-89 places closely (r 0.991) and is held back by its
+  colours; C-38's faint scan gave no section.
+- **South Dakota, 25 USGS maps** (`states/SD.md`): 53 records, **2 pass, 31
+  reviews, 18 fail, 2 with no line**; ten maps gave no section. By
+  placement alone 7 of 51 placed pass. The Fall River quadrangles
+  (Bulletin 1063) place at r 0.99 and are reviews for being a third to
+  two thirds named; the four folios give 36 records and no pass.
+- **Seen and not fixed**: folio strips' heights thousands of feet low with
+  their shapes right (Folio 219, as Utah's and Arizona's folios); folio
+  strips whose top is a straight slope (Folios 219, 85); small framed
+  sections with height scales not boxed on large-scale mine and pegmatite
+  scans (Bulletins 1063-C, 1072-I, 1015-C); a faint scan not boxed (C-38);
+  a section marked NW and SE with no letters (WSP 1298).
+- Cost: 76 files, 295 MB, 50 minutes of checking, 1,219 vision calls
+  (about $20 at the API's price), 226 decision-model replies. The vision
+  calls of the 24 hours to this morning came to about $323 at the API's
+  price (20,077 replies, Utah to Arizona).

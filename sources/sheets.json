@@ -8001,5 +8001,404 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Arizona, newest first (2026-12-20). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 19651,
+  "label": "USGS C-89, Geologic map and lignite resources of the Cussicks Spring quadrangle, Williams C (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/089/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/089/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/089/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 27 x 32 in; plate-2.pdf 35 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20729,
+  "label": "USGS Bulletin 1073, Quaternary geology of the Smoke Creek - Medicine Lake - Grenora area, Montana an (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1073/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1073/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1073/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1073/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1073/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1073/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 48 x 19 in; plate-2.pdf 36 x 45 in; plate-3.pdf 18 x 19 in; plate-4.pdf 14 x 14 in; plate-5.pdf 17 x 5 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 19595,
+  "label": "USGS C-38, Preliminary geologic map of the Chalky Buttes area, Slope County, North Dakota (1956)",
+  "url": "https://pubs.usgs.gov/coal/038/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/038/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 27 x 24 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 111493,
+  "label": "USGS SIM-3474, Delineating the Pierre Shale from geophysical surveys within and near Ellsworth  (2021)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3474/sim3474_sheet01.pdf",
+   "https://pubs.usgs.gov/sim/3474/sim3474_sheet02.pdf",
+   "https://pubs.usgs.gov/sim/3474/sim3474_sheet03.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/3474/sim3474_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 3 PDFs as listed (sim3474_sheet01.pdf 48 x 40 in; sim3474_sheet02.pdf 48 x 40 in; sim3474_sheet03.pdf 48 x 40 in). 1:6,315."
+ },
+ {
+  "ngmdb_id": 5036,
+  "label": "USGS PP 763, Stratigraphy of the Inyan Kara Group and localization of uranium deposits, south (1974)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0763/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0763/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0763/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0763/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0763/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0763/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 34 x 37 in; plate-2.pdf 25 x 43 in; plate-3.pdf 16 x 14 in; plate-4.pdf 19 x 22 in; plate-5.pdf 16 x 14 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 25087,
+  "label": "USGS WSP 1865, Water resources and geology of Mount Rushmore National Memorial, South Dakota (1973)",
+  "url": "https://pubs.usgs.gov/wsp/1865/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/wsp/1865/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 22 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 20705,
+  "label": "USGS Bulletin 1063-M, Geology of the Flint Hill quadrangle, Fall River County, South Dakota (1971)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1063m/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1063m/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1063m/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 23 x 32 in; plate-2.pdf 16 x 16 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20703,
+  "label": "USGS Bulletin 1063-K, Geology of the Hot Springs quadrangle, Fall River and Custer Counties, South Dak (1967)",
+  "url": "https://pubs.usgs.gov/bul/1063k/plate-28.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1063k/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 1 PDFs as listed (plate-28.pdf 30 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20704,
+  "label": "USGS Bulletin 1063-L, Geology of the Cascade Springs quadrangle, Fall River County, South Dakota (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1063l/plate-29.pdf",
+   "https://pubs.usgs.gov/bul/1063l/plate-30.pdf",
+   "https://pubs.usgs.gov/bul/1063l/plate-31.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1063l/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 3 PDFs as listed (plate-29.pdf 24 x 29 in; plate-30.pdf 20 x 14 in; plate-31.pdf 14 x 19 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4481,
+  "label": "USGS PP 476-A, Geology and uranium deposits in the Cave Hills area, Harding County, South Dakot (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0476a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0476a/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0476a/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0476a/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0476a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 18 x 21 in; plate-2.pdf 38 x 35 in; plate-3.pdf 20 x 17 in; plate-4.pdf 21 x 17 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20696,
+  "label": "USGS Bulletin 1063-D, Geology of the Angostura Reservoir quadrangle, Fall River County, South Dakota (1963)",
+  "url": "https://pubs.usgs.gov/bul/1063d/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1063d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20697,
+  "label": "USGS Bulletin 1063-E, Geology of the Edgemont NE quadrangle, Fall River and Custer Counties, South Dak (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1063e/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1063e/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1063e/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1063e/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1063e/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1063e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 24 x 28 in; plate-2.pdf 38 x 22 in; plate-3.pdf 14 x 14 in; plate-4.pdf 10 x 8 in; plate-5.pdf 12 x 8 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20698,
+  "label": "USGS Bulletin 1063-F, Geology of the Burdock quadrangle, Fall River and Custer Counties, South Dakota (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1063f/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1063f/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1063f/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1063f/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 25 x 32 in; plate-2.pdf 23 x 15 in; plate-3.pdf 28 x 24 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20699,
+  "label": "USGS Bulletin 1063-G, Geology of the Jewel Cave SW quadrangle, Custer County, South Dakota (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1063g/plate-20.pdf",
+   "https://pubs.usgs.gov/bul/1063g/plate-21.pdf",
+   "https://pubs.usgs.gov/bul/1063g/plate-22.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1063g/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 3 PDFs as listed (plate-20.pdf 28 x 28 in; plate-21.pdf 23 x 23 in; plate-22.pdf 21 x 17 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20879,
+  "label": "USGS Bulletin 1142-E, Geology of the Calamity Peak area, Custer County, South Dakota (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1142e/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1142e/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1142e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 16 x 18 in; plate-2.pdf 16 x 10 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 20695,
+  "label": "USGS Bulletin 1063-C, Geologic environment of an oxidized uranium deposit in the Black Hills, South Da (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1063c/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1063c/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1063c/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1063c/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1063c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 26 x 22 in; plate-2.pdf 30 x 22 in; plate-3.pdf 24 x 18 in; plate-4.pdf 36 x 13 in). 1:960."
+ },
+ {
+  "ngmdb_id": 7966,
+  "label": "USGS OF-60-107, Geologic maps of Hugo pegmatite and part of Keystone district, South Dakota (1960)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1960/0107/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1960/0107/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 31 x 28 in; plate-2.pdf 30 x 39 in). 1:10,000."
+ },
+ {
+  "ngmdb_id": 4325,
+  "label": "USGS PP 328, Geology of the Yankton area, South Dakota and Nebraska (1960)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0328/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0328/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0328/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0328/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0328/plate-13.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0328/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 5 PDFs as listed (plate-01.pdf 42 x 34 in; plate-02.pdf 27 x 12 in; plate-03.pdf 22 x 23 in; plate-10.pdf 15 x 14 in; plate-13.pdf 23 x 10 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20721,
+  "label": "USGS Bulletin 1072-I, Beryl deposits of the Beecher No. 3 - Black Diamond pegmatite, Custer County, So (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1072i/plate-17.pdf",
+   "https://pubs.usgs.gov/bul/1072i/plate-18.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1072i/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 2 PDFs as listed (plate-17.pdf 27 x 49 in; plate-18.pdf 23 x 15 in). 1:480."
+ },
+ {
+  "ngmdb_id": 4273,
+  "label": "USGS PP 297-D, Geology and pegmatites of the Fourmile quadrangle, Black Hills, South Dakota (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0297d/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0297d/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0297d/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0297d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 26 x 30 in; plate-2.pdf 16 x 17 in; plate-3.pdf 20 x 16 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4274,
+  "label": "USGS PP 297-F, Geology of the Berne quadrangle, Black Hills, South Dakota (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0297f/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0297f/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0297f/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0297f/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 25 x 38 in; plate-2.pdf 18 x 28 in; plate-3.pdf 21 x 26 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20545,
+  "label": "USGS Bulletin 1015-C, Geology of the High Climb pegmatite, Custer County, South Dakota (1955)",
+  "url": "https://pubs.usgs.gov/bul/1015c/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1015c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 41 in). 1:240."
+ },
+ {
+  "ngmdb_id": 24302,
+  "label": "USGS WSP 1298, Reconnaissance of geology and ground water in the lower Grand River Valley, Sout (1955)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1298/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1298/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1298/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 30 x 18 in; plate-2.pdf 28 x 10 in). 1:126,720."
+ },
+ {
+  "ngmdb_id": 21119,
+  "label": "USGS Bulletin 922-T, Tin-bearing pegmatites of the Tinton district, Lawrence County, South Dakota, a  (1941)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0922t/plate-90.pdf",
+   "https://pubs.usgs.gov/bul/0922t/plate-91.pdf",
+   "https://pubs.usgs.gov/bul/0922t/plate-92.pdf",
+   "https://pubs.usgs.gov/bul/0922t/plate-94.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0922t/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, all 4 PDFs as listed (plate-90.pdf 15 x 18 in; plate-91.pdf 22 x 36 in; plate-92.pdf 24 x 21 in; plate-94.pdf 16 x 49 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2424,
+  "label": "USGS Folio 219, Central Black Hills folio, South Dakota (1925)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/219/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/219/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/219/quad-2_area.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/219/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 32 x 40 in; quad-1_structure.pdf 32 x 40 in; quad-2_area.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2366,
+  "label": "USGS Folio 164, Belle Fourche folio, South Dakota (1909)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/164/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/164/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/164/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2308,
+  "label": "USGS Folio 108, Edgemont folio, South Dakota-Nebraska (1904)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/108/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/108/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/108/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2492,
+  "label": "USGS Folio 85, Oelrichs folio, South Dakota-Nebraska (1902)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/085/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/085/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/085/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Dakota, newest first (2026-12-20). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 24 in). 1:125,000."
  }
 ]

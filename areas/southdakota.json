@@ -1,0 +1,12 @@
+{
+  "slug": "southdakota",
+  "name": "South Dakota, the whole state",
+  "state": "SD",
+  "bbox": [
+    -105.5,
+    42.48,
+    -96.4517,
+    45.8994
+  ],
+  "notes": "Every map the census files under South Dakota with a cross section (84 on 2026-12-20), put into the pipeline's database by `tools/state.py area SD` from census.db. Not a held-out set: maps are added in the order of census/SD.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighbouring states' maps too, and is not how this area is filled."
+}
