@@ -38,5 +38,7 @@ about $24 at the API's price (each reply's `cost_usd`).
 ## Seen and not fixed
 
 - **A frame taken for the land, kept as a review** (WSP 1749 A).
+  **Fixed 2026-12-20** (PLAN.md): its error, 199 ft, is more than the
+  ground's 141 ft of relief, and it fails.
 - **Well-log sections beside a map not boxed** (WSP 1669-R plate 3).
 - **Ore-district sections with no line** (PP 407).

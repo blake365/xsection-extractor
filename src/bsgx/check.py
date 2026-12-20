@@ -161,6 +161,8 @@ def reasons(m: dict, scale: int = 24_000) -> list[str]:
     if m["corr_at_best_offset"] < corr_min:
         if _low_relief(m, scale):
             out.append(f"low relief ({m['dem_relief_ft']:.0f} ft): correlation is weak evidence here")
+            if m["corr_at_best_offset"] < REVIEW_MIN_CORR and _no_evidence_on_flat_ground(m):
+                out.append(_no_evidence_on_flat_ground(m))
         else:
             out.append(f"shape match r={m['corr_at_best_offset']:.3f} below {corr_min}")
     if m["rmse_at_best_offset_ft"] > max(rmse_floor, PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"]):
@@ -183,9 +185,29 @@ def verdict(m: dict, scale: int = 24_000) -> str:
         return "qa_pass"
     if _misplaced(m, scale):
         return "qa_fail"
-    if m["corr_at_best_offset"] >= REVIEW_MIN_CORR or (_low_relief(m, scale) and rmse_ok):
+    if m["corr_at_best_offset"] >= REVIEW_MIN_CORR or (_low_relief(m, scale) and rmse_ok and
+                                                       not _no_evidence_on_flat_ground(m)):
         return "qa_review"
     return "qa_fail"
+
+
+def _no_evidence_on_flat_ground(m: dict) -> str | None:
+    """Why a section on ground too flat for correlation to count is no
+    review either, or None. Its RMSE is "in limits" against 1 mm of map,
+    which at 1:237,600 is 780 ft, more than such ground's relief: so a top
+    flat at its frame's base 500 ft under the ground (WSP 1358 C) and a
+    box (WSP 1749 A) were reviews. An error larger than the ground's own
+    relief along the line, or a shape against the ground's (r below 0), is
+    no evidence the section is in place (Blake, 2026-12-20: these only; a
+    section following flat ground within 100 to 300 ft at r 0.2 to 0.5 can
+    be right, PP 495-C L at 88 ft, and stays a review)."""
+    if m["rmse_at_best_offset_ft"] > m["dem_relief_ft"]:
+        return (f"RMSE {m['rmse_at_best_offset_ft']:.0f} ft, more than the ground's {m['dem_relief_ft']:.0f} ft "
+                f"of relief along the line: on ground this flat, nothing says it is in place")
+    if m["corr_at_best_offset"] < 0:
+        return (f"shape match r={m['corr_at_best_offset']:.3f}, against the ground's shape: on ground this flat, "
+                f"nothing says it is in place")
+    return None
 
 
 def _heights_wrong(m: dict, scale: int) -> str | None:

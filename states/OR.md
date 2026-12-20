@@ -225,6 +225,8 @@ Roughly in order of the sections each costs.
   1:250,000 (r −0.26) and Folio 73 S5 at 1:125,000 (r −0.27), both at the
   end of the search (batches 7 and 11). 1,761 and 832 ft count as "low"
   at those scales, so the shape test does not fail them.
+  **Fixed 2026-12-20** (PLAN.md): on ground that flat, r below 0 fails;
+  both do.
 - **Drawings that leave units blank count as no body**: WSP 1997 A and B
   (a body under 42% and 65% of the line), I-680's gaps (batch 7).
 - **Colour scans whose fills come out streaked**: I-2455's two, Bulletin

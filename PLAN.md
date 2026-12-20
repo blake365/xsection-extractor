@@ -2033,3 +2033,35 @@ Blake: "Go ahead". Item 3 of the plan.
 
 Next: item 4, reviews that should fail (a low-relief review needs r of
 0.5 or more, or a top that is not flat).
+
+### 2026-12-20 (later still): reviews on flat ground that are no evidence
+
+Blake: "Go on". Item 4 of the plan. The rule proposed, "a low-relief
+review also needs r of 0.5 or more, or a top that is not flat", was
+measured before it was built: 49 placement reviews are reviews only on
+low relief (r under 0.85, RMSE within 1 mm of map). Of the 16 under r
+0.5, the plots show 9 wrong (a flat frame, a box, comb-like and noisy
+tops, wrong drawings, a top missing a mountain) and 7 that follow flat
+ground within 100 to 300 ft and look right (PP 495-C L at 88 ft, Folio 16
+S2 and S4, Folio 157 S3 and S4, PP 495-C E, Folio 56 S6). A fail is not
+released, accepted or not (SPEC.md §10). Read as "or", the rule failed
+only WSP 1358 C. Blake chose the narrow rule.
+
+- **The rule** (`check._no_evidence_on_flat_ground`): a section that would
+  be a review on low relief alone fails where its RMSE is more than the
+  ground's relief along the line, or its r is below 0. At small scales 1
+  mm of map (780 ft at 1:237,600) is more than such ground's relief, and
+  an RMSE "in limits" said nothing. The record's reasons say so. SPEC.md
+  §10 (review) updated.
+- **Rechecked** (core set and the four maps, 9 minutes): **WSP 1358 C**
+  (flat at its frame's base, RMSE 517 ft on 213 of relief), **WSP 1749 A**
+  (a box, 199 on 141), **Folio 73 S5** and **I-680 A** (r −0.27, −0.26)
+  review to fail. Nothing else moved. The other five wrong ones (Folio 164
+  S2 and S5, WSP 1779-W A, WSP 1836 D, Bulletin 713 R) stay reviews, for
+  a person to reject.
+- LESSONS.md (one, under QA); `states/OR.md`, `NE.md`, `MN.md`, `UT.md`
+  marked.
+
+Items 1 to 4 done. Next on the plan: item 5, frames and boxes taken for
+the land (measured before built); the strips with misread edges (about 17,
+item 3's table) to be added to it.

@@ -236,6 +236,9 @@ pass and 22 are reviews of 61 records; 26 fail. Batch 17 failed 11 of 13.
   white drawings of PP 257-A.
 - **Reviews that should fail**: WSP 1836 D (r 0.258) and F, flat tops
   under a ridge, let through as reviews on "low relief" of 3,178 ft.
+  **2026-12-20** (PLAN.md): left reviews (r 0.26, error under the
+  relief); Blake chose the narrow rule, which fails only an error above
+  the ground's relief or r below 0.
 - **Every section of a map at the end of the search**: OF-82-834 (five),
   C-83 (two), as Wyoming's PP 495-D: the map placed wrong.
 - **Two drawings read as one**: PP 220 B and C, a step at 43 km.

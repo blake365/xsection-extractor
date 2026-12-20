@@ -84,6 +84,9 @@ and the check says so on each.
   have no line.
 - **Reviews that should fail**: a top flat at the frame's base (WSP 1358
   C, 500 ft under the ground); a drawing 300 ft under it (WSP 1410 B).
+  **2026-12-20** (PLAN.md): an error larger than the ground's relief, on
+  ground too flat for correlation, fails; WSP 1358 C does. WSP 1410 B
+  is a review on its shape (r 0.92) and stays one.
 - **Grey one-colour drawings that pass as named** (WSP 943 A to C, 91 to
   94%), as Nevada's OF-59-90 F: to look at.
 - **Sections found with no line on county groundwater maps** (WSP 1410,

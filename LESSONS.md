@@ -79,6 +79,12 @@
 
 ## QA
 
+- At small scales 1 mm of map is more than flat ground's relief (780 ft
+  at 1:237,600), so an RMSE "in limits" there says nothing: a top flat at
+  its frame's base 500 ft under the ground was a review. On ground too
+  flat for correlation, compare the error with the ground's own relief.
+  But r under 0.5 is not enough to fail: sections following flat ground
+  within 100 ft read r 0.2 to 0.5, and a fail is not released.
 - Raw RMSE punishes canyon walls: a section drafted 1 mm off along its line
   gives hundreds of feet of vertical error where the wall is steep. Judge the
   fit at the best small along-line offset and keep the raw numbers too.
