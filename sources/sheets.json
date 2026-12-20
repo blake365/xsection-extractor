@@ -6087,5 +6087,1042 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Utah, newest first (2026-12-19). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_historical.pdf 20 x 23 in; quad-1_structure.pdf 19 x 23 in; quad-1_topography.pdf 20 x 23 in; quad-2_economic.pdf 19 x 23 in; quad-2_topography.pdf 20 x 23 in; quad-3_economic.pdf 20 x 23 in; quad-3_structure.pdf 19 x 23 in; quad-3_topography.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 114474,
+  "label": "USGS SIM-3498, Three-dimensional geologic map the southeastern Gabbs Valley geothermal area, Ne (2023)",
+  "url": "https://pubs.usgs.gov/sim/3498/sim3498_sheet.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (sim3498_sheet.pdf 46 x 39 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 111289,
+  "label": "USGS SIM-3469, Three-dimensional geologic map of the Brady geothermal area, Nevada (2021)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3469/sim3469_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3469/sim3469_sheet2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/3469/sim3469_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (sim3469_sheet1.pdf 42 x 40 in; sim3469_sheet2.pdf 36 x 39 in). 1:20,600."
+ },
+ {
+  "ngmdb_id": 110667,
+  "label": "USGS SIM-3448, Surficial geologic map of the Spirit Mountain SE and part of the Spirit Mountain (2020)",
+  "url": "https://pubs.usgs.gov/sim/3448/sim3448.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3448/sim3448_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (sim3448.pdf 38 x 43 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 109248,
+  "label": "USGS SIM-3437, Three-dimensional geologic map of the southern Carson Sink, Nevada, including th (2019)",
+  "url": "https://pubs.usgs.gov/sim/3437/sim3437_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3437/sim3437_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (sim3437_map.pdf 46 x 39 in). 1:75,500."
+ },
+ {
+  "ngmdb_id": 100545,
+  "label": "USGS OF-2013-1267-B, Geologic framework of thermal springs, Black Canyon, Nevada and Arizona (2014)",
+  "url": "https://pubs.usgs.gov/of/2013/1267/b/pdf/ofr2013-1267B_plate1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2013/1267/b/pdf/ofr2013-1267B.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (ofr2013-1267B_plate1.pdf 41 x 25 in). 1:35,000."
+ },
+ {
+  "ngmdb_id": 82819,
+  "label": "USGS SIM-2904, Geologic map of the Pahranagat Range 30' x 60' quadrangle, Lincoln and Nye Count (2007)",
+  "url": "https://pubs.usgs.gov/sim/2007/2904/sim2904_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2007/2904/sim2904_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (sim2904_map.pdf 53 x 38 in); left out as text: sim2904_pamphlet.pdf, 15 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 81291,
+  "label": "USGS SIM-2957, Geologic map of Oasis Valley spring-discharge area and vicinity, Nye County, Nev (2007)",
+  "url": "https://pubs.usgs.gov/sim/2007/2957/downloads/pdf/SIM-2957_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2007/2957/SIM-2957-maptext_508.pdf",
+   "https://pubs.usgs.gov/sim/2007/2957/downloads/pdf/SIM-2957-pamplet_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM-2957_map.pdf 51 x 48 in); left out as text: SIM-2957-maptext_508.pdf, 5 page(s) of 8 x 11 in; SIM-2957-pamplet_508.pdf, 27 page(s) of 8 x 11 in. 1:50,000."
+ },
+ {
+  "ngmdb_id": 77831,
+  "label": "USGS SIM-2892, Geologic map of the Vigo NE quadrangle, Lincoln County, Nevada (2006)",
+  "url": "https://pubs.usgs.gov/sim/2006/2892/downloads/pdf/sim2892.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2006/2892/downloads/pdf/SIM2892pam_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (sim2892.pdf 36 x 30 in); left out as text: SIM2892pam_508.pdf, 20 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 71661,
+  "label": "USGS SIM-2814, Geologic and geophysical maps of the Las Vegas 30' x 60' quadrangle, Clark and N (2005)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/2005/2814/pdf/2814sh1.pdf",
+   "https://pubs.usgs.gov/sim/2005/2814/pdf/2814sh2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/2005/2814/pdf/SIM-2814.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (2814sh1.pdf 56 x 42 in; 2814sh2.pdf 38 x 58 in); left out as text: SIM-2814.pdf, 58 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 53901,
+  "label": "USGS I-2668, Geologic map of the Izzenhood Spring quadrangle, Lander County, Nevada (2002)",
+  "url": "https://pubs.usgs.gov/imap/i2668/i2668.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (i2668.pdf 37 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 25971,
+  "label": "USGS I-2680, Geologic map of the Corcoran Canyon quadrangle, Nye County, Nevada (2000)",
+  "url": "https://pubs.usgs.gov/imap/i-2680/i2680.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (i2680.pdf 51 x 35 in, 28 pages). 1:24,000."
+ },
+ {
+  "ngmdb_id": 33760,
+  "label": "USGS I-2691, Geologic map of the Alligator Ridge area, including the Buck Mountain East and M (2000)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/i-2691/i-2691po.pdf",
+   "https://pubs.usgs.gov/imap/i-2691/i-2691so.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse files from the map's index page, all 2 PDFs as listed (i-2691po.pdf 41 x 58 in; i-2691so.pdf 41 x 58 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19721,
+  "label": "USGS I-2670, Geologic map of the Jefferson quadrangle, Nye County, Nevada (1999)",
+  "url": "https://pubs.usgs.gov/imap/i-2670/i2670.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (i2670.pdf 58 x 42 in, 35 pages). 1:24,000."
+ },
+ {
+  "ngmdb_id": 22657,
+  "label": "USGS GQ-1775, Geologic map of the Manhattan quadrangle, Nye County, Nevada (1999)",
+  "url": "https://pubs.usgs.gov/gq/1775/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/1775/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 52 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 13175,
+  "label": "USGS OF-99-34, Geologic map of the Hart Peak quadrangle, California and Nevada: a digital datab (1999)",
+  "url": "https://pubs.usgs.gov/of/1999/0034/pdf/hpk_map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (hpk_map.pdf 40 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 23160,
+  "label": "USGS OF-99-533-B, Geologic map of the Oasis Valley basin and vicinity, Nye County, Nevada (1999)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1999/0533b/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1999/0533b/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1999/0533b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 48 x 35 in; plate-2.pdf 34 x 35 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 13137,
+  "label": "USGS GQ-1801, Geologic map of the Belmont West quadrangle, Nye County, Nevada (1998)",
+  "url": "https://pubs.usgs.gov/gq/1801/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/1801/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 58 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 13066,
+  "label": "USGS I-2601, Bedrock geologic map of the central block area, Yucca Mountain, Nye County, Neva (1998)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2601/plate-1-preview.pdf",
+   "https://pubs.usgs.gov/imap/2601/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/2601/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/2601/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1-preview.pdf 37 x 60 in; plate-1.pdf 36 x 60 in; plate-2.pdf 36 x 46 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 13086,
+  "label": "USGS I-2627, Bedrock geologic map of the Yucca Mountain area, Nye County, Nevada (1998)",
+  "url": "https://pubs.usgs.gov/imap/i-2627/i2627.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2627/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (i2627.pdf 44 x 34 in, 25 pages). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17824,
+  "label": "USGS OF-98-470, Geologic map of the Hart Peak quadrangle, California and Nevada (1998)",
+  "url": "https://pubs.usgs.gov/of/1998/0470/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1998/0470/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17832,
+  "label": "USGS OF-98-530, Pre-construction geologic section along the cross drift through the potential hi (1998)",
+  "url": "https://pubs.usgs.gov/of/1998/0530/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1998/0530/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 36 x 40 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 13131,
+  "label": "USGS GQ-1770, Geologic map of the Riverside quadrangle, Clark County, Nevada (1997)",
+  "url": "https://pubs.usgs.gov/gq/gq-1770/GQ1770.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (GQ1770.pdf 22 x 34 in, 2 pages). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18829,
+  "label": "USGS OF-97-697, Geologic map of the Mine Mountain area, Nevada Test Site, southern Nevada (1997)",
+  "url": "https://pubs.usgs.gov/of/1997/0697/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1997/0697/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 39 x 29 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 18856,
+  "label": "USGS OF-97-783, Geologic map of the Paintbrush Canyon area, Yucca Mountain, Nevada (1997)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1997/0783/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1997/0783/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1997/0783/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 33 x 52 in; plate-2.pdf 34 x 53 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 18568,
+  "label": "USGS OF-96-26, Preliminary geologic map of the Paleozoic rocks in the Wildcat Wash SE and Wildc (1996)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1996/0026/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1996/0026/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1996/0026/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 26 x 37 in; plate-2.pdf 26 x 37 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18508,
+  "label": "USGS OF-95-550, Preliminary geologic map of the Coyote Spring quadrangle, Lincoln County, Nevada (1995)",
+  "url": "https://pubs.usgs.gov/of/1995/0550/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1995/0550/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 25 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 1215,
+  "label": "USGS GQ-1710, Geologic map of the La Plata Canyon quadrangle, Churchill County, Nevada (1994)",
+  "url": "https://pubs.usgs.gov/gq/1710/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/1710/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 12759,
+  "label": "USGS OF-93-519, Geologic map of the northern part of the Simpson Park Mountains (Rocky Hills and (1993)",
+  "url": "https://pubs.usgs.gov/of/1993/0519/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1993/0519/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 28 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18247,
+  "label": "USGS OF-92-177, Bedrock geologic map of the Blue Diamond SE 7.5' quadrangle, Clark County, Nevad (1992)",
+  "url": "https://pubs.usgs.gov/of/1992/0177/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 31 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19245,
+  "label": "USGS OF-92-363, Bedrock geologic map of the Blue Diamond NE 7.5' quadrangle, Clark County, Nevad (1992)",
+  "url": "https://pubs.usgs.gov/of/1992/0363/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18354,
+  "label": "USGS OF-92-681, Preliminary geologic map of the Paleozoic rocks in the Arrow Canyon quadrangle,  (1992)",
+  "url": "https://pubs.usgs.gov/of/1992/0681/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1992/0681/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 23 x 39 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17720,
+  "label": "USGS OF-89-561, Geologic map of the Trident Peak SE quadrangle, Humboldt County, Nevada (1989)",
+  "url": "https://pubs.usgs.gov/of/1989/0561/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4893,
+  "label": "USGS PP 1471, Ash-flow eruptive megabreccias of the Manhattan and Mount Jefferson calderas, Ny (1988)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1471/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/1471/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/1471/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/1471/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 33 x 40 in; plate-2.pdf 21 x 28 in; plate-3.pdf 16 x 12 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17045,
+  "label": "USGS OF-86-438, Bedrock geologic map of the Black Hills 1:24,000 quadrangle, Nevada (1986)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1986/0438/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1986/0438/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1986/0438/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 22 x 29 in; plate-2.pdf 22 x 18 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4778,
+  "label": "USGS PP 1267, Geology of the Carlin gold deposit, Nevada (1985)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1267/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/1267/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/1267/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/1267/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/1267/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/1267/plate-6.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 42 x 48 in; plate-2.pdf 52 x 31 in; plate-3.pdf 49 x 21 in; plate-4.pdf 52 x 31 in; plate-5.pdf 51 x 31 in; plate-6.pdf 51 x 31 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 13427,
+  "label": "USGS OF-84-494, Preliminary geologic map of Yucca Mountain, Nye County, Nevada, with geologic se (1984)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1984/0494/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1984/0494/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1984/0494/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1984/0494/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 40 x 56 in; plate-2.pdf 43 x 55 in; plate-3.pdf 20 x 44 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 13501,
+  "label": "USGS OF-84-644, Geologic map of the southeast quarter of the Mountain City quadrangle, Elko Coun (1984)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1984/0644/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1984/0644/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1984/0644/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 23 x 34 in; plate-2.pdf 31 x 16 in). 1:20,000."
+ },
+ {
+  "ngmdb_id": 13522,
+  "label": "USGS OF-84-684, Geologic map of the northeast quarter of the Mountain City quadrangle, Elko Coun (1984)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1984/0684/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1984/0684/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1984/0684/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 25 x 35 in; plate-2.pdf 32 x 20 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 13523,
+  "label": "USGS OF-84-685, Geologic map of the northwest quarter of the Mountain City quadrangle, Elko Coun (1984)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1984/0685/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1984/0685/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1984/0685/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 24 x 35 in; plate-2.pdf 32 x 16 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 13524,
+  "label": "USGS OF-84-686, Geologic map of the southwest quarter of the Mountain City quadrangle, Elko Coun (1984)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1984/0686/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1984/0686/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1984/0686/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 25 x 35 in; plate-2.pdf 31 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 13565,
+  "label": "USGS OF-84-792, A summary of geologic studies through January 1, 1983, of a potential high-level (1984)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1984/0792/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1984/0792/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1984/0792/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1984/0792/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1984/0792/plate-5.pdf",
+   "https://pubs.usgs.gov/of/1984/0792/plate-6-preview.pdf",
+   "https://pubs.usgs.gov/of/1984/0792/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1984/0792/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 32 x 34 in; plate-2.pdf 36 x 27 in; plate-3.pdf 32 x 28 in; plate-4.pdf 14 x 23 in; plate-5.pdf 26 x 29 in; plate-6-preview.pdf 56 x 38 in; plate-6.pdf 56 x 38 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 12120,
+  "label": "USGS OF-81-710, Geology of a part of the southern Monte Cristo Range, Esmeralda County, Nevada (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1981/0710/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1981/0710/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1981/0710/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 10 x 10 in; plate-2.pdf 22 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 75547,
+  "label": "USGS OF-81-832, Geologic mapping in the Vista and Steamboat 7 1/2-minute quadrangles, Nevada (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1981/0832/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1981/0832/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1981/0832/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1981/0832/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1981/0832/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1981/0832/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 28 x 26 in; plate-2.pdf 28 x 27 in; plate-3.pdf 24 x 11 in; plate-4.pdf 24 x 11 in; plate-5.pdf 24 x 11 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5053,
+  "label": "USGS PP 798-C, Geology and geochemistry of the west ore body and associated skarns, Copper Cany (1978)",
+  "url": "https://pubs.usgs.gov/pp/0798c/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0798c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 25 x 24 in). 1:2,400."
+ },
+ {
+  "ngmdb_id": 5111,
+  "label": "USGS PP 931, Geology of the northern part of the Toquima Range, Lander, Eureka, and Nye Count (1976)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0931/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0931/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 31 x 34 in; plate-2.pdf 24 x 11 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 5052,
+  "label": "USGS PP 798-B, Geology and geochemistry of the Copper Canyon porphyry copper deposit and surrou (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0798b/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0798b/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0798b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 34 x 56 in; plate-2.pdf 32 x 22 in). 1:4,800."
+ },
+ {
+  "ngmdb_id": 4971,
+  "label": "USGS PP 651, Geology of northern Nellis Air Force Base bombing and gunnery range, Nye County, (1971)",
+  "url": "https://pubs.usgs.gov/pp/0651/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0651/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 30 x 54 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4989,
+  "label": "USGS PP 668, Generalized geologic map and sections of the area north and northeast of the Mou (1971)",
+  "url": "https://pubs.usgs.gov/pp/0668/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0668/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 30 x 14 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 8531,
+  "label": "USGS OF-70-357, Geologic map of the Oreana [Little] tungsten mine, Pershing County, Nevada (1970)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1970/0357/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1970/0357/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 26 x 31 in; plate-2.pdf 24 x 31 in). 1:1,200."
+ },
+ {
+  "ngmdb_id": 8426,
+  "label": "USGS OF-69-309, An analysis of gravity data in area 12, Nevada Test Site (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1969/0309/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1969/0309/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1969/0309/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1969/0309/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 31 x 22 in; plate-2.pdf 43 x 29 in; plate-3.pdf 31 x 22 in). 1:24,140."
+ },
+ {
+  "ngmdb_id": 8428,
+  "label": "USGS OF-69-315, Preliminary geologic and geochemical maps of the Buckhorn mine area, Eureka Coun (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1969/0315/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1969/0315/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1969/0315/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1969/0315/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1969/0315/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1969/0315/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 17 x 30 in; plate-2.pdf 17 x 38 in; plate-3.pdf 17 x 30 in; plate-4.pdf 17 x 30 in; plate-5.pdf 17 x 30 in). 1:4,800."
+ },
+ {
+  "ngmdb_id": 52173,
+  "label": "USGS OF-68-342, Geologic map and schematic cross section of the Circle Creek Rhyolite lekolith,  (1968)",
+  "url": "https://pubs.usgs.gov/of/1968/0342/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 18 x 18 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4463,
+  "label": "USGS PP 458-C, Hydrology, activity, and heat flow of the Steamboat Springs thermal system, Wash (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0458c/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0458c/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0458c/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0458c/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 15 x 13 in; plate-2.pdf 14 x 15 in; plate-3.pdf 21 x 29 in; plate-4.pdf 35 x 14 in). 1:9,000."
+ },
+ {
+  "ngmdb_id": 20941,
+  "label": "USGS Bulletin 1175, Geology of the Cortez quadrangle, Nevada, with a section on gravity and aeromagn (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1175/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1175/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1175/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1175/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 32 x 33 in; plate-2.pdf 16 x 22 in; plate-3.pdf 27 x 32 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4465,
+  "label": "USGS PP 459-B, Ore deposits of the Antler Peak quadrangle, Humboldt and Lander Counties, Nevada (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0459b/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0459b/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0459b/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0459b/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0459b/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0459b/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0459b/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0459b/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0459b/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0459b/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0459b/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0459b/plate-17.pdf",
+   "https://pubs.usgs.gov/pp/0459b/plate-19.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 13 PDFs as listed (plate-01.pdf 26 x 22 in; plate-02.pdf 18 x 21 in; plate-03.pdf 26 x 29 in; plate-04.pdf 20 x 26 in; plate-05.pdf 18 x 16 in; plate-06.pdf 13 x 19 in; plate-07.pdf 12 x 16 in; plate-08.pdf 32 x 37 in; plate-09.pdf 24 x 39 in; plate-10.pdf 28 x 29 in; plate-14.pdf 12 x 12 in; plate-17.pdf 17 x 15 in; plate-19.pdf 10 x 13 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4470,
+  "label": "USGS PP 465, Tectonic and igneous geology of the northern Shoshone Range, Nevada with section (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0465/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0465/plate-2-1.pdf",
+   "https://pubs.usgs.gov/pp/0465/plate-2-2.pdf",
+   "https://pubs.usgs.gov/pp/0465/plate-2-3.pdf",
+   "https://pubs.usgs.gov/pp/0465/plate-2-4.pdf",
+   "https://pubs.usgs.gov/pp/0465/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0465/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0465/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0465/plate-6.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 9 PDFs as listed (plate-1.pdf 56 x 38 in; plate-2-1.pdf 41 x 55 in; plate-2-2.pdf 37 x 51 in; plate-2-3.pdf 39 x 51 in; plate-2-4.pdf 37 x 51 in; plate-3.pdf 22 x 10 in; plate-4.pdf 29 x 21 in; plate-5.pdf 29 x 26 in; plate-6.pdf 22 x 21 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 20871,
+  "label": "USGS Bulletin 1141-M, Geology of the Jarbidge quadrangle, Nevada - Idaho (1964)",
+  "url": "https://pubs.usgs.gov/bul/1141m/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1141m/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 27 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20945,
+  "label": "USGS Bulletin 1179, Geology of the Frenchie Creek quadrangle, north-central Nevada (1964)",
+  "url": "https://pubs.usgs.gov/bul/1179/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1179/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 20 x 26 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4397,
+  "label": "USGS PP 401, Lake Lahontan: geology of southern Carson Desert, Nevada (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0401/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0401/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0401/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0401/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0401/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0401/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0401/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0401/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0401/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0401/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0401/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0401/plate-12.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0401/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 12 PDFs as listed (plate-01.pdf 20 x 25 in; plate-02.pdf 20 x 28 in; plate-03.pdf 38 x 39 in; plate-04.pdf 27 x 26 in; plate-05.pdf 27 x 26 in; plate-06.pdf 28 x 26 in; plate-07.pdf 15 x 14 in; plate-08.pdf 20 x 14 in; plate-09.pdf 18 x 10 in; plate-10.pdf 18 x 10 in; plate-11.pdf 21 x 30 in; plate-12.pdf 29 x 19 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4473,
+  "label": "USGS PP 469, Cambrian rocks of the Pioche mining district, Nevada with a section on the Pioch (1964)",
+  "url": "https://pubs.usgs.gov/pp/0469/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 19 x 18 in). 1:153,800."
+ },
+ {
+  "ngmdb_id": 24929,
+  "label": "USGS WSP 1754, Preliminary results of hydrogeologic investigations in the valley of the Humbold (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1754/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1754/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1754/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1754/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1754/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 17 x 19 in; plate-2.pdf 40 x 28 in; plate-3.pdf 40 x 23 in; plate-4.pdf 40 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20863,
+  "label": "USGS Bulletin 1141-D, General geology of the Jackson Mountains, Humboldt County, Nevada (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1141d/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1141d/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1141d/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1141d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 22 x 26 in; plate-2.pdf 11 x 12 in; plate-3.pdf 12 x 10 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20919,
+  "label": "USGS Bulletin 1162-B, Geology of the Railroad mining district, Elko County, Nevada (1963)",
+  "url": "https://pubs.usgs.gov/bul/1162b/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1162b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 20 x 23 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 4381,
+  "label": "USGS PP 382-A, Stratigraphy and structure of the Rainier and USGS tunnel areas, Nevada Test Sit (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0382a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0382a/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0382a/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0382a/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0382a/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0382a/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0382a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 16 x 29 in; plate-2.pdf 20 x 14 in; plate-3.pdf 28 x 19 in; plate-4.pdf 20 x 10 in; plate-5.pdf 18 x 28 in; plate-6.pdf 10 x 28 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 4399,
+  "label": "USGS PP 406, The Eureka mining district, Nevada (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0406/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0406/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0406/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0406/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0406/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0406/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0406/plate-07_a.pdf",
+   "https://pubs.usgs.gov/pp/0406/plate-07_b.pdf",
+   "https://pubs.usgs.gov/pp/0406/plate-07_c.pdf",
+   "https://pubs.usgs.gov/pp/0406/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0406/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0406/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0406/plate-11.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0406/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 13 PDFs as listed (plate-01.pdf 30 x 43 in; plate-02.pdf 21 x 43 in; plate-03.pdf 14 x 22 in; plate-04.pdf 17 x 19 in; plate-05.pdf 34 x 55 in; plate-06.pdf 24 x 17 in; plate-07_a.pdf 24 x 46 in; plate-07_b.pdf 21 x 28 in; plate-07_c.pdf 21 x 37 in; plate-08.pdf 18 x 16 in; plate-09.pdf 28 x 46 in; plate-10.pdf 10 x 15 in; plate-11.pdf 29 x 34 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 7964,
+  "label": "USGS OF-59-90, Geologic map of the Eureka mining district, Nevada (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1959/0090/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1959/0090/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 30 x 43 in; plate-2.pdf 22 x 43 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 4320,
+  "label": "USGS PP 322, Pre-Tertiary stratigraphy and Upper Triassic paleontology of the Union district, (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0322/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0322/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0322/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 20 x 38 in; plate-2.pdf 40 x 23 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20651,
+  "label": "USGS Bulletin 1046-I, Geology of Majuba Hill, Pershing County, Nevada (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1046i/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1046i/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1046i/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1046i/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1046i/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1046i/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 14 x 20 in; plate-2.pdf 20 x 24 in; plate-3.pdf 16 x 26 in; plate-4.pdf 16 x 28 in; plate-5.pdf 14 x 13 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 2549,
+  "label": "USGS MF-136, Geologic map and sections of the Pioche Hills, Lincoln County, Nevada (1958)",
+  "url": "https://pubs.usgs.gov/mf/0136/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 57 x 37 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 20632,
+  "label": "USGS Bulletin 1042-C, Geology of the Virginia City quadrangle, Nevada (1956)",
+  "url": "https://pubs.usgs.gov/bul/1042c/plate-03.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1042c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-03.pdf 24 x 27 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20535,
+  "label": "USGS Bulletin 1010, Geologic controls of lead and zinc deposits in Goodsprings (Yellow Pine) distric (1954)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1010/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-12.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-13.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-15.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-16.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-17.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-18.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-19.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-20.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-21.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-22.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-23.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-24.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-25.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-26.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-27.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-28.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-29.pdf",
+   "https://pubs.usgs.gov/bul/1010/plate-30.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1010/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 30 PDFs as listed (plate-01.pdf 16 x 26 in; plate-02.pdf 13 x 14 in; plate-03.pdf 19 x 16 in; plate-04.pdf 29 x 18 in; plate-05.pdf 29 x 15 in; plate-06.pdf 41 x 17 in; plate-07.pdf 6 x 8 in; plate-08.pdf 14 x 23 in; plate-09.pdf 21 x 20 in; plate-10.pdf 29 x 17 in; plate-11.pdf 27 x 15 in; plate-12.pdf 29 x 19 in; plate-13.pdf 16 x 19 in; plate-14.pdf 28 x 24 in; plate-15.pdf 19 x 24 in; plate-16.pdf 15 x 22 in; plate-17.pdf 26 x 16 in; plate-18.pdf 27 x 20 in; plate-19.pdf 19 x 14 in; plate-20.pdf 17 x 23 in; plate-21.pdf 25 x 18 in; plate-22.pdf 28 x 16 in; plate-23.pdf 40 x 30 in; plate-24.pdf 15 x 9 in; plate-25.pdf 25 x 16 in; plate-26.pdf 15 x 18 in; plate-27.pdf 12 x 11 in; plate-28.pdf 14 x 16 in; plate-29.pdf 6 x 10 in; plate-30.pdf 10 x 12 in). 1:15,840."
+ },
+ {
+  "ngmdb_id": 7852,
+  "label": "USGS OF-51-89, Tungsten deposits in the Tem Piute district, Lincoln County, Nevada (1951)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1951/0089/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1951/0089/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1951/0089/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1951/0089/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1951/0089/plate-5.pdf",
+   "https://pubs.usgs.gov/of/1951/0089/plate-6.pdf",
+   "https://pubs.usgs.gov/of/1951/0089/plate-7.pdf",
+   "https://pubs.usgs.gov/of/1951/0089/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1951/0089/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 19 x 18 in; plate-2.pdf 17 x 33 in; plate-3.pdf 16 x 12 in; plate-4.pdf 37 x 11 in; plate-5.pdf 38 x 17 in; plate-6.pdf 22 x 11 in; plate-7.pdf 22 x 13 in; plate-8.pdf 33 x 22 in). 1:12,150."
+ },
+ {
+  "ngmdb_id": 4206,
+  "label": "USGS PP 216, Structural geology of Hawthorne and Tonopah quadrangles, Nevada (1949)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0216/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0216/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0216/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0216/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0216/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0216/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0216/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0216/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0216/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0216/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0216/plate-15.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0216/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 11 PDFs as listed (plate-01.pdf 32 x 21 in; plate-2.pdf 40 x 24 in; plate-03.pdf 14 x 18 in; plate-05.pdf 16 x 24 in; plate-07.pdf 15 x 15 in; plate-08.pdf 16 x 17 in; plate-11.pdf 11 x 17 in; plate-12.pdf 8 x 20 in; plate-13.pdf 19 x 10 in; plate-14.pdf 10 x 12 in; plate-15.pdf 10 x 14 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 4160,
+  "label": "USGS PP 162, Geology and ore deposits of the Goodsprings quadrangle, Nevada (1931)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0162/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0162/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0162/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0162/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0162/plate-36_a.pdf",
+   "https://pubs.usgs.gov/pp/0162/plate-36_b.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0162/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 14 x 26 in; plate-02.pdf 21 x 10 in; plate-3.pdf 13 x 18 in; plate-11.pdf 13 x 25 in; plate-36_a.pdf 26 x 10 in; plate-36_b.pdf 33 x 10 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20456,
+  "label": "USGS Bulletin 798, Geology of the Muddy Mountains, Nevada, with a section through the Virgin Range  (1928)",
+  "url": "https://pubs.usgs.gov/bul/0798/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/0798/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 21 x 21 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 20337,
+  "label": "USGS Bulletin 723, Geology and ore deposits of the Manhattan district, Nevada (1924)",
+  "url": "https://pubs.usgs.gov/bul/0723/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/0723/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 23 x 23 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4668,
+  "label": "USGS PP 96, The geology and ore deposits of Ely, Nevada (1917)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0096/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0096/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0096/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 20 x 13 in; plate-2.pdf 23 x 18 in). 1:30,000."
+ },
+ {
+  "ngmdb_id": 19930,
+  "label": "USGS Bulletin 407, Geology and ore deposits of the Bullfrog district, Nevada (1910)",
+  "url": "https://pubs.usgs.gov/bul/0407/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/0407/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Nevada, newest first (2026-12-19). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 22 x 19 in). 1:24,000."
  }
 ]

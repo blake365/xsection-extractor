@@ -1725,3 +1725,37 @@ fixes are assessed. The pipeline as at c96e7ce (v0.3.0), nothing changed.
 - Cost: 3.7 GB fetched (MF-14's one PDF 1,045 MB, PP 107's plates 1,287
   MB), over four hours of checking, over 5,284 vision calls (two cut-off
   batches not counted).
+
+### 2026-12-20: Nevada run, all 78 maps
+
+Blake: "Ok let's start Nevada", more states to come before fixes. The
+pipeline as at c96e7ce, nothing changed. The background limit raised to
+six hours (`BASH_MAX_TIMEOUT_MS` in Claude Code's settings, at Blake's
+request) and the state run as one call, each batch written up as it ended.
+
+- **Nevada, 78 USGS maps in sixteen batches** (`states/NV.md`): 279
+  records, **23 pass, 91 reviews, 88 fail, 77 with no line**; twenty maps
+  gave no section. By placement alone 59 of 202 placed pass (Utah 77 of
+  176). Mining districts at 1:6,000 to 1:12,000 (four not georeferenced),
+  3-D geothermal maps with no map face, Yucca Mountain and the Test Site.
+- **Three checks crash** on a strip at the page's edge, and those maps are
+  left not finished, held out by `release`: I-2670 (margin letters, an
+  empty strip to picture, `vtrace.py:317`), OF-84-684 and OF-84-685
+  (Tesseract exits 1 on the strip read for a printed scale, uncaught,
+  `labels.py:100` from `check.printed_section_scale`). The first fixes
+  when fixing starts.
+- **Seen and not fixed** (in `states/NV.md`): heights in metres read as
+  feet, by the look of it (SIM-3469, OF-84-494; eight fails, the shapes
+  right); vector strokes taken for lines (I-2680); a map placed off by one
+  shift (PP 322, PP 465); a second set of letters on another plate read on
+  the first set's lines (PP 1267, PP 465); reviews at the end of the search
+  with a weak fit (PP 651 C); a flat one-colour drawing that passes (OF-59-90
+  F); frames and boxes taken for the land; a plate and its preview read
+  twice (I-2601).
+- **Six hours was not enough** for the state in one call: batch 16's three
+  maps were stopped, and three maps reached the recheck's 45 minutes; all
+  six checked again with `RECHECK_MINUTES=120` (33 minutes). A state wants
+  two or three calls.
+- Cost: 5.3 GB fetched (PP 459-B's plates 2.5 GB, PP 931's 0.6 GB), about
+  6½ hours of checking, over 6,485 vision calls (batch 16 and the recheck
+  not counted), 1,450 decision-model replies.
