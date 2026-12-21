@@ -135,7 +135,9 @@ def cached_at(where: str, tag: str):
 
 
 def ask_image(png: bytes, prompt: str, at: tuple[str, str] | None = None):
-    """Ask the vision model about one image; returns parsed JSON or None."""
+    """Ask the vision model about one image; returns parsed JSON or None. A
+    reply is found by the image's bytes, else by `at` (see `cached_at`, and
+    `_shrink` for a picture made smaller to be shown)."""
     if not available():
         return None
     key = hashlib.sha1(png + prompt.encode() + _WHO.encode()).hexdigest()[:24]
@@ -147,6 +149,8 @@ def ask_image(png: bytes, prompt: str, at: tuple[str, str] | None = None):
             index.write_text(key)
         caches.note(cache, index)
         return _cached(cache)
+    if at and (known := cached_at(*at)) is not MISSING:
+        return known
     if CACHE_ONLY:
         global not_cached
         not_cached += 1
@@ -289,10 +293,33 @@ MAX_PIXELS = 1_150_000
 GAP = 24
 
 
+def _shrink(img: np.ndarray) -> tuple[np.ndarray, float, str | None]:
+    """`img` made small enough to show the model, by what factor, and a
+    fingerprint of it as it was before, with the size it was made (None where
+    it was small enough). A reply is looked up by that where the picture shown
+    isn't in the cache: `cv2.resize` rounds a pixel differently here and there
+    on another kind of processor, and games-1 missed the readings of pictures
+    that were the Mac's until they were shrunk (LESSONS.md)."""
+    h, w = img.shape[:2]
+    f = min(1.0, MAX_SIDE / max(h, w), (MAX_PIXELS / (h * w)) ** 0.5)
+    if f == 1.0:
+        return img, f, None
+    size = (int(w * f), int(h * f))
+    before = hashlib.sha1(np.ascontiguousarray(img).tobytes()).hexdigest()
+    return cv2.resize(img, size, interpolation=cv2.INTER_AREA), f, f"shrunk:{before}:{w}x{h}:{size[0]}x{size[1]}"
+
+
+def _ask_shrunk(img: np.ndarray, prompt: str, before: str | None):
+    """`ask_image` of a picture `_shrink` made, or one drawn on since: then
+    `before` says what was drawn too."""
+    return ask_image(_png(img), prompt, at=(before, prompt) if before else None)
+
+
 def _pack(img: np.ndarray, piece: int, overlap: int, along_x: bool):
     """Cut `img` into pieces `piece` px long (with `overlap`) along x (stacked
-    vertically) or along y (laid side by side). Returns the packed image and a
-    function mapping packed (x, y) back to `img` (x, y)."""
+    vertically) or along y (laid side by side). Returns the packed image, a
+    function mapping packed (x, y) back to `img` (x, y), the number of pieces,
+    and what the packed image was before it was shrunk (`_shrink`)."""
     h, w = img.shape[:2]
     length = w if along_x else h
     step = max(1, piece - overlap)
@@ -307,10 +334,7 @@ def _pack(img: np.ndarray, piece: int, overlap: int, along_x: bool):
         for i, a in enumerate(starts):
             part = img[a:a + piece]
             out[:part.shape[0], i * (w + GAP):i * (w + GAP) + w] = part
-    oh, ow = out.shape[:2]
-    f = min(1.0, MAX_SIDE / max(oh, ow), (MAX_PIXELS / (oh * ow)) ** 0.5)
-    if f < 1.0:
-        out = cv2.resize(out, (int(ow * f), int(oh * f)), interpolation=cv2.INTER_AREA)
+    out, f, before = _shrink(out)
 
     def back(x: float, y: float) -> tuple[float, float]:
         x, y = x / f, y / f
@@ -320,7 +344,7 @@ def _pack(img: np.ndarray, piece: int, overlap: int, along_x: bool):
         i = min(len(starts) - 1, max(0, int(x // (w + GAP))))
         return x - i * (w + GAP), starts[i] + y
 
-    return out, back, len(starts)
+    return out, back, len(starts), before
 
 
 def _png(img: np.ndarray) -> bytes:
@@ -335,12 +359,12 @@ def strip_labels(img: np.ndarray, ask: str = STRIP_LABELS) -> list[dict] | None:
         return None
     h, w = img.shape[:2]
     piece = min(w, 1400)
-    packed, back, n = _pack(img, piece, overlap=min(160, piece // 4), along_x=True)
+    packed, back, n, before = _pack(img, piece, overlap=min(160, piece // 4), along_x=True)
     ph, pw = packed.shape[:2]
     prompt = (f"The image ({pw}x{ph} px) shows one long strip cut into {n} piece(s), stacked top to bottom "
               f"with white gaps; pieces overlap a little. " + ask) if n > 1 else \
         f"The image is {pw}x{ph} px. " + ask
-    got = ask_image(_png(packed), prompt)
+    got = _ask_shrunk(packed, prompt, before)
     if not isinstance(got, list):
         return []
     out = []
@@ -436,10 +460,10 @@ def legend_entries(img: np.ndarray, dpi: int = 200) -> list[dict] | None:
     # side by side pieces about as tall as the packed image is wide
     n = max(1, int(round((h / max(w, 1)) ** 0.5)))
     piece = int(np.ceil(h / n)) + 120
-    packed, _, n = _pack(img, piece, overlap=120 if n > 1 else 0, along_x=False)
+    packed, _, n, before = _pack(img, piece, overlap=120 if n > 1 else 0, along_x=False)
     prompt = (f"The image shows one tall legend column cut into {n} piece(s), laid left to right in reading "
               f"order; pieces overlap a little, so list each unit once. " if n > 1 else "") + LEGEND
-    got = ask_image(_png(packed), prompt)
+    got = _ask_shrunk(packed, prompt, before)
     if not isinstance(got, list):
         return []
     entries: list[dict] = []
@@ -521,11 +545,8 @@ def _legend_boxes(img: np.ndarray, dpi: int) -> list[dict]:
     out = []
     for a in starts:
         part = img[a:a + piece]
-        ph, pw = part.shape[:2]
-        f = min(1.0, MAX_SIDE / max(ph, pw), (MAX_PIXELS / (ph * pw)) ** 0.5)
-        if f < 1.0:
-            part = cv2.resize(part, (int(pw * f), int(ph * f)), interpolation=cv2.INTER_AREA)
-        got = ask_image(_png(part), f"The image is {part.shape[1]}x{part.shape[0]} px. " + LEGEND_BOXES)
+        part, f, before = _shrink(part)
+        got = _ask_shrunk(part, f"The image is {part.shape[1]}x{part.shape[0]} px. " + LEGEND_BOXES, before)
         for g in got if isinstance(got, list) else []:
             try:
                 sym = symbol(g["symbol"])
@@ -586,12 +607,12 @@ def swatch_legend(img: np.ndarray, boxes: list[tuple], dpi: int = 150, under: bo
     heading = None
     for a in range(0, max(1, h - overlap), chunk - overlap):
         part = vis[a:a + chunk]
-        packed, _, n = _pack(part, int(np.ceil(part.shape[0] / 2)) + 100, overlap=100, along_x=False)
+        packed, _, n, before = _pack(part, int(np.ceil(part.shape[0] / 2)) + 100, overlap=100, along_x=False)
         prompt = (f"The image shows one tall column cut into {n} piece(s), laid left to right in reading order; "
                   f"pieces overlap a little, so list each numbered box once. " if n > 1 else "") + SWATCH_LEGEND
         if under:   # NCGS quads: the name is centred under its box, not beside it
             prompt += " In this legend each unit's name is printed under its box, centred, with the description under that."
-        got = ask_image(_png(packed), prompt)
+        got = _ask_shrunk(packed, prompt, before)
         for g in got if isinstance(got, list) else []:
             if not isinstance(g, dict):
                 continue
@@ -638,9 +659,9 @@ def legend_has_faults(img: np.ndarray) -> bool | None:
     """Whether a legend column lists a fault symbol (None without a backend)."""
     if not available():
         return None
-    packed, _, n = _pack(img, int(np.ceil(img.shape[0] / max(1, round((img.shape[0] / max(img.shape[1], 1)) ** 0.5))))
+    packed, _, n, before = _pack(img, int(np.ceil(img.shape[0] / max(1, round((img.shape[0] / max(img.shape[1], 1)) ** 0.5))))
                          + 120, overlap=120, along_x=False)
-    got = ask_image(_png(packed), LEGEND_FAULTS)
+    got = _ask_shrunk(packed, LEGEND_FAULTS, before)
     return bool(got.get("faults")) if isinstance(got, dict) else None
 
 
@@ -657,12 +678,12 @@ def find_faults(img: np.ndarray) -> list[dict] | None:
         return None
     h, w = img.shape[:2]
     piece = min(w, 1400)
-    packed, back, n = _pack(img, piece, overlap=min(160, piece // 4), along_x=True)
+    packed, back, n, before = _pack(img, piece, overlap=min(160, piece // 4), along_x=True)
     ph, pw = packed.shape[:2]
     intro = (f"The image ({pw}x{ph} px) shows one long geologic cross section cut into {n} piece(s), stacked top "
              f"to bottom with white gaps; pieces overlap a little. " if n > 1 else
              f"The image ({pw}x{ph} px) is a geologic cross section. ")
-    got = ask_image(_png(packed), intro + FAULTS_FIND)
+    got = _ask_shrunk(packed, intro + FAULTS_FIND, before)
     cands = []
     for g in got if isinstance(got, list) else []:
         try:
@@ -678,8 +699,8 @@ def find_faults(img: np.ndarray) -> list[dict] | None:
         cv2.polylines(vis, [np.array(c["points"], np.int32)], False, (255, 0, 255), 2)
         top = min(c["points"], key=lambda p: p[1])
         cv2.putText(vis, str(i), (top[0] + 4, top[1] + 12), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 0, 200), 2)
-    verdicts = ask_image(_png(vis), f"The image shows a geologic cross section (in {n} stacked piece(s)). "
-                         + FAULTS_VERIFY)
+    verdicts = _ask_shrunk(vis, f"The image shows a geologic cross section (in {n} stacked piece(s)). " + FAULTS_VERIFY,
+                           before and f"{before}:{json.dumps([c['points'] for c in cands])}")
     keep = {}
     for v in verdicts if isinstance(verdicts, list) else []:
         try:

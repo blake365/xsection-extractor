@@ -817,6 +817,11 @@
   a level, from the same picture (tried on one made for it: linear, cubic
   and, rarely, area; not exact linear or nearest); why is not looked into.
   PNG and JPEG encoding of that picture did not differ (PLAN.md, 2026-12-21).
+- Look a reading up by the picture before the step that differs, not after.
+  Vision readings of shrunk pictures are found by what the picture was before
+  (`vision._shrink`): 280 missed on games-1 became 8. What is left between the
+  machines is numpy's last digit (`lstsq`, `polyfit`, `@`, `exp`, `sin`), which
+  no cache hides: compare rounded figures, and keep a map to one machine.
 - A line the ground accepts can still be the wrong line. On flat ground a
   straight line has the shape of every other straight line: in the window
   lines' first trial a township line in Wyoming passed as PP 495-C's G (r

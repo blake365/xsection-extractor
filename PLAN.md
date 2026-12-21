@@ -2371,3 +2371,32 @@ Blake: get games-1 to take some of the rechecks. Step 1 of four, the drawing.
   the picture before it was shrunk (`vision.ask_image` has such an index,
   `at`; the Mac fills it as it checks, asking nothing again); then the core
   set on both again. Then step 3, `tools/recheck.py` sending maps there.
+
+### 2026-12-21 (night): readings of a shrunk picture found on either machine; games-1 within 9 sections of the Mac
+
+Blake: go ahead with step 2.
+
+- **`vision._shrink`** makes a picture small enough to show and says what it
+  was before; a reply whose picture isn't in the cache is looked up by that
+  (`at`, the index vtrace's tiles had). The 21 misses not traced before were
+  nearly all what is asked next when a legend's reading is missed.
+- **On the Mac**, the core set with cached readings only: 207 records, every
+  field as it was, no question unanswered; 375 entries added to the index.
+  Only maps checked on the Mac since have entries: the rest are filled by
+  the next full recheck.
+- **On games-1**: 8 questions unanswered on 3 maps (280 on 50 before); 161
+  of 207 records within one part in a million, 46 not, one changes status
+  (OF 2364's S1, a pass to a review). By what `tools/recheck.py` compares, 9
+  sections on 6 maps differ. Six of the nine (2299, 2364, 2435) are folio
+  strips whose labels went unanswered: a strip is straightened from its
+  corners, and numpy's last digit there is not the Mac's. The other three
+  (12743 A, 2304 S1, 2454 F) are a polygon or more read differently, not
+  looked into.
+- **11.3 min** for the core set there (33 before, started by the Mac's
+  peaks), 8.1 on the Mac the same evening; never less than 6 GB free, so
+  more could run at once.
+- **Next, Blake's to choose**: step 3, `tools/recheck.py` sending maps to
+  games-1. A map keeps to one machine, so a change shown is the code's; one
+  with a question unanswered there is checked on the Mac instead; the few
+  too large for it stay here. Item 8 first: 197 maps' records are its
+  trial's.
