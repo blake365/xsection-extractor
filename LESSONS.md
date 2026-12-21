@@ -809,6 +809,14 @@
   2435's legend read 26 units here and none there. Records made on two
   kinds of machine are not comparable field by field, and a recheck that
   mixes them shows the machine, not the code (PLAN.md, 2026-12-17).
+- Two machines draw alike if their arithmetic is made alike. The pixels
+  games-1 drew differently (above) were MuPDF's sums rounded once on Apple
+  silicon and twice on Intel: built with clang, `-mfma -ffp-contract=on` and
+  OpenJPEG's SSE code off, it draws every picture of 326 plate pages as the
+  Mac does (`tools/build_mupdf_linux.sh`). `cv2.resize` differs too, by
+  a level, from the same picture (tried on one made for it: linear, cubic
+  and, rarely, area; not exact linear or nearest); why is not looked into.
+  PNG and JPEG encoding of that picture did not differ (PLAN.md, 2026-12-21).
 - A line the ground accepts can still be the wrong line. On flat ground a
   straight line has the shape of every other straight line: in the window
   lines' first trial a township line in Wyoming passed as PP 495-C's G (r

@@ -2338,3 +2338,36 @@ calls.**
 - **2,245 records, 295 pass, 809 review, 568 no line, 573 fail.** The seven
   states (Utah to Minnesota): 940 records, 110 pass. FAILED_SECTIONS.md's
   counts and table brought up to date (a row for each state now).
+
+### 2026-12-21 (evening): games-1 draws as the Mac does; whole checks still differ
+
+Blake: get games-1 to take some of the rechecks. Step 1 of four, the drawing.
+
+- **The cause was fused arithmetic.** PyMuPDF's Mac library holds 3,694
+  fused multiply-add instructions, its Linux library none. The stock Linux
+  library drew 20 of the core set's 154 plate pages differently (167 of
+  4,466 pictures; 19 of 72 maps). The same source built with clang and
+  fusing on: 2 pages, both JPEG 2000; with OpenJPEG's SSE code off too:
+  **none**. A control built the same way without fusing drew as the stock
+  one does. On 172 pages of 106 maps outside the core set: 17 differ with
+  the stock library, none with this one. `tools/build_mupdf_linux.sh`
+  builds it (44 s) and puts it in a checkout's `.venv`.
+- **The core set checked on games-1**, cached readings only, at a6bebb2 in a
+  checkout and home of its own (`~/bsgx-recheck`), against the Mac's
+  records of the last full recheck: the same 207 sections; 72 differ by
+  less than one part in a million, 135 by more, 14 change status (13 a
+  pass to a review). 280 vision questions went unanswered on 50 maps, no
+  classifier question.
+- **What still misses is the shrinking.** On nine of those maps the Mac
+  missed none and games-1 64; 43 of the 64 were of a picture the same as
+  the Mac's until `cv2.resize` made it smaller. The other 21 are not
+  traced. Most of the 135 are a legend or labels not read; a few traces
+  move by centimetres (OF 119158's) and are not explained.
+- **It took 33 min**, 1.7 checks at a time: checks were started by the Mac's
+  peaks (to 8.7 GB), and games-1's are at most 3.2 GB. Its own are on
+  record there now. A check costs it about twice the processor time (54
+  min for the set, 28 on the Mac). Not run again since.
+- **Next, Blake's to choose**: step 2, readings of a shrunk picture found by
+  the picture before it was shrunk (`vision.ask_image` has such an index,
+  `at`; the Mac fills it as it checks, asking nothing again); then the core
+  set on both again. Then step 3, `tools/recheck.py` sending maps there.
