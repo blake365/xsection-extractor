@@ -15,14 +15,16 @@ Numbers come from `bsgx status` and the records in
 beside it. A rerun of `bsgx check` can make this stale; update it when the
 failures change.
 
-Of 1,161 records, 171 pass, 479 need review, 216 have no trace and 295
-fail (2026-12-17, every map rechecked, and the maps the fixes after it
-touch rechecked again; at 2026-12-13, of 817 records, 108 passed, 282
+Of 2,245 records on 680 maps, 295 pass, 809 need review, 568 have no
+trace and 573 fail (2026-12-21, every map rechecked at ab73ef6, after the
+fixes of 2026-12-20 and the state runs of Utah to Minnesota; at
+2026-12-17, of 1,161 records, 171 passed, 479 needed review, 216 had no
+trace and 295 failed; at 2026-12-13, of 817 records, 108 passed, 282
 needed review, 262 had no trace and 165 failed. Since 2026-12-12 a pass
 needs its geology to pass too, which moved 100-odd passes to review
 without a fail among them: PLAN.md has each change since. The diagnoses
 below are of placement fails and stand; the table's found-of-printed
-counts are as of 2026-12-13, its other numbers 2026-12-17, its Pass the
+counts are as of 2026-12-13, its other numbers 2026-12-21, its Pass the
 placement and the geology both, as `qa.status`: the state rows before
 counted placement alone). The counts before that, back to 2026-12-07, are in
 [docs/history/FAILED_SECTIONS_EARLIER.md](docs/history/FAILED_SECTIONS_EARLIER.md),
@@ -40,17 +42,29 @@ docs/baselines/OZARKS_LEADVILLE_BASELINE.md, not here.
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
 | Tuned areas (38 sections) | 14 | 18 | 1 | 5 |
-| Moab held-out (32 found of 33 printed and more on Bulletin 863 and 951) | 15 | 4 | 2 | 12 |
-| Death Valley held-out (26 found of 28 printed) | 2 | 21 | 1 | 2 |
-| New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 9 | 15 | 4 | 5 |
-| Great Smoky Mountains held-out (40 found of 63 printed; 50 records; docs/baselines/SMOKIES_BASELINE.md) | 2 | 28 | 10 | 10 |
+| Moab held-out (32 found of 33 printed and more on Bulletin 863 and 951) | 15 | 4 | 2 | 13 |
+| Death Valley held-out (26 found of 28 printed) | 4 | 19 | 3 | 3 |
+| New Jersey and New York held-out (29 found of 34 printed, and 4 mine drawings) | 9 | 19 | 5 | 5 |
+| Great Smoky Mountains held-out (40 found of 63 printed; 61 records; docs/baselines/SMOKIES_BASELINE.md) | 3 | 27 | 13 | 18 |
 | Ozarks held-out (22 found of 22 printed, and 2 other drawings; docs/baselines/OZARKS_LEADVILLE_BASELINE.md) | 5 | 16 | 0 | 3 |
-| Leadville held-out (39 found of 40 printed) | 6 | 26 | 0 | 7 |
-| Washington, a state run, 73 maps (189 found; states/WA.md) | 38 | 73 | 27 | 51 |
-| Idaho, a state run, 58 maps (216 found; states/ID.md) | 13 | 82 | 57 | 64 |
-| Montana, a state run, 62 maps (179 found; states/MT.md) | 15 | 68 | 40 | 56 |
-| Oregon, a state run, 50 maps (124 found; states/OR.md) | 24 | 48 | 24 | 28 |
-| Wyoming, a state run, 71 maps (210 found; states/WY.md) | 28 | 80 | 50 | 52 |
+| Leadville held-out (39 found of 40 printed) | 9 | 28 | 0 | 8 |
+| Washington, a state run, 70 maps (201 records; states/WA.md) | 42 | 72 | 32 | 55 |
+| Idaho, a state run, 52 maps (231 records; states/ID.md) | 17 | 83 | 66 | 65 |
+| Montana, a state run, 56 maps (204 records; states/MT.md) | 17 | 74 | 53 | 60 |
+| Oregon, a state run, 47 maps (136 records; states/OR.md) | 24 | 48 | 32 | 32 |
+| Wyoming, a state run, 63 maps (286 records; states/WY.md) | 30 | 84 | 116 | 56 |
+| Utah, a state run, 95 maps (275 records, Moab's among them; states/UT.md) | 56 | 101 | 49 | 69 |
+| Nevada, a state run, 73 maps (351 records; states/NV.md) | 31 | 109 | 99 | 112 |
+| Arizona, a state run, 60 maps (245 records; states/AZ.md) | 34 | 75 | 72 | 64 |
+| North Dakota, a state run, 2 maps (4 records; states/ND.md) | 0 | 2 | 2 | 0 |
+| South Dakota, a state run, 18 maps (62 records; states/SD.md) | 2 | 38 | 9 | 13 |
+| Nebraska, a state run, 10 maps (46 records; states/NE.md) | 5 | 13 | 25 | 3 |
+| Minnesota, a state run, 4 maps (18 records; states/MN.md) | 0 | 3 | 9 | 6 |
+
+Rows are by area and overlap where an area lies in a state (Moab is in
+Utah's row too); a state row counts its maps with a record and their
+records, which can be more than the drawings found (a drawing on two
+sheets, or read twice).
 
 Three of the fails were reviews until a review had to fit within 10 mm of
 map along its line and short of the end of the search: GMS-13 D (+800 m),

@@ -2308,3 +2308,33 @@ Blake: "Build it". Item 7's fix.
 - The seven states: 872 records, **106 pass**, 315 review, 235 fail, 216
   with no line. The database: 2,036 records, 288 pass.
 - LESSONS.md (one); `states/UT.md`, `NV.md`, `AZ.md` marked.
+
+### 2026-12-21: the full recheck
+
+Blake asked for it to start at 22:28 on 2026-12-20 (scheduled). Every map,
+`tools/recheck.py` at ab73ef6 (`RECHECK_MINUTES=120`, the vision and
+decision models live): 680 maps in 337 minutes, the largest check 11.6 GB;
+none failed, hit a limit or was left not finished. The first since
+2026-12-17; it carries the fixes of 2026-12-20 to every map. Logs and
+`before.json` in `~/bsg-cross/cache/recheck/20261220-222816/`. **It ran
+5.6 hours of the 6 a command may: the next full recheck goes in two
+calls.**
+
+- **220 sections changed of 2,245.** 209 are new, nearly all from the
+  scale read by a vision model (2026-12-20, night) on maps no recheck
+  had aimed at: 7 pass (I-2108 A, OF-81-658 B, GQ-1770 B, OF-84-644 C,
+  PP 202 A, B and E), 20 reviews (PP 202 D, PP 226 A, D and E, Bulletins
+  543, 1042-N, 1062 and 1127, OF-85-216 A and B, OF-76-527 D and more), 46
+  fail, 136 with no line (Bulletin 1087-J alone 48, drill-hole sections of
+  a deposit on plates 40 and 41). The plots of the passes and reviews
+  looked at: real sections, but for PP 1706's two A's, topographic
+  profiles with no geology that the scale reader made sections of (RMSE 2
+  and 7 ft; reviews whose geology fails, held out of a release as having
+  no identified unit). Later: a profile with no geology is no section.
+- Six statuses moved: OF-75-625 A, Bulletin 814 C and Bulletin 956 A fail
+  to no line (lines kept on their shape alone, which the flat-ground rule
+  of 2026-12-20 now turns down; fails are not released, so nothing is
+  lost); OF-90-312 B no line to review; SIM-71661 B and C no line to fail.
+- **2,245 records, 295 pass, 809 review, 568 no line, 573 fail.** The seven
+  states (Utah to Minnesota): 940 records, 110 pass. FAILED_SECTIONS.md's
+  counts and table brought up to date (a row for each state now).
