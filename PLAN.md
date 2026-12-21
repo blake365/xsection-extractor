@@ -2400,3 +2400,35 @@ Blake: go ahead with step 2.
   with a question unanswered there is checked on the Mac instead; the few
   too large for it stay here. Item 8 first: 197 maps' records are its
   trial's.
+
+### 2026-12-21 (night, later): rechecks go to games-1: `tools/games.py`; not yet its first full run
+
+Blake: develop on the Mac, send every recheck to games-1, which may make
+vision calls; no recheck split between the two. In place of step 3 above.
+
+- **`tools/games.py`**: `recheck` sends the code as it is here, uncommitted
+  changes too, and starts `tools/recheck.py` there; `watch`, `status` and
+  `changes` follow it; `take` brings its records into this machine's database
+  and `out/`. A run checks into a copy of the records last taken, so a trial
+  not taken changes nothing on either machine. Tried with five maps and the
+  core set, taken into a copy of this machine's records, not the real ones.
+  The first copy took 13 min (12 GB of sheets), the next 45 s.
+- **WSL shuts down** some 15 s after the last connection ends, and what was
+  left running with it: Windows itself starts the run, which then goes on
+  with nothing connected (tried for a minute).
+- **OpenCV built as MuPDF was**: 10 of 1,030 shrunk pictures of real plates
+  differ from the Mac's, by one pixel each (801 with the stock library);
+  straight lines, distances and turned pictures none (11, 86 and 86 of 86).
+  So games-1 uses the readings the Mac has, with no full run here first.
+  The core set's records there are what they were before it: 9 of 207
+  sections still differ from the Mac's, six of them for the 8 questions
+  unanswered.
+- **Tesseract was another version there** (5.3.4; 5.5.3 here): on 35
+  clippings of plates 2,216 differences over 3,016 words, 9 with 5.5.3.
+  445 of its readings had come into the caches here with a trial and were
+  taken out again. `tools/build_as_mac.sh` (`build_mupdf_linux.sh` before)
+  puts all three in a checkout, and `recheck` stops if the versions differ.
+- **Next**: `claude` logged in on games-1, and the classifier's token there or
+  its cached answers only, both Blake's; then a full recheck there at this
+  commit, overnight, taken as its own records and the Mac's; then item 8
+  against those.

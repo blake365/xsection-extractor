@@ -813,15 +813,23 @@
   games-1 drew differently (above) were MuPDF's sums rounded once on Apple
   silicon and twice on Intel: built with clang, `-mfma -ffp-contract=on` and
   OpenJPEG's SSE code off, it draws every picture of 326 plate pages as the
-  Mac does (`tools/build_mupdf_linux.sh`). `cv2.resize` differs too, by
-  a level, from the same picture (tried on one made for it: linear, cubic
-  and, rarely, area; not exact linear or nearest); why is not looked into.
-  PNG and JPEG encoding of that picture did not differ (PLAN.md, 2026-12-21).
+  Mac does (`tools/build_as_mac.sh`). OpenCV differs too, and built the same
+  way (AVX2 and FMA3 as its baseline, no dispatch, IPP off) mostly stops:
+  10 of 1,030 area shrinks differ, by one pixel each, against 801, and no
+  straight line, distance or turned picture. Linear and cubic resizes and an
+  exact halving still differ; PNG and JPEG encoding do not (PLAN.md,
+  2026-12-21).
 - Look a reading up by the picture before the step that differs, not after.
   Vision readings of shrunk pictures are found by what the picture was before
   (`vision._shrink`): 280 missed on games-1 became 8. What is left between the
   machines is numpy's last digit (`lstsq`, `polyfit`, `@`, `exp`, `sin`), which
   no cache hides: compare rounded figures, and keep a map to one machine.
+- The same Tesseract, not only the same language file. 5.3.4 and 5.5.3 with
+  one `eng.traineddata` read plates' small type so differently that 2,216
+  words of 3,016 were not the same word in the same place, and a cached
+  reading does not say which version made it (PLAN.md, 2026-12-21).
+- Cached readings brought from another machine are in with one's own at once.
+  Bring them only from a machine whose tools are known to read alike.
 - A line the ground accepts can still be the wrong line. On flat ground a
   straight line has the shape of every other straight line: in the window
   lines' first trial a township line in Wyoming passed as PP 495-C's G (r

@@ -73,6 +73,8 @@ uv run bsgx release [--include-unverified] [--include-unidentified]
 uv run bsgx near --lat 39.58 --lon -107.19   # sections near a point, and what's beneath it
 uv run bsgx review [--status]                # a local page to accept, reject or correct sections (127.0.0.1:8765)
 
+uv run python tools/games.py recheck --core [--ids 20846 4499]  # rechecks run on games-1: send the code as it is, start one there
+uv run python tools/games.py watch|status|changes|take  # follow it; what it changed; keep its records (without `take` nothing changes)
 uv run python tools/recheck.py --core [--ids 20846 4499]  # the core set (~5 min) and the maps a change is aimed at; print what changed
 uv run python tools/recheck.py [--area moab] # every map with a sheet (~35 min at 160 maps): before a release is rebuilt
 uv run python tools/recheck.py --pick-core   # choose the core set again (sources/recheck_core.json): after a state is added
@@ -94,6 +96,12 @@ uv run python tools/decisions.py [sections]  # each use of the decision model on
 uv run python tools/caches.py export         # the public maps' OCR and vision readings, for others to check them the same way
 uv run python tools/caches.py import F.zip   # take such a pack in (CONTRIBUTING.md)
 ```
+
+Rechecks run on games-1, Blake's other machine, and not on this one
+(Blake, 2026-12-21): `tools/games.py recheck` takes `tools/recheck.py`'s
+arguments and sends the code first, so it can be edited here meanwhile. It
+compares with games-1's own last taken records; `take` a run only when its
+change is kept. Wait for one with a Monitor on `tools/games.py watch`.
 
 Recheck only when a change can move a result: what is read off a sheet,
 how a section or map is placed, measured or checked, or how its units are
@@ -212,7 +220,8 @@ minutes (PP 152 did; cached, it took 21): give it longer with
 `RECHECK_MINUTES`. Vision calls are not to be avoided for their cost
 (Blake, 2026-12-16). If the subscription's usage limit is hit, `check`
 stops with "vision usage limit" and records nothing for that map; run it
-again after the reset. Don't edit pipeline code while a recheck is running.
+again after the reset. Don't edit pipeline code while a recheck is running
+on this machine.
 
 Four things can be asked of a decision model (`classify.py`), optionally.
 What each plate is (`plates`: a map, a plan, sections, columns and logs, a
