@@ -37,6 +37,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HOST = os.environ.get("BSGX_GAMES_HOST", "blake@games-1")
@@ -193,16 +194,23 @@ def launch(script: str) -> None:
         raise SystemExit(f"games-1 did not start {script}")
 
 
-def rsync(src: str, dst: str, *flags: str, mode: str = "-a") -> subprocess.Popen:
-    return subprocess.Popen(["rsync", mode, *flags, f"--rsync-path={WSL} rsync", src, dst], stderr=subprocess.PIPE)
+def rsync(src: str, dst: str, *flags: str, mode: str = "-a") -> list[str]:
+    return ["rsync", mode, *flags, f"--rsync-path={WSL} rsync", src, dst]
 
 
-def finish(procs: dict[str, subprocess.Popen]) -> None:
-    bad = {}
-    for name, p in procs.items():
-        err = p.communicate()[1].decode(errors="replace")
-        if p.returncode:
-            bad[name] = err.strip()[-300:]
+def copy(jobs: dict[str, list[str]]) -> None:
+    """These rsyncs, five at once: Windows' SSH server drops connections from
+    the tenth that is still being opened. A dropped one is tried again."""
+    def run(cmd: list[str]) -> str:
+        for wait in (5, 15, None):
+            r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+            if not r.returncode:
+                return ""
+            if wait:
+                time.sleep(wait)
+        return r.stderr.decode(errors="replace").strip()[-300:]
+    with ThreadPoolExecutor(5) as pool:
+        bad = {k: err for k, err in zip(jobs, pool.map(run, jobs.values())) if err}
     if bad:
         raise SystemExit("copying failed: " + "; ".join(f"{k}: {v}" for k, v in bad.items()))
 
@@ -220,15 +228,15 @@ def send(home: Path) -> None:
             jobs[f.name] = rsync(str(f), f"{HOST}:{THERE}/repo/")
         for f in ("code.txt", "mac.db"):
             jobs[f] = rsync(f"{tmp}/{f}", f"{HOST}:{THERE}/")
-        finish(jobs)
+        copy(jobs)
     jobs = {d: rsync(f"{home}/cache/{d}/", f"{HOST}:{THERE}/home/cache/{d}/", "-u", "--exclude=*.png")
             for d in CACHES if (home / "cache" / d).exists()}
     jobs["sheets"] = rsync(f"{home}/sheets/", f"{HOST}:{THERE}/home/sheets/")
-    finish(jobs)
+    copy(jobs)
 
 
 def bring_readings(home: Path) -> None:
-    finish({d: rsync(f"{HOST}:{THERE}/home/cache/{d}/", f"{home}/cache/{d}/", "-u", "--exclude=*.png", mode="-rt")
+    copy({d: rsync(f"{HOST}:{THERE}/home/cache/{d}/", f"{home}/cache/{d}/", "-u", "--exclude=*.png", mode="-rt")
             for d in READINGS})
 
 
@@ -301,10 +309,10 @@ def main() -> None:
         run, ids = got["run"], got["taken"]
         bring_readings(HOME)
         with tempfile.TemporaryDirectory() as tmp:
-            finish({"bsgx.db": rsync(f"{HOST}:{THERE}/runs/{run}/bsgx.db", f"{tmp}/")})
+            copy({"bsgx.db": rsync(f"{HOST}:{THERE}/runs/{run}/bsgx.db", f"{tmp}/")})
             out = Path(tmp) / "out"
             (Path(tmp) / "ids").write_text("".join(f"{i}\n" for i in ids))
-            finish({"out": rsync(f"{HOST}:{THERE}/runs/{run}/out/", f"{out}/", "-r", f"--files-from={tmp}/ids")})
+            copy({"out": rsync(f"{HOST}:{THERE}/runs/{run}/out/", f"{out}/", "-r", f"--files-from={tmp}/ids")})
             copy_records(Path(tmp) / "bsgx.db", out, HOME / "bsgx.db", OUT_DIR, ids)
         print(f"{run}: {len(ids)} map(s) taken" + (f"; not finished, left as they were: {got['not_finished']}" if got["not_finished"] else ""))
 
