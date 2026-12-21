@@ -250,9 +250,17 @@ def main() -> None:
         its = version(ssh(f"{THERE}/repo/.venv/bin/tesseract --version 2>&1"))
         if here != its:     # another version reads most words otherwise, and its readings come back here
             raise SystemExit(f"Tesseract differs: {here} here, {its} on games-1 (tools/build_as_mac.sh)")
-        ready = ssh("PATH=$HOME/.local/bin:$PATH; claude auth status >/dev/null 2>&1 && echo yes || echo no").strip()
-        if "--cached" not in rest and ready != "yes":
-            raise SystemExit("claude is not logged in on games-1, so no vision question could be asked: log in there, or --cached")
+        if "--cached" not in rest:
+            # Asked something, for `claude auth status` calls an expired login logged in.
+            said = ssh("PATH=$HOME/.local/bin:$PATH; cd /tmp; echo 'Reply with the word ok' | claude -p --model sonnet "
+                       "--tools '' --strict-mcp-config --disable-slash-commands --output-format json 2>&1 || true").strip()
+            try:
+                reply = json.loads(said)
+            except ValueError:
+                reply = {"is_error": True, "result": said[-300:]}
+            if reply.get("is_error"):
+                raise SystemExit(f"claude does not answer on games-1, so no vision question could be asked there "
+                                 f"(--cached runs without it): {reply.get('result')}")
         t = time.time()
         bring_readings(HOME)
         send(HOME)
