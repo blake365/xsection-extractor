@@ -1,4 +1,5 @@
-"""Run rechecks on games-1, the other machine, and bring back what they found.
+"""Run rechecks on games-1, the maintainer's other machine, and bring back what
+they found. Of no use without that machine: anyone else runs tools/recheck.py.
 
     uv run python tools/games.py recheck --core --ids 20846   # send the code as it is here, start tools/recheck.py there
     uv run python tools/games.py watch                        # a line at each quarter, each failure and the end

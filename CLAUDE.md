@@ -97,11 +97,15 @@ uv run python tools/caches.py export         # the public maps' OCR and vision r
 uv run python tools/caches.py import F.zip   # take such a pack in (CONTRIBUTING.md)
 ```
 
-Rechecks run on games-1, Blake's other machine, and not on this one
+Blake's rechecks run on games-1, their other machine, and not on this one
 (Blake, 2026-12-21): `tools/games.py recheck` takes `tools/recheck.py`'s
 arguments and sends the code first, so it can be edited here meanwhile. It
 compares with games-1's own last taken records; `take` a run only when its
-change is kept. Wait for one with a Monitor on `tools/games.py watch`.
+change is kept. **Read `~/bsg-cross/notes/games-1/README.md` before the first
+one of a session, or a release**: it says whether a run is unfinished and what
+to do with it. `~/bsg-cross/notes/` is not in the repository: notes on Blake's
+machines and on work in hand go there, not in the public documents. Everyone
+else runs `tools/recheck.py` on their own machine.
 
 Recheck only when a change can move a result: what is read off a sheet,
 how a section or map is placed, measured or checked, or how its units are

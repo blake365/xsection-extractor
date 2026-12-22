@@ -72,6 +72,8 @@ These hold for every agent, whoever it works for.
 8. **Don't edit pipeline code while a recheck is running.** Each map is
    checked in a new process that imports the code as it is then, so the run
    would mix two versions.
+9. **`tools/games.py` is the maintainer's**: it sends rechecks to a machine of
+   theirs. Run `tools/recheck.py` on yours.
 
 ## Setting up
 

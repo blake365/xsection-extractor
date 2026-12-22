@@ -2432,3 +2432,18 @@ vision calls; no recheck split between the two. In place of step 3 above.
   its cached answers only, both Blake's; then a full recheck there at this
   commit, overnight, taken as its own records and the Mac's; then item 8
   against those.
+
+### 2026-12-21 (night, last): the first full run on games-1 started, not yet taken
+
+- `claude` is logged in there and the decision model's token is in place
+  (Blake's OK). The 8 vision questions without an answer were asked, and six
+  sections gained their units: of the core set's 207 sections 6 now differ
+  from the Mac's, none in status.
+- `games.py recheck` asks `claude` something before it starts: `claude auth
+  status` says "logged in" of an expired login too. It copies five things at
+  once, not ten, which Windows' SSH server had refused.
+- **Every map at 2171d92 started at 18:57**, about 8.5 hours by the last
+  run's times: memory, not processors, holds it back. The Mac's records are
+  still the item 8 trial's for 197 maps until it is taken.
+- What a session needs to finish it, and notes on the machine, are in
+  `~/bsg-cross/notes/games-1/README.md`, outside the repository.
