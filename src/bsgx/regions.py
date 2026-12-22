@@ -887,8 +887,9 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     such regions looked at, a section each (2026-12-22), some 40 were named
     wrong, and each of the ten with the label printed well down in the bed
     was named right. A bed in the unit's own colour is still its, unless
-    another label by it has the colour as nearly (C-141 A's Qas and Kh), and so
-    is one that lies under other beds (PP 1050 D's Qao).
+    another label by it has the colour as nearly (C-141 A's Qas and Kh) or the
+    unit's box is the sheet's own white, which any pale bed is near (WSP 1771
+    A's Qal), and so is one that lies under other beds (PP 1050 D's Qao).
 
     `unlisted` are labels as (Point, text) of units the legend lacks. They name
     nothing, but a region is theirs as it would be a listed unit's, and is left
@@ -999,7 +1000,7 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
         if coloured and not r.get("paper"):
             d = {sym: float(np.linalg.norm(labs[i] - l)) for sym, l in swatch.items()}
             rock = min((d[sym] for _, sym in h if sym in d and sym not in cover), default=np.inf)
-            deep |= {sym for sym in cover if sym in d and d[sym] < rock and
+            deep |= {sym for sym in cover if sym in d and d[sym] < rock and not _paper_swatch(swatch[sym]) and
                      (d[sym] < LEGEND_DELTA_E or d[sym] == min(d.values()) < 2 * LEGEND_DELTA_E)}
         hits[i] = [(pt, sym) for pt, sym in h
                    if sym not in cover - deep or _depth_in(pt, r["geom"])[1] <= THICK_COVER_IN]
