@@ -889,6 +889,13 @@
   last checked two days before, from the code of that day. Empty the copy's
   `sections` table first (`DELETE FROM sections`), or start from a fresh
   database and `sources/inventory.json`.
+- **Memory, not processors, says how many scans to work on at once.** A
+  process that divides scanned sections reaches 2 to 4.7 GB. Four trials of
+  ten processes each filled the Mac's 24 GB, and the kernel restarted it
+  (2026-12-21, 20:40); it had emptied `/private/tmp` when it came back, with
+  a worktree whose changes were not committed. One trial at a time, five or
+  six processes, largest sections first so that the last ones are quick; and
+  commit work kept in a temporary folder as it is done.
 
 ## Finding sections (Death Valley)
 

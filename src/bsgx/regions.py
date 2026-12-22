@@ -35,7 +35,7 @@ DRAWN_DARK = 20.0            # a pixel this much darker than its surroundings (L
 LINED_SHARE = 0.5            # the share of the edge between two basins that runs on a drawn line, for a contact
 BLANK_L, BLANK_CHROMA = 60.0, 12.0    # OpenCV Lab: a basin above this dark and this grey has no colour of its own
 LINE_DRAWING = 0.9           # the share of a body without colour that makes it a line drawing
-SHEET_DELTA_E = 8.0          # CIELAB: ... or, of what has no line on it, the share this near the sheet's own colour
+SHEET_DELTA_E = 8.0          # CIELAB: ... with the sheet's own colour taken off, where this share of what has no line on it is this near it
 SHEET_SHARE = 0.7
 LINE_DRAWING_MIN_IN2 = 0.01  # on one, a region smaller than this is a pattern's cell and joins a neighbour
 PAPER_L = 200.0              # OpenCV Lab: a colourless region this light is paper
@@ -218,26 +218,32 @@ def _line_drawing(lab: np.ndarray, body: np.ndarray, quiet: np.ndarray, paper: n
     The benchmark's coloured sections are 0.79 colourless or less (MS-38 B,
     its basement grey), their line-drawing and patterned versions 1.00.
 
-    It is also where most of what has no line on it (`quiet`) is the colour of
-    the sheet: OF-83-725's sheets are cream, which counted as colour, and its
-    sections were joined across every contact into one region. By nearness to
-    the sheet, not by how little colour is left when the sheet's is taken
-    off: PP 465 J's and Bulletin 863 C's pale tints pass for paper that way,
-    and their ruling cut them into 1,543 and 183 pieces. `loosely` goes by
-    that all the same, for a section its labels show undivided (check.py)."""
+    It is also where nearly all of its body is without colour once the
+    sheet's is taken off, and most of what has no line on it (`quiet`) is the
+    colour of the sheet: OF-83-725's sheets are cream, which counted as
+    colour, and its sections were joined across every contact into one
+    region. It takes both. By how little colour is left alone, PP 465 J's and
+    Bulletin 863 C's pale tints pass for paper, and their ruling cut them
+    into 1,543 and 183 pieces; by nearness to the sheet alone, a coloured
+    section with much blank sheet in it does (I-330 A and B, cut from 75
+    pieces into 374 and from 36 into 234). `loosely` goes by the first all
+    the same, for a section its labels show undivided (check.py)."""
     m = body & (lab[..., 0] > BLANK_L)
     if not m.any():
         return False
-    if float((np.hypot(lab[..., 1] - 128.0, lab[..., 2] - 128.0) < BLANK_CHROMA)[m].mean()) >= LINE_DRAWING:
+
+    def colourless(x):
+        return float((np.hypot(x[..., 1] - 128.0, x[..., 2] - 128.0) < BLANK_CHROMA)[m].mean()) >= LINE_DRAWING
+
+    if colourless(lab):
         return True
-    if paper is None:
+    if paper is None or not colourless(_off_sheet(lab, paper)):
         return False
+    if loosely:
+        return True
     flat = m & quiet
     near = np.linalg.norm(lab[flat] / (2.55, 1.0, 1.0) - (0.0, 128.0, 128.0) - _lab(paper), axis=1) < SHEET_DELTA_E
-    if len(near) and float(near.mean()) >= SHEET_SHARE:
-        return True
-    off = _off_sheet(lab, paper)
-    return loosely and float((np.hypot(off[..., 1] - 128.0, off[..., 2] - 128.0) < BLANK_CHROMA)[m].mean()) >= LINE_DRAWING
+    return len(near) > 0 and float(near.mean()) >= SHEET_SHARE
 
 
 def _blank(colour: np.ndarray) -> np.ndarray:
