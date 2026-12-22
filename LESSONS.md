@@ -212,7 +212,12 @@
 - The next entry's bold title, back at the anchor x, ends an entry even when its
   swatch isn't a plain rectangle.
 - The age is the first parenthesis naming a geologic time, not the first
-  parenthesis.
+  parenthesis. It can have parentheses of its own, "(Upper and Middle(?)
+  Cambrian)", and a pattern that stops at the first `)` reads no age there.
+- A line that names an age left of a swatch is a bracket only where the legend
+  has brackets. Where the units have their ages in their own text it is
+  another column's, or the table of geologic time: 30333's Miocene basalts
+  were Triassic by it (`units._drop_brackets`).
 - NCGS (GMS-14) swatches are 0.47 in squares; ages are bracket labels to the
   left; descriptions are paragraphs tagged "(Zags)".
 - Geolex `?name=` returns related units (Dotsero → Clinetop, Leadville →
@@ -657,6 +662,25 @@
   under it (NCGS quads), and one plate can have both (a chart of units with
   names under the boxes, and their descriptions with names beside). Read
   each layout as its own set of columns.
+- **A heading dates its own units and no others.** One that is an age holds
+  until the next; a formation's ("TWIN CREEK LIMESTONE (UPPER AND MIDDLE
+  JURASSIC)") holds for its members, and the next formation has a box of its
+  own and no heading. Carried on "until the next", it made the Triassic
+  Thaynes Jurassic, and a heading the model missed did the same for the ages
+  after it. The unit's own age comes first, and a heading's has to agree
+  with the letters of the symbol (`ages.Under`).
+- **A symbol's letters check an age, and give the period where none is
+  printed**: of 5,500 units with both, all but 9 agree once the headings are
+  right. But read them by the map: P is the Pleistocene on folios, the
+  Pennsylvanian in Utah and the Proterozoic in Colorado, A the Algonkian, C
+  the Carboniferous or the Cambrian, Tr a Tertiary rhyolite or the Triassic
+  (`ages.meanings`). And try such a rule on the units it is for, against
+  something outside the map: only Macrostrat's ages showed that a unit named
+  in words was read by its name's first letter ("Morrison formation", M,
+  Mississippian).
+- Errors that look right are not in a count of odd ones. The API's count of age
+  texts that are headings found 328; 104 more read "MISSISSIPPIAN" or
+  "Triassic" and were as wrong.
 - Where a legend has no age headings, the age is often in parentheses after
   the name (I-2088), and a heading that isn't an age is the formation a
   member belongs to ("Chinle Formation" over "Upper member"). UGS legends

@@ -19,6 +19,7 @@ import numpy as np
 import pymupdf
 from shapely.geometry import Point
 
+from . import ages
 from .pdfgeom import PT_PER_IN as IN
 from .pdfgeom import drawings as page_drawings
 from .pdfgeom import text_blocks
@@ -236,12 +237,10 @@ def _parse(desc: str) -> dict:
     The age is the first parenthesis that names a geologic time; the name is
     what precedes it; the description follows the dash after it.
     """
-    for m in re.finditer(r"\(([^()]*)\)", desc):
-        if AGE_WORDS.search(m[1]):
-            name = desc[:m.start()].strip().rstrip(",")
-            rest = desc[m.end():].lstrip()
-            body = re.sub(r"^(—|–|--|-)\s*", "", rest)
-            return {"name": name, "age": m[1].strip(), "description": body.strip()}
+    if got := ages.bracketed(desc, cut=False):
+        start, end, age = got
+        body = re.sub(r"^(—|–|--|-)\s*", "", desc[end:].lstrip())
+        return {"name": desc[:start].strip().rstrip(","), "age": age, "description": body.strip()}
     head, _, body = re.split(r"(—|–|--)", desc, maxsplit=1) if re.search(r"—|–|--", desc) else (desc, "", "")
     return {"name": head.strip(), "age": None, "description": body.strip()}
 
@@ -313,12 +312,12 @@ def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
             continue  # a label boxed by map linework, not a legend entry
         if not entry["age"]:
             # NCGS-style: an age bracket label to the left of a group of swatches.
-            left = [ln for ln in lines if AGE_WORDS.search(ln["text"]) and len(ln["text"]) < 60
-                    and r.x0 - 2.0 * IN <= ln["bbox"].x0 and ln["bbox"].x1 <= r.x0 + 0.05 * IN
+            left = [ln for ln in lines if len(ln["text"]) < 60 and ages.printed(ln["text"]) == ln["text"].strip(" ,.:;")
+                    and AGE_WORDS.search(ln["text"]) and r.x0 - 2.0 * IN <= ln["bbox"].x0 and ln["bbox"].x1 <= r.x0 + 0.05 * IN
                     and abs((ln["bbox"].y0 + ln["bbox"].y1) / 2 - (r.y0 + r.y1) / 2) < 1.5 * IN]
             if left:
                 near = min(left, key=lambda ln: abs((ln["bbox"].y0 + ln["bbox"].y1) / 2 - (r.y0 + r.y1) / 2))
-                entry["age"] = near["text"].strip()
+                entry["age"], entry["bracket"] = near["text"].strip(), True
         if not entry["description"]:
             # ... and the description as a paragraph elsewhere, tagged "(SYMBOL)".
             tag = f"({symbol})"
@@ -326,6 +325,7 @@ def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
             if para:
                 entry["description"] = re.sub(r"\s+", " ", para[4]).strip()[:1200]
         found.append(entry)
+    _drop_brackets(found)
     # Labels boxed on the map face look like swatches, and the text beside
     # them is the map's: strike-and-dip numbers, other units' symbols (I-2660
     # read "10 35 35 20 15 bc Ql 40 5" for Qgu, and a long one of them beat
@@ -344,6 +344,22 @@ def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
         if prev is None or rank(entry) > rank(prev):
             entries[entry["symbol"]] = entry
     return list(entries.values())
+
+
+def _drop_brackets(found: list[dict]) -> None:
+    """Take back the ages read off a bracket beside the swatches where the
+    legend has none: where the units have their ages in their own text, the
+    line to the left of one that hasn't is another column's or a table of
+    geologic time (30333's Miocene basalts were Triassic and Cambrian by it,
+    95762's Cretaceous shales Mississippian), and brackets whose ages the
+    symbols can't have are no brackets of theirs."""
+    by = [e for e in found if e.pop("bracket", False)]
+    own = sum(1 for e in found if e["age"]) - len(by)
+    unlike = sum(ages.agrees(e["symbol"], e["age"]) is False for e in by)
+    whole = own < 0.25 * len(found) and unlike < 0.2 * len(by)
+    for e in by:
+        if not whole or ages.agrees(e["symbol"], e["age"]) is False:
+            e["age"] = None
 
 
 def _junk_name(name: str, symbols: set[str]) -> bool:
@@ -437,7 +453,7 @@ def read_swatch_legend(page: pymupdf.Page, words: list, exclude: list[pymupdf.Re
             else:
                 cols.append([(r, f)])
         pitch = float(np.median(np.diff([c[0][0].x0 for c in cols]))) if len(cols) > 1 else 3.0 * IN
-        heading = None
+        heading, over = None, ages.Under()
         for k, col in enumerate(cols):
             col.sort(key=lambda b: b[0].y0)
             if under:
@@ -461,18 +477,19 @@ def read_swatch_legend(page: pymupdf.Page, words: list, exclude: list[pymupdf.Re
                 r, fill = col[g["i"]]
                 if not g["name"]:
                     continue
-                name, age = g["name"], _heading_age(heading)
-                if age is None:
-                    # no age heading over it: the age may follow the name in
-                    # parentheses ("Entrada Sandstone (Middle Jurassic)"), and a
-                    # heading that isn't an age is the formation a member
-                    # belongs to ("Chinle Formation" over "Upper member")
-                    parsed = _parse(name)
-                    if parsed["age"]:
-                        name, age = parsed["name"] or name, parsed["age"]
-                    if heading and not AGE_WORDS.search(heading) and heading.lower() not in name.lower() \
-                            and re.search(r"(?i)\b(member|tongue|part)\b", name):
-                        name = f"{name} of {heading}"
+                # Its age is the one after its name ("Entrada Sandstone
+                # (Middle Jurassic)"), else the heading's it stands under
+                # (ages.Under). A heading that isn't an age, or not only one,
+                # is the formation a member belongs to ("Chinle Formation"
+                # over "Upper member").
+                over.take(heading)
+                name, own = ages.without_age(g["name"]), ages.after_name(g["name"])
+                if own:
+                    over.own_age()
+                age = own or ages.with_name(over.gives(g["symbol"], name), name)
+                of = over.formation()
+                if of and of.lower() not in name.lower() and re.search(r"(?i)\b(member|tongue|part)\b", name):
+                    name = f"{name} of {of}"
                 for sym in re.split(r"[,;/]", g["symbol"]):   # one box for two units: "Qes, Qed"
                     sym = sym.rstrip("?")
                     if not SYMBOL_RE.match(sym):
@@ -484,16 +501,6 @@ def read_swatch_legend(page: pymupdf.Page, words: list, exclude: list[pymupdf.Re
                         entries[sym]["age"] = age     # the chart of units gives the age its description lacks
             heading = got["heading"] or heading
     return list(entries.values())
-
-
-def _heading_age(heading: str | None) -> str | None:
-    """'Cretaceous-Jurassic Rocks' → 'Cretaceous and Jurassic'; None if the
-    heading names no geologic time."""
-    if not heading or not AGE_WORDS.search(heading):
-        return None
-    age = re.sub(r"(?i)\b(rocks?|deposits?|units?|strata)\b", "", heading)
-    age = re.sub(r"\s*[-–—/]\s*", " and ", age)
-    return re.sub(r"\s+", " ", age).strip(" ,.:") or None
 
 
 def canonical_symbol(text: str, known: set[str], strict: bool = False) -> str | None:
@@ -821,29 +828,3 @@ def base_name(name: str | None) -> str | None:
             stem = " ".join(words[:i])
             return stem if stem[:1].isupper() else None
     return None
-
-
-# Pre-1990s maps divide the Proterozoic into Early/Middle/Late.
-OLD_AGE_NAMES = {"Late Proterozoic": "Neoproterozoic", "Middle Proterozoic": "Mesoproterozoic",
-                 "Early Proterozoic": "Paleoproterozoic", "Precambrian": "Precambrian"}
-
-
-def age_range(age: str | None, intervals: dict[str, tuple[float, float]]) -> tuple[float, float] | None:
-    """'Permian and Pennsylvanian' → (298.9 … 251.9 young, 323.4 old) via Macrostrat intervals."""
-    if not age:
-        return None
-    tops, bottoms = [], []
-    for part in re.split(r"\band\b|\bto\b|,|/", age.replace("?", "")):
-        p = part.strip()
-        if not p:
-            continue
-        p = re.sub(r"(?i)^lower\b", "Early", p)
-        p = re.sub(r"(?i)^upper\b", "Late", p)
-        p = re.sub(r"(?i)^(early|middle|late|latest|earliest)\b", lambda m: m[1].capitalize(), p)
-        p = p.replace("Latest ", "Late ").replace("Earliest ", "Early ")
-        p = OLD_AGE_NAMES.get(p, p)
-        hit = intervals.get(p) or intervals.get(p.split()[-1])
-        if hit:
-            tops.append(hit[0])
-            bottoms.append(hit[1])
-    return (min(tops), max(bottoms)) if tops else None

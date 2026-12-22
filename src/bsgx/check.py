@@ -1342,7 +1342,8 @@ def _units_used(attribution: list, legend: list[dict]) -> dict[str, dict]:
         if a and a["symbol"] in by_symbol:
             e = by_symbol[a["symbol"]]
             used[a["symbol"]] = {k: e.get(k) for k in ("symbol", "name", "age", "description", "fill")} | \
-                {"legend_index": order[a["symbol"]], "legend_source": e.get("source")}
+                {"legend_index": order[a["symbol"]], "legend_source": e.get("source")} | \
+                {k: e[k] for k in ("age_unlike",) if k in e}
         elif a and a["symbol"]:
             used.setdefault(a["symbol"], {"symbol": a["symbol"], "name": None, "age": None,
                                           "description": None, "fill": None, "legend_index": None,
@@ -1359,7 +1360,7 @@ def _legend_record(*legends: list[dict]) -> list[dict]:
         if e.get("symbol") and e["symbol"] not in seen:
             seen.add(e["symbol"])
             out.append({k: e.get(k) for k in ("symbol", "name", "age", "description", "fill", "source")}
-                       | {k: e[k] for k in ("read_as", "read") if k in e})
+                       | {k: e[k] for k in ("read_as", "read", "age_unlike") if k in e})
     return out
 
 

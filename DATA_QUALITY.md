@@ -960,6 +960,14 @@ affected (LESSONS.md, "Vision calls and the usage limit").
   legend swatch; polygons' `FillRGB` is the colour on the strip. They often
   differ (the nearest swatch matched the polygon's own label in 39 of 72
   labelled regions): don't join on colour.
+- **Ages up to 0.3.0.** Of 2,423 ages of drawn units (a unit counted once a
+  section) 291 are of a period the unit's own symbol rules out, on 25 maps and
+  76 sections, 62 of them with interval links that are then wrong too: a
+  heading or a bracket of the legend carried on to units that aren't its own.
+  Others are a whole heading, with the formation's name in it. 67 more have
+  links for only one of the ages named ("Upper and Middle Jurassic" as the
+  Middle), and 2,708 of 4,402 drawn units have none. Fixed in the pipeline on
+  2026-12-22 (PLAN.md), for the next release.
 - **Unit links.** Macrostrat strat-name links come from a name search and are
   `close`; a name can return several units, all listed. Ages like "Age
   undetermined" get no age link.

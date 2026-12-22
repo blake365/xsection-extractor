@@ -374,6 +374,9 @@ numbers. Look at the plot.
    done after, from what it gave (`check._named_section`, `_named_strip`).
    `--saved` rests on it (`placed.py`): placing may use nothing that naming
    found, and naming takes what placing found from those steps alone.
+   What a legend says of a unit's age (its own words, the heading over it,
+   its symbol's letters) is read by `ages.py`, which `release.py` and
+   `publish.py` also ask for the intervals they link.
 6. `mapmatch.py`: the map's colours along the line against the colours along
    the section's top, and where along the line they match best. Written to
    the record as `map_match`; a measurement, not a verdict.

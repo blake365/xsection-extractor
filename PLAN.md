@@ -2958,3 +2958,45 @@ left of it. Added by Blake:
       `MapUnitLinks`) first.
     - 2 of the 233 released maps were found among Macrostrat's 876 sources, by
       title and year, so links to its maps would give little.
+
+### 2026-12-22 (15:30): item 11, unit ages: read where they belong, checked by the symbol's letters, and a number for nearly every unit
+
+Blake: "lets look into this issue next", of the API's log entry above (328 age
+texts that are headings, 2,708 of 4,402 drawn units with no numeric age).
+
+- **Worse than counted.** Of release 0.3.0's 2,423 ages of drawn units 291 are
+  of a period the unit's own symbol rules out, on 25 maps and 76 sections.
+  104 of them look like any age ("MISSISSIPPIAN" on Cretaceous shale), and 62
+  have a number, so `age_ma` was no safer. 67 more numbers cover one of the
+  ages named only: "Upper and Middle Jurassic" as the Middle, "Pliocene or
+  Miocene" as the Miocene.
+- **Why**: a formation's heading was carried on to the formations after it; a
+  heading was taken before the age beside the unit itself; a line left of a
+  swatch was a bracket whatever it was (another column's text, a table of
+  geologic time); "(Upper and Middle(?) Cambrian)" was no age, for the
+  brackets in it; PALEOZOIC in capitals had no number.
+- **Now** (`ages.py`): the unit's own words first; a heading for its own units
+  only, by its kind, the unit's name and the formation's initial in the symbol
+  (Tdbl, of the Deschutes; 25 of 25 right where tried, and the 14 without it
+  rightly refused); no heading's or bracket's age against the symbol's
+  letters. `Age` is the age alone, and the formation goes to its member's name
+  ("Upper part of FRONTIER FORMATION", no more "of DESCRIPTION OF MAP UNITS").
+- **A number by the symbol's letters** where no age is printed, said to be so
+  in the link's `Method` (SPEC.md §5.5, §8.4). What a letter means is taken
+  from the map's own dated units. Tried on units with a printed age, each left
+  out in turn: 5,334 of 5,497 within the letter's period, 154 partly, 9 wrong
+  (without the 292 headings' ages that had been turned down for their letters).
+  That says nothing of the units with no age, which are the ones it is for:
+  against Macrostrat's ages for formations of the same name 1,381 of 1,440
+  agree (96%), as many as of the printed ages (95%); most of the others are
+  namesakes.
+- **Checked** in a copy on 222 maps (the core set and the 146 smaller of the
+  maps it was thought to touch): no section's polygons, units or grade changed.
+  A trial release of 13 of them was built. On the released sections, some 95% of
+  drawn units would have a number, from 38%.
+- **Open**: letters give a period, not an epoch. The finer age is on the plates
+  (in the correlation chart, or beside names read without it), and would have to
+  be asked for again. A P read for the Pennsylvanian glyph is still taken for
+  the Permian where no age is beside it (20737's Tensleep).
+- The records get it from the run of every map on games-1 tonight; the release
+  when it is built again.

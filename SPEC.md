@@ -246,7 +246,7 @@ rows from the legend when known.
 | MapUnit | ASCII identifier (§8.1); null for headings |
 | Name | the unit name as printed |
 | FullName | name with age as printed, e.g. `Shady limestone (Cambrian)` |
-| Age | the age as printed (legend text or bracket), not normalised |
+| Age | the age as printed: in brackets after the name, or the heading or bracket the unit stands under (§8.4), not normalised |
 | Description | the legend description as printed |
 | HierarchyKey | legend order as read, `nnn` (GeMS format); units the legend lacks follow, then unidentified units |
 | ParagraphStyle | `DMUUnit1`, `DMUHeading1`, … (Glossary terms) |
@@ -276,12 +276,17 @@ vocabularies; any number per unit.
 | Identifier | the scheme's ID, e.g. `85` |
 | URI | resolvable URI where one exists |
 | Relation | `exact` or `close` (SKOS sense) |
-| Method | how the link was made, e.g. `exact name match`, `age text match` |
+| Method | how the link was made, e.g. `exact name match`, `age text match`, `age letter of the unit's symbol` |
 | DataSourceID | DataSources_ID of the vocabulary |
 
 Numeric age bounds belong in links, not in `Age`: the interval link's
 `Method` states the printed term, the Macrostrat interval it was matched to and
-its bounds in Ma. ICS links use
+its bounds in Ma. An age with several terms has a link for each ("Upper and
+Middle Jurassic": Late and Middle Jurassic), and the unit's range is from
+the oldest base to the youngest top. A unit with no `Age` whose symbol
+begins with age letters has the links of their periods, all `close`, with a
+`Method` that says so (`age letter of the unit's symbol ('K' → Cretaceous,
+66.0–143.1 Ma)`; §8.4). ICS links use
 `http://resource.geosciml.org/classifier/ics/ischart/<Name>` URIs, emitted only
 for intervals in Macrostrat's international timescales, with Early/Late
 translated to the chart's Lower/Upper (`LowerCretaceous`), and only after the
@@ -584,7 +589,24 @@ map.
 
 ### 8.4 Ages
 
-`Age` is the printed text. Normalised ages are links: Macrostrat interval IDs
+`Age` is the printed text, and only the age: "middle Miocene" for a member
+under the heading "Timber Mountain Tuff (middle Miocene)", "PALEOZOIC" under
+"PALEOZOIC SEDIMENTARY ROCKS". The age beside the unit itself comes first. A
+heading that is an age holds until the next heading, a formation's or
+group's for its own members and parts. An age from a heading or a bracket is
+not given to a unit whose symbol's letters can't have it (Jurassic on `TRt`):
+`Age` is then null.
+
+**Age letters.** By custom a map symbol begins with its unit's age: `Kmv`
+is Cretaceous, `QTg` Quaternary and Tertiary. For a unit with no printed age
+the release links the periods its letters stand for. What a letter stands
+for is taken from the map itself, from its units with a printed age: `P` has
+been the Permian, the Pennsylvanian, the Pleistocene and the Proterozoic,
+`C` the Carboniferous and the Cambrian. A letter with several uses that the
+map doesn't settle gives no link. Letters give a period, never an epoch, and
+`Age` stays null: the map doesn't print it.
+
+Normalised ages are links: Macrostrat interval IDs
 (with Macrostrat's numeric bounds in Ma) and ICS chart URIs. Old terms are
 mapped explicitly when linking (e.g. `Lower X` → Early X; `Algonkian`,
 `Late Proterozoic` → Neoproterozoic is close, not exact), and the

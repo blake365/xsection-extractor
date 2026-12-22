@@ -28,9 +28,8 @@ from shapely.ops import unary_union
 
 from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
-from . import geology, review
+from . import ages, geology, review
 from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image
-from .units import OLD_AGE_NAMES
 
 SPEC_VERSION = "xsection/1.0-draft"
 RELEASE_DIR = HOME / "release"
@@ -167,36 +166,27 @@ class Linker:
     def _interval_parts(self, age: str):
         """Each age term in the printed age, with the Macrostrat interval it maps to
         and whether the mapping is exact or close (SPEC §8.4)."""
-        for part in re.split(r"\band\b|\bto\b|,|/", age.replace("?", "")):
-            p = part.strip()
-            if not p:
-                continue
-            q = re.sub(r"(?i)^lower\b", "Early", p)
-            q = re.sub(r"(?i)^upper\b", "Late", q)
-            q = re.sub(r"(?i)^(early|middle|late|latest|earliest)\b", lambda m: m[1].capitalize(), q)
-            q = q.replace("Latest ", "Late ").replace("Earliest ", "Early ")
-            q = OLD_AGE_NAMES.get(q, q)
-            hit = self.intervals.get(q)
-            if hit is None and q.split():
-                hit = self.intervals.get(q.split()[-1])
-            if hit:
-                exact = hit["name"].lower() == p.lower()
-                yield p, hit, "exact" if exact else "close"
+        for printed, name in ages.intervals(age, self.intervals):
+            yield f"age text match ('{printed}'", self.intervals[name], "exact" if name.lower() == printed.lower() else "close"
 
-    def __call__(self, name: str | None, age: str | None) -> list[dict]:
+    def __call__(self, name: str | None, age: str | None, letters: list[tuple[str, str]] = ()) -> list[dict]:
+        """A unit's links, by its name and its age as printed; with no age
+        printed, by its symbol's age letters (`ages.by_letters`)."""
         links = []
-        for printed, it, rel in self._interval_parts(age or ""):
+        by_letter = [(f"age letter of the unit's symbol ('{k}'", self.intervals[n], "close") for k, n in letters
+                     if not age and n in self.intervals]
+        for how, it, rel in by_letter or self._interval_parts(age or ""):
             links.append({"Scheme": "macrostrat:interval", "Identifier": str(it["int_id"]),
                           "URI": f"https://macrostrat.org/api/v2/defs/intervals?int_id={it['int_id']}",
-                          "Relation": rel, "Method": f"age text match ('{printed}' → {it['name']}, "
-                                                     f"{it['t_age']}–{it['b_age']} Ma)", "_src": "macrostrat"})
+                          "Relation": rel, "Method": f"{how} → {it['name']}, {it['t_age']}–{it['b_age']} Ma)",
+                          "_src": "macrostrat"})
             if "international" in str(it.get("timescales")):
                 uri = self._ics_uri(it["name"])
                 if uri:
                     links.append({"Scheme": "ics", "Identifier": uri.rsplit("/", 1)[1], "URI": uri,
-                                  "Relation": rel, "Method": f"age text match via Macrostrat ({it['name']})",
+                                  "Relation": rel, "Method": f"{how.split(' (')[0]} via Macrostrat ({it['name']})",
                                   "_src": "ics"})
-        info = self.units(name, age)
+        info = self.units(name, None)
         if info.get("macrostrat"):
             for sid in info["macrostrat"]["strat_name_ids"]:
                 links.append({"Scheme": "macrostrat:strat_name", "Identifier": str(sid),
@@ -445,6 +435,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
             src = u.get("legend_source") or ""
             units.setdefault(sym, u | {"legend_reader": src if src.startswith("vision:") or src == "reviewer"
                                        else s["legend_reader"]})
+    means = ages.meanings(list({e["symbol"]: e for s in models for e in s["rec"].get("legend") or []}.values()))
     map_unit: dict[str, str] = {}
     used_ids: set[str] = set()
     for sym in units:
@@ -481,7 +472,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
                     "GeoMaterialConfidence": None,
                     "LegendReader": u["legend_reader"] if u.get("name") or u.get("legend_source") == "reviewer"
                     else None})
-        for ln in linker(name, age):
+        for ln in linker(name, age, ages.by_letters(sym, means)):
             sources_used.add(ln["_src"])
             links.append({"MapUnit": map_unit[sym]} | {k: v for k, v in ln.items() if k != "_src"})
     for j, (rgb, mu) in enumerate(unidentified.items(), start=len(dmu) + 1):

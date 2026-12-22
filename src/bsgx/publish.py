@@ -25,6 +25,7 @@ import numpy as np
 import pymupdf
 from shapely.geometry import LineString, Polygon
 
+from . import ages
 from .config import HOME
 from .georef import PageToLonLat, to_nad83
 from .section import axis_from_dict
@@ -98,6 +99,7 @@ def _polygons(rec: dict, links) -> tuple[list, list]:
     Polygons the legend couldn't name keep a placeholder unit per fill colour.
     """
     named = rec.get("units") or {}
+    means = ages.meanings(rec.get("legend") or [])
     units: dict[str, dict] = {}
     placeholders: dict[tuple, str] = {}
     out = []
@@ -110,7 +112,7 @@ def _polygons(rec: dict, links) -> tuple[list, list]:
                 e = named[sym]
                 units[uid] = {"id": uid, "symbol": sym, "fill": _hex(e["fill"] or rgb), "name": e["name"],
                               "age": e["age"], "description": (e["description"] or "")[:600] or None,
-                              **links(e["name"], e["age"])}
+                              **links(e["name"], e["age"], ages.by_letters(sym, means))}
         else:
             uid = placeholders.setdefault(rgb, f"u{len(placeholders) + 1}")
             units.setdefault(uid, {"id": uid, "symbol": None, "fill": _hex(rgb), "name": None, "age": None,
@@ -160,10 +162,14 @@ class UnitLinks:
         for it in sorted(data, key=lambda x: "international" not in str(x.get("timescales"))):
             self.intervals.setdefault(it["name"], (float(it["t_age"]), float(it["b_age"])))
 
-    def __call__(self, name: str | None, age: str | None) -> dict:
-        from .units import age_range, base_name
-        rng = age_range(age, self.intervals)
-        out = {"age_ma": {"top": rng[0], "base": rng[1], "source": "Macrostrat intervals"} if rng else None,
+    def __call__(self, name: str | None, age: str | None, letters: list[tuple[str, str]] = ()) -> dict:
+        """A unit's age in years by its age as printed, or by its symbol's
+        age letters where none is (`ages.by_letters`), and its name's links."""
+        from .units import base_name
+        said = [self.intervals[n] for _, n in (letters if not age else ages.intervals(age, self.intervals))
+                if n in self.intervals]
+        out = {"age_ma": {"top": min(t for t, _ in said), "base": max(b for _, b in said),
+                          "source": "Macrostrat intervals" + ("" if age else ", by the symbol's age letters")} if said else None,
                "macrostrat": None, "geolex": None}
         base = base_name(name)
         if not base:

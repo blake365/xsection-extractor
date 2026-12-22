@@ -29,7 +29,7 @@ import cv2
 import httpx
 import numpy as np
 
-from . import caches
+from . import ages, caches
 from .config import CACHE_DIR
 
 BACKEND = os.environ.get("BSGX_VISION", "claude-cli")
@@ -527,7 +527,7 @@ def legend_entries(img: np.ndarray, dpi: int = 200) -> list[dict] | None:
                             "fill": b["fill"], "source": "vision"})
     seen: dict[str, dict] = {}
     for e in entries:
-        seen.setdefault(e["symbol"], e)
+        seen.setdefault(e["symbol"], ages.settled(e))
     return list(seen.values())
 
 
@@ -539,8 +539,8 @@ def dmu_entries(img: np.ndarray) -> list[dict] | None:
     got = ask_image(_png(img), DMU)
     if not isinstance(got, list):
         return []
-    return [{"symbol": symbol(g["symbol"]), "name": g.get("name") or None, "age": g.get("age") or None,
-             "description": None, "fill": None}
+    return [ages.settled({"symbol": symbol(g["symbol"]), "name": g.get("name") or None, "age": g.get("age") or None,
+                          "description": None, "fill": None})
             for g in got if isinstance(g, dict) and g.get("symbol") and g.get("name")]
 
 
