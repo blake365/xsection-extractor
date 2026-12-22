@@ -2468,3 +2468,39 @@ vision calls; no recheck split between the two. In place of step 3 above.
   with a profile has ground missing.
 - games-1's run has the code from before this: the maps whose logs say "3DEP
   batch failed" are to be run again once it is taken.
+
+### 2026-12-22 (overnight): five northern states run, all 40 maps
+
+Blake, 2026-12-21: "I'd like to add some more states across the north. So
+Michigan, Illinois, Ohio, etc.", then "Run unattended overnight". Wisconsin,
+Michigan, Illinois, Indiana and Ohio, on the Mac while games-1 had its full
+run, the pipeline as at 56f123d, nothing changed. Only USGS maps with a
+listed plate; the state surveys' licences are not checked.
+
+| | Maps | Records | Pass | Review | Fail | No line |
+|---|---|---|---|---|---|---|
+| Wisconsin (`states/WI.md`) | 10 | 20 | 1 | 10 | 6 | 3 |
+| Michigan (`states/MI.md`) | 18 | 60 | 2 | 14 | 24 | 20 |
+| Illinois (`states/IL.md`) | 2 | 3 | 0 | 0 | 1 | 2 |
+| Indiana (`states/IN.md`) | 8 | 11 | 1 | 9 | 1 | 0 |
+| Ohio (`states/OH.md`) | 2 | 6 | 0 | 5 | 1 | 0 |
+| **All five** | **40** | **100** | **4** | **38** | **33** | **25** |
+
+- **There is little more of the USGS's here**: 73 of the five states' 498
+  maps with sections are its, 40 had a plate to add and none is left. The
+  other 416 are the state surveys', 202 of them Illinois's.
+- **Indiana's lines are right and its geology is not**: ten of eleven coal
+  sections fit within 50 m along at 4 to 23 ft, and are line drawings on
+  white or yellow sheets, one name over all of them or none.
+- **Two of the four passes are wrong on their geology**: C-17 A (Indiana), all
+  of it named for a till whose legend box is white, and WSP 1878 C
+  (Wisconsin), 83% of it named for one of three formations.
+- **Seen and not fixed**: words over the ground taken
+  for ground (PP 511, 513, 769, 788, OF-73-280); legends read in part; the
+  wrong one of two disagreeing height scales used (PP 511 F, 1,000 ft low,
+  otherwise r 0.986); a detail map laid on the quadrangle's bounds (B 1044, six
+  sections); a scale bar for the sections not read (PP 218); sections named
+  by places (PP 1691, WSP 1779-U).
+- Cost: 142 files, 1.1 GB, 4.3 hours, 4,312 vision readings (about $69 at the
+  API's price). `state.py` counts every call made on the machine while it
+  ran, another job's too; the figure here is from each map's `caches.json`.

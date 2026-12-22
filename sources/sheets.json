@@ -8635,5 +8635,554 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Minnesota, newest first (2026-12-20). Pubs Warehouse plates, all 11 PDFs as listed (plate-01.pdf 19 x 16 in; plate-02.pdf 25 x 20 in; plate-03.pdf 47 x 38 in; plate-04.pdf 23 x 30 in; plate-05.pdf 16 x 10 in; plate-06.pdf 26 x 10 in; plate-07.pdf 39 x 23 in; plate-08.pdf 38 x 22 in; plate-09.pdf 26 x 12 in; plate-10.pdf 26 x 12 in; plate-11.pdf 26 x 12 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 112084,
+  "label": "USGS SIM-2869, Bedrock geologic map of the Port Wing, Solon Springs, and parts of the Duluth an (2006)",
+  "url": "https://pubs.usgs.gov/sim/2869/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2869/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wisconsin, newest first (2026-12-21). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 54 x 59 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 13694,
+  "label": "USGS OF-82-301, Preliminary surficial geologic map of the Iron River 1 degree X 2 degree quadran (1982)",
+  "url": "https://pubs.usgs.gov/of/1982/0301/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1982/0301/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wisconsin, newest first (2026-12-21). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 29 x 36 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 25499,
+  "label": "USGS WSP 2047, Geology and ground water in Door County, Wisconsin, with emphasis on contaminati (1978)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/2047/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/2047/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/2047/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/2047/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/2047/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/2047/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wisconsin, newest first (2026-12-21). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 27 x 31 in; plate-2.pdf 27 x 31 in; plate-3.pdf 23 x 27 in; plate-4.pdf 27 x 31 in; plate-5.pdf 27 x 31 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4960,
+  "label": "USGS PP 633, Geology of the Florence area, Wisconsin and Michigan (1971)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0633/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0633/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0633/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0633/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0633/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0633/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0633/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0633/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0633/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wisconsin, newest first (2026-12-21). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 39 x 27 in; plate-2.pdf 42 x 28 in; plate-3.pdf 18 x 20 in; plate-4.pdf 15 x 10 in; plate-5.pdf 12 x 11 in; plate-6.pdf 36 x 36 in; plate-7.pdf 38 x 28 in; plate-8.pdf 37 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 25096,
+  "label": "USGS WSP 1878, Water resources of Racine and Kenosha Counties, southeastern Wisconsin (1970)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1878/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1878/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1878/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1878/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1878/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wisconsin, newest first (2026-12-21). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 33 x 16 in; plate-2.pdf 36 x 18 in; plate-3.pdf 21 x 16 in; plate-4.pdf 18 x 16 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4531,
+  "label": "USGS PP 513, Geology of the Menominee iron-bearing district, Dickinson County, Michigan and F (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0513/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0513/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0513/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0513/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0513/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wisconsin, newest first (2026-12-21). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 27 x 32 in; plate-2.pdf 28 x 34 in; plate-3.pdf 26 x 30 in; plate-4.pdf 26 x 11 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24968,
+  "label": "USGS WSP 1779-U, Geology and ground-water resources of Dane County, Wisconsin (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1779u/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1779u/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1779u/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1779u/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1779u/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1779u/plate-6.pdf",
+   "https://pubs.usgs.gov/wsp/1779u/plate-7.pdf",
+   "https://pubs.usgs.gov/wsp/1779u/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1779u/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wisconsin, newest first (2026-12-21). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 23 x 19 in; plate-2.pdf 16 x 12 in; plate-3.pdf 16 x 12 in; plate-4.pdf 27 x 15 in; plate-5.pdf 24 x 19 in; plate-6.pdf 24 x 19 in; plate-7.pdf 26 x 20 in; plate-8.pdf 18 x 14 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 24983,
+  "label": "USGS WSP 1796, Geology and water resources of Portage County, Wisconsin (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1796/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1796/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1796/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wisconsin, newest first (2026-12-21). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 34 x 42 in; plate-2.pdf 34 x 32 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 7965,
+  "label": "USGS OF-59-99, Geology of the southern part of the Menominee district, Michigan and Wisconsin (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1959/0099/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1959/0099/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1959/0099/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1959/0099/plate-17.pdf",
+   "https://pubs.usgs.gov/of/1959/0099/plate-27.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1959/0099/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wisconsin, newest first (2026-12-21). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 14 x 12 in; plate-2.pdf 53 x 21 in; plate-3.pdf 18 x 10 in; plate-17.pdf 18 x 10 in; plate-27.pdf 37 x 27 in). 1:20,000."
+ },
+ {
+  "ngmdb_id": 24376,
+  "label": "USGS WSP 1421, Geology and ground-water resources of Outagamie County, Wisconsin (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1421/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1421/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1421/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1421/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1421/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1421/plate-6.pdf",
+   "https://pubs.usgs.gov/wsp/1421/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1421/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Wisconsin, newest first (2026-12-21). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 27 x 20 in; plate-2.pdf 27 x 20 in; plate-3.pdf 24 x 18 in; plate-4.pdf 27 x 20 in; plate-5.pdf 27 x 20 in; plate-6.pdf 17 x 13 in; plate-7.pdf 15 x 8 in). 1:86,500."
+ },
+ {
+  "ngmdb_id": 106755,
+  "label": "USGS SIM-3383, Surficial geologic map of Berrien County, Michigan, and the adjacent offshore ar (2017)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3383/sim3383_mapsheet1.pdf",
+   "https://pubs.usgs.gov/sim/3383/sim3383_mapsheet2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/3383/sim3383.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-21). Pubs Warehouse plates, all 2 PDFs as listed (sim3383_mapsheet1.pdf 42 x 58 in; sim3383_mapsheet2.pdf 58 x 42 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 42274,
+  "label": "USGS I-2696, Geologic map of the Keweenaw Peninsula and adjacent area, Michigan (2001)",
+  "url": "https://pubs.usgs.gov/imap/2696/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2696/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-21). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 56 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 15105,
+  "label": "USGS OF-75-152, Keweenawan geology of the North Ironwood, Ironwood, and Little Girl Point quadra (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1975/0152/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1975/0152/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1975/0152/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1975/0152/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1975/0152/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-21). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 15 x 32 in; plate-2.pdf 16 x 32 in; plate-3.pdf 16 x 33 in; plate-4.pdf 35 x 32 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 5039,
+  "label": "USGS PP 769, Bedrock geology and ore deposits of the Palmer quadrangle, Marquette County, Mic (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0769/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0769/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0769/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0769/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0769/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0769/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0769/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0769/plate-8.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-21). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 28 x 38 in; plate-2.pdf 15 x 20 in; plate-3.pdf 20 x 11 in; plate-4.pdf 26 x 17 in; plate-5.pdf 34 x 32 in; plate-6.pdf 35 x 25 in; plate-7.pdf 25 x 11 in; plate-8.pdf 35 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5047,
+  "label": "USGS PP 788, Geology of the Negaunee quadrangle, Marquette County, Michigan (1974)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0788/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0788/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0788/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0788/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0788/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-21). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 29 x 30 in; plate-2.pdf 38 x 15 in; plate-3.pdf 31 x 16 in; plate-4.pdf 27 x 23 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 8796,
+  "label": "USGS OF-73-280, Geologic map of the Marenisco and Wakefield NE quadrangles, Gogebic County, Mich (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1973/0280/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1973/0280/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1973/0280/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1973/0280/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-21). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 42 x 34 in; plate-2.pdf 33 x 11 in; plate-3.pdf 18 x 23 in; plate-4.pdf 13 x 22 in). 1:20,000."
+ },
+ {
+  "ngmdb_id": 8365,
+  "label": "USGS OF-69-135, Preliminary report on the geology and copper deposits of the Matchwood quadrangl (1969)",
+  "url": "https://pubs.usgs.gov/of/1969/0135/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1969/0135/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-21). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 17 x 22 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4394,
+  "label": "USGS PP 397, Geology of the Marquette and Sands quadrangles, Marquette County, Michigan (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0397/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0397/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0397/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0397/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0397/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0397/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0397/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0397/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0397/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-21). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 28 x 30 in; plate-2.pdf 23 x 31 in; plate-3.pdf 20 x 18 in; plate-4.pdf 40 x 33 in; plate-5.pdf 16 x 14 in; plate-6.pdf 24 x 16 in; plate-7.pdf 13 x 22 in; plate-8.pdf 27 x 10 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4619,
+  "label": "USGS PP 570, Geology and ore deposits of the Iron River-Crystal Falls district, Iron County,  (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0570/plate-1_east.pdf",
+   "https://pubs.usgs.gov/pp/0570/plate-1_west.pdf",
+   "https://pubs.usgs.gov/pp/0570/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0570/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0570/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0570/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-21). Pubs Warehouse plates, all 5 PDFs as listed (plate-1_east.pdf 40 x 42 in; plate-1_west.pdf 34 x 32 in; plate-2.pdf 20 x 16 in; plate-3.pdf 26 x 38 in; plate-4.pdf 22 x 26 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4293,
+  "label": "USGS PP 310, Geology of central Dickinson County, Michigan (1961)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0310/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-02_east.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-02_west.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0310/plate-13.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0310/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-21). Pubs Warehouse plates, all 14 PDFs as listed (plate-01.pdf 14 x 12 in; plate-02_east.pdf 40 x 40 in; plate-02_west.pdf 37 x 43 in; plate-03.pdf 23 x 17 in; plate-04.pdf 45 x 30 in; plate-05.pdf 25 x 18 in; plate-06.pdf 11 x 10 in; plate-07.pdf 21 x 13 in; plate-08.pdf 26 x 42 in; plate-09.pdf 33 x 14 in; plate-10.pdf 18 x 13 in; plate-11.pdf 32 x 15 in; plate-12.pdf 32 x 13 in; plate-13.pdf 21 x 21 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20736,
+  "label": "USGS Bulletin 1077, Geology of the Lake Mary quadrangle, Iron County, Michigan (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1077/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1077/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1077/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1077/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1077/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/1077/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/1077/plate-7.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-22). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 21 x 27 in; plate-2.pdf 31 x 30 in; plate-3.pdf 39 x 34 in; plate-4.pdf 12 x 24 in; plate-5.pdf 26 x 27 in; plate-6.pdf 26 x 28 in; plate-7.pdf 11 x 25 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20610,
+  "label": "USGS Bulletin 1030-F, Geology and monazite content of the Goodrich quartzite, Palmer area, Marquette C (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1030f/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/1030f/plate-10.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1030f/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-22). Pubs Warehouse plates, all 2 PDFs as listed (plate-09.pdf 18 x 8 in; plate-10.pdf 12 x 8 in). 1:15,840."
+ },
+ {
+  "ngmdb_id": 20645,
+  "label": "USGS Bulletin 1044, Geology of the Kiernan quadrangle, Iron County, Michigan (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1044/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1044/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1044/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1044/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1044/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1044/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-22). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 24 x 29 in; plate-2.pdf 30 x 38 in; plate-3.pdf 23 x 18 in; plate-4.pdf 11 x 14 in; plate-5.pdf 17 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2857,
+  "label": "USGS MF-43, Geologic map of the Chassell quadrangle, Michigan (1956)",
+  "url": "https://pubs.usgs.gov/mf/0043/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 22 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2897,
+  "label": "USGS MF-46, Geologic map of the Hancock quadrangle, Michigan (1956)",
+  "url": "https://pubs.usgs.gov/mf/0046/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 23 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2908,
+  "label": "USGS MF-47, Geologic map of the Laurium quadrangle, Michigan (1956)",
+  "url": "https://pubs.usgs.gov/mf/0047/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 22 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2919,
+  "label": "USGS MF-48, Geologic map of the South Range quadrangle, Michigan (1956)",
+  "url": "https://pubs.usgs.gov/mf/0048/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 22 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2468,
+  "label": "USGS Folio 62, Menominee special folio, Michigan (1900)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/062/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/062/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/062/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Michigan, newest first (2026-12-22). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-structure.pdf 23 x 36 in; quad-topography.pdf 23 x 36 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20830,
+  "label": "USGS Bulletin 1123-A, Geology of the Dubuque South quadrangle, Iowa - Illinois (1960)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1123a/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1123a/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/1123a/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/1123a/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/1123a/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/1123a/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/1123a/plate-07.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1123a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Illinois, newest first (2026-12-22). Pubs Warehouse plates, all 7 PDFs as listed (plate-01.pdf 22 x 25 in; plate-02.pdf 13 x 14 in; plate-03.pdf 8 x 21 in; plate-04.pdf 12 x 10 in; plate-05.pdf 15 x 12 in; plate-06.pdf 17 x 14 in; plate-07.pdf 22 x 16 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4208,
+  "label": "USGS PP 218, Geology and mineral resources of the Hardin and Brussels quadrangles (in Illinoi (1952)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0218/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0218/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0218/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0218/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0218/plate-5.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Illinois, newest first (2026-12-22). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 18 x 12 in; plate-2.pdf 19 x 12 in; plate-3.pdf 19 x 16 in; plate-4.pdf 20 x 30 in; plate-5.pdf 15 x 30 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 19601,
+  "label": "USGS C-44, Geology and coal deposits of the Terre Haute and Dennison quadrangles, Vigo Coun (1961)",
+  "url": "https://pubs.usgs.gov/coal/044/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/044/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Indiana, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 69 x 47 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19598,
+  "label": "USGS C-41, Geology and coal deposits of the Switz City quadrangle, Greene County, Indiana (1960)",
+  "url": "https://pubs.usgs.gov/coal/041/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/041/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Indiana, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 58 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19581,
+  "label": "USGS C-28, Geology and coal deposits of the Coal City quadrangle, Greene, Clay, and Owen co (1959)",
+  "url": "https://pubs.usgs.gov/coal/028/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/028/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Indiana, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 58 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19580,
+  "label": "USGS C-27, Geology and coal deposits of the Seelyville quadrangle, Vigo County, Indiana (1958)",
+  "url": "https://pubs.usgs.gov/coal/027/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/027/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Indiana, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 58 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19564,
+  "label": "USGS C-11, Geology and coal deposits of the Dugger quadrangle, Sullivan County, Indiana (1954)",
+  "url": "https://pubs.usgs.gov/coal/011/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Indiana, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 53 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19569,
+  "label": "USGS C-16, Geology and coal deposits of the Hymera quadrangle, Sullivan County, Indiana (1954)",
+  "url": "https://pubs.usgs.gov/coal/016/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Indiana, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 54 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19570,
+  "label": "USGS C-17, Geology and coal deposits of the Shelburn quadrangle, Sullivan County, Indiana (1954)",
+  "url": "https://pubs.usgs.gov/coal/017/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Indiana, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 54 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19562,
+  "label": "USGS C-9, Geology and coal deposits of the Linton quadrangle Greene and Sullivan Counties, (1951)",
+  "url": "https://pubs.usgs.gov/coal/009/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Indiana, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 54 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 87492,
+  "label": "USGS PP 1691, Geology of the Chesapeake and Ohio Canal National Historical Park and Potomac Ri (2008)",
+  "url": "https://pubs.usgs.gov/pp/1691/C&O_Plate1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ohio, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (C&O_Plate1.pdf 60 x 43 in). 1:110,000."
+ },
+ {
+  "ngmdb_id": 4529,
+  "label": "USGS PP 511, Geology and ground-water resources of Portage County, Ohio (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0511/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0511/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0511/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0511/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0511/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0511/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Ohio, newest first (2026-12-22). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 42 x 34 in; plate-2.pdf 23 x 31 in; plate-3.pdf 45 x 35 in; plate-4.pdf 27 x 30 in; plate-5.pdf 27 x 30 in). 1:62,500."
  }
 ]
