@@ -878,6 +878,15 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     labels of another unit printed in it is undivided, whatever their colours
     (WSP 969 A, WSP 1771 A).
 
+    And a Quaternary unit's labels name no rock THICK_COVER_IN thick or more
+    where all of them stand beside it or at its top (OVER_COVER_IN), the land
+    surface: they are its cover's, too thin to be a region. Of the 60 largest
+    such regions looked at, a section each (2026-12-22), some 40 were named
+    wrong, and each of the ten with the label printed well down in the bed
+    was named right. A bed in the unit's own colour is still its, unless
+    another label by it has the colour as nearly (C-141 A's Qas and Kh), and so
+    is one that lies under other beds (PP 1050 D's Qao).
+
     `unlisted` are labels as (Point, text) of units the legend lacks. They name
     nothing, but a region is theirs as it would be a listed unit's, and is left
     without a name: Bulletin 1137 B's Navajo sandstone, labelled Jn three times
@@ -974,6 +983,20 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
                     hits[i] = []
                 if not hits[i]:
                     unlabelled.add(i)
+    # A Quaternary deposit's label over thick rock is its cover's, too thin to be a region
+    for i, (r, h) in enumerate(zip(regions, hits)):
+        cover = {sym for _, sym in h if sym[0] == "Q" and sym[:2] != "QT"}
+        if not cover:
+            continue
+        deep = {sym for pt, sym in h if sym in cover and (_depth_in(pt, r["geom"])[0] > OVER_COVER_IN or
+                                                          owner(pt) == i and _buried(i, regions, tree))}
+        if coloured and not r.get("paper"):
+            d = {sym: float(np.linalg.norm(labs[i] - l)) for sym, l in swatch.items()}
+            rock = min((d[sym] for _, sym in h if sym in d and sym not in cover), default=np.inf)
+            deep |= {sym for sym in cover if sym in d and d[sym] < rock and
+                     (d[sym] < LEGEND_DELTA_E or d[sym] == min(d.values()) < 2 * LEGEND_DELTA_E)}
+        hits[i] = [(pt, sym) for pt, sym in h
+                   if sym not in cover - deep or _depth_in(pt, r["geom"])[1] <= THICK_COVER_IN]
     out = []
     for i, (r, h) in enumerate(zip(regions, hits)):
         if not h:
@@ -1034,6 +1057,41 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
 
 
 OVER_IN, THICK_IN = 0.08, 0.4     # a label this near the land surface over rock this thick stands on it, not in the rock
+
+
+OVER_COVER_IN, THICK_COVER_IN = 0.12, 0.2     # the same of a Quaternary deposit's label, over rock
+
+
+def _depth_in(pt, geom) -> tuple[float, float]:
+    """How far below a region's top a label is (0 for one beside it), and how
+    thick the region is there or on the average, the more of the two, in inches."""
+    x0, y0, x1, y1 = geom.bounds
+    mean = _mean_thickness(geom)
+    cut = LineString([(pt.x, y0 - 1), (pt.x, y1 + 1)]).intersection(geom)
+    if cut.is_empty:
+        return 0.0, mean
+    top, base = cut.bounds[1], cut.bounds[3]
+    return (min(pt.y, base) - top) / 72, max((base - top) / 72, mean)
+
+
+def _mean_thickness(geom) -> float:
+    x0, _, x1, _ = geom.bounds
+    return geom.area / max(x1 - x0, 1e-6) / 72
+
+
+def _buried(i: int, regions: list[dict], tree) -> bool:
+    """Whether region `i` lies under other beds, not a cover's thin ones, along
+    most of its length: its top is a contact and not the land surface."""
+    geom = regions[i]["geom"]
+    x0, y0, x1, y1 = geom.bounds
+    under = []
+    for x in np.linspace(x0, x1, 14)[1:-1]:
+        cut = LineString([(x, y0 - 1), (x, y1 + 1)]).intersection(geom)
+        if not cut.is_empty:
+            over = tree.query(LineString([(x, cut.bounds[1] - 6), (x, cut.bounds[1] - 2)]), predicate="intersects")
+            under.append(any(j != i and not regions[j]["geom"].covers(geom) and
+                             _mean_thickness(regions[j]["geom"]) > OVER_COVER_IN for j in over))
+    return bool(under) and float(np.mean(under)) > 0.5
 
 
 def _over_surface(pt, geom) -> bool:
