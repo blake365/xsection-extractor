@@ -176,6 +176,15 @@
   colour". On coloured scans it was half of what the colour check flagged.
   Nor is a blank polygon evidence against its name: pale scanned fills
   read as paper (flagging them took 16 passes, tried and undone).
+- Paper is not white. On 333 of 1,214 scanned sections the sheet is cream,
+  tan, green or grey, and its colour is some unit's swatch. Measure it: the
+  commonest colour above the land surface, not the median, which takes in a
+  map or another drawing standing there. A name given to paper by its colour
+  was wrong every time looked at (20 of 20).
+  A label printed by blank sheet is no better evidence on a coloured
+  section: 22 of 38 passes that were over 40% paper named by a label were
+  passes on blank sheet. The unit's swatch tells it (a unit printed in a
+  colour is not the sheet), except where the swatch is pale itself.
 - Line drawings whose contacts are dashed or dotted (approximate,
   hypothetical below the surface) come out undivided: the regions are cut
   along unbroken lines and leak through the gaps. 119 records are over 20%

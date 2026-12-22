@@ -2339,6 +2339,39 @@ calls.**
   states (Utah to Minnesota): 940 records, 110 pass. FAILED_SECTIONS.md's
   counts and table brought up to date (a row for each state now).
 
+### 2026-12-21 (later): item 8, labels against colour on scans: tried, paused, not committed
+
+Blake: "ok lets go ahead with 8"; paused the same day, a second recheck
+being long. The rule is in the working tree (`regions.label_regions`).
+**The database's records of 197 maps are from the trial, with its two
+faults (below): no release or publish from them until the recheck.**
+
+- **Measured first.** The test vector plates use would touch 326 of 869
+  coloured scanned sections. 40 of the polygons it flags, on 25 maps,
+  looked at on their sheets: the label wrong on about 36 (a thin cover's
+  Qal on the bedrock, a dike's label on its host, a label on blank paper),
+  the unit whose swatch matches right on about 15.
+- **So the rule on scans**: such a label is dropped, and the swatch does
+  not name the region; it takes another label, or the name of a labelled
+  region of its colour, or none.
+- **Trial recheck** (core set and the maps touched, 197 maps, 65 min): 23
+  sections review to pass, no status worse; 20 others' geology goes to
+  fail, their names dropped. Of 28 renamed polygons in the new passes, 24
+  are right.
+- **Two faults.** Blank paper under a drawing loses one wrong label and
+  takes another (Bulletins 723 B, 1147-F E and 1087-H A pass falsely):
+  `undrawn` knows only white paper, and these sheets are cream, tan or
+  green. And a constant of the trial's shadowed `PAPER_L`, so grey regions
+  were left out of 15 sections; renamed since, not rechecked.
+- **Next**: measure a section's paper from the blank strip above its land
+  surface (`paper.py`, `paper2.py`: 2 workers, about 25 min); a region of
+  that colour takes no name from colour nor a second label, and `undrawn`
+  knows it as paper; recheck the same maps (`ids.txt` and the core set:
+  about 65 min at 14 GB, 95 at `--memory 8`); look at the new passes again
+  (`compare.py`, `draw2.py`). The scripts, the pictures and the records as
+  they were before (PP 416's excepted) are in
+  `~/bsg-cross/cache/recheck/20261221-150238/item8/`.
+
 ### 2026-12-21 (evening): games-1 draws as the Mac does; whole checks still differ
 
 Blake: get games-1 to take some of the rechecks. Step 1 of four, the drawing.
@@ -2447,3 +2480,60 @@ vision calls; no recheck split between the two. In place of step 3 above.
   still the item 8 trial's for 197 maps until it is taken.
 - What a session needs to finish it, and notes on the machine, are in
   `~/bsg-cross/notes/games-1/README.md`, outside the repository.
+
+### 2026-12-21 (night): item 8 taken up again: the sheet's own colour; tried on 57 maps, not rechecked, on a branch (`item-8-paper`)
+
+Blake: pick item 8 up again. Both faults of the trial are dealt with, and a
+third found on the way (`regions._paper`, `segment_image`, `label_regions`). The
+recheck waits for games-1's full run to be taken.
+
+- **The sheet's colour is measured**: the commonest colour of the picture
+  above a section's land surface, on 1,214 of 1,216 scanned sections. The
+  median of all of it, and of a strip just above the land, were tried too:
+  they differ by over 3 on 22 sections, where another drawing or the map
+  stands above the land (PP 349-C R, PP 292 A). Bulletin 854 A's is still
+  wrong. On 333 of the sections the sheet is not the white `undrawn` knew.
+- **A region within 5 (CIELAB) of it is paper**, and takes no name from
+  colour, nor a second label once its own is dropped. Of the 20 largest
+  such names on 20 maps all 20 were wrong, most of them the blank sheet
+  under a drawing.
+- **On a coloured section no label names paper whose unit the legend prints
+  in colour** (10 or more from the sheet's colour): the label belongs to the
+  drawing, which stops above. Found by sorting by eye the 38 passes on
+  coloured sheets that were over 40% paper named by a label: **22 are blank
+  sheet and no pass** (PP 931 B and E, Bulletins 1131 B, 1181-L E, 1111-F D),
+  14 are units printed uncoloured or pale, 2 (I-330 A and B) can be read
+  either way. The largest such name on each of 40 maps: 3 right (WSP 1598
+  A's Te, I-2540-A D's fnd, Bulletin 1147-F E's Ts), 4 half right, 33 wrong.
+  Not on line drawings, where the names are mostly right.
+- **`undrawn` knows it**, with ink up to 0.06 on a coloured section (0.04
+  before, still so on line drawings). The ink of blank sheet runs on from
+  0.001 to 0.059 with no clear gap above it.
+- **57 maps checked by hand** in a home of their own (317 sections; cached
+  readings; placement moved on none). Before item 8 to now: 15 review to
+  pass, 14 pass to review, 10 of those 14 by the rule for labels. One of the
+  15 is false (PP 516-D A, below).
+  Against the trial, 5 passes are reviews again: 723 B's kind of fault in
+  Bulletins 1087-H A and 1147-F E, PP 292 D, and PP 202 B and WSP 1598 D,
+  which passed before item 8 too, on blank sheet named Qg and Qcg. Bulletin
+  723 C is a new pass; 723 B passes again, now without its paper.
+- **What it removes was looked at**: 41 sections lose a polygon, 40 of them
+  blank sheet only. PP 415 C also loses a piece of 3% that may be valley fill.
+- **Of the 22 false passes**, 10 are reviews now, 4 pass on without their
+  blank sheet (I-2547 A, I-2201 A and B, I-2541 A), **6 still pass on it**
+  (PP 202 A and E, PP 516-D A, I-680 B, Bulletins 877 C and 944-C D), and PP
+  152 Q and R were not tried (20 minutes for the map). In the 6 the unit's
+  own swatch is within 9 of the sheet's colour, so nothing in the colours
+  tells it from blank sheet. None of the 16 others lost its pass.
+- **What the rule costs**: right names on units left uncoloured (the three
+  above), and regions that are part unit and part sheet (Bulletin 1111-F A's
+  pꞒn, a brick pattern over blank sheet, 35%: pass to review).
+- **Next**: when the full run is taken, `tools/games.py recheck --core --ids`
+  with `item8/paper_ids.txt` (276 maps with the core set, two fifths of a full
+  run by time); `item8/compare.py` and a look at the new passes; then commit
+  on `main`. The ink limit can also move sections on some 190 more maps with
+  white sheets, which only a full recheck covers.
+- While trying it, 29 records of ten maps were deleted from `out/` by checks
+  run in a copy of the database (LESSONS.md, "Speed", has the warning). They
+  were made again with the code that made them: the same status and fit in
+  all 29, the same 570 polygons and names on the eight maps of the trial.
