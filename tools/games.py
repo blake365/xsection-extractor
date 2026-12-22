@@ -64,6 +64,10 @@ def there(cmd: str, rest: list[str]) -> None:
         print("yes" if last and _alive(last) else "no")
     elif cmd == "start":
         _merge_inputs(home / "bsgx.db", root / "mac.db", home)
+        os.environ["BSGX_HOME"] = str(home)
+        sys.path.insert(0, str(REPO / "src"))
+        from bsgx import dem
+        dem.index_cache()       # the ground the Mac has asked for, found by its points
         run = runs / time.strftime("%Y%m%d-%H%M%S")
         (home / "out").mkdir(exist_ok=True)
         shutil.copytree(home / "out", run / "out")

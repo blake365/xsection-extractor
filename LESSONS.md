@@ -827,6 +827,12 @@
   (`vision._shrink`): 280 missed on games-1 became 8. What is left between the
   machines is numpy's last digit (`lstsq`, `polyfit`, `@`, `exp`, `sin`), which
   no cache hides: compare rounded figures, and keep a map to one machine.
+- The same for any reply cached by its request: 3DEP's, by the points asked
+  for, whose last digit differs. games-1 asked again for ground the Mac had,
+  96% of 1,934 requests, and at 3DEP's 4 to 12 s a request (whatever its
+  size, and with no sign of a limit on us) was idle nine tenths of twelve
+  hours. A cached reply is found by its points now (`dem._known`). When a
+  machine is slow, see first whether it is working or waiting.
 - The same Tesseract, not only the same language file. 5.3.4 and 5.5.3 with
   one `eng.traineddata` read plates' small type so differently that 2,216
   words of 3,016 were not the same word in the same place, and a cached

@@ -2504,3 +2504,25 @@ listed plate; the state surveys' licences are not checked.
 - Cost: 142 files, 1.1 GB, 4.3 hours, 4,312 vision readings (about $69 at the
   API's price). `state.py` counts every call made on the machine while it
   ran, another job's too; the figure here is from each map's `caches.json`.
+
+### 2026-12-22 (morning): games-1's first full run stopped at 122 maps: it was waiting for ground the Mac already had
+
+Blake: "This rate is not really workable." Twelve hours in, 114 of 680.
+
+- **Not the machine**: the check running had computed for 10% of 45 s and
+  waited for 3DEP the rest. 3DEP took 4 to 12 s a request from both machines,
+  for 2 points as for 200, with 502s; its plain page took 0.25 s. No 429 and
+  no limit in its headers, and three requests at once took no longer than
+  one: slow for everyone, as far as can be told, not holding us back.
+- **1,859 of the 1,934 requests it had made were for points the Mac had asked
+  for**, the same to 1e-9 degrees, and the heights the same to the last digit:
+  the cache goes by the request's exact digits.
+- **Now a reply is found by its points** (`dem._known`): by their number and
+  ends to 1e-6 degrees, then taken only if every point is within 1e-8 (a
+  millimetre). On 1,500 replies with the points moved in the last digit and
+  the network shut: 1,496 found, every height the same, 4 not found (two lines
+  between the same ends); moved a metre, none. `games.py` writes the index for
+  what is cached before each run. On the Mac nothing changes: its own
+  requests are still found first, by their digits.
+- **The run is started again from this commit**, with the five new states'
+  maps, and with the memory 121 of the maps took there in place of the Mac's.

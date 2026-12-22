@@ -51,6 +51,12 @@ def get_json(c: httpx.Client, url: str, namespace: str, refresh: bool = False) -
     return data
 
 
+def form_path(url: str, form: dict, namespace: str) -> Path:
+    """Where the reply to a posted form is cached."""
+    key = hashlib.sha1((url + json.dumps(form, sort_keys=True)).encode()).hexdigest()[:20]
+    return CACHE_DIR / namespace / f"{key}.json"
+
+
 def post_form_json(c: httpx.Client, url: str, form: dict, namespace: str,
                    attempts: int = 4) -> dict:
     """POST a form and cache the JSON reply by request hash; retry 5xx and a
@@ -59,8 +65,7 @@ def post_form_json(c: httpx.Client, url: str, form: dict, namespace: str,
     3DEP's getSamples returns the odd 502 under load, and once reset the
     connection in the middle of a map's check (Folio 139), which lost the map.
     """
-    key = hashlib.sha1((url + json.dumps(form, sort_keys=True)).encode()).hexdigest()[:20]
-    path: Path = CACHE_DIR / namespace / f"{key}.json"
+    path = form_path(url, form, namespace)
     if path.exists():
         return json.loads(path.read_text())
     for attempt in range(attempts):
