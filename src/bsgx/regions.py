@@ -14,6 +14,7 @@ replaced, kept as that benchmark's baseline.
 
 import collections
 import heapq
+import re
 
 import cv2
 import numpy as np
@@ -42,6 +43,8 @@ PAPER_L = 200.0              # OpenCV Lab: a colourless region this light is pap
 UNDRAWN_INK = 0.04           # ink in a region of paper under which nothing is drawn in it (a line crossing it, its edges; a pattern is 0.10 or more)
 UNDRAWN_TOP = 0.05           # ... and the share of its width along which it may touch the land surface
 UNDRAWN_INK_COLOURED = 0.06  # ... on a coloured section, in the colour of its sheet: its edges, fringed by the tints above, are more of it
+UNDRAWN_INK_BARE = 0.10      # ... and with nothing printed in it that says it is rock (`below_drawing`)
+BARE_LABEL_IN = 0.15         # a label in it no further than this from a drawn region is that region's, on a leader or crowded out
 PAPER_DELTA_E = 5.0          # CIELAB: a region this near the colour of the blank sheet above its section is paper
 SKY_GAP_IN = 0.08            # that sheet is looked at from this far above the land surface (its line, thin deposits)
 SKY_BIN = 6                  # ... for its commonest colour, in steps of this much (OpenCV Lab)
@@ -698,6 +701,8 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
                             "paper": bool(on_paper[rid]), "on_tints": bool(tinted),
                             "undrawn": bool(at_bottom[rid] and not at_top[rid] and (blank[rid] or on_paper[rid])
                                             and inked[rid] < ink_limit[rid]),
+                            "undrawn_if_bare": bool(at_bottom[rid] and not at_top[rid] and on_paper[rid] and tinted
+                                                    and inked[rid] < UNDRAWN_INK_BARE),
                             "line_drawing": line_drawing})
     for r in out:
         r["_labels"] = labels
@@ -1068,6 +1073,38 @@ OVER_IN, THICK_IN = 0.08, 0.4     # a label this near the land surface over rock
 
 
 OVER_COVER_IN, THICK_COVER_IN = 0.12, 0.2     # the same of a Quaternary deposit's label, over rock
+
+
+ROCK_NAMED = re.compile(r"\b(rocks?|undivided|undifferentiated|formation|group|member|limestone|dolomite|shale|sandstone|"
+                        r"quartzite|conglomerate|siltstone|mudstone|granite|gneiss|schist|basalt|tuff|marble|slate)\b", re.I)
+
+
+def below_drawing(regions: list[dict], attribution: list, words: list, labels: list) -> list[int]:
+    """The regions that are the sheet under a drawing that stops short of the
+    section's base, and no rock: which of them no label printed inside names
+    (`undrawn`), and, with more ink in them (`undrawn_if_bare`: the ends of
+    faults and leaders, the drawing's lower edge), which nothing names and
+    nothing printed in them says are rock. Left in, they counted as rock without a
+    name: Bulletin 1078 A, C and D, coloured to the last bed, were 60 to 68%
+    named (Blake, 2026-12-22).
+
+    Rock left uncoloured says so: by its name in words (C-58 A's Tropic Shale
+    and Dakota Formation; PP 461 A's Paleozoic and/or Cretaceous rocks), or by
+    a unit's label well clear of anything drawn (Bulletin 1205 B's beds, which
+    go on below its colours). `words` are the page's, (x0, y0, x1, y1, text, ..);
+    `labels` are (Point, text) read on the section."""
+    out = {k for k, (r, a) in enumerate(zip(regions, attribution)) if r.get("undrawn") and not (a and a.get("inside"))}
+    bare = [k for k, (r, a) in enumerate(zip(regions, attribution))
+            if k not in out and r.get("undrawn_if_bare") and not (a and (a.get("symbol") or a.get("printed")))]
+    drawn = [r["geom"] for k, r in enumerate(regions) if k not in out and k not in bare]
+    for k in bare:
+        geom = regions[k]["geom"]
+        if any(ROCK_NAMED.search(str(w[4])) and geom.contains(Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2)) for w in words):
+            continue
+        if any(geom.contains(pt) and min((g.distance(pt) for g in drawn), default=np.inf) > BARE_LABEL_IN * 72 for pt, _ in labels):
+            continue
+        out.add(k)
+    return sorted(out)
 
 
 def _depth_in(pt, geom) -> tuple[float, float]:

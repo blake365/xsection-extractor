@@ -51,7 +51,7 @@ from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and
 from . import vision as vision_mod  # noqa: E402
 from .units import (attribute, canonical_symbol, colour_votes, decoded_words, pennsylvanian, read_legend,  # noqa: E402
                     printed_symbol, read_swatch_legend, read_symbol, read_text_legend, typed_symbol, unit_shaped)
-from .regions import label_regions, segment  # noqa: E402
+from .regions import below_drawing, label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
                      graticule_face, graticule_frame, graticule_points,
                      estimate_page_scale, graticule_fit, map_face, raster_face, snap_bounds, stroke_face,
@@ -3119,8 +3119,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             fills = [(r["geom"], r["rgb"]) for r in regs]
             # paper below a drawing that stops short of the base, which no label names, is not rock
             # (a label printed in it keeps it; one from above the surface, attached by distance, doesn't)
-            undrawn = [k for k, (r, a) in enumerate(zip(regs, attribution))
-                       if r.get("undrawn") and not (a and a.get("inside"))]
+            undrawn = below_drawing(regs, attribution, pl.words, [*(near or []), *(unlisted or [])])
             if undrawn:
                 keep = [k for k in range(len(regs)) if k not in set(undrawn)]
                 log(f"  {letter}: {len(undrawn)} region(s) of paper below the drawing left out "
