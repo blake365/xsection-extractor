@@ -126,7 +126,9 @@ way the pipeline reads a plate, with a pass or a review on each. Checks are
 started by memory, not by a fixed number: each map's peak at its last check
 is on record (`cache/recheck/usage.json`) and a map starts when it fits in
 `--memory` (three fifths of the machine's), up to `--workers` at once; a map
-with no peak on record counts as a fifth of it. Rechecking
+with no peak on record counts as a fifth of it. While the next map is too
+large for what is left, those after it that don't put it off go ahead of it.
+Rechecking
 every map after every change stopped being possible at 160 maps (Blake,
 2026-12-09). Every map is rechecked before a release is rebuilt if a change
 that can move a result has gone in since the last full recheck; that is

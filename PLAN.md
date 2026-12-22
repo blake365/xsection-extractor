@@ -2831,3 +2831,20 @@ outside the maps checked shows the next morning, before anything is released.
   done again, so it is less than four times as fast; how much less is not
   measured. (2) `tools/recheck.py` starting small maps while a large one waits
   for memory: 4.5 h to 4.0 for every map on games-1 in simulation.
+
+### 2026-12-22 (afternoon, later still): `tools/recheck.py` starts small maps while a large one waits for memory
+
+Item (2) of the last entry, asked for by Blake. Maps start slowest first, and
+one that did not fit in the memory left held back all those after it. Now a
+map after it starts if it fits and does not put it off: it will have ended,
+by its last time, when the large one can start, or fits beside it
+(`next_to_start`).
+
+- **Chosen by simulation** on both machines' recorded times and peaks. Every
+  map on games-1 269 min in order, 239 starting whatever fits, 230 by this
+  rule; on the Mac 501, 418 and 417; the core set 9.8, 8.4 and 7.9. With each
+  time off by 25% it still comes first. Starting whatever fits also leaves the
+  largest maps to run alone at the end.
+- **Checked** on the core set and five maps, in a copy: no section changed of
+  213, 8.4 min against 10.7 the same morning, with some other checks running
+  beside it.

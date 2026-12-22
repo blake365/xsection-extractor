@@ -38,8 +38,9 @@ took, which a first run's wait on the vision model is not part of), and a
 map is started when its peak and a third again fits in what is left of
 `--memory` (three fifths of the machine's, unless given), up to `--workers`
 at once. A map not checked before counts as a fifth of the memory: five at
-a time, as it always was. Maps start in order, slowest first, and one that
-does not fit yet holds back those after it. Vision calls are capped across
+a time, as it always was. Maps start in order, slowest first; while one
+does not fit yet, those after it start in what is left where that does not
+put it off (`next_to_start`). Vision calls are capped across
 processes (BSGX_VISION_SLOTS, default 6), so a run on maps the model hasn't
 seen is slower, not riskier.
 
@@ -200,6 +201,32 @@ def run_one(ngmdb_id: int, log_dir: Path) -> tuple[int, float, int, float, float
     return ngmdb_id, time.time() - start, code, used.ru_utime + used.ru_stime, used.ru_maxrss / MAXRSS_GB
 
 
+def next_to_start(waiting: list[int], running: list[tuple[int, float]], now: float, memory: float,
+                  needs, takes) -> int | None:
+    """Which of the waiting maps to start now, as its place in the list, or None.
+
+    The first, if its memory fits (`needs`, GB). If not, it will when enough of
+    the running ones, (map, when it started), have ended, by the seconds each
+    took last time (`takes`); until then the first of the others that fits now
+    and will have ended by then, or that fits beside it, goes ahead of it. By
+    the times and peaks of 2026-12-22 that takes a sixth off a run of every map
+    or of the core set. Starting whatever fits, whether or not it puts the
+    first one off, is a little slower, and leaves the largest to the end."""
+    if not running:
+        return 0
+    free = memory - sum(needs(i) for i, _ in running)
+    if needs(waiting[0]) <= free:
+        return 0
+    room, when = free, now
+    for ends, i in sorted((max(now, began + takes(i)), i) for i, began in running):
+        room, when = room + needs(i), ends
+        if needs(waiting[0]) <= room + 1e-6:
+            break
+    spare = room - needs(waiting[0])
+    return next((k for k, i in enumerate(waiting)
+                 if needs(i) <= free and (now + takes(i) <= when or needs(i) <= spare)), None)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--ids", type=int, nargs="*", help="NGMDB ids (default: every map with sections)")
@@ -255,11 +282,14 @@ def main() -> None:
     waiting, running, most = list(ids), {}, 0.0
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         while waiting or running:
-            # in order: a map that does not fit yet holds back those after it, so none is left to the end
-            while waiting and len(running) < args.workers and (
-                    not running or sum(running.values()) + needs(waiting[0]) <= args.memory):
-                ngmdb_id = waiting.pop(0)
-                running[pool.submit(run_one, ngmdb_id, log_dir)] = needs(ngmdb_id)
+            while waiting and len(running) < args.workers:
+                now = time.time()
+                k = next_to_start(waiting, list(running.values()), now, args.memory, needs,
+                                  lambda i: last.get(str(i), 1e9))
+                if k is None:
+                    break
+                ngmdb_id = waiting.pop(k)
+                running[pool.submit(run_one, ngmdb_id, log_dir)] = (ngmdb_id, now)
             for done in wait(running, return_when=FIRST_COMPLETED)[0]:
                 del running[done]
                 ngmdb_id, secs, code, cpu, peak = done.result()
