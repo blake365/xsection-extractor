@@ -191,8 +191,12 @@ no gaps within the section body, every boundary covered by a
 CSAContactsAndFaults line. Overlaps from the extraction (polygons traced from
 pixels by their outer boundary cover the units inside them) are resolved
 smallest polygon first, which cuts the inner units back out as holes. Areas
-the source left blank (folio strips often leave depths undrawn) are not units
-and stay as gaps; their edges are `cross section boundary` lines.
+the source left blank (folio strips often leave depths undrawn, and a scanned
+drawing can stop short of its frame's base) are not units and stay as gaps;
+their edges are `cross section boundary` lines. On a scan such an area is one
+in the sheet's own colour that reaches the base and hardly touches the land
+surface, with little or nothing drawn in it, no unit's label printed in it
+clear of the drawing and no rock named in it in words.
 
 | Field | GeMS | Value |
 |---|---|---|

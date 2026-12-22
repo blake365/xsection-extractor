@@ -1088,22 +1088,31 @@ def below_drawing(regions: list[dict], attribution: list, words: list, labels: l
     name: Bulletin 1078 A, C and D, coloured to the last bed, were 60 to 68%
     named (Blake, 2026-12-22).
 
-    Rock left uncoloured says so: by its name in words (C-58 A's Tropic Shale
-    and Dakota Formation; PP 461 A's Paleozoic and/or Cretaceous rocks), or by
-    a unit's label well clear of anything drawn (Bulletin 1205 B's beds, which
-    go on below its colours). `words` are the page's, (x0, y0, x1, y1, text, ..);
+    Rock left uncoloured says so: by its name in words (PP 461 A's Paleozoic
+    and/or Cretaceous rocks), or by a unit's label well clear of anything drawn
+    (Bulletin 1205 B's beds, which go on below its colours). Words are asked only
+    of the second kind: under some fifty drawings the first holds rock no legend
+    lists (Jurassic rocks, undivided), left out since item 8. `words` are the
+    page's, (x0, y0, x1, y1, text, ..);
     `labels` are (Point, text) read on the section."""
-    out = {k for k, (r, a) in enumerate(zip(regions, attribution)) if r.get("undrawn") and not (a and a.get("inside"))}
-    bare = [k for k, (r, a) in enumerate(zip(regions, attribution))
-            if k not in out and r.get("undrawn_if_bare") and not (a and (a.get("symbol") or a.get("printed")))]
-    drawn = [r["geom"] for k, r in enumerate(regions) if k not in out and k not in bare]
-    for k in bare:
+    at = [(r, a or {}) for r, a in zip(regions, attribution)]
+    blank = {k for k, (r, a) in enumerate(at) if r.get("undrawn") and not a.get("inside")}
+    bare = {k for k, (r, a) in enumerate(at) if k not in blank and r.get("undrawn_if_bare") and not (a.get("symbol") or a.get("printed"))}
+    drawn = [r["geom"] for k, r in enumerate(regions) if k not in blank | bare]
+
+    def clear(k, only=None) -> bool:
+        """Whether a unit's label (the unit `only`'s) is printed in region k clear of what is drawn."""
         geom = regions[k]["geom"]
-        if any(ROCK_NAMED.search(str(w[4])) and geom.contains(Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2)) for w in words):
-            continue
-        if any(geom.contains(pt) and min((g.distance(pt) for g in drawn), default=np.inf) > BARE_LABEL_IN * 72 for pt, _ in labels):
-            continue
-        out.add(k)
+        return any((only is None or text == only) and geom.contains(pt) and
+                   min((g.distance(pt) for g in drawn), default=np.inf) > BARE_LABEL_IN * 72 for pt, text in labels)
+
+    def named_in_words(k) -> bool:
+        geom = regions[k]["geom"]
+        return any(ROCK_NAMED.search(str(w[4])) and geom.contains(Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2)) for w in words)
+
+    # the label of a unit the legend lacks keeps a region as another's does (OF-92-280 A's DOs, three blocks of it)
+    out = {k for k in blank if not (at[k][1].get("printed") and clear(k, at[k][1]["printed"]))}
+    out |= {k for k in bare if not clear(k) and not named_in_words(k)}
     return sorted(out)
 
 

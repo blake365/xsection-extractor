@@ -2733,15 +2733,45 @@ again. Against item 9's records, over all 2,245:
 
 - **Blank sheet under a coloured drawing is counted as rock without a name.** A
   drawing that stops short of its frame's base leaves paper in the body, and
-  its share named falls. Leaving out what is paper, has almost no ink and
-  barely touches the land surface would move 22 geologies to pass, 7 of them on
-  sections placed as a pass; a looser rule 42 and 17, two of them wrongly
-  (Bulletin 905 B, 19615 A). It changes what the geology's grade measures, so
-  it is Blake's to decide.
+  its share named falls. Blake took the strict rule the same day: next entry.
 - Both tones of a two-tone legend box.
 - A drawing filled with ruling or halftone comes out in slivers (item 9;
   Bulletin 793 C): its pattern has to be known first.
-- **Next**: games-1's full run compared and taken; then items 8, 9 and 10
-  rechecked there one at a time, each taken before the next
-  (`cache/recheck/20261221-150238/item10/ids.txt`, 275 maps, and the core set,
-  for this one).
+- **Next**: games-1's full run compared and taken, then items 8, 9 and 10
+  rechecked there together (next entry).
+
+### 2026-12-22 (midday): blank sheet under a coloured drawing left out (Blake's strict rule); one recheck for items 8 to 10 (`item-10-legends`)
+
+Blake: "add the strict rule", and rechecks in series are too slow. `main` is
+merged into the branch, so it has the 3DEP fixes.
+
+- **The rule** (`regions.below_drawing`): on a coloured section a region in the
+  sheet's colour that reaches the base, touches the land surface along less
+  than a twentieth of its width and has under 10% ink in it is not rock, where
+  nothing names it. The limit was 6% (item 8), and still is where a label from
+  outside names it.
+- **Two guards, found by looking at the 23 geologies it would have changed.**
+  Some of that "blank" sheet is rock left uncoloured. It says so in words
+  (PP 461 A, "Paleozoic and/or Cretaceous rocks") or by units' labels printed
+  over 0.15 in clear of anything drawn (Bulletin 1205 B and C, 16 and 6 of
+  them); labels nearer than that are pulled down from the drawing.
+- **An error of item 8's put right**: a label of a unit the legend lacks didn't
+  keep its region from being left out, as a listed one's does. OF-92-280 A had
+  lost three blocks labelled DOs and passed.
+- **Checked** on the 79 maps with such a region, in a copy (354 sections in the
+  last 74, 34 min; five maps again after the last change): no line or
+  placement moved. Over all 2,245 records passes 369 to 374, geology passing
+  799 to 814. From the rule itself: Bulletin 1078 A, C and D and Bulletin
+  1142-K A, looked at and right. C-58 A and C-131 A pass by items 8 to 10,
+  which had not been run on them. OF-92-280 A is a review again.
+- **Open, for Blake**: under some of these drawings is rock named only in words,
+  which no legend lists ("Jurassic rocks, undivided", "Pre-Mississippian
+  rocks"). Item 8 leaves it out as blank. Counted as unnamed rock it would take
+  eight passes: Bulletin 1063-B A, 1063-I C and 1181-S A, C-57 A, C-58 A,
+  C-80 A, C-95 B and I-2108 C. Better than either: a polygon named in the
+  words printed there.
+- **One recheck, not three**: the Mac's checks have told what each item does, so
+  games-1 is to run the branch once, on the core set and every map items 8 to
+  10 and this rule can touch, with the five northern states' (442 maps, 6.8 h of
+  processor time against 11.9 for the three in turn). The list is
+  `cache/recheck/20261221-150238/combined/ids.txt`.
