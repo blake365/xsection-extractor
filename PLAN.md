@@ -2807,3 +2807,27 @@ the printed words". Built (`wordnames.py`).
 - **Open**: names at the end of a leader line in blank sheet give the wedge
   between two such lines a name (PP 495-C R, three small ones, 0.3% of it).
   Names in 24400's halftoned drawing reach only slivers, as its symbols do.
+
+### 2026-12-22 (afternoon, later): items 8 to 10, the blank-sheet rule and names from words are on `main`; what games-1 is for
+
+Blake: games-1 was stopping work from catching up, not speeding it up. Yes: a
+run of every map takes as long there as here (about 5.5 h), and since
+2026-12-21 every merge waited for one. From now on the Mac's checks decide a
+merge (the core set and the maps a change touches, in a copy of the records),
+and games-1 runs every map overnight and before a release. What a merge breaks
+outside the maps checked shows the next morning, before anything is released.
+
+- **Merged** on the Mac's checks (this log, 2026-12-21 night to 2026-12-22):
+  over 2,245 records in the copy 377 pass. The records in use are still the old
+  code's until games-1 has run every map on this code: no `release` or
+  `publish` before that is taken.
+- **Leaving maps that pass out of a recheck was measured, not done**: the 70
+  maps on which every section passes take 6% of the time, and passes are where
+  three regressions in a day were (LESSONS.md).
+- **For Blake, not built**: (1) a recheck that starts from saved placements,
+  for changes to naming only. Naming, with polygons, faults and the plot, was
+  23% of the checks of 14 maps (5 to 72% a map), and no placement moved in any
+  check of items 8 to 10. Opening the plates is in the other 77% and has to be
+  done again, so it is less than four times as fast; how much less is not
+  measured. (2) `tools/recheck.py` starting small maps while a large one waits
+  for memory: 4.5 h to 4.0 for every map on games-1 in simulation.

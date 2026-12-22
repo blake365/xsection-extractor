@@ -1,13 +1,14 @@
 """Run rechecks on games-1, the maintainer's other machine, and bring back what
 they found. Of no use without that machine: anyone else runs tools/recheck.py.
 
-    uv run python tools/games.py recheck --core --ids 20846   # send the code as it is here, start tools/recheck.py there
+    uv run python tools/games.py recheck                      # send the code as it is here, start tools/recheck.py there (its arguments)
     uv run python tools/games.py watch                        # a line at each quarter, each failure and the end
     uv run python tools/games.py status                       # how far it is, once
     uv run python tools/games.py changes                      # what the last run changed
     uv run python tools/games.py take                         # keep the last run: its records there and here
 
-The Mac is for development, games-1 for rechecks (Blake, 2026-12-21). A
+The Mac's own checks decide what is merged; games-1 runs every map overnight
+and before a release, and no work waits for it (Blake, 2026-12-22). A
 recheck there works from a copy of `src`, `tools`, `sources`, `reviews` and
 `areas` as they are when it is sent, uncommitted changes too, so they can be
 edited here while it runs. It is given this machine's sheets, database rows
