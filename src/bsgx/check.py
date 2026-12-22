@@ -41,7 +41,7 @@ from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_d
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import linefind  # noqa: E402
-from . import caches, classify, geology, mapmatch, namecheck, review  # noqa: E402
+from . import caches, classify, geology, mapmatch, namecheck, placed, review  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
                      close_letter_line, vision_trace, REREAD)
@@ -380,13 +380,52 @@ class Plate:
         Again on a re-laid page, it starts over from the sheet's page."""
         src = self.orig_page or self.page
         f = self.scale / k   # words are in the current page's points
-        doc = pymupdf.open()
-        page = doc.new_page(width=src.rect.width / k, height=src.rect.height / k)
-        page.show_pdf_page(page.rect, src.parent, src.number)
+        doc, page = _relaid_page(src, k)
         self.words = [(w[0] * f, w[1] * f, w[2] * f, w[3] * f) + tuple(w[4:]) for w in self.words]
         self.drawings = page_drawings(page) if self.drawings is not None else None
         self.orig_page, self.page, self._doc, self.scale = src, page, doc, k
         self.prof = self.prof | {"page_scale": round(k, 4)}
+
+    def kept(self) -> dict:
+        """The plate as read, without its open page, to be kept (placed.py)."""
+        return {k: v for k, v in self.__dict__.items() if k not in ("pdf", "page", "orig_page", "_doc", "drawings")} | {
+            "_kept": {"page": (self.orig_page or self.page).number, "relaid": self.orig_page is not None,
+                      "drawings": self.drawings is not None}}
+
+    def reopen(self, paths: dict, docs: dict) -> None:
+        """The page of a plate that was kept, laid out as it was. `paths`: the
+        map's files by (sha256, member); `docs`: those open already."""
+        if "_kept" not in self.__dict__:
+            return      # done, as the plate another was turned from
+        was = self.__dict__.pop("_kept")
+        self.pdf, self.orig_page, self._doc = paths[self.sha, self.member], None, None
+        if self.parent is not None:
+            self.parent.reopen(paths, docs)
+            self._doc, self.page = _turned_page(self.parent.page, self.rotation)
+        else:
+            if (self.sha, self.member) not in docs:
+                docs[self.sha, self.member] = pymupdf.open(self.pdf)
+            self.page = docs[self.sha, self.member][was["page"]]
+            if was["relaid"]:
+                self.orig_page = self.page
+                self._doc, self.page = _relaid_page(self.orig_page, self.scale)
+        self.drawings = DrawingsWhenAsked(self.page) if was["drawings"] else None
+
+
+def _relaid_page(src: pymupdf.Page, k: float) -> tuple[pymupdf.Document, pymupdf.Page]:
+    """A sheet's page laid out at 1/k its size, and the document that holds it."""
+    doc = pymupdf.open()
+    page = doc.new_page(width=src.rect.width / k, height=src.rect.height / k)
+    page.show_pdf_page(page.rect, src.parent, src.number)
+    return doc, page
+
+
+def _turned_page(src: pymupdf.Page, deg: int) -> tuple[pymupdf.Document, pymupdf.Page]:
+    """A page turned a quarter turn, and the document that holds it."""
+    doc = pymupdf.open()
+    page = doc.new_page(width=src.rect.height, height=src.rect.width)
+    page.show_pdf_page(page.rect, src.parent, src.number, rotate=deg)
+    return doc, page
 
 
 def _same_line(p, q, tol: float = 0.15 * IN) -> bool:
@@ -437,10 +476,7 @@ def rotated_plate(pl: Plate, deg: int) -> Plate:
     """A copy of a plate turned `deg` degrees, for sections drawn running up the
     page (UGS quads print long sections that way). Its coordinates are those of
     the turned page; records carry the rotation so publish can rebuild it."""
-    src = pl.page
-    doc = pymupdf.open()
-    page = doc.new_page(width=src.rect.height, height=src.rect.width)
-    page.show_pdf_page(page.rect, src.parent, src.number, rotate=deg)
+    doc, page = _turned_page(pl.page, deg)
     words = [tuple(w[:5]) for w in page.get_text("words")]
     rp = Plate(pl.pdf, pl.sha, pl.member, page, pl.prof | {"rotation": deg}, words,
                DrawingsWhenAsked(page) if pl.drawings is not None else None, scale=pl.scale,
@@ -1034,8 +1070,6 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
     plates with no map face round them (plate, points, method), where they
     were found and what found them."""
     s.pop("_fills", None)
-    s.pop("_bent_over", None)
-    _drop_windows(s)
     out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
     out_dir.mkdir(parents=True, exist_ok=True)
     rec_path = out_dir / f"{s['label']}.json"
@@ -1054,10 +1088,10 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
     conn.commit()
 
 
-def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, snap: float,
-                       n_samples: int, log, legend: list[dict], faults_on_legend: bool = False,
-                       fixes: list | None = None, ruled: tuple | None = None) -> list[dict]:
-    """A folio structure-section sheet: every strip is a section with its own line.
+def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int, log,
+                  fixes: list | None = None, ruled: tuple | None = None):
+    """A folio structure-section sheet: every strip is a section with its own
+    line. Each as it is placed, for `_named_strip`.
 
     `ruled`: the sheet's sections and frame where they are ruled drawings in
     the map's frame and not strips on a map (`folio.find_ruled_sections`)."""
@@ -1071,14 +1105,12 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         face = _face(pl, bounds, m["scale"], exclude=[])
         if not face:
             log(f"{pl.name}: folio structure sheet, but no map face found")
-            return []
+            return
         strips = find_strips(pl.page, face["corners_pt"], m["scale"])
         tried = sum(1 for x in strips if x["sea_level_from"] in ("sheet_depth_tried", "datum_label"))
         log(f"{pl.name}: folio structure sheet, {len({x['group'] for x in strips})} strip(s)"
             + (f", {tried} reading(s) with sea level elsewhere tried" if tried else ""))
     to_ll = PageToLonLat(face["corners_pt"], bounds)
-    out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
-    out_dir.mkdir(parents=True, exist_ok=True)
     evaluated = []
     for s in strips:
         # a ruled section's line on the map is not the rule it is drawn under
@@ -1090,7 +1122,6 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         # a reviewer's corrections to this strip (review.py)
         fix = review.corrections(review.find(fixes or [], ngmdb_id, pl.sha, pl.number,
                                              review.place(s | {"surface_method": "folio_strip"}), None, pl.member))
-        s["_fix"] = fix
         if fix.get("line_lonlat"):
             lon, lat = review.along(fix["line_lonlat"], t)
             xform = None
@@ -1141,6 +1172,23 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         if g not in best or key(e) > key(best[g]):
             best[g] = e
     readings = {g: sum(1 for e in evaluated if e[0]["group"] == g) for g in best}
+    for i, g in enumerate(sorted(best), start=1):
+        s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = best[g]
+        s["readings"] = readings[g]
+        yield {"pl": pl, "s": s, "label": s.get("letter") or f"S{i}", "face": face, "ruled": bool(ruled), "transform": xform,
+               "ends_lonlat": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
+               "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft, "metrics": metrics, "status": status}
+
+
+def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap: float, p: dict, legend: list[dict],
+                 faults_on_legend: bool, fixes: list | None, log) -> dict:
+    """The record of a folio's strip placed on the ground (`_folio_strips`)."""
+    pl, s, label, face, length_m = (p[k] for k in ("pl", "s", "label", "face", "length_m"))
+    dist_m, dem_ft, sec_ft, metrics, status = (p[k] for k in ("dist_m", "dem_ft", "sec_ft", "metrics", "status"))
+    fix = review.corrections(review.find(fixes or [], ngmdb_id, pl.sha, pl.number,
+                                         review.place(s | {"surface_method": "folio_strip"}), None, pl.member))
+    out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
+    out_dir.mkdir(parents=True, exist_ok=True)
     known = {e["symbol"] for e in legend}
 
     def canon(text: str) -> str | None:
@@ -1153,114 +1201,107 @@ def _check_folio_plate(conn, c, ngmdb_id: int, m, pl: "Plate", bounds: dict, sna
         # no legend: anything symbol-shaped, including the Archean AR ligature
         return t if re.fullmatch(r"(AR|[A-ZꞒ])[a-z]{0,4}", t) else None
 
-    records = []
-    for i, g in enumerate(sorted(best), start=1):
-        s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = best[g]
-        s["readings"] = readings[g]
-        label = s.get("letter") or f"S{i}"
-        fix = s.pop("_fix")
-        vs, shift = fix.get("vertical_scale", 1.0), fix.get("shift_ft", 0.0)
-        if fix:
-            log(f"  {label}: corrected by a reviewer (" + ", ".join(
-                ([f"line of {len(fix['line_lonlat'])} points"] if fix.get("line_lonlat") else []) +
-                ([f"heights ×{vs:g}, {shift:+.0f} ft"] if (vs, shift) != (1.0, 0.0) else []) +
-                ([f"{len(fix['names'])} name(s)"] if fix.get("names") else [])) + ")")
-        su = strip_units(pl.page, s, m["scale"], length_m, known, canon)
-        names_applied = None
-        if fix.get("names") and su["regions"]:
-            su["attribution"], keep, names_applied = _reviewer_names(
-                log, label, fix["names"], [r["geom"] for r in su["regions"]], su["attribution"], known,
-                strip_ground(s, m["scale"], length_m))
-            su["regions"] = [su["regions"][k] for k in keep]
-            su["attribution"], spread = review.spread_names([r.get("rgb") for r in su["regions"]],
-                                                            su["attribution"], exact=False)
-            if spread:
-                log(f"  {label}: {spread} more polygon(s) named by the colour of one a reviewer named")
-        read_ft = list(s["profile_ft"])
-        if (vs, shift) != (1.0, 0.0):
-            # the strip's regions are in (metres along, feet): lift them with its surface
-            for r in su["regions"]:
-                r["geom"] = shapely_translate(shapely_scale(r["geom"], 1.0, vs, origin=(0, 0)), 0.0, shift)
-            s["profile_ft"] = (np.array(s["profile_ft"]) * vs + shift).tolist()
-        fills = [(r["geom"], r["rgb"]) for r in su["regions"]]
-        polygons = _polygon_records(fills, su["attribution"], lambda x, y: (np.asarray(x), np.asarray(y)))
-        units_used = _units_used(su["attribution"], legend)
-        map_match = mapmatch.strip(pl.page, s, read_ft, polygons, length_m, m["scale"])
-        if map_match:
-            log(f"  {label}: the map outside its line matches the strip best {map_match['best_offset_m']:+.0f} m along "
-                f"(clearness {map_match['clearness']:.2f})")
-        name_check = namecheck.check(polygons, legend)
-        _log_name_check(log, label, name_check)
-        # GeMS lines in isotropic metres; strips carry no stroke data, so shared
-        # edges can't be told apart as contacts or faults.
-        ft = 0.3048
-        polys_m = [shapely_scale(r["geom"], 1.0, ft, origin=(0, 0)) for r in su["regions"]]
-        surface_m = LineString(np.c_[np.array(s["profile_t"]) * length_m, np.array(s["profile_ft"]) * ft])
-        faults = []
-        if faults_on_legend and su["regions"]:
-            dpi_v = 300
-            mirror = is_mirrored(s["trace_pt"][0], s["trace_pt"][1], s["sealevel_pt"][0])
-            img_v = rectify(pl.page, s, dpi_v, mirror=mirror)
-            hv, wv = img_v.shape[:2]
-            sea = _sea_row(s, hv)
+    vs, shift = fix.get("vertical_scale", 1.0), fix.get("shift_ft", 0.0)
+    if fix:
+        log(f"  {label}: corrected by a reviewer (" + ", ".join(
+            ([f"line of {len(fix['line_lonlat'])} points"] if fix.get("line_lonlat") else []) +
+            ([f"heights ×{vs:g}, {shift:+.0f} ft"] if (vs, shift) != (1.0, 0.0) else []) +
+            ([f"{len(fix['names'])} name(s)"] if fix.get("names") else [])) + ")")
+    su = strip_units(pl.page, s, m["scale"], length_m, known, canon)
+    names_applied = None
+    if fix.get("names") and su["regions"]:
+        su["attribution"], keep, names_applied = _reviewer_names(
+            log, label, fix["names"], [r["geom"] for r in su["regions"]], su["attribution"], known,
+            strip_ground(s, m["scale"], length_m))
+        su["regions"] = [su["regions"][k] for k in keep]
+        su["attribution"], spread = review.spread_names([r.get("rgb") for r in su["regions"]],
+                                                        su["attribution"], exact=False)
+        if spread:
+            log(f"  {label}: {spread} more polygon(s) named by the colour of one a reviewer named")
+    read_ft = list(s["profile_ft"])
+    if (vs, shift) != (1.0, 0.0):
+        # the strip's regions are in (metres along, feet): lift them with its surface
+        for r in su["regions"]:
+            r["geom"] = shapely_translate(shapely_scale(r["geom"], 1.0, vs, origin=(0, 0)), 0.0, shift)
+        s["profile_ft"] = (np.array(s["profile_ft"]) * vs + shift).tolist()
+    fills = [(r["geom"], r["rgb"]) for r in su["regions"]]
+    polygons = _polygon_records(fills, su["attribution"], lambda x, y: (np.asarray(x), np.asarray(y)))
+    units_used = _units_used(su["attribution"], legend)
+    map_match = mapmatch.strip(pl.page, s, read_ft, polygons, length_m, m["scale"])
+    if map_match:
+        log(f"  {label}: the map outside its line matches the strip best {map_match['best_offset_m']:+.0f} m along "
+            f"(clearness {map_match['clearness']:.2f})")
+    name_check = namecheck.check(polygons, legend)
+    _log_name_check(log, label, name_check)
+    # GeMS lines in isotropic metres; strips carry no stroke data, so shared
+    # edges can't be told apart as contacts or faults.
+    ft = 0.3048
+    polys_m = [shapely_scale(r["geom"], 1.0, ft, origin=(0, 0)) for r in su["regions"]]
+    surface_m = LineString(np.c_[np.array(s["profile_t"]) * length_m, np.array(s["profile_ft"]) * ft])
+    faults = []
+    if faults_on_legend and su["regions"]:
+        dpi_v = 300
+        mirror = is_mirrored(s["trace_pt"][0], s["trace_pt"][1], s["sealevel_pt"][0])
+        img_v = rectify(pl.page, s, dpi_v, mirror=mirror)
+        hv, wv = img_v.shape[:2]
+        sea = _sea_row(s, hv)
 
-            def to_m(x, y, wv=wv, mirror=mirror, sea=sea, L=length_m, vs=vs, shift=shift):
-                t_ = x / (wv - 1)
-                return ((1 - t_) if mirror else t_) * L, ((sea - y) / dpi_v * m["scale"] / 12.0 * vs + shift) * ft
+        def to_m(x, y):
+            t_ = x / (wv - 1)
+            return ((1 - t_) if mirror else t_) * length_m, ((sea - y) / dpi_v * m["scale"] / 12.0 * vs + shift) * ft
 
-            faults = vision_faults(img_v, dpi_v, to_m, vision_mod.READER)
-            if faults:
-                log(f"  {label}: {len(faults)} fault(s) by vision model")
-        cf = contacts_and_faults(polys_m, surface_m, faults, 0.015 * m["scale"] * 0.0254, distinguished=False)
-        line_recs = _line_records(cf, lambda x, y: (np.asarray(x), np.asarray(y) / ft))
-        named = sum(1 for a in su["attribution"] if a and a["symbol"])
-        log(f"  {label}: {len(fills)} region(s), {len(su['labels'])} label(s), {named} named")
-        _plot(out_dir / f"{label}.png", f"{m['series']} strip {label}", pl, s, fills,
-              lambda x, y: (np.asarray(x) / 1000.0, np.asarray(y)), dist_m / 1000.0, dem_ft, sec_ft, metrics)
-        record = {
-            "ngmdb_id": ngmdb_id, "sheet_sha256": pl.sha, "sheet_member": pl.member,
-            "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
-            "label": label, "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr, "rotation": pl.rotation},
-            "bounds": bounds, "bounds_snap_deg": snap,
-            "datum": {"epsg": 4267, "note": "folio; assumed NAD27-equivalent", "transform": xform},
-            "map_face": face | {"plate": pl.name},
-            "section": {k: v for k, v in s.items() if k not in ("profile_t", "profile_ft")},
-            "trace": {"plate": pl.name,
-                      "method": ("folio_ruled" if ruled else "folio_strip") + ("+reviewer" if fix.get("line_lonlat") else ""),
-                      "score": None, "trace_pt": s["trace_pt"],
-                      "lonlat_nad83": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
-                      "length_m": length_m} | ({"line_lonlat_nad83": fix["line_lonlat"]} if fix.get("line_lonlat") else {}),
-            "scales": {"section_length_vs_trace": 1.0, "vertical_exaggeration": 1.0} |
-                      ({"reviewer": {"line": bool(fix.get("line_lonlat")), "vertical_scale": vs, "shift_ft": shift}}
-                       if fix else {}),
-            "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
-            "map_match": map_match,
-            "name_check": name_check,
-            "polygons": polygons,
-            "contacts_and_faults": line_recs,
-            "units": units_used,
-            "legend": _legend_record(legend),
-            "strip_labels": {"reader": su["label_reader"], "labels": su["labels"]},
-            "profile": {"distance_m": dist_m.round(1).tolist(), "dem_ft": np.round(dem_ft, 1).tolist(),
-                        "section_ft": np.round(sec_ft, 1).tolist()},
-        }
-        if names_applied:
-            record["reviewer_names"] = names_applied
-        if fix.get("shapes"):     # not on folio strips yet (SPEC.md §10.5)
-            log(f"  {label}: a reviewer's line edits are not made on folio strips yet")
-            record["reviewer_shapes"] = {"ops": fix["shapes"], "missed": list(range(len(fix["shapes"])))}
-        status = _graded(log, label, record, fixes)
-        rec_path = out_dir / f"{label}.json"
-        rec_path.write_text(json.dumps(record, indent=1))
-        conn.execute(
-            """INSERT OR REPLACE INTO sections
-               (ngmdb_id, sha256, label, page, record_path, status, rmse_ft, corr, updated_at)
-               VALUES (?,?,?,?,?,?,?,?, datetime('now'))""",
-            (ngmdb_id, pl.sha, label, pl.number, str(rec_path), status, metrics["rmse_ft"], metrics["corr"]),
-        )
-        conn.commit()
-        records.append(record)
-    return records
+        faults = vision_faults(img_v, dpi_v, to_m, vision_mod.READER)
+        if faults:
+            log(f"  {label}: {len(faults)} fault(s) by vision model")
+    cf = contacts_and_faults(polys_m, surface_m, faults, 0.015 * m["scale"] * 0.0254, distinguished=False)
+    line_recs = _line_records(cf, lambda x, y: (np.asarray(x), np.asarray(y) / ft))
+    named = sum(1 for a in su["attribution"] if a and a["symbol"])
+    log(f"  {label}: {len(fills)} region(s), {len(su['labels'])} label(s), {named} named")
+    _plot(out_dir / f"{label}.png", f"{m['series']} strip {label}", pl, s, fills,
+          lambda x, y: (np.asarray(x) / 1000.0, np.asarray(y)), dist_m / 1000.0, dem_ft, sec_ft, metrics)
+    record = {
+        "ngmdb_id": ngmdb_id, "sheet_sha256": pl.sha, "sheet_member": pl.member,
+        "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
+        "label": label, "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr, "rotation": pl.rotation},
+        "bounds": bounds, "bounds_snap_deg": snap,
+        "datum": {"epsg": 4267, "note": "folio; assumed NAD27-equivalent", "transform": p["transform"]},
+        "map_face": face | {"plate": pl.name},
+        "section": {k: v for k, v in s.items() if k not in ("profile_t", "profile_ft")},
+        "trace": {"plate": pl.name,
+                  "method": ("folio_ruled" if p["ruled"] else "folio_strip") + ("+reviewer" if fix.get("line_lonlat") else ""),
+                  "score": None, "trace_pt": s["trace_pt"],
+                  "lonlat_nad83": p["ends_lonlat"],
+                  "length_m": length_m} | ({"line_lonlat_nad83": fix["line_lonlat"]} if fix.get("line_lonlat") else {}),
+        "scales": {"section_length_vs_trace": 1.0, "vertical_exaggeration": 1.0} |
+                  ({"reviewer": {"line": bool(fix.get("line_lonlat")), "vertical_scale": vs, "shift_ft": shift}}
+                   if fix else {}),
+        "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
+        "map_match": map_match,
+        "name_check": name_check,
+        "polygons": polygons,
+        "contacts_and_faults": line_recs,
+        "units": units_used,
+        "legend": _legend_record(legend),
+        "strip_labels": {"reader": su["label_reader"], "labels": su["labels"]},
+        "profile": {"distance_m": dist_m.round(1).tolist(), "dem_ft": np.round(dem_ft, 1).tolist(),
+                    "section_ft": np.round(sec_ft, 1).tolist()},
+    }
+    if names_applied:
+        record["reviewer_names"] = names_applied
+    if fix.get("shapes"):     # not on folio strips yet (SPEC.md §10.5)
+        log(f"  {label}: a reviewer's line edits are not made on folio strips yet")
+        record["reviewer_shapes"] = {"ops": fix["shapes"], "missed": list(range(len(fix["shapes"])))}
+    status = _graded(log, label, record, fixes)
+    rec_path = out_dir / f"{label}.json"
+    rec_path.write_text(json.dumps(record, indent=1))
+    conn.execute(
+        """INSERT OR REPLACE INTO sections
+           (ngmdb_id, sha256, label, page, record_path, status, rmse_ft, corr, updated_at)
+           VALUES (?,?,?,?,?,?,?,?, datetime('now'))""",
+        (ngmdb_id, pl.sha, label, pl.number, str(rec_path), status, metrics["rmse_ft"], metrics["corr"]),
+    )
+    conn.commit()
+    return record
 
 
 def _graded(log, label: str, record: dict, fixes: list | None) -> str:
@@ -2156,46 +2197,22 @@ def _dmu_columns(p, head) -> list[dict]:
     return out
 
 
-def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
-              n_samples: int = 400, only: str | None = None, log=print) -> list[dict]:
-    m = conn.execute("SELECT * FROM maps WHERE ngmdb_id = ?", (ngmdb_id,)).fetchone()
-    if m is None:
-        raise SystemExit(f"NGMDB {ngmdb_id} isn't in the inventory; run `bsgx inventory` for its area")
-    raw = {k: m[k] for k in ("north", "south", "east", "west")}
-    bounds, snap = snap_bounds(raw) if m["scale"] in QUAD_SCALES or m["scale"] >= 100_000 else (raw, 0.0)
-    if snap > SNAP_MAX_DEG:
-        # Not a map on the quadrangle grid, whatever its scale: OF-90-25
-        # (1:24,000, Bare Mountain) ends 2.5′ north of a 7.5′ line, and the
-        # snapped bounds sought a face 3/4 the height of the one printed.
-        log(f"bounds are {snap * 60:.1f}′ off the quadrangle grid; kept as NGMDB gives them")
-        bounds, snap = raw, 0.0
+def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bounds: dict, snap: float, n_samples: int,
+                only: str | None, fixes: list[dict], placed_map: dict | None, log):
+    """A map's sections found on its plates and placed on the ground, one at a
+    time as they are, as (what, values):
 
-    if only is None:
-        # A rerun replaces the map's sections; readings can change in number, so
-        # clear the old ones rather than leave strays behind.
-        for (path,) in conn.execute("SELECT record_path FROM sections WHERE ngmdb_id = ?", (ngmdb_id,)):
-            for stale in (Path(path), Path(path).with_suffix(".png")):
-                stale.unlink(missing_ok=True)
-        conn.execute("DELETE FROM sections WHERE ngmdb_id = ?", (ngmdb_id,))
-        # The check has begun and not ended. It is marked ended only at the
-        # foot of this function: stopped before then (a time limit, the vision
-        # usage limit, an error), the map keeps the sections it had got to
-        # and says they are not all of it (db.py, `checks`).
-        conn.execute("INSERT OR REPLACE INTO checks (ngmdb_id, started_at, finished_at, note) "
-                     "VALUES (?, datetime('now'), NULL, NULL)", (ngmdb_id,))
-        conn.commit()
-        caches.begin()      # the readings this check uses, for others to check the map the same way
+    - `plates`, first: the plates as read, and the sections found on them;
+    - `strip`: a folio's strip and its place (`_folio_strips`);
+    - `section`: one with a line, its fit to the ground and its verdict;
+    - `untraced`: one without, and why;
+    - `end`: what a map with no sections is skipped or noted for.
+
+    What is in a section, its polygons, their names and its faults, is read
+    from these after (`check_map`), and nothing here may depend on it, nor it
+    on more than these say: a map can be named again from what was placed
+    before (placed.py)."""
     plates = load_plates(conn, ngmdb_id, bounds, m["scale"], log=log)
-    fixes = review.load()
-    map_fix = review.map_entry(review.load_maps(), ngmdb_id)
-    legend_fix = review.legend_corrections(map_fix)
-    placed_map = review.map_placement(map_fix)      # a plate georeferenced by a reviewer's points
-    if placed_map:
-        log(f"{placed_map['plate']}: placed by a reviewer ({len(placed_map['points'])} points)")
-    if legend_fix:
-        log("legend corrected by a reviewer: " + "; ".join(
-            f"{f['was']} dropped" if f.get("drop") else
-            (f"{f['was']} as {f.get('symbol', f['was'])}" if f.get("was") else f"{f['symbol']}") for f in legend_fix))
     found: list[tuple[Plate, dict]] = []
     # Every plate is also read turned both ways: sections drawn running up the
     # page are found only there. The copies are for finding sections; maps,
@@ -2328,11 +2345,12 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     f"{' ' + ', '.join(s['label'] + '/' + s['surface_method'] for s in secs) if secs else ''}")
         if found or is_folio or not vision_mod.available():
             break
-    records = []
+    taken = {s["label"] for _, s in found if s["label"] != "?"}
+    if only:
+        found = [(pl, s) for pl, s in found if s["label"] == only]
+    yield "plates", {"plates": plates, "found": found}
     folio_sheets = [pl for pl in plates if is_structure_sheet(pl.words, pl.member, m["series"])]
     if folio_sheets:
-        folio_legend, folio_faults = _folio_legend(plates, bounds, m["scale"], log)
-        folio_legend = review.legend_with(folio_legend or _map_legend(plates, [], {}), legend_fix)
         # Sheets of ruled sections in the map's frame (the Tenmile special
         # folio): read by their rules, with the base height the sheets print,
         # by the reading most of their sections give.
@@ -2359,27 +2377,12 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                         f"don't number them; not checked")
                     continue
                 set_ruled_datum(ruled[id(pl)][0], max(set(datums), key=datums.count), m["scale"])
-            records += _check_folio_plate(conn, c, ngmdb_id, m, pl, bounds, snap, n_samples, log, folio_legend,
-                                          folio_faults, fixes, ruled[id(pl)])
-    taken = {s["label"] for _, s in found if s["label"] != "?"}
-    if only:
-        found = [(pl, s) for pl, s in found if s["label"] == only]
+            for strip in _folio_strips(c, ngmdb_id, m, pl, bounds, n_samples, log, fixes, ruled[id(pl)]):
+                yield "strip", strip
 
     faces: dict[int, dict | None] = {}
     margins: dict[int, dict] = {}     # margin letters read per plate (_margin_trace)
     faceless: set[str] = set()     # plates a section's line was found on, with no map face round it
-    # the map's text, read for a legend when no plate has one (maptext.py)
-    legends: dict = {"legend_fix": legend_fix, "texts": text_files(conn, ngmdb_id), "log": log}
-    # What printed labels say each fill colour is, over all the map's vector
-    # sections: sections lump units, so several legend units share a colour,
-    # and a section with no label on a colour takes the others' word for it.
-    colour_prior: dict = {}
-    if any(s.get("_fills") for _, s in found):
-        legend_all = _map_legend(plates, found, legends)
-        for pl, s in found:
-            if s.get("_fills"):
-                colour_votes(s["_fills"], attribute(pl.page, pymupdf.Rect(s["frame_pt"]), s["_fills"], legend_all,
-                                                    _printed_labels(pl, s, legends)), colour_prior)
     # Each section, and with it the plates its line is not to be looked for on
     # again: a line found on another plate with no map face around it sends the
     # section back here to look elsewhere.
@@ -2438,10 +2441,12 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         straight, barred = s.pop("_straight", (None, frozenset()))
         return [("straight", straight, barred), ("whole", s.pop("_whole", None), frozenset())]
 
-    def untraced(pl, s: dict, why: str, lines: list | None = None) -> None:
+    def untraced(pl, s: dict, why: str, lines: list | None = None):
         later = later_of(s)
         if keeps(pl, s["label"], "needs_trace", None):
-            _record_untraced(conn, ngmdb_id, m, pl, s, why, lines)
+            s.pop("_bent_over", None)
+            _drop_windows(s)
+            yield "untraced", {"pl": pl, "s": s, "why": why, "lines": lines}
         settled(pl, s, "needs_trace", later)
 
     while queue:
@@ -2674,7 +2679,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 whys = s.get("_whys") or []
                 log(f"  {letter}: no {letter}/{s.get('line_to') or letter + '′'} line found on any map face" +
                     (f" that fits the ground ({len(whys)} turned down)" if whys else "") + "; queued as needs_trace")
-                untraced(pl, s, "; then ".join(whys) if whys else "no line found on any plate of the map",
+                yield from untraced(pl, s, "; then ".join(whys) if whys else "no line found on any plate of the map",
                          unplaced.get(id(s)))
                 continue
             tpl, tpts, tmethod, tscore = trace
@@ -2838,7 +2843,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 continue
             if not face:
                 log(f"  {letter}: no map face found around its line on {tpl.name}; queued as needs_trace")
-                untraced(pl, s, f"a line was found on {tpl.name}, which has no map face round it", unplaced.get(id(s)))
+                yield from untraced(pl, s, f"a line was found on {tpl.name}, which has no map face round it", unplaced.get(id(s)))
                 continue
             to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
             # A line found from its labels can run on past the neatline to a label in
@@ -2961,7 +2966,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                     queue.insert(0, (pl, s, barred))
                     continue
                 log(f"  {letter}: {why}; queued as needs_trace")
-                untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
+                yield from untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
                 continue
         # Its scale in metres, read in feet. The unit is set sideways along
         # the axis (OF-84-494's "Meters"), beside the top value on one of two
@@ -3032,7 +3037,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 queue.insert(0, (pl, s, barred))
                 continue
             log(f"  {letter}: {why}; queued as needs_trace")
-            untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
+            yield from untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
             continue
         if tmethod.startswith("line_window") and not _window_lettered(tpl, tscore, letter, s.get("line_to")):
             # The ground took it; its letters must be at its ends too.
@@ -3047,7 +3052,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 queue.insert(0, (pl, s, barred))
                 continue
             log(f"  {letter}: {why}; queued as needs_trace")
-            untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
+            yield from untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
             continue
         s.pop("_bent_over", None)
         _drop_windows(s)
@@ -3062,244 +3067,356 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             "section_scale": sec_scale,
             "datum_slant_ft": round(slant_ft, 1),
         }
-        if fix:
-            scales["reviewer"] = {"line": bool(placed), "vertical_scale": lift[0], "shift_ft": lift[1]}
-        if in_metres:
-            scales["unit_by_ground"] = in_metres
-
-        def to_dz(x, y, sx0=sx0, sx1=sx1, L=length_m, elev_ft=elev_ft):
-            return (x - sx0) / (sx1 - sx0) * L / 1000.0, elev_ft(x, y)
-
-        fills = s.pop("_fills")
-        vector_fills = bool(fills)     # the publisher's own colours, exact
-        # A reviewer's lines (review.py): cuts and deletes change the polygons before they are named.
-        shape_ops = fix.get("shapes") or []
-        shapes_done: set[int] = set()
-        if fills and shape_ops:
-            fills, shapes_done = review.edit_shapes(fills, shape_ops)
-        attribution = [None] * len(fills)
-        legend = _map_legend(plates, found, legends)
-        if fills:
-            # vector fills: the plate's own legend colours
-            key = id(pl)
-            if key not in legends:
-                legends[key] = [] if pl.rotation else _fixed_legend(
-                    read_legend(pl.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is pl]), legends)
-            attribution = attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key] or legend,
-                                    _printed_labels(pl, s, legends), colour_prior)
-        elif s.get("surface_method", "").startswith("pixels"):
-            # scans, line drawings, patterned plates: segment the section's pixels
-            frame = pymupdf.Rect(s["frame_pt"])
-            # what kind of drawing it is, where a decision model is set up (classify.py):
-            # a patterned black-and-white one is read by its patterns' textures
-            drawing = classify.drawing_kind(pl.page, frame, log)
-            if drawing:
-                s["drawing"] = drawing
-                log(f"  {letter}: drawing {drawing['kind']} ({', '.join(f'{k} {v:.2f}' for k, v in drawing['probabilities'].items())}; "
-                    f"{drawing['reader']})" + ("; read by its patterns" if drawing["patterned"] else ""))
-            patterned = bool(drawing and drawing["patterned"])
-            known = {e["symbol"] for e in legend}
-            # A legend read under its plate's headings (_headed_legend) may be
-            # part of one: OF-56-38's gave 2 units, and its sections' labels
-            # of seven others lost their symbols. Labels a vision model reads
-            # that it lacks are kept, as symbols the legend lacks, if they are
-            # symbol-shaped; OCR words still must match it (Tesseract reads
-            # hatching as TT, TTT, SS: kept, they cost I-330 A and OF-85-277 A
-            # their passes).
-            partial = any((e.get("source") or "").endswith(")") and "(under " in e["source"] for e in legend)
-            words = (decoded_words(pl.page, frame) if pl.drawings is not None else []) + \
-                [w for w in pl.words if len(w) > 5 and w[5] < 100]
-            near = unlisted = None
-            if pl.prof.get("text_layer") == "none":
-                # A scan: its labels stand above the land surface or on leader
-                # lines, and Tesseract reads few of them. A vision model reads
-                # them; each names a region near it (label_regions).
-                seen = [(Point(x, y), text) for x, y, text in _seen_labels(pl, s, legends, pointed=True)]
-                legend = _completed_legend([text for _, text in seen], legend, plates, legends, letter, strict=not partial)
-                known = {e["symbol"] for e in legend}
-                near = [(pt, sym) for pt, text in seen if (sym := read_symbol(text, known, strict=not partial))]
-                # ... and the labels of units the legend lacks, which name nothing
-                unlisted = [(pt, sym) for pt, text in seen if not read_symbol(text, known, strict=not partial)
-                            and (sym := unit_shaped(text))]
-
-            def divided(close: bool, near=near, unlisted=unlisted, words=words, known=known, frame=frame, pl=pl, s=s, ax=ax,
-                        patterned=patterned, shape_ops=shape_ops, legend=legend):
-                """The section's regions, a reviewer's lines on them, and their names."""
-                regs, done = segment(pl.page, s, pl.words, s.get("base_y_pt", ax.y_bottom) + 0.03 * IN,
-                                     patterned=patterned, close=close), set()
-                if shape_ops:
-                    pairs, done = review.edit_shapes([(r["geom"], r) for r in regs], shape_ops)
-                    regs = [r | {"geom": g} for g, r in pairs]
-                # OCR words (they carry a confidence) must match the legend; text-layer labels needn't.
-                return regs, label_regions(regs, words, frame, known,
-                                           lambda w: canonical_symbol(w[4], known, strict=len(w) > 5),
-                                           near=near, legend_fill={e["symbol"]: e["fill"] for e in legend},
-                                           own_swatches=pl.prof["kind"] == "vector", unlisted=unlisted), done
-            regs, attribution, shapes_done = divided(False)
-            # A line drawing whose labels show it undivided: its contacts may be
-            # dashed or dotted (brokenlines.py). Tried with them closed, and kept
-            # where more of it is named and divided.
-            s.pop("broken_lines", None)
-            as_read = _named_and_undivided(regs, attribution, legend)
-            if not patterned and as_read[1] > geology.UNDIVIDED_MAX:
-                again = divided(True)
-                closed = _named_and_undivided(again[0], again[1], legend)
-                kept = closed[0] >= as_read[0] + CLOSED_GAIN
-                if kept:
-                    regs, attribution, shapes_done = again
-                    s["broken_lines"] = {"closed": True, "named": [round(as_read[0], 3), round(closed[0], 3)],
-                                         "undivided": [round(as_read[1], 3), round(closed[1], 3)]}
-                log(f"  {letter}: {as_read[1]:.0%} of it undivided and {as_read[0]:.0%} named; with its dashed and dotted lines "
-                    f"closed {closed[1]:.0%} and {closed[0]:.0%}" + (", and read so" if kept else ": left as it was"))
-            regs, attribution, legend = _named_in_words(pl, s, regs, attribution, legend, [*(near or []), *(unlisted or [])],
-                                                        letter, log)
-            fills = [(r["geom"], r["rgb"]) for r in regs]
-            # paper below a drawing that stops short of the base, which no label names, is not rock
-            # (a label printed in it keeps it; one from above the surface, attached by distance, doesn't)
-            undrawn = below_drawing(regs, attribution, pl.words, [*(near or []), *(unlisted or [])])
-            if undrawn:
-                keep = [k for k in range(len(regs)) if k not in set(undrawn)]
-                log(f"  {letter}: {len(undrawn)} region(s) of paper below the drawing left out "
-                    f"({sum(regs[k]['geom'].area for k in undrawn) / max(1e-9, sum(r['geom'].area for r in regs)):.0%} of it)")
-                regs, fills, attribution = [regs[k] for k in keep], [fills[k] for k in keep], [attribution[k] for k in keep]
-        names_applied = None
-        if fix.get("names") and fills:
-            attribution, keep, names_applied = _reviewer_names(log, letter, fix["names"], [g for g, _ in fills],
-                                                               attribution, {e["symbol"] for e in _legend_record(
-                                                                   legends.get(id(pl)), legend)})
-            fills = [fills[k] for k in keep]
-            attribution, spread = review.spread_names([rgb for _, rgb in fills], attribution, exact=vector_fills)
-            if spread:
-                log(f"  {letter}: {spread} more polygon(s) named by the colour of one a reviewer named")
-        units_used = _units_used(attribution, legend)
-
-        def to_m_ft(x, y, to_dz=to_dz):
-            dk, dz = to_dz(np.asarray(x), np.asarray(y))
-            return dk * 1000, dz
-
-        polygons = _polygon_records(fills, attribution, to_m_ft)
-        # The map along the line against the section's top (not on a reviewer's
-        # line, which is on the ground and not on a plate).
-        map_match = None
-        if tpl is not None and tpts and polygons:
-            map_match = mapmatch.framed(tpl.page, tpts, polygons, length_m, m["scale"],
-                                        turned="reversed_by_dem" in tmethod)
-            if map_match:
-                log(f"  {letter}: the map along its line matches the section's top best "
-                    f"{map_match['best_offset_m']:+.0f} m along (clearness {map_match['clearness']:.2f})")
-        # Its names against the legend's colours and, on a line found on a plate, the map's.
-        on_map = tpl is not None and bool(tpts)
-        name_check = namecheck.check(polygons, (legends.get(id(pl)) or []) + legend, tpl.page if on_map else None,
-                                     tpts if on_map else None, length_m, turned="reversed_by_dem" in tmethod)
-        _log_name_check(log, letter, name_check)
-
-        # Faults from the plate's own linework, then the section's GeMS lines.
-        frame = pymupdf.Rect(s["frame_pt"])
-        polys_pt = [g for geom, _ in fills for g in getattr(geom, "geoms", [geom]) if g.geom_type == "Polygon"]
-        vector_fills = bool(fills) and not s.get("surface_method", "").startswith("pixels")
-        faults, strokes = [], []
-        # Only fully vector plates: a scan's publisher-made vector layer (OF-97-04)
-        # doesn't reproduce the drawing's line weights.
-        if pl.drawings is not None and pl.prof["kind"] == "vector":
-            strokes = section_strokes(pl.page, frame, tuple(s["extent_x_pt"]), s["surface_pt"],
-                                      s.get("base_y_pt", ax.y_bottom))
-            faults = chain_faults(classify_faults(strokes, _map_line_legend(plates, legends)))
-            faults = drop_motion_arrows(faults_in_body(faults, polys_pt, 1.5 if vector_fills else 2.5))
-            annotate_faults(pl.page, frame, faults)
-        elif s.get("surface_method", "").startswith("pixels") and polys_pt and _faults_on_legend(plates, legends):
-            # scans: a vision model finds faults on the section image
-            dpi_v = 300
-            img_v = render(pl.page, dpi_v, clip=frame)
-            k_v = dpi_v / 72.0
-            faults = vision_faults(img_v, dpi_v, lambda x, y: (frame.x0 + x / k_v, frame.y0 + y / k_v),
-                                   vision_mod.READER)
-        # the surface without any drop at the section's ends, which are boundary
-        surf_in = [p for p in s["surface_pt"] if sx0 + 0.5 < p[0] < sx1 - 0.5]
-        drawn = []
-        if shape_ops:
-            faults, drawn, more = review.line_ops(faults, polys_pt, shape_ops)
-            shapes_done |= more
-            log(f"  {letter}: {len(shapes_done)} of {len(shape_ops)} reviewer's line edit(s) made"
-                + (f"; {len(shape_ops) - len(shapes_done)} changed nothing" if len(shapes_done) < len(shape_ops) else ""))
-        cf = contacts_and_faults(polys_pt, LineString(surf_in) if len(surf_in) >= 2 else None, faults + drawn,
-                                 1.5 if vector_fills else 2.5, distinguished=bool(strokes))
-        line_recs = _line_records(cf, to_m_ft)
-        faults = faults + [d for d in drawn if d["Type"] != "contact"]
-        n_faults = len({f["chain"] for f in faults})
-        if n_faults:
-            names = sorted({f["FaultName"] for f in faults if f.get("FaultName")})
-            log(f"  {letter}: {n_faults} fault(s)" + (f" ({', '.join(names)})" if names else "") +
-                f" by {', '.join(sorted({f['TypeAssignment'] for f in faults}))}")
-
-        out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
-        out_dir.mkdir(parents=True, exist_ok=True)
-        stem = letter
-        title = f"{m['series']} {letter}–{letter}′"
-        _plot(out_dir / f"{stem}.png", title, pl, s, fills, to_dz, dist_m / 1000.0, dem_ft, sec_ft, metrics)
-        record = {
-            "ngmdb_id": ngmdb_id,
-            "sheet_sha256": pl.sha,
-            "sheet_member": pl.member,
-            "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
-            "label": letter,
-            "page": pl.number,
-            "plate": pl.prof | {"ocr": pl.ocr, "rotation": pl.rotation},
-            "bounds": bounds,
-            "bounds_snap_deg": snap,
-            "datum": {"epsg": epsg, "note": datum_note, "transform": xform},
-            "map_face": face | {"plate": tpl.name if tpl else None},
-            "section": {k: v for k, v in s.items() if k not in ("surface_pt",)} | (_axes_in(s, in_metres["unit"]) if in_metres else {}),
-            "trace": {
-                "plate": tpl.name if tpl else None,
-                "method": tmethod,
-                "score": tscore,
-                "trace_pt": tpts,
-                "lonlat_nad83": [[round(float(a), 6), round(float(b), 6)]
-                                 for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
-                "length_m": length_m,
-            } | ({"line_lonlat_nad83": placed} if placed else {}),
-            "scales": scales,
-            "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
-            "map_match": map_match,
-            "name_check": name_check,
-            "polygons": polygons,
-            "contacts_and_faults": line_recs,
-            "units": units_used,
-            "legend": _legend_record(legends.get(id(pl)), legend),
-            "profile": {"distance_m": dist_m.round(1).tolist(),
-                        "dem_ft": np.round(dem_ft, 1).tolist(),
-                        "section_ft": np.round(sec_ft, 1).tolist()},
-        }
-        if names_applied:
-            record["reviewer_names"] = names_applied
-        if shape_ops:
-            record["reviewer_shapes"] = {"ops": shape_ops, "missed": [i for i in range(len(shape_ops))
-                                                                     if i not in shapes_done]}
-        status = _graded(log, letter, record, fixes)
-        rec_path = out_dir / f"{stem}.json"
-        rec_path.write_text(json.dumps(record, indent=1))
-        conn.execute(
-            """INSERT OR REPLACE INTO sections
-               (ngmdb_id, sha256, label, page, record_path, status, rmse_ft, corr, updated_at)
-               VALUES (?,?,?,?,?,?,?,?, datetime('now'))""",
-            (ngmdb_id, pl.sha, letter, pl.number, str(rec_path), status,
-             metrics["rmse_ft"], metrics["corr"]),
-        )
-        conn.commit()
-        # a worse reading of this letter on this sheet, kept before, is replaced
-        records = [r for r in records if not (r["sheet_sha256"] == pl.sha and r["label"] == letter)]
-        records.append(record)
-        if line_found and record["qa"]["placement"] in ("qa_pass", "qa_review"):
+        yield "section", {
+            "pl": pl, "s": s, "letter": letter, "status": status, "metrics": metrics, "scales": scales, "in_metres": in_metres,
+            "face": face, "tpl": tpl, "tpts": tpts, "tmethod": tmethod, "tscore": tscore, "placed": placed,
+            "datum": {"epsg": epsg, "note": datum_note, "transform": xform}, "ax": ax, "slant_ft": slant_ft, "lift": lift,
+            "ends_lonlat": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
+            "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft}
+        if line_found and status in ("qa_pass", "qa_review"):
             lines_taken.append((id(line_found[0]), letter, line_found[1], pl.sha, pl.name))
-        settled(pl, s, record["qa"]["placement"], later)
+        settled(pl, s, status, later)
+    yield "end", {"faceless": sorted(faceless), "any_face": any(faces.values()), "found": bool(found),
+                  "not_sections": not_sections}
+
+
+def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, found: list, bounds: dict, snap: float,
+                   p: dict, legends: dict, colour_prior: dict, fixes: list[dict], log) -> dict:
+    """The record of a section placed on the ground (`_placements`): its
+    polygons, their names, its lines and faults, its geology's grade."""
+    pl, s, letter, status, metrics = (p[k] for k in ("pl", "s", "letter", "status", "metrics"))
+    scales, in_metres, face, tpl, tpts = (p[k] for k in ("scales", "in_metres", "face", "tpl", "tpts"))
+    tmethod, tscore, placed, ax = (p[k] for k in ("tmethod", "tscore", "placed", "ax"))
+    slant_ft, lift, length_m = (p[k] for k in ("slant_ft", "lift", "length_m"))
+    dist_m, dem_ft, sec_ft = (p[k] for k in ("dist_m", "dem_ft", "sec_ft"))
+    sx0, sx1 = s["extent_x_pt"]
+    fix = review.corrections(review.find(fixes, ngmdb_id, pl.sha, pl.number, review.place(s), letter, pl.member))
+    if fix:
+        scales = scales | {"reviewer": {"line": bool(placed), "vertical_scale": lift[0], "shift_ft": lift[1]}}
+    if in_metres:
+        scales = scales | {"unit_by_ground": in_metres}
+
+    def to_dz(x, y):
+        e = ax.elev_ft(y) + slant_ft * (np.asarray(x, dtype=float) - sx0) / (sx1 - sx0)
+        return (x - sx0) / (sx1 - sx0) * length_m / 1000.0, e * lift[0] + lift[1]
+
+    fills = s.pop("_fills")
+    vector_fills = bool(fills)     # the publisher's own colours, exact
+    # A reviewer's lines (review.py): cuts and deletes change the polygons before they are named.
+    shape_ops = fix.get("shapes") or []
+    shapes_done: set[int] = set()
+    if fills and shape_ops:
+        fills, shapes_done = review.edit_shapes(fills, shape_ops)
+    attribution = [None] * len(fills)
+    legend = _map_legend(plates, found, legends)
+    if fills:
+        # vector fills: the plate's own legend colours
+        key = id(pl)
+        if key not in legends:
+            legends[key] = [] if pl.rotation else _fixed_legend(
+                read_legend(pl.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is pl]), legends)
+        attribution = attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key] or legend,
+                                _printed_labels(pl, s, legends), colour_prior)
+    elif s.get("surface_method", "").startswith("pixels"):
+        # scans, line drawings, patterned plates: segment the section's pixels
+        frame = pymupdf.Rect(s["frame_pt"])
+        # what kind of drawing it is, where a decision model is set up (classify.py):
+        # a patterned black-and-white one is read by its patterns' textures
+        drawing = classify.drawing_kind(pl.page, frame, log)
+        if drawing:
+            s["drawing"] = drawing
+            log(f"  {letter}: drawing {drawing['kind']} ({', '.join(f'{k} {v:.2f}' for k, v in drawing['probabilities'].items())}; "
+                f"{drawing['reader']})" + ("; read by its patterns" if drawing["patterned"] else ""))
+        patterned = bool(drawing and drawing["patterned"])
+        known = {e["symbol"] for e in legend}
+        # A legend read under its plate's headings (_headed_legend) may be
+        # part of one: OF-56-38's gave 2 units, and its sections' labels
+        # of seven others lost their symbols. Labels a vision model reads
+        # that it lacks are kept, as symbols the legend lacks, if they are
+        # symbol-shaped; OCR words still must match it (Tesseract reads
+        # hatching as TT, TTT, SS: kept, they cost I-330 A and OF-85-277 A
+        # their passes).
+        partial = any((e.get("source") or "").endswith(")") and "(under " in e["source"] for e in legend)
+        words = (decoded_words(pl.page, frame) if pl.drawings is not None else []) + \
+            [w for w in pl.words if len(w) > 5 and w[5] < 100]
+        near = unlisted = None
+        if pl.prof.get("text_layer") == "none":
+            # A scan: its labels stand above the land surface or on leader
+            # lines, and Tesseract reads few of them. A vision model reads
+            # them; each names a region near it (label_regions).
+            seen = [(Point(x, y), text) for x, y, text in _seen_labels(pl, s, legends, pointed=True)]
+            legend = _completed_legend([text for _, text in seen], legend, plates, legends, letter, strict=not partial)
+            known = {e["symbol"] for e in legend}
+            near = [(pt, sym) for pt, text in seen if (sym := read_symbol(text, known, strict=not partial))]
+            # ... and the labels of units the legend lacks, which name nothing
+            unlisted = [(pt, sym) for pt, text in seen if not read_symbol(text, known, strict=not partial)
+                        and (sym := unit_shaped(text))]
+
+        def divided(close: bool, legend=legend):
+            """The section's regions, a reviewer's lines on them, and their names."""
+            regs, done = segment(pl.page, s, pl.words, s.get("base_y_pt", ax.y_bottom) + 0.03 * IN,
+                                 patterned=patterned, close=close), set()
+            if shape_ops:
+                pairs, done = review.edit_shapes([(r["geom"], r) for r in regs], shape_ops)
+                regs = [r | {"geom": g} for g, r in pairs]
+            # OCR words (they carry a confidence) must match the legend; text-layer labels needn't.
+            return regs, label_regions(regs, words, frame, known,
+                                       lambda w: canonical_symbol(w[4], known, strict=len(w) > 5),
+                                       near=near, legend_fill={e["symbol"]: e["fill"] for e in legend},
+                                       own_swatches=pl.prof["kind"] == "vector", unlisted=unlisted), done
+        regs, attribution, shapes_done = divided(False)
+        # A line drawing whose labels show it undivided: its contacts may be
+        # dashed or dotted (brokenlines.py). Tried with them closed, and kept
+        # where more of it is named and divided.
+        s.pop("broken_lines", None)
+        as_read = _named_and_undivided(regs, attribution, legend)
+        if not patterned and as_read[1] > geology.UNDIVIDED_MAX:
+            again = divided(True)
+            closed = _named_and_undivided(again[0], again[1], legend)
+            kept = closed[0] >= as_read[0] + CLOSED_GAIN
+            if kept:
+                regs, attribution, shapes_done = again
+                s["broken_lines"] = {"closed": True, "named": [round(as_read[0], 3), round(closed[0], 3)],
+                                     "undivided": [round(as_read[1], 3), round(closed[1], 3)]}
+            log(f"  {letter}: {as_read[1]:.0%} of it undivided and {as_read[0]:.0%} named; with its dashed and dotted lines "
+                f"closed {closed[1]:.0%} and {closed[0]:.0%}" + (", and read so" if kept else ": left as it was"))
+        regs, attribution, legend = _named_in_words(pl, s, regs, attribution, legend, [*(near or []), *(unlisted or [])],
+                                                    letter, log)
+        fills = [(r["geom"], r["rgb"]) for r in regs]
+        # paper below a drawing that stops short of the base, which no label names, is not rock
+        # (a label printed in it keeps it; one from above the surface, attached by distance, doesn't)
+        undrawn = below_drawing(regs, attribution, pl.words, [*(near or []), *(unlisted or [])])
+        if undrawn:
+            keep = [k for k in range(len(regs)) if k not in set(undrawn)]
+            log(f"  {letter}: {len(undrawn)} region(s) of paper below the drawing left out "
+                f"({sum(regs[k]['geom'].area for k in undrawn) / max(1e-9, sum(r['geom'].area for r in regs)):.0%} of it)")
+            regs, fills, attribution = [regs[k] for k in keep], [fills[k] for k in keep], [attribution[k] for k in keep]
+    names_applied = None
+    if fix.get("names") and fills:
+        attribution, keep, names_applied = _reviewer_names(log, letter, fix["names"], [g for g, _ in fills],
+                                                           attribution, {e["symbol"] for e in _legend_record(
+                                                               legends.get(id(pl)), legend)})
+        fills = [fills[k] for k in keep]
+        attribution, spread = review.spread_names([rgb for _, rgb in fills], attribution, exact=vector_fills)
+        if spread:
+            log(f"  {letter}: {spread} more polygon(s) named by the colour of one a reviewer named")
+    units_used = _units_used(attribution, legend)
+
+    def to_m_ft(x, y):
+        dk, dz = to_dz(np.asarray(x), np.asarray(y))
+        return dk * 1000, dz
+
+    polygons = _polygon_records(fills, attribution, to_m_ft)
+    # The map along the line against the section's top (not on a reviewer's
+    # line, which is on the ground and not on a plate).
+    map_match = None
+    if tpl is not None and tpts and polygons:
+        map_match = mapmatch.framed(tpl.page, tpts, polygons, length_m, m["scale"],
+                                    turned="reversed_by_dem" in tmethod)
+        if map_match:
+            log(f"  {letter}: the map along its line matches the section's top best "
+                f"{map_match['best_offset_m']:+.0f} m along (clearness {map_match['clearness']:.2f})")
+    # Its names against the legend's colours and, on a line found on a plate, the map's.
+    on_map = tpl is not None and bool(tpts)
+    name_check = namecheck.check(polygons, (legends.get(id(pl)) or []) + legend, tpl.page if on_map else None,
+                                 tpts if on_map else None, length_m, turned="reversed_by_dem" in tmethod)
+    _log_name_check(log, letter, name_check)
+
+    # Faults from the plate's own linework, then the section's GeMS lines.
+    frame = pymupdf.Rect(s["frame_pt"])
+    polys_pt = [g for geom, _ in fills for g in getattr(geom, "geoms", [geom]) if g.geom_type == "Polygon"]
+    vector_fills = bool(fills) and not s.get("surface_method", "").startswith("pixels")
+    faults, strokes = [], []
+    # Only fully vector plates: a scan's publisher-made vector layer (OF-97-04)
+    # doesn't reproduce the drawing's line weights.
+    if pl.drawings is not None and pl.prof["kind"] == "vector":
+        strokes = section_strokes(pl.page, frame, tuple(s["extent_x_pt"]), s["surface_pt"],
+                                  s.get("base_y_pt", ax.y_bottom))
+        faults = chain_faults(classify_faults(strokes, _map_line_legend(plates, legends)))
+        faults = drop_motion_arrows(faults_in_body(faults, polys_pt, 1.5 if vector_fills else 2.5))
+        annotate_faults(pl.page, frame, faults)
+    elif s.get("surface_method", "").startswith("pixels") and polys_pt and _faults_on_legend(plates, legends):
+        # scans: a vision model finds faults on the section image
+        dpi_v = 300
+        img_v = render(pl.page, dpi_v, clip=frame)
+        k_v = dpi_v / 72.0
+        faults = vision_faults(img_v, dpi_v, lambda x, y: (frame.x0 + x / k_v, frame.y0 + y / k_v),
+                               vision_mod.READER)
+    # the surface without any drop at the section's ends, which are boundary
+    surf_in = [p for p in s["surface_pt"] if sx0 + 0.5 < p[0] < sx1 - 0.5]
+    drawn = []
+    if shape_ops:
+        faults, drawn, more = review.line_ops(faults, polys_pt, shape_ops)
+        shapes_done |= more
+        log(f"  {letter}: {len(shapes_done)} of {len(shape_ops)} reviewer's line edit(s) made"
+            + (f"; {len(shape_ops) - len(shapes_done)} changed nothing" if len(shapes_done) < len(shape_ops) else ""))
+    cf = contacts_and_faults(polys_pt, LineString(surf_in) if len(surf_in) >= 2 else None, faults + drawn,
+                             1.5 if vector_fills else 2.5, distinguished=bool(strokes))
+    line_recs = _line_records(cf, to_m_ft)
+    faults = faults + [d for d in drawn if d["Type"] != "contact"]
+    n_faults = len({f["chain"] for f in faults})
+    if n_faults:
+        names = sorted({f["FaultName"] for f in faults if f.get("FaultName")})
+        log(f"  {letter}: {n_faults} fault(s)" + (f" ({', '.join(names)})" if names else "") +
+            f" by {', '.join(sorted({f['TypeAssignment'] for f in faults}))}")
+
+    out_dir = OUT_DIR / str(ngmdb_id) / pl.sha[:16]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stem = letter
+    title = f"{m['series']} {letter}–{letter}′"
+    _plot(out_dir / f"{stem}.png", title, pl, s, fills, to_dz, dist_m / 1000.0, dem_ft, sec_ft, metrics)
+    record = {
+        "ngmdb_id": ngmdb_id,
+        "sheet_sha256": pl.sha,
+        "sheet_member": pl.member,
+        "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
+        "label": letter,
+        "page": pl.number,
+        "plate": pl.prof | {"ocr": pl.ocr, "rotation": pl.rotation},
+        "bounds": bounds,
+        "bounds_snap_deg": snap,
+        "datum": p["datum"],
+        "map_face": face | {"plate": tpl.name if tpl else None},
+        "section": {k: v for k, v in s.items() if k not in ("surface_pt",)} | (_axes_in(s, in_metres["unit"]) if in_metres else {}),
+        "trace": {
+            "plate": tpl.name if tpl else None,
+            "method": tmethod,
+            "score": tscore,
+            "trace_pt": tpts,
+            "lonlat_nad83": p["ends_lonlat"],
+            "length_m": length_m,
+        } | ({"line_lonlat_nad83": placed} if placed else {}),
+        "scales": scales,
+        "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
+        "map_match": map_match,
+        "name_check": name_check,
+        "polygons": polygons,
+        "contacts_and_faults": line_recs,
+        "units": units_used,
+        "legend": _legend_record(legends.get(id(pl)), legend),
+        "profile": {"distance_m": dist_m.round(1).tolist(),
+                    "dem_ft": np.round(dem_ft, 1).tolist(),
+                    "section_ft": np.round(sec_ft, 1).tolist()},
+    }
+    if names_applied:
+        record["reviewer_names"] = names_applied
+    if shape_ops:
+        record["reviewer_shapes"] = {"ops": shape_ops, "missed": [i for i in range(len(shape_ops))
+                                                                 if i not in shapes_done]}
+    status = _graded(log, letter, record, fixes)
+    rec_path = out_dir / f"{stem}.json"
+    rec_path.write_text(json.dumps(record, indent=1))
+    conn.execute(
+        """INSERT OR REPLACE INTO sections
+           (ngmdb_id, sha256, label, page, record_path, status, rmse_ft, corr, updated_at)
+           VALUES (?,?,?,?,?,?,?,?, datetime('now'))""",
+        (ngmdb_id, pl.sha, letter, pl.number, str(rec_path), status,
+         metrics["rmse_ft"], metrics["corr"]),
+    )
+    conn.commit()
+    return record
+
+
+def map_bounds(m, log=print) -> tuple[dict, float]:
+    """A map's bounds as its row has them, on the quadrangle grid where it is
+    a quadrangle's or of a small scale, and how far they were moved to it."""
+    raw = {k: m[k] for k in ("north", "south", "east", "west")}
+    bounds, snap = snap_bounds(raw) if m["scale"] in QUAD_SCALES or m["scale"] >= 100_000 else (raw, 0.0)
+    if snap > SNAP_MAX_DEG:
+        # Not a map on the quadrangle grid, whatever its scale: OF-90-25
+        # (1:24,000, Bare Mountain) ends 2.5′ north of a 7.5′ line, and the
+        # snapped bounds sought a face 3/4 the height of the one printed.
+        log(f"bounds are {snap * 60:.1f}′ off the quadrangle grid; kept as NGMDB gives them")
+        return raw, 0.0
+    return bounds, snap
+
+
+def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
+              n_samples: int = 400, only: str | None = None, log=print, saved: bool = False) -> list[dict]:
+    """Find a map's sections, place them on the ground and read what is in
+    them; its records. `saved`: start from the places the last check gave
+    them, where those still hold (placed.py)."""
+    m = conn.execute("SELECT * FROM maps WHERE ngmdb_id = ?", (ngmdb_id,)).fetchone()
+    if m is None:
+        raise SystemExit(f"NGMDB {ngmdb_id} isn't in the inventory; run `bsgx inventory` for its area")
+    bounds, snap = map_bounds(m, log)
+
+    if only is None:
+        # A rerun replaces the map's sections; readings can change in number, so
+        # clear the old ones rather than leave strays behind.
+        for (path,) in conn.execute("SELECT record_path FROM sections WHERE ngmdb_id = ?", (ngmdb_id,)):
+            for stale in (Path(path), Path(path).with_suffix(".png")):
+                stale.unlink(missing_ok=True)
+        conn.execute("DELETE FROM sections WHERE ngmdb_id = ?", (ngmdb_id,))
+        # The check has begun and not ended. It is marked ended only at the
+        # foot of this function: stopped before then (a time limit, the vision
+        # usage limit, an error), the map keeps the sections it had got to
+        # and says they are not all of it (db.py, `checks`).
+        conn.execute("INSERT OR REPLACE INTO checks (ngmdb_id, started_at, finished_at, note) "
+                     "VALUES (?, datetime('now'), NULL, NULL)", (ngmdb_id,))
+        conn.commit()
+        caches.begin()      # the readings this check uses, for others to check the map the same way
+    fixes = review.load()
+    map_fix = review.map_entry(review.load_maps(), ngmdb_id)
+    legend_fix = review.legend_corrections(map_fix)
+    placed_map = review.map_placement(map_fix)      # a plate georeferenced by a reviewer's points
+    if placed_map:
+        log(f"{placed_map['plate']}: placed by a reviewer ({len(placed_map['points'])} points)")
+    if legend_fix:
+        log("legend corrected by a reviewer: " + "; ".join(
+            f"{f['was']} dropped" if f.get("drop") else
+            (f"{f['was']} as {f.get('symbol', f['was'])}" if f.get("was") else f"{f['symbol']}") for f in legend_fix))
+    steps = _placements(conn, c, ngmdb_id, m, bounds, snap, n_samples, only, fixes, placed_map, log)
+    if only is None:
+        files = sheet_files(conn, ngmdb_id)
+        going_by = placed.inputs(m, files, bounds, snap, n_samples, colour_managed(ngmdb_id), fixes, placed_map)
+        kept = placed.Saved(ngmdb_id, going_by) if saved else None
+        if kept and not kept.why_not:
+            log(f"sections as placed {kept.doc['made']}; read again from there")
+            steps = kept.steps(files, Plate)
+        else:
+            if kept:
+                log(f"placed again: {kept.why_not}")
+            steps = placed.watched(steps, ngmdb_id, going_by, Plate)
+    records, folio = [], None
+    for what, p in steps:
+        if what == "plates":
+            plates, found = p["plates"], p["found"]
+            # the map's text, read for a legend when no plate has one (maptext.py)
+            legends: dict = {"legend_fix": legend_fix, "texts": text_files(conn, ngmdb_id), "log": log}
+            # What printed labels say each fill colour is, over all the map's vector
+            # sections: sections lump units, so several legend units share a colour,
+            # and a section with no label on a colour takes the others' word for it.
+            colour_prior: dict = {}
+            if any(s.get("_fills") for _, s in found):
+                legend_all = _map_legend(plates, found, legends)
+                for pl, s in found:
+                    if s.get("_fills"):
+                        colour_votes(s["_fills"], attribute(pl.page, pymupdf.Rect(s["frame_pt"]), s["_fills"], legend_all,
+                                                            _printed_labels(pl, s, legends)), colour_prior)
+        elif what == "strip":
+            if folio is None:
+                folio_legend, faults = _folio_legend(plates, bounds, m["scale"], log)
+                folio = review.legend_with(folio_legend or _map_legend(plates, [], {}), legend_fix), faults
+            records.append(_named_strip(conn, ngmdb_id, m, bounds, snap, p, *folio, fixes, log))
+        elif what == "untraced":
+            _record_untraced(conn, ngmdb_id, m, p["pl"], p["s"], p["why"], p["lines"])
+        elif what == "section":
+            record = _named_section(conn, ngmdb_id, m, plates, found, bounds, snap, p, legends, colour_prior, fixes, log)
+            # a worse reading of this letter on this sheet, kept before, is replaced
+            records = [r for r in records if not (r["sheet_sha256"] == record["sheet_sha256"] and
+                                                  r["label"] == record["label"])]
+            records.append(record)
+        elif what == "end":
+            end = p
     if only is None:
         records = _one_record_a_sheet(conn, ngmdb_id, plates, records, log)
         note = None
-        if not records and faceless and not any(faces.values()) and m["scale"] <= UNPLACEABLE_SCALE:
-            note = _unplaceable(conn, ngmdb_id, m, sorted(faceless), len(plates), log)
-        elif not records and not found and not_sections:
+        if not records and end["faceless"] and not end["any_face"] and m["scale"] <= UNPLACEABLE_SCALE:
+            note = _unplaceable(conn, ngmdb_id, m, end["faceless"], len(plates), log)
+        elif not records and not end["found"] and end["not_sections"]:
             note = (f"no section: every frame found as one is, by the decision model, something else: "
-                    f"{', '.join(dict.fromkeys(not_sections))}")
+                    f"{', '.join(dict.fromkeys(end['not_sections']))}")
         conn.execute("UPDATE checks SET finished_at = datetime('now'), note = ? WHERE ngmdb_id = ?", (note, ngmdb_id))
         conn.commit()
         caches.write(ngmdb_id)

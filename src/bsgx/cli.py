@@ -98,6 +98,8 @@ def check(
     id: int = typer.Option(..., "--id", help="NGMDB id of a fetched sheet."),
     label: str = typer.Option(None, help="Only this section letter."),
     samples: int = typer.Option(400, help="Points sampled along each trace."),
+    saved: bool = typer.Option(False, "--saved", help="Start from where the last check placed the sections, if no code "
+                                                      "or input that placed them has changed since."),
 ):
     """Steps 3–5: frame, georeference and compare each section with 3DEP."""
     from .check import check_map
@@ -107,7 +109,7 @@ def check(
     conn = db.connect()
     try:
         with client() as c:
-            recs = check_map(conn, c, id, n_samples=samples, only=label)
+            recs = check_map(conn, c, id, n_samples=samples, only=label, saved=saved)
     except dem.NoAnswer as e:
         raise SystemExit(f"3DEP did not answer ({e}).\nThis map's check did not run to its end; run it again. "
                          "What the service did answer is cached.")

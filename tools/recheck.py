@@ -5,6 +5,7 @@
     uv run python tools/recheck.py                 # every map with a sheet fetched: before a release is rebuilt
     uv run python tools/recheck.py --area moab
     uv run python tools/recheck.py --ids 67308 10118 --workers 2
+    uv run python tools/recheck.py --core --saved  # after a change to what is read in the sections, not to where they lie
     uv run python tools/recheck.py --pick-core     # choose the core set again from the records as they are
 
 The core set (`sources/recheck_core.json`) is a few dozen maps that between
@@ -27,6 +28,14 @@ anywhere in the pipeline is scored on all maps, passing ones included (three
 of the regressions caught on 2026-12-07 were on maps that passed). The list
 is kept with the run's logs (`cache/recheck/<time>/changes.txt`), with the
 records as they were before (`before.json`).
+
+With `--saved` each map starts from where its last full check placed its
+sections, if none of the code and nothing else that placed them has changed
+since (src/bsgx/placed.py), and is checked in full if any has: a change to
+how polygons are drawn, named or graded is then checked without finding and
+placing every section again, with the same records at the end. The run says how many
+maps started so, and why the others did not. Before a release every map is
+checked in full.
 
 Each check uses one core, and from under 1 GB to 4 GB at its peak (half the
 core set under 1.9 GB; the largest sheets more: SIM-2860 11 GB). Measured
@@ -173,7 +182,7 @@ MEMORY_MARGIN = 1.3     # a map's peak moves from run to run, and with what else
 MAXRSS_GB = 2**30 if sys.platform == "darwin" else 2**20      # ru_maxrss is bytes on macOS, kilobytes on Linux
 
 
-def run_one(ngmdb_id: int, log_dir: Path) -> tuple[int, float, int, float, float]:
+def run_one(ngmdb_id: int, log_dir: Path, *flags: str) -> tuple[int, float, int, float, float]:
     """One map's check, stopped after MINUTES: Bulletin 944-C ran 97 minutes
     with nothing in its log and held a state's run until that was stopped
     too. The longest check that did finish took 50 (Bulletin 1055-H, 47
@@ -182,7 +191,7 @@ def run_one(ngmdb_id: int, log_dir: Path) -> tuple[int, float, int, float, float
     memory in GB (the process is waited for with `os.wait4`, which says)."""
     start = time.time()
     exe = shutil.which("bsgx")
-    cmd = [exe, "check", "--id", str(ngmdb_id)] if exe else ["uv", "run", "bsgx", "check", "--id", str(ngmdb_id)]
+    cmd = ([exe] if exe else ["uv", "run", "bsgx"]) + ["check", "--id", str(ngmdb_id), *flags]
     with open(log_dir / f"{ngmdb_id}.log", "w") as log:
         proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
         while True:
@@ -237,6 +246,8 @@ def main() -> None:
                     help="GB the checks running at once may use between them, by each map's peak at its last "
                          "check (default: three fifths of the machine's)")
     ap.add_argument("--core", action="store_true", help="the core set (sources/recheck_core.json), with --ids added to it")
+    ap.add_argument("--saved", action="store_true",
+                    help="start each map from its sections as last placed, where nothing that placed them has changed")
     ap.add_argument("--pick-core", action="store_true", help="choose the core set again and stop")
     args = ap.parse_args()
 
@@ -262,6 +273,11 @@ def main() -> None:
     # Slowest first, going by the last run, so the long ones don't end up alone at the end.
     times_path = CACHE_DIR / "recheck" / "durations.json"
     last = json.loads(times_path.read_text()) if times_path.exists() else {}
+    # (a map that starts from its sections as placed takes less of both: kept apart, and gone by first)
+    short_path = CACHE_DIR / "recheck" / "saved.json"
+    short = json.loads(short_path.read_text()) if args.saved and short_path.exists() else {}
+    full = dict(last)
+    last |= {i: s["s"] for i, s in short.items()}
     ids.sort(key=lambda i: -last.get(str(i), 1e9))
 
     # What each map's last check used: its peak memory decides how many run at once.
@@ -269,7 +285,7 @@ def main() -> None:
     usage = json.loads(usage_path.read_text()) if usage_path.exists() else {}
 
     def needs(i: int) -> float:
-        known = usage.get(str(i), {}).get("peak_gb")
+        known = (short.get(str(i)) or usage.get(str(i), {})).get("peak_gb")
         return min(args.memory, MEMORY_MARGIN * known) if known else args.memory / 5
 
     before = snapshot(conn, ids)
@@ -279,6 +295,7 @@ def main() -> None:
           f"({sum(str(i) in usage for i in ids)} with a peak on record); logs in {log_dir}")
     start = time.time()
     failed, limited, unanswered = [], [], 0
+    began_placed, placed_again = 0, {}
     waiting, running, most = list(ids), {}, 0.0
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         while waiting or running:
@@ -289,15 +306,24 @@ def main() -> None:
                 if k is None:
                     break
                 ngmdb_id = waiting.pop(k)
-                running[pool.submit(run_one, ngmdb_id, log_dir)] = (ngmdb_id, now)
+                running[pool.submit(run_one, ngmdb_id, log_dir, *(["--saved"] if args.saved else []))] = (ngmdb_id, now)
             for done in wait(running, return_when=FIRST_COMPLETED)[0]:
                 del running[done]
                 ngmdb_id, secs, code, cpu, peak = done.result()
-                last[str(ngmdb_id)] = round(secs, 1)
-                if code == 0:       # a check that was stopped says nothing of what the whole of it takes
-                    usage[str(ngmdb_id)] = {"cpu_s": round(cpu, 1), "peak_gb": round(peak, 2)}
-                most = max(most, peak)
                 text = (log_dir / f"{ngmdb_id}.log").read_text()
+                from_placed = re.search(r"^sections as placed ", text, re.M)
+                if from_placed:
+                    began_placed += 1
+                    if code == 0:
+                        short[str(ngmdb_id)] = {"s": round(secs, 1), "cpu_s": round(cpu, 1), "peak_gb": round(peak, 2)}
+                else:
+                    full[str(ngmdb_id)] = round(secs, 1)
+                    short.pop(str(ngmdb_id), None)
+                    if code == 0:       # a check that was stopped says nothing of what the whole of it takes
+                        usage[str(ngmdb_id)] = {"cpu_s": round(cpu, 1), "peak_gb": round(peak, 2)}
+                if why := re.search(r"^placed again: (.*)", text, re.M):
+                    placed_again.setdefault(why[1], []).append(ngmdb_id)
+                most = max(most, peak)
                 if code != 0 or "Traceback" in text:
                     failed.append(ngmdb_id)
                 if re.search(r"^vision usage limit", text, re.M):   # the message itself, not a traceback quoting it
@@ -305,7 +331,9 @@ def main() -> None:
                 unanswered += sum(int(n) for n in re.findall(r"^(\d+) vision call\(s\) got no reply", text, re.M))
                 print(f"  {ngmdb_id}: {secs:.0f} s, {peak:.1f} GB" +
                       ("  FAILED, see its log" if ngmdb_id in failed else ""), flush=True)
-    times_path.write_text(json.dumps(last, indent=1))
+    times_path.write_text(json.dumps(full, indent=1))
+    if args.saved:
+        short_path.write_text(json.dumps(short, indent=1))
     usage_path.write_text(json.dumps(usage, indent=1))
     wall = time.time() - start
 
@@ -333,6 +361,10 @@ def main() -> None:
     print(f"\n{changed} section(s) changed of {len(after)}; " +
           ", ".join(f"{k}: {v}" for k, v in sorted(counts.items(), key=lambda kv: str(kv[0]))) +
           f"; {wall / 60:.1f} min, the largest check {most:.1f} GB")
+    if args.saved:
+        print(f"{began_placed} map(s) started from their sections as placed before")
+        for why, which in sorted(placed_again.items(), key=lambda kv: -len(kv[1])):
+            print(f"{len(which)} checked in full ({', '.join(map(str, which[:8]))}{', ...' if len(which) > 8 else ''}): {why}")
     if unanswered:
         print(f"{unanswered} vision call(s) got no reply; they are asked again on the next run")
     if limited:

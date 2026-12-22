@@ -65,6 +65,7 @@ uv run bsgx maps --area glenwood --xsec-only # list them; * = newest edition of 
 uv run bsgx fetch --id 87479                 # download a sheet listed in sources/sheets.json
 uv run bsgx inspect --id 87479               # 2. find the plate and its sections
 uv run bsgx check --id 87479                 # 3–5. frame, georeference, compare with 3DEP
+uv run bsgx check --id 87479 --saved         # its polygons, names and grades again, its sections where they were placed
 uv run bsgx status --area glenwood           # every section and its QA status
 uv run bsgx publish [--pass-only]            # build ~/bsg-cross/publish: products, index, viewer
 uv run bsgx release [--include-unverified] [--include-unidentified]
@@ -76,6 +77,8 @@ uv run bsgx review [--status]                # a local page to accept, reject or
 uv run python tools/games.py recheck         # every map on games-1, overnight or before a release: send the code as it is, start it there
 uv run python tools/games.py watch|status|changes|take  # follow it; what it changed; keep its records (without `take` nothing changes)
 uv run python tools/recheck.py --core [--ids 20846 4499]  # the core set (~5 min) and the maps a change is aimed at; print what changed
+uv run python tools/recheck.py --core --saved # the same for a change to what is read in the sections, not where they lie
+uv run python tools/placed_test.py --core    # that a kept placement lists all it goes by: after a change to placed.py
 uv run python tools/recheck.py [--area moab] # every map with a sheet (~35 min at 160 maps): before a release is rebuilt
 uv run python tools/recheck.py --pick-core   # choose the core set again (sources/recheck_core.json): after a state is added
 uv run python tools/census.py crawl          # every map NGMDB lists and its sheet listing (hours; cached, resumes)
@@ -120,7 +123,16 @@ by hand, are enough (Blake, 2026-12-11: rechecks were being run too often).
 For a change that can move a result, run `tools/recheck.py --core --ids
 <the maps the change is aimed at>`: it rechecks the core set, passing maps
 included, and lists each section whose status, fit, polygons, named area,
-faults or map offset moved. No change means no line. The core set
+faults or map offset moved. No change means no line. For a change to what
+is read in the sections and not to where they lie (polygons, names, faults,
+grades), add `--saved`: a full check keeps each map's sections as it placed
+them (`cache/placed/`), with a hash of every function, constant and setting
+that placing them went by, noted as they ran, and `--saved` starts from
+there where none of those has changed since. A map for which one has is
+checked in full, and the run says how many and what changed, so nothing has
+to be declared and a change to both kinds is safe with it. The records are
+the same as a full check's (`placed.py`). A full check without it is still
+what a release is made from. The core set
 (`sources/recheck_core.json`) is 72 maps that between them go through every
 way the pipeline reads a plate, with a pass or a review on each. Checks are
 started by memory, not by a fixed number: each map's peak at its last check
@@ -276,7 +288,8 @@ numbers. Look at the plot.
 - `~/bsg-cross/` (override with `BSGX_HOME`): `bsgx.db` (SQLite), `sheets/`
   (downloaded PDFs, one directory per NGMDB id; untrusted input, never
   executed), `cache/` (NGMDB and 3DEP JSON replies; under `cache/hough/`
-  the segments of each straight-line search, by its pixels; under `cache/review/`
+  the segments of each straight-line search, by its pixels; under `cache/placed/`
+  each map's sections as last placed, for `--saved`; under `cache/review/`
   the review page's check logs and each map's georeference as it last saw
   it), `out/` (records + plots).
 - In the repo, curated: `areas/<slug>.json` (area bboxes), `sources/sheets.json`
@@ -356,7 +369,11 @@ numbers. Look at the plot.
    two readings of one letter on one sheet (a record is one to a letter a
    sheet). A line on a map placed as a pass or a review is that section's:
    another of its letter, from another sheet, that finds it looks on the
-   other plates.
+   other plates. Steps 2 to 5 are `check._placements`, which gives each
+   section as it is placed; steps 6 to 9 and the polygons and names are
+   done after, from what it gave (`check._named_section`, `_named_strip`).
+   `--saved` rests on it (`placed.py`): placing may use nothing that naming
+   found, and naming takes what placing found from those steps alone.
 6. `mapmatch.py`: the map's colours along the line against the colours along
    the section's top, and where along the line they match best. Written to
    the record as `map_match`; a measurement, not a verdict.

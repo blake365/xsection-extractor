@@ -915,6 +915,14 @@
   7.5 GB for SIM-2860's four plates as `get_drawings` gives them (a Python
   object a point), then 3 GB more inside MuPDF for a render. Nothing short
   of holding the paths another way would lower it.
+- **What a result goes by can be recorded as it is made, and needn't be
+  declared.** Starting a recheck from saved placements needs to know which
+  code placed them; a list kept by hand of "naming" modules would have been
+  wrong the first day (naming finds a folio's legend by the map face,
+  placing asks `lines.py` for its strokes). `sys.monitoring` names each
+  function the first time it runs, at no cost after, and the syntax trees
+  say which constants each names. The test of such a list is to make
+  everything that is not on it fail and run again (`tools/placed_test.py`).
 - **A scratch `BSGX_HOME` made by copying the database deletes the real
   records.** A check begins by deleting the files its map's `sections`
   rows name, and the rows hold whole paths. Runs in a scratch home with a

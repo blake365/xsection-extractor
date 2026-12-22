@@ -20,7 +20,9 @@ checks into a copy of them (`~/bsgx-recheck/runs/<time>`) and compares with
 them: records made there with records made there, for the two machines' last
 digits differ (LESSONS.md). So a trial that is not taken changes no record on
 either machine, and the next run is compared with the records before it.
-`take` leaves out a map whose check did not run to its end.
+`take` leaves out a map whose check did not run to its end. It also brings
+where the maps' sections were placed (src/bsgx/placed.py), so that
+`tools/recheck.py --saved` can start from there here.
 
 Set up once (PLAN.md, 2026-12-21): the checkout with `uv sync`, then
 `tools/build_as_mac.sh`, so that it draws as the Mac does. Vision
@@ -241,9 +243,9 @@ def send(home: Path) -> None:
     copy(jobs)
 
 
-def bring_readings(home: Path) -> None:
+def bring_readings(home: Path, *more: str) -> None:
     copy({d: rsync(f"{HOST}:{THERE}/home/cache/{d}/", f"{home}/cache/{d}/", "-u", "--exclude=*.png", mode="-rt")
-            for d in READINGS})
+            for d in READINGS + more})
 
 
 def main() -> None:
@@ -313,7 +315,8 @@ def main() -> None:
     elif args.command == "take":
         got = json.loads(ask("take"))
         run, ids = got["run"], got["taken"]
-        bring_readings(HOME)
+        ssh(f"mkdir -p {THERE}/home/cache/placed\n")
+        bring_readings(HOME, "placed")
         with tempfile.TemporaryDirectory() as tmp:
             copy({"bsgx.db": rsync(f"{HOST}:{THERE}/runs/{run}/bsgx.db", f"{tmp}/")})
             out = Path(tmp) / "out"

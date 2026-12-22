@@ -2897,3 +2897,37 @@ deployed), over release 0.3.0 as it is loaded.
   drawn units have no numeric age at all, though most symbols begin with
   their period's letter. And about 1 column in 100 starts with the ink of
   the ground line, read as an unidentified unit (NGMDB 110069 A).
+
+### 2026-12-22 (13:15): a recheck that starts from saved placements (`--saved`)
+
+Item (1) of the afternoon's entry, asked for by Blake. A change to how polygons
+are drawn, named or graded no longer has every section found and placed again:
+`bsgx check --id N --saved`, `tools/recheck.py --core --saved`.
+
+- **How**: `check_map` is in two parts now. `_placements` finds a map's sections
+  and places them, and gives each as it is placed; polygons, names, faults and
+  grades are done from that. Every full check keeps what the first part gave
+  (`cache/placed/<ngmdb_id>.pkl`, 0.8 MB a map), and `--saved` starts from there
+  if nothing the placement went by has changed since. If something has, the map
+  is checked in full and the run says what it was.
+- **Nobody says which kind a change is.** The functions that ran while a map was
+  placed are noted as they run, and a hash of each is kept, with the constants
+  and classes it names, the settings, the package versions, the sheets and a
+  reviewer's lines and heights (`placed.py`).
+- **Same records**: on the core set and five maps, 289 files (records and plots)
+  are the same byte for byte or field for field from saved placements, in full,
+  and by the code before this. 3.0 min against 8.9.
+- **Tested the other way too**: with every function and constant a map's
+  placement does not list made to fail, all 72 core maps are placed the same
+  (`tools/placed_test.py`, 5 min). Of 16 deliberate changes, a comment, a
+  docstring, naming code, the geology's grade and a reviewer's name left all 76
+  placements standing; a change to `vtrace.bent_line` ended 13, to
+  `raster.render` 66, to a verdict's threshold all 76, and a reviewer's height
+  only that map's. One got through at first, an import made to bring in another
+  function under the same name, and is caught now.
+- **Limits**: placements exist for maps checked in full since this was merged.
+  Tonight's run on games-1 makes them for every map, and `games.py take` brings
+  them (not tried yet). A release is still made from full checks.
+- **For Blake, not built**: the same record says which maps a change to placing
+  touches (13 of 76 for `bent_line`), so a recheck could pick its maps by it; and
+  the review page could use `--saved` when a name is saved.
