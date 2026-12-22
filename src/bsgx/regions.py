@@ -20,7 +20,7 @@ import numpy as np
 import pymupdf
 from scipy import ndimage
 from shapely import STRtree
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 from . import brokenlines
 from .raster import brightness, near_grey, render
@@ -812,6 +812,8 @@ SWATCH_PAPER_L, SWATCH_PAPER_CHROMA = 88.0, 10.0   # CIELAB: a swatch this light
 LABEL_AGAINST_DELTA_E = 10.0 # a label whose unit's swatch is this much further from a region than the
                              # swatch the region matches is a neighbour's label (namecheck.FAR); on a coloured
                              # section, one whose swatch is this far from the sheet's colour is not blank sheet's
+LABEL_FAR_DELTA_E = 20.0     # a label from outside a region whose unit's swatch is this far from it is a
+                             # neighbour's, whatever swatch the region matches
 
 
 def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: set[str] | None,
@@ -860,8 +862,21 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     half right. A unit whose swatch is itself nearly the sheet's colour is
     still taken at its label's word.
 
+    Three more, for the labels a completed legend brings (2026-12-21, the
+    largest regions they rename looked at, two a map). A label from outside a
+    region, or standing on the land surface over it (`_over_surface`), whose
+    unit's swatch is LABEL_FAR_DELTA_E from the region's colour is dropped
+    whatever swatch the region matches: of 38 so renamed 27 were better and 7
+    worse. Where one of a region's labels has its colour, one whose unit has
+    no colour to go by gives way to it. And blank sheet with two or more
+    labels of another unit printed in it is undivided, whatever their colours
+    (WSP 969 A, WSP 1771 A).
+
     `unlisted` are labels as (Point, text) of units the legend lacks. They name
-    nothing. On a line drawing they count, like a listed unit's, among the
+    nothing, but a region is theirs as it would be a listed unit's, and is left
+    without a name: Bulletin 1137 B's Navajo sandstone, labelled Jn three times
+    over it, took Qs from the one label of a dune, and MR-72 A's PIPw the Ppr
+    beside it on a leader. On a line drawing they count, like a listed unit's, among the
     other units' labels printed in a region (`other_labels`): OF-81-658 D
     passed as one region named Qoa with 39 labels in it of units the legend, as
     it was read, lacks (Zf, Ze, Zd and others).
@@ -888,7 +903,8 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             inside = tree.query(pt, predicate="intersects") if tree is not None else []
             owners[id(pt)] = min(inside, key=lambda j: area[j]) if len(inside) else None
         return owners[id(pt)]
-    for pt, sym in near or []:
+    lacking = {sym for _, sym in unlisted or []}
+    for pt, sym in [*(near or []), *(unlisted or [])]:
         cands = [(d, i) for i, r in enumerate(regions) if (d := r["geom"].distance(pt)) < LABEL_REACH_IN * 72]
         if not cands:
             continue
@@ -931,6 +947,14 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             # the least a label's swatch must be from the region to go against it
             least = 0.0 if blank and regions[i].get("on_tints") else nearest if nearest < LEGEND_DELTA_E else np.inf
             against = {sym for _, sym in h if sym in d and d[sym] - least >= LABEL_AGAINST_DELTA_E}
+            within = {sym for pt, sym in h if owner(pt) == i and not _over_surface(pt, regions[i]["geom"])}
+            against |= {sym for _, sym in h if d.get(sym, 0.0) >= LABEL_FAR_DELTA_E} - within
+            if any(d.get(sym, np.inf) < LEGEND_DELTA_E for _, sym in h):
+                # one of its labels has its colour: another whose unit has no colour to go by gives way to it
+                against |= {sym for _, sym in h if sym not in d} - within
+            if blank and regions[i].get("on_tints"):
+                # nor is blank sheet a unit's whose swatch was not read, on a map that prints its units in colours
+                against |= {sym for _, sym in h if sym in (legend_fill or {}) and sym not in swatch}
             if against:
                 hits[i] = [(pt, sym) for pt, sym in h if sym not in against]
                 if blank and \
@@ -949,7 +973,17 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
         # landslide named the Ta under Jumbo Peak, outvoting the Ta printed in
         # it. Labels from outside count only for a region with none of its own.
         own = [(pt, sym) for pt, sym in h if owner(pt) == i]
-        out.append({"symbol": pick_label(own or h, r["geom"]), "how": "label"} | ({"inside": True} if own else {}))
+        deep = [(pt, sym) for pt, sym in own if not _over_surface(pt, r["geom"])]
+        if deep or not own:
+            name = pick_label(deep or h, r["geom"])
+        else:
+            # none stands clear of the surface: the commonest over it, and of two alike the one its outline takes in
+            most = collections.Counter(sym for _, sym in h)
+            most.update({sym: 0.5 for sym in {sym for _, sym in own}})
+            top = max(most.values())
+            name = pick_label([(pt, sym) for pt, sym in h if most[sym] == top], r["geom"])
+        out.append({"symbol": None, "how": "unmatched", "printed": name} if name in lacking else
+                   {"symbol": name, "how": "label"} | ({"inside": True} if own else {}))
     # Labels of other units printed inside a region: it is two units or more
     # that the drawing's lines didn't divide (OF-94-591 A, a line drawing read
     # as one white region with Ttv, Ta, Thd and Tqd printed in it). Kept on the
@@ -961,8 +995,13 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             strange.setdefault(i, []).append((pt, text))
     for i, (o, h) in enumerate(zip(out, hits)):
         if o:
-            others = _printed_inside([(pt, sym) for pt, sym in h if sym != o["symbol"] and owner(pt) == i]
-                                     + strange.get(i, []))
+            if regions[i].get("paper") and not lined:
+                # blank sheet with several units' labels in it is no one of them, whatever their colours
+                h = [(pt, sym) for pt, sym in [*h, *(near or []), *(unlisted or [])] if owner(pt) == i]
+                others = _printed_inside([(pt, sym) for pt, sym in h if sym not in (o["symbol"], o.get("printed"))])
+            else:
+                others = _printed_inside([(pt, sym) for pt, sym in h if sym != o["symbol"] and sym not in lacking and owner(pt) == i]
+                                         + [q for q in strange.get(i, []) if q[1] != o.get("printed")])
             if others:
                 o["other_labels"] = others
     # On a line drawing a region's colour is its ink and paper mixed: patterned
@@ -974,12 +1013,28 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
         out = borrow_labels(regions, out)
     if coloured:
         for i, o in enumerate(out):
-            if o["symbol"] or i in unlabelled or (regions[i].get("paper") and not own_swatches):
+            if o["symbol"] or o.get("printed") or i in unlabelled or (regions[i].get("paper") and not own_swatches):
                 continue
             d = sorted((float(np.linalg.norm(labs[i] - l)), sym) for sym, l in swatch.items())
             if d[0][0] < LEGEND_DELTA_E and (len(d) == 1 or d[1][0] > d[0][0] + LEGEND_DELTA_E):
                 out[i] = {"symbol": d[0][1], "how": "near_legend_colour"}
     return out
+
+
+OVER_IN, THICK_IN = 0.08, 0.4     # a label this near the land surface over rock this thick stands on it, not in the rock
+
+
+def _over_surface(pt, geom) -> bool:
+    """Whether a label inside a region stands on the land surface over it: its
+    ink runs into the surface line and the region's outline goes round it.
+    Bulletin 1137 B's Qs, over a dune on 2,000 ft of Navajo sandstone, was
+    so the only label in the sandstone, whose own three stand clear of it."""
+    x0, y0, x1, y1 = geom.bounds
+    cut = LineString([(pt.x, y0 - 1), (pt.x, y1 + 1)]).intersection(geom)
+    if cut.is_empty:
+        return False
+    top, base = cut.bounds[1], cut.bounds[3]
+    return pt.y - top < OVER_IN * 72 and base - top > THICK_IN * 72
 
 
 SAME_LABEL_IN = 0.15   # two readings of one symbol this close are one printed label (OCR and the model both read it)

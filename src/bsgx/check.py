@@ -11,6 +11,7 @@ kept in the record too. Thresholds are provisional until the Glenwood pilot has
 been reviewed by eye.
 """
 
+import difflib
 import json
 from collections import Counter
 import math
@@ -48,7 +49,7 @@ from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
 from . import vision as vision_mod  # noqa: E402
-from .units import (attribute, canonical_symbol, colour_votes, decoded_words, read_legend,  # noqa: E402
+from .units import (attribute, canonical_symbol, colour_votes, decoded_words, pennsylvanian, read_legend,  # noqa: E402
                     printed_symbol, read_swatch_legend, read_symbol, read_text_legend, typed_symbol)
 from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
@@ -1878,15 +1879,71 @@ def _map_legend(plates: list, found: list, cache: dict) -> list[dict]:
     return cache["map"]
 
 
-LEGEND_HEADING = re.compile(r"^(EXPLANATION|DESCRIPTION|CORRELATION)$")
+LEGEND_HEADINGS = ("EXPLANATION", "DESCRIPTION", "CORRELATION", "LEGEND")
+
+
+def _legend_headings(words: list) -> list[tuple]:
+    """The headings a legend is printed under, as (x0, y0, x1, y1, heading):
+    words in capitals, one or two letters misread or lost (EXPLANATIO on PP
+    668, KPLANATION, PLANATION), and headings set letter by letter across the
+    legend, E X P L A N A T I O N (PP 292, PP 510, Bulletin 1042-C), which OCR
+    reads as letters or not at all: five of them, one after another in the
+    word and each where its place in the word puts it."""
+    out = []
+    for w in words:
+        text = re.sub(r"[^A-Za-z]", "", str(w[4]))
+        if len(text) < 6 or not text.isupper():
+            continue
+        best = max(LEGEND_HEADINGS, key=lambda h: difflib.SequenceMatcher(None, text, h).ratio())
+        if text == best or (len(text) >= 8 and difflib.SequenceMatcher(None, text, best).ratio() >= 0.83):
+            out.append((w[0], w[1], w[2], w[3], best))
+    letters = [w for w in words if re.fullmatch(r"[A-Z]", str(w[4]).strip(".:,")) and w[3] - w[1] > 3]
+    taken: list = []
+    for first in sorted(letters, key=lambda w: w[0]):
+        if any(first is t for t in taken):
+            continue
+        h, y = first[3] - first[1], (first[1] + first[3]) / 2
+        line = sorted((w for w in letters if abs((w[1] + w[3]) / 2 - y) < 0.6 * h and 0.6 < (w[3] - w[1]) / max(h, 1) < 1.6
+                       and first[0] <= w[0] < first[0] + 60 * h), key=lambda w: w[0])
+        for head in LEGEND_HEADINGS[:3]:
+            run = _spelled(line, head, h) if len(line) >= 5 else None
+            if run:
+                step, x0, got = run
+                out.append((x0, first[1], x0 + step * (len(head) - 1) + h, first[3], head))
+                taken += got
+                break
+    return out
+
+
+def _spelled(line: list, head: str, h: float) -> tuple | None:
+    """(pitch, x of the first letter, the words) of a heading spelled letter by
+    letter among single letters on one line, five of its letters or more, evenly
+    set; the first of `line` is one of them."""
+    x = [(w[0] + w[2]) / 2 for w in line]
+    text = [str(w[4]).strip(".:,") for w in line]
+    best = None
+    for i in (i for i, c in enumerate(head) if c == text[0]):
+        for b in range(1, len(line)):
+            for j in (j for j, c in enumerate(head) if c == text[b] and j > i):
+                step = (x[b] - x[0]) / (j - i)
+                if not 1.2 * h < step < 7 * h:
+                    continue
+                got = {}
+                for w, at, c in zip(line, x, text):
+                    k = round((at - x[0]) / step) + i
+                    if 0 <= k < len(head) and head[k] == c and abs(at - x[0] - (k - i) * step) < 0.25 * step:
+                        got.setdefault(k, w)
+                if len(got) >= 5 and (best is None or len(got) > len(best[2])):
+                    best = (step, x[0] - i * step - h / 2, list(got.values()))
+    return best
 
 
 def _headed_legend(plates: list, log) -> list[dict]:
     """A scanned map's legend where nothing else gave one (no swatch boxes
     found, no legend in its text layer or OCR, none in its pamphlet): the
     column under each EXPLANATION, DESCRIPTION or CORRELATION (of map units)
-    heading the plate's OCR reads in capitals, 6 in wide and up to 20 in
-    long, read by a vision model as a folio's legend columns are
+    heading the plate's OCR reads in capitals (`_legend_headings`), 6 in wide
+    and 20 in long at a time, read by a vision model as a folio's legend columns are
     (`vision.legend_entries`). Small boxes beside their names, a chart of
     units joined by lines, or names with no boxes at all are not boxes
     `raster.swatch_boxes` takes: 18 maps whose sections place as passes
@@ -1902,10 +1959,9 @@ def _headed_legend(plates: list, log) -> list[dict]:
         done: list = []
         # A description of map units first, and always: a CORRELATION chart
         # above it in its column (OF-85-277) reads only the start of it.
-        for w in sorted((w for w in p.words if LEGEND_HEADING.match(str(w[4]).strip(".:,"))),
-                        key=lambda w: (str(w[4]).strip(".:,") != "DESCRIPTION", w[1], w[0])):
+        for w in sorted(_legend_headings(p.words), key=lambda w: (w[4] != "DESCRIPTION", w[1], w[0])):
             cx = (w[0] + w[2]) / 2
-            dmu = str(w[4]).strip(".:,") == "DESCRIPTION"
+            dmu = w[4] == "DESCRIPTION"
             rect = pymupdf.Rect(cx - 3 * IN, w[1] - 0.1 * IN, cx + 3 * IN, w[1] + 20 * IN) & p.page.rect
             if rect.is_empty or any(d.contains(pymupdf.Point(cx, w[1])) for d in done):
                 continue        # under a heading already read
@@ -1915,9 +1971,14 @@ def _headed_legend(plates: list, log) -> list[dict]:
                 got = _dmu_columns(p, w)
             else:
                 got = _explanation_columns(p, rect, done)
+            if sum(e.get("fill") is not None for e in got) >= 3 and all(geology._paper(e["fill"]) for e in got if e.get("fill")):
+                # a plate printed without colours says nothing of the unit's colour on another (Bulletin 1151's plate 5)
+                got = [e | {"fill": None} for e in got]
             for e in got:
+                e = e | {"symbol": pennsylvanian(e["symbol"], e.get("age"))}
                 prev = entries.get(e["symbol"])
-                if prev is None or (not prev.get("name") and e.get("name")):
+                if prev is None or (not prev.get("name") and e.get("name")) or \
+                        (e.get("name") and e.get("fill") and not prev.get("fill")):
                     entries[e["symbol"]] = e | {"source": f"vision:{vision.READER} (under {w[4]})"}
     if heads:
         named = sum(1 for e in entries.values() if e.get("name"))
@@ -1930,32 +1991,40 @@ EXPLANATION_STEP = 5.5 * IN      # from one 6 in column of an explanation to the
 
 
 def _explanation_columns(p, rect, done: list) -> list[dict]:
-    """Units listed in the column under an EXPLANATION heading, and in those
-    beside it to the right and the left as long as they add any: the heading
-    stands over the middle of a legend two or three columns wide (Bulletin
-    1137, whose 11 missing units were in the others)."""
+    """Units listed in the column under an EXPLANATION heading, down the page
+    20 in at a time and in the columns beside it to the right and the left, as
+    long as they add any: the heading stands over the middle of a legend two
+    or three columns wide (Bulletin 1137, whose 11 missing units were in the
+    others), and one column can run 40 in (PP 415, PP 276)."""
     from . import vision
 
     out: dict[str, dict] = {}
-    for way in (0, 1, -1):
-        col = pymupdf.Rect(rect) if way == 0 else rect + (way * EXPLANATION_STEP, 0, way * EXPLANATION_STEP, 0)
+
+    def read(col) -> int:
+        added = 0
         while True:
             clip = col & p.page.rect
-            if clip.is_empty or clip.width < 1 * IN:
-                break
+            if clip.is_empty or clip.width < 1 * IN or clip.height < 1 * IN:
+                return added
             try:
                 got = vision.legend_entries(render(p.page, 200, clip=clip)) or []
             except TooLarge:
                 got = []
-            new = [e for e in got if e["symbol"] not in out]
+            # further down than the first piece only what has a name: below the legend stand labels of drawings
+            new = [e for e in got if e["symbol"] not in out and (col.y0 == rect.y0 or e.get("name"))]
+            if not new:
+                return added
             for e in new:
                 out[e["symbol"]] = e
-            if way == 0 or not new:
-                break
+            added += len(new)
             done.append(clip)
-            col = col + (way * EXPLANATION_STEP, 0, way * EXPLANATION_STEP, 0)
-        if not out:
-            break       # nothing under the heading itself
+            col = pymupdf.Rect(col.x0, col.y1 - 0.5 * IN, col.x1, col.y1 + 19.5 * IN)
+
+    if read(pymupdf.Rect(rect)):
+        for way in (1, -1):
+            col = rect + (way * EXPLANATION_STEP, 0, way * EXPLANATION_STEP, 0)
+            while read(col):
+                col = col + (way * EXPLANATION_STEP, 0, way * EXPLANATION_STEP, 0)
     return list(out.values())
 
 
@@ -1996,8 +2065,19 @@ def _completed_legend(labels: list[str], legend: list[dict], plates: list, cache
     if not asked:
         return legend
     more = _more_units(plates, cache)
+    # A symbol of four small letters is not taken for one on its shape (OF-98-105's
+    # Tots, on 18 labels), but is where the text or the plate lists it.
+    asked |= {text for text in labels if not read_symbol(text, known, strict=strict) and read_symbol(text, set(more)) in more}
     log = cache.get("log") or print
-    found = {s: more[s] for text in sorted(asked) if (s := read_symbol(text, set(more))) and s not in known}
+    found = {}
+    for text in sorted(asked):
+        s = read_symbol(text, set(more))
+        if s in more:
+            found[s] = more[s]
+        elif text.startswith("IP") and len(text) > 3 and (e := more.get(text[1:])) and not e.get("age"):
+            # a Pennsylvanian glyph read as a plain P, with no age beside it to say so (Bulletin 1153's Pwl)
+            found[text] = e | {"symbol": text}
+    found = {s: e for s, e in found.items() if s not in known}
     unborne = [e["symbol"] for e in legend if not e.get("source") and e.get("fill") is None and e["symbol"] not in more] \
         if len(more) > len(legend) and all(p.prof.get("text_layer") == "none" for p in plates) else []
     if not found and not unborne:

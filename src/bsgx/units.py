@@ -508,7 +508,13 @@ def read_symbol(text: str, known: set[str], strict: bool = True) -> str | None:
     'Ꞓk'). A label that is one of those readings and a tail is the legend's
     ligature symbol with that tail, when there is exactly one. With no legend
     to go by, or one that may be partial (`strict` False), any
-    symbol-shaped label counts."""
+    symbol-shaped label counts.
+
+    A symbol written another way is read last, where one unit of the legend
+    alone fits: pꞒ as pC, the PIP of Permian and Pennsylvanian rocks as IPP,
+    PPP or PP, a small l or i as a capital I (`_ways_to_write`; Bulletin
+    1118's three Precambrian units and the Wells formation's PIPwu went
+    without a name, 2026-12-21)."""
     t = text.strip(".,:;()[]{}'’ ").rstrip("?")
     if not t or len(t) > 8:
         return None
@@ -523,7 +529,38 @@ def read_symbol(text: str, known: set[str], strict: bool = True) -> str | None:
             hits = [k for k in known if any(k.startswith(lig) and k[len(lig):] == tail for lig in LIGATURES)]
             if len(hits) == 1:
                 return hits[0]
+    ways = _ways_to_write(t)
+    hits = [k for k in known if ways & _ways_to_write(k)]
+    if len(hits) == 1:
+        return hits[0]
     return None if strict else canonical_symbol(t, known, strict=False)
+
+
+PERMO_PENNSYLVANIAN = re.compile(r"^(?:PIPP|IPPP|IPIP|PPIP|PIP|IPP|PPP|PlP|P1P|PP)(?!P)")
+
+
+def _ways_to_write(symbol: str) -> set[str]:
+    """A symbol as a keyboard gives it, with its PIP written one way, and that
+    with each capital I after its age letters as an l or an i."""
+    s = PERMO_PENNSYLVANIAN.sub("PIP", keyboard(symbol.replace("€", "Ꞓ")))
+    at = [i for i, ch in enumerate(s) if ch == "I" and i and s[i + 1:i + 2] != "P"]
+    return {s} | {s[:i] + ch + s[i + 1:] for i in at for ch in "li"}
+
+
+def pennsylvanian(symbol: str, age: str | None) -> str:
+    """A symbol read from a legend with its Pennsylvanian IP as IP: a vision
+    model writes the glyph as a plain P where it reads a column of names, and
+    the age beside the unit tells it from the Permian. Pwl of the
+    Pennsylvanian is IPwl, PPe PIPe whatever its age says (two capital Ps are
+    nothing else), PMb of the Mississippian and Pennsylvanian IPMb."""
+    m = re.match(r"[A-Z]+", symbol)
+    if not m or symbol[m.end():m.end() + 1] == "z":
+        return symbol       # Pz, the Paleozoic
+    ages, tail = PERMO_PENNSYLVANIAN.sub("PIP", m[0]), symbol[m.end():]
+    old = (age or "").lower()
+    if "pennsylvanian" in old:
+        ages = {"PM": "IPM", "MP": "MIP", "P": "P" if "permian" in old else "IP"}.get(ages, ages)
+    return ages + tail
 
 
 # Age characters a keyboard has no key for, and the letters typed for them.

@@ -29,6 +29,7 @@ import pymupdf
 
 from . import vision
 from .raster import ocr_words, render
+from .units import pennsylvanian
 
 HEADING = re.compile(r"^\s*DESCRIPTION\s+OF\s+(?:THE\s+)?(?:(?:MAP|ROCK|GEOLOGIC)\s+)?UNITS\s*$", re.I | re.M)
 ENDS = re.compile(r"^\s*(?:REFERENCES(?:\s+CITED)?|CORRELATION\s+OF\s+(?:MAP\s+)?UNITS|"
@@ -80,7 +81,9 @@ def text_legend(texts: list[tuple], log=print) -> list[dict]:
             dpi = int(MAX_SIDE * 72 / max(page.rect.width, page.rect.height))
             img: np.ndarray = render(page, dpi)
             for e in vision.dmu_entries(img) or []:
-                entries.setdefault(e["symbol"], e | {"source": f"vision:{vision.READER}, from the map's text"})
+                e = e | {"symbol": pennsylvanian(e["symbol"], e.get("age")),
+                         "source": f"vision:{vision.READER}, from the map's text"}
+                entries.setdefault(e["symbol"], e)
         log(f"map's text {path.name}: description of map units on page(s) "
             f"{pages[0] + 1}–{pages[-1] + 1} of {len(doc)}, {len(entries)} unit(s) via vision ({vision.READER})")
     return list(entries.values())
