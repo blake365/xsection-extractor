@@ -139,10 +139,12 @@ status, each with its placement and geology statuses apart (Blake). Its
 README has the endpoints. Built so far: sections near a point
 (`/v1/near`: distance, side, position along the line, the drawn land
 surface there and where that is on the image), the lines as GeoJSON, one
-section, its image and record. Next, in order: what's beneath the point
-(the unit column, with the units' names and ages); then a public review
-app, later. Routes (`POST` a polyline: the sections it crosses or runs
-along) are not built.
+section, its image and record; and, since 2026-12-22, what's beneath the
+point (`/v1/beneath`: the units and faults the nearest sections draw there,
+with depths, names and ages), the same column at any place on a section,
+and the units a section draws. Not deployed. A public review app comes
+later. Not built: routes (`POST` a polyline: the sections it crosses or
+runs along), search by unit, age or fault name, the source maps.
 
 ## Status log
 
@@ -2867,3 +2869,31 @@ the stopped trial of item 8 had left on the Mac.
   section that had no line.
 - **A pass that turns on one reading** is what S6 is: at 77% named, two labels
   read otherwise put it under the 75% a pass needs.
+
+### 2026-12-22 (evening): the API, step 2: what's beneath the point
+
+Blake: "lets expand on the api and what data it can return". The next step
+the plan had, in `~/Programming/bsg-cross-api` (not pushed, nothing
+deployed), over release 0.3.0 as it is loaded.
+
+- **Three endpoints**: `/v1/beneath` (the column of units at the nearest
+  place on each of the nearest sections, 5 km by default),
+  `/v1/sections/{id}/column?x=` (the same anywhere on one section) and
+  `/v1/sections/{id}/units`. Cut from the full records in R2 when asked
+  for: a record parses in 0.2 ms, 6 at worst, so there is no new table.
+- **Printed lines are not gaps.** The polygons stop at the lines between
+  them, 0.13 mm of paper at the median on scans. A gap up to 1 mm of map
+  is closed at its middle; a wider one is a blank layer. Depths are from
+  the drawn land surface, so a height error in the drawing cancels.
+- **Checked** (`scripts/check_column.py`): 2,945 columns on all 589
+  sections, 72,224 depths looked up in the polygons with shapely, no
+  disagreement; three errors made on purpose were each caught. Four
+  columns drawn over their printed sections line up.
+- **Seen, not fixed (the pipeline's):** 328 of the 2,423 age texts of
+  units drawn in 0.3.0 are a heading or another unit's line, not an age
+  ("TWIN CREEK LIMESTONE (UPPER AND MIDDLE JURASSIC)" on the Thaynes), on
+  14 maps and 29 sections, 19 of which pass their geology: the grade
+  doesn't look at ages. Nine of them have a numeric age. 2,708 of 4,402
+  drawn units have no numeric age at all, though most symbols begin with
+  their period's letter. And about 1 column in 100 starts with the ink of
+  the ground line, read as an unidentified unit (NGMDB 110069 A).
