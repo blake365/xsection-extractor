@@ -2447,3 +2447,24 @@ vision calls; no recheck split between the two. In place of step 3 above.
   still the item 8 trial's for 197 maps until it is taken.
 - What a session needs to finish it, and notes on the machine, are in
   `~/bsg-cross/notes/games-1/README.md`, outside the repository.
+
+### 2026-12-21 (night, after that): a check stops where 3DEP doesn't answer
+
+- On games-1's full run 3DEP answered some batches with 504. 13565 crashed:
+  all the ground under one of its lines was missing (`compare` in
+  `check.py`). 4154 (PP 152) went on with part of it and counted as done.
+- A batch is now asked seven times over about two minutes, not four over 14
+  seconds; then the check stops with "3DEP did not answer", as it does at
+  the vision usage limit, and the map is left marked as not finished, so a
+  release holds it out and a recheck lists it. The review page asks three
+  times and says so.
+- Tried against a stand-in that always answers 504, and on 13565 and 76688
+  by hand: the records as they were but for one number. A line tried for
+  13565 B and turned down fits at r 0.12, not the 0.57 on record: the check
+  of 12-20 had lost a batch there too. Its status is the same.
+- Eight checks here since 12-17 had lost a batch, five of them while a line
+  was tried and turned down, which the record does not show. 13565's is the
+  only one that was its map's latest check, and none of the 1,677 records
+  with a profile has ground missing.
+- games-1's run has the code from before this: the maps whose logs say "3DEP
+  batch failed" are to be run again once it is taken.

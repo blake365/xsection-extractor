@@ -10,9 +10,16 @@ from .http import post_form_json
 URL = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples"
 BATCH = 200
 FT_PER_M = 3.280839895
+TRIES = 7      # of a batch the service doesn't answer, over about two minutes
 
 
-def sample_ft(c: httpx.Client, lons, lats) -> np.ndarray:
+class NoAnswer(RuntimeError):
+    """3DEP didn't answer. The check stops, as at the vision usage limit: a
+    section judged on the ground that did come has a verdict that is about
+    the service (PP 152), and one with none of it has nothing to be judged by."""
+
+
+def sample_ft(c: httpx.Client, lons, lats, tries: int = TRIES) -> np.ndarray:
     lons = np.asarray(lons, dtype=float)
     lats = np.asarray(lats, dtype=float)
     out = np.full(len(lons), np.nan)
@@ -26,12 +33,11 @@ def sample_ft(c: httpx.Client, lons, lats) -> np.ndarray:
                 "returnFirstValueOnly": "true",
                 "interpolation": "RSP_BilinearInterpolation",
                 "f": "json",
-            }, namespace="3dep")
+            }, namespace="3dep", attempts=tries)
         except httpx.HTTPStatusError as e:
-            # 3DEP is overloaded now and then; leave this batch as NoData rather
-            # than abort the whole map. QA skips NaN samples.
-            print(f"3DEP batch failed ({e.response.status_code}); continuing without it")
-            continue
+            raise NoAnswer(f"HTTP {e.response.status_code}") from e
+        except httpx.TransportError as e:
+            raise NoAnswer(type(e).__name__) from e
         if "error" in data:
             raise RuntimeError(f"3DEP getSamples: {data['error']}")
         for s in data.get("samples", []):

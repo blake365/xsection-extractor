@@ -28,7 +28,8 @@ Then `uv run python tools/recheck.py --ids <ids>` checks them, and
 `run` does `add` and the check for one batch after another and prints what
 each cost: megabytes fetched, minutes, and vision calls (replies added to
 the cache). It stops when the vision usage limit is hit. Each batch's line
-is also kept in ~/bsg-cross/cache/states/<ST>.jsonl.
+is also kept in ~/bsg-cross/cache/states/<ST>.jsonl. `--workers` and
+`--memory` are given on to tools/recheck.py, for a run beside other work.
 
 `look` writes two pictures to ~/bsg-cross/cache/states/: the check plots of
 the maps' sections, and the first page of each of their plates.
@@ -236,7 +237,7 @@ def add(st: str, n: int) -> list[int]:
     return added
 
 
-def run(st: str, n: int, batches: int) -> None:
+def run(st: str, n: int, batches: int, limits: list[str]) -> None:
     log = CACHE_DIR / "states" / f"{st}.jsonl"
     log.parent.mkdir(parents=True, exist_ok=True)
     vision = CACHE_DIR / "vision"
@@ -252,7 +253,7 @@ def run(st: str, n: int, batches: int) -> None:
         conn = db.connect()
         mb = conn.execute(f"SELECT sum(bytes) FROM sheets WHERE ngmdb_id IN ({','.join('?' * len(ids))})", ids).fetchone()[0] / 1e6
         plates = conn.execute(f"SELECT count(*) FROM sheets WHERE ngmdb_id IN ({','.join('?' * len(ids))})", ids).fetchone()[0]
-        out = subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "recheck.py"), "--ids", *map(str, ids)],
+        out = subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "recheck.py"), "--ids", *map(str, ids), *limits],
                              capture_output=True, text=True)
         text = out.stdout + out.stderr
         print(text, flush=True)
@@ -317,10 +318,11 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     n = int(args[args.index("--n") + 1]) if "--n" in args else 5
     batches = int(args[args.index("--batches") + 1]) if "--batches" in args else 1
+    limits = [a for o in ("--workers", "--memory") if o in args for a in (o, args[args.index(o) + 1])]     # recheck.py's
     if len(args) >= 2 and args[0] == "look":
         look([int(a) for a in args[1:]])
     elif len(args) >= 2 and args[0] in ("area", "next", "add", "run") and args[1].upper() in STATES:
         {"area": lambda: area(args[1].upper()), "next": lambda: show(args[1].upper(), n),
-         "add": lambda: add(args[1].upper(), n), "run": lambda: run(args[1].upper(), n, batches)}[args[0]]()
+         "add": lambda: add(args[1].upper(), n), "run": lambda: run(args[1].upper(), n, batches, limits)}[args[0]]()
     else:
         raise SystemExit(__doc__)

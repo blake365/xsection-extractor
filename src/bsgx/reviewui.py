@@ -160,7 +160,7 @@ def attempt(rec: dict, line: list | None, shift_ft: float, vertical_scale: float
     """The 3DEP check on a section with a reviewer's changes: its line (None
     keeps the record's), feet added, and a factor on heights about sea level."""
     from .check import _cumdist_m, compare, reasons, verdict
-    from .dem import sample_ft
+    from .dem import NoAnswer, sample_ft
     from .http import client
     from .publish import _reversed
 
@@ -172,8 +172,11 @@ def attempt(rec: dict, line: list | None, shift_ft: float, vertical_scale: float
             return {"status": "needs_trace", "reasons": ["no line yet"], "profile": None}
         lon, lat = review.along(line, t)
         dist = _cumdist_m(lon, lat)
-        with client() as c:
-            dem = sample_ft(c, lon, lat)
+        try:
+            with client() as c:
+                dem = sample_ft(c, lon, lat, tries=3)      # someone is waiting
+        except NoAnswer as e:
+            return {"status": "error", "reasons": [f"3DEP did not answer ({e}): try again"], "profile": None}
     elif rec.get("profile"):
         dist = np.array(rec["profile"]["distance_m"], dtype=float)
         dem = np.array([np.nan if v is None else v for v in rec["profile"]["dem_ft"]], dtype=float)

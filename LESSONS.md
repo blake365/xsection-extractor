@@ -63,7 +63,10 @@
 
 - 3DEP `getSamples` takes a whole multipoint in one POST and returns 1 m
   values in metres, keyed by `locationId` (not in input order). It throws the
-  odd 502; retry with backoff and cache replies.
+  odd 502; retry with backoff and cache replies. Some evenings it stays
+  down for longer (504s, 2026-12-21). A batch that never came was once left
+  as no data and the section judged on the rest, which nothing in the record
+  said; now the check stops and the map is run again.
 - pyproj's `Transformer.description` reads "unavailable until proj_trans is
   called" even after a transform; use `get_last_used_operation()`. NAD27 →
   NAD83 in western Colorado is about 52 m west, 2 m south (op "NAD27 to NAD83
