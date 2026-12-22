@@ -2934,8 +2934,10 @@ are drawn, named or graded no longer has every section found and placed again:
 
 ### 2026-12-22 (13:40): the plan, two items added: unit ages, and names against Macrostrat
 
-Items 1 to 6 and 8 to 10 of the plan are done; 7 (maps with no section) is
-left of it. Added by Blake:
+Items 1 to 10 of the plan are done (7, maps with no section, on 2026-12-20:
+the 43 sorted by eye and their scales read; what it left are sections with no
+scale printed, PP 80 and Bulletin 798, and at a scale of their own, PP 401).
+Added by Blake:
 
 11. **Unit ages** (from the API's log entry of today): wrong and missing ages
     in the legends and their links. In work on the branch `unit-ages`.
