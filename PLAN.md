@@ -2931,3 +2931,30 @@ are drawn, named or graded no longer has every section found and placed again:
 - **For Blake, not built**: the same record says which maps a change to placing
   touches (13 of 76 for `bent_line`), so a recheck could pick its maps by it; and
   the review page could use `--saved` when a name is saved.
+
+### 2026-12-22 (13:40): the plan, two items added: unit ages, and names against Macrostrat
+
+Items 1 to 6 and 8 to 10 of the plan are done; 7 (maps with no section) is
+left of it. Added by Blake:
+
+11. **Unit ages** (from the API's log entry of today): wrong and missing ages
+    in the legends and their links. In work on the branch `unit-ages`.
+12. **Unit names against Macrostrat and Geolex**, after 11. Measured on release
+    0.3.0, 2,447 units drawn, a unit counted once a map:
+    - 443 have a Macrostrat name link (18%) and 517 a Geolex one (21%). About
+      1,176 have a formation's name to look for; the others are "Alluvium",
+      "Andesite" and the like.
+    - `units.base_name` knows a rank only as "Limestone": "Mowry shale" and
+      "MADISON LIMESTONE" are no names to it. With any capitals some 783 units
+      would link to a name whose age fits, 358 of them new.
+    - A link goes by the name alone, up to five of them. Against the units'
+      ages, 387 of 430 are all right, 33 partly and 10 not at all (Vermont's
+      Ordovician Orwell Limestone as an Eocene Orwell Member). Of 60 at random,
+      33 are in a Macrostrat column within 150 km of the map, 11 within 500, 3
+      further, 13 in no column.
+    - To do: ranks in any capitals; no link to a name of another age; the
+      nearest first, by Macrostrat's columns. Whatever is changed is made when
+      a release is built, so no map is checked again for it. SPEC.md (§5.5,
+      `MapUnitLinks`) first.
+    - 2 of the 233 released maps were found among Macrostrat's 876 sources, by
+      title and year, so links to its maps would give little.
