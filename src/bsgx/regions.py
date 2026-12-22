@@ -857,8 +857,8 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     `unlisted` are labels as (Point, text) of units the legend lacks. They name
     nothing. On a line drawing they count, like a listed unit's, among the
     other units' labels printed in a region (`other_labels`): OF-81-658 D
-    passed as one region named Qoa with some thirty labels of Zf, Ze and Zd in
-    it, none of them on the legend as it was read.
+    passed as one region named Qoa with 39 labels in it of units the legend, as
+    it was read, lacks (Zf, Ze, Zd and others).
     """
     labelled = []
     for wd in words:

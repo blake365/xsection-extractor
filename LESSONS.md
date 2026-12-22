@@ -185,10 +185,18 @@
   section: 22 of 38 passes that were over 40% paper named by a label were
   passes on blank sheet. The unit's swatch tells it (a unit printed in a
   colour is not the sheet), except where the swatch is pale itself.
-- Line drawings whose contacts are dashed or dotted (approximate,
-  hypothetical below the surface) come out undivided: the regions are cut
-  along unbroken lines and leak through the gaps. 119 records are over 20%
-  undivided, nearly all plain or form-line scans (VECTORIZING.md step 2).
+- An undivided line drawing has four causes, not one: a tinted sheet taken for
+  colour, units leaking together through a speck beside a solid contact,
+  contacts that really are dashed or dotted, and labels on leader lines.
+  Find which before fixing any (VECTORIZING.md, step 3 continued).
+- "Without colour once the sheet's own is taken off" is not "the colour of
+  the sheet": pale tints pass the first and fail the second. The benchmark's
+  coloured sections are all strong colours and cannot show it; real scans did.
+- More of a section named is not better by itself. Six OF-59-90 sections went
+  from failing to "passing" with one label on a region of eight units, because
+  the labels that would have told on it were of units the legend, read in part,
+  lacks. Count those against the region (they name nothing), and look at every
+  new pass.
 - On born-digital plates a polygon's fill is exactly its legend swatch's colour.
   Trust that over a label: labels for thin units sit beside them, and "same
   colour as a labelled polygon" then spreads one misplaced label to every

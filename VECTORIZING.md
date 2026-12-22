@@ -410,6 +410,104 @@ Two things outside the benchmark, found on the scans themselves and kept:
   printed in**: every region whose outline goes round the point was at no
   distance from it, and the tie went to the first.
 
+### Step 3, continued: tinted sheets, and dashed and dotted contacts (2026-12-21)
+
+125 records were over 20% undivided (two or more labels of another unit
+printed in one polygon), nearly all line drawings. Dashed and dotted
+contacts, which were blamed for it, are one cause of four:
+
+1. **A tinted sheet was not known for a line drawing.** Cream, tan or pink
+   paper counted as colour, and the section was joined across every contact
+   (OF-83-725 C, 97% one region; OF-59-90, OF-64-108).
+2. **Units leaked together through small basins.** Whether a drawn line
+   parts two basins was judged once, on the basins as first found; a speck
+   beside the contact then joined one side and after it the other
+   (OF-94-591 A, all of its contacts solid).
+3. **Contacts really are dashed or dotted** (OF-59-90, OF-82-778,
+   OF-79-1656, OF-76-794).
+4. Labels beside a lens on a leader line, counted as printed in the unit
+   round it (OF-89-309, OF-93-297). That is naming, not shapes; not done.
+
+**Three conditions in the benchmark**: the line drawing on a cream or tan
+sheet, scanned; and the line drawing with each contact solid, dashed or
+dotted by the pair of regions it parts, clean and scanned. What the plate
+printed within 5 px of a contact is taken away first: some of the
+publisher's own contacts are strokes, and showed through as unbroken lines.
+
+|  | Recovered | Regions found % | Small found % | Unit purity % | Pieces | Contact F1 |
+|---|---|---|---|---|---|---|
+| before, line drawing | 0.74 | 56 | 33 | 94 | 1.5 | 0.82 |
+| before, line drawing, scan | 0.71 | 51 | 26 | 94 | 1.9 | 0.81 |
+| before, line drawing, tinted sheet | 0.14 | 0 | 0 | 33 | 0.0 | 0.03 |
+| before, dashed | 0.42 | 25 | 22 | 60 | 0.7 | 0.58 |
+| before, dashed, scan | 0.45 | 27 | 21 | 63 | 1.0 | 0.61 |
+| line-first, line drawing | 0.76 | 62 | 36 | 96 | 1.6 | 0.85 |
+| line-first, line drawing, scan | 0.72 | 55 | 26 | 96 | 2.0 | 0.83 |
+| line-first, line drawing, tinted sheet | 0.72 | 54 | 24 | 96 | 2.0 | 0.83 |
+| line-first, dashed | 0.44 | 28 | 22 | 62 | 0.8 | 0.63 |
+| line-first, dashed, scan | 0.46 | 31 | 24 | 65 | 1.1 | 0.64 |
+| broken lines closed, dashed | 0.66 | 45 | 25 | 84 | 1.4 | 0.80 |
+| broken lines closed, dashed, scan | 0.63 | 42 | 21 | 85 | 1.8 | 0.79 |
+| broken lines closed, line drawing | 0.75 | 61 | 31 | 96 | 1.7 | 0.84 |
+
+The coloured and patterned conditions are as they were (0.95 and 0.93; 0.36
+and, by texture, 0.54).
+
+- **A line drawing is also one whose sheet is most of it** (`_line_drawing`):
+  70% of what has no line on it is within 8 (CIELAB) of the sheet's colour.
+  Taking the sheet's colour off and asking for little colour left, the first
+  try, let pale coloured sections in (PP 465 J, Bulletin 863 C, PP 152), and
+  their ruling cut them into up to 1,543 pieces. The benchmark could not show
+  it: its coloured sections are not pale.
+- **The edge between two regions is all the edges between what they have
+  grown from** (`_join_drawn`), the pair with the least line between them
+  joined first.
+- **Dashes and dots are joined into rows** and carried on to what they stop
+  at (`brokenlines.py`). Rows straight up the page (a crossing section, a
+  bend, a drill hole) and rows among rows (foliation, shale) are left.
+  On a drawing with solid contacts it costs a little, and on real ones it
+  takes bedding ticks for contacts, so `check` closes lines **only where the
+  labels show a drawing undivided** (over 10%), and keeps it only where 5%
+  more of the area is named and divided by it.
+- **Labels of units the legend lacks count as another unit's** on a line
+  drawing (`label_regions`, `unlisted`). They name nothing. Without them the
+  measure is blind where a legend was read in part, which is most of the time:
+  on 201 of 335 line drawings the model reads labels the legend lacks, 3,558
+  of them. OF-59-90 C, D, F and G would have passed on one region with some
+  eight units in it, and OF-81-658 B and D did pass, as one region with 36
+  and 39 such labels.
+
+**On the scans themselves** (335 scanned line drawings, divided and named
+again from their records and the cached readings, no check run; before is the
+code of item 8):
+
+|  | before | before, by the new measure of undivided | after |
+|---|---|---|---|
+| over 10% undivided | 92 | 117 | 72 |
+| largest region, mean share of the section | 54% | 54% | 41% |
+| geology failing, of 100 placed as a pass | 34 | 37 | 31 |
+| geology passing, of the same | 39 | 34 | 38 |
+
+OF-83-725 D goes from 1% to 94% named, OF-82-778 A from 34% to 97%, OF-79-1656
+B from 26% to 94%, OF-94-591 A from 56% to 94%. The five new passes were
+looked at and are right in the main (OF-94-591 A, OF-82-778 A and C, PP 152 H
+and V). Six passes go: OF-81-658 B and D, OF-89-212 B and OF-89-351 A were
+one unit's name over several units, their legends read in part; OF-89-309 C
+is at the line (76% to 75%); **Bulletin 793 C is a loss**, its coloured ruling
+on cream paper cut into 200 cells.
+
+- **Tried and not kept**: counting only black ink as a line, for Bulletin
+  793 (OF-83-725 and OF-80-489 lose what they gained: ink on a stained sheet
+  is not black either); asking for less colour in a blank region (PP 152 loses
+  its divisions); a small region joining across the least line in place of
+  the nearest colour (nothing gained).
+- **Left**: drawings that stop short of the base with their contacts open
+  below (OF-59-90: everything joins under them); OF-83-725 E, still 66%
+  undivided; coloured ruling and halftone on a pale sheet (Bulletins 793,
+  969-F and 1074-F, the last two failing on their placement); a label at the
+  end of a leader; and the legends read in part, which now cost more names than
+  the shapes do.
+
 ### Step 4: patterned drawings, a first pass (2026-12-12)
 
 Old black-and-white sections tell their units apart by pattern: stipple,

@@ -11,7 +11,7 @@ what they leave out.
 
 The sections are found once and kept in ~/bsg-cross/benchmark/cases/ (ten
 minutes; `--rebuild` does it again, after a change to how sections are found
-or a new vector map). Scoring them takes about a minute a method, four
+or a new vector map). Scoring them takes two or three minutes a method, four
 sections at a time (`--jobs`: one can take 2 GB). `--images`
 writes the picture, the truth and the prediction, one above the other, for
 every section and condition to ~/bsg-cross/benchmark/.

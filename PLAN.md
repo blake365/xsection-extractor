@@ -2537,3 +2537,42 @@ recheck waits for games-1's full run to be taken.
   run in a copy of the database (LESSONS.md, "Speed", has the warning). They
   were made again with the code that made them: the same status and fit in
   all 29, the same 570 polygons and names on the eight maps of the trial.
+
+### 2026-12-21 (night, later still): item 9, undivided line drawings: tinted sheets, leaks and dashed contacts; tried on 335 real ones, not rechecked, on a branch (`item-9-line-drawings`)
+
+Blake: no other recheck until games-1's full run has finished; go on with
+what follows item 8. On top of `item-8-paper`. VECTORIZING.md, "Step 3,
+continued", has the method, the scores and what was tried and not kept.
+
+- **Four causes, not one.** Dashed and dotted contacts are the third; before
+  them come tinted sheets not known for line drawings, and units leaking
+  together round solid contacts. The fourth, labels on leader lines counted
+  in the unit beside them (OF-89-309, OF-93-297), is naming and is left.
+- **Benchmark**: line drawings 0.74 to 0.76 and, scanned, 0.71 to 0.72; on a
+  tinted sheet 0.14 to 0.72; with dashed and dotted contacts 0.42 to 0.66 and,
+  scanned, 0.45 to 0.63, their lines closed. Coloured and patterned as they
+  were. The tool has the three new conditions, takes the sheet's colour, and
+  runs four sections at a time.
+- **On 335 scanned line drawings**, divided and named again from their records
+  and cached readings (no check): over 10% undivided 117 to 72; of the 100
+  placed as a pass, geology failing 37 to 31 and passing 34 to 38, by one
+  measure throughout. Against what they are graded now, 39 pass and 38 would:
+  five new ones, looked at and right in the main, and six gone, four of them
+  false (OF-81-658 B and D, OF-89-212 B, OF-89-351 A), one at the line
+  (OF-89-309 C), one a loss (Bulletin 793 C).
+- **A check of four maps** in a home of its own (OF-81-658, OF-82-778,
+  OF-83-725, OF-94-591; 18 sections): placement moved on none; OF-82-778 A and
+  C and OF-94-591 A review to pass, OF-81-658 B and D pass to review.
+@REST@
+- **Found on the way: legends read in part.** On 201 of the 335 the vision
+  model reads unit labels the legend as read lacks, 3,558 of them. They now
+  count against a region they are printed in and still name nothing. With the
+  shapes right, this is what keeps most of these sections from passing
+  (OF-81-658, OF-89-212, OF-89-351, OF-59-90).
+- **Next**: item 8's recheck first, on its own; then this one's, with
+  `cache/recheck/20261221-150238/item9/ids.txt`; then a look at every new pass.
+  Proposed after that, as item 10: the units the legends lack, from the
+  sheet's own explanation or the text's description of map units.
+- The Mac was restarted by the kernel at 20:40: four trials at once, ten
+  processes each, filled its memory. Nothing of the project was lost
+  (LESSONS.md, "Speed").
