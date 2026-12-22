@@ -102,12 +102,15 @@ def check(
     """Steps 3–5: frame, georeference and compare each section with 3DEP."""
     from .check import check_map
 
-    from . import vision
+    from . import dem, vision
 
     conn = db.connect()
     try:
         with client() as c:
             recs = check_map(conn, c, id, n_samples=samples, only=label)
+    except dem.NoAnswer as e:
+        raise SystemExit(f"3DEP did not answer ({e}).\nThis map's check did not run to its end; run it again. "
+                         "What the service did answer is cached.")
     except vision.UsageLimit as e:
         raise SystemExit(f"vision usage limit: {e}\nNothing was recorded for this map; run it again after the reset.")
     if vision.failed_calls:

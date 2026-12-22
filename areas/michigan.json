@@ -1,0 +1,12 @@
+{
+  "slug": "michigan",
+  "name": "Michigan, the whole state",
+  "state": "MI",
+  "bbox": [
+    -90.5,
+    41.7236,
+    -82.8703,
+    48.283
+  ],
+  "notes": "Every map the census files under Michigan with a cross section (95 on 2026-12-21), put into the pipeline's database by `tools/state.py area MI` from census.db. Not a held-out set: maps are added in the order of census/MI.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighbouring states' maps too, and is not how this area is filled."
+}

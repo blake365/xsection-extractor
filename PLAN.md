@@ -2481,6 +2481,85 @@ vision calls; no recheck split between the two. In place of step 3 above.
 - What a session needs to finish it, and notes on the machine, are in
   `~/bsg-cross/notes/games-1/README.md`, outside the repository.
 
+### 2026-12-21 (night, after that): a check stops where 3DEP doesn't answer
+
+- On games-1's full run 3DEP answered some batches with 504. 13565 crashed:
+  all the ground under one of its lines was missing (`compare` in
+  `check.py`). 4154 (PP 152) went on with part of it and counted as done.
+- A batch is now asked seven times over about two minutes, not four over 14
+  seconds; then the check stops with "3DEP did not answer", as it does at
+  the vision usage limit, and the map is left marked as not finished, so a
+  release holds it out and a recheck lists it. The review page asks three
+  times and says so.
+- Tried against a stand-in that always answers 504, and on 13565 and 76688
+  by hand: the records as they were but for one number. A line tried for
+  13565 B and turned down fits at r 0.12, not the 0.57 on record: the check
+  of 12-20 had lost a batch there too. Its status is the same.
+- Eight checks here since 12-17 had lost a batch, five of them while a line
+  was tried and turned down, which the record does not show. 13565's is the
+  only one that was its map's latest check, and none of the 1,677 records
+  with a profile has ground missing.
+- games-1's run has the code from before this: the maps whose logs say "3DEP
+  batch failed" are to be run again once it is taken.
+
+### 2026-12-22 (overnight): five northern states run, all 40 maps
+
+Blake, 2026-12-21: "I'd like to add some more states across the north. So
+Michigan, Illinois, Ohio, etc.", then "Run unattended overnight". Wisconsin,
+Michigan, Illinois, Indiana and Ohio, on the Mac while games-1 had its full
+run, the pipeline as at 56f123d, nothing changed. Only USGS maps with a
+listed plate; the state surveys' licences are not checked.
+
+| | Maps | Records | Pass | Review | Fail | No line |
+|---|---|---|---|---|---|---|
+| Wisconsin (`states/WI.md`) | 10 | 20 | 1 | 10 | 6 | 3 |
+| Michigan (`states/MI.md`) | 18 | 60 | 2 | 14 | 24 | 20 |
+| Illinois (`states/IL.md`) | 2 | 3 | 0 | 0 | 1 | 2 |
+| Indiana (`states/IN.md`) | 8 | 11 | 1 | 9 | 1 | 0 |
+| Ohio (`states/OH.md`) | 2 | 6 | 0 | 5 | 1 | 0 |
+| **All five** | **40** | **100** | **4** | **38** | **33** | **25** |
+
+- **There is little more of the USGS's here**: 73 of the five states' 498
+  maps with sections are its, 40 had a plate to add and none is left. The
+  other 416 are the state surveys', 202 of them Illinois's.
+- **Indiana's lines are right and its geology is not**: ten of eleven coal
+  sections fit within 50 m along at 4 to 23 ft, and are line drawings on
+  white or yellow sheets, one name over all of them or none.
+- **Two of the four passes are wrong on their geology**: C-17 A (Indiana), all
+  of it named for a till whose legend box is white, and WSP 1878 C
+  (Wisconsin), 83% of it named for one of three formations.
+- **Seen and not fixed**: words over the ground taken
+  for ground (PP 511, 513, 769, 788, OF-73-280); legends read in part; the
+  wrong one of two disagreeing height scales used (PP 511 F, 1,000 ft low,
+  otherwise r 0.986); a detail map laid on the quadrangle's bounds (B 1044, six
+  sections); a scale bar for the sections not read (PP 218); sections named
+  by places (PP 1691, WSP 1779-U).
+- Cost: 142 files, 1.1 GB, 4.3 hours, 4,312 vision readings (about $69 at the
+  API's price). `state.py` counts every call made on the machine while it
+  ran, another job's too; the figure here is from each map's `caches.json`.
+
+### 2026-12-22 (morning): games-1's first full run stopped at 122 maps: it was waiting for ground the Mac already had
+
+Blake: "This rate is not really workable." Twelve hours in, 114 of 680.
+
+- **Not the machine**: the check running had computed for 10% of 45 s and
+  waited for 3DEP the rest. 3DEP took 4 to 12 s a request from both machines,
+  for 2 points as for 200, with 502s; its plain page took 0.25 s. No 429 and
+  no limit in its headers, and three requests at once took no longer than
+  one: slow for everyone, as far as can be told, not holding us back.
+- **1,859 of the 1,934 requests it had made were for points the Mac had asked
+  for**, the same to 1e-9 degrees, and the heights the same to the last digit:
+  the cache goes by the request's exact digits.
+- **Now a reply is found by its points** (`dem._known`): by their number and
+  ends to 1e-6 degrees, then taken only if every point is within 1e-8 (a
+  millimetre). On 1,500 replies with the points moved in the last digit and
+  the network shut: 1,496 found, every height the same, 4 not found (two lines
+  between the same ends); moved a metre, none. `games.py` writes the index for
+  what is cached before each run. On the Mac nothing changes: its own
+  requests are still found first, by their digits.
+- **The run is started again from this commit**, with the five new states'
+  maps, and with the memory 121 of the maps took there in place of the Mac's.
+
 ### 2026-12-21 (night): item 8 taken up again: the sheet's own colour; tried on 57 maps, not rechecked, on a branch (`item-8-paper`)
 
 Blake: pick item 8 up again. Both faults of the trial are dealt with, and a

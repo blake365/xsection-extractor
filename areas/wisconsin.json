@@ -1,0 +1,12 @@
+{
+  "slug": "wisconsin",
+  "name": "Wisconsin, the whole state",
+  "state": "WI",
+  "bbox": [
+    -92.8894,
+    42.5,
+    -86.7639,
+    47.0131
+  ],
+  "notes": "Every map the census files under Wisconsin with a cross section (63 on 2026-12-21), put into the pipeline's database by `tools/state.py area WI` from census.db. Not a held-out set: maps are added in the order of census/WI.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighbouring states' maps too, and is not how this area is filled."
+}

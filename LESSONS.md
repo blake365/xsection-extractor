@@ -63,7 +63,10 @@
 
 - 3DEP `getSamples` takes a whole multipoint in one POST and returns 1 m
   values in metres, keyed by `locationId` (not in input order). It throws the
-  odd 502; retry with backoff and cache replies.
+  odd 502; retry with backoff and cache replies. Some evenings it stays
+  down for longer (504s, 2026-12-21). A batch that never came was once left
+  as no data and the section judged on the rest, which nothing in the record
+  said; now the check stops and the map is run again.
 - pyproj's `Transformer.description` reads "unavailable until proj_trans is
   called" even after a transform; use `get_last_used_operation()`. NAD27 →
   NAD83 in western Colorado is about 52 m west, 2 m south (op "NAD27 to NAD83
@@ -868,6 +871,12 @@
   (`vision._shrink`): 280 missed on games-1 became 8. What is left between the
   machines is numpy's last digit (`lstsq`, `polyfit`, `@`, `exp`, `sin`), which
   no cache hides: compare rounded figures, and keep a map to one machine.
+- The same for any reply cached by its request: 3DEP's, by the points asked
+  for, whose last digit differs. games-1 asked again for ground the Mac had,
+  96% of 1,934 requests, and at 3DEP's 4 to 12 s a request (whatever its
+  size, and with no sign of a limit on us) was idle nine tenths of twelve
+  hours. A cached reply is found by its points now (`dem._known`). When a
+  machine is slow, see first whether it is working or waiting.
 - The same Tesseract, not only the same language file. 5.3.4 and 5.5.3 with
   one `eng.traineddata` read plates' small type so differently that 2,216
   words of 3,016 were not the same word in the same place, and a cached
