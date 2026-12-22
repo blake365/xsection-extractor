@@ -514,8 +514,11 @@ def read_symbol(text: str, known: set[str], strict: bool = True) -> str | None:
     alone fits: pꞒ as pC, the PIP of Permian and Pennsylvanian rocks as IPP,
     PPP or PP, a small l or i as a capital I (`_ways_to_write`; Bulletin
     1118's three Precambrian units and the Wells formation's PIPwu went
-    without a name, 2026-12-21)."""
-    t = text.strip(".,:;()[]{}'’ ").rstrip("?")
+    without a name, 2026-12-21), the Triassic ligature as Tk (PP 855's TRt
+    and JTRn, read as Tkt and JTkn)."""
+    if text in known:
+        return text
+    t = _cambrian(text).strip(".,:;()[]{}'’ ").rstrip("?")
     if not t or len(t) > 8:
         return None
     if t in known:
@@ -529,11 +532,37 @@ def read_symbol(text: str, known: set[str], strict: bool = True) -> str | None:
             hits = [k for k in known if any(k.startswith(lig) and k[len(lig):] == tail for lig in LIGATURES)]
             if len(hits) == 1:
                 return hits[0]
-    ways = _ways_to_write(t)
+    ways = _ways_to_write(t) | _ways_to_write(TRIASSIC_AS_TK.sub("TR", re.sub("['’]", "", t)))
     hits = [k for k in known if ways & _ways_to_write(k)]
     if len(hits) == 1:
         return hits[0]
     return None if strict else canonical_symbol(t, known, strict=False)
+
+
+TRIASSIC_AS_TK = re.compile(r"^Tk(?=[a-z])|(?<=^J)Tk?(?=[a-z])")
+CAMBRIAN = str.maketrans({"€": "Ꞓ", "Є": "Ꞓ", "Ɛ": "Ꞓ", "Ћ": "Ŧ"})     # how a vision model writes the barred C, and the T with an R
+
+
+def _cambrian(text: str) -> str:
+    return str(text).translate(CAMBRIAN).replace("Ŧ", "TR")
+
+
+UNIT_SHAPED = re.compile(r"(?:pꞒ[A-Za-z]{0,4}|(?:[QTKJPMDSOꞒZYXWAI]|Cz|Mz|Pz|TR|Ti)+[a-z]{0,5})(?:\d{1,2}[a-z]{0,2})?"
+                         r"|[A-Z][a-z]{1,5}\d{0,2}[a-z]?|[a-z]{2,4}\d{0,2}|[a-z]\d{1,2}")
+
+
+def unit_shaped(text: str) -> str | None:
+    """A label a vision model read on a section, as a symbol, where it has the
+    shape of one: age letters and small ones with or without a number after
+    them (Tru2, pꞒp1, Klfs3), or small letters alone (ls, wq1). Not one letter
+    by itself, and not two units in one label (Qal+Qc). For labels of units
+    the legend lacks. What `canonical_symbol` takes for a symbol without a
+    legend is meant for words any reader gave: 2,562 labels of 633 kinds on
+    1,076 scanned sections were dropped by it, and the rock each stood in was
+    a neighbour's to name (Bulletin 1141-K's Prichard, pꞒp1, was Kgd;
+    Bulletin 1141-H's gneiss, p€pi, Tgp, 2026-12-22)."""
+    t = re.sub(r"[\s.,:;()\[\]{}'’?]", "", _cambrian(text))
+    return t if len(t) <= 8 and UNIT_SHAPED.fullmatch(t) and t not in ("UL", "RB", "SL", "MSL") else None
 
 
 PERMO_PENNSYLVANIAN = re.compile(r"^(?:PIPP|IPPP|IPIP|PPIP|PIP|IPP|PPP|PlP|P1P|PP)(?!P)")

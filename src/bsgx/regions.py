@@ -867,8 +867,14 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     region, or standing on the land surface over it (`_over_surface`), whose
     unit's swatch is LABEL_FAR_DELTA_E from the region's colour is dropped
     whatever swatch the region matches: of 38 so renamed 27 were better and 7
-    worse. Where one of a region's labels has its colour, one whose unit has
-    no colour to go by gives way to it. And blank sheet with two or more
+    worse. (Not where its unit shares one swatch with another, a box read for
+    both, no other label is by the region and no swatch is near its colour:
+    PP 344-E's wq and ws.) Where one of a region's labels has its colour, one
+    from outside whose unit has no colour to go by, or one
+    LABEL_AGAINST_DELTA_E further from it, gives way to it; its colour being
+    the legend's nearest to the region will do at twice LEGEND_DELTA_E, a
+    scan's section and legend not being one tint, but not for a Quaternary
+    unit, whose pale one is near most (27 of 31 so renamed the better). And blank sheet with two or more
     labels of another unit printed in it is undivided, whatever their colours
     (WSP 969 A, WSP 1771 A).
 
@@ -938,6 +944,7 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     unlabelled = set()     # regions of a scan whose every label went against their colour
     if not own_swatches and coloured:
         tinted = {sym: l for sym, l in swatch.items() if not _paper_swatch(l)}
+        shared = {a for a in tinted for b in tinted if a != b and np.linalg.norm(tinted[a] - tinted[b]) < 0.5}     # one box read for two
         for i, h in enumerate(hits):
             if not h or not tinted:
                 continue
@@ -948,10 +955,15 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             least = 0.0 if blank and regions[i].get("on_tints") else nearest if nearest < LEGEND_DELTA_E else np.inf
             against = {sym for _, sym in h if sym in d and d[sym] - least >= LABEL_AGAINST_DELTA_E}
             within = {sym for pt, sym in h if owner(pt) == i and not _over_surface(pt, regions[i]["geom"])}
-            against |= {sym for _, sym in h if d.get(sym, 0.0) >= LABEL_FAR_DELTA_E} - within
-            if any(d.get(sym, np.inf) < LEGEND_DELTA_E for _, sym in h):
-                # one of its labels has its colour: another whose unit has no colour to go by gives way to it
-                against |= {sym for _, sym in h if sym not in d} - within
+            syms = {sym for _, sym in h}
+            if len(syms) > 1 or blank or not syms <= shared or nearest < 2 * LEGEND_DELTA_E:
+                against |= {sym for sym in syms if d.get(sym, 0.0) >= LABEL_FAR_DELTA_E} - within
+            right = {sym for sym in syms if d.get(sym) == nearest and nearest < 2 * LEGEND_DELTA_E}      # a label with its colour
+            if right:
+                against |= {sym for sym in syms if d.get(sym, 0.0) - nearest >= LABEL_AGAINST_DELTA_E} - within
+            if any(sym[0] != "Q" for sym in right) or any(d.get(sym, np.inf) < LEGEND_DELTA_E for sym in syms):
+                # another whose unit has no colour to go by gives way to it
+                against |= {sym for sym in syms if sym not in d} - within
             if blank and regions[i].get("on_tints"):
                 # nor is blank sheet a unit's whose swatch was not read, on a map that prints its units in colours
                 against |= {sym for _, sym in h if sym in (legend_fill or {}) and sym not in swatch}

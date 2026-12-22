@@ -50,7 +50,7 @@ from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and
                     section_strokes, vision_faults)
 from . import vision as vision_mod  # noqa: E402
 from .units import (attribute, canonical_symbol, colour_votes, decoded_words, pennsylvanian, read_legend,  # noqa: E402
-                    printed_symbol, read_swatch_legend, read_symbol, read_text_legend, typed_symbol)
+                    printed_symbol, read_swatch_legend, read_symbol, read_text_legend, typed_symbol, unit_shaped)
 from .regions import label_regions, segment  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
                      graticule_face, graticule_frame, graticule_points,
@@ -2060,14 +2060,10 @@ def _completed_legend(labels: list[str], legend: list[dict], plates: list, cache
     has more units: its "symbols" are words that begin a line (OF-81-658's
     TALUS, KANOSH, LEHMAN)."""
     known = {e["symbol"] for e in legend}
-    asked = {text for text in labels if not read_symbol(text, known, strict=strict)
-             and read_symbol(text, known, strict=False)}
+    asked = {text for text in labels if not read_symbol(text, known, strict=strict) and unit_shaped(text)}
     if not asked:
         return legend
     more = _more_units(plates, cache)
-    # A symbol of four small letters is not taken for one on its shape (OF-98-105's
-    # Tots, on 18 labels), but is where the text or the plate lists it.
-    asked |= {text for text in labels if not read_symbol(text, known, strict=strict) and read_symbol(text, set(more)) in more}
     log = cache.get("log") or print
     found = {}
     for text in sorted(asked):
@@ -3089,7 +3085,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 near = [(pt, sym) for pt, text in seen if (sym := read_symbol(text, known, strict=not partial))]
                 # ... and the labels of units the legend lacks, which name nothing
                 unlisted = [(pt, sym) for pt, text in seen if not read_symbol(text, known, strict=not partial)
-                            and (sym := read_symbol(text, known, strict=False))]
+                            and (sym := unit_shaped(text))]
 
             def divided(close: bool, near=near, unlisted=unlisted, words=words, known=known, frame=frame, pl=pl, s=s, ax=ax,
                         patterned=patterned, shape_ops=shape_ops, legend=legend):
