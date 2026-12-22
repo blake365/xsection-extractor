@@ -27,7 +27,11 @@ What can be measured without the answer:
   more printed labels of another unit inside it (`other_labels`, from
   `regions.label_regions`) is two units or more read as one: OF-94-591 A, a
   line drawing, is one white polygon named Ttv with Ta, Thd and Tqd printed
-  in it. Its area doesn't count as named. Where no other unit's label is
+  in it. So is one with a label each of four or more other units, more of
+  them than of its own: thin beds are labelled once (OF-59-90 D was a pass
+  as one polygon named Ꞓwb over 85% of it, eleven other units' labels in
+  it). Fewer than four are often a label set beside its bed. Such a
+  polygon's area doesn't count as named. Where no other unit's label is
   printed inside, a line drawing read as one blank region still shows: one
   polygon of paper white over nearly all of it (OF-96-537 A, one white
   polygon named Qls under a 14 km line). A coloured section can be one unit
@@ -57,6 +61,7 @@ NAMED_PASS = 0.75        # ... and under which it is for review (Blake, 2026-12-
 UNLISTED_MAX = 0.10      # share of the body in symbols the legend lacks
 UNDIVIDED_MAX = 0.10     # share of the body in polygons holding another unit's labels
 OTHER_LABELS = 2         # printed labels of another unit that make a polygon undivided
+OTHER_UNITS = 4          # ... or labels of this many other units, one each, more of them than of its own
 ONE_BLANK_MAX = 0.90     # share of the body one paper-white polygon may cover
 PAPER_L, PAPER_CHROMA = 88.0, 10.0   # CIELAB: a fill this light and this grey is the paper
 CONTRADICTED_MAX = 0.10  # share of the colour-checked area in another unit's colour
@@ -79,7 +84,9 @@ def shares(rec: dict) -> dict:
         s = p.get("symbol")
         geoms.append(g)
         fills.append(p.get("fill_rgb"))
-        undivided = max((p.get("other_labels") or {}).values(), default=0) >= OTHER_LABELS
+        others = p.get("other_labels") or {}
+        undivided = max(others.values(), default=0) >= OTHER_LABELS or \
+            len(others) >= OTHER_UNITS and sum(others.values()) > p.get("own_labels", 0)
         kinds.append(3 if undivided else 0 if s and (units.get(s) or {}).get("name") else 1 if s else 2)
         syms.append(s)
     empty = {"named": 0.0, "unlisted": 0.0, "unnamed": 0.0, "undivided": 0.0, "one_blank": 0.0,
@@ -162,8 +169,9 @@ def grade(rec: dict, standing: dict | None = None) -> dict:
                "contradicted_share": contradicted, "cover": round(cov, 3) if cov is not None else None}
     pct = lambda v: f"{100 * v:.0f}%"  # noqa: E731
     reasons = []
-    undivided = (f"{pct(sh['undivided'])} of its area is in polygons with two or more labels of another unit "
-                 f"printed in them: the drawing is not divided between its units") if sh["undivided"] > UNDIVIDED_MAX else None
+    undivided = (f"{pct(sh['undivided'])} of its area is in polygons with two or more labels of another unit, "
+                 f"or labels of {OTHER_UNITS} or more others, printed in them: the drawing is not divided "
+                 f"between its units") if sh["undivided"] > UNDIVIDED_MAX else None
     if legend_units < LEGEND_MIN:
         status = "fail"
         reasons.append(f"no legend read ({legend_units} named unit{'s' if legend_units != 1 else ''})")

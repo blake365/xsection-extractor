@@ -2578,3 +2578,91 @@ continued", has the method, the scores and what was tried and not kept.
   changed); then a look at every new pass.
   Proposed after that, as item 10: the units the legends lack, from the
   sheet's own explanation or the text's description of map units.
+
+### 2026-12-22 (morning): item 10, units the legends lack: legends completed, unknown labels heard, thin cover kept off thick rock; checked on 316 maps in a copy, not rechecked, on a branch (`item-10-legends`)
+
+Blake: build item 10 while games-1's full run goes on, and check on the Mac,
+in a copy, meanwhile. On top of `item-9-line-drawings`. The copies' checks
+read cached 3DEP and OCR; nothing of the real records was touched.
+
+- **What was wrong.** On 1,076 scanned sections the vision model read 2,562
+  labels of 633 kinds that the legends lacked, and they were dropped before
+  naming: the bed each stood in was a neighbour's to name (Bulletin 1137 B's
+  Navajo sandstone, labelled Jn three times, was Qs from a dune's label).
+- **Legends completed** (`check._completed_legend`): where a section's label
+  names a unit the legend lacks, the map's text and what its scanned plates
+  list under a legend heading are read, and the unit is added if one of them
+  has it. Headings set letter by letter or misread are found
+  (`_legend_headings`), and the columns beside and below them are read too. 214
+  maps' legends gain 1,754 units.
+- **Unknown labels are heard** (`units.unit_shaped`): a label the legend still
+  lacks holds its region, which is left without a name. Symbols written
+  another way (the barred C as a euro, IP as P, small l as I, the Triassic
+  ligature as Tk) are matched where one unit alone fits.
+- **Thin cover**: a Quaternary unit's labels that all stand at the land surface
+  name no region 0.2 in thick or more, unless it is in the unit's own colour;
+  a unit whose legend box is the sheet's white has no such colour (WSP 1771 A).
+- **Undivided** also where labels of four or more other units, more of them than
+  its own, are printed in a region (`geology.OTHER_UNITS`): thin beds are
+  labelled once. OF-59-90 D had come to pass as one region named Ꞓwb over 85%
+  of it, eleven other units' labels in it.
+
+**The check**: the core set and the 275 maps the trials changed (316 maps,
+1,173 sections, 2.5 h), then the 28 maps with a region the last rule can touch
+again. Against item 9's records, over all 2,245:
+
+|  | item 9 | item 10 |
+|---|---|---|
+| pass | 304 | 369 |
+| review | 800 | 735 |
+| fail | 573 | 573 |
+| no line | 568 | 568 |
+| geology passing | 674 | 799 |
+| geology failing | 406 | 318 |
+| geology failing, of the 571 placed as a pass | 98 | 55 |
+
+- No line, fit or placement moved, and no record came or went. 805 sections
+  have other names or shapes.
+- 81 gained a pass, 16 lost one. **Lost**, all looked at: twelve or so rightly,
+  a false name over blank paper, over other rock or over several units
+  (PP 495-D P, Bulletin 1027-B A, C-23 C, C-63 A). PP 594-M D and WSP 943 C
+  are at the 75% line. Two are losses: PP 297-F D (`am`, a word OCR read, over
+  four labels bs; eight of its legend's boxes read light grey) and OF-82-778 A
+  (Oj named Tel, and 15% of it undivided).
+- **Gained**: of regions renamed, 70 drawn at random, some 52 were better, 15
+  neither and 3 worse. The eight passes the trials had not foreseen were
+  looked at: seven right (Bulletin 1111-G B's Fort Union formation, Tfu, had
+  been Till), and OF-59-90 D, which the last rule takes back.
+- **On forty maps none of this had seen** (the five northern states', the same
+  night): geology passing 26 to 34 and failing 17 to 23 of 75; passes 4 to 3,
+  the one lost a false one (C-17 A). Six of the new failures are one plate
+  rid of a name on blank paper; Bulletin 1044 A and B are worse, for the reason
+  below.
+
+**Tried and not kept:**
+
+- Holding no colour against a label where a map's beds are mostly far from
+  their boxes, for legends whose boxes are in two tones, outcrop and covered
+  (Bulletin 1044 A and B, 1077 A): 28 sections change, about 7 better and 5
+  worse, a false pass among them. Reading both tones is the remedy.
+- Blank regions named by the nearest label alone: 140 sections change, as
+  many worse as better.
+- Undivided from three other units' labels: takes 24 passes of 556, many a
+  label set beside its bed. Four takes 10, looked at and right.
+
+**Left, and proposed:**
+
+- **Blank sheet under a coloured drawing is counted as rock without a name.** A
+  drawing that stops short of its frame's base leaves paper in the body, and
+  its share named falls. Leaving out what is paper, has almost no ink and
+  barely touches the land surface would move 22 geologies to pass, 7 of them on
+  sections placed as a pass; a looser rule 42 and 17, two of them wrongly
+  (Bulletin 905 B, 19615 A). It changes what the geology's grade measures, so
+  it is Blake's to decide.
+- Both tones of a two-tone legend box.
+- A drawing filled with ruling or halftone comes out in slivers (item 9;
+  Bulletin 793 C): its pattern has to be known first.
+- **Next**: games-1's full run compared and taken; then items 8, 9 and 10
+  rechecked there one at a time, each taken before the next
+  (`cache/recheck/20261221-150238/item10/ids.txt`, 275 maps, and the core set,
+  for this one).

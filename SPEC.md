@@ -743,8 +743,9 @@ in (as `MapUnitPolys` are cut):
   mostly without geology.
 - `review`: under 75% of the area in a unit the legend names; or over 10%
   of it in polygons the drawing's lines weren't divided between (a polygon
-  with two or more printed labels of another unit inside it, whose area
-  doesn't count as named); or one polygon of paper white (CIELAB lightness
+  with two or more printed labels of another unit inside it, or labels of
+  four or more other units, more of them than of its own; its area doesn't
+  count as named); or one polygon of paper white (CIELAB lightness
   over 88, chroma under 10) over 90% of it or more (a line drawing read
   whole); or over 10% of it in symbols the legend lacks; or over 10% of the area whose colour
   can be checked against the legend's swatches in another unit's colour

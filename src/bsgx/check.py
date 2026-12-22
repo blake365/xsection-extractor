@@ -1360,7 +1360,7 @@ def _polygon_records(fills: list, attribution: list, to_m_ft) -> list[dict]:
                         "symbol": a["symbol"] if a else None,
                         "symbol_how": a["how"] if a else None,
                         "exterior": [[round(float(a_), 1), round(float(b), 1)] for a_, b in zip(d, z)]}
-                       | ({"other_labels": a["other_labels"]} if a and a.get("other_labels") else {}))
+                       | ({k: a[k] for k in ("other_labels", "own_labels") if k in a} if a and a.get("other_labels") else {}))
     return out
 
 

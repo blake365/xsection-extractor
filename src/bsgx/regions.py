@@ -1045,7 +1045,8 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
                 others = _printed_inside([(pt, sym) for pt, sym in h if sym != o["symbol"] and sym not in lacking and owner(pt) == i]
                                          + [q for q in strange.get(i, []) if q[1] != o.get("printed")])
             if others:
-                o["other_labels"] = others
+                own = _printed_inside([(pt, sym) for pt, sym in h if sym in (o["symbol"], o.get("printed")) and owner(pt) == i])
+                o |= {"other_labels": others, "own_labels": sum(own.values())}
     # On a line drawing a region's colour is its ink and paper mixed: patterned
     # units come out greys alike, and a name borrowed by it is anyone's
     # (Bulletin 1142-F D's units took Klg). Names are not borrowed there.
