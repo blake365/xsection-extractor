@@ -376,7 +376,9 @@ numbers. Look at the plot.
    found, and naming takes what placing found from those steps alone.
    What a legend says of a unit's age (its own words, the heading over it,
    its symbol's letters) is read by `ages.py`, which `release.py` and
-   `publish.py` also ask for the intervals they link.
+   `publish.py` also ask for the intervals they link. Which formation in
+   Macrostrat and Geolex a unit's name is, `names.py` says when a release is
+   built: a change to it needs no recheck.
 6. `mapmatch.py`: the map's colours along the line against the colours along
    the section's top, and where along the line they match best. Written to
    the record as `map_match`; a measurement, not a verdict.

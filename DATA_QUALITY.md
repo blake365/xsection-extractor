@@ -968,9 +968,13 @@ affected (LESSONS.md, "Vision calls and the usage limit").
   links for only one of the ages named ("Upper and Middle Jurassic" as the
   Middle), and 2,708 of 4,402 drawn units have none. Fixed in the pipeline on
   2026-12-22 (PLAN.md), for the next release.
-- **Unit links.** Macrostrat strat-name links come from a name search and are
-  `close`; a name can return several units, all listed. Ages like "Age
-  undetermined" get no age link.
+- **Unit links.** Up to 0.3.0 a name was linked by its spelling alone, and only
+  if printed with a capital ("Mowry shale" and "MADISON LIMESTONE" were not):
+  443 of 2,447 units have a Macrostrat name and 517 a Geolex entry, and of 430
+  Macrostrat links whose age could be compared 43 are of another age in part or
+  whole. In the pipeline since 2026-12-22 (PLAN.md), for the next release: 855
+  and 1,073, chosen by place and age. Ages like "Age undetermined" get no age
+  link.
 - **DMU completeness.** No heading rows; `GeoMaterial` is empty; symbols read
   on a section but missing from the legend have no name (60% of OF-14-14's
   area in the local build: its bedrock units are described in the booklet,

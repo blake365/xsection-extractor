@@ -3000,3 +3000,40 @@ texts that are headings, 2,708 of 4,402 drawn units with no numeric age).
   the Permian where no age is beside it (20737's Tensleep).
 - The records get it from the run of every map on games-1 tonight; the release
   when it is built again.
+
+### 2026-12-22 (evening): item 12, units' names in Macrostrat and Geolex: by place, then age, whatever their capitals
+
+Blake: "how well are we connecting units with macrostrat?", then "add the fix to
+the queue". Links are made when a release is built, so nothing is checked
+again.
+
+- **2,447 units of release 0.3.0**, a unit counted once a map, by the legends as
+  read now:
+
+|  | 0.3.0 | now |
+|---|---|---|
+| with a formation's name to look for | 570 | 1,238 |
+| linked in Macrostrat | 443 | 855 |
+| of them in its columns within 200 km of the map | not asked | 594 |
+| linked in Geolex | 517 | 1,073 |
+| linked in either | 532 | 1,089 |
+
+- **How** (`names.py`): a rank or a rock in any capitals; each formation of
+  "Woodside and Dinwoody Formations"; not "Biotite gneiss". Macrostrat's whole
+  list and its columns are asked for once, and a name goes to the one in the
+  columns at the map, else to those that have time in common with the unit.
+- **Changed from the plan**, which was never to link a name of another age: 8
+  units have theirs at the map with another age, and all 8 are the same rock,
+  since redated (the Kingston Peak Formation). They are linked, and `Method`
+  says so. The 34 whose name is only elsewhere are not: namesakes, but for a few
+  whose own age isn't known.
+- **Tested by what it doesn't use**: of 1,084 Geolex links on maps whose title
+  names a state, 1,067 are to a name used in that state (98%). It is a
+  preference in choosing between entries, not a condition; the 17 others are
+  the Eminence Dolomite in Missouri, the Cody Shale in Montana and the like,
+  right but listed for the next state.
+- A trial release of 13 maps was built with it. SPEC.md §5.5 says how names are
+  linked now; the API reads the links as before.
+- **Open**: 149 units with a name that neither has, about half of them
+  descriptions ("Fan gravel"), the others old names (Carolina gneiss,
+  Brazer limestone) or misread ones.

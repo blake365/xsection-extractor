@@ -276,7 +276,7 @@ vocabularies; any number per unit.
 | Identifier | the scheme's ID, e.g. `85` |
 | URI | resolvable URI where one exists |
 | Relation | `exact` or `close` (SKOS sense) |
-| Method | how the link was made, e.g. `exact name match`, `age text match`, `age letter of the unit's symbol` |
+| Method | how the link was made, e.g. `exact name match`, `name and age match, in Macrostrat's columns at the map`, `age text match`, `age letter of the unit's symbol` |
 | DataSourceID | DataSources_ID of the vocabulary |
 
 Numeric age bounds belong in links, not in `Age`: the interval link's
@@ -290,8 +290,19 @@ begins with age letters has the links of their periods, all `close`, with a
 `http://resource.geosciml.org/classifier/ics/ischart/<Name>` URIs, emitted only
 for intervals in Macrostrat's international timescales, with Early/Late
 translated to the chart's Lower/Upper (`LowerCretaceous`), and only after the
-URI is checked to resolve. Strat-name links come from a Macrostrat name search
-and are `close`, not `exact`: a name can match several units.
+URI is checked to resolve. Name links are for units whose name gives a
+formation, member or group ("MOWRY SHALE"; each of "Woodside and Dinwoody
+Formations"), not for "Alluvium" or "Biotite gneiss". Names are used more
+than once (Macrostrat has an Eocene Orwell Member beside Vermont's Ordovician
+Orwell Limestone), so a unit is linked to the name that Macrostrat's columns
+within 200 km of the map hold, whatever age it has there, else to those whose
+age has time in common with the unit's. `Method` says which: `name and age
+match, in Macrostrat's columns at the map`, `name match, in Macrostrat's
+columns at the map, where it has another age`, or `name and age match, not in
+Macrostrat's columns at the map`. These are `close`, not `exact`, for several
+can still match. A Geolex link is `exact` in name, and to an entry used in the
+map's state where there is one; never to one of another age, nor to one used
+only elsewhere whose age or the unit's isn't known.
 
 **DataSources.** GeMS table: `DataSources_ID`, `Source` (short citation),
 `Notes` (full citation), `URL` (URL or DOI). Required rows:

@@ -28,7 +28,7 @@ from shapely.ops import unary_union
 
 from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
-from . import ages, geology, review
+from . import ages, geology, names, review
 from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image
 
 SPEC_VERSION = "xsection/1.0-draft"
@@ -169,9 +169,11 @@ class Linker:
         for printed, name in ages.intervals(age, self.intervals):
             yield f"age text match ('{printed}'", self.intervals[name], "exact" if name.lower() == printed.lower() else "close"
 
-    def __call__(self, name: str | None, age: str | None, letters: list[tuple[str, str]] = ()) -> list[dict]:
+    def __call__(self, name: str | None, age: str | None, letters: list[tuple[str, str]] = (), where=None,
+                 title: str | None = None) -> list[dict]:
         """A unit's links, by its name and its age as printed; with no age
-        printed, by its symbol's age letters (`ages.by_letters`)."""
+        printed, by its symbol's age letters (`ages.by_letters`). `where` the
+        map is and its `title` choose between namesakes."""
         links = []
         by_letter = [(f"age letter of the unit's symbol ('{k}'", self.intervals[n], "close") for k, n in letters
                      if not age and n in self.intervals]
@@ -186,15 +188,14 @@ class Linker:
                     links.append({"Scheme": "ics", "Identifier": uri.rsplit("/", 1)[1], "URI": uri,
                                   "Relation": rel, "Method": f"{how.split(' (')[0]} via Macrostrat ({it['name']})",
                                   "_src": "ics"})
-        info = self.units(name, None)
-        if info.get("macrostrat"):
-            for sid in info["macrostrat"]["strat_name_ids"]:
-                links.append({"Scheme": "macrostrat:strat_name", "Identifier": str(sid),
-                              "URI": f"https://macrostrat.org/api/v2/defs/strat_names?strat_name_id={sid}",
-                              "Relation": "close", "Method": "Macrostrat strat_name search on the unit name",
-                              "_src": "macrostrat"})
-        if info.get("geolex"):
-            g = info["geolex"]
+        span = names.years(age, list(letters), self.units.intervals)
+        found = self.units.formations(name, span, where, title)
+        for x, how in found["macrostrat"]:
+            sid = x["strat_name_id"]
+            links.append({"Scheme": "macrostrat:strat_name", "Identifier": str(sid),
+                          "URI": f"https://macrostrat.org/api/v2/defs/strat_names?strat_name_id={sid}",
+                          "Relation": "close", "Method": how, "_src": "macrostrat"})
+        for g in found["geolex"]:
             links.append({"Scheme": "geolex", "Identifier": str(g["id"]), "URI": g["url"], "Relation": "exact",
                           "Method": "exact name match", "_src": "geolex"})
         return links
@@ -472,7 +473,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
                     "GeoMaterialConfidence": None,
                     "LegendReader": u["legend_reader"] if u.get("name") or u.get("legend_source") == "reviewer"
                     else None})
-        for ln in linker(name, age, ages.by_letters(sym, means)):
+        for ln in linker(name, age, ages.by_letters(sym, means), names.centre(m), m["title"]):
             sources_used.add(ln["_src"])
             links.append({"MapUnit": map_unit[sym]} | {k: v for k, v in ln.items() if k != "_src"})
     for j, (rgb, mu) in enumerate(unidentified.items(), start=len(dmu) + 1):

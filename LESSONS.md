@@ -220,6 +220,14 @@
   were Triassic by it (`units._drop_brackets`).
 - NCGS (GMS-14) swatches are 0.47 in squares; ages are bracket labels to the
   left; descriptions are paragraphs tagged "(Zags)".
+- **A formation's name is not unique, and its place says which it is before its
+  age does.** Macrostrat has an Eocene Orwell Member for Vermont's Ordovician
+  Orwell Limestone; but where its columns at a map hold a name with another age
+  than the map's, it is the same rock since redated (8 of 8: the Kingston
+  Peak, the Phosphoria, the Knox). Geolex lists the states of each use, which
+  tests a link by something it wasn't made with (`names.py`).
+- Macrostrat's `adjacents=true` fails (500) at a point in two overlapping
+  columns; `columns?all` once and distances do instead.
 - Geolex `?name=` returns related units (Dotsero → Clinetop, Leadville →
   Beulah); accept only an exact unit_name.
 - Macrostrat has no "Lower/Upper X" intervals; map to Early/Late. Old maps'

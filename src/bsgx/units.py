@@ -9,8 +9,8 @@ characters in the text layer (CGS `aaaGeology`: `&` = Pennsylvanian IP, `_` =
 Cambrian Ꞓ; USGS `Stravetica`: `|` = Ꞓ), so symbols are decoded per font
 before matching (`decode`, `glyphs`).
 
-Ages are resolved to Macrostrat interval ranges, and names to Macrostrat strat
-names and Geolex, at publish time (`unit_links`).
+Ages are resolved to Macrostrat's intervals (`ages.py`) and names to its
+stratigraphic names and Geolex (`names.py`) when a release is built.
 """
 
 import re
@@ -42,9 +42,6 @@ NAMED_AGE_GLYPHS = [(re.compile(r"\bCambrian\b", re.I), "Ꞓ"), (re.compile(r"\b
               (re.compile(r"\bPaleozoic\b", re.I), "Pz"), (re.compile(r"\bCenozoic\b", re.I), "Cz"),
               (re.compile(r"\b(Tertiary|Paleocene|Eocene|Oligocene|Miocene|Pliocene)\b", re.I), "T")]
 SYMBOL_RE = re.compile(r"^[A-Za-zꞒŦ]{1,7}\??$")
-RANKS = ("Formation", "Group", "Member", "Limestone", "Dolomite", "Shale", "Sandstone", "Quartzite",
-         "Conglomerate", "Evaporite", "Siltstone", "Mudstone", "Granite", "Gneiss", "Schist", "Basalt",
-         "Tuff", "Suite", "Complex", "Supergroup", "Alloformation", "Phyllite", "Marble", "Slate")
 
 
 PERIODS = re.compile(r"\b(?:(?:Early|Middle|Late|Lower|Upper)\s+)?(?:Quaternary|Tertiary|Neogene|Paleogene|Cretaceous|Jurassic|"
@@ -814,17 +811,3 @@ def colour_votes(fills: list, attribution: list, into: dict | None = None) -> di
             votes.setdefault(rgb, {}).setdefault(a["symbol"], 0)
             votes[rgb][a["symbol"]] += 1
     return votes
-
-
-# ---------------------------------------------------------------- publish-time links
-
-def base_name(name: str | None) -> str | None:
-    """'Leadville Limestone' → 'Leadville'; generic descriptions → None."""
-    if not name:
-        return None
-    words = name.replace(",", " ").split()
-    for i, w in enumerate(words):
-        if w in RANKS and i > 0:
-            stem = " ".join(words[:i])
-            return stem if stem[:1].isupper() else None
-    return None

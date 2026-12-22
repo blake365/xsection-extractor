@@ -25,7 +25,7 @@ import numpy as np
 import pymupdf
 from shapely.geometry import LineString, Polygon
 
-from . import ages
+from . import ages, names
 from .config import HOME
 from .georef import PageToLonLat, to_nad83
 from .section import axis_from_dict
@@ -112,7 +112,8 @@ def _polygons(rec: dict, links) -> tuple[list, list]:
                 e = named[sym]
                 units[uid] = {"id": uid, "symbol": sym, "fill": _hex(e["fill"] or rgb), "name": e["name"],
                               "age": e["age"], "description": (e["description"] or "")[:600] or None,
-                              **links(e["name"], e["age"], ages.by_letters(sym, means))}
+                              **links(e["name"], e["age"], ages.by_letters(sym, means),
+                                      names.centre(rec.get("bounds") or {}), (rec.get("map") or {}).get("title"))}
         else:
             uid = placeholders.setdefault(rgb, f"u{len(placeholders) + 1}")
             units.setdefault(uid, {"id": uid, "symbol": None, "fill": _hex(rgb), "name": None, "age": None,
@@ -157,41 +158,48 @@ class UnitLinks:
         from .http import client, get_json
         self._get = get_json
         self._c = client()
+        self.macrostrat = names.Macrostrat(lambda url: get_json(self._c, url, "macrostrat")["success"]["data"])
         data = get_json(self._c, "https://macrostrat.org/api/v2/defs/intervals?all", "macrostrat")["success"]["data"]
         self.intervals: dict[str, tuple[float, float]] = {}
         for it in sorted(data, key=lambda x: "international" not in str(x.get("timescales"))):
             self.intervals.setdefault(it["name"], (float(it["t_age"]), float(it["b_age"])))
 
-    def __call__(self, name: str | None, age: str | None, letters: list[tuple[str, str]] = ()) -> dict:
+    def __call__(self, name: str | None, age: str | None, letters: list[tuple[str, str]] = (), where=None,
+                 title: str | None = None) -> dict:
         """A unit's age in years by its age as printed, or by its symbol's
-        age letters where none is (`ages.by_letters`), and its name's links."""
-        from .units import base_name
-        said = [self.intervals[n] for _, n in (letters if not age else ages.intervals(age, self.intervals))
-                if n in self.intervals]
-        out = {"age_ma": {"top": min(t for t, _ in said), "base": max(b for _, b in said),
+        age letters where none is (`ages.by_letters`), and its name's links,
+        looked for `where` the map is, of that `title`."""
+        said = names.years(age, list(letters), self.intervals)
+        out = {"age_ma": {"top": said[0], "base": said[1],
                           "source": "Macrostrat intervals" + ("" if age else ", by the symbol's age letters")} if said else None,
                "macrostrat": None, "geolex": None}
-        base = base_name(name)
-        if not base:
-            return out
-        try:
-            sn = self._get(self._c, f"https://macrostrat.org/api/v2/defs/strat_names?strat_name={base}",
-                           "macrostrat")["success"]["data"]
-            if sn:
-                out["macrostrat"] = {"strat_name_ids": [x["strat_name_id"] for x in sn[:5]],
-                                     "strat_name_long": sn[0]["strat_name_long"]}
-        except Exception:  # noqa: BLE001 - links are optional
-            pass
-        try:
-            gl = self._get(self._c, f"https://ngmdb.usgs.gov/connect/apiv1/geolex/units/?name={base}&format=json",
-                           "geolex").get("results", [])
-            # Geolex's name search also returns related units (members, units that
-            # cite the name); only an exact name is a link.
-            hit = next((g for g in gl if g["unit_name"].lower() == base.lower()), None)
-            if hit:
-                out["geolex"] = {"id": hit["id"], "name": hit["unit_name"], "url": hit["url"]}
-        except Exception:  # noqa: BLE001
-            pass
+        found = self.formations(name, names.years(age, list(letters), self.intervals), where, title)
+        if found["macrostrat"]:
+            out["macrostrat"] = {"strat_name_ids": [x["strat_name_id"] for x, _ in found["macrostrat"]],
+                                 "strat_name_long": found["macrostrat"][0][0]["strat_name_long"]}
+        if found["geolex"]:
+            hit = found["geolex"][0]
+            out["geolex"] = {"id": hit["id"], "name": hit["unit_name"], "url": hit["url"]}
+        return out
+
+    def formations(self, name: str | None, span: tuple[float, float] | None, where, title: str | None) -> dict:
+        """The formations a unit's name gives, in Macrostrat's list ("macrostrat":
+        [(its entry, how it was chosen)]) and in Geolex ("geolex": [entry]):
+        the one at the map, else those of the unit's age (names.py)."""
+        out: dict = {"macrostrat": [], "geolex": []}
+        for stem, rank in names.stems(name):
+            try:
+                got, how = self.macrostrat.names(stem, rank, span, where)
+                out["macrostrat"] += [(x, how) for x in got]
+            except Exception:  # noqa: BLE001 - links are optional
+                pass
+            try:
+                gl = self._get(self._c, f"https://ngmdb.usgs.gov/connect/apiv1/geolex/units/?name={stem.title()}&format=json",
+                               "geolex").get("results", [])
+                if hit := names.geolex_entry(gl, stem, span, names.states(title), self.intervals):
+                    out["geolex"].append(hit)
+            except Exception:  # noqa: BLE001
+                pass
         return out
 
 
