@@ -74,7 +74,7 @@ uv run bsgx release [--include-unverified] [--include-unidentified]
 uv run bsgx near --lat 39.58 --lon -107.19   # sections near a point, and what's beneath it
 uv run bsgx review [--status]                # a local page to accept, reject or correct sections (127.0.0.1:8765)
 
-uv run python tools/games.py recheck         # every map on games-1, overnight or before a release: send the code as it is, start it there
+uv run python tools/games.py recheck         # every map on games-1, when Blake asks or before a release: send the code as it is, start it there
 uv run python tools/games.py watch|status|changes|take  # follow it; what it changed; keep its records (without `take` nothing changes)
 uv run python tools/recheck.py --core [--ids 20846 4499]  # the core set (~5 min) and the maps a change is aimed at; print what changed
 uv run python tools/recheck.py --core --saved # the same for a change to what is read in the sections, not where they lie
@@ -106,8 +106,8 @@ there: a run of every map takes as long on it as here, and work was waiting
 for it). A change is checked here on the core set and the maps it touches,
 about 15 minutes, in a copy of the records while it may not be kept
 (`~/bsg-cross/notes/check_in_copy.sh`), and merged when that is clean. games-1
-runs every map overnight, when changes that can move a result have been
-merged, and before a release: `tools/games.py recheck` sends the code and
+runs every map when Blake asks for it and before a release, not every night
+(Blake, later that day: fixes come first, and one full run covers several): `tools/games.py recheck` sends the code and
 starts it, `take` keeps what it found, once every changed status has a clear
 reason. Nothing waits for it but a release. **Read
 `~/bsg-cross/notes/games-1/README.md` before starting one, taking one, or a
