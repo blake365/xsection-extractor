@@ -637,6 +637,11 @@
   C-97-A B's bent section line into a straight one (pass to review). And
   vision replies are cached by image bytes, so a shifted image is asked
   about again and answered differently.
+- A PDF page can be stored turned (`/Rotate 270`). Its picture and `page.rect`
+  come turned upright; its words and drawings do not, so a line found right by
+  its letters lies on no map face found from the picture. 13 maps have such a
+  plate, and none of their sections passed (2026-12-22): `page.remove_rotation()`
+  as the file is opened puts both in one frame (tried, not built: PLAN.md).
 - Empty the store before every render (`raster.pixmap`) and render tiles one
   after another. Then the whole pipeline is repeatable: `tools/recheck.py`
   on 28 maps gives the same 59 records run after run, in parallel or not.

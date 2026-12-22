@@ -3039,3 +3039,55 @@ again.
 - **Open**: 149 units with a name that neither has, about half of them
   descriptions ("Fan gravel"), the others old names (Carolina gneiss,
   Brazer limestone) or misread ones.
+
+### 2026-12-22 (17:46): the 616 sections with no line, each sorted by what stops it
+
+Blake: take some sections with no line and say whether they are impossible,
+missed or not sections; then all of them, in more detail. Looked at on the
+plates, changing no code and no record: 250 by the session, 289 by six helpers
+on the same guide, 77 from the look of 2026-12-15 put into the same classes.
+States up to New York and those maps of Vermont checked by then.
+
+| What stops it | Sections | Right line already found |
+|---|---|---|
+| Line's plate not placed; it prints latitude and longitude or a grid | 102 (40 plates) | 81 |
+| Line's plate not placed; it has only townships or a section corner | 50 (22 plates) | 42 |
+| Drawn at another scale than the map its line is on | 92 | 62 |
+| Plate placed, line not found (24 of them bent) | 77 | 6 |
+| Drawing read wrong: cut, several as one, another's letter | 38 | 8 |
+| PDF page stored turned | 22 | 14 |
+| **Could have a line** | **381** | **213** |
+| Plan of a mine, damsite or property with no coordinates to use | 91 | 65 |
+| Line only on an index map (18), over several sheets or off the map (12), none seen (21) | 51 | 14 |
+| Not a section to the land: trench walls (55), profiles, stopes, panoramas, 3-D cuts | 93 | 11 |
+
+- **"No line found on any plate of the map" is mostly untrue**: of the 213 so
+  recorded, 131 had their right line, on a plate that was not placed.
+- **Turned pages** (`/Rotate`, LESSONS.md): tried by taking the turn out as the
+  file is opened. Of the 18 sections with no line on the five such maps run, 11
+  pass, 4 are reviews and 3 fail; I-2670 also has seven fails become passes. A
+  control with the turn left in gave no lines. SIR-2007-5046 did not finish and
+  SIM-2860 was not run. Not built.
+- **Plates with labels and no fit**: OF-90-201's labels are refused at 9.8 pt
+  for 8; PP 308's are 18 off, yet placed by its corner labels four of its five
+  lines fit (r 0.92 to 0.99); SIM-3184 is fitted to its index map; PP 748's are
+  in pale grey.
+- **Lines missed on placed plates** are mostly hairlines with small letters set
+  along them, inside the map over colour.
+- **Seen, outside this list: lines that cannot be theirs.** A section of a
+  detail map is put on another map of the publication where its own is not
+  placed. Four are reviews (PP 663-B D, on a sheet of drawings; WSP 1410 B;
+  PP 216 A of plate 12; OF-75-625 A of plate 4), and the eight placed sections
+  of Bulletin 1010's plates 5, 14, 19, 22 and 23 are on plate 15, another mine's
+  map. Not counted over all maps.
+- **How far to trust it**: of twelve of the helpers' answers sorted again
+  without seeing theirs, ten had the same class and two differed over one rule,
+  since settled; of 24 lines' ends looked at, 22 were where they said. Confidence
+  is high on 513, medium on 92, low on 11. Ten of the 21 with none seen are
+  OF-98-581's, a poor scan.
+
+Proposed order, Blake's to choose: (1) turned pages; (2) the label fit, by
+plate; (3) a drawing's scale from its letters on the map; (4) lines for a
+section only on its own plate's map where that has its letters, which also ends
+the wrong ones above; (5) frames and letters; (6) trench walls and the like
+marked as no section.
