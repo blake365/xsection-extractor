@@ -550,6 +550,9 @@ Archean `AR`. Rules:
   Triassic → `TR`, Archean ligature → `AR`, other characters by Unicode
   decomposition. Collisions within one map are resolved by appending `_2`,
   `_3`, and the DMU `Label` disambiguates.
+- A unit that the drawing names in words and gives no symbol (§10.2) has its
+  name for `Label`, and the name's words joined by `_` for `MapUnit`:
+  `Jurassic_rocks_undivided`.
 
 ### 8.2 Glossary terms introduced by this spec
 
@@ -679,6 +682,7 @@ any of these (§10.5).
 | `printed label` | A label from the PDF text layer lies in or on the polygon |
 | `printed label (OCR)` | Same, read by OCR; accepted only if it matches the legend |
 | `printed label (vision model)` | Same, read by a vision model |
+| `name printed in words (vision model)` | The rock's name is printed in the polygon in words, with no symbol or beside one the legend lacks ("Jurassic rocks, undivided"), and a vision model read it. An uncoloured area with several such names is divided between them by the lines drawn in it |
 | `adjacent colour` | Borrowed from a labelled polygon of near-identical colour |
 | `named by a reviewer` | A person looking at the printed drawing said which unit the polygon is (§10.5); `UnitAssignmentReader` is null |
 | `colour of a polygon named by a reviewer` | Same fill colour as a polygon a reviewer named on this section (the same colour on vector plates; on scans within a small distance, and nearer it than any polygon named otherwise), where nothing else had named it or its unit was only borrowed from another polygon's colour; `UnitAssignmentReader` is null |
@@ -696,7 +700,10 @@ where no plate has a legend (such entries have no `AreaFillRGB`). A legend
 read in part is completed from that text, or from what a scanned plate lists
 under its EXPLANATION or DESCRIPTION heading, with the units a section's own
 labels name and it lacks: such an entry's reader ends `; asked for by a
-section's label`.
+section's label`. A unit no legend lists, which a section names in words, is
+`vision:<backend>:<model>, named in words on the section`: its `Name` is the
+name as printed there, its `Age` what the name says, if it says one, and its
+`Label` the symbol printed with the name, or else the name.
 
 On scans a label counts for a region it lies in, or, read by a vision model,
 for a region within 0.35 in whose colour is nearest the unit's legend swatch:

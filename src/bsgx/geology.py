@@ -69,6 +69,15 @@ COVER_MIN = 0.90         # share of the line with a body drawn under it
 GRID = (400, 200)        # points along and down the section, for the shares
 
 
+def undivided(p: dict) -> bool:
+    """Whether a polygon has labels of other units printed in it that say it
+    is more than one unit: two or more of one, or one each of four or more
+    others and more of them than of its own."""
+    others = p.get("other_labels") or {}
+    return max(others.values(), default=0) >= OTHER_LABELS or \
+        len(others) >= OTHER_UNITS and sum(others.values()) > p.get("own_labels", 0)
+
+
 def shares(rec: dict) -> dict:
     """The body's area by what its polygons were given: a unit the legend
     names, a symbol the legend lacks, or nothing, and polygons that hold
@@ -84,10 +93,7 @@ def shares(rec: dict) -> dict:
         s = p.get("symbol")
         geoms.append(g)
         fills.append(p.get("fill_rgb"))
-        others = p.get("other_labels") or {}
-        undivided = max(others.values(), default=0) >= OTHER_LABELS or \
-            len(others) >= OTHER_UNITS and sum(others.values()) > p.get("own_labels", 0)
-        kinds.append(3 if undivided else 0 if s and (units.get(s) or {}).get("name") else 1 if s else 2)
+        kinds.append(3 if undivided(p) else 0 if s and (units.get(s) or {}).get("name") else 1 if s else 2)
         syms.append(s)
     empty = {"named": 0.0, "unlisted": 0.0, "unnamed": 0.0, "undivided": 0.0, "one_blank": 0.0,
              "unlisted_symbols": []}

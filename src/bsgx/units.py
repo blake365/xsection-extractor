@@ -46,6 +46,37 @@ RANKS = ("Formation", "Group", "Member", "Limestone", "Dolomite", "Shale", "Sand
          "Tuff", "Suite", "Complex", "Supergroup", "Alloformation", "Phyllite", "Marble", "Slate")
 
 
+PERIODS = re.compile(r"\b(?:(?:Early|Middle|Late|Lower|Upper)\s+)?(?:Quaternary|Tertiary|Neogene|Paleogene|Cretaceous|Jurassic|"
+                     r"Triassic|Permian|Pennsylvanian|Mississippian|Carboniferous|Devonian|Silurian|Ordovician|Cambrian|"
+                     r"Precambrian|Proterozoic|Archean|Cenozoic|Mesozoic|Paleozoic)\b", re.I)
+
+
+def _name_key(name: str | None) -> str:
+    """A unit's name for comparing: small letters and figures only, without
+    what is in brackets; its rank in the singular."""
+    s = re.sub(r"\(.*?\)|\[.*?\]", " ", str(name or "")).lower()
+    return " ".join(re.sub(r"formations\b", "formation", re.sub(r"[^a-z0-9]+", " ", s)).split())
+
+
+def unit_in_words(name: str, symbol: str | None, legend: list[dict], reader: str) -> dict:
+    """The unit a name printed in words on a section is: the legend's of that
+    symbol (printed with it) or that name, else a unit of its own. Its symbol
+    is then the one printed with it (C-82 A's "Cretaceous Dakota Sandstone
+    (Kd)"), or the name as printed where there is none: Jurassic rocks,
+    undivided. Its age is what its name says, where it says one."""
+    known = {e["symbol"] for e in legend}
+    symbol = symbol and unit_shaped(symbol.rstrip("? "))        # as the section's labels are read
+    if symbol and (s := read_symbol(symbol, known)):
+        return next(e for e in legend if e["symbol"] == s)
+    key = _name_key(name)
+    same = [e for e in legend if key and _name_key(e.get("name")) == key]
+    if len(same) == 1:
+        return same[0]
+    ages = [] if re.match(r"pre\b", key) else [m[0] for m in PERIODS.finditer(name)]
+    return {"symbol": symbol or name, "name": name, "age": " and ".join(ages) or None, "description": None, "fill": None,
+            "source": f"vision:{reader}, named in words on the section"}
+
+
 def _family(font: str) -> str | None:
     f = font.split("+")[-1].lower()
     for fam in ("fgdcgeoage", "geoage", "stravetica"):

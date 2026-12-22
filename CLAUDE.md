@@ -198,7 +198,10 @@ labels and folio legends, legends and section labels on vector plates whose
 type isn't a text layer, where the section drawings are on a plate, section
 end letters and graticule labels on scans, the section letters in the margins
 of a folio map whose sections are ruled on sheets of their own, the
-description of map units in a map's text, and faults on scans and strips. `BSGX_VISION` picks the backend: `claude-cli`
+description of map units in a map's text, the rock a scanned section names
+in words instead of by a symbol (`wordnames.py`, which divides an uncoloured
+region between several such names by the lines in it), and faults on scans and
+strips. `BSGX_VISION` picks the backend: `claude-cli`
 (default, runs `claude -p` with only the Read tool), `openrouter` (needs
 `OPENROUTER_API_KEY`), `cache` (the replies cached for `claude-cli` and no
 calls: a question not in the cache goes unanswered, and `check` says how

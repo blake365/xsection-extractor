@@ -519,6 +519,30 @@ C out (75% to 71%).
   label at the end of a leader; and the legends read in part, which now cost more names than
   the shapes do.
 
+### Step 3, continued: uncoloured beds named in words (2026-12-22)
+
+Beds a section is not about are often left uncoloured under it, with their
+names in words, and come out as one region (Coal Investigations Maps C-58,
+C-61, C-66, C-82 and C-90, five of the 45 maps with such names). `wordnames.py`
+divides a region that has several names in it, which `region_labels` did for
+few of them, for it has to work on any drawing. What differs, with several
+names saying that there are beds to part:
+
+- the lines are found first and the parts are what they enclose; no basin is
+  joined to another by its colour;
+- ink under words is kept where it runs on in one direction, and dashes are
+  joined end to end, across words too, and carried on to the next line;
+- two parts either side of an upright line (a drill hole) whose edges on it are
+  the same are one bed;
+- a part with a line still running through it, or with two names, has none;
+- a part without a name that has a line drawn under it is rock, and counts as
+  unnamed; blank sheet below the last line is left out;
+- a name given to a whole region stays on the colour it is printed on
+  (`_unlike`): rock in a pattern can be one region with the sheet beside it.
+
+It is for these regions only. It needs the names, and has not been scored on
+the benchmark, whose sections have none.
+
 ### Step 4: patterned drawings, a first pass (2026-12-12)
 
 Old black-and-white sections tell their units apart by pattern: stipple,

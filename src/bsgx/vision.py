@@ -446,6 +446,40 @@ def section_scale(img: np.ndarray) -> list[dict] | None:
     return out
 
 
+ROCK_NAMES = (
+    "It is a piece of a geologic cross section, cut from a map plate. Some bodies of rock in it are named in "
+    "words printed on the drawing instead of by a short symbol: 'Jurassic rocks, undivided', 'Dakota Formation', "
+    "'Pre-Mississippian rocks', 'Tropic Shale'. Read every such name. Give each as printed, its lines joined into "
+    "one with single spaces, with the capitals and commas it has; if a symbol is printed with it in parentheses, "
+    "give that apart. A name that is cut off by the edge of the image: leave it out. For each, give the pixel "
+    "position of a point inside the body of rock it names: the middle of the words where they are printed in the "
+    "body, or the far end of the leader line or arrow where they stand outside it. A name printed twice is two "
+    "entries. Do not give: unit symbols alone (Kd, Qal); names of faults, folds, places, streams or wells; coal "
+    "beds and coal zones; notes and sentences about the section; names of a line or surface and not of a body "
+    "('Top of Navajo Sandstone', 'Base of ...', 'Potentiometric surface'). Reply with ONLY a JSON array of "
+    "{\"name\": str, \"symbol\": str or null, \"x\": int, \"y\": int}, or [] if there are none.")
+
+
+def rock_names(img: np.ndarray) -> list[dict] | None:
+    """Bodies of rock named in words on a piece of a section, as {"name",
+    "symbol" (printed with it, or None), "x", "y"} in `img` pixels. None
+    without a backend."""
+    if not available():
+        return None
+    h, w = img.shape[:2]
+    got = ask_image(_png(img), f"The image is {w}x{h} px. " + ROCK_NAMES)
+    out = []
+    for g in got if isinstance(got, list) else []:
+        try:
+            name = re.sub(r"\s+", " ", str(g["name"])).strip(" .,;")
+            if name:
+                out.append({"name": name, "symbol": symbol(g["symbol"]) if g.get("symbol") else None,
+                            "x": float(g["x"]), "y": float(g["y"])})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
 def legend_entries(img: np.ndarray, dpi: int = 200) -> list[dict] | None:
     """Legend entries read from a (tall) legend column image.
 

@@ -1263,6 +1263,28 @@
   picture before calling a drop a loss.
 - Score the idea you like against the benchmark before keeping it. Two of
   three ways to recover thin units made things worse or changed nothing.
+- **A name printed over a contact hides it.** Blanking the ink under words, so
+  that letters don't make regions, opens every contact a name is printed on,
+  and beds run together there: C-58 A's "Smoky Hollow and Tibbet Canyon
+  Members" sits on the top of the Tropic Shale for two inches. Ink that runs on
+  0.12 in in one direction is a line under a word too, since no letter has such
+  a stroke; a dashed contact is carried across, dash to dash, where most of the
+  gap is under words. And OCR reads the dashes of a contact as words ("—").
+- **The unnamed sheet round a drawing is one region with the rock in it.**
+  Bulletin 1147-F E's "Tertiary rocks" stand on its basement and go round the
+  end of it into the blank sheet below: named whole, 65% of the section was
+  Tertiary and it passed. A region with something drawn between two parts of it
+  can't take one name. Nor is a name in blank sheet between drill holes a
+  bed: PP 495-C L names what the holes met.
+- **Show a vision model the whole printed line.** A name cut off by the
+  picture's edge goes unread, rightly: PP 461 A's "Paleozoic and/or Cretaceous
+  rocks" is 3 in long, and an inch and a half round "rocks" began at
+  "leozoic".
+- **A share also rises when what it is a share of shrinks.** Dividing C-90 B's
+  uncoloured beds took its named share from 0.70 to 0.87, a good part of that
+  because the beds drawn there without a name had been dropped as blank sheet.
+  Look at the pictures of the sections whose numbers got better, not only of
+  those that got worse.
 
 ## Along-line offsets
 

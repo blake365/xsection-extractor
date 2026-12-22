@@ -2775,3 +2775,35 @@ merged into the branch, so it has the 3DEP fixes.
   10 and this rule can touch, with the five northern states' (442 maps, 6.8 h of
   processor time against 11.9 for the three in turn). The list is
   `cache/recheck/20261221-150238/combined/ids.txt`.
+
+### 2026-12-22 (afternoon): rock named only in words takes its name from the drawing; checked in a copy, not rechecked on games-1 (`item-10-legends`)
+
+Blake, on sections whose rock is named only in words (the last entry's open
+question): let them pass for now, "then have the pipeline name those areas from
+the printed words". Built (`wordnames.py`).
+
+- **What it does**: where OCR reads a word such as "rocks" or "Formation" in a
+  region of a scanned section that has no name, the vision model reads the
+  names there (`vision.rock_names`). A region with one name takes it; one with
+  several is divided between them by the lines drawn in it. A name the legend
+  has gives its unit, a symbol printed beside it is the unit's, and else the
+  unit's symbol is the name itself. Records say `printed_name` (SPEC.md §8.1,
+  §10.2; the rules and what they come from are in `name_in_words`).
+- **60 sections have such names** (165 polygons), on the 45 maps where OCR
+  reads such a word in unnamed rock. Over all 2,245 records passes 374 to 377,
+  geology passing 814 to 829 and failing 317 to 310. No line or placement moved
+  and no section lost a status. The new passes: C-61 B, Bulletin 1063-I B and
+  GQ-438 B, all three right against their scans.
+- **Two errors that only the pictures showed**, both put right. Beds drawn in
+  such a region without a name were dropped as blank sheet, which raised the
+  share named (C-90 B .87, now .79): a part with a line drawn under it is rock,
+  and counts as unnamed. And GQ-438 A's "Pre-Tertiary rocks" took in the
+  patterned lava beside them: a name stays on the colour it is printed on.
+- **Checked**: the 45 maps (20 min); after the two corrections, their effect on
+  the regions of all 65 readings of such sections, which changed five; those five
+  maps again with the core set (213 sections, 11 min). One core section moved,
+  I-330 B, a pass before and after: a quarter of it is Qg now, as it is
+  labelled, and was Qal. That is item 10's doing, not this.
+- **Open**: names at the end of a leader line in blank sheet give the wedge
+  between two such lines a name (PP 495-C R, three small ones, 0.3% of it).
+  Names in 24400's halftoned drawing reach only slivers, as its symbols do.

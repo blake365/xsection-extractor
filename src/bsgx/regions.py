@@ -136,14 +136,8 @@ def _paper(img: np.ndarray, frame: pymupdf.Rect, s: float, surface_pt: list, x_r
     return np.median(px[near], axis=0) / 255.0
 
 
-def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float, patterned: bool = False,
-            close: bool = False) -> list[dict]:
-    """Regions of one section: shapely polygon (page points), median colour, cluster."""
-    frame = pymupdf.Rect(sec["frame_pt"])
-    img = render(page, DPI, clip=frame)
-    h, w = img.shape[:2]
-    s = DPI / 72.0
-    body = _body_mask(h, w, frame, s, sec["surface_pt"], tuple(sec["extent_x_pt"]), y_bottom)
+def _text_mask(h: int, w: int, frame: pymupdf.Rect, s: float, words: list) -> np.ndarray:
+    """Where the words stand, in the pixels of a frame drawn at s to the point."""
     text = np.zeros((h, w), dtype=bool)
     for wd in words:  # text is neither linework nor a unit: its pixels go to the region around it
         if wd[2] < frame.x0 or wd[0] > frame.x1 or wd[3] < frame.y0 or wd[1] > frame.y1:
@@ -156,6 +150,18 @@ def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float, pattern
         c0, c1 = int((wd[0] - frame.x0) * s) - 2, int((wd[2] - frame.x0) * s) + 3
         r0, r1 = int((wd[1] - frame.y0) * s) - 2, int((wd[3] - frame.y0) * s) + 3
         text[max(0, r0):r1, max(0, c0):c1] = True
+    return text
+
+
+def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float, patterned: bool = False,
+            close: bool = False) -> list[dict]:
+    """Regions of one section: shapely polygon (page points), median colour, cluster."""
+    frame = pymupdf.Rect(sec["frame_pt"])
+    img = render(page, DPI, clip=frame)
+    h, w = img.shape[:2]
+    s = DPI / 72.0
+    body = _body_mask(h, w, frame, s, sec["surface_pt"], tuple(sec["extent_x_pt"]), y_bottom)
+    text = _text_mask(h, w, frame, s, words)
     return segment_image(img, body, text, lambda x, y: (frame.x0 + x / s, frame.y0 + y / s), s * s,
                          absorb_thin=True, patterned=patterned, close=close,
                          paper=_paper(img, frame, s, sec["surface_pt"], tuple(sec["extent_x_pt"])))

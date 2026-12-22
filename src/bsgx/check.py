@@ -50,8 +50,11 @@ from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and
                     section_strokes, vision_faults)
 from . import vision as vision_mod  # noqa: E402
 from .units import (attribute, canonical_symbol, colour_votes, decoded_words, pennsylvanian, read_legend,  # noqa: E402
-                    printed_symbol, read_swatch_legend, read_symbol, read_text_legend, typed_symbol, unit_shaped)
+                    printed_symbol, read_swatch_legend, read_symbol, read_text_legend, typed_symbol, unit_in_words,
+                    unit_shaped)
+from .regions import DPI as REGION_DPI  # noqa: E402
 from .regions import below_drawing, label_regions, segment  # noqa: E402
+from .wordnames import name_in_words, name_windows, with_their_symbols  # noqa: E402
 from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, graticule_corners,  # noqa: E402
                      graticule_face, graticule_frame, graticule_points,
                      estimate_page_scale, graticule_fit, map_face, raster_face, snap_bounds, stroke_face,
@@ -1659,6 +1662,38 @@ def _seen_labels(pl: "Plate", sec: dict, cache: dict, pointed: bool = False) -> 
     return cache[key]
 
 
+def _named_in_words(pl: "Plate", sec: dict, regs: list[dict], attribution: list, legend: list[dict], labels: list,
+                    letter: str, log) -> tuple[list[dict], list, list[dict]]:
+    """A scanned section's regions, names and legend, with the rock that is
+    named on the drawing in words and by no symbol named by them ("Jurassic
+    rocks, undivided" on the uncoloured sheet under I-2108 C's beds). Asked of
+    a vision model only where OCR reads such a word in a region without a
+    name; Tesseract gives a name's lines in any order. A symbol printed with a
+    name ("Cretaceous Dakota Sandstone (Kd)") that the legend lacks is a unit
+    from here on, and the other `labels` of it (Point, symbol) name its rock."""
+    frame = pymupdf.Rect(sec["frame_pt"])
+    windows = name_windows(regs, attribution, pl.words, frame)
+    k = 72.0 / REGION_DPI
+    read = [(Point(b.x0 + g["x"] * k, b.y0 + g["y"] * k), g) for b in windows
+            for g in vision_mod.rock_names(render(pl.page, REGION_DPI, clip=b)) or []]
+    if not read:
+        return regs, attribution, legend
+    units, names = list(legend), []
+    for pt, g in read:
+        e = unit_in_words(g["name"], g["symbol"], units, vision_mod.READER)
+        if not any(u is e for u in units):
+            units.append(e)
+        names.append((pt, e["symbol"], g["name"]))
+    attribution, names = with_their_symbols(attribution, names, labels, units[len(legend):])
+    regs, attribution = name_in_words(regs, attribution, names, render(pl.page, REGION_DPI, clip=frame), frame, pl.words)
+    given = sorted({a["symbol"] for a in attribution if a and a.get("how") == "printed_name"})
+    if given:
+        sec["name_reader"] = f"vision:{vision_mod.READER}"
+        log(f"  {letter}: rock named in words on the drawing: {'; '.join(given)}")
+    used = {a.get("symbol") for a in attribution if a}
+    return regs, attribution, legend + [e for e in units[len(legend):] if e["symbol"] in used]
+
+
 def _printed_labels(pl: "Plate", sec: dict, cache: dict) -> list | None:
     """Unit labels on a section whose plate has no text layer, as word tuples:
     the OCR words, and what a vision model reads on the section's frame
@@ -3116,6 +3151,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                                          "undivided": [round(as_read[1], 3), round(closed[1], 3)]}
                 log(f"  {letter}: {as_read[1]:.0%} of it undivided and {as_read[0]:.0%} named; with its dashed and dotted lines "
                     f"closed {closed[1]:.0%} and {closed[0]:.0%}" + (", and read so" if kept else ": left as it was"))
+            regs, attribution, legend = _named_in_words(pl, s, regs, attribution, legend, [*(near or []), *(unlisted or [])],
+                                                        letter, log)
             fills = [(r["geom"], r["rgb"]) for r in regs]
             # paper below a drawing that stops short of the base, which no label names, is not rock
             # (a label printed in it keeps it; one from above the surface, attached by distance, doesn't)

@@ -59,6 +59,7 @@ GLOSSARY = {
 UNIT_ASSIGNMENT = {"legend_colour": "legend fill colour", "near_legend_colour": "nearest legend colour",
                    "label+colour": "printed label and legend colour", "section_colour": "section fill colour",
                    "map_colour": "map fill colour", "region_colour": "adjacent colour", "unmatched": "none",
+                   "printed_name": "name printed in words (vision model)",
                    "reviewer": "named by a reviewer",
                    "reviewer_colour": "colour of a polygon named by a reviewer"}
 EXTRACTION = {"vector": "vector fills", "folio_strip": "folio strip"}
@@ -98,8 +99,10 @@ def software_version() -> str:
 
 
 def ascii_map_unit(symbol: str) -> str:
-    """GeMS MapUnit is ASCII (SPEC §8.1): Ꞓ → C, then Unicode decomposition."""
-    s = symbol.replace("?", "").replace("Ꞓ", "C").replace("ᴚ", "R")
+    """GeMS MapUnit is ASCII (SPEC §8.1): Ꞓ → C, then Unicode decomposition;
+    the words of a unit that has a name and no symbol joined by _."""
+    s = re.sub(r"\s+", "_", symbol.strip())
+    s = s.replace("?", "").replace("Ꞓ", "C").replace("ᴚ", "R")
     s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
     return re.sub(r"[^A-Za-z0-9_-]", "", s) or "unit"
 
@@ -301,7 +304,8 @@ def section_model(rec: dict) -> dict:
             reader = label_reader
         else:
             # a label that chose between units of one colour was read the same way
-            assignment, reader = UNIT_ASSIGNMENT.get(how, how), (label_reader if how == "label+colour" else None)
+            assignment, reader = UNIT_ASSIGNMENT.get(how, how), (
+                label_reader if how == "label+colour" else rec["section"].get("name_reader") if how == "printed_name" else None)
         attrs = {"symbol": sym, "fill": p["fill_rgb"], "UnitAssignment": assignment,
                  "UnitAssignmentReader": reader}
         for piece in getattr(g, "geoms", [g]):
