@@ -2538,7 +2538,7 @@ recheck waits for games-1's full run to be taken.
   were made again with the code that made them: the same status and fit in
   all 29, the same 570 polygons and names on the eight maps of the trial.
 
-### 2026-12-21 (night, later still): item 9, undivided line drawings: tinted sheets, leaks and dashed contacts; tried on 335 real ones, not rechecked, on a branch (`item-9-line-drawings`)
+### 2026-12-21 (night, later still): item 9, undivided line drawings: tinted sheets, leaks and dashed contacts; tried on 1,076 scanned sections, not rechecked, on a branch (`item-9-line-drawings`)
 
 Blake: no other recheck until games-1's full run has finished; go on with
 what follows item 8. On top of `item-8-paper`. VECTORIZING.md, "Step 3,
@@ -2563,16 +2563,18 @@ continued", has the method, the scores and what was tried and not kept.
 - **A check of four maps** in a home of its own (OF-81-658, OF-82-778,
   OF-83-725, OF-94-591; 18 sections): placement moved on none; OF-82-778 A and
   C and OF-94-591 A review to pass, OF-81-658 B and D pass to review.
-@REST@
+- **The other 741 scanned sections**, the same way: 16 change; of the 290
+  placed as a pass, 146 pass on their geology and 55 fail, before and after.
+  The first rule for a tinted sheet had taken 127 of them, coloured, for line
+  drawings and cost eight more passes; it takes two tests now. (The four maps
+  checked are the same by either rule.)
 - **Found on the way: legends read in part.** On 201 of the 335 the vision
   model reads unit labels the legend as read lacks, 3,558 of them. They now
   count against a region they are printed in and still name nothing. With the
   shapes right, this is what keeps most of these sections from passing
   (OF-81-658, OF-89-212, OF-89-351, OF-59-90).
 - **Next**: item 8's recheck first, on its own; then this one's, with
-  `cache/recheck/20261221-150238/item9/ids.txt`; then a look at every new pass.
+  `cache/recheck/20261221-150238/item9/ids.txt` (129 maps, those the trials
+  changed); then a look at every new pass.
   Proposed after that, as item 10: the units the legends lack, from the
   sheet's own explanation or the text's description of map units.
-- The Mac was restarted by the kernel at 20:40: four trials at once, ten
-  processes each, filled its memory. Nothing of the project was lost
-  (LESSONS.md, "Speed").

@@ -190,8 +190,11 @@
   contacts that really are dashed or dotted, and labels on leader lines.
   Find which before fixing any (VECTORIZING.md, step 3 continued).
 - "Without colour once the sheet's own is taken off" is not "the colour of
-  the sheet": pale tints pass the first and fail the second. The benchmark's
-  coloured sections are all strong colours and cannot show it; real scans did.
+  the sheet": pale tints pass the first and fail the second, and a coloured
+  section with much blank sheet does the reverse. A line drawing on a tinted
+  sheet passes both. The benchmark's coloured sections cannot show either
+  mistake; real scans did, and the second only when the rule was tried on the
+  coloured ones too (741 sections), not just on those it was made for (335).
 - More of a section named is not better by itself. Six OF-59-90 sections went
   from failing to "passing" with one label on a region of eight units, because
   the labels that would have told on it were of units the legend, read in part,

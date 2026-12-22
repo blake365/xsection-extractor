@@ -453,12 +453,15 @@ publisher's own contacts are strokes, and showed through as unbroken lines.
 The coloured and patterned conditions are as they were (0.95 and 0.93; 0.36
 and, by texture, 0.54).
 
-- **A line drawing is also one whose sheet is most of it** (`_line_drawing`):
-  70% of what has no line on it is within 8 (CIELAB) of the sheet's colour.
-  Taking the sheet's colour off and asking for little colour left, the first
-  try, let pale coloured sections in (PP 465 J, Bulletin 863 C, PP 152), and
-  their ruling cut them into up to 1,543 pieces. The benchmark could not show
-  it: its coloured sections are not pale.
+- **A line drawing on a tinted sheet is known by two tests, and takes both**
+  (`_line_drawing`): with the sheet's own colour taken off, 90% of the body
+  is without colour; and 70% of what has no line on it is within 8 (CIELAB)
+  of the sheet. The first alone let pale coloured sections in (PP 465 J,
+  Bulletin 863 C), and their ruling cut them into up to 1,543 pieces. The
+  second alone let in coloured sections with much blank sheet: 127 of the 741
+  scans tried below, and passes with them (I-330 A and B, I-2201 A). The
+  benchmark could show neither: its coloured sections are strongly coloured
+  and have no blank sheet in them.
 - **The edge between two regions is all the edges between what they have
   grown from** (`_join_drawn`), the pair with the least line between them
   joined first.
@@ -496,6 +499,13 @@ one unit's name over several units, their legends read in part; OF-89-309 C
 is at the line (76% to 75%); **Bulletin 793 C is a loss**, its coloured ruling
 on cream paper cut into 200 cells.
 
+**The other 741 scanned sections**, mostly coloured, are nearly all as they
+were: 16 change, 5 of them newly taken for line drawings, none with its lines
+closed. Of the 290 placed as a pass, 146 pass on their geology and 55 fail,
+before and after; Bulletin 1042-A trades one at the line for another: A in
+(69% to 77%, some of it Qal's name on a blank gap in the section, as before),
+C out (75% to 71%).
+
 - **Tried and not kept**: counting only black ink as a line, for Bulletin
   793 (OF-83-725 and OF-80-489 lose what they gained: ink on a stained sheet
   is not black either); asking for less colour in a blank region (PP 152 loses
@@ -503,9 +513,10 @@ on cream paper cut into 200 cells.
   the nearest colour (nothing gained).
 - **Left**: drawings that stop short of the base with their contacts open
   below (OF-59-90: everything joins under them); OF-83-725 E, still 66%
-  undivided; coloured ruling and halftone on a pale sheet (Bulletins 793,
-  969-F and 1074-F, the last two failing on their placement); a label at the
-  end of a leader; and the legends read in part, which now cost more names than
+  undivided; coloured ruling and halftone on a pale sheet (Bulletin 793 C;
+  Bulletin 969-F H, which fails on its placement; PP 152 E, whose ruled
+  colours are cut into 99 pieces when its lines are closed, 48% named); a
+  label at the end of a leader; and the legends read in part, which now cost more names than
   the shapes do.
 
 ### Step 4: patterned drawings, a first pass (2026-12-12)
