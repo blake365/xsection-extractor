@@ -512,10 +512,11 @@ def dmu_entries(img: np.ndarray) -> list[dict] | None:
 
 def symbol(text) -> str:
     """A map-unit symbol as read by a model, normalised: no spaces, no stray
-    diacritics (an italic g read as ġ), and the turned-R Triassic ligature as R."""
+    diacritics (an italic g read as ġ), the turned-R Triassic ligature as R, and
+    the whole ligature as TR where the model writes it as one letter (Ћ)."""
     s = unicodedata.normalize("NFKD", re.sub(r"\s+", "", str(text or "")))
     s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
-    return unicodedata.normalize("NFC", s.replace("ᴚ", "R"))
+    return unicodedata.normalize("NFC", s.replace("ᴚ", "R").replace("Ћ", "TR"))
 
 
 def _better_symbol(whole: str, box: str) -> str:

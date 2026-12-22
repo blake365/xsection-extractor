@@ -1914,19 +1914,101 @@ def _headed_legend(plates: list, log) -> list[dict]:
             if dmu:
                 got = _dmu_columns(p, w)
             else:
-                try:
-                    got = vision.legend_entries(render(p.page, 200, clip=rect)) or []
-                except TooLarge:
-                    got = []
+                got = _explanation_columns(p, rect, done)
             for e in got:
                 prev = entries.get(e["symbol"])
                 if prev is None or (not prev.get("name") and e.get("name")):
                     entries[e["symbol"]] = e | {"source": f"vision:{vision.READER} (under {w[4]})"}
     if heads:
         named = sum(1 for e in entries.values() if e.get("name"))
-        log(f"legend: none found as boxes or text; read under {heads} heading(s) by vision ({vision.READER}): "
+        log(f"legend: read under {heads} heading(s) by vision ({vision.READER}): "
             f"{len(entries)} unit(s), {named} named")
     return list(entries.values())
+
+
+EXPLANATION_STEP = 5.5 * IN      # from one 6 in column of an explanation to the next
+
+
+def _explanation_columns(p, rect, done: list) -> list[dict]:
+    """Units listed in the column under an EXPLANATION heading, and in those
+    beside it to the right and the left as long as they add any: the heading
+    stands over the middle of a legend two or three columns wide (Bulletin
+    1137, whose 11 missing units were in the others)."""
+    from . import vision
+
+    out: dict[str, dict] = {}
+    for way in (0, 1, -1):
+        col = pymupdf.Rect(rect) if way == 0 else rect + (way * EXPLANATION_STEP, 0, way * EXPLANATION_STEP, 0)
+        while True:
+            clip = col & p.page.rect
+            if clip.is_empty or clip.width < 1 * IN:
+                break
+            try:
+                got = vision.legend_entries(render(p.page, 200, clip=clip)) or []
+            except TooLarge:
+                got = []
+            new = [e for e in got if e["symbol"] not in out]
+            for e in new:
+                out[e["symbol"]] = e
+            if way == 0 or not new:
+                break
+            done.append(clip)
+            col = col + (way * EXPLANATION_STEP, 0, way * EXPLANATION_STEP, 0)
+        if not out:
+            break       # nothing under the heading itself
+    return list(out.values())
+
+
+def _more_units(plates: list, cache: dict) -> dict[str, dict]:
+    """The units the map's text describes, and those its scanned plates list
+    under a legend heading, by symbol: what a legend read in part can be
+    completed from (`_completed_legend`). Read once a map, and only when a
+    section's labels ask."""
+    if "more" not in cache:
+        log = cache.get("log") or print
+        more: dict[str, dict] = {}
+        for e in (text_legend(cache["texts"], log) if cache.get("texts") else []) + _headed_legend(plates, log):
+            if e.get("name"):
+                more.setdefault(e["symbol"], e)
+        cache["more"] = more
+    return cache["more"]
+
+
+def _completed_legend(labels: list[str], legend: list[dict], plates: list, cache: dict, letter: str,
+                      strict: bool) -> list[dict]:
+    """The map's legend with the units a section's labels show and it lacks,
+    where the map's text describes them or a plate lists them under a legend
+    heading. One source gave the legend, and the others were not looked at:
+    swatch boxes that hold two or three units (Bulletin 1137) or stand on
+    another plate (Bulletin 1151) are not read as boxes, and Tesseract read 6
+    of the 30 units OF-81-658 describes. Labels a vision model read on 148 of
+    206 scanned sections placed as passes, and held by their geology, were of
+    units their legends lacked (2026-12-21).
+
+    A unit is added only where a label names it and the text or the plate
+    lists it: two readings of two places. Of a legend read from OCR words
+    alone, what the fuller reading does not bear out is dropped where that
+    has more units: its "symbols" are words that begin a line (OF-81-658's
+    TALUS, KANOSH, LEHMAN)."""
+    known = {e["symbol"] for e in legend}
+    asked = {text for text in labels if not read_symbol(text, known, strict=strict)
+             and read_symbol(text, known, strict=False)}
+    if not asked:
+        return legend
+    more = _more_units(plates, cache)
+    log = cache.get("log") or print
+    found = {s: more[s] for text in sorted(asked) if (s := read_symbol(text, set(more))) and s not in known}
+    unborne = [e["symbol"] for e in legend if not e.get("source") and e.get("fill") is None and e["symbol"] not in more] \
+        if len(more) > len(legend) and all(p.prof.get("text_layer") == "none" for p in plates) else []
+    if not found and not unborne:
+        return legend
+    legend = [e for e in legend if e["symbol"] not in unborne] + \
+        [e | {"source": f"{e.get('source') or 'vision'}; asked for by a section's label"} for e in found.values()]
+    cache["map"] = review.legend_with(legend, cache.get("legend_fix") or [])
+    log(f"  {letter}: its labels name {len(asked)} unit(s) the legend lacks; {len(found)} added from the map's text or "
+        f"the plate's explanation" + (f" ({', '.join(sorted(found))})" if found else "")
+        + (f"; dropped, words read as symbols: {', '.join(unborne)}" if unborne else ""))
+    return cache["map"]
 
 
 def _dmu_columns(p, head) -> list[dict]:
@@ -2913,7 +2995,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             # symbol-shaped; OCR words still must match it (Tesseract reads
             # hatching as TT, TTT, SS: kept, they cost I-330 A and OF-85-277 A
             # their passes).
-            partial = any("(under " in (e.get("source") or "") for e in legend)
+            partial = any((e.get("source") or "").endswith(")") and "(under " in e["source"] for e in legend)
             words = (decoded_words(pl.page, frame) if pl.drawings is not None else []) + \
                 [w for w in pl.words if len(w) > 5 and w[5] < 100]
             near = unlisted = None
@@ -2922,6 +3004,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 # lines, and Tesseract reads few of them. A vision model reads
                 # them; each names a region near it (label_regions).
                 seen = [(Point(x, y), text) for x, y, text in _seen_labels(pl, s, legends, pointed=True)]
+                legend = _completed_legend([text for _, text in seen], legend, plates, legends, letter, strict=not partial)
+                known = {e["symbol"] for e in legend}
                 near = [(pt, sym) for pt, text in seen if (sym := read_symbol(text, known, strict=not partial))]
                 # ... and the labels of units the legend lacks, which name nothing
                 unlisted = [(pt, sym) for pt, text in seen if not read_symbol(text, known, strict=not partial)
