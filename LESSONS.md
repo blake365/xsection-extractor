@@ -637,7 +637,7 @@
   C-97-A B's bent section line into a straight one (pass to review). And
   vision replies are cached by image bytes, so a shifted image is asked
   about again and answered differently.
-- A PDF page can be stored turned (`/Rotate 270`). Its picture and `page.rect`
+- A PDF page can be stored turned (`/Rotate 270`; NO_LINES.md has the test). Its picture and `page.rect`
   come turned upright; its words and drawings do not, so a line found right by
   its letters lies on no map face found from the picture. 13 maps have such a
   plate, and none of their sections passed (2026-12-22): `page.remove_rotation()`
@@ -1431,6 +1431,25 @@
 - A map says when its check has finished (`checks` in the database). A
   stopped check leaves sections that are whole in themselves and not all
   the map has; nothing told them from a finished map's until this.
+
+## Why a section has no line (NO_LINES.md, 2026-12-22)
+
+- **"No line found on any plate" is what the search ended with, not what
+  happened.** For 131 of 213 records the right line had been found, on a plate
+  that was not placed. Read `unplaced_lines` before looking for a line.
+- **A drawing's width decides which lines are tried.** One read at 273 pt for 673
+  loses a line whose two letters were read right. When a pair of letters is off
+  by a plain factor, look at the width, the page's re-laying and the scale
+  before calling the pair wrong.
+- **A section takes another map's line when its own plate is not placed.** The
+  letters repeat from plate to plate, and on one plate from set to set (PP 663-B's
+  location map has two A to D). Low ground lets it through as a review.
+- **The catalogue's scale can be wrong**, once by ten (OF-2013-1267-B), and so can
+  a sheet's re-laying: a sheet of sections has no graticule to check it by.
+- **A drawing's letters at its ends name it, not the letter nearest it**; where a
+  report numbers its sections in Roman numerals, I, V and X are not letters.
+- **Looking settles what the numbers only suggest.** Several causes written down
+  from the evidence alone were wrong when their plates were looked at.
 
 ## Finding sections on new maps (Ozarks, Leadville)
 

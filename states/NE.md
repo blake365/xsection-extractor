@@ -51,7 +51,9 @@ and the check says so on each.
   while reading a vector section: `section._vector_fills` takes the
   largest of the fills in a frame, and there were none
   (`max() iterable argument is empty`, `section.py:587`). It has three
-  sections under its map that are not read.
+  sections under its map that are not read. *2026-12-22: read since, with no
+  line: the PDF page is stored turned. With the turn taken out all three are
+  reviews (`NO_LINES.md`; not built).*
 - **WSP 1839-L** (1968, Fillmore County): A to D found on plate 2; none
   has a line ("no line found on any plate").
 - **WSP 1779-W** (1964, Richardson County): A, B, C reviews on low relief,
@@ -66,6 +68,9 @@ and the check says so on each.
 - **WSP 1410** (1957, lower Lodgepole Creek): eleven sections, B a review
   (its line by `line_window`, the drawing sloping 300 ft under the
   ground: a review that should fail), the other ten with no line.
+  *2026-12-22: B's line is on the wrong map. All their lines and letters are
+  read on plate 1; the drawings are at some three times its scale
+  (`NO_LINES.md`).*
 - **WSP 1358** (1956, Buffalo County): A and D reviews; C a review though
   its top is flat at 1,800 ft, 500 ft under the ground (the frame's base
   taken for it).

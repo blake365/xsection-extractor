@@ -921,6 +921,16 @@ SIM-3151 C would have been a fourth, but its drawing, 1.9 km shorter than
 its line, is now laid along the part of the line it covers
 (`GeoreferenceMethod` ends `+part of line by elevation`) and fits at +30 m.
 
+**One is in the wrong place: PP 663-B D** (0.3.0, `ngmdb:4986`; found 2026-12-22).
+Its line is not one the map prints. The small location map on plate 4, at about
+1:250,000, has two sets of sections lettered from A, and the line runs from a D of
+the one to a D′ of the other; it was then placed as if on the 1:48,000 map, whose
+face had been laid over the plate's legend and drawings. Its position, bearing and
+fit (r 0.90) mean nothing. Don't use it. Three more reviews
+in the records have a line on a map that isn't theirs and are not in 0.3.0
+(WSP 1410 B, PP 216 A, OF-75-625 A); others may, since it has not been looked for
+over all maps (`NO_LINES.md`, "Lines that cannot be theirs").
+
 ### 9. Section letters can change between releases
 
 GeMS letters (`CSA`, `CSB`, …) are given to the sections in a release, in

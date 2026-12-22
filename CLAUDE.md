@@ -11,7 +11,9 @@ and the data holds for everyone.
 ## Read these first
 
 `PLAN.md` and `LESSONS.md` are authoritative; `FAILED_SECTIONS.md` says why
-each failing section fails (keep it current when failures change). `SPEC.md`
+each failing section fails (keep it current when failures change), and
+`NO_LINES.md` what stops each section that has no line (616 looked at,
+2026-12-22; `sources/no_lines.json` has them one by one). `SPEC.md`
 is the output format (GeMS-aligned, open formats); output work follows it,
 and changes to the format go there first. `FAULT_DETECTION.md` lists the known
 weaknesses of fault detection on scans and folio strips, with measurements. `DATA_QUALITY.md`
@@ -307,6 +309,8 @@ numbers. Look at the plot.
   `sources/lines_by_eye.json` (section lines found by eye on the plates for
   sections that had none, 2026-12-15: plate, page and ends; what
   `tools/line_finders.py` scores finders on),
+  `sources/no_lines.json` (every section with no line on 2026-12-22: what
+  stops it, its line's plate and ends, and why; `NO_LINES.md`),
   `sources/unavailable.json` (maps we looked for and found no usable open
   file of: the list to download by hand), `sources/recheck_core.json` (the
   core set for rechecks; `tools/recheck.py --pick-core` writes it),

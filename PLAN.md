@@ -3085,6 +3085,12 @@ States up to New York and those maps of Vermont checked by then.
   since settled; of 24 lines' ends looked at, 22 were where they said. Confidence
   is high on 513, medium on 92, low on 11. Ten of the 21 with none seen are
   OF-98-581's, a poor scan.
+- **Written up** (later the same day) in `NO_LINES.md`: the classes and what is
+  behind each, the turned-page test map by map, the lines that cannot be theirs, and
+  a row for every map; every section with its line's ends and why is in
+  `sources/no_lines.json`. Causes given in `states/` that this showed wrong are
+  marked there. PP 663-B D, a review on such a line, is in release 0.3.0
+  (`DATA_QUALITY.md`, 8).
 
 Proposed order, Blake's to choose: (1) turned pages; (2) the label fit, by
 plate; (3) a drawing's scale from its letters on the map; (4) lines for a

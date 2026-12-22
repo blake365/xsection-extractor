@@ -111,7 +111,7 @@ drawings coloured and named from the legend's text.
 | I-2766 (2003), Mount Trumbull 30′ × 60′, 1:100,000 | 1 | **A and B pass** (r 0.985, 0.987). |
 | I-2628 (2000), Littlefield 30′ × 60′, 1:100,000 | 2 | **A passes** (r 0.987), 72 km. A read again from the second file has no line. |
 | I-2662 (2000), Granite Park area, Grand Canyon, Quaternary, 1:2,000 | 1 | Nothing found. |
-| I-2688 (2000), Grand Canyon 30′ × 60′, 1:100,000 | 2 | **A, C and D have no line on any plate**: a born-digital map whose strokes and letters were not found. No B recorded. To look at. |
+| I-2688 (2000), Grand Canyon 30′ × 60′, 1:100,000 | 2 | **A, C and D have no line on any plate**: a born-digital map whose strokes and letters were not found. No B recorded. To look at. *2026-12-22: they were found; the PDF page is stored turned. With the turn taken out all three pass (`NO_LINES.md`; not built).* |
 | I-2308 (1999), Mohave Mountains area, 1:48,000 | 1 | **C passes** (r 0.986). A (221 ft above the ground) and B (150 m along) reviews, both r 0.997 to 0.998. |
 
 ## Batch 4: 1993 to 1998
@@ -132,7 +132,7 @@ colours against names.
 | Map | Files | What happened |
 |---|---|---|
 | OF-92-241 (1992), Rustler Park quadrangle, 1:24,000 | 1 | Nothing found. |
-| OF-90-201 (1990), Valentine SE quadrangle, 1:24,000 | 1 | A, B and C have no line on any plate. |
+| OF-90-201 (1990), Valentine SE quadrangle, 1:24,000 | 1 | A, B and C have no line on any plate. *2026-12-22: their lines were found; the plate's corner labels are read and the fit refuses them by 1.8 pt (`NO_LINES.md`).* |
 | OF-90-258 (1990), Jumpup Canyon and Big Springs quadrangles, 1:62,500 | 1 | A placed (r 0.997, 37 km) and a review: a grey drawing, 47% named. |
 | I-1310-E (1988), geochemical maps, Silver City 1° × 2°, 1:250,000 | 2 | No section: every frame found (B, G) the decision model calls a legend. Rightly, by the title. |
 | I-1663 (1988), San Francisco Mountain, Elden Mountain and Dry Lake Hills, 1:24,000 | 1 | **D passes** (r 0.998). A and C reviews (r 0.943, 0.968), B fails (r 0.794): sections through the volcano whose peaks stand where the ground's do not, the inner basin drawn higher than the ground. |
@@ -161,7 +161,7 @@ lower Colorado and Gila, with many plates; one reached the recheck's
 | PP 486-G (1973), geohydrology of the Parker–Blythe–Cibola area, 1:125,000 | many | C has no line. |
 | PP 486-H (1973), geohydrology of the Yuma area, 1:125,000 | many | Stopped at the 45-minute limit; checked again to its end (6 minutes). A to E, G and I have no line; H fails 720 m along. |
 | OF-72-51 (1972), an Apollo 9 photo near Point of Rocks, 1:24,000 | 2 | A fails at the end of the search: a white drawing whose top is not followed. |
-| PP 748 (1972), Santa Rita Mountains, 1:12,000 | many | A, B, D and E placed (r 0.950 to 0.989) and reviews: **coloured drawings 0 to 46% named**, the legend not matched to them. C fails 680 m along. The same letters on a plate placed by its graticule at 1:96,000 (an index map, by the look of it) have no line, eight times too long there; G, H and I have no line. |
+| PP 748 (1972), Santa Rita Mountains, 1:12,000 | many | A, B, D and E placed (r 0.950 to 0.989) and reviews: **coloured drawings 0 to 46% named**, the legend not matched to them. C fails 680 m along. The same letters on a plate placed by its graticule at 1:96,000 (an index map, by the look of it) have no line, eight times too long there; G, H and I have no line. *2026-12-22: it is no index map. Plates 2 and 4 are at 1:12,000, with their latitudes and longitudes in very pale grey, not read (`NO_LINES.md`).* |
 | PP 655-D (1971), Gila River Phreatophyte Project, 1:24,000 | many | Nothing found. |
 
 ## Batch 8: 1964 to 1969
@@ -202,7 +202,7 @@ Bulletin of the copper country, placed but mostly reviews: 20 of 33.
 | Map | Files | What happened |
 |---|---|---|
 | Bulletin 1021-N (1958), Clarkdale quadrangle, 1:48,000 | many | **D passes** (r 0.999). A, B, C, E and F placed (r 0.935 to 0.995) and reviews: **all 80 to 150 m along the same way** but B, the map a little off by the look of it, and 36 to 79% named. |
-| PP 308 (1958), Jerome area, 1:24,000 | many | A, C, D, E and F have no line on any plate. No B recorded. |
+| PP 308 (1958), Jerome area, 1:24,000 | many | A, C, D, E and F have no line on any plate. No B recorded. *2026-12-22: the lines of C to F were found on plate 1, which was not placed; placed by hand from its corner labels they fit (r 0.92 to 0.99). A is two drawings read as one (`NO_LINES.md`).* |
 | Bulletin 1027-H (1956), Christmas copper mine, 1:3,600 | many | Not georeferenced at 1:3,600. |
 | Bulletin 1027-N (1956), San Carlos Indian Reservation, 1:250,000 | many | A and B placed by the ground (r 0.958, 0.914; 88 and 68 km) but 320 and 620 m along: reviews, white drawings. A on another plate has no line. |
 | PP 281 (1956), central Cochise County, 1:62,500 | many | Stopped at the 45-minute limit; checked again to its end (17 minutes). I a review 420 m along, its top flat over two ranges; X fails (r 0.416); A and E have no line. |

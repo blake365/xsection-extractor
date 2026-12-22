@@ -39,6 +39,12 @@ docs/baselines/NJNY_BASELINE.md, the Great Smoky Mountains set's in
 docs/baselines/SMOKIES_BASELINE.md and the Ozarks' and Leadville's in
 docs/baselines/OZARKS_LEADVILLE_BASELINE.md, not here.
 
+Sections with no trace are in [NO_LINES.md](NO_LINES.md) (2026-12-22): what stops each of
+616. It also lists fails, and a few reviews, whose line is on a map that isn't
+theirs, or on a plate placed wrongly: the eight of Bulletin 1010 on plate 15, PP
+663-B's four, I-2670's (its page is stored turned; ten of its sixteen pass with it
+turned back) and others. Those are not failures of the drawing or its heights.
+
 | | Pass | Review | No trace | Fail |
 |---|---|---|---|---|
 | Tuned areas (38 sections) | 14 | 18 | 1 | 5 |

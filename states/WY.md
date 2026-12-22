@@ -164,7 +164,7 @@ line, twelve of them Bulletin 804's.
 | Bulletin 1127 (1962), Strawberry Hill quadrangle, 1:24,000 | 6 | Nothing found on six plates, at the normal size or twice it. |
 | Bulletin 1063-B (1961), Dewey quadrangle, 1:24,000 | 2 | **A passes** (r 0.999, RMSE 40 ft). B fails 500 m along with the right shape (r 0.993 there). |
 | Bulletin 1082-J (1961), Carlile quadrangle, 1:24,000 | 7 | A and B fail, A twice read (once with no line); B read as a drawing 0.12 km long, 300 ft under the ground. |
-| Bulletin 1087-J (1961), Lost Creek schroeckingerite deposits, 1:63,360 | 7 | Nothing found on seven plates. 11 minutes. |
+| Bulletin 1087-J (1961), Lost Creek schroeckingerite deposits, 1:63,360 | 7 | Nothing found on seven plates. 11 minutes. *2026-12-22: it has 48 records since; 46 are logs of trench walls at 1:240, not sections (`NO_LINES.md`).* |
 | I-332 (1961), part of southwestern Wyoming, 1:250,000 | 1 | Nothing found, at the normal size or twice it. |
 | WSP 1490 (1960), Platte County, 1:125,000 | 4 | A fails 16,800 ft above the ground: by the plot, one frame holds two drawings, one above the other, and the heights are read across both. A second A, on another plate, has no line. |
 | Bulletin 1074-F (1959), Miller Hill area, 1:48,000 | 3 | D has no line. |

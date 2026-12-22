@@ -99,11 +99,11 @@ the wrong unit.
 
 | Map | Files | What happened |
 |---|---|---|
-| SIM-3498 (2023), southeastern Gabbs Valley geothermal area, 3-D, 1:125,000 | 1 | U to Z, no line on any plate: the sheet has the block model and plan views at depth, no map face. |
+| SIM-3498 (2023), southeastern Gabbs Valley geothermal area, 3-D, 1:125,000 | 1 | U to Z, no line on any plate: the sheet has the block model and plan views at depth, no map face. *2026-12-22: their lines are on a small plan with a UTM grid (`NO_LINES.md`).* |
 | SIM-3469 (2021), Brady geothermal area, 3-D, 1:20,600 | 2 | **W, X, Y and Z fail with the shape right and their tops near 1,250 on a ground of 4,600 to 5,000 ft**: an axis in metres read as feet, by the look of it (1,250 m is 4,100 ft; not checked on the plate). U, at 4,200, 604 ft under the ground and 640 m along. 98% named. |
 | SIM-3448 (2020), Spirit Mountain SE quadrangle, surficial, 1:24,000 | 1 | **A and B pass** (r 0.999, 0.994, RMSE 16 and 14 ft) on vector strokes. |
 | SIM-3437 (2019), southern Carson Sink, 3-D, 1:75,500 | 1 | A to E, no line: as SIM-3498, a block model and no map face. |
-| OF-2013-1267-B (2014), thermal springs of Black Canyon, 1:35,000 | 1 | A to D, no line found on the small map in the plate's corner. |
+| OF-2013-1267-B (2014), thermal springs of Black Canyon, 1:35,000 | 1 | A to D, no line found on the small map in the plate's corner. *2026-12-22: the lines are plain there, in red; the map is at 1:350,000, not 1:35,000 (`NO_LINES.md`).* |
 
 ## Batch 2 (2026-12-19): 2002 to 2007
 
@@ -135,7 +135,7 @@ their shape; the reviews are for how far along or how high.
 | OF-99-533-B (1999), Oasis Valley basin, 1:62,500 | 1 | Nothing found. |
 | GQ-1801 (1998), Belmont West quadrangle, 1:24,000 | 1 | **A passes** (r 0.994) on a line bent from its letters. D to H and J placed (r 0.950 to 0.993) and reviews: colours against names, 46 to 51% named (E, F), 23% (J). **I's heights read at 15,000 to 23,000 ft**, 15,756 ft above the ground, "drawn 0.30 times exaggerated". B has no line: a line of its length fitted (r 0.99), but C and C′ were read at its ends. No C recorded. |
 | I-2601 (1998), central block area, Yucca Mountain, 1:6,000 | 2 (plate and preview) | Not georeferenced: no map face or graticule that fits at 1:6,000; three sections found and not kept. |
-| I-2627 (1998), Yucca Mountain area, bedrock, 1:24,000 | 1 | A, B and C have no line on any plate. |
+| I-2627 (1998), Yucca Mountain area, bedrock, 1:24,000 | 1 | A, B and C have no line on any plate. *2026-12-22: the PDF page is stored turned. With the turn taken out A and B pass, C is a review (`NO_LINES.md`; not built).* |
 | OF-98-470 (1998), Hart Peak quadrangle, California and Nevada, 1:24,000 | 1 | A and B, grey drawings, placed (r 0.911 and 0.990) and reviews: A 180 m along, two peaks on its line not in the drawing; B 123 ft above. The quadrangle's other number, OF-99-34, is in batch 3; both are run. |
 
 ## Batch 5 (2026-12-19): 1996 to 1998
@@ -292,7 +292,8 @@ again to their end.
   under an 80-inch section), and such a crop is read coarser. All three
   run to their end: I-2670 16 records (1 review, 10 fail, 5 no line, its
   fails on lines from vector strokes or far along), OF-84-684 F and G and
-  OF-84-685 D with no line.
+  OF-84-685 D with no line. *2026-12-22: I-2670's page is stored turned; with
+  the turn taken out ten of its sixteen pass (`NO_LINES.md`; not built).*
 - **Vector strokes taken for section lines** that are not: I-2680, eight
   sections, all failing.
 - **A plate and its preview read as two plates** again (I-2601), as in
