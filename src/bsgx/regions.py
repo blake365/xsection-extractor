@@ -874,7 +874,10 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     LABEL_AGAINST_DELTA_E further from it, gives way to it; its colour being
     the legend's nearest to the region will do at twice LEGEND_DELTA_E, a
     scan's section and legend not being one tint, but not for a Quaternary
-    unit, whose pale one is near most (27 of 31 so renamed the better). And blank sheet with two or more
+    unit, whose pale one is near most (27 of 31 so renamed the better). A label
+    inside gives way so too where the one with the region's colour is itself
+    printed in it (PP 956 B's PIPm, outvoted by three lenses' ls; 12 so renamed,
+    9 the better and none the worse). And blank sheet with two or more
     labels of another unit printed in it is undivided, whatever their colours
     (WSP 969 A, WSP 1771 A).
 
@@ -973,6 +976,9 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             if any(sym[0] != "Q" for sym in right) or any(d.get(sym, np.inf) < LEGEND_DELTA_E for sym in syms):
                 # another whose unit has no colour to go by gives way to it
                 against |= {sym for sym in syms if sym not in d} - within
+            if nearest < LEGEND_DELTA_E and not blank and right & within:
+                # nor does another printed in it outvote the unit printed in it whose colour it has (a lens's label)
+                against |= {sym for sym in syms if d.get(sym, np.inf) - nearest >= LABEL_AGAINST_DELTA_E}
             if blank and regions[i].get("on_tints"):
                 # nor is blank sheet a unit's whose swatch was not read, on a map that prints its units in colours
                 against |= {sym for _, sym in h if sym in (legend_fill or {}) and sym not in swatch}
