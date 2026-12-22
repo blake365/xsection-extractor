@@ -2848,3 +2848,22 @@ by its last time, when the large one can start, or fits beside it
 - **Checked** on the core set and five maps, in a copy: no section changed of
   213, 8.4 min against 10.7 the same morning, with some other checks running
   beside it.
+
+### 2026-12-22 (12:36): games-1's first full run ended and was taken
+
+Run `20261222-072236`: all 720 maps at `51ead2f` (before items 8 to 10), 5.2 h,
+no failure and no map left unfinished. It is the baseline that tonight's run of
+the merged code is compared with, and it puts back the records of the 197 maps
+the stopped trial of item 8 had left on the Mac.
+
+- **Against the Mac's records** 67 sections of 2,345 differ. 23 are on those 197
+  maps: PP 416 N, pass to review, and the names on PP 416 E, G and M are item 8's
+  absence (the Mac gives games-1's values, section for section, with that code).
+  The other 44 (2%) are readings: a picture drawn a little differently on the
+  other machine is asked about anew, and answered a little differently.
+- **Five statuses**: beside PP 416 N, 20893 E (review to pass), GF-55 S6 (pass to
+  review: 10 of its 15 regions named, not 12), I-2801 A (review to no line, its
+  geology a fail before) and OF-75-625 D (no line to a fail). 13523 lost a
+  section that had no line.
+- **A pass that turns on one reading** is what S6 is: at 77% named, two labels
+  read otherwise put it under the 75% a pass needs.
