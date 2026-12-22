@@ -681,6 +681,30 @@
   crop). Read them at 200 dpi.
 - A vision call that fails or times out must not be cached as an empty
   answer.
+- **A bed with a wrong name often has the right label in it, of a unit the
+  legend lacks.** Labels the legend didn't know were dropped before naming, so
+  the bed took the nearest known one: Bulletin 1137 B's Navajo sandstone,
+  labelled Jn three times, was Qs from a dune's label. On 1,076 scanned
+  sections 2,562 labels of 633 kinds went so. Let an unknown label hold its
+  region and leave it nameless; then ask what the unit is.
+- **A legend read in part looks like a whole one.** Boxes that hold two or
+  three units, columns either side of the heading, legends 40 in long and
+  units on another plate all leave a list that seems complete. What shows it
+  is the section: labels on it that the list can't account for.
+- **Headings are set letter by letter and misread.** E X P L A N A T I O N
+  comes out of OCR as single letters or not at all, and EXPLANATION as
+  KPLANATION or EXPLANATIO. Spacing and a loose match found 65 more on 805
+  plate pages.
+- **A Quaternary label at the land surface is the cover's.** Of the 60 largest
+  thick regions named for a Quaternary unit about 40 were bedrock under a
+  veneer too thin to be a region; where the label was printed well down in
+  the bed, all ten were right. How deep a label stands in its region says
+  more than how many there are.
+- **Judge a naming rule on regions drawn at random, not on the sections that
+  come to pass.** Passes gained are nearly all right whatever the rule: they
+  have to agree with the rest of the section. The regions renamed show the
+  mistakes (item 10: of 70 at random some 52 better, 15 no better or worse,
+  3 worse).
 
 ## Speed
 

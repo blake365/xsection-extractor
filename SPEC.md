@@ -688,13 +688,21 @@ labels are read both ways; not recorded per label). `LegendReader` is
 `reviewer` for a legend entry a person added or corrected (§10.5), and
 `vision:<backend>:<model>, from the map's text` for one read from the
 description of map units in the pamphlet published with the plates, used
-where no plate has a legend (such entries have no `AreaFillRGB`).
+where no plate has a legend (such entries have no `AreaFillRGB`). A legend
+read in part is completed from that text, or from what a scanned plate lists
+under its EXPLANATION or DESCRIPTION heading, with the units a section's own
+labels name and it lacks: such an entry's reader ends `; asked for by a
+section's label`.
 
 On scans a label counts for a region it lies in, or, read by a vision model,
 for a region within 0.35 in whose colour is nearest the unit's legend swatch:
 printed labels there stand above the land surface or on leader lines.
 `nearest legend colour` on a scan means the region's colour is within a
-small distance of one legend swatch and of no other.
+small distance of one legend swatch and of no other. A label of a unit the
+legend lacks still claims its region, which is then left without a name and
+not given a neighbour's. Labels of a Quaternary deposit that all stand at or
+over the land surface name no region 0.2 in thick or more, unless it is in the
+deposit's own colour: they are of a cover too thin to be a region.
 
 ### 10.3 QA
 
