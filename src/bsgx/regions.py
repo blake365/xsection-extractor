@@ -13,6 +13,7 @@ replaced, kept as that benchmark's baseline.
 """
 
 import collections
+import heapq
 
 import cv2
 import numpy as np
@@ -21,6 +22,7 @@ from scipy import ndimage
 from shapely import STRtree
 from shapely.geometry import Point, Polygon
 
+from . import brokenlines
 from .raster import brightness, near_grey, render
 
 DPI = 200
@@ -33,6 +35,8 @@ DRAWN_DARK = 20.0            # a pixel this much darker than its surroundings (L
 LINED_SHARE = 0.5            # the share of the edge between two basins that runs on a drawn line, for a contact
 BLANK_L, BLANK_CHROMA = 60.0, 12.0    # OpenCV Lab: a basin above this dark and this grey has no colour of its own
 LINE_DRAWING = 0.9           # the share of a body without colour that makes it a line drawing
+SHEET_DELTA_E = 8.0          # CIELAB: ... or, of what has no line on it, the share this near the sheet's own colour
+SHEET_SHARE = 0.7
 LINE_DRAWING_MIN_IN2 = 0.01  # on one, a region smaller than this is a pattern's cell and joins a neighbour
 PAPER_L = 200.0              # OpenCV Lab: a colourless region this light is paper
 UNDRAWN_INK = 0.04           # ink in a region of paper under which nothing is drawn in it (a line crossing it, its edges; a pattern is 0.10 or more)
@@ -129,7 +133,8 @@ def _paper(img: np.ndarray, frame: pymupdf.Rect, s: float, surface_pt: list, x_r
     return np.median(px[near], axis=0) / 255.0
 
 
-def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float, patterned: bool = False) -> list[dict]:
+def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float, patterned: bool = False,
+            close: bool = False) -> list[dict]:
     """Regions of one section: shapely polygon (page points), median colour, cluster."""
     frame = pymupdf.Rect(sec["frame_pt"])
     img = render(page, DPI, clip=frame)
@@ -149,7 +154,7 @@ def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float, pattern
         r0, r1 = int((wd[1] - frame.y0) * s) - 2, int((wd[3] - frame.y0) * s) + 3
         text[max(0, r0):r1, max(0, c0):c1] = True
     return segment_image(img, body, text, lambda x, y: (frame.x0 + x / s, frame.y0 + y / s), s * s,
-                         absorb_thin=True, patterned=patterned,
+                         absorb_thin=True, patterned=patterned, close=close,
                          paper=_paper(img, frame, s, sec["surface_pt"], tuple(sec["extent_x_pt"])))
 
 
@@ -191,32 +196,48 @@ def _relabel(labels: np.ndarray, parent: np.ndarray) -> np.ndarray:
     return dense[labels].astype(np.int32)
 
 
-def _lined(labels: np.ndarray, drawn: np.ndarray, pairs: np.ndarray) -> np.ndarray:
-    """For each touching pair, the share of the edge between them that runs
-    on a drawn line (either pixel of a neighbouring pair on one)."""
-    a = np.concatenate([labels[:, :-1].ravel(), labels[:-1, :].ravel()])
-    b = np.concatenate([labels[:, 1:].ravel(), labels[1:, :].ravel()])
-    on = np.concatenate([(drawn[:, :-1] | drawn[:, 1:]).ravel(), (drawn[:-1, :] | drawn[1:, :]).ravel()])
-    keep = (a != b) & (a > 0) & (b > 0)
-    lo, hi, on = np.minimum(a[keep], b[keep]), np.maximum(a[keep], b[keep]), on[keep]
-    n = int(labels.max()) + 1
-    keys, inv = np.unique(lo.astype(np.int64) * n + hi, return_inverse=True)
-    share = np.bincount(inv, weights=on) / np.bincount(inv)
-    found = np.minimum(np.searchsorted(keys, pairs[:, 0].astype(np.int64) * n + pairs[:, 1]), len(share) - 1)
-    return share[found]
+def _off_sheet(lab: np.ndarray, paper: np.ndarray | None) -> np.ndarray:
+    """OpenCV's Lab with its colours told from the sheet's own (`paper`): paper
+    and what is printed on it in black have none, on a cream or tan sheet too.
+    Differences between colours are as they were."""
+    if paper is None:
+        return lab
+    out = lab.copy()
+    out[..., 1:] -= _lab(paper)[1:].astype(np.float32)
+    return out
 
 
-def _line_drawing(lab: np.ndarray, body: np.ndarray) -> bool:
-    """Whether a section is a line drawing: nearly all of its body, leaving
-    out what is near black, without colour. Colour, not lightness: a
-    scanned patterned drawing's ink blurs its body grey (0.76 to 0.94 of it
-    light, 1.00 of it colourless). The benchmark's coloured sections are
-    0.79 colourless or less (MS-38 B, its basement grey), their line-drawing
-    and patterned versions 1.00."""
+def _line_drawing(lab: np.ndarray, body: np.ndarray, quiet: np.ndarray, paper: np.ndarray | None,
+                  loosely: bool = False) -> bool:
+    """Whether a section is a line drawing, whose contacts are all there is
+    between its units.
+
+    It is where nearly all of its body, leaving out what is near black, is
+    without colour. Colour, not lightness: a scanned patterned drawing's ink
+    blurs its body grey (0.76 to 0.94 of it light, 1.00 of it colourless).
+    The benchmark's coloured sections are 0.79 colourless or less (MS-38 B,
+    its basement grey), their line-drawing and patterned versions 1.00.
+
+    It is also where most of what has no line on it (`quiet`) is the colour of
+    the sheet: OF-83-725's sheets are cream, which counted as colour, and its
+    sections were joined across every contact into one region. By nearness to
+    the sheet, not by how little colour is left when the sheet's is taken
+    off: PP 465 J's and Bulletin 863 C's pale tints pass for paper that way,
+    and their ruling cut them into 1,543 and 183 pieces. `loosely` goes by
+    that all the same, for a section its labels show undivided (check.py)."""
     m = body & (lab[..., 0] > BLANK_L)
     if not m.any():
         return False
-    return float((np.hypot(lab[..., 1] - 128.0, lab[..., 2] - 128.0) < BLANK_CHROMA)[m].mean()) >= LINE_DRAWING
+    if float((np.hypot(lab[..., 1] - 128.0, lab[..., 2] - 128.0) < BLANK_CHROMA)[m].mean()) >= LINE_DRAWING:
+        return True
+    if paper is None:
+        return False
+    flat = m & quiet
+    near = np.linalg.norm(lab[flat] / (2.55, 1.0, 1.0) - (0.0, 128.0, 128.0) - _lab(paper), axis=1) < SHEET_DELTA_E
+    if len(near) and float(near.mean()) >= SHEET_SHARE:
+        return True
+    off = _off_sheet(lab, paper)
+    return loosely and float((np.hypot(off[..., 1] - 128.0, off[..., 2] - 128.0) < BLANK_CHROMA)[m].mean()) >= LINE_DRAWING
 
 
 def _blank(colour: np.ndarray) -> np.ndarray:
@@ -360,24 +381,14 @@ def _join_texture(labels: np.ndarray, ink: np.ndarray, body: np.ndarray, dpi: in
     return _relabel(labels, parent)
 
 
-def _join_same(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit: float,
-               drawn: np.ndarray | None = None) -> np.ndarray:
+def _join_same(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit: float) -> np.ndarray:
     """Touching regions of one colour become one: nearest colours first, each
-    test against what the two have grown into.
-
-    On a line drawing (`drawn`, its drawn lines, given only for one), two
-    regions without colour of their own (`_blank`) are not joined across a
-    drawn line: every region is paper, and the contacts are the only thing
-    between its units (OF-92-336 B was joined into one region under its
-    whole line). On a coloured section they still are, so that a unit cut
-    by a fault or a drill hole is whole: kept apart, MS-38 B's grey
-    basement came out a piece to each fault block."""
+    test against what the two have grown into. Across a drawn line too, so
+    that a unit cut by a fault or a drill hole is whole: kept apart, MS-38
+    B's grey basement came out a piece to each fault block. On a line drawing,
+    `_join_drawn`."""
     colour, weight, _ = _colours(labels, lab, quiet)
     pairs = _touching(labels)
-    apart = np.zeros(len(pairs), dtype=bool)
-    if drawn is not None and len(pairs):
-        blank = _blank(colour)
-        apart = blank[pairs[:, 0]] & blank[pairs[:, 1]] & (_lined(labels, drawn, pairs) >= LINED_SHARE)
     parent = np.arange(int(labels.max()) + 1)
 
     def root(i):
@@ -388,10 +399,79 @@ def _join_same(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit
     gap = np.linalg.norm(colour[pairs[:, 0]] - colour[pairs[:, 1]], axis=1)
     for i in np.argsort(gap):
         a, b = root(pairs[i, 0]), root(pairs[i, 1])
-        if a != b and not apart[i] and np.linalg.norm(colour[a] - colour[b]) < same_unit:
+        if a != b and np.linalg.norm(colour[a] - colour[b]) < same_unit:
             colour[a] = (colour[a] * weight[a] + colour[b] * weight[b]) / (weight[a] + weight[b])
             weight[a] += weight[b]
             parent[b] = a
+    return _relabel(labels, parent)
+
+def _edges(labels: np.ndarray, drawn: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Pairs of regions that share an edge, the length of each edge, and how
+    much of it runs on a drawn line (either pixel of a neighbouring pair on one)."""
+    a = np.concatenate([labels[:, :-1].ravel(), labels[:-1, :].ravel()])
+    b = np.concatenate([labels[:, 1:].ravel(), labels[1:, :].ravel()])
+    on = np.concatenate([(drawn[:, :-1] | drawn[:, 1:]).ravel(), (drawn[:-1, :] | drawn[1:, :]).ravel()])
+    keep = (a != b) & (a > 0) & (b > 0)
+    lo, hi, on = np.minimum(a[keep], b[keep]).astype(np.int64), np.maximum(a[keep], b[keep]), on[keep]
+    n = int(labels.max()) + 1
+    keys, inv = np.unique(lo * n + hi, return_inverse=True)
+    return np.stack([keys // n, keys % n], axis=1), np.bincount(inv).astype(float), np.bincount(inv, weights=on)
+
+
+def _join_drawn(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit: float,
+                drawn: np.ndarray) -> np.ndarray:
+    """`_join_same` on a line drawing: two regions without colour of their own
+    (`_blank`) are not joined across a drawn line, since every region is paper
+    and the contacts are the only thing between its units (OF-92-336 B was
+    joined into one region under its whole line).
+
+    The edge between two regions is all the edges between what they have
+    grown from, and the pair with the least line between them is joined
+    first. Judged once, on the basins as they were found, a contact held its
+    two sides apart and a speck beside it (the tip of a lens, the inside of a
+    letter) joined first one and then the other: OF-94-591 A's Ttv and Thd
+    came out one region."""
+    colour, weight, _ = _colours(labels, lab, quiet)
+    pairs, length, lined = _edges(labels, drawn)
+    beside: list[dict] = [{} for _ in range(len(colour))]
+    for (a, b), l, o in zip(pairs.tolist(), length, lined):
+        beside[a][b] = beside[b][a] = (l, o)
+    parent = np.arange(len(colour))
+    version = [0] * len(colour)
+    blank = _blank(colour).tolist()
+    queue: list = []
+
+    def offer(a, b):
+        gap = float(np.linalg.norm(colour[a] - colour[b]))
+        if gap >= same_unit:
+            return
+        l, o = beside[a][b]
+        share = o / l if blank[a] and blank[b] else 0.0
+        if share < LINED_SHARE:
+            heapq.heappush(queue, (share, gap, a, b, version[a], version[b]))
+    for a, b in pairs.tolist():
+        offer(a, b)
+    while queue:
+        _, _, a, b, va, vb = heapq.heappop(queue)
+        if version[a] != va or version[b] != vb:
+            continue               # one of them has grown since: offered again as it is now
+        if len(beside[a]) < len(beside[b]):
+            a, b = b, a
+        colour[a] = (colour[a] * weight[a] + colour[b] * weight[b]) / (weight[a] + weight[b])
+        weight[a] += weight[b]
+        blank[a] = bool(_blank(colour[a][None])[0])
+        parent[b] = a
+        version[a] += 1
+        version[b] = -1
+        del beside[a][b]
+        for c, (l, o) in beside[b].items():
+            if c != a:
+                l0, o0 = beside[a].get(c, (0.0, 0.0))
+                beside[a][c] = beside[c][a] = (l + l0, o + o0)
+                del beside[c][b]
+        beside[b] = {}
+        for c in beside[a]:
+            offer(a, c)
     return _relabel(labels, parent)
 
 
@@ -418,9 +498,10 @@ def _absorb(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, which: np.nd
 
 def region_labels(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int = DPI,
                   same_unit: float = SAME_UNIT, thin_seeds: bool = True,
-                  patterned: bool = False) -> tuple[np.ndarray, np.ndarray]:
+                  patterned: bool = False, paper: np.ndarray | None = None,
+                  close: bool = False) -> tuple[np.ndarray, np.ndarray, bool]:
     """Shapes from the drawn lines, names from colour: (label image, quiet
-    pixels). 0 is outside the body.
+    pixels, whether it was divided as a line drawing). 0 is outside the body.
 
     1. A boundary map: thin dark strokes (contacts, faults, pattern marks,
        any line) and changes of colour, with no blurring of the picture.
@@ -436,22 +517,35 @@ def region_labels(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int 
        back, and two pale units with a contact between them are not. On a
        line drawing, basins with no colour of their own are not joined
        across a drawn line: the line is all there is between two units.
+       With `close`, a drawing is more readily taken for one
+       (`_line_drawing`, loosely), and its dashed and dotted lines are closed
+       before any of this (brokenlines.py).
     5. A basin too small to be a unit joins the neighbour most like it, and
        what that brings together is joined again."""
     k = dpi / 200.0
     h, w = body.shape
-    lab = cv2.cvtColor(cv2.medianBlur(img, 3), cv2.COLOR_RGB2LAB).astype(np.float32)
     r = 2 * int(round(3 * k)) + 1
-    dark = cv2.morphologyEx(lab[..., 0], cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r)))
-    soft = cv2.GaussianBlur(lab, (0, 0), sigmaX=1.0 * k)
-    grad = np.sqrt(sum(cv2.Sobel(soft[..., c], cv2.CV_32F, 1, 0) ** 2 + cv2.Sobel(soft[..., c], cv2.CV_32F, 0, 1) ** 2
-                       for c in range(3))) / 4.0
-    edge = np.maximum(dark, grad)
-    edge[text] = 0.0
-    quiet = (edge < 6.0) & body & ~text
+
+    def boundaries(img):
+        lab = cv2.cvtColor(cv2.medianBlur(img, 3), cv2.COLOR_RGB2LAB).astype(np.float32)
+        dark = cv2.morphologyEx(lab[..., 0], cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r)))
+        soft = cv2.GaussianBlur(lab, (0, 0), sigmaX=1.0 * k)
+        grad = np.sqrt(sum(cv2.Sobel(soft[..., c], cv2.CV_32F, 1, 0) ** 2 + cv2.Sobel(soft[..., c], cv2.CV_32F, 0, 1) ** 2
+                           for c in range(3))) / 4.0
+        edge = np.maximum(dark, grad)
+        edge[text] = 0.0
+        return lab, dark, (edge < 6.0) & body & ~text
+    lab, dark, quiet = boundaries(img)
+    lined = _line_drawing(lab, body, quiet, paper, loosely=close)
     if patterned:
         # a black-and-white drawing whose units are patterns (classify.py)
-        return texture_regions((dark > DRAWN_DARK) & ~text & body, body, dpi), quiet
+        return texture_regions((dark > DRAWN_DARK) & ~text & body, body, dpi), quiet, lined
+    if lined and close:
+        img, closed = brokenlines.close(img, body, text, dpi)
+        if closed:
+            lab, dark, quiet = boundaries(img)
+    if lined:
+        lab = _off_sheet(lab, paper)
     seeds, n = ndimage.label(ndimage.binary_erosion(quiet, iterations=max(1, int(round(k)))))
     if thin_seeds:
         # A bed a few pixels wide has quiet pixels but none left after the
@@ -469,7 +563,7 @@ def region_labels(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int 
             seeds = np.where(seeds > 0, seeds, ids[whole])
             n += int(extra.sum())
     if n == 0:
-        return np.zeros((h, w), dtype=np.int32), quiet
+        return np.zeros((h, w), dtype=np.int32), quiet, lined
     # Every other pixel (a line, a pattern mark, a letter) goes to the nearest
     # basin, so a line is split down its middle. Not a watershed on the
     # boundary map: scipy's and OpenCV's both price a step by the difference
@@ -496,37 +590,43 @@ def region_labels(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int 
         _, (iy, ix) = ndimage.distance_transform_edt(gone | (basins == 0), return_indices=True)
         basins = np.where(gone & body, basins[iy, ix], basins)
 
-    drawn = ndimage.binary_dilation((dark > DRAWN_DARK) & ~text, iterations=2) if _line_drawing(lab, body) else None
-    labels = _join_same(basins, lab, quiet, same_unit, drawn)
-    if drawn is not None:
+    drawn = ndimage.binary_dilation((dark > DRAWN_DARK) & ~text, iterations=2) if lined else None
+
+    def join(labels):
+        return _join_drawn(labels, lab, quiet, same_unit, drawn) if lined else _join_same(labels, lab, quiet, same_unit)
+    labels = join(basins)
+    if lined:
         labels = _join_texture(labels, (dark > DRAWN_DARK) & ~text & body, body, dpi)
     area = np.bincount(labels.ravel(), minlength=int(labels.max()) + 1)
-    small = area < (LINE_DRAWING_MIN_IN2 if drawn is not None else MIN_REGION_IN2) * dpi * dpi
+    small = area < (LINE_DRAWING_MIN_IN2 if lined else MIN_REGION_IN2) * dpi * dpi
     small[0] = False
-    labels = _absorb(labels, lab, quiet, small)
-    labels = _join_same(labels, lab, quiet, same_unit, drawn)
-    return labels, quiet
+    labels = join(_absorb(labels, lab, quiet, small))
+    return labels, quiet, lined
 
 
 def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px_per_unit2: float,
                   dpi: int = DPI, same_unit: float = SAME_UNIT, absorb_thin: bool = False,
-                  patterned: bool = False, paper: np.ndarray | None = None) -> list[dict]:
+                  patterned: bool = False, paper: np.ndarray | None = None, close: bool = False) -> list[dict]:
     """The segmentation itself, on any image: body mask in, regions out.
 
     `to_xy(col, row)` maps pixel coordinates to the output coordinates;
     `px_per_unit2` converts an output-unit area back to pixels. A region's
     `cluster` says which regions are one colour, touching or not. `paper` is
     the colour of the sheet (`_paper`), and a region of that colour is marked.
+    `close`: a line drawing's broken lines divide it too (brokenlines.py).
     """
     if body.sum() < 1000:
         return []
-    labels, quiet = region_labels(img, body, text, dpi, same_unit, patterned=patterned)
+    labels, quiet, lined = region_labels(img, body, text, dpi, same_unit, patterned=patterned, paper=paper, close=close)
     if absorb_thin and not patterned:
         labels = _absorb_thin(labels, dpi)
     n = int(labels.max())
     if n == 0:
         return []
     lab = cv2.cvtColor(cv2.medianBlur(img, 3), cv2.COLOR_RGB2LAB).astype(np.float32)
+    # A coloured section divided as a line drawing, loosely, is coloured still
+    # when it is named: PP 152 V's blank sheet under its thrust was named Cpa.
+    line_drawing = lined and _line_drawing(lab, body, quiet, paper)
     colour, _, area = _colours(labels, lab, quiet)
     # regions of one colour, wherever they are
     ids = [i for i in range(1, n + 1) if area[i] > 0]
@@ -554,18 +654,18 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
             cols[rid] = sl[1].stop - sl[1].start
     at_top = np.bincount(labels[top], minlength=n + 1) > UNDRAWN_TOP * np.maximum(cols, 1)
     at_bottom = np.bincount(labels[bottom], minlength=n + 1) > 0
-    line_drawing = _line_drawing(lab, body)
     dark = cv2.morphologyEx(lab[..., 0], cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
     inked = np.asarray(ndimage.mean((dark > DRAWN_DARK).astype(np.float32), labels, np.arange(n + 1)))
     blank = _blank(colour) & (colour[:, 0] > PAPER_L)
-    # Regions in the sheet's own colour (`colour` is in OpenCV's Lab). Where
-    # they are nearly all of the body it is a line drawing on a tinted sheet,
-    # which `_line_drawing`, going by no colour, doesn't know as one.
+    # Regions in the sheet's own colour (`colour` is in OpenCV's Lab). Under
+    # nine tenths of the body, and it not colourless: tints on a sheet left
+    # partly blank, though the sheet may be enough of it for a line drawing
+    # (WSP 1771 A, whose blank sheet a label would name).
     on_paper = np.zeros(n + 1, dtype=bool)
     if paper is not None:
         on_paper = np.linalg.norm(colour / (2.55, 1.0, 1.0) - (0.0, 128.0, 128.0) - _lab(paper), axis=1) < PAPER_DELTA_E
         on_paper[0] = False
-    tinted = not line_drawing and area[on_paper].sum() < LINE_DRAWING * area[ids].sum()
+    tinted = not _line_drawing(lab, body, quiet, None) and area[on_paper].sum() < LINE_DRAWING * area[ids].sum()
     ink_limit = np.where(on_paper & tinted, UNDRAWN_INK_COLOURED, UNDRAWN_INK)
     out = []
     for rid in ids:
@@ -710,7 +810,7 @@ LABEL_AGAINST_DELTA_E = 10.0 # a label whose unit's swatch is this much further 
 
 def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: set[str] | None,
                   canon, near: list | None = None, legend_fill: dict | None = None,
-                  own_swatches: bool = False) -> list[dict]:
+                  own_swatches: bool = False, unlisted: list | None = None) -> list[dict]:
     """A symbol for each region: the unit label inside it, else (when the region's
     colour cluster carries exactly one label elsewhere) that label.
 
@@ -753,6 +853,12 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     section: WSP 1598 A's Te, I-2540-A D's fnd, Bulletin 1147-F E's Ts) and 4
     half right. A unit whose swatch is itself nearly the sheet's colour is
     still taken at its label's word.
+
+    `unlisted` are labels as (Point, text) of units the legend lacks. They name
+    nothing. On a line drawing they count, like a listed unit's, among the
+    other units' labels printed in a region (`other_labels`): OF-81-658 D
+    passed as one region named Qoa with some thirty labels of Zf, Ze and Zd in
+    it, none of them on the legend as it was read.
     """
     labelled = []
     for wd in words:
@@ -842,15 +948,21 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     # that the drawing's lines didn't divide (OF-94-591 A, a line drawing read
     # as one white region with Ttv, Ta, Thd and Tqd printed in it). Kept on the
     # region for the geology's grade (geology.py), which doesn't count it named.
+    lined = bool(regions and regions[0].get("line_drawing"))
+    strange: dict[int, list] = {}
+    for pt, text in (unlisted or []) if lined else []:
+        if (i := owner(pt)) is not None:
+            strange.setdefault(i, []).append((pt, text))
     for i, (o, h) in enumerate(zip(out, hits)):
         if o:
-            others = _printed_inside([(pt, sym) for pt, sym in h if sym != o["symbol"] and owner(pt) == i])
+            others = _printed_inside([(pt, sym) for pt, sym in h if sym != o["symbol"] and owner(pt) == i]
+                                     + strange.get(i, []))
             if others:
                 o["other_labels"] = others
     # On a line drawing a region's colour is its ink and paper mixed: patterned
     # units come out greys alike, and a name borrowed by it is anyone's
     # (Bulletin 1142-F D's units took Klg). Names are not borrowed there.
-    if regions and regions[0].get("line_drawing"):
+    if lined:
         out = [o or {"symbol": None, "how": "unmatched"} for o in out]
     else:
         out = borrow_labels(regions, out)

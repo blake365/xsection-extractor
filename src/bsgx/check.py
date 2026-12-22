@@ -134,6 +134,7 @@ def compare(t: np.ndarray, sec_ft: np.ndarray, dem_ft: np.ndarray, length_m: flo
 # 1:24k and 2,600 ft at 1:125k. (An absolute 500 ft never applied to the folios:
 # Asheville S6's 0.11 in of relief equals GMS-14 A's, which went to review.)
 LOW_RELIEF_IN = 0.25
+CLOSED_GAIN = 0.05             # share of a line drawing more to be named before its broken lines are kept closed
 
 
 def _low_relief(m: dict, scale: int) -> bool:
@@ -1360,6 +1361,16 @@ def _polygon_records(fills: list, attribution: list, to_m_ft) -> list[dict]:
                         "exterior": [[round(float(a_), 1), round(float(b), 1)] for a_, b in zip(d, z)]}
                        | ({"other_labels": a["other_labels"]} if a and a.get("other_labels") else {}))
     return out
+
+
+def _named_and_undivided(regs: list[dict], attribution: list, legend: list[dict]) -> tuple[float, float]:
+    """The shares of a section named (a symbol, with the legend's name or
+    not) and in polygons that hold another unit's labels, as geology.shares
+    measures them."""
+    sh = geology.shares({"units": _units_used(attribution, legend),
+                         "polygons": _polygon_records([(r["geom"], r["rgb"]) for r in regs], attribution,
+                                                      lambda x, y: (np.asarray(x), np.asarray(y)))})
+    return sh["named"] + sh["unlisted"], sh["undivided"]
 
 
 def _line_records(lines: list[dict], to_m_ft) -> list[dict]:
@@ -2893,12 +2904,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
                 s["drawing"] = drawing
                 log(f"  {letter}: drawing {drawing['kind']} ({', '.join(f'{k} {v:.2f}' for k, v in drawing['probabilities'].items())}; "
                     f"{drawing['reader']})" + ("; read by its patterns" if drawing["patterned"] else ""))
-            regs = segment(pl.page, s, pl.words, s.get("base_y_pt", ax.y_bottom) + 0.03 * IN,
-                           patterned=bool(drawing and drawing["patterned"]))
-            if shape_ops:
-                pairs, shapes_done = review.edit_shapes([(r["geom"], r) for r in regs], shape_ops)
-                regs = [r | {"geom": g} for g, r in pairs]
-            fills = [(r["geom"], r["rgb"]) for r in regs]
+            patterned = bool(drawing and drawing["patterned"])
             known = {e["symbol"] for e in legend}
             # A legend read under its plate's headings (_headed_legend) may be
             # part of one: OF-56-38's gave 2 units, and its sections' labels
@@ -2910,18 +2916,47 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             partial = any("(under " in (e.get("source") or "") for e in legend)
             words = (decoded_words(pl.page, frame) if pl.drawings is not None else []) + \
                 [w for w in pl.words if len(w) > 5 and w[5] < 100]
-            near = None
+            near = unlisted = None
             if pl.prof.get("text_layer") == "none":
                 # A scan: its labels stand above the land surface or on leader
                 # lines, and Tesseract reads few of them. A vision model reads
                 # them; each names a region near it (label_regions).
-                near = [(Point(x, y), sym) for x, y, text in _seen_labels(pl, s, legends, pointed=True)
-                        if (sym := read_symbol(text, known, strict=not partial))]
-            # OCR words (they carry a confidence) must match the legend; text-layer labels needn't.
-            attribution = label_regions(regs, words, frame, known,
-                                        lambda w: canonical_symbol(w[4], known, strict=len(w) > 5),
-                                        near=near, legend_fill={e["symbol"]: e["fill"] for e in legend},
-                                        own_swatches=pl.prof["kind"] == "vector")
+                seen = [(Point(x, y), text) for x, y, text in _seen_labels(pl, s, legends, pointed=True)]
+                near = [(pt, sym) for pt, text in seen if (sym := read_symbol(text, known, strict=not partial))]
+                # ... and the labels of units the legend lacks, which name nothing
+                unlisted = [(pt, sym) for pt, text in seen if not read_symbol(text, known, strict=not partial)
+                            and (sym := read_symbol(text, known, strict=False))]
+
+            def divided(close: bool, near=near, unlisted=unlisted, words=words, known=known, frame=frame, pl=pl, s=s, ax=ax,
+                        patterned=patterned, shape_ops=shape_ops, legend=legend):
+                """The section's regions, a reviewer's lines on them, and their names."""
+                regs, done = segment(pl.page, s, pl.words, s.get("base_y_pt", ax.y_bottom) + 0.03 * IN,
+                                     patterned=patterned, close=close), set()
+                if shape_ops:
+                    pairs, done = review.edit_shapes([(r["geom"], r) for r in regs], shape_ops)
+                    regs = [r | {"geom": g} for g, r in pairs]
+                # OCR words (they carry a confidence) must match the legend; text-layer labels needn't.
+                return regs, label_regions(regs, words, frame, known,
+                                           lambda w: canonical_symbol(w[4], known, strict=len(w) > 5),
+                                           near=near, legend_fill={e["symbol"]: e["fill"] for e in legend},
+                                           own_swatches=pl.prof["kind"] == "vector", unlisted=unlisted), done
+            regs, attribution, shapes_done = divided(False)
+            # A line drawing whose labels show it undivided: its contacts may be
+            # dashed or dotted (brokenlines.py). Tried with them closed, and kept
+            # where more of it is named and divided.
+            s.pop("broken_lines", None)
+            as_read = _named_and_undivided(regs, attribution, legend)
+            if not patterned and as_read[1] > geology.UNDIVIDED_MAX:
+                again = divided(True)
+                closed = _named_and_undivided(again[0], again[1], legend)
+                kept = closed[0] >= as_read[0] + CLOSED_GAIN
+                if kept:
+                    regs, attribution, shapes_done = again
+                    s["broken_lines"] = {"closed": True, "named": [round(as_read[0], 3), round(closed[0], 3)],
+                                         "undivided": [round(as_read[1], 3), round(closed[1], 3)]}
+                log(f"  {letter}: {as_read[1]:.0%} of it undivided and {as_read[0]:.0%} named; with its dashed and dotted lines "
+                    f"closed {closed[1]:.0%} and {closed[0]:.0%}" + (", and read so" if kept else ": left as it was"))
+            fills = [(r["geom"], r["rgb"]) for r in regs]
             # paper below a drawing that stops short of the base, which no label names, is not rock
             # (a label printed in it keeps it; one from above the surface, attached by distance, doesn't)
             undrawn = [k for k, (r, a) in enumerate(zip(regs, attribution))

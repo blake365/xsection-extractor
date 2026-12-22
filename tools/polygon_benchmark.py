@@ -1,6 +1,7 @@
 """Score the scan path's unit polygons against sections whose answer is known.
 
-    uv run python tools/polygon_benchmark.py [--images] [--id 113783] [--method line-first] [--rebuild]
+    uv run python tools/polygon_benchmark.py [--images] [--id 113783] [--method line-first] [--condition dashed]
+                                             [--jobs 4] [--rebuild]
 
 A section on a born-digital plate is drawn with the publisher's own vector
 fills. Rendered to pixels it is a drawing whose right polygons are known, so
@@ -10,18 +11,20 @@ what they leave out.
 
 The sections are found once and kept in ~/bsg-cross/benchmark/cases/ (ten
 minutes; `--rebuild` does it again, after a change to how sections are found
-or a new vector map). Scoring them takes about a minute a method. `--images`
+or a new vector map). Scoring them takes about a minute a method, four
+sections at a time (`--jobs`: one can take 2 GB). `--images`
 writes the picture, the truth and the prediction, one above the other, for
 every section and condition to ~/bsg-cross/benchmark/.
 
 Another method is scored by adding it to METHODS: a function from (image,
-body mask, text mask, dpi) to a label image. Try a new one here first; it
+body mask, text mask, dpi, the sheet's colour) to a label image. Try a new one here first; it
 goes into regions.py when it wins.
 """
 
 import collections
 import json
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -57,24 +60,30 @@ def _released(regs: list[dict], body: np.ndarray) -> np.ndarray:
     return np.where(body, out, 0)
 
 
-def line_first(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int) -> np.ndarray:
+def line_first(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int, paper=None, **how) -> np.ndarray:
     """The pipeline's scan path: shapes from drawn lines, joined by colour."""
-    return _released(segment_image(img, body, text, lambda x, y: (x, y), 1.0, dpi=dpi, absorb_thin=True), body)
+    return _released(segment_image(img, body, text, lambda x, y: (x, y), 1.0, dpi=dpi, absorb_thin=True,
+                                   paper=paper, **how), body)
 
 
-def colour_first(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int) -> np.ndarray:
+def broken_closed(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int, paper=None) -> np.ndarray:
+    """What the pipeline tries on a line drawing its labels show undivided:
+    its dashed and dotted lines closed first (brokenlines.py)."""
+    return line_first(img, body, text, dpi, paper, close=True)
+
+
+def colour_first(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int, paper=None) -> np.ndarray:
     """The method it replaced: blur, cluster colours, connected areas."""
     return _released(segment_image_colour(img, body, text, lambda x, y: (x, y), 1.0, dpi=dpi, absorb_thin=True), body)
 
 
-def texture(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int) -> np.ndarray:
+def texture(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int, paper=None) -> np.ndarray:
     """What the pipeline does with a section a decision model calls patterned
     (classify.py): regions by texture class alone (regions.texture_regions)."""
-    return _released(segment_image(img, body, text, lambda x, y: (x, y), 1.0, dpi=dpi, absorb_thin=True,
-                                   patterned=True), body)
+    return line_first(img, body, text, dpi, paper, patterned=True)
 
 
-METHODS = {"line-first": line_first, "colour-first (replaced)": colour_first,
+METHODS = {"line-first": line_first, "line-first, broken lines closed": broken_closed, "colour-first (replaced)": colour_first,
            "texture (patterned sections)": texture}
 
 
@@ -112,6 +121,59 @@ def line_drawing(img: np.ndarray, region: np.ndarray, body: np.ndarray) -> np.nd
     contacts = ndimage.binary_dilation(contacts, iterations=1)       # about 0.5 pt at 200 dpi, as printed
     out[contacts] = 20
     return out
+
+
+def on_sheet(img: np.ndarray, tan: bool) -> np.ndarray:
+    """A drawing printed on a cream sheet (OF-83-725's) or a tan one (OF-59-90's)."""
+    return np.clip(img.astype(np.float32) * np.float32((0.90, 0.79, 0.70) if tan else (0.99, 0.98, 0.84)), 0, 255).astype(np.uint8)
+
+
+def dashed_drawing(img: np.ndarray, region: np.ndarray, body: np.ndarray) -> np.ndarray:
+    """The line drawing with its contacts solid, dashed (22 px and a gap of
+    12) or dotted (every 8 px), a kind to each pair of regions: contacts known,
+    approximate and concealed, as OF-59-90 and OF-82-778 draw them. What was
+    printed within 5 px of a contact goes: some of the publisher's own
+    contacts are strokes, and would show through as unbroken lines."""
+    out = line_drawing(img, region, np.zeros_like(body))         # the drawing's own marks, no contacts
+    h, w = region.shape
+    edge = np.zeros(region.shape, dtype=bool)
+    edge[:, :-1] |= region[:, :-1] != region[:, 1:]
+    edge[:-1] |= region[:-1] != region[1:]
+    out[ndimage.binary_dilation(edge & body, iterations=5)] = 255
+    drawn = np.zeros(region.shape, dtype=bool)
+    for a, sl in enumerate(ndimage.find_objects(region), start=1):
+        if sl is None:
+            continue
+        mask = np.pad((region[sl] == a).astype(np.uint8), 1)
+        for cnt in cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)[0]:
+            pts = cnt[:, 0, :] + (sl[1].start - 1, sl[0].start - 1)
+            beside = np.zeros(len(pts), dtype=np.int64)          # the region over the contact, once a pair
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                x, y = np.clip(pts[:, 0] + dx, 0, w - 1), np.clip(pts[:, 1] + dy, 0, h - 1)
+                v = region[y, x] * body[y, x]
+                beside = np.where((v != a) & (v > a), v, beside)
+            along = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
+            for b in np.unique(beside[beside > 0]):
+                on = beside == b
+                if (a + b) % 3 == 1:
+                    on &= along % 34 < 22
+                elif (a + b) % 3 == 2:
+                    on &= along % 8 < 2.5
+                drawn[pts[on][:, 1], pts[on][:, 0]] = True
+    out[ndimage.binary_dilation(drawn, iterations=1) & body] = 20
+    return out
+
+
+def sheet_colour(img: np.ndarray, body: np.ndarray) -> np.ndarray | None:
+    """The sheet's own colour, as the pipeline measures it (regions._paper):
+    the commonest above the land surface."""
+    top = np.where(body.any(axis=0), body.argmax(axis=0), 0)
+    sky = np.arange(body.shape[0])[:, None] < top[None, :] - 16
+    if sky.sum() < 2000:
+        return None
+    px = img[sky]
+    key = (px // 8).astype(np.int64) @ (1 << 10, 1 << 5, 1)
+    return np.median(px[key == np.bincount(key).argmax()], axis=0) / 255.0
 
 
 def _pattern(kind: int, h: int, w: int) -> np.ndarray:
@@ -317,7 +379,29 @@ def picture(path: Path, img: np.ndarray, region: np.ndarray, pred: np.ndarray) -
 
 # ---------------------------------------------------------------- run
 
-CONDITIONS = ["clean", "scan", "scan, no words", "line drawing", "line drawing, scan", "patterned", "patterned, scan"]
+CONDITIONS = ["clean", "scan", "scan, no words", "line drawing", "line drawing, scan", "line drawing, tinted sheet",
+              "dashed", "dashed, scan", "patterned", "patterned, scan"]
+
+
+def pictures(case, conditions: list[str]):
+    """(condition, picture, word mask) of one section."""
+    clean, body, text, region, unit = (case[k] for k in ("clean", "body", "text", "region", "unit"))
+    made: dict[str, np.ndarray] = {}
+
+    def drawing(kind):
+        if kind not in made:
+            made[kind] = clean if kind == "clean" else line_drawing(clean, region, body) if kind == "line drawing" else \
+                dashed_drawing(clean, region, body) if kind == "dashed" else patterned_drawing(clean, region, unit, body)
+        return made[kind]
+    for cond in conditions:
+        if cond.startswith("scan"):
+            yield cond, scan_like(clean), np.zeros_like(text) if cond.endswith("no words") else text
+        elif cond.endswith("tinted sheet"):
+            yield cond, scan_like(on_sheet(drawing("line drawing"), tan=bool(int(case["ngmdb_id"]) % 2))), text
+        elif cond.endswith(", scan"):
+            yield cond, scan_like(drawing(cond.removesuffix(", scan"))), text
+        else:
+            yield cond, drawing(cond), text
 
 
 def vector_maps(conn) -> list[int]:
@@ -367,31 +451,36 @@ def build_cases(conn, only: int | None) -> None:
             print(f"  {name}: {int(region.max())} truth regions", file=sys.stderr)
 
 
-def run(only: int | None, images: bool, methods: list[str]) -> dict:
+def score_case(job: tuple) -> list[tuple]:
+    """One section under every condition by every method: ((method, condition), row)."""
+    path, images, methods, conditions = job
+    case = np.load(path)
+    body, region, unit = (case[k] for k in ("body", "region", "unit"))
+    if (region > 0).sum() < COVER_MIN * body.sum():
+        # the frame takes in something that isn't this section (a rough
+        # box from the vision model, a neighbouring drawing)
+        print(f"  left out, fills cover {(region > 0).sum() / body.sum():.0%} of its frame: {case['name']}", file=sys.stderr)
+        return []
+    out = []
+    for cond, img, txt in pictures(case, conditions):
+        paper = sheet_colour(img, body)
+        for method in methods:
+            pred = METHODS[method](img, body, txt, DPI, paper)
+            out.append(((method, cond), score(region, unit, pred) | {
+                "section": str(case["name"]), "ngmdb_id": int(case["ngmdb_id"]), "specks": int(case["specks"])}))
+            if images:
+                tag = cond.replace(", ", "-").replace(" ", "-")
+                picture(OUT / f"{path.stem}-{method}-{tag}.png", img, region, pred)
+    return out
+
+
+def run(only: int | None, images: bool, methods: list[str], conditions: list[str], jobs: int) -> dict:
     results = collections.defaultdict(list)        # (method, condition) -> rows
-    for path in sorted(CASES.glob(f"{only}-*.npz" if only else "*.npz")):
-        case = np.load(path)
-        clean, body, text, region, unit = (case[k] for k in ("clean", "body", "text", "region", "unit"))
-        if (region > 0).sum() < COVER_MIN * body.sum():
-            # the frame takes in something that isn't this section (a rough
-            # box from the vision model, a neighbouring drawing)
-            print(f"  left out, fills cover {(region > 0).sum() / body.sum():.0%} of its frame: {case['name']}", file=sys.stderr)
-            continue
-        damaged = scan_like(clean)
-        drawn = line_drawing(clean, region, body)
-        patterned = patterned_drawing(clean, region, unit, body)
-        for cond, img, txt in (("clean", clean, text), ("scan", damaged, text),
-                               ("scan, no words", damaged, np.zeros_like(text)),
-                               ("line drawing", drawn, text), ("line drawing, scan", scan_like(drawn), text),
-                               ("patterned", patterned, text), ("patterned, scan", scan_like(patterned), text)):
-            for method in methods:
-                pred = METHODS[method](img, body, txt, DPI)
-                row = score(region, unit, pred) | {"section": str(case["name"]), "ngmdb_id": int(case["ngmdb_id"]),
-                                                   "specks": int(case["specks"])}
-                results[(method, cond)].append(row)
-                if images:
-                    tag = cond.replace(", ", "-").replace(" ", "-")
-                    picture(OUT / f"{path.stem}-{method}-{tag}.png", img, region, pred)
+    paths = sorted(CASES.glob(f"{only}-*.npz" if only else "*.npz"))
+    with ProcessPoolExecutor(jobs) as pool:
+        for rows in pool.map(score_case, [(p, images, methods, conditions) for p in paths]):
+            for key, row in rows:
+                results[key].append(row)
     return results
 
 
@@ -413,22 +502,25 @@ def table(rows: list[tuple[str, dict]]) -> str:
 def main() -> None:
     args = sys.argv[1:]
     only = int(args[args.index("--id") + 1]) if "--id" in args else None
-    methods = args[args.index("--method") + 1].split(",") if "--method" in args else list(METHODS)
+    # a method's or a condition's name can have a comma in it: several are parted by semicolons
+    methods = args[args.index("--method") + 1].split(";") if "--method" in args else list(METHODS)
+    conditions = args[args.index("--condition") + 1].split(";") if "--condition" in args else CONDITIONS
     if "--rebuild" in args or not list(CASES.glob("*.npz")):
         build_cases(db.connect(), only)
-    results = run(only, "--images" in args, methods)
-    first = results[(methods[0], "clean")]
+    results = run(only, "--images" in args, methods, conditions,
+                  int(args[args.index("--jobs") + 1]) if "--jobs" in args else 4)
+    first = results[(methods[0], conditions[0])]
     n_px = sum(r["px"] for r in first)
     print(f"{len(first)} sections on {len({r['ngmdb_id'] for r in first})} maps; "
           f"{sum(r['truth_regions'] for r in first)} truth regions ({sum(r['small_regions'] for r in first)} small), "
           f"{n_px / DPI / DPI:.0f} in² of section scored\n")
     print(table([(f"{method}, {cond}", pooled(results[(method, cond)]))
-                 for method in methods for cond in CONDITIONS]))
-    for method in methods:
+                 for method in methods for cond in conditions]))
+    for method in methods if "scan" in conditions else []:
         print(f"\n{method}, scan, by section\n")
         print(table([(r["section"] + f" ({r['truth_regions']})", r) for r in results[(method, "scan")]]))
     saved = {}
-    if (OUT / "results.json").exists() and (only or methods != list(METHODS)):
+    if (OUT / "results.json").exists() and (only or methods != list(METHODS) or conditions != CONDITIONS):
         saved = json.loads((OUT / "results.json").read_text())
     if not only:
         saved.update({f"{m} | {c}": rows for (m, c), rows in results.items()})
