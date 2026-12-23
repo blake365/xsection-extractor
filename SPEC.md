@@ -723,7 +723,7 @@ tried, at its scale, everywhere on the ground within its catalogued bounds
 and 15% (3 km at least) past them, for the one place where the surfaces drawn along its lines
 are the ground's. It is taken there where three sections or more agree
 (each with 0.6 or more of its surface's variance explained, 0.8 where that
-many do), or two at 0.8 with the next best place leaving two and a half
+many do), or two at 0.8, if they are half of those on it at least, with the next best place leaving two and a half
 times as much unexplained, or one, the only one on the plate, at 0.9 with
 nearly three times. On the ground beside 145 such sheets this places none.
 The sheet is taken to lie nearly upright, north at its top; failing that,

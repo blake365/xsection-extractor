@@ -187,7 +187,8 @@ def sheet(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_per
         sets = [(sum(v >= agrees for v in got["each"]), got["nse"], [ln for ln, v in zip(lines, got["each"]) if v >= agrees])
                 for got in tried]
         n, _, agree = max(sets, key=lambda q: q[:2], default=(0, 0.0, []))
-        if n < least or (least == 1 and lone is None):
+        # (two of a sheet's five, the other three drawn as well and nowhere near: PP 216's plate 14)
+        if n < least or (least == 1 and lone is None) or (n == 2 and 2 * n < len(lines)):
             continue
         found = alone[id(agree[0])] if n == 1 else places(z, east_m, south_m, agree, m_per_pt, map_mm)
         if found and found[0]["nse"] >= nse and gap(found) <= most:
