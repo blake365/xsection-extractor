@@ -829,7 +829,8 @@ LABEL_FAR_DELTA_E = 20.0     # a label from outside a region whose unit's swatch
 
 def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: set[str] | None,
                   canon, near: list | None = None, legend_fill: dict | None = None,
-                  own_swatches: bool = False, unlisted: list | None = None) -> list[dict]:
+                  own_swatches: bool = False, unlisted: list | None = None, covers: set | None = None,
+                  barred: dict[int, set] | None = None) -> list[dict]:
     """A symbol for each region: the unit label inside it, else (when the region's
     color cluster carries exactly one label elsewhere) that label.
 
@@ -910,7 +911,18 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     other units' labels printed in a region (`other_labels`): OF-81-658 D
     passed as one region named Qoa with 39 labels in it of units the legend, as
     it was read, lacks (Zf, Ze, Zd and others).
+
+    `covers` are the legend's loose deposits (`unitorder.loose`), a Quaternary
+    unit's rule for those whose symbols have no Q: f, highway fill, on the
+    slope of a sill, named the sill (PP 388-B A).
+
+    `barred`: names a region may not have, {its place in `regions`: symbols},
+    as where they put alluvium under older rock (unitorder.py). It takes
+    another label that has its color or is printed well inside it, or its
+    color's name, but not where its color is nearest a barred unit's: that
+    says no other's.
     """
+    barred = barred or {}
     labelled = []
     for wd in words:
         if not (frame.x0 <= wd[0] and wd[2] <= frame.x1 and frame.y0 <= wd[1] and wd[3] <= frame.y1):
@@ -952,6 +964,12 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
         else:
             _, i = min(cands)
         hits[i].append((pt, sym))
+    for i, syms in barred.items():
+        # the next label over is as likely another neighbor's: it needs the region's color, or to be printed well inside it
+        hits[i] = [(pt, sym) for pt, sym in hits[i] if sym not in syms and (
+            float(np.linalg.norm(labs[i] - swatch[sym])) < 2 * LEGEND_DELTA_E
+            if sym in swatch and not _paper_swatch(swatch[sym]) and not regions[i].get("paper") else
+            owner(pt) == i and not _over_surface(pt, regions[i]["geom"]))]
     # Swatch colors name regions only on a colored map. A line drawing's
     # swatches are all paper: with one of them read, every blank region
     # "matched" it (Bat Cave's two regions both came out Qal).
@@ -1003,7 +1021,7 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
                     unlabelled.add(i)
     # A Quaternary deposit's label over thick rock is its cover's, too thin to be a region
     for i, (r, h) in enumerate(zip(regions, hits)):
-        cover = {sym for _, sym in h if sym[0] == "Q" and sym[:2] != "QT"}
+        cover = {sym for _, sym in h if sym[0] == "Q" and sym[:2] != "QT" or sym in (covers or ())}
         if not cover:
             continue
         deep = {sym for pt, sym in h if sym in cover and (_depth_in(pt, r["geom"])[0] > OVER_COVER_IN or
@@ -1065,12 +1083,13 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
         out = [o or {"symbol": None, "how": "unmatched"} for o in out]
     else:
         out = borrow_labels(regions, out)
+        out = [{"symbol": None, "how": "unmatched"} if o["symbol"] in barred.get(i, ()) else o for i, o in enumerate(out)]
     if coloured:
         for i, o in enumerate(out):
             if o["symbol"] or o.get("printed") or i in unlabelled or (regions[i].get("paper") and not own_swatches):
                 continue
             d = sorted((float(np.linalg.norm(labs[i] - l)), sym) for sym, l in swatch.items())
-            if d[0][0] < LEGEND_DELTA_E and (len(d) == 1 or d[1][0] > d[0][0] + LEGEND_DELTA_E):
+            if d[0][0] < LEGEND_DELTA_E and (len(d) == 1 or d[1][0] > d[0][0] + LEGEND_DELTA_E) and d[0][1] not in barred.get(i, ()):
                 out[i] = {"symbol": d[0][1], "how": "near_legend_colour"}
     return out
 

@@ -430,7 +430,9 @@ numbers. Look at the plot.
    the record as `map_match`; a measurement, not a verdict.
 7. `namecheck.py`: each named polygon's color against the legend's, and the
    map's color along the line as a vote for the polygon at the surface.
-   Written to the record as `name_check`; it renames nothing.
+   Written to the record as `name_check`; it renames nothing. Before it, as
+   the polygons are named, `unitorder.py` takes away names that put a loose
+   deposit of the Quaternary under older rock.
 8. `classify.py` (optional): decisions asked of Cloudflare's Clef. What
    each plate is, before steps 3 and 4 look at it (no vision boxing where no
    section is drawn, no line search on what is no map); whether a frame

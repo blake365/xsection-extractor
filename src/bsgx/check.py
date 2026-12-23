@@ -42,7 +42,7 @@ from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_d
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import linefind  # noqa: E402
-from . import caches, classify, coords, geology, mapmatch, namecheck, placed, review  # noqa: E402
+from . import caches, classify, coords, geology, mapmatch, namecheck, placed, review, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
                      close_letter_line, far_letter, letter_pairs, vision_trace, REREAD)
@@ -1973,6 +1973,9 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
             ([f"heights ×{vs:g}, {shift:+.0f} ft"] if (vs, shift) != (1.0, 0.0) else []) +
             ([f"{len(fix['names'])} name(s)"] if fix.get("names") else [])) + ")")
     su = strip_units(pl.page, s, m["scale"], length_m, known, canon)
+    su["attribution"] = unitorder.dropped(su["attribution"], [r["geom"] for r in su["regions"]],
+                                          {e["symbol"]: e for e in reversed(legend)}, 1, unitorder.LEAST_IN / 12 * m["scale"],
+                                          lambda said: log(f"  {label}: {said}"))
     names_applied = None
     if fix.get("names") and su["regions"]:
         su["attribution"], keep, names_applied = _reviewer_names(
@@ -4053,8 +4056,11 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         if key not in legends:
             legends[key] = [] if pl.rotation else _fixed_legend(
                 read_legend(pl.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is pl]), legends)
-        attribution = attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key] or legend,
-                                _printed_labels(pl, s, legends), colour_prior)
+        attribution = unitorder.dropped(
+            attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key] or legend,
+                      _printed_labels(pl, s, legends), colour_prior),
+            [g for g, _ in fills], {e["symbol"]: e for e in reversed(legends[key] or legend)}, -1, unitorder.LEAST_IN * IN,
+            lambda said: log(f"  {letter}: {said}"), sure=("legend_colour", "label+colour"))
     elif s.get("surface_method", "").startswith("pixels"):
         # scans, line drawings, patterned plates: segment the section's pixels
         frame = pymupdf.Rect(s["frame_pt"])
@@ -4098,10 +4104,14 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
                 pairs, done = review.edit_shapes([(r["geom"], r) for r in regs], shape_ops)
                 regs = [r | {"geom": g} for g, r in pairs]
             # OCR words (they carry a confidence) must match the legend; text-layer labels needn't.
-            return regs, label_regions(regs, words, frame, known,
-                                       lambda w: canonical_symbol(w[4], known, strict=len(w) > 5),
-                                       near=near, legend_fill={e["symbol"]: e["fill"] for e in legend},
-                                       own_swatches=pl.prof["kind"] == "vector", unlisted=unlisted), done
+            entries = {e["symbol"]: e for e in reversed(legend)}
+            return regs, unitorder.settled(
+                lambda barred: label_regions(regs, words, frame, known,
+                                             lambda w: canonical_symbol(w[4], known, strict=len(w) > 5),
+                                             near=near, legend_fill={e["symbol"]: e["fill"] for e in legend},
+                                             own_swatches=pl.prof["kind"] == "vector", unlisted=unlisted,
+                                             covers={s for s, e in entries.items() if unitorder.loose(e)}, barred=barred),
+                [r["geom"] for r in regs], entries, -1, unitorder.LEAST_IN * IN, lambda said: log(f"  {letter}: {said}")), done
         regs, attribution, shapes_done = divided(False)
         # A line drawing whose labels show it undivided: its contacts may be
         # dashed or dotted (brokenlines.py). Tried with them closed, and kept

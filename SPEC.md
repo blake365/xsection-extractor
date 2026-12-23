@@ -782,6 +782,13 @@ not given a neighbor's. Labels of a Quaternary deposit that all stand at or
 over the land surface name no region 0.2 in thick or more, unless it is in the
 deposit's own color: they are of a cover too thin to be a region.
 
+No polygon is named for a loose deposit of the Quaternary (a unit whose symbol
+says Q alone, or that is named as fill, and that is no lava) where a quarter
+or more of it lies under rock the legend has as older. It takes another name
+only from a label printed well inside it or one whose swatch has its color,
+and otherwise has none. A deposit that may be older (`QTa`) can lie under
+rock, and a publisher's own fill in exactly the legend's color is left as it is.
+
 ### 10.3 QA
 
 Each section is checked twice: its placement against the 3DEP elevation

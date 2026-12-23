@@ -3373,3 +3373,25 @@ american spellings".
   between them have every way a unit is named, released by the old code and the new: 48 files, 6,814 GeoPackage rows, and no
   difference but the spelling. Three maps checked by both: the same records but for a phrase in `map_match`. So no recheck is needed.
 - **Next**: `bsg-cross-api` reads the old names (`scripts/build-release.mjs`, `src/openapi.ts`); it changes when it moves to the next release.
+
+### 2026-12-23 (evening): alluvium under rock is a wrong name, and is taken away (`unitorder.py`)
+
+Blake: "i'm thinking we can add some more sanity checks to the pipeline for geologic units. for example, alluvium will never be under
+rock", and then to have it in the evening's recheck.
+
+- **The rule**: no polygon is named for a loose deposit of the Quaternary (a symbol of Q alone, or fill; no lava) where a quarter or more
+  of it lies under rock the legend has as older. It takes another name only from a label printed well inside it or one that has its color,
+  else none, so the section's named share says what isn't known. `QTa` and the like may lie under rock; a publisher's own fill in
+  exactly the legend's color is left. Fill whose symbol has no Q (`f`) now follows the rule for thin covers too.
+- **Measured first**: 102 passes and reviews in the records had it over 2% of their line or more. All 27 passes were looked at: 23 plainly
+  wrong names, one right, three not settled. But those records are older than the naming fixes of 12-22, and on the maps they are on, all but
+  one, today's code leaves 11 of them; with the other maps it has read, 25 sections.
+- **Checked** in a copy: the core set, those 61 maps, and the others where today's code still left one: 143 maps, 505 sections, the same
+  code with the rule and without. (Bulletin 1087-J, 52 minutes at its last check, was left to the full recheck.) 35 sections change. Three go from pass to review: Bulletin 944-C D, two thirds of whose area was called terrace
+  gravel; OF-81-169 B, 14% of it glacial drift; and PP 296 B, from 76.7% named to 74.7, a pass needing 75. No other grade moves. Of the 14 drawn and looked
+  at last, 12 had lost a wrong name, one can't be told, and one a right one: Bulletin 1175 C, whose frame holds two drawings, one over the other.
+- **Tried and dropped**: giving the region its next label. It was the next neighbor's (Bulletin 944-C D's paper went from terrace gravel to Tgp).
+- **Blank paper below a drawing** needed nothing more: it was left out already since 12-22 unless a label named it, and such labels are
+  what the rule takes away (Bulletin 803 H, PP 461 D).
+- **Not done**: any younger unit under an older one, over a tenth of the line in 43 passes and reviews. Many are thrusts and
+  overturned folds; some are not (I-2628 A has the Temple Butte over the Redwall). To be flagged, not failed, if at all.

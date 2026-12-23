@@ -755,6 +755,17 @@
   veneer too thin to be a region; where the label was printed well down in
   the bed, all ten were right. How deep a label stands in its region says
   more than how many there are.
+- **Alluvium under rock is a wrong name, not odd geology.** In the records of
+  2026-12-22 27 of 316 passes had a Quaternary deposit under older rock. All
+  were looked at: 23 plainly wrong, one right (QTa, older alluvium, under
+  the Bouse Formation), three not settled. A veneer's label had gone to the
+  bedrock, or a yellowed sheet below the drawing had matched the palest
+  swatch, which is a Quaternary one. Take the name away and don't
+  give the next label over: that was wrong as often. Younger rock under older
+  in general says much less: most of it is thrusts and overturned folds.
+- **Measure on records made by the code as it is.** That count was four times
+  what the code of the day gave: two days of naming fixes had not reached the
+  records yet.
 - **Judge a naming rule on regions drawn at random, not on the sections that
   come to pass.** Passes gained are nearly all right whatever the rule: they
   have to agree with the rest of the section. The regions renamed show the
