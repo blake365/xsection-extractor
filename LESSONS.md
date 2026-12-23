@@ -755,6 +755,11 @@
   veneer too thin to be a region; where the label was printed well down in
   the bed, all ten were right. How deep a label stands in its region says
   more than how many there are.
+- **Blank sheet comes up to the land surface.** Between thin covers, and where a
+  drawing leaves a stretch out, the sheet below a drawing runs up to the
+  ground, so "it touches the surface" doesn't make it rock. Nor does a label in it
+  at the surface, which is the thin cover's: only one printed well down in it,
+  or a name in words.
 - **Alluvium under rock is a wrong name, not odd geology.** In the records of
   2026-12-22 27 of 316 passes had a Quaternary deposit under older rock. All
   were looked at: 23 plainly wrong, one right (QTa, older alluvium, under

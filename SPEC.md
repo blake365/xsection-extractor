@@ -194,9 +194,11 @@ smallest polygon first, which cuts the inner units back out as holes. Areas
 the source left blank (folio strips often leave depths undrawn, and a scanned
 drawing can stop short of its frame's base) are not units and stay as gaps;
 their edges are `cross section boundary` lines. On a scan such an area is one
-in the sheet's own color that reaches the base and hardly touches the land
-surface, with little or nothing drawn in it, no unit's label printed in it
-clear of the drawing and no rock named in it in words.
+in the sheet's own color that reaches the base, with little or nothing drawn
+in it, no unit's label printed in it clear of the drawing and no rock named in
+it in words. It can come up to the land surface: a label there is a thin
+cover's and doesn't count, unless it names the area and more than half
+of that lies under nothing else drawn.
 
 | Field | GeMS | Value |
 |---|---|---|

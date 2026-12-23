@@ -3395,3 +3395,23 @@ rock", and then to have it in the evening's recheck.
   what the rule takes away (Bulletin 803 H, PP 461 D).
 - **Not done**: any younger unit under an older one, over a tenth of the line in 43 passes and reviews. Many are thrusts and
   overturned folds; some are not (I-2628 A has the Temple Butte over the Redwall). To be flagged, not failed, if at all.
+
+### 2026-12-23 (evening, later): blank sheet that comes up to the land surface is left out too (`regions.below_drawing`)
+
+Blake: "for sections where they draw a unit partway down the page and then it goes blank, are we handling that better now than in 0.3?",
+and then "go ahead" to widen the rule in time for the evening's recheck.
+
+- **Measured**: on 162 colored scanned sections that release 0.3.0 and today's records both have, the sheet's own color covers over a tenth of the
+  drawing at its base in 94 in the release and 58 now, with a unit's name on it in 82 and 32. Of 16 of those 58, 6 are rock the map leaves
+  uncolored and 10 are blank sheet. It had stayed because it touches the land surface along more than a twentieth of its width, between thin covers.
+- **The rule**: such sheet is left out as well, wherever it touches, unless a unit's label is printed in it 0.15 in clear of anything
+  drawn and as far below its top, or rock is named in it in words. Where a label at the surface names it, it is kept if more than half
+  of it lies under nothing drawn, or if it crops out along 0.15 of the section in one stretch.
+- **Checked** in a copy: the core set and every map it had been seen on, 147 maps, all from their saved placements. 41 sections
+  change. Geology: 8 go from review to pass, 12 from fail to review, one from pass to review (I-680 B, a false pass known since 12-22, 78% of
+  it blank sheet named QTmv) and one from review to fail (Bulletin 1147-F C, a quarter named without its sheet). With their placement, PP 931 D and
+  I-680 D pass now and I-680 B doesn't. The same count is then 98 in the release and 50 now, of 166.
+- **Two mistakes found by looking at what went**, 26 sections drawn, and put right: I-1999 B's Tda, a mountain of an uncolored
+  unit with its label over it; and Bulletin 1063-L A's "older formations", since only the singular counted as a name in words.
+- **Left**: sheet with labels well down in it that belong to thin beds beside it (Bulletin 1111-F D), sheet run together with a pale unit
+  (Bulletin 944-C D), and Bulletin 877 D, a fail, whose Tg is mostly sheet.

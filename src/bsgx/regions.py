@@ -44,6 +44,9 @@ UNDRAWN_INK = 0.04           # ink in a region of paper under which nothing is d
 UNDRAWN_TOP = 0.05           # ... and the share of its width along which it may touch the land surface
 UNDRAWN_INK_COLOURED = 0.06  # ... on a colored section, in the color of its sheet: its edges, fringed by the tints above, are more of it
 UNDRAWN_INK_BARE = 0.10      # ... and with nothing printed in it that says it is rock (`below_drawing`)
+UNDER_DRAWN = 0.5            # sheet that comes up to the land surface, with this much of it under what is drawn, is not the unit lettered over it
+CROPS_OUT = 0.15             # ... unless it does so along this much of the section in one stretch (I-1999 B's Tda, a mountain of it: 0.23; the
+                             # gaps between drawn covers in I-680 B and Bulletin 1147-F C and D: 0.06 to 0.09)
 BARE_LABEL_IN = 0.15         # a label in it no further than this from a drawn region is that region's, on a leader or crowded out
 PAPER_DELTA_E = 5.0          # CIELAB: a region this near the color of the blank sheet above its section is paper
 SKY_GAP_IN = 0.08            # that sheet is looked at from this far above the land surface (its line, thin deposits)
@@ -709,6 +712,8 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
                                             and inked[rid] < ink_limit[rid]),
                             "undrawn_if_bare": bool(at_bottom[rid] and not at_top[rid] and on_paper[rid] and tinted
                                                     and inked[rid] < UNDRAWN_INK_BARE),
+                            "sheet_to_top": bool(at_bottom[rid] and at_top[rid] and on_paper[rid] and tinted
+                                                 and inked[rid] < UNDRAWN_INK_BARE),
                             "line_drawing": line_drawing})
     for r in out:
         r["_labels"] = labels
@@ -1100,8 +1105,8 @@ OVER_IN, THICK_IN = 0.08, 0.4     # a label this near the land surface over rock
 OVER_COVER_IN, THICK_COVER_IN = 0.12, 0.2     # the same of a Quaternary deposit's label, over rock
 
 
-ROCK_NAMED = re.compile(r"\b(rocks?|undivided|undifferentiated|formation|group|member|limestone|dolomite|shale|sandstone|"
-                        r"quartzite|conglomerate|siltstone|mudstone|granite|gneiss|schist|basalt|tuff|marble|slate)\b", re.I)
+ROCK_NAMED = re.compile(r"\b(rock|undivided|undifferentiated|formation|group|member|limestone|dolomite|shale|sandstone|"
+                        r"quartzite|conglomerate|siltstone|mudstone|granite|gneiss|schist|basalt|tuff|marble|slate)s?\b", re.I)
 
 
 def below_drawing(regions: list[dict], attribution: list, words: list, labels: list) -> list[int]:
@@ -1119,16 +1124,26 @@ def below_drawing(regions: list[dict], attribution: list, words: list, labels: l
     of the second kind: under some fifty drawings the first holds rock no legend
     lists (Jurassic rocks, undivided), left out since item 8. `words` are the
     page's, (x0, y0, x1, y1, text, ..);
-    `labels` are (Point, text) read on the section."""
+    `labels` are (Point, text) read on the section.
+
+    The sheet can also come up to the land surface (`sheet_to_top`), between
+    thin covers or where a drawing leaves a stretch blank (Blake,
+    2026-12-23). It goes by the same signs: left out where nothing names it,
+    and where the label that does isn't printed well inside it and half of it or
+    more lies under what is drawn (I-680 B, 78% QTmv by a label over its
+    surface). Less than half, or where it crops out along a good stretch
+    (`CROPS_OUT`), it is an uncolored unit: a basin's fill, a mountain."""
     at = [(r, a or {}) for r, a in zip(regions, attribution)]
     blank = {k for k, (r, a) in enumerate(at) if r.get("undrawn") and not a.get("inside")}
     bare = {k for k, (r, a) in enumerate(at) if k not in blank and r.get("undrawn_if_bare") and not (a.get("symbol") or a.get("printed"))}
-    drawn = [r["geom"] for k, r in enumerate(regions) if k not in blank | bare]
+    up = {k for k, (r, a) in enumerate(at) if k not in blank | bare and r.get("sheet_to_top")}
+    drawn = [r["geom"] for k, r in enumerate(regions) if k not in blank | bare | up]
 
-    def clear(k, only=None) -> bool:
-        """Whether a unit's label (the unit `only`'s) is printed in region k clear of what is drawn."""
+    def clear(k, only=None, below=None) -> bool:
+        """Whether a unit's label (the unit `only`'s) is printed in region k clear of what is
+        drawn, and `below` inches under its top."""
         geom = regions[k]["geom"]
-        return any((only is None or text == only) and geom.contains(pt) and
+        return any((only is None or text == only) and geom.contains(pt) and (below is None or _depth_in(pt, geom)[0] > below) and
                    min((g.distance(pt) for g in drawn), default=np.inf) > BARE_LABEL_IN * 72 for pt, text in labels)
 
     def named_in_words(k) -> bool:
@@ -1138,7 +1153,40 @@ def below_drawing(regions: list[dict], attribution: list, words: list, labels: l
     # the label of a unit the legend lacks keeps a region as another's does (OF-92-280 A's DOs, three blocks of it)
     out = {k for k in blank if not (at[k][1].get("printed") and clear(k, at[k][1]["printed"]))}
     out |= {k for k in bare if not clear(k) and not named_in_words(k)}
+    for k in up if drawn else ():
+        name = at[k][1].get("symbol") or at[k][1].get("printed")
+        if at[k][1].get("how") == "printed_name" or named_in_words(k):
+            continue
+        # a label at the land surface is a thin cover's, or stands over the drawing
+        if clear(k, name, BARE_LABEL_IN):
+            continue
+        under, open_run = _under(regions[k]["geom"], drawn)
+        wide = max(r["geom"].bounds[2] for r in regions) - min(r["geom"].bounds[0] for r in regions)
+        if not name or under >= UNDER_DRAWN and open_run < CROPS_OUT * wide:
+            out.add(k)
     return sorted(out)
+
+
+def _under(geom, drawn: list) -> tuple[float, float]:
+    """The share of a region that lies under others, by cuts down through it,
+    and the longest stretch of it with none over it."""
+    x0, y0, x1, y1 = geom.bounds
+    tree = STRtree(drawn) if drawn else None
+    xs = np.linspace(x0, x1, 82)[1:-1]
+    whole = under = run = longest = 0.0
+    for x in xs:
+        cut = LineString([(x, y0 - 1), (x, y1 + 1)]).intersection(geom)
+        parts = sorted((g.bounds[1], g.length) for g in getattr(cut, "geoms", [cut]) if not g.is_empty and g.length)
+        covered = []
+        for top, length in parts:
+            over = LineString([(x, top - 1000), (x, top - 0.5)])
+            covered.append(tree is not None and any(drawn[j].intersection(over).length > 1.0
+                                                    for j in tree.query(over, predicate="intersects")))
+            whole += length
+            under += length * covered[-1]
+        run = run + (xs[1] - xs[0]) if parts and not covered[0] else 0.0
+        longest = max(longest, run)
+    return (under / whole if whole else 0.0), longest
 
 
 def _depth_in(pt, geom) -> tuple[float, float]:

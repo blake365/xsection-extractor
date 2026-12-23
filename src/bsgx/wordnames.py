@@ -173,7 +173,7 @@ def name_in_words(regions: list[dict], attribution: list, names: list, img: np.n
             parts = [((mask > 0) & ~other, syms.pop(), True), (other, None, True)]
         for shape, sym, rock in parts:
             for geom in _polygons(shape, lambda x, y: (frame.x0 + (x + x0) / s, frame.y0 + (y + y0) / s)):
-                out_r.append(r | {"geom": geom} | ({"undrawn": False, "undrawn_if_bare": False} if rock else {}))
+                out_r.append(r | {"geom": geom} | ({"undrawn": False, "undrawn_if_bare": False, "sheet_to_top": False} if rock else {}))
                 out_a.append({"symbol": sym} | given if sym else {"symbol": None, "how": "unmatched"})
     return out_r, out_a
 
