@@ -3186,8 +3186,11 @@ is next in line and waits for Blake.
 Blake: "Ok let's get started", on the fixes proposed after the two looks at the sections with no line and
 the fails (2026-12-22); then "Work independently tonight on the additional fixes".
 
-**What it gave.** The core set and every map a new rule moves, 201 maps, checked in a copy on
-the USGS service. Placement alone, over all 2,538 records:
+**What it gave.** 201 maps checked in a copy on the USGS service: the core set, every map the coordinate check
+moves, and the turned and SURFACE maps. (Corrected later that day: this said every map a new rule moves. The rules for
+lines, scales and surfaces could reach 148 more of the sorted sections, on 91 maps that were not run, and what they do
+to sections already placed on the 492 maps not run is not known until every map is rechecked.) Placement alone, over
+all 2,538 records:
 
 | | Pass | Review | Fail | No line |
 |---|---|---|---|---|
