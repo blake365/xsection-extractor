@@ -65,15 +65,13 @@ def fetch(
 @app.command()
 def inspect(id: int = typer.Option(..., "--id", help="NGMDB id of a fetched sheet.")):
     """Steps 2–3: find the plates, say how each was made, and list the sections found."""
-    import pymupdf
-
-    from .plate import plate_pages, profile
+    from .plate import open_sheet, plate_pages, profile
     from .section import find_sections
     from .sources import sheet_files
 
     conn = db.connect()
     for pdf, sha, member in sheet_files(conn, id):
-        doc = pymupdf.open(pdf)
+        doc = open_sheet(pdf)
         out = OUT_DIR / str(id) / sha[:16]
         out.mkdir(parents=True, exist_ok=True)
         print(f"{pdf.name}{f'  ({member})' if member else ''}: {doc.page_count} pages")

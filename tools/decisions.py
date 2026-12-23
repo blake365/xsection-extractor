@@ -39,6 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from bsgx import classify, db  # noqa: E402
 from bsgx.check import load_plates, rotated_plate  # noqa: E402
 from bsgx.config import REPO_ROOT  # noqa: E402
+from bsgx.plate import open_sheet  # noqa: E402
 from bsgx.sources import sheet_files  # noqa: E402
 
 CASES = REPO_ROOT / "sources" / "decisions"
@@ -70,7 +71,7 @@ USES = {
 def plate_of(conn, case: dict):
     for pdf, sha, member in sheet_files(conn, case["ngmdb_id"]):
         if sha.startswith(case["sha16"]):
-            return pymupdf.open(pdf)[case["page"]]
+            return open_sheet(pdf)[case["page"]]
     return None
 
 

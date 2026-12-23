@@ -28,6 +28,7 @@ import numpy as np
 import pymupdf
 
 from . import vision
+from .plate import open_sheet
 from .raster import ocr_words, render
 from .units import pennsylvanian
 
@@ -71,7 +72,7 @@ def text_legend(texts: list[tuple], log=print) -> list[dict]:
     age of every unit its description of map units describes."""
     entries: dict[str, dict] = {}
     for path, sha in texts:
-        doc = pymupdf.open(path)
+        doc = open_sheet(path)
         pages = dmu_pages(doc, sha)
         if not pages:
             log(f"map's text {path.name}: no description of map units found ({len(doc)} pages)")

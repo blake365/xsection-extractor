@@ -51,6 +51,7 @@ from bsgx import db
 from bsgx.config import AREAS_DIR, CACHE_DIR, HOME, REPO_ROOT, SHEET_SOURCES
 from bsgx.http import client
 from bsgx.ngmdb import edition_key
+from bsgx.plate import open_sheet
 from bsgx.sources import fetch, fetch_text
 
 sys.path.insert(0, str(REPO_ROOT / "tools"))
@@ -185,7 +186,7 @@ def add(st: str, n: int) -> list[int]:
             r["other_text"] = []
             for url, path in zip(list(r["pdfs"]), paths):
                 name = url.rsplit("/", 1)[-1]
-                with pymupdf.open(path) as doc:
+                with open_sheet(path) as doc:
                     w, h = doc[0].rect.width / 72, doc[0].rect.height / 72
                     longest = max(max(pg.rect.width, pg.rect.height) for pg in doc) / 72
                     pages = len(doc)
@@ -303,7 +304,7 @@ def look(ids: list[int]) -> None:
     stack(plots, 2, out / f"plots-{ids[0]}.png")
     plates = []
     for r in conn.execute(f"SELECT * FROM sheets WHERE ngmdb_id IN ({marks}) ORDER BY ngmdb_id, member, path", ids):
-        with pymupdf.open(r["path"]) as doc:
+        with open_sheet(r["path"]) as doc:
             for page in list(doc)[:1]:
                 z = 760 / max(page.rect.width, page.rect.height)
                 pm = page.get_pixmap(matrix=pymupdf.Matrix(z, z))

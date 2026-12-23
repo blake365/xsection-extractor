@@ -28,6 +28,7 @@ from shapely.geometry import LineString, Polygon
 from . import ages, names
 from .config import HOME
 from .georef import PageToLonLat, to_nad83
+from .plate import open_sheet
 from .section import axis_from_dict
 
 SCHEMA = "bsgx.section/1"
@@ -45,7 +46,7 @@ def _page(conn: sqlite3.Connection, rec: dict) -> pymupdf.Page:
     steps, in the same order, as check.load_plates and check.rotated_plate)."""
     row = conn.execute("SELECT path FROM sheets WHERE sha256 = ?", (rec["sheet_sha256"],)).fetchone()
     pymupdf.TOOLS.set_icc(rec.get("plate", {}).get("colour_management") != "off")      # sources.colour_managed
-    src = pymupdf.open(row["path"])[rec["page"]]
+    src = open_sheet(row["path"])[rec["page"]]
     page, keep = src, [src]
     k = rec.get("plate", {}).get("page_scale")
     if k:

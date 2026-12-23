@@ -50,6 +50,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from bsgx import classify, db  # noqa: E402
 from bsgx.check import load_plates  # noqa: E402
 from bsgx.georef import expected_face_in, graticule_frame, graticule_labels  # noqa: E402
+from bsgx.plate import open_sheet  # noqa: E402
 from bsgx.sources import text_files  # noqa: E402
 
 IN = 72.0
@@ -100,7 +101,7 @@ def report_facts(conn, nid: int, letters: set[str], cache: dict) -> dict:
     text, pages = "", 0
     for path, _url in text_files(conn, nid):
         try:
-            doc = pymupdf.open(path)
+            doc = open_sheet(path)
         except Exception:   # noqa: BLE001 - a damaged download says nothing
             continue
         pages += len(doc)

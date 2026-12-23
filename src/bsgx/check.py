@@ -404,7 +404,7 @@ class Plate:
             self._doc, self.page = _turned_page(self.parent.page, self.rotation)
         else:
             if (self.sha, self.member) not in docs:
-                docs[self.sha, self.member] = pymupdf.open(self.pdf)
+                docs[self.sha, self.member] = plate_mod.open_sheet(self.pdf)
             self.page = docs[self.sha, self.member][was["page"]]
             if was["relaid"]:
                 self.orig_page = self.page
@@ -522,7 +522,7 @@ def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = N
     if unmanaged:
         log("its sheets are drawn without colour management (sources/sheets.json)")
     for pdf, sha, member in files:
-        doc = pymupdf.open(pdf)
+        doc = plate_mod.open_sheet(pdf)
         for pno in plate_mod.plate_pages(doc):
             page = doc[pno]
             prof = plate_mod.profile(page) | ({"colour_management": "off"} if unmanaged else {})
