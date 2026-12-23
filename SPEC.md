@@ -726,6 +726,9 @@ are the ground's. It is taken there where three sections or more agree
 many do), or two at 0.8 with the next best place leaving two and a half
 times as much unexplained, or one, the only one on the plate, at 0.9 with
 nearly three times. On the ground beside 145 such sheets this places none.
+The sheet is taken to lie nearly upright, north at its top; failing that,
+three sections or more that agree place it turned by any angle, where the next best
+place leaves over three times as much unexplained.
 
 Its QA is then partly circular: the sections are where they fit. Two or
 more that fit one rigid sheet at one scale confirm each other, and MAY

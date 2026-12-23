@@ -1546,6 +1546,11 @@
   One section alone is weaker: on wrong ground it finds a place now and then, always where another section on the sheet disagrees.
 - **Try such a finder where nothing right is to be found**, not only where it should succeed. On the ground beside the maps
   it took 5 places in 116 with the first limits, and none in 461 with those kept.
+- **A map can be printed at an angle, with nothing on it to say so but an arrow** (MF-136, 45°; mine plans along their ore
+  body). Every turn can be tried cheaply: the places one section's line fits are few, and the rest are laid at each. Start from
+  several sections, not from the one with most relief: a misread surface has the most.
+- **A scale at which a section would be squashed is not its scale.** Sections are drawn true or exaggerated. Without that rule
+  a mine map was laid at 1:847 on three sections drawn at 0.7 of their height, and very well they fitted.
 - **The land surface is one of a few lines that run right across a drawing.** Found by their ink alone, seven a drawing, the
   ground can pick among them: it took one for 28 of 89 sections whose surface was misread, and for none it
   shouldn't of 122 whose line or map was wrong. Letting the ground guide the tracing would fit any line to it.

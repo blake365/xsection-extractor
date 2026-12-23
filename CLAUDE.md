@@ -363,7 +363,10 @@ numbers. Look at the plot.
    its line is looked for as legs of the lengths the marks give, from its
    letters on the map (`vtrace.bent_line`), in place of a straight line or of
    a bent one less on ink; where the ground fails one bent from both its
-   letters, the line found before is checked too. Unless `BSGX_WINDOW_LINES=off`, a
+   letters, the line found before is checked too. A section that fails along
+   its line on another plate than its own is looked for on the rest too
+   (`try_elsewhere` in `check._placements`), and what is found there taken
+   where the ground confirms it. Unless `BSGX_WINDOW_LINES=off`, a
    section still with no line, or whose line the ground turned down, is
    offered the best three straight lines of its length that stop at both
    ends (`linefind.window_lines`: the plate's thin ink, the standard Hough
@@ -398,7 +401,8 @@ numbers. Look at the plot.
    been checked, where the ground is the land surface of its sections
    together (`check._by_the_ground`, `ground.py`; method `ground_fit`, lines
    `+map_by_dem`): three that agree, or two clear of any other place, or one
-   alone, which is then held at review (SPEC.md §10.1.1).
+   alone, which is then held at review (SPEC.md §10.1.1); and three that
+   agree place one printed at an angle (`ground.turned_sheet`).
 5. `check.py` + `dem.py`: 3DEP's elevations along the trace vs the section's
    top surface. They are read from USGS's 1/3 arc-second files, a degree square
    each, by `rasterio`; its service (`getSamples`) is asked only for points no
