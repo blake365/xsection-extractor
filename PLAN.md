@@ -3294,10 +3294,13 @@ changes, each tried where nothing right was to be found as well as where somethi
 - The check plot of a section laid from right to left showed its surface back to front against its polygons; the plot only.
 - **Tried, and no use**: ranking a map's straight lines by the ground instead of by their ink. The line finder doesn't have
   the missed lines among them (3 of 23).
-- **Checked** in copies of the records, against the night's: 159 maps, the core set among them. 72 sections rise to a pass or
-  a review and 25 from review to pass; one falls, a strip of GF-164 read upside down, now dropped. On the core set's 72 maps 13
-  rise and none falls. Some of the 159 were checked before the last two rules went in (a sheet isn't moved off a section that fits; the other unit),
-  the core set before the unit rule only. Saved placements hold (`tools/placed_test.py`, four maps).
+- **Checked** in copies of the records, against those before: 165 maps, the core set among them. 84 sections rise to a pass or
+  a review and 27 from review to pass. Three fall: a strip of GF-164 read upside down, now dropped; PP 107 B, r 0.972 to 0.970, at the
+  pass's limit, by the new elevations; and PP 495-D D, a pass on plate 1 whose line is now taken from plate 3, where it fails. That map
+  was last checked before the night's rules, and nothing of this day chooses between plates. On the core set's 72 maps 13 rise and none falls. Some of
+  the 165 were checked before the last rules went in (a sheet isn't moved off a section that fits; the other unit; a slant never lowers a grade).
+  Saved placements hold (`tools/placed_test.py`, four maps).
+- **Left to do**: a section that fails on one plate, with its letters on another too, is not tried there (PP 495-D D).
 - **One mistake found on the way**: SIM-3440 was moved off where it lies right, for two sections whose drawings are shifted
   along their lines. A section that fits where its sheet lies now must fit nearly as well where the others would put it.
 - **Not done**: the records themselves are as they were; every map is to be checked again on this code, on the Mac, overnight. The counts in
