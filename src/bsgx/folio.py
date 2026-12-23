@@ -126,18 +126,22 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
     return out + _other_readings(page, out, scale) + sides
 
 
-def no_strip(s: dict, status: str) -> str | None:
+NO_STRIP_R = 0.5        # a strip at review whose shape is the ground's by less than this is dropped too
+
+
+def no_strip(s: dict, status: str, r: float) -> str | None:
     """Why a strip read is none, by how a vision model sees it on its sheet: a
     piece of the map or the margin beside a strip, or a strip read from its
-    lower edge, whose right reading is another's. Asked of a strip that fails;
-    of one at review only the second, which the ground can't tell where the
-    country is flat (GF-164). Of 64 that failed 32 were one or the other, of
-    109 at review 3, one of them wrongly, of 59 that passed none (2026-12-23)."""
+    lower edge, whose right reading is another's. Asked of a strip that
+    fails, and of one at review that has nothing of the ground's shape, which
+    level country lets through (GF-164). Of 64 that failed 32 were one or the
+    other, of 109 at review three, one of them wrongly (r 0.93), of 59 that
+    passed none (2026-12-23)."""
     on = s.get("on_sheet") or {}
-    if s.get("side_tried") or s.get("letter") or not on or status == "qa_pass":
+    if s.get("side_tried") or s.get("letter") or status == "qa_pass" or (status == "qa_review" and r >= NO_STRIP_R):
         return None
     if on.get("what") in ("map", "margin"):
-        return f"a piece of the {on['what']}" if status == "qa_fail" else None
+        return f"a piece of the {on['what']}"
     return "a strip read upside down" if on.get("upright") is False else None
 
 
