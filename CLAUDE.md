@@ -372,7 +372,14 @@ numbers. Look at the plot.
    as it takes a line known by its length and the vision model, reading its
    ends close up (as printed and turned so that the line runs level), finds
    the section's letter at one of them (`check._window_lettered`; method
-   `line_window`).
+   `line_window`). When every section of a map has been checked, those that
+   still fail or have no line are looked for once more on the plates another
+   section shows to lie right (`check._line_by_the_ground`): where on the map
+   the ground is the section's surface (`ground.lines_like`), a straight line
+   drawn along there (`linefind.line_near`), with the section's letter at
+   both its ends. Where the ground is not the surface read and is another of
+   the lines drawn right across the drawing, that line is the surface
+   (`check._drawn_surface`, `raster.lines_across`).
 4. `georef.py`: NGMDB bounds snapped to the 7.5′ grid for quads; map-face
    corners by a cascade (geology fills → strokes → dark pixel runs →
    `raster.content_face`), all constrained by the size the map *should* be;
@@ -387,6 +394,11 @@ numbers. Look at the plot.
    on a plate placed at another scale is taken only where its line there runs
    between its two letters or, read at that scale, it is drawn true (its line
    its length, its heights unexaggerated), and then takes the plate's scale.
+   A plate on which fewer than half the sections fit is laid, once all have
+   been checked, where the ground is the land surface of its sections
+   together (`check._by_the_ground`, `ground.py`; method `ground_fit`, lines
+   `+map_by_dem`): three that agree, or two clear of any other place, or one
+   alone, which is then held at review (SPEC.md §10.1.1).
 5. `check.py` + `dem.py`: 3DEP's elevations along the trace vs the section's
    top surface. They are read from USGS's 1/3 arc-second files, a degree square
    each, by `rasterio`; its service (`getSamples`) is asked only for points no

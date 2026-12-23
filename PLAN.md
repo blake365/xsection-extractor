@@ -3266,3 +3266,31 @@ Blake: "I want to switch elevation sources", after a night in which the service 
 - `tools/games.py recheck` brings games-1's packages up to date with the code it sends, which nothing did before.
 - Records made before this keep the service's heights until they are checked again, so the change wants a
   recheck of every map before a release: every section then stands on one source.
+
+### 2026-12-23 (day): the ground used to place maps, find lines and pick surfaces; folio strips read as they lie on their sheets
+
+Blake: "I'd like to try a few more attempts at fixing some of these and then do the full recheck on the Mac." Six
+changes, each tried where nothing right was to be found as well as where something was:
+
+- **Sheets placed by the ground** (`ground.py`, `check._by_the_ground`): where fewer than half of a plate's sections fit
+  as it lies, or it lies nowhere, every shift of it over the ground its map may be of is tried at once, all its sections
+  together. Of 140 sheets that pass where they are it finds 112, a median 1.9 mm from there; on the ground beside
+  such sheets it places none in 461 tries. Checked against what the sheets print and nobody had read: MF-117's 48°00′ and
+  118°00′ fall where the ground has them, 11 km from where its labels, misread, had put it, and PP 388-B's one marked
+  point lies 19 m from its coordinates. PP 748, PP 216, PP 489, PP 388-B, MF-8, Bulletin 955-C and MF-117 are placed by
+  it. A sheet laid by one section alone holds that section at review.
+- **The land surface picked from the lines drawn across a drawing** (`raster.lines_across`, `check._drawn_surface`): the
+  frame's rule, a horizon, the base line, a fold or a label's leader had been read for it. Taken for 28 of 89 known cases,
+  and for none it shouldn't of 122 whose line or map was wrong.
+- **Lines pointed out by the ground** on maps that lie right (`check._line_by_the_ground`), kept with the section's letter
+  at both ends: of 118 lines on ink that fitted the ground 83 were wrong, and none of those had both.
+- **Small slants**: two height scales 1.5 to 7 pt apart were taken as level; where the ground is a quarter nearer with the
+  slope between them it is used (128 of 456 sections, a median 0.61 of the error left).
+- **Folio strips** (`folio.strip_on_sheet`): a vision model reads each as it lies on its sheet: whether it is one, which
+  way up, and the heights lettered along it, which Tesseract mostly missed. Of 61 fails on 39 folios 32 were pieces of the
+  map or margin or a strip read upside down, and are dropped; five are placed now, and five more pass.
+- **Feet and metres**: the other unit is tried too where only in it a section's exaggeration is a usual number (SIM-3181,
+  16.4 times in feet, 5.0 in metres).
+- The check plot of a section laid from right to left showed its surface back to front against its polygons; the plot only.
+- **Tried, and no use**: ranking a map's straight lines by the ground instead of by their ink. The line finder doesn't have
+  the missed lines among them (3 of 23).
