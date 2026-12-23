@@ -445,6 +445,11 @@ def graticule_corners(words: list, corners_pt: dict, bounds: dict, scale: int) -
             ground = abs(slope) * math.radians(1) * EARTH_R_M
         if abs(ground / m_per_pt - 1) > 0.04:
             continue
+        if (slope < 0) != (side in ("left", "right")):
+            # Latitude falls down the page and longitude grows across it.
+            # OF-82-834's 41°15′ at its top corner, read as 41°, stood as far
+            # from the 41°07′30″ below it the other way: the map upside down.
+            continue
         if np.max(np.abs(slope * a + icpt - v)) * (1 / abs(slope)) > 4.0:   # pt off the line
             continue
         fits[side] = (float(slope), float(icpt))
