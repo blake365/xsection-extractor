@@ -3744,7 +3744,10 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 status = verdict(metrics, m["scale"])
         slanted = _small_slant(t, sec_ft, dem_ft, length_m, s, turned, metrics) \
             if not slant_ft and not in_metres and lift == (1.0, 0.0) else None
-        if slanted:
+        # (never to a lower grade: PP 495-D's G, 246 ft off with it and 452 without, then fitted best at the search's end)
+        grades = ("qa_fail", "qa_review", "qa_pass")
+        if slanted and grades.index(verdict(slanted[1] | {"vertical_exaggeration": metrics["vertical_exaggeration"]}, m["scale"])) \
+                >= grades.index(status):
             was, slant_ft = metrics["rmse_at_best_offset_ft"], slanted[0]
             log(f"  {letter}: its right-hand scale reads {slant_ft:+.0f} ft against its left ({slant_ft / ax.ft_per_pt:+.1f} pt); "
                 f"sloped by that it is nearer the ground (RMSE {was:.0f} ft to {slanted[1]['rmse_at_best_offset_ft']:.0f})")
