@@ -3257,6 +3257,9 @@ Blake: "I want to switch elevation sources", after a night in which the service 
 - **What it changes**: the 1,580 sections on straight lines, measured again on the files, differ from the service by
   2.8 ft rms at the median, 7.6 at the 90th percentile and 67 at most (I-2660, 6,000 ft of relief). Seven grades
   move, all at a limit: PP 107 B, OF-73-280 A, OF-87-152 B, C-144 A and GQ-1775 C from pass to review, PP 235 B and PP 1024 C the other way.
-@CORE@
+- **Checked** in a copy against the night's records on the service: the core set, 210 records, with one grade moved
+  (OF-2008-1 B, review to pass, RMSE 109 ft to 108) and one line laid along another part of itself; seven more maps, four of them
+  on the coast, with none. Saved placements hold (`tools/placed_test.py`, four maps).
+- `tools/games.py recheck` brings games-1's packages up to date with the code it sends, which nothing did before.
 - Records made before this keep the service's heights until they are checked again, so the change wants a
   recheck of every map before a release: every section then stands on one source.
