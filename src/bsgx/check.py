@@ -1311,7 +1311,7 @@ def _follows_other_ink(pts: list, tmethod: str, ev: dict | None, length_pt: floa
     stands at its line's end or a little past it). Of 89 such lines 27 had
     followed something else; the ground tells which (PP 349-B's A: r 0.76 as
     followed, 0.89 straight; PP 416's O: 0.96 and 0.49)."""
-    labels = (ev or {}).get("labels") or []
+    labels = ev.get("labels") or [] if isinstance(ev, dict) else []      # (a stroke's evidence is a number)
     if len(pts) <= 2 or s.get("bends") or len(labels) != 2 or not length_pt or \
             not tmethod.startswith(("vision_labels", "vision_same_labels")):
         return False
@@ -1330,7 +1330,7 @@ def _between_letters(tmethod: str, ev: dict | None) -> bool:
     """Whether a line runs between both the section's letters, as far apart as the section is long."""
     if tmethod.split("+")[0] not in ("vision_labels", "vision_letters", "vision_close_letter", "bent_letters"):
         return False
-    r = (ev or {}).get("length_vs_section")
+    r = ev.get("length_vs_section") if isinstance(ev, dict) else None
     return r is None or 0.93 <= r <= 1.1
 
 
