@@ -22,6 +22,7 @@ MORE_NSE, MORE_GAP = 0.80, 0.50     # of two or more that agree
 AGREES_NSE = 0.80               # a section this well explained by a place agrees with it
 CELLS_MOST = 2000               # along a side of the ground tried
 SAMPLES_LEAST = 14              # cells along a line, below which the files are too coarse for it
+LEANS = 0.004                   # what a degree of turn or a hundredth of stretch must gain in the share explained
 APART_MM = 6.0                  # on the map: nearer than this, two places are one
 
 
@@ -138,7 +139,8 @@ def fitted(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_pe
 
     def cost(p):
         turned = abs(place["turn"] + p[2] * turn_step)
-        return -float(np.mean(np.clip(each(p), 0, 1))) + 0.02 * (max(0.0, abs(p[3]) - 1.5) ** 2 + max(0.0, turned - 1.5) ** 2)
+        return -float(np.mean(np.clip(each(p), 0, 1))) + LEANS * (turned ** 2 + p[3] ** 2) + \
+            0.02 * (max(0.0, abs(p[3]) - 1.5) ** 2 + max(0.0, turned - 1.5) ** 2)
     start = np.zeros((5, 4))
     start[1:] = np.eye(4)
     best = optimize.minimize(cost, start[0], method="Nelder-Mead", options={"maxiter": 220, "initial_simplex": start,
