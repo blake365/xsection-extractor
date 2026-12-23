@@ -9184,5 +9184,805 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Ohio, newest first (2026-12-22). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 42 x 34 in; plate-2.pdf 23 x 31 in; plate-3.pdf 45 x 35 in; plate-4.pdf 27 x 30 in; plate-5.pdf 27 x 30 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 113400,
+  "label": "USGS SIR-2022-5069, Glacial geology and hydrogeology of valley-fill aquifers in the Oneonta area, Ot (2022)",
+  "url": "https://pubs.usgs.gov/sir/2022/5069/sir20225069_plate01.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sir/2022/5069/sir20225069.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (sir20225069_plate01.pdf 36 x 40 in). 1:27,000."
+ },
+ {
+  "ngmdb_id": 54232,
+  "label": "USGS OF-2002-284, Hydrogeology of the Waverly-Sayre area in Tioga and Chemung Counties, New York a (2003)",
+  "urls": [
+   "https://pubs.usgs.gov/of/2002/0284/sheets/ofr20020284_sheet1.pdf",
+   "https://pubs.usgs.gov/of/2002/0284/sheets/ofr20020284_sheet2.pdf",
+   "https://pubs.usgs.gov/of/2002/0284/sheets/ofr20020284_sheet3.pdf",
+   "https://pubs.usgs.gov/of/2002/0284/sheets/ofr20020284_sheet4.pdf",
+   "https://pubs.usgs.gov/of/2002/0284/sheets/ofr20020284_sheet5.pdf",
+   "https://pubs.usgs.gov/of/2002/0284/sheets/ofr20020284_sheet6.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 6 PDFs as listed (ofr20020284_sheet1.pdf 38 x 32 in; ofr20020284_sheet2.pdf 38 x 32 in; ofr20020284_sheet3.pdf 38 x 32 in; ofr20020284_sheet4.pdf 38 x 32 in; ofr20020284_sheet5.pdf 38 x 32 in; ofr20020284_sheet6.pdf 38 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 26883,
+  "label": "USGS I-2692, Sidescan sonar image, surficial geologic interpretation, and bathymetry of the L (2000)",
+  "url": "https://pubs.usgs.gov/imap/2692/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2692/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 54 x 40 in). 1:20,000."
+ },
+ {
+  "ngmdb_id": 26595,
+  "label": "USGS OF-98-275, Hydrogeology of the Port Jervis area, in Orange County, New York; Pike County, P (1999)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1998/0275/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1998/0275/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1998/0275/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1998/0275/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 31 x 40 in; plate-2.pdf 40 x 28 in; plate-3.pdf 31 x 40 in; plate-4.pdf 31 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 9894,
+  "label": "USGS I-1725, Geologic map of the Beaver Creek area in the Grenville lowlands, St. Lawrence Co (1989)",
+  "url": "https://pubs.usgs.gov/imap/1725/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/1725/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 58 in). 1:18,000."
+ },
+ {
+  "ngmdb_id": 45787,
+  "label": "USGS Open-File Report 82-112, Geohydrology of the Valley-Fill aquifer in the south Fallsburgh-Woodbourne Area, (1982)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1982/0112/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1982/0112/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1982/0112/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1982/0112/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1982/0112/plate-5.pdf",
+   "https://pubs.usgs.gov/of/1982/0112/plate-6.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 30 x 32 in; plate-2.pdf 30 x 38 in; plate-3.pdf 30 x 32 in; plate-4.pdf 30 x 32 in; plate-5.pdf 30 x 32 in; plate-6.pdf 30 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 45789,
+  "label": "USGS Open-File Report 82-113, Geohydrology of the Valley-Fill aquifer in the Jamestown area, Chautauqua County (1982)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1982/0113/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1982/0113/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1982/0113/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1982/0113/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1982/0113/plate-5.pdf",
+   "https://pubs.usgs.gov/of/1982/0113/plate-6.pdf",
+   "https://pubs.usgs.gov/of/1982/0113/plate-7.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 34 x 29 in; plate-2.pdf 28 x 33 in; plate-3.pdf 34 x 29 in; plate-4.pdf 34 x 29 in; plate-5.pdf 34 x 29 in; plate-6.pdf 34 x 29 in; plate-7.pdf 33 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 45788,
+  "label": "USGS Open-File Report 82-552, Surficial Geologic Map of the East Rochester-Irondequoit Bay Area, Monroe County (1982)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1982/0552/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1982/0552/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1982/0552/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1982/0552/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1982/0552/plate-5.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 28 x 37 in; plate-2.pdf 28 x 37 in; plate-3.pdf 28 x 36 in; plate-4.pdf 28 x 37 in; plate-5.pdf 28 x 37 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 45786,
+  "label": "USGS Open-File Report 82-85, Geohydrology of the Valley-Fill aquifer in the Corning area, Steuben County, New (1982)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1982/0085/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1982/0085/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1982/0085/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1982/0085/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1982/0085/plate-5.pdf",
+   "https://pubs.usgs.gov/of/1982/0085/plate-6.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 40 x 30 in; plate-2.pdf 40 x 30 in; plate-3.pdf 40 x 30 in; plate-4.pdf 40 x 30 in; plate-5.pdf 40 x 30 in; plate-6.pdf 40 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 25031,
+  "label": "USGS WSP 1825, Geology and hydrology of northeastern Nassau County, Long Island, New York (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1825/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1825/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1825/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1825/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1825/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1825/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 16 x 22 in; plate-2.pdf 20 x 22 in; plate-3.pdf 26 x 19 in; plate-4.pdf 30 x 23 in; plate-5.pdf 16 x 22 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 24864,
+  "label": "USGS WSP 1669-D, Hydrogeology of the Huntington - Smithtown area, Suffolk County, New York (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1669d/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1669d/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1669d/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1669d/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1669d/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1669d/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1669d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 26 x 19 in; plate-2.pdf 26 x 19 in; plate-3.pdf 26 x 19 in; plate-4.pdf 33 x 22 in; plate-5.pdf 26 x 19 in; plate-6.pdf 27 x 19 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24803,
+  "label": "USGS WSP 1613-A, Geology and ground-water conditions in southern Nassau and southeastern Queens C (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1613a/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1613a/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1613a/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1613a/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1613a/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1613a/plate-6.pdf",
+   "https://pubs.usgs.gov/wsp/1613a/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1613a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 18 x 10 in; plate-2.pdf 27 x 40 in; plate-3.pdf 16 x 10 in; plate-4.pdf 16 x 10 in; plate-5.pdf 16 x 10 in; plate-6.pdf 10 x 16 in; plate-7.pdf 16 x 11 in). 1:96,200."
+ },
+ {
+  "ngmdb_id": 24824,
+  "label": "USGS WSP 1619-GG, Geology and ground-water resources of the town of Southold, Suffolk County, New  (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1619gg/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1619gg/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1619gg/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1619gg/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 36 x 17 in; plate-2.pdf 19 x 19 in; plate-3.pdf 36 x 17 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4374,
+  "label": "USGS PP 376, Regional geology of the St. Lawrence County magnetite district, northwest Adiron (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0376/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0376/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0376/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0376/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0376/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 39 x 56 in; plate-2.pdf 16 x 11 in; plate-3.pdf 16 x 21 in; plate-4.pdf 17 x 16 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24744,
+  "label": "USGS WSP 1539-X, Geology and ground-water resources of Plum Island, Suffolk County, New York (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1539x/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1539x/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1539x/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1539x/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1539x/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 9 x 8 in; plate-2.pdf 9 x 10 in; plate-3.pdf 20 x 12 in; plate-4.pdf 9 x 8 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2490,
+  "label": "USGS Folio 83, New York City folio, Paterson, Harlem, Staten Island and Brooklyn quadrangles, N (1902)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/083/quad-1_historical.pdf",
+   "https://pubs.usgs.gov/gf/083/quad-1_surficial.pdf",
+   "https://pubs.usgs.gov/gf/083/quad-1_topography.pdf",
+   "https://pubs.usgs.gov/gf/083/quad-2_historical.pdf",
+   "https://pubs.usgs.gov/gf/083/quad-2_structure.pdf",
+   "https://pubs.usgs.gov/gf/083/quad-2_surficial.pdf",
+   "https://pubs.usgs.gov/gf/083/quad-2_topography.pdf",
+   "https://pubs.usgs.gov/gf/083/quad-3_historical.pdf",
+   "https://pubs.usgs.gov/gf/083/quad-3_surficial.pdf",
+   "https://pubs.usgs.gov/gf/083/quad-3_topography.pdf",
+   "https://pubs.usgs.gov/gf/083/quad-4_historical.pdf",
+   "https://pubs.usgs.gov/gf/083/quad-4_surficial.pdf",
+   "https://pubs.usgs.gov/gf/083/quad-4_topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/083/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New York, newest first (2026-12-22). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_historical.pdf 20 x 23 in; quad-1_surficial.pdf 20 x 23 in; quad-1_topography.pdf 20 x 24 in; quad-2_historical.pdf 20 x 23 in; quad-2_structure.pdf 20 x 24 in; quad-2_surficial.pdf 20 x 23 in; quad-2_topography.pdf 20 x 23 in; quad-3_historical.pdf 20 x 23 in; quad-3_surficial.pdf 20 x 23 in; quad-3_topography.pdf 20 x 23 in; quad-4_historical.pdf 20 x 24 in; quad-4_surficial.pdf 20 x 23 in; quad-4_topography.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 118580,
+  "label": "USGS Scientific Investigations Map 3535, Database and bedrock geologic map of the Bellows Falls 7.5- x 15-minute quadrang (2025)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3535/sim3535_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3535/sim3535_sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 2 PDFs as listed (sim3535_sheet1.pdf 57 x 42 in; sim3535_sheet2.pdf 62 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 110059,
+  "label": "USGS SIM-3440, Bedrock geologic map of the Mount Ascutney 7.5- x 15-minute quadrangle, Windsor  (2020)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3440/sim3440_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3440/sim3440_sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 2 PDFs as listed (sim3440_sheet1.pdf 61 x 41 in; sim3440_sheet2.pdf 57 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 110835,
+  "label": "USGS SIM-3462, Bedrock geologic map of the Springfield 7.5- x 15-minute quadrangle, Windsor Cou (2020)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3462/sim3462_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3462/sim3462_sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 2 PDFs as listed (sim3462_sheet1.pdf 63 x 41 in; sim3462_sheet2.pdf 48 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 104493,
+  "label": "USGS SIM-3361, Bedrock geologic map of the Hartland and North Hartland quadrangles, Windsor Cou (2016)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3361/sim3361_hartland-sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3361/sim3361_hartland-sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 2 PDFs as listed (sim3361_hartland-sheet1.pdf 52 x 38 in; sim3361_hartland-sheet2.pdf 42 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 96860,
+  "label": "USGS SIM-3184, Bedrock geologic map of Vermont (2011)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3184/pdf/SIM3184_1.pdf",
+   "https://pubs.usgs.gov/sim/3184/pdf/SIM3184_2.pdf",
+   "https://pubs.usgs.gov/sim/3184/pdf/SIM3184_3_back.pdf",
+   "https://pubs.usgs.gov/sim/3184/pdf/SIM3184_3_front_print.pdf",
+   "https://pubs.usgs.gov/sim/3184/pdf/SIM3184_3_front_search.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 5 PDFs as listed (SIM3184_1.pdf 77 x 54 in; SIM3184_2.pdf 77 x 54 in; SIM3184_3_back.pdf 77 x 54 in; SIM3184_3_front_print.pdf 77 x 54 in; SIM3184_3_front_search.pdf 44 x 35 in, 6 pages). 1:100,000."
+ },
+ {
+  "ngmdb_id": 94305,
+  "label": "USGS SIM-3111, Bedrock geologic map of the Montpelier and Barre West quadrangles, Washington an (2010)",
+  "url": "https://pubs.usgs.gov/sim/3111/pdf/SIM3111.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3111/pdf/SIM3111_Pamphlet_Web.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM3111.pdf 40 x 51 in); left out as text: SIM3111_Pamphlet_Web.pdf, 40 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 43379,
+  "label": "USGS I-2626, Bedrock geologic map of the Rochester quadrangle, Rutland, Windsor, and Addison  (2001)",
+  "url": "https://pubs.usgs.gov/imap/2626/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2626/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 51 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 42276,
+  "label": "USGS I-2636, Bedrock geologic map of the Saxtons River 7.5' X 15' quadrangle, Windham and Win (2001)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2636/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/2636/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/2636/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 52 x 41 in; plate-2.pdf 50 x 27 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 33542,
+  "label": "USGS I-2598, Bedrock geologic map of the Chester quadrangle, Windsor County, Vermont (2000)",
+  "url": "https://pubs.usgs.gov/imap/2598/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2598/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 39 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 33543,
+  "label": "USGS GQ-1773, Bedrock geologic map of the Cavendish quadrangle, Windsor County, Vermont (2000)",
+  "url": "https://pubs.usgs.gov/gq/1773/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/1773/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 40458,
+  "label": "USGS I-1898-E, Tectonic lithofacies, geophysical, and mineral-resource appraisal maps of the Sh (1999)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/1898e/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/1898e/plate-2-preview.pdf",
+   "https://pubs.usgs.gov/imap/1898e/plate-2.pdf",
+   "https://pubs.usgs.gov/imap/1898e/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/1898e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 49 x 42 in; plate-2-preview.pdf 58 x 41 in; plate-2.pdf 58 x 41 in; plate-3.pdf 45 x 42 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 22689,
+  "label": "USGS I-2552, Bedrock geologic map of the West Dover and Jacksonville quadrangles, Windham Cou (1999)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2552/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/2552/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/2552/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 38 x 52 in; plate-2.pdf 53 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18830,
+  "label": "USGS OF-97-703, Preliminary bedrock map of the Chittenden quadrangle, Rutland County, Vermont (1997)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1997/0703/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1997/0703/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1997/0703/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1997/0703/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 19 x 29 in; plate-2.pdf 19 x 29 in; plate-3.pdf 25 x 17 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18836,
+  "label": "USGS OF-97-722, Bedrock geologic map of the Weston quadrangle, Windsor, Windham, Bennington, and (1997)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1997/0722/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1997/0722/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1997/0722/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1997/0722/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 19 x 29 in; plate-2.pdf 19 x 29 in; plate-3.pdf 24 x 12 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19360,
+  "label": "USGS OF-96-32, Preliminary bedrock geologic map of the Andover quadrangle, Windsor County, Verm (1996)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1996/0032/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1996/0032/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1996/0032/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1996/0032/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 20 x 29 in; plate-2.pdf 20 x 29 in; plate-3.pdf 24 x 21 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18688,
+  "label": "USGS OF-96-719, Preliminary bedrock geologic map of the Vermont part of the 7.5 X 15 minute Moun (1996)",
+  "url": "https://pubs.usgs.gov/of/1996/719/pdf/OFR-96-719_text.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (OFR-96-719_text.pdf 8 x 11 in, 38 pages). 1:24,000."
+ },
+ {
+  "ngmdb_id": 9989,
+  "label": "USGS I-1898-D, Geologic map of the Sherbrooke-Lewiston area, Maine, New Hampshire, and Vermont, (1995)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/1898d/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/1898d/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/1898d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 57 x 42 in; plate-2.pdf 48 x 31 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 19306,
+  "label": "USGS OF-94-410, Preliminary bedrock geologic map of parts of the Lower Waterford, Concord, Littl (1994)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1994/0410/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1994/0410/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1994/0410/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1994/0410/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 29 x 33 in; plate-2.pdf 29 x 32 in; plate-3.pdf 31 x 25 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 22181,
+  "label": "USGS Bulletin 1955, Geology, geochemistry, and mineral resource assessment of the Big Branch and Per (1992)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1955/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1955/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1955/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1955/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1955/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 30 x 24 in; plate-2.pdf 15 x 24 in; plate-3.pdf 15 x 24 in; plate-4.pdf 24 x 30 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4677,
+  "label": "USGS PP 1016, Petrology, structure, and genesis of the asbestos-bearing ultramafic rocks of th (1978)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1016/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/1016/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/1016/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/1016/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/1016/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/1016/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 29 x 22 in; plate-2.pdf 30 x 24 in; plate-3.pdf 47 x 37 in; plate-4.pdf 43 x 26 in; plate-5.pdf 41 x 19 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 20823,
+  "label": "USGS Bulletin 1122-B, Bedrock geology and asbestos deposits of the upper Missisquoi Valley and vicinit (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1122b/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1122b/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1122b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 25 x 36 in; plate-2.pdf 14 x 10 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4341,
+  "label": "USGS PP 345, Petrology and geochemistry of selected talc-bearing ultramafic rocks and adjacen (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0345/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0345/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0345/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0345/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0345/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0345/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0345/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0345/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 10 x 12 in; plate-2.pdf 10 x 14 in; plate-3.pdf 21 x 26 in; plate-4.pdf 20 x 26 in; plate-5.pdf 17 x 35 in; plate-6.pdf 18 x 34 in; plate-7.pdf 17 x 15 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2520,
+  "label": "USGS MF-11, Geology of the talc deposits, Sterling Pond area, Stowe, Vermont (1953)",
+  "url": "https://pubs.usgs.gov/mf/0011/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 42 x 30 in). 1:2,400."
+ },
+ {
+  "ngmdb_id": 2985,
+  "label": "USGS MF-8, Geologic map of the Rousseau talc prospect, Cambridge, Vermont (1952)",
+  "url": "https://pubs.usgs.gov/mf/0008/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Vermont, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 26 x 26 in). 1:1,200."
+ },
+ {
+  "ngmdb_id": 117075,
+  "label": "USGS SIM-3522, Bedrock geologic map of the Woodstock quadrangle, Grafton County, New Hampshire (2024)",
+  "url": "https://pubs.usgs.gov/sim/3522/sim3522_sheet.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3522/sim3522_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Hampshire, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (sim3522_sheet.pdf 38 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 99278,
+  "label": "USGS OF-2013-1027, Bedrock geologic and joint trend map of the Pinardville quadrangle, Hillsborough (2013)",
+  "url": "https://pubs.usgs.gov/of/2013/1027/pdf/ofr2013-1027.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Hampshire, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (ofr2013-1027.pdf 47 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 42918,
+  "label": "USGS OF-73-148, Surficial geologic map and distribution of surficial materials, Nashua North qua (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1973/0148/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1973/0148/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1973/0148/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1973/0148/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Hampshire, newest first (2026-12-22). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 23 x 27 in; plate-2.pdf 22 x 27 in; plate-3.pdf 14 x 68 in; plate-4.pdf 27 x 21 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24901,
+  "label": "USGS WSP 1695, Geology and ground-water resources of southeastern New Hampshire (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1695/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1695/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1695/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1695/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1695/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1695/plate-6.pdf",
+   "https://pubs.usgs.gov/wsp/1695/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1695/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Hampshire, newest first (2026-12-22). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 32 x 28 in; plate-2.pdf 24 x 30 in; plate-3.pdf 17 x 16 in; plate-4.pdf 16 x 15 in; plate-5.pdf 14 x 19 in; plate-6.pdf 20 x 20 in; plate-7.pdf 13 x 16 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 10110,
+  "label": "USGS I-2058, Geologic map of the Kennebago Lake quadrangle, Franklin County, Maine (1991)",
+  "url": "https://pubs.usgs.gov/imap/2058/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2058/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 34 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 9885,
+  "label": "USGS I-1692, Geologic map of western interior Maine (1988)",
+  "url": "https://pubs.usgs.gov/imap/1692/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 39 x 32 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 75683,
+  "label": "USGS OF-83-4, Surficial geology map of the Great Heath, Washington County, Maine (1983)",
+  "url": "https://pubs.usgs.gov/of/1983/0004/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1983/0004/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 36 x 27 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 8801,
+  "label": "USGS OF-73-28, Geology of the Kennebago Lake quadrangle, Maine (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1973/0028/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1973/0028/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1973/0028/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1973/0028/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 18 x 26 in; plate-2.pdf 16 x 28 in; plate-3.pdf 38 x 12 in; plate-4.pdf 18 x 26 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 8265,
+  "label": "USGS OF-68-184, Geologic maps, structure sections, and fence diagrams of Rangeley and Phillips q (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1968/0184/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1968/0184/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1968/0184/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1968/0184/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1968/0184/plate-5.pdf",
+   "https://pubs.usgs.gov/of/1968/0184/plate-6.pdf",
+   "https://pubs.usgs.gov/of/1968/0184/plate-7.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 27 x 22 in; plate-2.pdf 27 x 22 in; plate-3.pdf 17 x 36 in; plate-4.pdf 28 x 21 in; plate-5.pdf 24 x 11 in; plate-6.pdf 29 x 23 in; plate-7.pdf 24 x 27 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4562,
+  "label": "USGS PP 524-I, Bedrock geology of the Shin Pond and Stacyville quadrangles, Penobscot County, M (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0524i/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0524i/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0524i/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0524i/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 14 x 22 in; plate-2.pdf 14 x 22 in; plate-3.pdf 20 x 29 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4565,
+  "label": "USGS PP 527, Geological-geophysical investigations of bedrock in the Island Falls quadrangle, (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0527/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0527/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0527/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 25 x 23 in; plate-2.pdf 28 x 21 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20992,
+  "label": "USGS Bulletin 1201-E, Bedrock geology of the Grand Lake area, Aroostook, Hancock, Penobscot, and Washi (1965)",
+  "url": "https://pubs.usgs.gov/bul/1201e/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1201e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 23 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 20996,
+  "label": "USGS Bulletin 1206, Geology of the Bridgewater quadrangle, Aroostook County, Maine with a section on (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1206/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1206/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1206/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1206/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 22 x 30 in; plate-2.pdf 19 x 22 in; plate-3.pdf 18 x 22 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2701,
+  "label": "USGS MF-282, Reconnaissance bedrock geology of the Wabassus Lake quadrangle, Washington Count (1964)",
+  "url": "https://pubs.usgs.gov/mf/0282/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 29 x 24 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2676,
+  "label": "USGS MF-259, Preliminary geologic map of the Phillips quadrangle, Maine (1963)",
+  "url": "https://pubs.usgs.gov/mf/0259/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 44 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4360,
+  "label": "USGS PP 362, Geology and manganese deposits of the Maple and Hovey Mountains area, Aroostook  (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0362/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0362/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0362/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0362/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0362/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0362/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0362/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0362/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0362/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 24 x 21 in; plate-2.pdf 53 x 42 in; plate-3.pdf 32 x 12 in; plate-4.pdf 18 x 12 in; plate-5.pdf 38 x 32 in; plate-6.pdf 18 x 28 in; plate-7.pdf 26 x 13 in; plate-8.pdf 30 x 17 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 2395,
+  "label": "USGS Folio 192, Eastport folio, Maine (1914)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/192/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/192/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/192/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 24 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2360,
+  "label": "USGS Folio 158, Rockland folio, Maine (1908)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/158/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/158/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/158/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2351,
+  "label": "USGS Folio 149, Penobscot Bay folio, Maine (1907)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/149/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/149/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/149/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
  }
 ]

@@ -3137,3 +3137,46 @@ Proposed order, Blake's to choose: (1) the printed coordinates asked before a fa
 (2) no line without both its letters; (3) a section's line only on the map its caption or its
 own plate has it on; (4) the thin line SURFACE as the ground; then as in FAILED_SECTIONS.md. (1)
 and (3) also serve the sections with no line. Not built.
+
+### 2026-12-22 (evening): the north edge run, all 59 maps of New York, Vermont, New Hampshire and Maine
+
+Blake: "lets keep moving across the north edge", and later "Let's not start
+Pennsylvania in this group". On the Mac, the pipeline as at 4900117, nothing
+changed. Only USGS maps with a listed plate; the state surveys' licences are
+not checked.
+
+| | Maps | Records | Pass | Review | Fail | No line |
+|---|---|---|---|---|---|---|
+| New York (`states/NY.md`) | 16 | 40 | 3 | 10 | 10 | 17 |
+| Vermont (`states/VT.md`) | 24 | 84 | 9 | 10 | 40 | 25 |
+| New Hampshire (`states/NH.md`) | 4 | 21 | 2 | 0 | 4 | 15 |
+| Maine (`states/ME.md`) | 15 | 49 | 3 | 16 | 27 | 3 |
+| **All four** | **59** | **194** | **17** | **36** | **81** | **60** |
+
+- **Rock coloured above the ground** is the first cause of 25 of the 81 fails, 24 in Vermont
+  and one in New Hampshire: the ground is a thin line through the colour,
+  lettered SURFACE on many. The new maps coloured only up to the ground pass.
+- **Sections at a scale of their own**: ten of New York's 17 with no line and
+  eleven of New Hampshire's 15, all with the line known.
+- **Detail plans with no latitude or longitude**: 20 of Vermont's records.
+- **Maps on the wrong rectangle**: six of New York's ten fails, their
+  coordinates printed.
+- **Maine's folios**: six of eleven strips read are pieces of map or margin, and
+  four drawn ones were missed whole. New York City's Harlem sheet has seven strips
+  and gave none: no map face found.
+- **Six maps gave no section**: three have none on the files listed
+  (SIR-2022-5069, OF-96-719, I-1898-E), one has block diagrams (MF-11), two have
+  sections that were missed (GF-83, PP 376).
+- **Seen in passing**: where a section was laid end for end (252 placed ones),
+  the check plot draws its units the way the drawing runs and its surface the
+  way the line runs, so the two are mirrored. What is published turns line and
+  surface together and is right.
+- The causes of the fails and missing lines of New York and of Vermont's first
+  fifteen maps are in `FAILED_SECTIONS.md` and `NO_LINES.md`; those of the 28
+  maps after them are only in the state pages, from one look at each.
+- Every USGS map there with a listed plate is in, but for three older editions.
+- Cost: 191 files, 2.2 GB, 5.0 hours, 11,772 vision readings (about $188 at the
+  API's price). The database now has 2,538 records on 779 maps.
+
+Not fixed, by the rule that a state is run whole first. Pennsylvania (35 maps)
+is next in line and waits for Blake.

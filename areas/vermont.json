@@ -1,0 +1,12 @@
+{
+  "slug": "vermont",
+  "name": "Vermont, the whole state",
+  "state": "VT",
+  "bbox": [
+    -73.5,
+    42.6908,
+    -70.0,
+    46.0
+  ],
+  "notes": "Every map the census files under Vermont with a cross section (132 on 2026-12-22), put into the pipeline's database by `tools/state.py area VT` from census.db. Not a held-out set: maps are added in the order of census/VT.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighbouring states' maps too, and is not how this area is filled."
+}

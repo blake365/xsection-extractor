@@ -1,0 +1,12 @@
+{
+  "slug": "maine",
+  "name": "Maine, the whole state",
+  "state": "ME",
+  "bbox": [
+    -71.3272,
+    42.9728,
+    -66.875,
+    47.0
+  ],
+  "notes": "Every map the census files under Maine with a cross section (118 on 2026-12-22), put into the pipeline's database by `tools/state.py area ME` from census.db. Not a held-out set: maps are added in the order of census/ME.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighbouring states' maps too, and is not how this area is filled."
+}
