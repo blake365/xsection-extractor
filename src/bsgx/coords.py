@@ -248,7 +248,7 @@ def _trusted(f: dict, guessed: bool, bounds: dict, hold) -> bool:
         for v, lo, hi in ((lon, bounds["west"], bounds["east"]), (lat, bounds["south"], bounds["north"])):
             if not lo - max(0.25, (hi - lo) / 2) <= v <= hi + max(0.25, (hi - lo) / 2):
                 return False
-    if not _shows_scale(f):
+    if not shows_scale(f):
         return not guessed and f["worth"] >= 3.6
     if guessed:
         return f["n"] >= (4 if len(f["lons"]) > 1 and len(f["lats"]) > 1 else 5)
@@ -261,7 +261,7 @@ def _index_maps(f: dict) -> bool:
     map of a far smaller scale, one of each at one scale (Bulletin 1030-I's
     plates 19 and 21: 42° and 108° among 41°, 43°, 107° and 109°, a degree
     every 210 points)."""
-    if _shows_scale(f):
+    if shows_scale(f):
         return False
     used, at = f["obs"][f["use"]], f["at"]
     x0 = float(used[used[:, 3] == 0][:, 0].mean())
@@ -289,7 +289,7 @@ def fit(obs: list[tuple], bounds: dict, scale: int, printed: list | tuple = (), 
     found: list[tuple] = []
     for s in dict.fromkeys(known + [float(v) for v in GUESSED_SCALES]):
         guessed = s not in known
-        if guessed and any(f["worth"] >= 0.6 * total and _shows_scale(f) for _, f in found):
+        if guessed and any(f["worth"] >= 0.6 * total and shows_scale(f) for _, f in found):
             break       # most of the labels are explained and show the scale: no other is looked at
         f = _fit(obs, [_weight(o, bounds, s) for o in obs], s, hold, SCALE_MOST_GUESSED if guessed else SCALE_MOST)
         if f and _trusted(f, guessed, bounds, hold) and not _index_maps(f):
@@ -297,17 +297,17 @@ def fit(obs: list[tuple], bounds: dict, scale: int, printed: list | tuple = (), 
     if not found:
         return None
     best = max(found, key=lambda t: t[0])[1]
-    if not _shows_scale(best):
+    if not shows_scale(best):
         # A cross fits any scale. A fit that takes in the cross and two labels
         # more says which it is, wherever the line lies (PP 205's plate 2, at
         # 1:62,500 in a paper at 1:250,000).
         more = [(score, f) for score, f in found
-                if _shows_scale(f) and f["use"][best["use"]].all() and f["worth"] >= best["worth"] + 1.5]
+                if shows_scale(f) and f["use"][best["use"]].all() and f["worth"] >= best["worth"] + 1.5]
         best = max(more, key=lambda t: t[0])[1] if more else best
     return best
 
 
-def _shows_scale(f: dict) -> bool:
+def shows_scale(f: dict) -> bool:
     """Whether a fit's labels say what scale the plate is at."""
     return len(f["lons"]) > 1 or len(f["lats"]) > 1
 

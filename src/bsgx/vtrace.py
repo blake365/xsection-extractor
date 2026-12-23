@@ -1356,7 +1356,7 @@ def bent_line(page: pymupdf.Page, key: str, letter: str, partner: str | None, le
 
 def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: float | None,
                  exclude: list[pymupdf.Rect] | None = None, partner: str | None = None,
-                 closer: tuple | None = None) -> tuple[list, dict] | None:
+                 closer: tuple | None = None, one_letter: bool = True) -> tuple[list, dict] | None:
     """The section line for `letter` on a plate: (points, evidence) or None.
 
     Pairs the model's unprimed and primed labels for the letter (outside any
@@ -1369,7 +1369,9 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
     line that stops short is something else. With no X/X′ pair to give a
     line, two letters read alike (the prime missed) the section's length
     apart are its ends (`same_prime` in the evidence; the direction is the
-    ground's to pick)."""
+    ground's to pick). With one letter read and `one_letter`, the line of the
+    section's length leaving it (`anchored` in the evidence): one letter is
+    weak evidence, and check.py asks for the other (`far_letter`)."""
     labs, un, pr = _map_letters(page, key, letter, partner, exclude, closer)
 
     def apart(u, p):
@@ -1461,7 +1463,7 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
             return hit
     if best:
         best = with_ratio(best)
-    if best is None and expected_len_pt and expected_len_pt >= 3 * IN and len(labs) == 1:
+    if best is None and one_letter and expected_len_pt and expected_len_pt >= 3 * IN and len(labs) == 1:
         # One end label: the line of the section's length leaving it, refined
         # at full resolution between the coarse ends.
         lb = labs[0]
@@ -1628,6 +1630,33 @@ def _over_a_drawing(a: tuple, b: tuple, frames: list[pymupdf.Rect]) -> pymupdf.R
                     all(f.y0 - 1.0 * IN <= y <= f.y1 for y in (p[1], q[1])):
                 return f
     return None
+
+
+def far_letter(page: pymupdf.Page, pts: list, anchor: tuple, letter: str, partner: str | None) -> dict | None:
+    """The other letter of a line found from one (`vision_trace`'s
+    `anchored`), read close up at its far end, as printed and turned level
+    with it: the letter's name, on the line or its run past the end."""
+    a, b = (pts[0], pts[-1]) if math.dist(pts[0], anchor) <= math.dist(pts[-1], anchor) else (pts[-1], pts[0])
+    p0, p1 = np.asarray(a, float), np.asarray(b, float)
+    u = (p1 - p0) / max(float(np.hypot(*(p1 - p0))), 1e-9)
+    level = math.degrees(math.atan2(u[1], u[0]))
+    for how, tag in ((None, "window letters"), (level, "window letters level")):
+        for lb in letters_close(page, tuple(p1), 0.75, prompt=CLOSE_TURNED_PROMPT, tag=tag, level_deg=how):
+            v = np.array([lb["x"], lb["y"]]) - p1
+            if lb["letter"] == (partner or letter) and abs(float(u[0] * v[1] - u[1] * v[0])) <= CLOSE_OFF_IN * IN and \
+                    -0.25 * IN <= float(u @ v) <= CLOSE_BEYOND_IN * IN:
+                return lb
+    return None
+
+
+def letter_pairs(page: pymupdf.Page, key: str, letter: str, partner: str | None,
+                 exclude: list[pymupdf.Rect] | None) -> list[float]:
+    """How far apart a section's two letters stand on a plate, for every pair
+    of them the vision model read there, an inch or more, not over a drawing."""
+    _, un, pr = _map_letters(page, key, letter, partner, exclude)
+    return [d for u in un for p in pr
+            if (d := math.hypot(p["x"] - u["x"], p["y"] - u["y"])) >= IN and
+            _over_a_drawing((u["x"], u["y"]), (p["x"], p["y"]), exclude or []) is None]
 
 
 def close_letter_line(page: pymupdf.Page, key: str, letter: str, partner: str | None, length_pt: float,

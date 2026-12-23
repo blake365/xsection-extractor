@@ -44,7 +44,7 @@ from . import linefind  # noqa: E402
 from . import caches, classify, coords, geology, mapmatch, namecheck, placed, review  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
-                     close_letter_line, vision_trace, REREAD)
+                     close_letter_line, far_letter, letter_pairs, vision_trace, REREAD)
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
                     section_strokes, vision_faults)
@@ -1111,11 +1111,15 @@ def _unplaceable(conn: sqlite3.Connection, ngmdb_id: int, m, plates_tried: list[
 # line laid by its length passed once and was a review three times in 61, and
 # a line between OCR letters failed 31 times in 31; the fails were sections
 # with a wrong line, where "no line" is the truth and tells a reviewer so.
+# From one letter read by the vision model, a line of the section's length
+# was wrong for 71 of 153 sections, along the map's own edge for 23 of them;
+# from both letters for about 49 of 800 (2026-12-22).
 WEAK_LINES = {"line_length": "the one straight line of its length on the map",
               "line_window": "a straight line of its length that stops at both ends",
               "margin_letters": "a line from its one letter read to a margin letter",
               "labels": "a straight line between two letters read by OCR",
               "clef_line": "the straight line of its length the decision model took for its line",
+              "one_letter": "a line of its length from the one letter of it read",
               "bent_letter": "a line bent at its drawing's bend marks from one letter read"}
 WEAK_LINE_R = 0.9     # a review on such a line needs this shape match where it fits best
 OTHER_SCALE_LENGTH = 0.15   # on a plate placed at another scale, a line this far off the section's length is not taken ...
@@ -1132,8 +1136,114 @@ def _vision_method(ev: dict) -> str:
 
 def _drop_windows(s: dict) -> None:
     """The window search's working keys, not for a record (its tries are, as `window_lines`)."""
-    for k in ("_windows", "_windows_only", "_whys"):
+    for k in ("_windows", "_windows_only", "_whys", "_one_letter", "letter_ratio"):
         s.pop(k, None)
+
+
+SAME_RATIO = 0.04      # sections of one sheet whose letters stand this near one share of their widths apart are at one scale
+OWN_SCALE_LEAST = 3     # this many of them say so without the heights'
+
+
+def _letter_scales(plates: list, found: list, no_maps: set, map_scale: int, log) -> None:
+    """The scale sections are drawn at where it is not their map's, from how
+    far apart their letters stand on it (`s["letter_ratio"]`: by plate, that
+    distance over the drawing's width).
+
+    A sheet's sections are drawn at one scale, so their letters stand at one
+    share of their widths apart: PP 486-H's five wells sections at a fifth, WSP
+    1410's thirteen at half. Three or more at one share, and more than stand
+    their own widths apart, say so. So does one section whose share makes it
+    drawn true, its heights unexaggerated (PP 495-C's 0.37 and 0.18, heights
+    2.6 and 5.3 times the map's). Not where a scale is printed for them."""
+    maps = [p for p in plates if id(p) not in no_maps and p.prof["kind"] != "vector" and not p.rotation]
+    for sheet in dict.fromkeys(id(p.parent if p.rotation else p) for p, _ in found):
+        secs = [(p, s) for p, s in found if id(p.parent if p.rotation else p) == sheet and s.get("label") not in (None, "?")
+                and not s.get("printed_scale") and s.get("axis") and s.get("extent_x_pt")]
+        for cand in maps if secs else []:
+            shares: list[tuple] = []        # (section, letters' distance over its width)
+            for _, s in secs:
+                width = s.get("line_span_pt") or (s["extent_x_pt"][1] - s["extent_x_pt"][0])
+                for d in letter_pairs(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", s["label"],
+                                      s.get("line_to"), printed_frames(found, cand)):
+                    shares.append((s, d / width))
+
+            def at(k):
+                return {id(s): s for s, v in shares if abs(v / k - 1) <= SAME_RATIO}
+            own = at(1.0)
+            best = max((k for _, k in shares if abs(k - 1) > 0.1 and 0.02 <= k <= 20), key=lambda k: len(at(k)), default=None)
+            if best and len(at(best)) >= OWN_SCALE_LEAST and len(at(best)) > len(own):
+                ks = [v for _, v in shares if abs(v / best - 1) <= SAME_RATIO]
+                k = float(np.median(ks))
+                log(f"  the letters of {', '.join(sorted(s['label'] for s in at(best).values()))} stand {k:.2f} of their "
+                    f"drawings' widths apart on {cand.name}: drawn at 1:{map_scale * k:,.0f} there where the map is at "
+                    f"1:{map_scale:,}")
+                for _, s in secs:       # the sheet's others too: a bent line's letters stand nearer
+                    if id(s) not in own:
+                        s.setdefault("letter_ratio", {})[id(cand)] = k
+            for s, v in shares:
+                if id(s) in own or id(cand) in s.get("letter_ratio", {}) or not 0.02 <= v <= 20 or abs(v - 1) <= 0.1:
+                    continue
+                per_pt = abs(axis_from_dict(s["axis"]).ft_per_pt)
+                true = map_scale / IN / 12.0 / per_pt if per_pt else 0      # how much its heights are exaggerated at the map's scale
+                if true and abs(true * v - 1) <= SAME_RATIO:
+                    log(f"  {s['label']}: its letters stand {v:.2f} of its drawing's width apart on {cand.name}, which "
+                        f"makes it drawn true: at 1:{map_scale * v:,.0f} there where the map is at 1:{map_scale:,}")
+                    s.setdefault("letter_ratio", {})[id(cand)] = v
+
+
+def no_maps_of(plates: list, placed_map: dict | None) -> set:
+    """The plates the decision model calls no map, but for one a reviewer placed."""
+    return {id(o) for o in plates if _no_map(o) and not (placed_map and placed_map["plate"] == o.name)}
+
+
+def _found_line(cand: "Plate", hit: tuple, letter: str, partner: str | None, log) -> tuple:
+    """A line the vision tracer found, as a trace. One found from a single
+    letter has the other looked for close up at its far end: read there, it
+    is a line between its letters; if not, a weak one (WEAK_LINES)."""
+    ev = hit[1]
+    pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
+    if not ev.get("anchored"):
+        return cand, pts, _vision_method(ev), ev
+    far = far_letter(cand.page, pts, tuple(ev["labels"][0]), letter, partner)
+    if not far:
+        return cand, pts, "one_letter", ev
+    log(f"  {letter}: a line of its length from its one letter read on {cand.name}; the other read close up at its far end")
+    ev["read_close"] = [round(far["x"], 1), round(far["y"], 1)]
+    ev["directed"] = bool(partner) or far["prime"] != (ev["anchored"] == "prime")
+    return cand, pts, "vision_close_letter", ev
+
+
+STRAIGHT_BETTER_R = 0.01
+
+
+def _follows_other_ink(pts: list, tmethod: str, ev: dict | None, length_pt: float, s: dict) -> bool:
+    """Whether a line followed through bends between a section's letters may be
+    other ink: its drawing marks no bend, and the letters stand as far apart
+    as the section is long, as they do only on a straight line (a letter
+    stands at its line's end or a little past it). Of 89 such lines 27 had
+    followed something else; the ground tells which (PP 349-B's A: r 0.76 as
+    followed, 0.89 straight; PP 416's O: 0.96 and 0.49)."""
+    labels = (ev or {}).get("labels") or []
+    if len(pts) <= 2 or s.get("bends") or len(labels) != 2 or not length_pt or \
+            not tmethod.startswith(("vision_labels", "vision_same_labels")):
+        return False
+    return 0.95 <= math.dist(*labels) / length_pt <= 1.08
+
+
+def _scale_by_coordinates(pl: "Plate", bounds: dict, scale: int) -> int | None:
+    """The scale a plate's printed latitudes and longitudes put it at, where
+    they show one (PP 349-D's plate 3 prints two scales, its own 1:24,000 and
+    another map's)."""
+    f = coords.fit(coords.readings(pl.words, bounds), bounds, scale, printed_scales(pl), pl.scale)
+    return int(f["scale"]) if f and not f["own"] and coords.shows_scale(f) else None
+
+
+def _between_letters(tmethod: str, ev: dict | None) -> bool:
+    """Whether a line runs between both the section's letters, as far apart as the section is long."""
+    if tmethod.split("+")[0] not in ("vision_labels", "vision_letters", "vision_close_letter", "bent_letters"):
+        return False
+    r = (ev or {}).get("length_vs_section")
+    return r is None or 0.93 <= r <= 1.1
 
 
 def _window_line(s: dict, printed: list, Lp_of, found: list, barred: frozenset, letter: str, log) -> tuple | None:
@@ -2562,6 +2672,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
     faces: dict[int, dict | None] = {}
     margins: dict[int, dict] = {}     # margin letters read per plate (_margin_trace)
     faceless: set[str] = set()     # plates a section's line was found on, with no map face round it
+    _letter_scales(plates, found, no_maps_of(plates, placed_map), m["scale"], log)
     # Each section, and with it the plates its line is not to be looked for on
     # again: a line found on another plate with no map face around it sends the
     # section back here to look elsewhere.
@@ -2570,7 +2681,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
     map_letters = sorted({t["label"] for _, t in found if t.get("label")} |
                          {t["line_to"] for _, t in found if t.get("line_to")})
     unplaced: dict[int, list] = {}     # id(section) -> lines found on plates with no map face round them
-    no_maps = {id(o) for o in plates if _no_map(o) and not (placed_map and placed_map["plate"] == o.name)}
+    no_maps = no_maps_of(plates, placed_map)
     if no_maps and found:
         log(f"lines not looked for on {len(no_maps)} plate(s) the decision model calls no map: "
             + ", ".join(f"{o.name} ({o.sorted['kind']})" for o in plates if id(o) in no_maps))
@@ -2653,15 +2764,21 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             prints, for a section whose own scale is printed (PP 349-D's
             sections at 1:48,000 have their lines on its plate 3 at 1:24,000,
             twice their length); else at the map's."""
+            k = s.get("letter_ratio", {}).get(id(cand))
+            if k:
+                return width * k
             if not s.get("printed_scale"):
                 return Lp
             if id(cand) not in plate_scales:
-                plate_scales[id(cand)] = plate_scale(cand.parent if cand.rotation else cand) or m["scale"]
+                o = cand.parent if cand.rotation else cand
+                plate_scales[id(cand)] = plate_scale(o) or _scale_by_coordinates(o, bounds, m["scale"]) or m["scale"]
             return width * sec_scale / plate_scales[id(cand)]
         # A reviewer's corrections to this drawing (review.py): a line drawn on
         # a map replaces the search for one, and the map face with it.
         fix = review.corrections(review.find(fixes, ngmdb_id, pl.sha, pl.number, review.place(s), letter, pl.member))
         placed = fix.get("line_lonlat")
+        # plates on which the line from its one letter read has been turned down
+        one_no = s.get("_one_letter", frozenset())
         if placed:
             log(f"  {letter}: line placed by a reviewer ({len(placed)} points)")
             tpl, tpts, tmethod, tscore = None, None, "reviewer", None
@@ -2713,7 +2830,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                         for cand in printed:
                             hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter,
                                                Lp_of(cand),
-                                               exclude=printed_frames(found, cand), partner=s.get("line_to"))
+                                               exclude=printed_frames(found, cand), partner=s.get("line_to"),
+                                               one_letter=False)
                             ratio = hit[1]["length_vs_section"] if hit else None
                             if ratio is not None and 0.9 <= ratio <= 1.1:
                                 log(f"  {letter}: pixel trace {r0:.2f}× the section's length; "
@@ -2733,14 +2851,23 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                     # The end letters read by a vision model, and the drawn line traced
                     # between them (vtrace.py). Within a factor of two of the section's
                     # length; the 3DEP check judges the rest.
+                    # Of several plates' lines, one between two letters before one
+                    # from a single letter, then the nearest the section's length:
+                    # PP 152 letters five sets of sections A to K on nine maps.
+                    hits = []
                     for cand in printed:
                         hit = vision_trace(cand.page, f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}", letter,
-                                           Lp_of(cand), exclude=printed_frames(found, cand), partner=s.get("line_to"))
+                                           Lp_of(cand), exclude=printed_frames(found, cand), partner=s.get("line_to"),
+                                           one_letter=id(cand) not in one_no)
                         ratio = hit[1]["length_vs_section"] if hit else None
                         if hit and (ratio is None or 0.5 <= ratio <= 2.0):
-                            pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
-                            trace = (cand, pts, _vision_method(hit[1]), hit[1])
-                            break
+                            hits.append((bool(hit[1].get("anchored")), abs(math.log(ratio)) if ratio else 0.7, len(hits),
+                                         cand, hit))
+                            if not hits[-1][0] and hits[-1][1] <= 0.03:
+                                break
+                    if hits:
+                        _, _, _, cand, hit = min(hits, key=lambda h: h[:3])
+                        trace = _found_line(cand, hit, letter, s.get("line_to"), log)
                 if not trace:
                     # One end letter read on the plate, the other read close up at the
                     # far end of a line of its length leaving it (vtrace.close_letter_line):
@@ -2788,11 +2915,11 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                         closer = (wanted, None)
                         ckey = f"{cand.sha}:p{cand.number}:k{cand.scale:.4f}"
                         hit = vision_trace(cand.page, ckey, letter, Lp_of(cand), exclude=printed_frames(found, cand),
-                                           partner=s.get("line_to"), closer=closer)
+                                           partner=s.get("line_to"), closer=closer, one_letter=id(cand) not in one_no)
                         ratio = hit[1]["length_vs_section"] if hit else None
                         if hit and (ratio is None or 0.5 <= ratio <= 2.0):
-                            pts = [list(c) for c in LineString(hit[0]).simplify(1.0).coords]
-                            trace = (cand, pts, _vision_method(hit[1]) + "+reread", hit[1])
+                            got = _found_line(cand, hit, letter, s.get("line_to"), log)
+                            trace = (*got[:2], got[2] + "+reread", got[3])
                         else:
                             hit = close_letter_line(cand.page, ckey, letter, s.get("line_to"), Lp_of(cand),
                                                     exclude=printed_frames(found, cand), log=log, closer=closer)
@@ -2904,6 +3031,16 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 unplaced.setdefault(id(s), []).append(
                     {"plate": tpl.name, "points": [[round(float(x), 1), round(float(y), 1)] for x, y in tpts],
                      "method": tmethod})
+            if not face and not placed and tpl is own and _between_letters(tmethod, tscore):
+                # Its line is there, on a plan that prints nothing to place it by:
+                # any other plate's line of that letter is another section's
+                # (nine sections of Bulletin 1010's mines, each lettered on its
+                # own plan, were laid on the Argentena map's A-A′ and C-C′).
+                why = (f"its line is on the map on its own sheet ({tpl.name}), between its letters; no coordinates read "
+                       f"there place it")
+                log(f"  {letter}: {why}; queued as needs_trace")
+                yield from untraced(pl, s, why, unplaced.get(id(s)))
+                continue
             if not face and not placed and id(tpl) not in barred:
                 # A line on a plate with no map to it: look again without that
                 # plate. Bulletin 1142-F's C found one on a sheet of columnar
@@ -2917,6 +3054,11 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 yield from untraced(pl, s, f"a line was found on {tpl.name}, which has no map face round it", unplaced.get(id(s)))
                 continue
             to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
+            k = s.get("letter_ratio", {}).get(id(tpl))
+            if k:
+                # its own scale, by its letters on the plate its line is on (_letter_scales)
+                sec_scale = round(((face.get("graticule_fit") or {}).get("scale") or m["scale"]) * k)
+                s["scale_by_letters"] = sec_scale
             # A line found from its labels can run on past the neatline to a label in
             # the margin; the section only covers the part on the map.
             quad = Polygon([face["corners_pt"][k] for k in ("tl", "tr", "br", "bl")])
@@ -2959,9 +3101,22 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         # (a reviewer's line runs from the drawing's left end to its right)
         # (and a line between two letters read alike on the map, the prime missed,
         # or one of them read close up without a prime to tell them apart)
-        undirected = not placed and (tmethod.startswith(("line_length", "line_window", "clef_line", "vision_same")) or
+        undirected = not placed and (tmethod.startswith(("line_length", "line_window", "clef_line", "one_letter",
+                                                         "vision_same")) or
                                      (tmethod.startswith("vision_close") and not (tscore or {}).get("directed")) or
                                      s.get("label_source") != "labels")
+        if not placed and _follows_other_ink(tpts, tmethod, tscore, Lp_of(tpl), s):
+            def fit_r(pts):
+                xy = np.array(pts, dtype=float)
+                cum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(xy, axis=0).T))])
+                at_lon, at_lat, _ = to_nad83(*to_ll(np.interp(t * cum[-1], cum, xy[:, 0]), np.interp(t * cum[-1], cum, xy[:, 1])), epsg)
+                far, z = float(_cumdist_m(at_lon, at_lat)[-1]), sample_ft(c, at_lon, at_lat)
+                return max(compare(t, h, z, far)["corr_at_best_offset"] for h in ([drawn_ft, drawn_ft[::-1]] if undirected else [drawn_ft]))
+            bent_r, straight_r = fit_r(tpts), fit_r([tpts[0], tpts[-1]])
+            if straight_r > bent_r + STRAIGHT_BETTER_R:
+                log(f"  {letter}: its letters are the section's length apart and its drawing marks no bend; straight between "
+                    f"the ends of the line followed it fits the ground at r {straight_r:.3f}, as followed {bent_r:.3f}: taken straight")
+                tpts, tmethod = [list(tpts[0]), list(tpts[-1])], f"{tmethod}+straight_by_dem"
         part = None
         while True:
             if placed:
@@ -3019,10 +3174,12 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             # read at that scale, the section is drawn true, its line its
             # length and its heights unexaggerated (OF-70-128's A at 1:48,000);
             # a scale that makes it squashed is wrong (PP 349-D's V at 1:24,000,
-            # exaggerated 0.5 times).
+            # exaggerated 0.5 times). Or where the line runs between its two
+            # letters: then the drawing is as long as its line on that plate, and
+            # so at its scale (Bulletin 1111-G's A, exaggerated 3.3 times as it says).
             at_other, ve_other = ratio * other / sec_scale, (other / IN / 12.0) / ax.ft_per_pt
             if not s.get("printed_scale") and abs(at_other - 1) <= OTHER_SCALE_LENGTH and \
-                    abs(ve_other - 1) <= OTHER_SCALE_VE:
+                    (abs(ve_other - 1) <= OTHER_SCALE_VE or _between_letters(tmethod, tscore)):
                 log(f"  {letter}: drawn at its line's plate's 1:{other:,}, not the map's 1:{m['scale']:,} "
                     f"(its line {1 / at_other:.2f} times its length, exaggerated {ve_other:.2f} times there)")
                 sec_scale, ratio = other, at_other
@@ -3100,6 +3257,13 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 # back to the line the other methods found, judged as before
                 log(f"  {letter}: {why}; the line found before it is checked instead")
                 s["bends_tried"], s["bends"] = s["bends"], []
+                queue.insert(0, (pl, s, barred))
+                continue
+            if tmethod.startswith("one_letter"):
+                # the other methods and plates, without that line
+                log(f"  {letter}: {why}; its line is looked for further")
+                s["_one_letter"] = one_no | {id(tpl)}
+                s.setdefault("_whys", []).append(why)
                 queue.insert(0, (pl, s, barred))
                 continue
             if _try_next_window(s, tmethod, why, metrics):
