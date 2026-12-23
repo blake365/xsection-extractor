@@ -92,7 +92,7 @@ found.
 | Map | Files | What happened |
 |---|---|---|
 | SIM-3528 (2024), Scoggins Dam, Henry Hagg Lake and Scoggins Valley, 1:12,000 | 4 | All four fail, the sections' tops 100 to 700 ft under the ground and 130 to 800 m along. The sections (sheet 4) are of the Option 3 dam site, and their lines are on sheet 3, a detail map of the site; sheet 3 was fitted to the publication's 1:12,000 bounds by its edges and the sections read at 1:12,000. 99% of each named. |
-| OF-2009-1172 (2009), Carlton quadrangle, 1:24,000 | 1 | A fails at the end of the search (r 0.50), on a line between letters the vision model read. The section is drawn at true scale (VE 1.0) to 6,000 ft deep, so its surface has 1,000 ft of relief in 16 km. |
+| OF-2009-1172 (2009), Carlton quadrangle, 1:24,000 | 1 | A fails at the end of the search (r 0.50), on a line between letters the vision model read. The section is drawn at true scale (VE 1.0) to 6,000 ft deep, so its surface has 1,000 ft of relief in 16 km. *2026-12-22: the profile is drawn twice as tall as its own axis says (r 0.995 along the printed line) (`FAILED_SECTIONS.md`).* |
 | OF-2009-1186 (2009), Buxton quadrangle, 1:24,000 | 1 | **A and B pass** (r 0.994 and 0.996), lines read as strokes, all or nearly all named. |
 | SIM-2832 (2008), Mount Mazama and Crater Lake caldera, 1:24,000 | 4 | **Stopped at 45 minutes; nothing recorded.** Four sheets, 208 MB, the largest 57 x 45 in. The log holds only the stop line, so what the check was doing is not known. *2026-12-16: it was in MuPDF's colour management, on its first render; drawn without it (`"colour_management": "off"` in `sources/sheets.json`) the check ends in 4 minutes and finds no section. Rightly: sheet 4, which NGMDB lists as cross sections, is eleven panoramas of the caldera walls drawn from photographs (A to K, located on an index map), not sections along lines.* |
 | SIM-3017 (2008), Camas quadrangle, 1:24,000 | 1 | **A and B pass** (r 0.990 and 0.999), 99% named. |
@@ -114,8 +114,8 @@ units read. 4 pass and 11 are reviews of 27 sections.
 | Map | Files | What happened |
 |---|---|---|
 | OF-98-493 (1999), Little Black Canyon quadrangle, 1:24,000 | 1 | A is a review: placed (r 0.995), 85 ft above the ground; 26% named from four units read. |
-| OF-99-138 (1999), Shumway Reservoir quadrangle, 1:24,000 | 1 | E is a review: the one straight line of its length, confirmed by the ground (r 0.982), 6% named. A fails on low relief (r 0.74), a blank rectangle in it. One unit read. |
-| OF-98-105 (1998), Stemler Ridge quadrangle, 1:24,000 | 1 | A and B fail 470 and 790 m along, on lines between letters the vision model read; B's top 1,000 ft under the ground. None named. |
+| OF-99-138 (1999), Shumway Reservoir quadrangle, 1:24,000 | 1 | E is a review: the one straight line of its length, confirmed by the ground (r 0.982), 6% named. A fails on low relief (r 0.74), a blank rectangle in it. One unit read. *2026-12-22: the scan is tilted, and A's heights were read off one axis only (`FAILED_SECTIONS.md`).* |
+| OF-98-105 (1998), Stemler Ridge quadrangle, 1:24,000 | 1 | A and B fail 470 and 790 m along, on lines between letters the vision model read; B's top 1,000 ft under the ground. None named. *2026-12-22: B's printed axis is itself 1,000 ft low: it has Grasshopper Flat near 3,050 ft, where the map prints 4,261 (`FAILED_SECTIONS.md`).* |
 | OF-98-208 (1998), Frederick Butte volcanic center, 1:40,000 | 1 | Nothing found, at the normal size or twice it. |
 | OF-98-494 (1998), Alder Creek quadrangle, 1:24,000 | 1 | A has no line: the one straight line of its length did not fit the ground (r 0.56). |
 | OF-97-481 (1997), Westfall Butte quadrangle, 1:24,000 | 1 | A and B have no line: no map face found. |

@@ -98,7 +98,7 @@ drawings coloured and named from the legend's text.
 
 | Map | Files | What happened |
 |---|---|---|
-| SIM-3035 (2008), Fredonia 30′ × 60′, 1:100,000 | 1 | **A passes** (r 0.997, 190 m along). B fails 680 m along, its top flat across a canyon the ground has. |
+| SIM-3035 (2008), Fredonia 30′ × 60′, 1:100,000 | 1 | **A passes** (r 0.997, 190 m along). B fails 680 m along, its top flat across a canyon the ground has. *2026-12-22: B's printed line bends at Sunshine Ridge; ours runs along Hack Canyon, 100 pt south of it (`FAILED_SECTIONS.md`).* |
 | SIM-2977 (2007), Cameron 30′ × 60′, 1:100,000 | 1 | **A, B and C pass** (r 0.998 to 1.000, RMSE 25 to 46 ft). |
 | SIM-2895 (2006), Valle 30′ × 60′, 1:100,000 | 1 | **A passes** (r 0.991). C a review (r 0.774 on low relief); B fails at the end of the search. All named. |
 | SIM-2900 (2006), Peach Springs 30′ × 60′, 1:100,000 | 1 | **A and B pass** (r 0.984, 0.982) through the canyons. C a review (r 0.970). |
@@ -125,7 +125,7 @@ colours against names.
 | I-2541 (1997), Chiricahua National Monument, volcanic geology, 1:24,000 | 1 | A placed (r 0.994) on a bent line and a review: Trcm in Tr's colour on 44%. |
 | OF-96-6 (1996), Silver Bell and West Silver Bell Mountains, 1:24,000 | 1 | A a review (r 0.979), 150 ft above; grey. B has no line (r 0.86 at 590 m along). |
 | GQ-1718 (1994), Centennial Wash quadrangle, 1:24,000 | 1 | **A, B and C placed (r 0.992 to 0.996, RMSE 34 to 46 ft), 94 to 97% named**, and reviews for colours against names on 17 to 39%. |
-| OF-93-590-A (1993), Chiricahua National Monument, 1:24,000 | 1 | B a review (r 0.985), 65% named; A fails 270 m along. White line drawings. |
+| OF-93-590-A (1993), Chiricahua National Monument, 1:24,000 | 1 | B a review (r 0.985), 65% named; A fails 270 m along. White line drawings. *2026-12-22: A's printed line bends three times over Sugarloaf Mountain; on it r is 0.99 (`FAILED_SECTIONS.md`).* |
 
 ## Batch 5: 1988 to 1992
 
@@ -160,7 +160,7 @@ lower Colorado and Gila, with many plates; one reached the recheck's
 |---|---|---|
 | PP 486-G (1973), geohydrology of the Parker–Blythe–Cibola area, 1:125,000 | many | C has no line. |
 | PP 486-H (1973), geohydrology of the Yuma area, 1:125,000 | many | Stopped at the 45-minute limit; checked again to its end (6 minutes). A to E, G and I have no line; H fails 720 m along. |
-| OF-72-51 (1972), an Apollo 9 photo near Point of Rocks, 1:24,000 | 2 | A fails at the end of the search: a white drawing whose top is not followed. |
+| OF-72-51 (1972), an Apollo 9 photo near Point of Rocks, 1:24,000 | 2 | A fails at the end of the search: a white drawing whose top is not followed. *2026-12-22: the drawing read as A is B–B′, cut at both ends (`FAILED_SECTIONS.md`).* |
 | PP 748 (1972), Santa Rita Mountains, 1:12,000 | many | A, B, D and E placed (r 0.950 to 0.989) and reviews: **coloured drawings 0 to 46% named**, the legend not matched to them. C fails 680 m along. The same letters on a plate placed by its graticule at 1:96,000 (an index map, by the look of it) have no line, eight times too long there; G, H and I have no line. *2026-12-22: it is no index map. Plates 2 and 4 are at 1:12,000, with their latitudes and longitudes in very pale grey, not read (`NO_LINES.md`).* |
 | PP 655-D (1971), Gila River Phreatophyte Project, 1:24,000 | many | Nothing found. |
 
@@ -182,7 +182,7 @@ Bulletin of the copper country, placed but mostly reviews: 20 of 33.
 | Map | Files | What happened |
 |---|---|---|
 | WSP 1771 (1964), central Apache County, 1:125,000 | many | **A passes** (r 0.975), 100 km, 92% named. |
-| Bulletin 1103 (1963), Monument Valley area, 1:62,500 | many | A fails: its drawing a flat strip at 5,300 ft under a mesa to 8,000 (heights not read, or not a section to the land). A on another plate and B have no line. |
+| Bulletin 1103 (1963), Monument Valley area, 1:62,500 | many | A fails: its drawing a flat strip at 5,300 ft under a mesa to 8,000 (heights not read, or not a section to the land). A on another plate and B have no line. *2026-12-22: A is a section of Pipe 2, a few hundred feet long, whose line is on the plane-table map of its own plate (`FAILED_SECTIONS.md`).* |
 | Bulletin 1137 (1963), Lees Ferry area, 1:24,000 | many | **A to E placed as closely as any in the state** (r 0.993 to 1.000, RMSE 45 to 62 ft) and all reviews: **coloured drawings 8 to 27% named**, the legend's colours not matched to theirs. |
 | Bulletin 1141-E (1963), Cenozoic geology of the Mammoth area, 1:63,360 | many | Nothing found. |
 | Bulletin 1141-H (1963), Pinal Ranch quadrangle, 1:24,000 | many | **A passes** (r 0.997), all named. |
@@ -193,7 +193,7 @@ Bulletin of the copper country, placed but mostly reviews: 20 of 33.
 |---|---|---|
 | Bulletin 1177 (1963), Verde Valley and the Mogollon Rim, 1:62,500 | 2 | A fails at the end of the search, 1,147 ft above the ground: its frame holds more than the drawing (a pale block at its end). No legend read. |
 | I-352 (1962), Leupp quadrangle, 1:62,500 | 1 | **A passes** (r 0.977, RMSE 37 ft), 92% named. |
-| WSP 1576-A (1962), Hualapai Plateau, 1:125,000 | 1 | **A, B and C fail at the end of the search.** A's and C's frames hold more than one drawing, their tops jumping between them; **B's polygons are the scan itself, unsegmented**, its frame reaching down to a second drawing at −4,000 ft (8,298 ft under the ground). |
+| WSP 1576-A (1962), Hualapai Plateau, 1:125,000 | 1 | **A, B and C fail at the end of the search.** A's and C's frames hold more than one drawing, their tops jumping between them; **B's polygons are the scan itself, unsegmented**, its frame reaching down to a second drawing at −4,000 ft (8,298 ft under the ground). *2026-12-22: the map face is laid 290 pt below the map's top, over the drawings, so the ground is some 40 mm out for all three (`FAILED_SECTIONS.md`).* |
 | WSP 1576-B (1962), Red Lake area, Navajo Reservation, 1:31,680 | 1 | A placed (r 0.948, RMSE 49 ft) on a bent line and a review: a white line drawing, 46% named. |
 | WSP 1589 (1961), lower Bonita Creek area, 1:48,000 | 1 | A to D have no line on any plate. |
 
@@ -213,9 +213,9 @@ Mining districts at 1:4,800 to 1:12,200, and the first two folios.
 
 | Map | Files | What happened |
 |---|---|---|
-| Bulletin 1027-F (1955), Helvetia mining district, 1:12,200 | many | **A to E fail with their tops 554 to 1,620 ft above a flat ground**: white drawings whose heights are read too high (a mine datum, perhaps). A and B on another plate have no line. |
+| Bulletin 1027-F (1955), Helvetia mining district, 1:12,200 | many | **A to E fail with their tops 554 to 1,620 ft above a flat ground**: white drawings whose heights are read too high (a mine datum, perhaps). A and B on another plate have no line. *2026-12-22: their heights are right. The map was given the whole district's bounds, three times its width, and falls on the valley floor (`FAILED_SECTIONS.md`).* |
 | PP 256 (1953), San Manuel copper deposit, 1:4,800 | many | A to G have no line: lines of their length tried on each, none fitting (B r 0.92 at 50 m along, past what 1:4,800 lets off). |
-| Bulletin 971 (1951), Castle Dome area, 1:6,000 | many | **A to E fail**, 160 to 800 m along: drawings of bodies under a ground line the check does not follow. |
+| Bulletin 971 (1951), Castle Dome area, 1:6,000 | many | **A to E fail**, 160 to 800 m along: drawings of bodies under a ground line the check does not follow. *2026-12-22: true north is 26° right of the sheet's top and the map was laid upright; turned, D fits at r 0.87 and the others with it. B, E and F are on wrong lines too (`FAILED_SECTIONS.md`).* |
 | Folio 217 (1923), Ray | many | **S1, S3 and S4 have their shapes right (r 0.878 to 0.964) and sit 1,280 to 1,723 ft under the ground**: heights read low, as Utah's Folio 65; S1 and S4 reviews for it, S3 fails 800 m along. S2 fails, 4,406 ft under. |
 | Folio 126 (1905), Bradshaw Mountains | many | **S5 and S6 pass** (r 0.983, 0.970). S1 to S4 placed (r 0.877 to 0.984) and reviews: 32 to 70% named, or 280 to 700 m along. |
 

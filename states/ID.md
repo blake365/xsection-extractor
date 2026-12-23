@@ -68,7 +68,7 @@ counted (ten of twelve).
 |---|---|---|
 | SIM-3191 (2012), Fish Creek Reservoir, 1:24,000 | 1 | **B and C pass** (r 0.997 and 0.998). A is a review (RMSE 89 ft). Born-digital. |
 | OF-2008-1103 (2008), Almo quadrangle and City of Rocks, 1:24,000 | 1 | A, B and C are reviews (r 0.971, 0.987, 0.875; RMSE 55 to 154 ft). Born-digital, lines read as strokes; the surfaces sit 50 to 150 ft off the ground. |
-| SIR-2007-5046 (2007), Hells Canyon study area, 1:48,000 | 4 | A is a review 460 m along (r 0.95). B and C fail with surfaces 2,500 ft off; D has no line. One polygon each. Two plates each cut into a north and a south part. 40 minutes. |
+| SIR-2007-5046 (2007), Hells Canyon study area, 1:48,000 | 4 | A is a review 460 m along (r 0.95). B and C fail with surfaces 2,500 ft off; D has no line. One polygon each. Two plates each cut into a north and a south part. 40 minutes. *2026-12-22: the page is stored turned; with its line turned by 90° B fits the ground at r 0.999 (`FAILED_SECTIONS.md`).* |
 | OF-2004-1205 (2004), 1:24,000 | 3 | B fails, 2,000 ft under the ground, no polygons. Nothing else found. |
 | OF-2001-438 (2001), raster images of maps of Belt strata, 1:48,000 | 1 | A 38-page report of letter-size pages. Nothing found. |
 | OF-96-537 (1996), part of May Mountain, 1:24,000 | 1 | **A passes** (r 0.999, RMSE 40 ft) on a line laid by its length: the one time in two states that was right. |

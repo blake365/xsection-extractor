@@ -137,7 +137,7 @@ a map at the end of the search (OF-82-834, C-83).
 | C-95 (1983), Butler Valley quadrangle, 1:24,000 | 3 | A and B placed (r 0.988, 0.998) and reviews: no legend read. |
 | OF-82-1093 (1982), Old Woman Plateau quadrangle, 1:24,000 | 2 | **A passes** (r 0.999) on a line bent from its letters. |
 | OF-82-778 (1982), The Tetons quadrangle, 1:24,000 | 5 | **A to D fail with their heights 4,584 to 5,046 ft under the ground**, the shape right (r 0.90 to 0.98, 134 to 229 ft without the offset): the axis read some 5,000 ft low. No legend read. |
-| OF-82-834 (1982), Patterson Pass and Crater Island NW quadrangles, 1:24,000 | 5 | **A to E fail, all at the end of the search** (four at ±800 m), the tops in no relation to the ground: the map placed wrong by the look of it. 75 to 97% named. |
+| OF-82-834 (1982), Patterson Pass and Crater Island NW quadrangles, 1:24,000 | 5 | **A to E fail, all at the end of the search** (four at ±800 m), the tops in no relation to the ground: the map placed wrong by the look of it. 75 to 97% named. *2026-12-22: it is upside down: 41°15′ at the top was read as 41.0. Mirrored about the map's foot all five fit at r 0.999 (`FAILED_SECTIONS.md`).* |
 | OF-83-725 (1982), Tecoma and Lucin quadrangles, 1:24,000 | 2 | Nothing found. |
 | C-90 (1981), Canaan Peak quadrangle, 1:24,000 | 1 | A placed (r 0.998) and a review: no legend read. B fails at the end of the search. |
 | OF-81-1213 (1981), Steamboat Mountain and Bible Spring quadrangles, 1:24,000 | 2 | A placed (r 0.997) and a review; B fails 250 m along. Both 1% named, the drawing not divided between its units. |
@@ -176,7 +176,7 @@ a Water-Supply Paper. 6 pass and 28 are reviews of 51 records; 9 fail.
 | Bulletin 1125 (1964), White Canyon area, 1:48,000 | 5 | Nothing found. |
 | Bulletin 1142-K (1964), Eureka quadrangle, 1:24,000 | 2 | A placed (r 0.998) and a review: colours against names on 46%. |
 | Bulletin 1142-L (1964), Tintic Junction quadrangle, 1:24,000 | 2 | A a review (r 0.976): no legend read. |
-| Bulletin 1192 (1965), Temple Mountain district, 1:24,000 | 8 | Eleven records for three letters over its sheets. **B passes by placement** (r 0.989) and is a review, 70% named. **Two As and a B have heights near 0 ft, 5,766 to 6,138 ft under the ground** (not read); a C 760 ft above it; the rest fail along the line or have no line. Stopped by the time limit, checked again. |
+| Bulletin 1192 (1965), Temple Mountain district, 1:24,000 | 8 | Eleven records for three letters over its sheets. **B passes by placement** (r 0.989) and is a review, 70% named. **Two As and a B have heights near 0 ft, 5,766 to 6,138 ft under the ground** (not read); a C 760 ft above it; the rest fail along the line or have no line. Stopped by the time limit, checked again. *2026-12-22: the two at 0 ft are plate 6's sections of the Camp Bird 12 workings, 290 ft long, with heights from an assumed datum, laid on another mine's lines (`FAILED_SECTIONS.md`).* |
 
 ## Batches 15 to 19 (2026-12-19): 1900 to 1964
 
@@ -197,7 +197,7 @@ pass and 22 are reviews of 61 records; 26 fail. Batch 17 failed 11 of 13.
 | Bulletin 1069 (1959), Thomas Range fluorspar district, 1:12,000 | 4 | **B passes** (r 0.996). A and C reviews (C on a window line). Five other readings of A and B on other sheets have no line. |
 | Bulletin 1072-O (1959), Naval Oil-Shale Reserve No. 2, 1:48,000 | 3 | A fails at the end of the search. |
 | Bulletin 1021-E (1956), Comb Ridge, 1:63,360 | 1 | Nothing found. |
-| Bulletin 1007 (1955), Uinta River–Brush Creek area, 1:63,360 | 6 | A fails: its top flat along the frame, 1,292 ft above the ground. |
+| Bulletin 1007 (1955), Uinta River–Brush Creek area, 1:63,360 | 6 | A fails: its top flat along the frame, 1,292 ft above the ground. *2026-12-22: the map is 380 mm out: the catalogue's north edge, 40.417, is not the map's, which goes past 40°30′ (`FAILED_SECTIONS.md`).* |
 | MF-14 (1954), Granite Mountain area, 1:12,000 | 1 PDF of 1,045 MB | D and F placed (r 0.946, 0.980) and reviews. **A, B and C take the frame's pale fill for the land, 1,250 to 1,380 ft above the ground**; E fails 230 m along. |
 | PP 257-A (1953), northern Utah Valley, 1:62,500 | 5 | **A, B, C, E and F fail**: white drawings of lake deposits on 100 to 800 ft of relief, their tops along boxes and labels, not the ground. No legend read. |
 | PP 226 (1951), Paunsaugunt region, 1:63,360 | 6 | B a review 230 m along (r 0.923). |
@@ -209,7 +209,7 @@ pass and 22 are reviews of 61 records; 26 fail. Batch 17 failed 11 of 13.
 | PP 80 (1913), San Francisco and adjacent districts, 1:62,500 | 1 | Nothing found. |
 | PP 77 (1912), Park City district, 1:25,000 | 2 | Nothing found. |
 | PP 107 (1919), Tintic mining district, 1:62,500 | 7 (1,287 MB) | **Seven records for A to D, all fail**, 290 to 800 m along, four 830 to 1,500 ft above the ground; E has no line on two sheets. Stopped by the time limit after 30 minutes; checked again on its own, 7 minutes with its renders cached. |
-| Folio 65 (1900), Tintic special | 9 | **S1 to S3 fail with their heights 3,514 to 5,320 ft under the ground**, S1's shape right (r 0.983, 166 ft without the offset). 23 minutes. |
+| Folio 65 (1900), Tintic special | 9 | **S1 to S3 fail with their heights 3,514 to 5,320 ft under the ground**, S1's shape right (r 0.983, 166 ft without the offset). 23 minutes. *2026-12-22: S1's base is lettered 4,000 feet above sea level; S3 is S2's strip read upside down (`FAILED_SECTIONS.md`).* |
 
 ## Seen and not fixed
 

@@ -100,7 +100,7 @@ the wrong unit.
 | Map | Files | What happened |
 |---|---|---|
 | SIM-3498 (2023), southeastern Gabbs Valley geothermal area, 3-D, 1:125,000 | 1 | U to Z, no line on any plate: the sheet has the block model and plan views at depth, no map face. *2026-12-22: their lines are on a small plan with a UTM grid (`NO_LINES.md`).* |
-| SIM-3469 (2021), Brady geothermal area, 3-D, 1:20,600 | 2 | **W, X, Y and Z fail with the shape right and their tops near 1,250 on a ground of 4,600 to 5,000 ft**: an axis in metres read as feet, by the look of it (1,250 m is 4,100 ft; not checked on the plate). U, at 4,200, 604 ft under the ground and 640 m along. 98% named. |
+| SIM-3469 (2021), Brady geothermal area, 3-D, 1:20,600 | 2 | **W, X, Y and Z fail with the shape right and their tops near 1,250 on a ground of 4,600 to 5,000 ft**: an axis in metres read as feet, by the look of it (1,250 m is 4,100 ft; not checked on the plate). U, at 4,200, 604 ft under the ground and 640 m along. 98% named. *2026-12-22: read in metres now, they fail for their lines, which were taken off the oblique view of the 3-D model. Their own are on the small plan headed Surface, with a UTM grid; on it U, W, X and Y fit at r 0.99 (`FAILED_SECTIONS.md`).* |
 | SIM-3448 (2020), Spirit Mountain SE quadrangle, surficial, 1:24,000 | 1 | **A and B pass** (r 0.999, 0.994, RMSE 16 and 14 ft) on vector strokes. |
 | SIM-3437 (2019), southern Carson Sink, 3-D, 1:75,500 | 1 | A to E, no line: as SIM-3498, a block model and no map face. |
 | OF-2013-1267-B (2014), thermal springs of Black Canyon, 1:35,000 | 1 | A to D, no line found on the small map in the plate's corner. *2026-12-22: the lines are plain there, in red; the map is at 1:350,000, not 1:35,000 (`NO_LINES.md`).* |
@@ -122,10 +122,10 @@ their shape; the reviews are for how far along or how high.
 
 | Map | Files | What happened |
 |---|---|---|
-| I-2680 (2000), Corcoran Canyon quadrangle, 1:24,000 | 1 | **A to H all fail**, six of them at the end of the search, their tops in no relation to the ground (E's line 0.1 km long): lines taken from vector strokes that are not the section lines, by the look of it. |
+| I-2680 (2000), Corcoran Canyon quadrangle, 1:24,000 | 1 | **A to H all fail**, six of them at the end of the search, their tops in no relation to the ground (E's line 0.1 km long): lines taken from vector strokes that are not the section lines, by the look of it. *2026-12-22: they are the section lines. The page is stored turned, and all eight fit at r 0.996 to 1.000 when moved together by 167 mm (`FAILED_SECTIONS.md`).* |
 | I-2691 (2000), Alligator Ridge area, 1:24,000 | 1 | **A passes** (r 0.996). B a review (r 0.998): Pe, 19% of it, not in the legend read. |
 | I-2670 (1999), Jefferson quadrangle, 1:24,000 | 1 (35 pages) | **The check crashed**: reading the margin letters of a map face at the page's edge, an empty strip was cut and could not be written as a picture (`vtrace.py:317`, MuPDF "Invalid bandwriter header dimensions"). Left marked not finished; the one record written (I, no line) is held out. |
-| GQ-1775 (1999), Manhattan quadrangle, 1:24,000 | 1 | Fourteen sections. **I passes** (r 0.990); A to D, H, J and L placed (r 0.962 to 0.999) and reviews, most for 64 to 74% named; E, G, K, M and N fail along the line or with r 0.41 to 0.72; F has no line. |
+| GQ-1775 (1999), Manhattan quadrangle, 1:24,000 | 1 | Fourteen sections. **I passes** (r 0.990); A to D, H, J and L placed (r 0.962 to 0.999) and reviews, most for 64 to 74% named; E, G, K, M and N fail along the line or with r 0.41 to 0.72; F has no line. *2026-12-22: the five fails' lines lie on the map's edges, taken from the one letter read in the margin; A, a review, is on the north edge too (`FAILED_SECTIONS.md`).* |
 | OF-99-34 (1999), Hart Peak quadrangle, California and Nevada, 1:24,000 | 1 | A placed (r 0.998) and a review, 63% named. B fails at the end of the search. |
 
 ## Batch 4 (2026-12-19): 1998 to 1999
@@ -147,7 +147,7 @@ which could not be placed.
 |---|---|---|
 | OF-98-530 (1998), pre-construction section along the cross drift, Yucca Mountain, 1:6,000 | 1 | Nothing found: a section along a tunnel. |
 | GQ-1770 (1997), Riverside quadrangle, 1:24,000 | 1 | **A passes** (r 0.995, RMSE 22 ft) on a vector stroke. |
-| OF-97-697 (1997), Mine Mountain area, Nevada Test Site, 1:12,000 | 2 | Grey drawings, nothing named. C placed (r 0.924) and a review; A fails 310 m along (a peak of the ground missing from it); B fails, its top flat under two hills. |
+| OF-97-697 (1997), Mine Mountain area, Nevada Test Site, 1:12,000 | 2 | Grey drawings, nothing named. C placed (r 0.924) and a review; A fails 310 m along (a peak of the ground missing from it); B fails, its top flat under two hills. *2026-12-22: the catalogue's bounds are not the map's, so all three are some 30 mm out, and the drawing read as B is the left part of A (`FAILED_SECTIONS.md`).* |
 | OF-97-783 (1997), Paintbrush Canyon area, Yucca Mountain, 1:6,000 | 2 | Not georeferenced: no map face or graticule that fits at 1:6,000. |
 | OF-96-26 (1996), Paleozoic rocks, Wildcat Wash SE quadrangle, 1:24,000 | 1 | Nothing found. |
 
@@ -169,7 +169,7 @@ which could not be placed.
 | OF-89-561 (1989), Trident Peak SE quadrangle, 1:24,000 | 2 | **A passes** (r 1.000), a grey drawing 85% named. B a review 70 m along (r 0.997), 73% named. |
 | PP 1471 (1988), ash-flow megabreccias, Manhattan and Mount Jefferson calderas, 1:24,000 | 5 | Eight sections, all placed but A. B, E, H and I placed by the ground (r 0.989 to 0.999) and reviews for the geology: 14 to 23% named, the megabreccia bodies not named. C, F and G reviews. A fails at the end of the search. No D recorded. |
 | OF-86-438 (1986), Black Hills quadrangle, bedrock, 1:24,000 | 1 | Nothing found. |
-| PP 1267 (1985), Carlin gold deposit, 1:12,000 | 6 | **Two sets of A to D on two plates.** One set fits its lines: **B passes** (r 0.992), A, C and D reviews (r 0.872 to 0.980), all named. The other set, drawn at another scale or of other lines by the look of it, fails at −800 m on the same lines, 340 to 1,555 ft above the ground. 40 minutes. |
+| PP 1267 (1985), Carlin gold deposit, 1:12,000 | 6 | **Two sets of A to D on two plates.** One set fits its lines: **B passes** (r 0.992), A, C and D reviews (r 0.872 to 0.980), all named. The other set, drawn at another scale or of other lines by the look of it, fails at −800 m on the same lines, 340 to 1,555 ft above the ground. 40 minutes. *2026-12-22: the other set is on plate 6, a plan of the pit at 1:1,800 on a mine grid, which was given the quadrangle's bounds (`FAILED_SECTIONS.md`).* |
 
 ## Batch 8 (2026-12-19): 1984
 
@@ -211,14 +211,14 @@ quadrangle, two of whose checks stopped with an error.
 | OF-69-315 (1969), Buckhorn mine area, 1:4,800 | 2 | Nothing found. |
 | OF-68-342 (1968), Circle Creek Rhyolite, schematic section, 1:48,000 | 1 | Nothing found: the section is schematic. |
 | PP 458-C (1968), Steamboat Springs thermal system, 1:9,000 | 8 | A, E and F have no line; **E and F were offered lines that fit (r 0.98) but 180 and 390 m along**, past what a line of its length is let off by. |
-| Bulletin 1175 (1965), Cortez quadrangle, 1:62,500 | 6 | Eleven records. B and F placed (r 0.963, 0.991) and reviews. W, X and Y placed (r 0.907 to 0.981) and reviews: line drawings of the gravity sections, nothing named. A and E fail at the end of the search; **C is two drawings stacked in one frame**, its top 1,400 ft under the ground; **Z's top is its frame's**, 3,152 ft above. A on another sheet and D have no line. |
+| Bulletin 1175 (1965), Cortez quadrangle, 1:62,500 | 6 | Eleven records. B and F placed (r 0.963, 0.991) and reviews. W, X and Y placed (r 0.907 to 0.981) and reviews: line drawings of the gravity sections, nothing named. A and E fail at the end of the search; **C is two drawings stacked in one frame**, its top 1,400 ft under the ground; **Z's top is its frame's**, 3,152 ft above. A on another sheet and D have no line. *2026-12-22: C's three ticks come from three drawings one under the other; A's right axis is B's; Z's top is the line marked FLIGHT LEVEL (`FAILED_SECTIONS.md`).* |
 | PP 459-B (1965), ore deposits of the Antler Peak quadrangle, 1:62,500 | 7 (2,456 MB) | A and B placed (r 0.988, 0.945) and reviews: pale drawings, 65 and 81% named. The same letters on other plates, and D and E, have no line. |
 
 ## Batch 12 (2026-12-19): 1964 to 1965
 
 | Map | Files | What happened |
 |---|---|---|
-| PP 465 (1965), northern Shoshone Range, 1:31,680 | 9 | Stopped at the recheck's 45-minute limit; checked again to its end (33 minutes). **Twenty-one records for A to N over its plates.** The long sections A to N, 25 to 30 km, fit their shapes (G r 0.994, H r 0.993, K r 0.996) but most 220 to 530 m along: I, K and L reviews, F, G and H fail for it, the map placed some 400 m off by the look of it. D a review. **Short sections lettered A to E on another plate** fail on the long ones' lines, as PP 1267's second set. |
+| PP 465 (1965), northern Shoshone Range, 1:31,680 | 9 | Stopped at the recheck's 45-minute limit; checked again to its end (33 minutes). **Twenty-one records for A to N over its plates.** The long sections A to N, 25 to 30 km, fit their shapes (G r 0.994, H r 0.993, K r 0.996) but most 220 to 530 m along: I, K and L reviews, F, G and H fail for it, the map placed some 400 m off by the look of it. D a review. **Short sections lettered A to E on another plate** fail on the long ones' lines, as PP 1267's second set. *2026-12-22: F, M and N fail where the surface climbs faults drawn above the ground, H and J because their lines start short of the letters at the map's edge, and G's lies on plate 6's fault diagram, 17 mm too far east. A to E of the other plate belong on that plate's own map (`FAILED_SECTIONS.md`).* |
 | Bulletin 1141-M (1964), Jarbidge quadrangle, Nevada–Idaho, 1:62,500 | 3 | A and B placed (r 0.982) and reviews: A's line from its margin letters, colours against names on 45%; B 154 ft under the ground, 65% named. |
 | Bulletin 1179 (1964), Frenchie Creek quadrangle, 1:62,500 | 6 | A and C placed (r 0.967, 0.987) and reviews; B fails (r 0.748, a spike down into it); D fails at the end of the search, its top stepped along label boxes. QTh read in Qoa's colour on all of B and most of C. |
 | PP 401 (1964), Lake Lahontan, southern Carson Desert, 1:48,000 | 3 | Nothing found. 12 minutes. |
@@ -254,7 +254,7 @@ limit and are checked again below; their lines here are as they stood.
 
 | Map | Files | What happened |
 |---|---|---|
-| Bulletin 1010 (1954), lead and zinc deposits of Goodsprings (Yellow Pine) district, 1:15,840 | many | Stopped at the 45-minute limit; checked again to its end (10 minutes). **Seventeen records, none placed**: nine fail along the line, eight have no line. The drawings are thin flat slabs 100 to 500 ft thick whose tops sit flat over the ground's relief: not sections to the land surface, by the look of them. |
+| Bulletin 1010 (1954), lead and zinc deposits of Goodsprings (Yellow Pine) district, 1:15,840 | many | Stopped at the 45-minute limit; checked again to its end (10 minutes). **Seventeen records, none placed**: nine fail along the line, eight have no line. The drawings are thin flat slabs 100 to 500 ft thick whose tops sit flat over the ground's relief: not sections to the land surface, by the look of them. *2026-12-22: A and C of plate 5 and A of plates 19, 22 and 23 are laid on the map of another mine, the Argentena; that mine's own plan, 400 m wide, was stretched over the whole district (`FAILED_SECTIONS.md`).* |
 | OF-51-89 (1951), tungsten deposits of the Tem Piute district, 1:12,150 | 2 | Nothing found. |
 | PP 216 (1949), Hawthorne and Tonopah quadrangles, 1:250,000 | many | Stopped at the 45-minute limit; checked again to its end (21 minutes). **Twenty-nine records for A to H over its plates**: one A a review at the end of the search (r 0.916, 830 ft above), one A and two C fail, twenty-five have no line. |
 | PP 162 (1931), Goodsprings quadrangle, 1:62,500 | 3 | **C and E pass** (r 0.998, 0.993), 93% named. I a review 270 m along (r 0.917), 472 ft under the ground; A fails at the end of the search; G has no line. |

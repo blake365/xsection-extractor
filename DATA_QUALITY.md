@@ -931,6 +931,23 @@ in the records have a line on a map that isn't theirs and are not in 0.3.0
 (WSP 1410 B, PP 216 A, OF-75-625 A); others may, since it has not been looked for
 over all maps (`NO_LINES.md`, "Lines that cannot be theirs").
 
+**Ten more are off by more than 10 mm of their map** (0.3.0; found later on 2026-12-22 by trying
+every place on the map against 3DEP, then by looking; `FAILED_SECTIONS.md`, "Placed sections
+that are in the wrong place"). Only the 284 maps with a fail were searched, so there may be more.
+
+| Section | QA | Off by | Why |
+|---|---|---|---|
+| `ngmdb:19576:C` (C-23) | **pass** | 28 mm, 1.3 km | the map is placed too far south |
+| `ngmdb:19576:A` (C-23) | review | 33 mm, 1.6 km | the same |
+| `ngmdb:4266:C` (PP 292) | review | 39 mm, 1.2 km at its middle, turned 21° | one end wrong |
+| `ngmdb:4266:F` (PP 292) | review | 45 mm, 1.4 km at its middle, turned 23° | one end wrong |
+| `ngmdb:9372:C` (I-589) | review | 45 mm, 2.8 km at its middle, turned 6° | one end wrong |
+| `ngmdb:2451:S3` (Folio 45) | review | 16 mm, 2.0 km | the map is placed too far north |
+| `ngmdb:2454:L` (Folio 48) | review | 13 mm, 0.4 km | the sheet's coordinates, probably an older datum |
+| `ngmdb:7905:D` (OF-56-38) | review | 12 mm, 0.2 km | the map's edge is not where we put it |
+| `ngmdb:2398:S2` (Folio 196) | review | 12 mm, 1.5 km | the map is placed too far north |
+| `ngmdb:4345:F` (PP 349-B) | review | 10 mm, 0.6 km | not looked into |
+
 ### 9. Section letters can change between releases
 
 GeMS letters (`CSA`, `CSB`, …) are given to the sections in a release, in

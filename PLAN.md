@@ -3097,3 +3097,43 @@ plate; (3) a drawing's scale from its letters on the map; (4) lines for a
 section only on its own plate's map where that has its letters, which also ends
 the wrong ones above; (5) frames and letters; (6) trench walls and the like
 marked as no section.
+
+### 2026-12-22 (19:40): the 648 fails, each sorted by what makes it fail
+
+Blake: now classify the fails, as the sections with no line. All 648 that failed at 17:57, on
+284 maps (states up to New York and part of Vermont), looked at beside an elevation grid of each
+map, on which every place for the section's line was tried. No code and no record changed.
+
+| Cause | Sections | Maps |
+|---|---|---|
+| The map is in the wrong place | 198 | 78 |
+| The line is not the section's, or not all of it | 191 | 111 |
+| The land surface is read off something else | 126 | 80 |
+| The heights are misread | 45 | 34 |
+| The drawing's extent, letter or scale is misread | 39 | 25 |
+| Not a section to the land | 23 | 14 |
+| Read right: drawn roughly (13), ground changed since (7), too flat (6) | 26 | 23 |
+
+- **599 of 648 are our misreadings**, and 460 have more than one. The ends of the printed
+  line were seen for 378; on 129 the elevation data alone picks one place.
+- **Of 110 misplaced plates 74 print latitude and longitude**, and on 58 of those the face came
+  from pixels without asking them. Where OCR had read two or more, no label is
+  within 3 mm of its place on 40 of 48 misplaced plates, and on 7 of 92 right ones.
+- **Lines**: 47 are on another plate's map (24 of them belong on the
+  drawing's own plate), 23 run along the map's own edge from the one letter read, 50 follow
+  other ink.
+- **Rock coloured above the ground** fails 28 of the 34 placed sections of ten bedrock maps, nine
+  of them Vermont's.
+- **By the way: 33 placed sections are in the wrong place**, one a pass (C-23 C). Eleven are
+  in release 0.3.0, PP 663-B D among them (DATA_QUALITY.md, 8). Only maps with a fail were searched.
+- **How far to trust it**: 620 by six helpers on one guide, 28 by the session; of 20 judged
+  again blind, 19 had the same cause. Confidence high on 595, medium on 53.
+- **Written up** in `FAILED_SECTIONS.md` (causes, what is behind them, the placed ones in the
+  wrong place, a row for each map) and `sources/fails.json` (every section). The older
+  diagnoses are in `docs/history/FAILED_SECTIONS_EARLIER.md`. 36 lines of `states/` whose causes this
+  showed wrong, or could add to, are marked there.
+
+Proposed order, Blake's to choose: (1) the printed coordinates asked before a face is kept;
+(2) no line without both its letters; (3) a section's line only on the map its caption or its
+own plate has it on; (4) the thin line SURFACE as the ground; then as in FAILED_SECTIONS.md. (1)
+and (3) also serve the sections with no line. Not built.

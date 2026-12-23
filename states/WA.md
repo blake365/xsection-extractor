@@ -108,10 +108,10 @@ The last batch in worklist order.
 | Map | Plates | Printed | What happened |
 |---|---|---|---|
 | Bulletin 1142-F (1962), magnesite belt of Stevens County, 1:36,000 | 2 | 5 (A to E) | A black-and-white map of a belt that runs corner to corner across its sheet. D and E are reviews (r 0.93 and 0.91; E's surface has a block of lettering on it). B fits at r 0.97 but 500 m along its line, a fail. A fails (r 0.29). C looked for its line on plate 2, a sheet of columnar sections with no map, and has none. |
-| Bulletin 1161-F (1964), Bald Knob quadrangle, 1:62,500 | 1 | 3 (A, B, C) | C is a review (r 0.91, RMSE 285 ft). A and B fail: A's surface stands 1,000 to 2,500 ft over the ground along its whole length, B fits 550 m along. Lettering stands on all three surfaces as steps. |
+| Bulletin 1161-F (1964), Bald Knob quadrangle, 1:62,500 | 1 | 3 (A, B, C) | C is a review (r 0.91, RMSE 285 ft). A and B fail: A's surface stands 1,000 to 2,500 ft over the ground along its whole length, B fits 550 m along. Lettering stands on all three surfaces as steps. *2026-12-22: A's line is the map's east edge, not A–A′, which fits at r 0.98; B's is straight where printed, at r 0.95 (`FAILED_SECTIONS.md`).* |
 | Bulletin 1169 (1964), Curlew quadrangle, 1:62,500 | 4 | 2 (A, B) on plate 1 | **B passes** (r 0.994, RMSE 113 ft). A is a review at r 0.995 with RMSE 226 ft, a height offset. The other three plates are a structure map and two mine maps, read and rightly empty. |
-| C-8 (1951), eastern Centralia-Chehalis coal district, 1:31,680 | 2 | 3 (A, B, C) | All three found, all fail (r 0.40, 0.89, 0.52). Line drawings on low ground, 250 to 1,500 ft; B and C fit only at the end of the search, so their lines are in the wrong place. One polygon each. The check took 36 minutes on two sheets of 54 x 39 in. |
-| Folio 106 (1904), Mount Stuart, 1:125,000 | 2 | about 4 strips | Two strips found, both fail. S1 fits at the end of the search (r 0.91); S2's surface is a straight ramp, not a reading of the drawing. The areal-geology and structure sheets only: the folio's economic and topography sheets were left out, as for the other folios. |
+| C-8 (1951), eastern Centralia-Chehalis coal district, 1:31,680 | 2 | 3 (A, B, C) | All three found, all fail (r 0.40, 0.89, 0.52). Line drawings on low ground, 250 to 1,500 ft; B and C fit only at the end of the search, so their lines are in the wrong place. One polygon each. The check took 36 minutes on two sheets of 54 x 39 in. *2026-12-22: A's and C's lines are right (B's has a bend ours lacks). The catalogue's bounds are not the map's: 46°45′ is printed 146 pt from where the face puts it, and all three want to move 51 mm (`FAILED_SECTIONS.md`).* |
+| Folio 106 (1904), Mount Stuart, 1:125,000 | 2 | about 4 strips | Two strips found, both fail. S1 fits at the end of the search (r 0.91); S2's surface is a straight ramp, not a reading of the drawing. The areal-geology and structure sheets only: the folio's economic and topography sheets were left out, as for the other folios. *2026-12-22: S1's map face is on the paper's edge (with the printed corners r 0.98), and S2 is a piece of the map, not a strip (`FAILED_SECTIONS.md`).* |
 
 ## Batch 3 (2026-12-09): 2013 to 2017
 
@@ -120,7 +120,7 @@ The first batch newest first. All born-digital.
 | Map | Plates | Printed | What happened |
 |---|---|---|---|
 | SIM-3367 (2017), Beacon Rock, 1:24,000 | 2 | 3 | **A, B and C pass** (r 0.997 to 0.999, RMSE 38 to 42 ft). |
-| SIM-3349 (2016), Sauvie Island, 1:24,000 | 1 | 2 | **B passes** (r 0.999, RMSE 11 ft). A fails: its line was not found as a stroke, was placed from letters read by the vision model, and fits only at the end of the search. |
+| SIM-3349 (2016), Sauvie Island, 1:24,000 | 1 | 2 | **B passes** (r 0.999, RMSE 11 ft). A fails: its line was not found as a stroke, was placed from letters read by the vision model, and fits only at the end of the search. *2026-12-22: A's line is right; the drawing read as A is B–B′ again, and fits B's line at r 1.00 (`FAILED_SECTIONS.md`).* |
 | SIM-3328 (2015), Vashon, 1:24,000 | 1 | 1 | **A passes** (r 0.991, RMSE 10 ft). |
 | OF-2014-1063 (2014), eastern Willapa Hills, 1:50,000 | 2 | 2 on sheet 2 | Both drawings were read as A and one was dropped. The one kept fails (r 0.84, RMSE 437 ft): its surface is not the ground along its line. One section lost, and likely the letters of the two mixed. |
 | SIM-3257 (2013), Washougal, 1:24,000 | 1 | 3 | **A, B and C pass** (r 0.998, RMSE 18 to 40 ft). |
@@ -133,7 +133,7 @@ The first batch newest first. All born-digital.
 | SIM-3160 (2011), Uncas, 1:24,000 | 1 | 1 | **A passes** (r 0.999, RMSE 16 ft); its drawing covers the first 4 km of a 5.5 km line. The pamphlet was left out. |
 | SIM-3181 (2011), Suquamish, 1:24,000 | 1 | 5 | **B passes** (RMSE 6 ft). A, C and E are reviews and D fails, all four in the same way: the shape is right (r 0.96 to 0.999 in place) and the surface stands at about a third of the ground's height, 60 to 100 ft where the ground is 250 to 300. Looks like a scale in metres read as feet on four of the five; not looked into. Borehole logs are drawn on the sections and come out as polygons. |
 | SIM-3187 (2011), Wildcat Lake, 1:24,000 | 1 | 1 | **A passes** (r 0.999, RMSE 26 ft). The pamphlet was left out. |
-| SIM-3065 (2009), northeastern Seattle, 1:12,000 | 1 | 1 | Fails (r 0.94, RMSE 36 ft at −130 m; the limit at 1:12,000 is ±30 m). Its line was placed straight between letters read by the vision model. Borehole logs come out as polygons. |
+| SIM-3065 (2009), northeastern Seattle, 1:12,000 | 1 | 1 | Fails (r 0.94, RMSE 36 ft at −130 m; the limit at 1:12,000 is ±30 m). Its line was placed straight between letters read by the vision model. Borehole logs come out as polygons. *2026-12-22: the printed line has two bends, which the drawing marks (`FAILED_SECTIONS.md`).* |
 
 ## Batch 5 (2026-12-09): 2004 to 2006
 
@@ -142,7 +142,7 @@ Seattle), checked in 1.2 minutes.
 
 | Map | Plates | Printed | What happened |
 |---|---|---|---|
-| SIM-2901 (2006), Yacolt, 1:24,000 | 1 | 2 | **A passes** (r 0.998, RMSE 37 ft). B fails: r 1.000 in place, with the surface 150 to 400 ft over the ground at its high end, so a height scale that is off, not a line. |
+| SIM-2901 (2006), Yacolt, 1:24,000 | 1 | 2 | **A passes** (r 0.998, RMSE 37 ft). B fails: r 1.000 in place, with the surface 150 to 400 ft over the ground at its high end, so a height scale that is off, not a line. *2026-12-22: B's profile is drawn 1.34 times too tall for its own axis: Spotted Deer Mountain stands at 2,400 ft on it and at 1,991 on the map (`FAILED_SECTIONS.md`).* |
 | SIM-2924 (2006), Lacamas Creek, 1:24,000 | 1 | 2 | **A passes** (r 1.000, RMSE 32 ft). B is a review at −80 m (r 1.000, RMSE 32 ft). |
 | SIM-2885 (2005), Amboy, 1:24,000 | 1 | 1 | **A passes** (r 0.995, RMSE 52 ft). |
 | SIM-2903 (2005), northwestern Seattle, 1:12,000 | 1 | 2 | **A and B pass** (RMSE 7 and 10 ft). |

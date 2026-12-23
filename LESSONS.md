@@ -1451,6 +1451,35 @@
 - **Looking settles what the numbers only suggest.** Several causes written down
   from the evidence alone were wrong when their plates were looked at.
 
+## Why a placed section fails (FAILED_SECTIONS.md, 2026-12-22)
+
+- **A fail is nearly always ours, not the map's.** Of 648, 26 were read right and 23 are no
+  sections; the rest have a map, a line, a surface, a height or a frame misread, and
+  seven in ten have more than one of them.
+- **The elevation data can say where a section belongs.** Try every place and direction on
+  the map for a line of its length (three FFT correlations a direction, about a second a
+  section). Where one place fits far better than any other it is the printed line: so on 44
+  of the 47 passing sections that have such a place. r alone does not do: with every place
+  tried, r 0.95 turns up by chance on a smooth profile. What tells is the gap to the
+  second best.
+- **3DEP's `exportImage` widens the box asked for** until its pixels are square in degrees,
+  and does not say so in the picture. Asked for a grid square in metres, it gives one
+  stretched north to south. Test a grid against known profiles before using it (the
+  first try here had a passing section 4 km off).
+- **A map face can fit its size to 0.3% and be on the wrong rectangle.** The size check
+  passes the paper's edge, the legend and the drawings under the map. The coordinates printed on
+  the map are the check: no label within 3 mm of its place on 40 of 48 misplaced plates, on 7
+  of 92 right ones.
+- **Sections of one plate that all miss by the same shift** mean the plate, whatever each one's
+  own reasons say. "Fits best at the end of the search" on every section of a map is that.
+- **Heights thousands of feet off can be right**, on the wrong ground: Bulletin 1027-F's had
+  been put down to a mine datum, and its map lay on the valley floor.
+- **One letter read is no line.** From it, the longest straight stroke is the map's own edge.
+- **The land surface is a line someone drew, not the top of the colour.** On New England's
+  bedrock maps the rock is coloured far above it.
+- **A profile that is wrong in one place turns the whole section round**: 52 were laid end for
+  end, nearly all because of a misread surface or a misplaced map. Mend those first.
+
 ## Finding sections on new maps (Ozarks, Leadville)
 
 - Tick labels can be set sideways beside an upright section (PP 956).

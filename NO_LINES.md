@@ -50,8 +50,8 @@ letters, had been found, on a plate that was then not placed
   between them. Five of the 16 were then changed to found.
 - Confidence is high on 513, medium on 92 and low on 11. Ten of the 21 with
   none seen are OF-98-581's, whose map is a poor scan.
-- The line's ends (471 sections) have not been given to `sources/lines_by_eye.json`,
-  which `tools/line_finders.py` scores finders on. 339 were read by eye; 132 are the
+- The line's ends (470 sections) have not been given to `sources/lines_by_eye.json`,
+  which `tools/line_finders.py` scores finders on. 338 were read by eye; 132 are the
   record's own (`ends_from`).
 
 ## The classes, and what is behind them
@@ -174,6 +174,9 @@ readings only, so a question not asked before went unanswered:
 Of the 18 with no line on the first five, 11 pass, 4 are reviews and 3 fail. A
 control on I-2773 and I-2627, the same but with the turn left in, gave no line
 for any of the seven. **Not built.** Why I-2680 loses its lines was not looked into.
+Later the same day, by the ground alone (`FAILED_SECTIONS.md`): I-2680's eight fit at r 0.996
+to 1.000 with the whole map moved, and SIM-2860 C and SIR-2007-5046 B at r 0.999 with their
+lines turned by 90°, so the turn is what is wrong with those ten.
 
 ### Not a section to the land (93)
 
@@ -209,7 +212,9 @@ gone: PP 367's under Lake Roosevelt, open pits and damsites (`relief` `changed`)
 
 Seen along the way, among sections that **have** a line. Where a detail map cannot be
 placed, its section takes a line on another map of the publication, or its plate's
-map face is laid over something else. Not counted over all maps.
+map face is laid over something else. Counted among the fails since: 47 have their line on
+another plate's map (`FAILED_SECTIONS.md`), and 33 passes and reviews that
+are in the wrong place, for this or another reason, are listed there.
 
 Looked at by the session:
 

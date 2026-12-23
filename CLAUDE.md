@@ -11,7 +11,8 @@ and the data holds for everyone.
 ## Read these first
 
 `PLAN.md` and `LESSONS.md` are authoritative; `FAILED_SECTIONS.md` says why
-each failing section fails (keep it current when failures change), and
+each failing section fails (648 looked at, 2026-12-22; `sources/fails.json`
+has them one by one; keep it current when failures change), and
 `NO_LINES.md` what stops each section that has no line (616 looked at,
 2026-12-22; `sources/no_lines.json` has them one by one). `SPEC.md`
 is the output format (GeMS-aligned, open formats); output work follows it,
@@ -40,7 +41,8 @@ since the last public release; the entries up to each release are in
 `docs/history/PLAN_LOG_<version>.md` (v0.1.0: 2026-12-06 to 12-11; v0.2.0:
 12-12 and 12-13), and a reference to "PLAN.md" with an earlier date is to
 one of them. When a release goes public, move its entries there the same
-way. `FAILED_SECTIONS_EARLIER.md` has the failure counts before 2026-12-13
+way. `FAILED_SECTIONS_EARLIER.md` has the failure counts before 2026-12-13,
+the diagnoses made before every fail was looked at (2026-12-22),
 and the diagnoses of sections that stopped failing. Search `docs/history/`
 too before trying a fix: it may have been tried. `docs/baselines/` has
 each held-out set's first run.
@@ -311,6 +313,9 @@ numbers. Look at the plot.
   `tools/line_finders.py` scores finders on),
   `sources/no_lines.json` (every section with no line on 2026-12-22: what
   stops it, its line's plate and ends, and why; `NO_LINES.md`),
+  `sources/fails.json` (every fail on 2026-12-22: its cause, what is wrong
+  with each part of its reading, its printed line's ends, and where the
+  ground picks one place for it; `FAILED_SECTIONS.md`),
   `sources/unavailable.json` (maps we looked for and found no usable open
   file of: the list to download by hand), `sources/recheck_core.json` (the
   core set for rechecks; `tools/recheck.py --pick-core` writes it),
