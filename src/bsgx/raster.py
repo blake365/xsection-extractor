@@ -1004,3 +1004,87 @@ def trace_from_pixels(page: pymupdf.Page, a_xy, b_xy, dpi: int = 100,
     p = walk(p, -u)
     q = walk(q, u)
     return [[float(p[0] / s), float(p[1] / s)], [float(q[0] / s), float(q[1] / s)]], best[0]
+
+
+EDGE_COST = 0.4         # what lying between two colours costs a line against lying off ink
+LINE_ON_INK = 0.6       # this much of the way on a thin line, or no line was followed
+
+
+def lettered_line(page: pymupdf.Page, frame: pymupdf.Rect, boxes: list, x0: float, x1: float, top_pt: list,
+                  dpi: int = 200) -> tuple[np.ndarray, np.ndarray, float] | None:
+    """The thin line across a drawing that a word is printed on, from `x0` to
+    `x1`: (x, y in page points, the share of the way on ink), or None.
+
+    The way across that lies most on thin dark line, bending as little as it
+    can, passes each of `boxes` (the word's places) within a letter's height
+    and a half, and stays in the drawing: under `top_pt`, its top edge. Contacts cross the line, darker than it, and have
+    another colour on each side, which it has not. (The
+    land surface of drawings coloured above the ground, lettered SURFACE:
+    three Vermont maps' seven at r 0.96 to 0.999, whose top of colour had
+    0.25 to 0.59.)"""
+    s = dpi / 72.0
+    clip = pymupdf.Rect(x0, frame.y0, x1, frame.y1) & page.rect
+    img = render(page, dpi, clip=clip).astype(np.float32)
+    lum = img.mean(axis=2)
+    h, w = lum.shape
+    if h < 20 or w < 100:
+        return None
+    # darker than what is just above and below: on dark colours too
+    dark = np.clip((ndimage.median_filter(lum, size=(int(0.075 * dpi) | 1, 3)) - lum) / 22.0, 0, 1)
+    # along a tenth of an inch at every slope the ground can have
+    half = max(1, int(0.06 * dpi))
+    along = np.zeros_like(dark)
+    for slope in np.linspace(-1.0, 1.0, 21):
+        run = np.zeros_like(dark)
+        for t in range(-half, half + 1):
+            run += np.roll(np.roll(dark, -t, axis=1), -int(round(slope * t)), axis=0)
+        along = np.maximum(along, run / (2 * half + 1))
+    # a contact has another colour under it than over it; the line has one rock on both sides
+    off = max(2, int(0.035 * dpi))
+    even = ndimage.uniform_filter(img, size=(3, int(0.05 * dpi) | 1, 1))
+    other = np.abs(np.roll(even, off, axis=0) - np.roll(even, -off, axis=0)).mean(axis=2)
+    cost = 1 - along + EDGE_COST * np.clip(other / 25.0, 0, 1)
+    lo, hi = np.zeros(w, int), np.full(w, h)
+    worded = np.zeros(w, bool)
+    for bx in boxes:
+        c0, c1 = max(0, int((bx[0] - clip.x0) * s) - 3), min(w, int((bx[2] - clip.x0) * s) + 3)
+        tall = (bx[3] - bx[1]) * s
+        if c1 - c0 < 3:
+            continue
+        lo[c0:c1] = max(0, int((bx[1] - clip.y0) * s - 1.6 * tall))
+        hi[c0:c1] = min(h, int((bx[3] - clip.y0) * s + 1.6 * tall))
+        worded[c0:c1] = True
+        cost[:, c0:c1] = np.minimum(cost[:, c0:c1], 0.6)       # the letters hide the line
+    if not worded.any():
+        return None
+    top = np.array(top_pt, float)
+    edge = np.interp(clip.x0 + (np.arange(w) + 0.5) / s, top[:, 0], top[:, 1])
+    lo = np.maximum(lo, np.clip((edge - clip.y0) * s - 4, 0, h - 10).astype(int))
+    hi = np.maximum(hi, lo + 5)
+    steps = range(-2, 3)
+    far = np.float32(1e6)
+    total, came = cost[:, 0].copy(), np.zeros((w, h), np.int8)
+    total[:lo[0]], total[hi[0]:] = far, far
+    for x in range(1, w):
+        best, arg = np.full(h, far, np.float32), np.zeros(h, np.int8)
+        for k in steps:
+            q = np.full(h, far, np.float32)
+            if k >= 0:
+                q[k:] = total[:h - k]
+            else:
+                q[:k] = total[-k:]
+            q += 0.18 * abs(k)
+            better = q < best
+            best[better], arg[better] = q[better], k
+        total = best + cost[:, x]
+        total[:lo[x]], total[hi[x]:] = far, far
+        came[x] = arg
+    y = int(np.argmin(total))
+    if total[y] >= far:
+        return None
+    ys = np.zeros(w, int)
+    for x in range(w - 1, -1, -1):
+        ys[x] = y
+        y -= int(came[x][y])
+    on = float((along[ys, np.arange(w)][~worded] > 0.5).mean()) if (~worded).any() else 0.0
+    return (clip.x0 + (np.arange(w) + 0.5) / s, clip.y0 + (ndimage.uniform_filter1d(ys.astype(float), 5) + 0.5) / s, on)

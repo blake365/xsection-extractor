@@ -63,7 +63,7 @@ from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, g
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
 from .pdfgeom import DrawingsWhenAsked, text_blocks  # noqa: E402
-from .raster import TooLarge, content_face, merge_words, ocr_words, render  # noqa: E402
+from .raster import LINE_ON_INK, TooLarge, content_face, lettered_line, merge_words, ocr_words, render  # noqa: E402
 from .section import (FT_PER_M, _overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
                       trace_label_pairs, trim_section)
 from .sources import colour_managed, sheet_files, text_files  # noqa: E402
@@ -1136,7 +1136,7 @@ def _vision_method(ev: dict) -> str:
 
 def _drop_windows(s: dict) -> None:
     """The window search's working keys, not for a record (its tries are, as `window_lines`)."""
-    for k in ("_windows", "_windows_only", "_whys", "_one_letter", "letter_ratio"):
+    for k in ("_windows", "_windows_only", "_whys", "_one_letter", "letter_ratio", "_surface_asked"):
         s.pop(k, None)
 
 
@@ -1211,6 +1211,52 @@ def _found_line(cand: "Plate", hit: tuple, letter: str, partner: str | None, log
     ev["read_close"] = [round(far["x"], 1), round(far["y"], 1)]
     ev["directed"] = bool(partner) or far["prime"] != (ev["anchored"] == "prime")
     return cand, pts, "vision_close_letter", ev
+
+
+def _lettered_surface(pl: "Plate", s: dict, ask: bool, log) -> dict | None:
+    """A section with its land surface along the line lettered SURFACE, where
+    its drawing has one below the surface read; else None.
+
+    Maps of folded rock colour it above the ground too, as it was before it
+    wore away, and draw the ground as a thin line through the colour. The
+    surface read is then the top of the colour, thousands of feet up: 28 of
+    the 34 placed sections of ten maps of New England and New Jersey failed
+    for it (2026-12-22). The word marks the line (`raster.lettered_line`).
+    With `ask`, or where OCR reads the word at all, the vision model says
+    where it is printed. What is under the line is the section."""
+    frame, (x0, x1) = pymupdf.Rect(s["frame_pt"]), s["extent_x_pt"]
+    boxes = [tuple(w[:4]) for w in pl.words
+             if w[4].strip(".,:;()").upper() == "SURFACE" and sum(ch.isupper() for ch in w[4]) >= 4]
+    boxes = [b for b in boxes if x0 <= (b[0] + b[2]) / 2 <= x1 and frame.y0 <= (b[1] + b[3]) / 2 <= frame.y1]
+    if not boxes and not ask:
+        return None
+    if vision_mod.available():
+        from .vtrace import surface_words
+        for b in surface_words(pl.page, frame):
+            if not any(math.hypot((a[0] + a[2] - b[0] - b[2]) / 2, (a[1] + a[3] - b[1] - b[3]) / 2) < 0.4 * IN for a in boxes):
+                boxes.append(b)
+    if not boxes:
+        return None
+    got = lettered_line(pl.page, frame, boxes, x0, x1, s["surface_pt"])
+    if not got or got[2] < LINE_ON_INK:
+        log(f"  {s.get('label')}: SURFACE is printed on its drawing, but no line across it was followed there"
+            + (f" ({got[2]:.2f} on ink)" if got else ""))
+        return None
+    xs, ys, on = got
+    top = np.array(s["surface_pt"], float)
+    under = np.interp(top[:, 0], xs, ys) - top[:, 1]
+    if np.median(under) < 0.05 * IN:
+        return None      # the surface read is that line
+    surface = [[float(x), float(np.interp(x, xs, ys))] for x in top[:, 0]]
+    new = s | {"surface_pt": surface, "surface_line": True, "surface_words": len(boxes)}
+    if s.get("_fills"):
+        ground = Polygon([(x0 - 1, frame.y1 + 2 * frame.height), (x0 - 1, surface[0][1])] + [tuple(q) for q in surface] +
+                         [(x1 + 1, surface[-1][1]), (x1 + 1, frame.y1 + 2 * frame.height)]).buffer(0)
+        cut = [(g.intersection(ground), col) for g, col in s["_fills"]]
+        new["_fills"] = [(g, col) for g, col in cut if not g.is_empty and g.area > 0.5]
+    log(f"  {s.get('label')}: its land surface is the line lettered SURFACE ({len(boxes)} time(s), {on:.2f} on ink), "
+        f"{float(np.median(under)) / IN:.1f} in below the top of its colour")
+    return new
 
 
 STRAIGHT_BETTER_R = 0.01
@@ -2672,6 +2718,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
     faces: dict[int, dict | None] = {}
     margins: dict[int, dict] = {}     # margin letters read per plate (_margin_trace)
     faceless: set[str] = set()     # plates a section's line was found on, with no map face round it
+    found[:] = [(pl, _lettered_surface(pl, s, False, log) or s) for pl, s in found]
     _letter_scales(plates, found, no_maps_of(plates, placed_map), m["scale"], log)
     # Each section, and with it the plates its line is not to be looked for on
     # again: a line found on another plate with no map face around it sends the
@@ -3232,6 +3279,15 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                     return e * lift[0] + lift[1]
                 metrics = as_m | {"vertical_exaggeration": (sec_scale / IN / 12.0) / ax.ft_per_pt}
                 status = verdict(metrics, m["scale"])
+        if status == "qa_fail" and not s.get("surface_line") and not s.get("_surface_asked") and \
+                metrics["bias_at_best_offset_ft"] > 0 and not placed:
+            # Above the ground: is the ground a line through its colour?
+            s["_surface_asked"] = True
+            lettered = _lettered_surface(pl, s, True, log)
+            if lettered:
+                found[:] = [(p, lettered if x is s else x) for p, x in found]
+                queue.insert(0, (pl, lettered, barred))
+                continue
         weak = WEAK_LINES.get(tmethod.split("+")[0])
         # A weak line is confirmed by how the drawing's shape fits along it;
         # heights read wrong (the drawing's, not the line's fault) don't undo that.

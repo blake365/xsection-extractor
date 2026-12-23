@@ -293,6 +293,39 @@ def section_frames(page: pymupdf.Page, dpi: int = FRAMES_DPI) -> list[dict]:
     return out
 
 
+SURFACE_DPI = 170
+SURFACE_PROMPT = (
+    "It is part of a geologic cross section. On some, the rocks are coloured above the ground as well as below it, and "
+    "the ground is a thin line across the drawing with the word SURFACE (or LAND SURFACE, GROUND SURFACE, PRESENT "
+    "SURFACE) printed in small letters on or beside it. List every place in this image where such a word is printed. "
+    "Do not list any other word. Reply with ONLY a JSON array of {\"text\": str, \"x\": int, \"y\": int} giving each "
+    "word's centre in pixels of this image, or [] if there are none.")
+
+
+def surface_words(page: pymupdf.Page, frame: pymupdf.Rect) -> list[tuple]:
+    """Where SURFACE is printed on a drawing, as a vision model reads it: a
+    box round each in page points. OCR reads one of two or three on a scan,
+    set on a slope over dark colour."""
+    if not vision.available():
+        return []
+    k = SURFACE_DPI / 72.0
+    clip = (frame + (0, -0.1 * IN, 0, 0.1 * IN)) & page.rect
+    step, wide = 1200 / k, 1400 / k
+    clips = [pymupdf.Rect(x, clip.y0, min(clip.x1, x + wide), clip.y1)
+             for x in np.arange(clip.x0, max(clip.x0 + 1, clip.x1 - (wide - step)), step)]
+    out = []
+    for c, got in _ask_tiles(page, clips, k, SURFACE_PROMPT, "surface words"):
+        for g in got if isinstance(got, list) else []:
+            try:
+                x, y, text = c.x0 + float(g["x"]) / k, c.y0 + float(g["y"]) / k, str(g["text"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if "SURFACE" in text.upper() and not any(math.hypot(x - (o[0] + o[2]) / 2, y - (o[1] + o[3]) / 2) < 0.3 * IN
+                                                     for o in out):
+                out.append((x - 14, y - 4, x + 14, y + 4))
+    return out
+
+
 GRATICULE_PROMPT = (
     "It is a tile of a scanned geologic map. List every latitude or longitude label printed in it: degree "
     "values such as 35°30' or 82°22'30\", usually at the map's corners and along its edges, often small and "
