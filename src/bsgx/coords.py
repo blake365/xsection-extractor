@@ -230,7 +230,7 @@ def _outside(at: Placement, lons: list, lats: list, hold) -> float:
         if len(vals) > 1:
             beyond = max(vals[0] - v, v - vals[-1])
             far = max(far, 0.0 if beyond <= near else beyond / (vals[-1] - vals[0]))
-    return far
+    return float(far)
 
 
 def _trusted(f: dict, guessed: bool, bounds: dict, hold) -> bool:
@@ -248,11 +248,32 @@ def _trusted(f: dict, guessed: bool, bounds: dict, hold) -> bool:
         for v, lo, hi in ((lon, bounds["west"], bounds["east"]), (lat, bounds["south"], bounds["north"])):
             if not lo - max(0.25, (hi - lo) / 2) <= v <= hi + max(0.25, (hi - lo) / 2):
                 return False
-    if len(f["lons"]) < 2 and len(f["lats"]) < 2:
+    if not _shows_scale(f):
         return not guessed and f["worth"] >= 3.6
     if guessed:
         return f["n"] >= (4 if len(f["lons"]) > 1 and len(f["lats"]) > 1 else 5)
     return f["n"] >= 4 or f["worth"] >= 3
+
+
+def _index_maps(f: dict) -> bool:
+    """Whether the labels of a cross (one longitude, one latitude) are an
+    index map's: labels of other values stand as far from it as they do on a
+    map of a far smaller scale, one of each at one scale (Bulletin 1030-I's
+    plates 19 and 21: 42° and 108° among 41°, 43°, 107° and 109°, a degree
+    every 210 points)."""
+    if _shows_scale(f):
+        return False
+    used, at = f["obs"][f["use"]], f["at"]
+    x0 = float(used[used[:, 3] == 0][:, 0].mean())
+    y0 = float(used[used[:, 3] == 1][:, 1].mean())
+    scales = []
+    for x, y, v, is_lat in f["obs"][~f["use"]]:
+        apart, on_page = ((v - f["lats"][0]), y0 - y) if is_lat else \
+            ((v - f["lons"][0]) * math.cos(f["lats"][0] * RAD), x - x0)
+        if apart and apart * on_page > 0:
+            scales.append((abs(apart) * RAD * at.per_rad / abs(on_page), bool(is_lat)))
+    # in both directions: the index of another corner of the sheet can match in one by chance
+    return any(a > 3 and len({lat for b, lat in scales if abs(b / a - 1) < 0.12}) > 1 for a, _ in scales)
 
 
 def fit(obs: list[tuple], bounds: dict, scale: int, printed: list | tuple = (), relaid: float = 1.0,
@@ -264,19 +285,31 @@ def fit(obs: list[tuple], bounds: dict, scale: int, printed: list | tuple = (), 
     map's scale (PP 478's plate 4, resized to 0.23)."""
     own = [float(scale)] + ([scale * relaid] if abs(relaid - 1) > 0.02 else [])
     known = own + [float(p) for p in printed if 1_000 <= p <= 1_000_000]
-    best = None
     total = sum(_weight(o, bounds, scale) for o in obs)
+    found: list[tuple] = []
     for s in dict.fromkeys(known + [float(v) for v in GUESSED_SCALES]):
         guessed = s not in known
-        if guessed and best and best[1]["worth"] >= 0.6 * total:
-            break       # most of the labels are explained: no other scale is looked at
+        if guessed and any(f["worth"] >= 0.6 * total and _shows_scale(f) for _, f in found):
+            break       # most of the labels are explained and show the scale: no other is looked at
         f = _fit(obs, [_weight(o, bounds, s) for o in obs], s, hold, SCALE_MOST_GUESSED if guessed else SCALE_MOST)
-        if not f or not _trusted(f, guessed, bounds, hold):
-            continue
-        rank = f["score"] - (1 if guessed else 0)
-        if best is None or rank > best[0]:
-            best = (rank, f | {"scale": s, "own": s in own})
-    return best[1] if best else None
+        if f and _trusted(f, guessed, bounds, hold) and not _index_maps(f):
+            found.append((f["score"] - (1 if guessed else 0), f | {"scale": s, "own": s in own}))
+    if not found:
+        return None
+    best = max(found, key=lambda t: t[0])[1]
+    if not _shows_scale(best):
+        # A cross fits any scale. A fit that takes in the cross and two labels
+        # more says which it is, wherever the line lies (PP 205's plate 2, at
+        # 1:62,500 in a paper at 1:250,000).
+        more = [(score, f) for score, f in found
+                if _shows_scale(f) and f["use"][best["use"]].all() and f["worth"] >= best["worth"] + 1.5]
+        best = max(more, key=lambda t: t[0])[1] if more else best
+    return best
+
+
+def _shows_scale(f: dict) -> bool:
+    """Whether a fit's labels say what scale the plate is at."""
+    return len(f["lons"]) > 1 or len(f["lats"]) > 1
 
 
 def support(face: dict, obs: list[tuple], bounds: dict, scale: float) -> tuple[float, float]:
@@ -451,7 +484,7 @@ def as_face(f: dict, page: pymupdf.Page, bounds: dict) -> dict:
             "source": f"{f['n']} latitude and longitude labels" + (f", {lines} of their lines" if lines else ""),
             "corners_pt": {c: [round(float(v), 2) for v in at.page(*ll)] for c, ll in corners.items()},
             "corners_lonlat": {c: [round(v, 6) for v in ll] for c, ll in corners.items()},
-            "graticule_fit": {"k": round(at.k, 4), "turn_deg": round(at.turn_deg, 3), "holds": f["outside"] <= 0.3,
+            "graticule_fit": {"k": round(at.k, 4), "turn_deg": round(at.turn_deg, 3), "holds": bool(f["outside"] <= 0.3),
                               "reach": 0.3, "rms_pt": round(float(np.sqrt((used ** 2).mean())), 2),
                               "max_pt": round(float(used.max()), 2), "lines": lines, "labels": labels}
             | ({} if f["own"] else {"scale": int(f["scale"])})}
