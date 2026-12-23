@@ -1549,8 +1549,9 @@
 - **A map can be printed at an angle, with nothing on it to say so but an arrow** (MF-136, 45°; mine plans along their ore
   body). Every turn can be tried cheaply: the places one section's line fits are few, and the rest are laid at each. Start from
   several sections, not from the one with most relief: a misread surface has the most.
-- **A scale at which a section would be squashed is not its scale.** Sections are drawn true or exaggerated. Without that rule
-  a mine map was laid at 1:847 on three sections drawn at 0.7 of their height, and very well they fitted.
+- **A mine's sections and the plan their lines are on can be at two scales** (Bulletin 1010's Argentena: 1:1,210 and 1:847). The
+  drawing's own scale is the one it is true at, where that makes it as long as its line. And no section is drawn squashed: a scale
+  that would have it so is not its.
 - **The land surface is one of a few lines that run right across a drawing.** Found by their ink alone, seven a drawing, the
   ground can pick among them: it took one for 28 of 89 sections whose surface was misread, and for none it
   shouldn't of 122 whose line or map was wrong. Letting the ground guide the tracing would fit any line to it.

@@ -1170,13 +1170,13 @@ def _vision_method(ev: dict) -> str:
 
 # What a section's search for a line keeps on it, and its other readings: not for a section looked at afresh
 _WORKING_KEYS = ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "_surface_asked", "_drawn_tried",
-                 "_whole", "_straight", "_bent_over", "window_lines", "_elsewhere", "_second")
+                 "_whole", "_straight", "_bent_over", "window_lines", "_elsewhere", "_second", "_from")
 
 
 def _drop_windows(s: dict) -> None:
     """The window search's working keys, not for a record (its tries are, as `window_lines`)."""
     for k in ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "letter_ratio", "_surface_asked",
-              "_drawn_tried", "_second"):
+              "_drawn_tried", "_second", "_from"):
         s.pop(k, None)
 
 
@@ -3176,7 +3176,9 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             return
         for what, other, barred in reversed([x for x in later if x[1] is not None]):
             if what == "elsewhere":
-                log(f"  {s['label']}: looked for on the other plates too")
+                if not other.get("_from"):          # first the ground is asked (by_ground)
+                    held[(pl.sha, s["label"])] = (pl, other, barred)
+                    continue
             if what == "whole":
                 other.update({k: s[k] for k in ("figure", "printed_scale") if k in s})
                 log(f"  {s['label']}: cut at its letters, it is {'a fail' if placement == 'qa_fail' else 'without a line'}; "
@@ -3201,7 +3203,19 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             return
         again = {k: v for k, v in s.items() if k not in _WORKING_KEYS}
         # (its letters read closer on every plate again only where they have been already)
-        s["_elsewhere"] = (again | {"_second": "reread" if "+reread" in method else "as read"}, barred | {id(tpl)})
+        s["_elsewhere"] = (again | {"_second": "reread" if "+reread" in method else "as read", "_from": bool(s.get("_second"))},
+                           barred | {id(tpl)})
+
+    held: dict[tuple, tuple] = {}       # (sheet, letter) -> what to look for on the other plates, after by_ground
+
+    def on_other_plates() -> bool:
+        """The sections still not placed, to be looked for on the plates not tried."""
+        for key, (pl, s, barred) in held.items():
+            if key in unplaced_ones:
+                log(f"  {s['label']}: looked for on the other plates too")
+                queue.append((pl, s, barred))
+        held.clear()
+        return bool(queue)
 
     def untraced(pl, s: dict, why: str, lines: list | None = None):
         later = later_of(s)
@@ -3269,7 +3283,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         epsg, note = detect_datum(" ".join(w[4] for w in tpl.words))
         return (epsg, note) if epsg else (4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)")
 
-    while queue or by_ground():
+    while queue or by_ground() or on_other_plates():
         pl, s, barred = queue.pop(0)
         letter = _resolve_letter(s, plates, taken)
         if not letter:
@@ -3324,7 +3338,16 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             epsg, datum_note = datum_of(tpl)
             if face.get("ground_fit"):
                 tmethod = f"{tmethod}+map_by_dem"
-                if s.get("letter_ratio", {}).get(id(tpl)):
+                line_m = LineString(tpts).length / IN * 0.0254 * face["ground_fit"]["scale"]
+                true = abs(axis_from_dict(s["axis"]).ft_per_pt) * 12 * IN       # the scale at which it is drawn true
+                if abs((s["extent_x_pt"][1] - s["extent_x_pt"][0]) / IN * 0.0254 * true / line_m - 1) < 0.12:
+                    # A mine's sections can be drawn larger or smaller than the plan their lines are on
+                    # (Bulletin 1010's Argentena: at 1:1,210, the plan at 1:847)
+                    sec_scale = round(true)
+                    if abs(true / face["ground_fit"]["scale"] - 1) > 0.02:
+                        log(f"  {letter}: drawn true at 1:{sec_scale:,}, which makes it as long as its line on the plate at "
+                            f"1:{face['ground_fit']['scale']:,}")
+                elif s.get("letter_ratio", {}).get(id(tpl)):
                     sec_scale = round(face["ground_fit"]["scale"] * s["letter_ratio"][id(tpl)])
                     s["scale_by_letters"] = sec_scale
                 epsg, datum_note = 4269, "map placed by the heights of the ground, which are on NAD83"
