@@ -41,7 +41,7 @@ from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_d
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import linefind  # noqa: E402
-from . import caches, classify, geology, mapmatch, namecheck, placed, review  # noqa: E402
+from . import caches, classify, coords, geology, mapmatch, namecheck, placed, review  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
                      close_letter_line, vision_trace, REREAD)
@@ -757,6 +757,7 @@ def _holds_line(face: dict, pt) -> bool:
     used = [lab for lab in face["graticule_fit"]["labels"] if lab["used"]]
     lons = sorted({lab["lon"] for lab in used if "lon" in lab})
     lats = sorted({lab["lat"] for lab in used if "lat" in lab})
+    reach = face["graticule_fit"].get("reach", 0.0)     # coords.py's: how far past its labels a map goes on
     if len(lons) < 2 or len(lats) < 2:
         return True
     c, ll = face["corners_pt"], face["corners_lonlat"]
@@ -764,8 +765,9 @@ def _holds_line(face: dict, pt) -> bool:
     lon, lat = (float(v[0]) for v in to_ll(np.array([pt[0]]), np.array([pt[1]])))
     per_pt_lon = abs(ll["tr"][0] - ll["tl"][0]) / max(1.0, math.hypot(c["tr"][0] - c["tl"][0], c["tr"][1] - c["tl"][1]))
     per_pt_lat = abs(ll["tl"][1] - ll["bl"][1]) / max(1.0, math.hypot(c["bl"][0] - c["tl"][0], c["bl"][1] - c["tl"][1]))
-    return (lons[0] - 0.5 * IN * per_pt_lon <= lon <= lons[-1] + 0.5 * IN * per_pt_lon and
-            lats[0] - 0.5 * IN * per_pt_lat <= lat <= lats[-1] + 0.5 * IN * per_pt_lat)
+    past_lon = max(0.5 * IN * per_pt_lon, reach * (lons[-1] - lons[0]))
+    past_lat = max(0.5 * IN * per_pt_lat, reach * (lats[-1] - lats[0]))
+    return lons[0] - past_lon <= lon <= lons[-1] + past_lon and lats[0] - past_lat <= lat <= lats[-1] + past_lat
 
 
 def _edge_scale_error(face: dict, bounds: dict, scale: int) -> float:
@@ -882,6 +884,181 @@ def _part_of_line(t: np.ndarray, drawn_ft: np.ndarray, dem_ft: np.ndarray, lengt
     edge = 1.5 * PART_OF_LINE_STEP_M / length_m
     name = "start" if start <= edge else "end" if start >= spare - edge else "middle"
     return name, start, start + share, got["corr_at_best_offset"], whole["corr_at_best_offset"]
+
+
+def _place_plate(tpl: Plate, tpts: list, mid: list, bounds: dict, scale: int, exclude: list, turned_copies: list,
+                 log) -> dict | None:
+    """Where a plate lies on the ground, for a line found on it: its map face
+    with the longitude and latitude of its corners, or None. `tpts` is the
+    line in page points and `mid` its middle, which the face must hold;
+    `exclude` the drawings on the plate; `turned_copies` the plates as turned
+    for sections drawn up the page."""
+    face_bounds = bounds
+    face = _face(tpl, bounds, scale, exclude, inside=[mid])
+    if not face and tpl.graticule:
+        # The face at the size its labelled extremes give (I-2088's
+        # bounds are the publication's, a third larger than its map).
+        face_bounds = tpl.graticule["bounds"]
+        face = _face(tpl, face_bounds, scale, exclude, inside=[mid])
+        if face:
+            log(f"  {tpl.name}: map face found at the size of its graticule labels")
+    if not face and not tpl.rotation:
+        tf = _turned_face(tpl, [p for p in turned_copies if p.parent is tpl], bounds, scale, mid)
+        if tf:
+            log(f"  {tpl.name}: map face found with the sheet turned {tf['turned']}° "
+                f"(the map is printed across it)")
+            face = tf
+    if tpl.graticule and face_bounds is bounds:
+        # Where the labels put the bounds' corners: if the face found is
+        # elsewhere (Bat Cave's content rectangle took in the section
+        # under the map), the labels' face replaces it.
+        gface = graticule_face(tpl.page, tpl.graticule, bounds, scale)
+        if gface:
+            off = max(math.hypot(gface["corners_pt"][c][0] - face["corners_pt"][c][0],
+                                 gface["corners_pt"][c][1] - face["corners_pt"][c][1])
+                      for c in ("tl", "tr", "br", "bl")) if face else None
+            holds = Polygon([gface["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(
+                0.5 * IN).contains(Point(mid))
+            if holds and (off is None or off > 0.25 * IN):
+                log(f"  {tpl.name}: map face from its graticule labels" +
+                    (f" ({off / IN:.1f} in from the face found)" if off is not None else ""))
+                face = _with_size_check(gface, bounds, scale)
+    grat = graticule_corners(tpl.words, face["corners_pt"], face_bounds, scale) if face else None
+    if grat:
+        face |= grat
+        moved = max(abs(a - b) for k, (lo, la) in grat["corners_lonlat"].items()
+                    for a, b in zip((lo, la), (bounds["west" if k in ("tl", "bl") else "east"],
+                                               bounds["north" if k in ("tl", "tr") else "south"])))
+        log(f"  {tpl.name}: corners from graticule labels on the {', '.join(grat['graticule']['edges_fitted'])} "
+            f"edge(s); up to {moved * 60:.1f}′ from the bounds")
+    elif face and face_bounds is not bounds:
+        # no edge with two labels: the labelled extremes are the corners
+        face["corners_lonlat"] = {
+            "tl": [face_bounds["west"], face_bounds["north"]], "tr": [face_bounds["east"], face_bounds["north"]],
+            "br": [face_bounds["east"], face_bounds["south"]], "bl": [face_bounds["west"], face_bounds["south"]]}
+    if face and not grat:
+        # Labelled outline corners (a park's stepped boundary): if they
+        # disagree with the face by over 0.1 in, they georeference it.
+        cp = graticule_points(tpl.page, tpl.words, bounds, scale)
+        if cp:
+            t0 = PageToLonLat(face["corners_pt"], face_bounds, face.get("corners_lonlat"))
+            used = [q for q in cp["points"] if q["used"]]
+            lo0, la0 = t0(np.array([q["pt"][0] for q in used]), np.array([q["pt"][1] for q in used]))
+            off_m = max(GEOD_NAD83.inv(a, b, q["lonlat"][0], q["lonlat"][1])[2]
+                        for a, b, q in zip(lo0, la0, used))
+            if off_m > 0.1 * scale * 0.0254:
+                def aff(x, y, cp=cp):
+                    return [cp["lon"][0] + cp["lon"][1] * x + cp["lon"][2] * y,
+                            cp["lat"][0] + cp["lat"][1] * x + cp["lat"][2] * y]
+                face["corners_lonlat"] = {c: aff(*face["corners_pt"][c])
+                                                for c in ("tl", "tr", "br", "bl")}
+                face["graticule_points"] = cp
+                log(f"  {tpl.name}: georeferenced from {len(used)} labelled outline corners "
+                    f"(RMS {cp['rms_pt']} pt); the face put them up to {off_m:.0f} m off")
+    # The plate's latitude and longitude labels, wherever they are
+    # printed, against the face: its own words' labels always; on a
+    # scan with no face, or one of the wrong size, the labels a vision
+    # model reads too. They georeference the plate where there is no
+    # face, and in place of a face of the wrong size if their fit is
+    # nearer the map's scale than the face is. A neatline face of the
+    # right size is better than they are (label centres are 2-3 pt
+    # from their ticks): in its place they cost Map 180 three passes.
+    size_err = _edge_scale_error(face, face_bounds, scale) if face else None
+    # A face that is only where the page's content ends, of the
+    # size the bounds call for, is no evidence the bounds are
+    # right: PP 349-B's map runs 0.05° north of NGMDB's bounds,
+    # and its "face", 0.57% off, stopped 3.5 in short of the
+    # neatline. Such a face is checked against the labels too,
+    # unless labels along its edges have already set its corners
+    # (Map 180's has, on three edges, and is the better of the two).
+    weak = bool(face) and face.get("method") == "content_edges" and not grat and \
+        "graticule_points" not in face
+    gfit = _label_face(tpl, bounds, scale, holds=[mid],
+                       vision=size_err is None or size_err > POOR_FACE_SIZE_ERROR or weak)
+    if gfit and Polygon([gfit["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(
+            0.5 * IN).contains(Point(mid)):
+        g = gfit["graticule_fit"]
+        what = (f"{gfit['source']} (RMS {g['rms_pt']} pt, page at {g['k']:.3f}×, "
+                f"turned {g['turn_deg']:+.2f}°)")
+        if not face:
+            log(f"  {tpl.name}: georeferenced from {what}")
+            face = gfit
+        else:
+            xs, ys = np.array([q[0] for q in tpts]), np.array([q[1] for q in tpts])
+            lo1, la1 = PageToLonLat(face["corners_pt"], face_bounds, face.get("corners_lonlat"))(xs, ys)
+            lo2, la2 = PageToLonLat(gfit["corners_pt"], bounds, gfit["corners_lonlat"])(xs, ys)
+            apart_m = max(GEOD_NAD83.inv(a1, b1, a2, b2)[2] for a1, b1, a2, b2 in zip(lo1, la1, lo2, la2))
+            if apart_m > 0.1 * scale * 0.0254:
+                # How near the map's scale the labels put the page, as the
+                # face's size error is: a fit at another scale puts it that
+                # far off it. PP 594-M's labels, at 1:125,000 and 0.996×,
+                # put its 1:62,500 page at 0.5× and replaced a face 0.2%
+                # off, its lines 25 km away (2026-12-14).
+                k_map = g["k"] * scale / g.get("scale", scale)
+                better = (size_err > POOR_FACE_SIZE_ERROR or weak) and \
+                    abs(k_map - 1) < max(size_err, POOR_FACE_SIZE_ERROR)
+                log(f"  {tpl.name}: {what} put the line up to {apart_m:.0f} m from where the face found "
+                    f"({100 * size_err:.1f}% off its size) does; " +
+                    ("georeferenced from the labels" if better else "face kept"))
+                if better:
+                    face = gfit
+    return _by_coordinates(tpl, face, tpts, bounds, scale, log)
+
+
+def _by_coordinates(pl: Plate, face: dict | None, line: list, bounds: dict, scale: int, log,
+                    hold: bool = True) -> dict | None:
+    """A plate's face judged by the latitudes and longitudes printed on it
+    (`coords.py`): the face where they agree with it or say too little, else
+    the placement they give, at the map's scale or another. Without a face,
+    that placement if they are enough for one. `line` are the page points the
+    two are compared along, and with `hold` its middle is to be among the
+    labels (a plate can carry two maps).
+
+    A scan's labels are also read by the vision model unless a longitude and a
+    latitude its OCR read agree with the face already."""
+    mid = list(LineString(line).interpolate(0.5, normalized=True).coords[0]) if hold else None
+    printed = printed_scales(pl)
+    obs = coords.readings(pl.words, bounds)
+    fit = coords.fit(obs, bounds, scale, printed, pl.scale, mid)
+    lon, lat = coords.support(face, obs, bounds, scale) if face else (0.0, 0.0)
+    doubted = not face or min(lon, lat) < 1 or (fit and coords.outweighs(face, fit, obs, bounds, line, scale))
+    seen: list = []
+    if doubted and pl.prof["kind"] != "vector":
+        from .vtrace import graticule_words
+        f = 1.0 / pl.scale
+        seen = [(w[0] * f, w[1] * f, w[2] * f, w[3] * f, w[4]) for w in graticule_words(pl.orig_page or pl.page)]
+        if seen:
+            obs = coords.readings(pl.words, bounds, seen)
+            fit = coords.fit(obs, bounds, scale, printed, pl.scale, mid)
+            lon, lat = coords.support(face, obs, bounds, scale) if face else (0.0, 0.0)
+    if not fit and lon + lat < 1:
+        # The catalogue's bounds can be another map's: map 20751's are two
+        # degrees south of it. Labels a degree or more outside them place the plate
+        # where two longitudes and two latitudes agree.
+        far = coords.readings(pl.words, bounds, seen, anywhere=True)
+        fit = coords.fit(far, bounds, scale, printed, pl.scale, mid) if len(far) > len(obs) else None
+        if fit and len(fit["lons"]) > 1 and len(fit["lats"]) > 1 and fit["n"] >= 5:
+            obs = far
+        else:
+            fit = None
+    if not fit or (face and not coords.outweighs(face, fit, obs, bounds, line, scale)):
+        return face
+    put = coords.as_face(fit, pl.page, bounds)
+    if seen:
+        put["source"] += " (vision model)"
+    g = put["graticule_fit"]
+    what = f"{put['source']}" + ("" if fit["own"] else f", the plate at 1:{int(fit['scale']):,}") + \
+        f" (RMS {g['rms_pt']} pt, page at {g['k']:.3f}×, turned {g['turn_deg']:+.2f}°)"
+    if face:
+        east, north = coords.apart_mm(face, fit, bounds, line, scale)
+        agree = "none of them agrees with" if lon + lat == 0 else "fewer of them agree with"
+        log(f"  {pl.name}: the coordinates printed put it {math.hypot(east, north):.0f} mm from its map face "
+            f"({face['method']}), which {agree}; georeferenced from {what}")
+    else:
+        log(f"  {pl.name}: georeferenced from {what}")
+    ll = put["corners_lonlat"]
+    box = {"west": ll["tl"][0], "east": ll["tr"][0], "north": ll["tl"][1], "south": ll["bl"][1]}
+    return _with_size_check(put, box, int(fit["scale"]))
 
 
 def _with_size_check(face: dict, bounds: dict, scale: int) -> dict:
@@ -1103,6 +1280,10 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
             f"{strips[0]['datum_ft']:,.0f} ft")
     else:
         face = _face(pl, bounds, m["scale"], exclude=[])
+        # the coordinates printed at the sheet's corners against it, over the whole of it
+        r = pl.page.rect
+        whole = [face["corners_pt"][k] for k in ("tl", "br", "tr", "bl")] if face else [[r.x0, r.y0], [r.x1, r.y1]]
+        face = _by_coordinates(pl, face, whole, bounds, m["scale"], log, hold=False)
         if not face:
             log(f"{pl.name}: folio structure sheet, but no map face found")
             return
@@ -1110,7 +1291,7 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
         tried = sum(1 for x in strips if x["sea_level_from"] in ("sheet_depth_tried", "datum_label"))
         log(f"{pl.name}: folio structure sheet, {len({x['group'] for x in strips})} strip(s)"
             + (f", {tried} reading(s) with sea level elsewhere tried" if tried else ""))
-    to_ll = PageToLonLat(face["corners_pt"], bounds)
+    to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
     evaluated = []
     for s in strips:
         # a ruled section's line on the map is not the rule it is drawn under
@@ -2709,7 +2890,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                     g = _label_face(tpl, bounds, m["scale"], holds=[mid])
                     held = g and g["graticule_fit"]["holds"] and Polygon(
                         [g["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(0.5 * IN).contains(Point(mid))
-                    faces[key] = g if held else None
+                    faces[key] = g if held else _by_coordinates(tpl, None, tpts, bounds, m["scale"], log)
                     if held:
                         f = g["graticule_fit"]
                         log(f"  {tpl.name}: georeferenced for {letter}'s line from {g['source']} (RMS {f['rms_pt']} pt, "
@@ -2719,115 +2900,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 faces[key] = review.placement_face(placed_map, tpl.page.rect)
                 log(f"  {tpl.name}: {faces[key]['source']}")
             if key not in faces:
-                face_bounds = bounds
-                faces[key] = _face(tpl, bounds, m["scale"], printed_frames(found, tpl), inside=[mid])
-                if not faces[key] and tpl.graticule:
-                    # The face at the size its labelled extremes give (I-2088's
-                    # bounds are the publication's, a third larger than its map).
-                    face_bounds = tpl.graticule["bounds"]
-                    faces[key] = _face(tpl, face_bounds, m["scale"], printed_frames(found, tpl), inside=[mid])
-                    if faces[key]:
-                        log(f"  {tpl.name}: map face found at the size of its graticule labels")
-                if not faces[key] and not tpl.rotation:
-                    tf = _turned_face(tpl, [p for p in turned_copies if p.parent is tpl], bounds, m["scale"], mid)
-                    if tf:
-                        log(f"  {tpl.name}: map face found with the sheet turned {tf['turned']}° "
-                            f"(the map is printed across it)")
-                        faces[key] = tf
-                if tpl.graticule and face_bounds is bounds:
-                    # Where the labels put the bounds' corners: if the face found is
-                    # elsewhere (Bat Cave's content rectangle took in the section
-                    # under the map), the labels' face replaces it.
-                    gface = graticule_face(tpl.page, tpl.graticule, bounds, m["scale"])
-                    if gface:
-                        off = max(math.hypot(gface["corners_pt"][c][0] - faces[key]["corners_pt"][c][0],
-                                             gface["corners_pt"][c][1] - faces[key]["corners_pt"][c][1])
-                                  for c in ("tl", "tr", "br", "bl")) if faces[key] else None
-                        holds = Polygon([gface["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(
-                            0.5 * IN).contains(Point(mid))
-                        if holds and (off is None or off > 0.25 * IN):
-                            log(f"  {tpl.name}: map face from its graticule labels" +
-                                (f" ({off / IN:.1f} in from the face found)" if off is not None else ""))
-                            faces[key] = _with_size_check(gface, bounds, m["scale"])
-                grat = graticule_corners(tpl.words, faces[key]["corners_pt"], face_bounds, m["scale"]) if faces[key] else None
-                if grat:
-                    faces[key] |= grat
-                    moved = max(abs(a - b) for k, (lo, la) in grat["corners_lonlat"].items()
-                                for a, b in zip((lo, la), (bounds["west" if k in ("tl", "bl") else "east"],
-                                                           bounds["north" if k in ("tl", "tr") else "south"])))
-                    log(f"  {tpl.name}: corners from graticule labels on the {', '.join(grat['graticule']['edges_fitted'])} "
-                        f"edge(s); up to {moved * 60:.1f}′ from the bounds")
-                elif faces[key] and face_bounds is not bounds:
-                    # no edge with two labels: the labelled extremes are the corners
-                    faces[key]["corners_lonlat"] = {
-                        "tl": [face_bounds["west"], face_bounds["north"]], "tr": [face_bounds["east"], face_bounds["north"]],
-                        "br": [face_bounds["east"], face_bounds["south"]], "bl": [face_bounds["west"], face_bounds["south"]]}
-                if faces[key] and not grat:
-                    # Labelled outline corners (a park's stepped boundary): if they
-                    # disagree with the face by over 0.1 in, they georeference it.
-                    cp = graticule_points(tpl.page, tpl.words, bounds, m["scale"])
-                    if cp:
-                        t0 = PageToLonLat(faces[key]["corners_pt"], face_bounds, faces[key].get("corners_lonlat"))
-                        used = [q for q in cp["points"] if q["used"]]
-                        lo0, la0 = t0(np.array([q["pt"][0] for q in used]), np.array([q["pt"][1] for q in used]))
-                        off_m = max(GEOD_NAD83.inv(a, b, q["lonlat"][0], q["lonlat"][1])[2]
-                                    for a, b, q in zip(lo0, la0, used))
-                        if off_m > 0.1 * m["scale"] * 0.0254:
-                            def aff(x, y, cp=cp):
-                                return [cp["lon"][0] + cp["lon"][1] * x + cp["lon"][2] * y,
-                                        cp["lat"][0] + cp["lat"][1] * x + cp["lat"][2] * y]
-                            faces[key]["corners_lonlat"] = {c: aff(*faces[key]["corners_pt"][c])
-                                                            for c in ("tl", "tr", "br", "bl")}
-                            faces[key]["graticule_points"] = cp
-                            log(f"  {tpl.name}: georeferenced from {len(used)} labelled outline corners "
-                                f"(RMS {cp['rms_pt']} pt); the face put them up to {off_m:.0f} m off")
-                # The plate's latitude and longitude labels, wherever they are
-                # printed, against the face: its own words' labels always; on a
-                # scan with no face, or one of the wrong size, the labels a vision
-                # model reads too. They georeference the plate where there is no
-                # face, and in place of a face of the wrong size if their fit is
-                # nearer the map's scale than the face is. A neatline face of the
-                # right size is better than they are (label centres are 2-3 pt
-                # from their ticks): in its place they cost Map 180 three passes.
-                size_err = _edge_scale_error(faces[key], face_bounds, m["scale"]) if faces[key] else None
-                # A face that is only where the page's content ends, of the
-                # size the bounds call for, is no evidence the bounds are
-                # right: PP 349-B's map runs 0.05° north of NGMDB's bounds,
-                # and its "face", 0.57% off, stopped 3.5 in short of the
-                # neatline. Such a face is checked against the labels too,
-                # unless labels along its edges have already set its corners
-                # (Map 180's has, on three edges, and is the better of the two).
-                weak = bool(faces[key]) and faces[key].get("method") == "content_edges" and not grat and \
-                    "graticule_points" not in faces[key]
-                gfit = _label_face(tpl, bounds, m["scale"], holds=[mid],
-                                   vision=size_err is None or size_err > POOR_FACE_SIZE_ERROR or weak)
-                if gfit and Polygon([gfit["corners_pt"][c] for c in ("tl", "tr", "br", "bl")]).buffer(
-                        0.5 * IN).contains(Point(mid)):
-                    g = gfit["graticule_fit"]
-                    what = (f"{gfit['source']} (RMS {g['rms_pt']} pt, page at {g['k']:.3f}×, "
-                            f"turned {g['turn_deg']:+.2f}°)")
-                    if not faces[key]:
-                        log(f"  {tpl.name}: georeferenced from {what}")
-                        faces[key] = gfit
-                    else:
-                        xs, ys = np.array([q[0] for q in tpts]), np.array([q[1] for q in tpts])
-                        lo1, la1 = PageToLonLat(faces[key]["corners_pt"], face_bounds, faces[key].get("corners_lonlat"))(xs, ys)
-                        lo2, la2 = PageToLonLat(gfit["corners_pt"], bounds, gfit["corners_lonlat"])(xs, ys)
-                        apart_m = max(GEOD_NAD83.inv(a1, b1, a2, b2)[2] for a1, b1, a2, b2 in zip(lo1, la1, lo2, la2))
-                        if apart_m > 0.1 * m["scale"] * 0.0254:
-                            # How near the map's scale the labels put the page, as the
-                            # face's size error is: a fit at another scale puts it that
-                            # far off it. PP 594-M's labels, at 1:125,000 and 0.996×,
-                            # put its 1:62,500 page at 0.5× and replaced a face 0.2%
-                            # off, its lines 25 km away (2026-12-14).
-                            k_map = g["k"] * m["scale"] / g.get("scale", m["scale"])
-                            better = (size_err > POOR_FACE_SIZE_ERROR or weak) and \
-                                abs(k_map - 1) < max(size_err, POOR_FACE_SIZE_ERROR)
-                            log(f"  {tpl.name}: {what} put the line up to {apart_m:.0f} m from where the face found "
-                                f"({100 * size_err:.1f}% off its size) does; " +
-                                ("georeferenced from the labels" if better else "face kept"))
-                            if better:
-                                faces[key] = gfit
+                faces[key] = _place_plate(tpl, tpts, mid, bounds, m["scale"], printed_frames(found, tpl), turned_copies, log)
             face = faces[key]
             if not face and not placed:
                 faceless.add(tpl.name)
