@@ -3177,7 +3177,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         for what, other, barred in reversed([x for x in later if x[1] is not None]):
             if what == "elsewhere":
                 if not other.get("_from"):          # first the ground is asked (by_ground)
-                    held[(pl.sha, s["label"])] = (pl, other, barred)
+                    for_others[(pl.sha, s["label"])] = (pl, other, barred)
                     continue
             if what == "whole":
                 other.update({k: s[k] for k in ("figure", "printed_scale") if k in s})
@@ -3206,15 +3206,15 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         s["_elsewhere"] = (again | {"_second": "reread" if "+reread" in method else "as read", "_from": bool(s.get("_second"))},
                            barred | {id(tpl)})
 
-    held: dict[tuple, tuple] = {}       # (sheet, letter) -> what to look for on the other plates, after by_ground
+    for_others: dict[tuple, tuple] = {}       # (sheet, letter) -> what to look for on the other plates, after by_ground
 
     def on_other_plates() -> bool:
         """The sections still not placed, to be looked for on the plates not tried."""
-        for key, (pl, s, barred) in held.items():
+        for key, (pl, s, barred) in for_others.items():
             if key in unplaced_ones:
                 log(f"  {s['label']}: looked for on the other plates too")
                 queue.append((pl, s, barred))
-        held.clear()
+        for_others.clear()
         return bool(queue)
 
     def untraced(pl, s: dict, why: str, lines: list | None = None):
