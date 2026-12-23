@@ -1,5 +1,10 @@
 # xsection-extractor
 
+> **Alpha.** This is an early version of both the code and the data. Some
+> sections are misplaced or misread, and the format can still change.
+> [`DATA_QUALITY.md`](DATA_QUALITY.md) lists what is known to be wrong.
+> Don't rely on it for decisions about land, water or safety.
+
 Geologic maps are published with cross sections drawn in the margin: a slice
 through the ground along a line on the map, showing which rock unit lies where
 at depth. More than nine thousand maps of the United States carry them and, as far as
