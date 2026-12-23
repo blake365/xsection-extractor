@@ -209,3 +209,45 @@ def window_lines(page: pymupdf.Page, length_pt: float, exclude: list | None = No
         if len(out) >= n:
             break
     return out
+
+
+REACH_IN = 1.0          # how far to either side of where the ground puts a line its ink is looked for
+REACH_STEP_IN = 0.02
+NEAR_COVER = 0.6        # a line looked for near one place is taken for ink with this much of it
+
+
+def line_near(page: pymupdf.Page, ends: list, length_pt: float, exclude: list | None = None) -> dict | None:
+    """The straight line drawn nearest to where one is expected (`ends`, page
+    points): of all that start and end within an inch to the side of there,
+    the one most on thin ink with least beside it; its ends where that ink
+    starts and stops. As `window_lines` gives one, or None where there is none."""
+    ink, near, _ = _plate(page, exclude or [])
+    s = DPI / 72.0
+    a, b = (np.asarray(e, float) * s for e in ends)
+    L = float(np.hypot(*(b - a)))
+    if L < 0.5 * DPI:
+        return None
+    u = (b - a) / L
+    v = np.array([-u[1], u[0]])
+    h, w = ink.shape
+    off = np.arange(-REACH_IN, REACH_IN + 1e-6, REACH_STEP_IN) * DPI
+    t = np.linspace(0.0, 1.0, int(min(400, max(120, L / 3))))
+    side = max(4, int(BESIDE_IN * DPI))
+    x = np.rint(a[0] + (b[0] - a[0]) * t + v[0] * (off[:, None, None] * (1 - t) + off[None, :, None] * t)).astype(np.int32)
+    y = np.rint(a[1] + (b[1] - a[1]) * t + v[1] * (off[:, None, None] * (1 - t) + off[None, :, None] * t)).astype(np.int32)
+    inside = (x >= side) & (x < w - side) & (y >= side) & (y < h - side)
+    x, y = np.clip(x, side, w - side - 1), np.clip(y, side, h - side - 1)
+    on = near[y, x] & inside
+    dx, dy = int(round(side * v[0])), int(round(side * v[1]))
+    beside = 0.5 * (ink[y + dy, x + dx].astype(np.float32) + ink[y - dy, x - dx])
+    cover = on.mean(axis=2)
+    score = np.where(cover >= NEAR_COVER, cover - beside.mean(axis=2), -9.0)
+    i, j = np.unravel_index(int(np.argmax(score)), score.shape)
+    if score[i, j] <= 0:
+        return None
+    p, q = a + v * off[i], b + v * off[j]
+    moved = _refined(near, tuple(p), tuple(q), length_pt * s)
+    p, q = moved or (p, q)
+    got = [[float(p[0] / s), float(p[1] / s)], [float(q[0] / s), float(q[1] / s)]]
+    return {"ends": got, "length_pt": round(math.dist(*got), 1), "score": round(float(score[i, j]), 3),
+            "cover": round(float(cover[i, j]), 3), "refined": bool(moved)}

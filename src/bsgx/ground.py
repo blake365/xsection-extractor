@@ -126,9 +126,12 @@ def gap(found: list[dict]) -> float:
     return (1 - found[0]["nse"]) / max(1 - found[1]["nse"], 1e-6) if len(found) > 1 else 1.0 - found[0]["nse"]
 
 
-def fitted(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_per_pt: float, place: dict) -> dict:
+def fitted(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_per_pt: float, place: dict,
+           sheet_turn: bool = True) -> dict:
     """A place moved, turned a little and stretched by up to 1.5% to where its
-    lines fit best, with each line's own share explained (`each`)."""
+    lines fit best, with each line's own share explained (`each`). The turn
+    is a sheet's, which lies nearly upright, or (not `sheet_turn`) a line's,
+    which can run any way."""
     ground = np.nan_to_num(z, nan=float(np.nanmean(z)))
     samples = [(ln, *ln.sampled(160)) for ln in lines]
     step = 1.5 * max(east_m, south_m)
@@ -146,7 +149,7 @@ def fitted(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_pe
         return out
 
     def cost(p):
-        turned = abs(place["turn"] + p[2] * turn_step)
+        turned = abs(place["turn"] + p[2] * turn_step) if sheet_turn else abs(p[2] * turn_step) / 3
         return -float(np.mean(np.clip(each(p), 0, 1))) + LEANS * (turned ** 2 + p[3] ** 2) + \
             0.02 * (max(0.0, abs(p[3]) - 1.5) ** 2 + max(0.0, turned - 1.5) ** 2)
     start = np.zeros((5, 4))
@@ -154,8 +157,11 @@ def fitted(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_pe
     best = optimize.minimize(cost, start[0], method="Nelder-Mead", options={"maxiter": 220, "initial_simplex": start,
                                                                           "xatol": 0.02, "fatol": 1e-5}).x
     got = each(best)
-    return place | {"x": place["x"] + best[0] * step, "y": place["y"] + best[1] * step, "turn": place["turn"] + best[2] * turn_step,
-                    "stretch": 1 + 0.01 * float(best[3]), "each": got, "nse": float(np.mean(np.clip(got, 0, 1)))}
+    out = place | {"x": place["x"] + best[0] * step, "y": place["y"] + best[1] * step, "turn": place["turn"] + best[2] * turn_step,
+                   "stretch": 1 + 0.01 * float(best[3]), "each": got, "nse": float(np.mean(np.clip(got, 0, 1)))}
+    # where its first line starts and ends, metres east and south of the grid's corner
+    out["ends"] = lines[0].at(np.array([0.0, 1.0]), m_per_pt * out["stretch"], out["turn"], out["about"]) + (out["x"], out["y"])
+    return out
 
 
 def sheet(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_per_pt: float, map_mm: float) -> dict | None:
@@ -187,3 +193,18 @@ def sheet(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_per
             return fitted(z, east_m, south_m, agree, m_per_pt, found[0]) | {"keys": [ln.key for ln in agree],
                                                                             "gap": round(gap(found), 3)}
     return None
+
+
+def lines_like(z: np.ndarray, east_m: float, south_m: float, line: Line, m_per_pt: float, map_mm: float, n: int = 5) -> list[dict]:
+    """Where on a map a straight line of a section's length fits the ground
+    along its surface, best first: places as `fitted` gives them, the line
+    at every bearing three degrees apart and then fitted. The ground alone
+    does not say which is the section's: of 59 printed lines that fit it, 14
+    were its first and 19 among its first three (2026-12-23)."""
+    found = places(z, east_m, south_m, [line], m_per_pt, map_mm, turns=[float(v) for v in range(0, 360, 3)])[:30]
+    got = sorted((fitted(z, east_m, south_m, [line], m_per_pt, p, sheet_turn=False) for p in found), key=lambda p: -p["nse"])
+    apart: list[dict] = []
+    for p in got:       # the same line found twice
+        if not any(np.abs(p["ends"] - o["ends"]).max() < APART_MM * map_mm / 2 for o in apart):
+            apart.append(p)
+    return apart[:n]

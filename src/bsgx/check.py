@@ -1167,6 +1167,11 @@ def _vision_method(ev: dict) -> str:
     return f"vision_same_{kind}" if ev.get("same_prime") else f"vision_{kind}"
 
 
+# What a section's search for a line keeps on it, and its other readings: not for a section looked at afresh
+_WORKING_KEYS = ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "_surface_asked", "_drawn_tried",
+                 "_whole", "_straight", "_bent_over", "window_lines")
+
+
 def _drop_windows(s: dict) -> None:
     """The window search's working keys, not for a record (its tries are, as `window_lines`)."""
     for k in ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "letter_ratio", "_surface_asked",
@@ -1451,6 +1456,18 @@ def _undirected(s: dict, tmethod: str, ev: dict | None) -> bool:
         (tmethod.startswith("vision_close") and not (ev or {}).get("directed")) or s.get("label_source") != "labels"
 
 
+def _ground_line(key, s: dict, points: list, lift: tuple, both: bool) -> "ground.Line | None":
+    """A section's surface along a line on a page, for ground.py."""
+    ax, surf = axis_from_dict(s["axis"]), np.array(s["surface_pt"], dtype=float)
+    x0, x1 = s["extent_x_pt"]
+    order = np.argsort(surf[:, 0], kind="stable")
+    t = (surf[order, 0] - x0) / (x1 - x0)
+    feet = (ax.elev_ft(surf[order, 1]) + _datum_slant_ft(s, x1 - x0) * t) * lift[0] + lift[1]
+    if len(t) < 2 or math.dist(points[0], points[-1]) <= 0:
+        return None
+    return ground.Line(key, points, t, feet, both)
+
+
 def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], good: int, face: dict | None, bounds: dict, scale: int,
                    log) -> dict | None:
     """Where a plate lies, by the land surfaces of the sections whose lines
@@ -1470,15 +1487,11 @@ def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], good: int, fa
     lines, true = [], {}
     for o in tried:
         s = o["s"]
-        ax, surf = axis_from_dict(s["axis"]), np.array(s["surface_pt"], dtype=float)
-        x0, x1 = s["extent_x_pt"]
-        order = np.argsort(surf[:, 0], kind="stable")
-        t = (surf[order, 0] - x0) / (x1 - x0)
-        feet = (ax.elev_ft(surf[order, 1]) + _datum_slant_ft(s, x1 - x0) * t) * o["lift"][0] + o["lift"][1]
-        ln = ground.Line(len(lines), o["points"], t, feet, _undirected(s, o["method"], o["evidence"]))
-        if ln.length_pt <= 0 or len(t) < 2:
+        ln = _ground_line(len(lines), s, o["points"], o["lift"], _undirected(s, o["method"], o["evidence"]))
+        if ln is None:
             continue
         ln.of = o
+        ax, (x0, x1) = axis_from_dict(s["axis"]), s["extent_x_pt"]
         # metres on the ground to a point of the plate if the drawing is true; and if it is at the plate's scale
         ln.true, ln.same = abs(ax.ft_per_pt) / FT_PER_M * (x1 - x0) / ln.length_pt, (x1 - x0) / ln.length_pt
         lines.append(ln)
@@ -1542,6 +1555,69 @@ def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], good: int, fa
     log(f"{tpl.name}: placed by the ground at 1:{v:,.0f}{moved}: the surface{'' if alone else 's'} of {letters} "
         f"{'is' if alone else 'are'} explained {hit['nse']:.0%} there, and the next best place leaves {1 / max(hit['gap'], 1e-3):.1f} times as much over")
     return new
+
+
+GROUND_LINE_NSE = 0.85      # a place on a map a section's surface fits this well is looked at for its line ...
+GROUND_LINE_RELIEF_FT = 60.0    # a surface as flat as this fits anywhere
+GROUND_LINE_R = 0.93        # ... and the line drawn there is one that fits the ground's shape by this much
+
+
+def _line_by_the_ground(c: httpx.Client, tpl: Plate, face: dict, epsg: int, bounds: dict, s: dict, letter: str, lift: tuple,
+                        sec_scale: float, exclude: list, taken: list, log) -> tuple | None:
+    """A section's line on a map that lies right, where none was found or the
+    one found doesn't fit: of the places where the ground is its surface
+    (ground.lines_like), the first that has a straight line drawn along it
+    (linefind.line_near) with the section's letter at both its ends. As a
+    line found by its length (`line_window`), which the ground is asked of
+    again. `taken`: lines on this map that are other sections'."""
+    to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
+    quad = [np.array(face["corners_pt"][k], float) for k in ("tl", "tr", "br", "bl")]
+    share = np.linspace(0, 1, 5)
+    at = np.array([(1 - v) * ((1 - u) * quad[0] + u * quad[1]) + v * ((1 - u) * quad[3] + u * quad[2]) for u in share for v in share])
+    lon, lat, _ = to_nad83(*to_ll(at[:, 0], at[:, 1]), epsg)
+    south, north, k = float(lat.min()), float(lat.max()), dem.M_PER_DEG * math.cos(math.radians(float(lat.min() + lat.max()) / 2))
+    west, east = float(lon.min()), float(lon.max())
+    # metres east and south of the corner, from page points
+    fit = np.linalg.lstsq(np.c_[np.ones(len(at)), at], np.c_[(lon - west) * k, (north - lat) * dem.M_PER_DEG], rcond=None)[0]
+    m_per_pt = math.sqrt(abs(np.linalg.det(fit[1:])))
+    x0, x1 = s["extent_x_pt"]
+    length_m = (x1 - x0) / IN * 0.0254 * sec_scale
+    length_pt = length_m / m_per_pt
+    if not 1.0 * IN <= length_pt <= math.dist(quad[0], quad[2]):
+        return None
+    got = dem.grid_ft(c, west, south, east, north, max(10.0, length_m / 45, max((east - west) * k, (north - south) * dem.M_PER_DEG) / 900))
+    ln = _ground_line(0, s, [[0.0, 0.0], [length_pt, 0.0]], lift, False) if got else None
+    if ln is None or np.ptp(ln.feet) < GROUND_LINE_RELIEF_FT:
+        return None
+    page_scale = m_per_pt * IN / 0.0254
+    seen: list = []
+    for place in ground.lines_like(*got, ln, m_per_pt, page_scale / 1000):
+        if place["nse"] < GROUND_LINE_NSE:
+            break
+        ends = [np.linalg.solve(fit[1:].T, e - fit[0]) for e in place["ends"]]
+        if not all(Polygon(quad).buffer(0.3 * IN).contains(Point(e)) for e in ends):
+            continue
+        hit = linefind.line_near(tpl.page, ends, length_pt, exclude)
+        if not hit or any(_same_line(hit["ends"], o) for o in seen + taken):
+            continue
+        seen.append(hit["ends"])
+        a, b = (np.array(e) for e in hit["ends"])
+        lo, la, _ = to_nad83(*to_ll(*(a[:, None] + (b - a)[:, None] * np.linspace(0, 1, 200))), epsg)
+        z = sample_ft(c, lo, la)
+        m = compare(np.linspace(0, 1, 200), np.interp(np.linspace(0, 1, 200), ln.t, ln.feet), z, length_m)
+        if m["corr_at_best_offset"] < GROUND_LINE_R:
+            continue
+        ev = {"score": hit["score"], "cover": hit["cover"], "tried": len(seen), "length_vs_section": round(hit["length_pt"] / length_pt, 3),
+              "ends": [[round(v, 1) for v in e] for e in hit["ends"]], "by_ground": round(place["nse"], 3)}
+        _window_lettered(tpl, ev, letter, s.get("line_to"))
+        want = {letter, s.get("line_to")}
+        there = [any(t.rstrip("′") in want for t in end) for end in ev["letters_at_ends"]]
+        log(f"  {letter}: the ground fits its surface ({place['nse']:.2f}) along a line drawn on {tpl.name} ({hit['cover']:.2f} on ink); "
+            f"at its ends {', '.join(ev['letters_at_ends'][0]) or 'no letter'} and {', '.join(ev['letters_at_ends'][1]) or 'no letter'}"
+            + (": taken as its line" if all(there) else ""))
+        if all(there):
+            return tpl, [list(e) for e in hit["ends"]], "line_window", ev
+    return None
 
 
 def _between_letters(tmethod: str, ev: dict | None) -> bool:
@@ -3046,6 +3122,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
 
     def untraced(pl, s: dict, why: str, lines: list | None = None):
         later = later_of(s)
+        still_open(pl, s)
         if keeps(pl, s["label"], "needs_trace", None):
             s.pop("_bent_over", None)
             _drop_windows(s)
@@ -3072,11 +3149,37 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             if face:
                 faces[(id(t["plate"]), "ground")] = face
                 for o in t["lines"].values():
-                    again = {k: v for k, v in o["s"].items() if k not in ("_whole", "_straight", "_bent_over", "_windows_only", "_whys",
-                                                                          "_drawn_tried")}
+                    again = {k: v for k, v in o["s"].items() if k not in _WORKING_KEYS}
                     again["_given"] = (t["plate"], o["points"], o["method"], o["evidence"], face)
                     queue.append((o["pl"], again, frozenset()))
+        # And on the plates that lie right, by the sections placed on them, the
+        # lines of those that were not (_line_by_the_ground).
+        if vision_mod.available():
+            for (sha, letter), (pl, s) in unplaced_ones.items():
+                fix = review.corrections(review.find(fixes, ngmdb_id, pl.sha, pl.number, review.place(s), letter, pl.member))
+                if fix.get("line_lonlat") or s.get("bends") or s.get("bends_tried") or not s.get("axis"):
+                    continue
+                for t in tried.values():
+                    if not t["good"] or not t["face"] or any(o[0] == id(t["plate"]) and o[1] == letter for o in lines_taken):
+                        continue
+                    own = (t["face"].get("graticule_fit") or {}).get("scale") or m["scale"]
+                    hit = _line_by_the_ground(c, t["plate"], t["face"], datum_of(t["plate"])[0], bounds, s, letter,
+                                              (fix.get("vertical_scale", 1.0), fix.get("shift_ft", 0.0)),
+                                              s.get("printed_scale") or own,
+                                              printed_frames(found, t["plate"]), [o[2] for o in lines_taken if o[0] == id(t["plate"])], log)
+                    if hit:
+                        queue.append((pl, s | {"_given": (*hit, t["face"])}, frozenset()))
+                        break
         return bool(queue)
+
+    unplaced_ones: dict[tuple, tuple] = {}      # (sheet, letter) -> (plate, the section): those not a pass or a review
+
+    def still_open(pl, s: dict) -> None:
+        unplaced_ones[(pl.sha, s["label"])] = (pl, {k: v for k, v in s.items() if k not in _WORKING_KEYS})
+
+    def datum_of(tpl) -> tuple:
+        epsg, note = detect_datum(" ".join(w[4] for w in tpl.words))
+        return (epsg, note) if epsg else (4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)")
 
     while queue or by_ground():
         pl, s, barred = queue.pop(0)
@@ -3129,12 +3232,14 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         elif given:
             tpl, tpts, tmethod, tscore, face = given
             line_found = (tpl, (list(tpts[0]), list(tpts[-1])))
-            to_ll = PageToLonLat(face["corners_pt"], bounds, face["corners_lonlat"])
-            tmethod = f"{tmethod}+map_by_dem"
-            if s.get("letter_ratio", {}).get(id(tpl)):
-                sec_scale = round(face["ground_fit"]["scale"] * s["letter_ratio"][id(tpl)])
-                s["scale_by_letters"] = sec_scale
-            epsg, datum_note = 4269, "map placed by the heights of the ground, which are on NAD83"
+            to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
+            epsg, datum_note = datum_of(tpl)
+            if face.get("ground_fit"):
+                tmethod = f"{tmethod}+map_by_dem"
+                if s.get("letter_ratio", {}).get(id(tpl)):
+                    sec_scale = round(face["ground_fit"]["scale"] * s["letter_ratio"][id(tpl)])
+                    s["scale_by_letters"] = sec_scale
+                epsg, datum_note = 4269, "map placed by the heights of the ground, which are on NAD83"
         else:
             # The section's own plate first, by every method that finds a drawn
             # line, and only then the map's other plates: a paper's second plate
@@ -3432,9 +3537,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 tmethod = f"{tmethod}+map_placed"
                 epsg, datum_note = 4269, "map placed by a reviewer on a NAD83 base map"
             else:
-                epsg, datum_note = detect_datum(" ".join(w[4] for w in tpl.words))
-                if epsg is None:
-                    epsg, datum_note = 4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)"
+                epsg, datum_note = datum_of(tpl)
 
         ax = axis_from_dict(s["axis"])
         surf = np.array(s["surface_pt"], dtype=float)
@@ -3716,6 +3819,10 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         if status == "qa_pass" and (face.get("ground_fit") or {}).get("sections") == [letter]:
             log(f"  {letter}: it fits, but its map lies where this section's own surface put it, with nothing else to say so: review")
             status = "qa_review"
+        if status == "qa_fail":
+            still_open(pl, s)
+        else:
+            unplaced_ones.pop((pl.sha, letter), None)
         later = later_of(s)
         if not keeps(pl, letter, status, metrics["rmse_ft"]):
             settled(pl, s, status, later)
@@ -3738,6 +3845,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             lines_taken.append((id(line_found[0]), letter, line_found[1], pl.sha, pl.name))
             if id(line_found[0]) in tried:
                 tried[id(line_found[0])]["good"].add((pl.sha, letter))
+                tried[id(line_found[0])]["face"] = face
         settled(pl, s, status, later)
     yield "end", {"faceless": sorted(faceless), "any_face": any(faces.values()), "found": bool(found),
                   "not_sections": not_sections}
@@ -3927,7 +4035,8 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = letter
     title = f"{m['series']} {letter}–{letter}′"
-    _plot(out_dir / f"{stem}.png", title, pl, s, fills, to_dz, dist_m / 1000.0, dem_ft, sec_ft, metrics)
+    back = -1 if "reversed_by_dem" in tmethod else 1        # the plot runs as the drawing does
+    _plot(out_dir / f"{stem}.png", title, pl, s, fills, to_dz, dist_m / 1000.0, dem_ft[::back], sec_ft[::back], metrics)
     record = {
         "ngmdb_id": ngmdb_id,
         "sheet_sha256": pl.sha,
