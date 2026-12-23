@@ -225,30 +225,37 @@ The passes and reviews on maps with no fail have not been searched.
 
 ## What to do, in the order proposed
 
-None of it is built. The counts are sections with it as their main cause; most need a second
-thing put right as well.
+Steps 1 to 6 and most of 8 were built on 2026-12-23 (PLAN.md has what each changed). The
+counts are sections with it as their main cause; most need a second thing put right as well.
 
 1. **Ask the printed coordinates** before keeping a face made from pixels or from the
    catalogue's bounds, and place the map by them where they disagree (92 sections by latitude
-   and longitude; 33 by townships, which needs the land grid). The test is above: 40 of 48
-   caught, 7 of 92 doubted for nothing. It would mend reviews and a pass in the release too. And
-   no catalogue bounds for a plan that prints a far larger scale (27, the mine plans).
+   and longitude). **Built** (`coords.py`). Not built: townships (33), which need the land grid,
+   and no catalogue bounds for a plan that prints a far larger scale (27, the mine plans).
 2. **A line needs both its letters.** None along the map's own edge from one letter, and the far
    side of the map searched for the second, set sideways too (45: `neat_line`, `one_end`).
+   **Built**: a line from one letter, or along the edge, is kept only where the ground takes it.
 3. **A section's line only on the map that has it**: its caption's plate, then its own sheet's
-   map (47; the same step as 4 in NO_LINES.md).
+   map (47; the same step as 4 in NO_LINES.md). **Built** for the sheet's own map; captions are not read.
 4. **The ground is the thin line** where a drawing colours rock above it, and most of all where
-   a line is lettered SURFACE (28, and more of New England to come).
-5. **The page's turn** taken out (18, and 22 with no line).
+   a line is lettered SURFACE (28, and more of New England to come). **Built** for lettered lines
+   (`check._lettered_surface`).
+5. **The page's turn** taken out (18, and 22 with no line). **Built** (`plate.open_sheet`).
 6. **A straight line where the drawing marks no bend**, before a path followed through other
-   ink; and its bends where it does (66: `other_ink`, `bends_missed`).
+   ink; and its bends where it does (66: `other_ink`, `bends_missed`). **Built**: both are tried and
+   the ground picks.
 7. **Folio strips**: the height lettered on a strip's base (17), strips upside down (14), margins
    (17).
-8. **Jumps in the surface** no ground has: labels, folds, beds, base and frame lines (81).
+8. **Jumps in the surface** no ground has: labels, folds, beds, base and frame lines (81). **Built**
+   for those that leave the ground and come back within a seventh of the length
+   (`check._without_jumps`); not for a surface that starts on the wrong line, or stays on it.
 9. **Both height axes**, with the tilt between them (12, and a part in some 19 more).
 10. **The ground search itself**, for a section that fails: where one place is strong and has the
     section's letters at its ends, that is the line. It takes about a second a section once the
     map's elevation grid is there.
+
+`tools/known_lines.py` scores the records against the printed lines whose ends were seen: this
+file's 378 and NO_LINES.md's.
 
 ## `sources/fails.json`
 

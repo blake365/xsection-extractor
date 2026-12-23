@@ -173,7 +173,9 @@ readings only, so a question not asked before went unanswered:
 
 Of the 18 with no line on the first five, 11 pass, 4 are reviews and 3 fail. A
 control on I-2773 and I-2627, the same but with the turn left in, gave no line
-for any of the seven. **Not built.** Why I-2680 loses its lines was not looked into.
+for any of the seven. Why I-2680 loses its lines was not looked into then: `remove_rotation`
+drops the page's crop, which moves everything on the sheet. **Built on 2026-12-23** with the crop kept
+(`plate.open_sheet`): all eight of I-2680 pass.
 Later the same day, by the ground alone (`FAILED_SECTIONS.md`): I-2680's eight fit at r 0.996
 to 1.000 with the whole map moved, and SIM-2860 C and SIR-2007-5046 B at r 0.999 with their
 lines turned by 90°, so the turn is what is wrong with those ten.
@@ -239,19 +241,21 @@ not read.
 
 ## What to do, in the order proposed
 
-1. Take the turn out of turned pages (22 sections, and seven of I-2670's fails).
+Steps 1, 3 and 4 and most of 2 were built on 2026-12-23 (PLAN.md has what each changed).
+
+1. Take the turn out of turned pages (22 sections, and seven of I-2670's fails). **Built.**
 2. The label fit: which labels it takes, and how far off it lets them be (102 sections
-   on 40 plates; the detail maps with townships after).
-3. A drawing's scale from its letters on the map where the two differ (92).
+   on 40 plates; the detail maps with townships after). **Built** for latitude and longitude
+   (`coords.py`); townships are not.
+3. A drawing's scale from its letters on the map where the two differ (92). **Built** where three
+   or more drawings of a sheet agree, or one comes out unexaggerated (`check._letter_scales`).
 4. A section's line only on the map that has its letters, or that its caption or its
-   plate names, which also ends the wrong lines above. PP 152's captions say it
+   plate names, which also ends the wrong lines above. **Built** for the letters; captions are not read. PP 152's captions say it
    outright ("Section along line D–D′, Plate 2"), as do the titles of mine sections
    and notes such as PP 416's "Lines of sections shown on plates 8 and 9".
 5. Widths, letters and page sizes (38, and what they hide among the others).
 6. Bent lines without marks (24 of the 77), then the hairlines.
 7. Trench walls, profiles and the like marked as no section (93).
-
-None is built. The order is Blake's to choose.
 
 ## `sources/no_lines.json`
 

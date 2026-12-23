@@ -2788,7 +2788,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
     faces: dict[int, dict | None] = {}
     margins: dict[int, dict] = {}     # margin letters read per plate (_margin_trace)
     faceless: set[str] = set()     # plates a section's line was found on, with no map face round it
-    found[:] = [(pl, _lettered_surface(pl, s, False, log) or s) for pl, s in found]
+    for pl, s in found:       # in place: a kept placement knows a section by its place in `found` (placed.py)
+        s.update(_lettered_surface(pl, s, False, log) or {})
     _letter_scales(plates, found, no_maps_of(plates, placed_map), m["scale"], log)
     # Each section, and with it the plates its line is not to be looked for on
     # again: a line found on another plate with no map face around it sends the
@@ -3375,8 +3376,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             s["_surface_asked"] = True
             lettered = _lettered_surface(pl, s, True, log)
             if lettered:
-                found[:] = [(p, lettered if x is s else x) for p, x in found]
-                queue.insert(0, (pl, lettered, barred))
+                s.update(lettered)
+                queue.insert(0, (pl, s, barred))
                 continue
         weak = WEAK_LINES.get(tmethod.split("+")[0])
         edge = not placed and _along_edge(tpts, face)
