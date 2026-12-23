@@ -640,8 +640,10 @@
 - A PDF page can be stored turned (`/Rotate 270`; NO_LINES.md has the test). Its picture and `page.rect`
   come turned upright; its words and drawings do not, so a line found right by
   its letters lies on no map face found from the picture. 13 maps have such a
-  plate, and none of their sections passed (2026-12-22): `page.remove_rotation()`
-  as the file is opened puts both in one frame (tried, not built: PLAN.md).
+  plate, and none of their sections passed (2026-12-22). `plate.open_sheet` opens
+  every sheet and takes the turn out. `page.remove_rotation()` also drops the page's
+  crop box without a word, which must be put back. Points read off such a page
+  before then are in the turned frame.
 - Empty the store before every render (`raster.pixmap`) and render tiles one
   after another. Then the whole pipeline is repeatable: `tools/recheck.py`
   on 28 maps gives the same 59 records run after run, in parallel or not.
@@ -1024,6 +1026,24 @@
   ticks, and a fit on five labels can be turned a third of a degree. Used
   everywhere, the fit cost Map 180 three passes and made SIM-3151 and GM
   202-NW worse.
+- What a plate's coordinates say of its face, measured over 713 plates (`coords.py`,
+  2026-12-22): fit the labels with the page's size, turn, stretch and skew held near what a
+  sheet's are, and two to four labels are enough; let them run free, and three labels fit
+  anything. Fit them on a local conic: parallels sag (6 mm between the corners of PP 495-D's
+  1:250,000 map).
+- **Labels can be another map's.** An index map prints its own, at its own scale, and they
+  agree with each other (Bulletin 1030-I; SIM-3184). A label cut short agrees with its like: 37°52′30″ read as
+  37° at both corners is a hundred kilometres off and consistent. So a label outside the
+  catalogue's bounds counts for less, a bare whole degree outside them least, and a fit at a scale
+  nobody prints needs more of them.
+- **One meridian and one parallel fix a map only if its scale is known.** Such a cross
+  is trusted at the publication's scale or one the plate prints, and gives way to any
+  fit that takes in two labels more.
+- **Labels move a face only when they outweigh what sides with it** (1.7 times), and only when the two
+  are more than 5 mm apart along a section's line. Closer than that the face, taken
+  from a sharp line, is the better of the two: moving every face to its labels cost passes before (above).
+- A label's place on a ruled edge can turn a whole map over: 41°15′ read as 41.0 gave a map
+  whose latitudes ran down the page (OF-82-834). A fit that turns the map over is a misreading.
 - Every face of a passing section is within 0.54% of the size its corners
   give; every map with all sections failing was 0.8% out or more. Measure
   the face's edges against its own corners' lon/lat (after graticule labels
@@ -1234,6 +1254,15 @@
   colour being the same on both sides of it. That finds half of one; the
   other half needs something that knows which of several level lines is
   the ground.
+
+- **The word SURFACE says which level line is the ground** where rock is coloured above it.
+  Follow the thin line it is set along (`raster.lettered_line`): a contact has another
+  colour on each side of it, the surface the same one, so the cost of a step is ink missing
+  plus colour changing. On twenty such drawings with their map lines known, 15 came out at
+  r 0.93 or better; most of the rest had a wrong line on the map.
+- **A surface that leaves the ground and comes back**, each way steeper than 0.8 and to about
+  the height it left, has caught a label, a fold or a bed below. Bridge it, and keep the
+  bridge only where 3DEP is nearer for it: canyon walls do the same.
 
 ## Bounds that are wrong, and labels that are minutes only (Smokies)
 
@@ -1448,6 +1477,10 @@
   a sheet's re-laying: a sheet of sections has no graticule to check it by.
 - **A drawing's letters at its ends name it, not the letter nearest it**; where a
   report numbers its sections in Roman numerals, I, V and X are not letters.
+- **A sheet's sections are at one scale, and their letters say which.** Where three or more
+  drawings of a sheet have their letters on the map the same share of their widths apart,
+  that share is the scale, whatever the catalogue has. One drawing alone says so only when
+  at that share its heights come out unexaggerated.
 - **Looking settles what the numbers only suggest.** Several causes written down
   from the evidence alone were wrong when their plates were looked at.
 
@@ -1475,6 +1508,15 @@
 - **Heights thousands of feet off can be right**, on the wrong ground: Bulletin 1027-F's had
   been put down to a mine datum, and its map lay on the valley floor.
 - **One letter read is no line.** From it, the longest straight stroke is the map's own edge.
+  Over all records, 71 of 153 lines run from one letter were wrong, and about 49 of 800 between
+  two. So a line from one letter is kept only where the ground confirms it.
+- **Letters the section's length apart, and a longer path between them, is another line's ink**
+  about three times in ten (27 of 89 such paths with no bend marked). Ink cannot say which; the ground can, tried
+  both ways.
+- **Tried, and no better** (2026-12-22): setting a face's corners again on the printed neatline at
+  300 dpi (121 lines, no change in the fits), and taking NAD83 for maps that don't
+  state a datum (NAD27 fits better in every period up to 2010).
+
 - **The land surface is a line someone drew, not the top of the colour.** On New England's
   bedrock maps the rock is coloured far above it.
 - **A profile that is wrong in one place turns the whole section round**: 52 were laid end for

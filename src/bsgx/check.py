@@ -63,7 +63,8 @@ from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, g
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
 from .pdfgeom import DrawingsWhenAsked, text_blocks  # noqa: E402
-from .raster import LINE_ON_INK, TooLarge, content_face, lettered_line, merge_words, ocr_words, render  # noqa: E402
+from .raster import (LINE_ON_INK, TooLarge, colour_ends_below, content_face, lettered_line, merge_words,  # noqa: E402
+                     ocr_words, render)
 from .section import (FT_PER_M, _overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
                       trace_label_pairs, trim_section)
 from .sources import colour_managed, sheet_files, text_files  # noqa: E402
@@ -1122,6 +1123,7 @@ WEAK_LINES = {"line_length": "the one straight line of its length on the map",
               "one_letter": "a line of its length from the one letter of it read",
               "bent_letter": "a line bent at its drawing's bend marks from one letter read"}
 WEAK_LINE_R = 0.9     # a review on such a line needs this shape match where it fits best
+EDGE_PT = 4.0         # a line this near one side of its map's face all the way is most often the neat line itself
 OTHER_SCALE_LENGTH = 0.15   # on a plate placed at another scale, a line this far off the section's length is not taken ...
 OTHER_SCALE_VE = 0.10       # ... unless the section, read at the plate's scale, is its length and this near unexaggerated
 
@@ -1136,8 +1138,24 @@ def _vision_method(ev: dict) -> str:
 
 def _drop_windows(s: dict) -> None:
     """The window search's working keys, not for a record (its tries are, as `window_lines`)."""
-    for k in ("_windows", "_windows_only", "_whys", "_one_letter", "letter_ratio", "_surface_asked"):
+    for k in ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "letter_ratio", "_surface_asked"):
         s.pop(k, None)
+
+
+def _along_edge(pts: list, face: dict | None) -> bool:
+    """Whether a line runs along one side of its map's face. Some sections'
+    lines do (PP 594-M's A and PP 855's A and G pass there), but of 34 lines so
+    found 27 failed (2026-12-22), so the ground must take it (`_placements`)."""
+    c = (face or {}).get("corners_pt")
+    if not c:
+        return False
+    q = [np.array(c[k], float) for k in ("tl", "tr", "br", "bl")]
+    xy = np.array(pts, float)
+    for a, b in zip(q, q[1:] + q[:1]):
+        u = (b - a) / (np.linalg.norm(b - a) or 1.0)
+        if np.abs((xy[:, 0] - a[0]) * u[1] - (xy[:, 1] - a[1]) * u[0]).max() <= EDGE_PT:
+            return True
+    return False
 
 
 SAME_RATIO = 0.04      # sections of one sheet whose letters stand this near one share of their widths apart are at one scale
@@ -1254,6 +1272,16 @@ def _lettered_surface(pl: "Plate", s: dict, ask: bool, log) -> dict | None:
                          [(x1 + 1, surface[-1][1]), (x1 + 1, frame.y1 + 2 * frame.height)]).buffer(0)
         cut = [(g.intersection(ground), col) for g, col in s["_fills"]]
         new["_fills"] = [(g, col) for g, col in cut if not g.is_empty and g.area > 0.5]
+    else:
+        # Its base is the lowest tick read, and such a scale counts up again
+        # under sea level, where its ticks go unread: GQ-1773's A stopped at
+        # 1,560 ft on a drawing that goes to 3,300 ft under the sea, and
+        # little but its hills was left under the line.
+        base = s.get("base_y_pt", s["axis"]["y_bottom"])
+        ends = colour_ends_below(pl.page, x0, x1, base)
+        if ends > base + 0.1 * IN:
+            log(f"  {s.get('label')}: its colour goes on {(ends - base) / IN:.1f} in under the lowest height read; read to there")
+            new |= {"base_y_pt": ends, "frame_pt": [frame.x0, frame.y0, frame.x1, max(frame.y1, ends + 0.1 * IN)]}
     log(f"  {s.get('label')}: its land surface is the line lettered SURFACE ({len(boxes)} time(s), {on:.2f} on ink), "
         f"{float(np.median(under)) / IN:.1f} in below the top of its colour")
     return new
@@ -2895,6 +2923,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 for cand in printed:
                     pts, method, score = find_trace(cand.page, cand.words, cand.drawings, letter,
                                                     cand.used_labels, expected_len_pt=Lp_of(cand))
+                    if method == "pixels" and id(cand) in s.get("_neat_line", ()):
+                        continue
                     if pts and method != "labels":
                         trace = (cand, pts, method, score)
                         break
@@ -3349,6 +3379,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 queue.insert(0, (pl, lettered, barred))
                 continue
         weak = WEAK_LINES.get(tmethod.split("+")[0])
+        edge = not placed and _along_edge(tpts, face)
         # A weak line is confirmed by how the drawing's shape fits along it;
         # heights read wrong (the drawing's, not the line's fault) don't undo that.
         shape = verdict(metrics | {"vertical_exaggeration": None, "bias_at_best_offset_ft": None}, m["scale"])
@@ -3365,8 +3396,17 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             straight = {k: v for k, v in s.items() if k not in ("_whole", "_straight")}
             straight["bends_tried"], straight["bends"] = s["bends"], []
             s["_straight"] = (straight, barred)
-        if weak and not (shape == "qa_pass" or
-                         (shape == "qa_review" and metrics["corr_at_best_offset"] >= WEAK_LINE_R)):
+        # Nor is it confirmed where the ground would have it further along than was
+        # looked (WSP 1421's C, its surface one step: r 0.92 at 800 m).
+        confirmed = shape == "qa_pass" or (shape == "qa_review" and metrics["corr_at_best_offset"] >= WEAK_LINE_R
+                                           and not edge and abs(metrics["best_offset_m"]) < OFFSET_SEARCH_M - 5)
+        if edge and not confirmed and tmethod.startswith("pixels") and id(tpl) not in s.get("_neat_line", ()):
+            log(f"  {letter}: the dark line followed is its map's own edge; its line is looked for further")
+            s["_neat_line"] = s.get("_neat_line", frozenset()) | {id(tpl)}
+            queue.insert(0, (pl, s, barred))
+            continue
+        if (weak or edge) and not confirmed:
+            weak = weak or "a line along the map's own edge"
             why = (f"{weak} did not fit the ground (r {metrics['corr_at_best_offset']:.2f} where it fits best, "
                    f"{metrics['best_offset_m']:+.0f} m along) and is not taken as its line")
             if tmethod.startswith("bent_letter") and s.pop("_bent_over", False):

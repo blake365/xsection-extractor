@@ -96,6 +96,7 @@ uv run python tools/state.py look 20846 23518 # one picture of those maps' check
 uv run python tools/examples.py              # the README's example sections from a built release, drawn with their symbols
 uv run python tools/polygon_benchmark.py     # score the scan path's polygons against vector sections (VECTORIZING.md)
 uv run python tools/line_finders.py          # score the ways of finding a straight section line against lines whose place is known
+uv run python tools/known_lines.py           # the records' lines against 844 printed ones seen by eye (--save F, --against F): after a change to placing
 uv run python tools/line_offsets.py          # where the along-line offsets come from: one shift per map, line length, bias
 uv run python tools/map_match.py             # what the map says about where each section lies along its line
 uv run python tools/name_check.py            # unit names against the legend's colours and the map: names to look at
@@ -330,11 +331,15 @@ numbers. Look at the plot.
    re-issues of one quad collapse to the newest.
 2. `plate.py`: the plate page(s) of each PDF a map has (ZIPs can hold several),
    classified `vector`, `raster` (scan) or `mixed`, and whether the text layer
-   is native or the publisher's invisible OCR.
+   is native or the publisher's invisible OCR. Every PDF is opened by
+   `open_sheet`, which turns a page stored sideways (`/Rotate`) upright.
 3. `section.py`: words come from the text layer and/or `raster.ocr_words`.
    A section is an `A`…`A′` label pair with an elevation axis (`find_axes`,
    RANSAC), or two axes over the same height range. Land surface from the
-   union of vector fills, else `raster.surface_from_pixels`. The letters a
+   union of vector fills, else `raster.surface_from_pixels`; where the rock
+   is coloured above the ground and the ground is a line lettered SURFACE,
+   from that line (`check._lettered_surface`); a spike or pit no ground has is
+   bridged where 3DEP is nearer for it (`check._without_jumps`). The letters a
    vision model reads over each drawing (`check._own_letters`) then give a
    section whose letter didn't come from its own end labels the drawing's
    letter, a pair-lettered drawing its second letter, and a frame that holds
@@ -343,7 +348,15 @@ numbers. Look at the plot.
    the sections (a note by them, "TWICE SCALE OF MAP", the one scale a sheet
    of sections prints) sets the line's length on each map plate at the scale
    that plate prints. `find_trace`: vector stroke → dark-pixel line → labels,
-   length-checked against the section. Where a drawing marks its bends
+   length-checked against the section. A line needs both its letters: with one
+   read the other is asked for close up, and a line of the section's length
+   from that one letter is kept only where the ground confirms it
+   (`one_letter`). Where both letters stand on the map of the drawing's own
+   sheet, no other plate's map is searched, placed or not. Where the sections
+   of a sheet all have their letters at one share of their drawings' widths,
+   that share is their scale (`_letter_scales`). A line followed through bends
+   the drawing doesn't mark is tried straight too, and the ground picks. Where
+   a drawing marks its bends
    (BEND IN SECTION, set sideways and read by OCR turned: `check.bend_marks`),
    its line is looked for as legs of the lengths the marks give, from its
    letters on the map (`vtrace.bent_line`), in place of a straight line or of
@@ -361,14 +374,17 @@ numbers. Look at the plot.
 4. `georef.py`: NGMDB bounds snapped to the 7.5′ grid for quads; map-face
    corners by a cascade (geology fills → strokes → dark pixel runs →
    `raster.content_face`), all constrained by the size the map *should* be;
-   bilinear page→lon/lat; NAD27→NAD83 with NADCON via pyproj. Where no face
-   fits (a map of an irregular area), `graticule_fit` georeferences the plate
-   from its latitude and longitude labels: at the map's scale or at another
-   the plate prints or a standard one (a publication's plates are not all at
-   its scale), and with a fit of its own for each section's line on a plate
-   of two maps; a section on a plate placed at another scale is taken only
-   where, read at that scale, it is drawn true (its line its length, its
-   heights unexaggerated), and then takes the plate's scale.
+   bilinear page→lon/lat; NAD27→NAD83 with NADCON via pyproj. Then
+   `coords.py` holds the face against the latitudes and longitudes the plate
+   prints (OCR's, and the vision model's where those don't already agree with
+   it), and where they outweigh what sides with it the plate is placed from
+   them instead; so is one with no face (a map of an irregular area): at the
+   map's scale or at another the plate prints or a standard one (a
+   publication's plates are not all at its scale), and with a fit of its own
+   for each section's line on a plate of two maps (method `graticule_fit`). A section
+   on a plate placed at another scale is taken only where its line there runs
+   between its two letters or, read at that scale, it is drawn true (its line
+   its length, its heights unexaggerated), and then takes the plate's scale.
 5. `check.py` + `dem.py`: 3DEP `getSamples` along the trace vs the section's
    top surface. Verdict at the best along-line offset (≤ 60 m). Sections with
    no placeable trace are kept as `needs_trace`, with why in the record. A

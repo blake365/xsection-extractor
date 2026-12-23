@@ -71,6 +71,7 @@ GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length":
           "vision_same_letters": "straight line between end letters read by a vision model, the prime not read",
           "vision_close_letter": "line of section length from an end letter read by a vision model, the other end's "
                                  "letter read close up",
+          "one_letter": "line of section length from the one end letter a vision model read",
           "clef_line": "line of section length chosen by a decision model",
           "line_window": "line of section length that stops at both ends, an end letter read close up by a vision "
                          "model",
@@ -126,6 +127,8 @@ def georeference_method(method: str) -> str:
         out += "+part of line by elevation"
     if "reread" in parts:
         out += "+letters read again closer"
+    if "straight_by_dem" in parts:
+        out += "+straight between its ends by elevation"
     if "map_placed" in parts:
         out += "+map placed by a reviewer"
     return out

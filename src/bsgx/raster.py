@@ -1006,6 +1006,25 @@ def trace_from_pixels(page: pymupdf.Page, a_xy, b_xy, dpi: int = 100,
     return [[float(p[0] / s), float(p[1] / s)], [float(q[0] / s), float(q[1] / s)]], best[0]
 
 
+def colour_ends_below(page: pymupdf.Page, x0: float, x1: float, y: float, most_in: float = 4.0, dpi: int = 100) -> float:
+    """How far down the colour of a drawing goes on under `y`: the page
+    height the deepest of its columns reach without a gap (y itself where
+    fewer than a fifth of them are coloured there)."""
+    clip = pymupdf.Rect(x0, y, x1, y + most_in * 72.0) & page.rect
+    if clip.height < 2 or clip.width < 20:
+        return y
+    img = render(page, dpi, clip=clip).astype(np.float32)
+    lum, chroma = img.mean(axis=2), img.max(axis=2) - img.min(axis=2)
+    light = lum >= np.percentile(lum, 90)       # the paper, or the lightest colour where there is none
+    ink = (lum < np.median(lum[light]) - 20) | (chroma > np.median(chroma[light]) + 20)
+    gap = max(2, round(0.04 * dpi))
+    ink = ndimage.binary_closing(np.pad(ink, ((gap, gap), (0, 0)), mode="edge"), np.ones((gap + 1, 1), bool))[gap:-gap]
+    run = np.where(ink.all(axis=0), len(ink), np.argmin(ink, axis=0))
+    if (run > gap).mean() < 0.2:
+        return y
+    return float(clip.y0 + np.percentile(run, 98) * 72.0 / dpi)
+
+
 EDGE_COST = 0.4         # what lying between two colours costs a line against lying off ink
 LINE_ON_INK = 0.6       # this much of the way on a thin line, or no line was followed
 

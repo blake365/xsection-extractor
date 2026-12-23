@@ -669,7 +669,10 @@ section's length leaving the one letter read, the first four on ink, the
 one at whose far end a letter of the section's name is read in a piece of
 the map enlarged, at the section's length or up to 0.9 in past it;
 `+oriented by elevation` unless the two letters' primes say which end is
-which), `line of section length chosen by a
+which), `line of section length from the one end letter a vision model
+read` (the same with the far end's letter looked for close up and not
+found; kept only where the ground confirms it, `+oriented by elevation`),
+`line of section length chosen by a
 decision model` (of the straight lines of the section's length on the map,
 the one a decision model is sure is lettered as the section's, where no
 other line comes near it; kept only where the ground confirms it), `line
@@ -687,7 +690,10 @@ whose drawing marks where it bends, BEND IN SECTION: legs of the lengths
 the marks give, laid on the map's ink from the letters read there; kept
 only where the ground confirms it), each
 with `+clipped` when cut at the
-map's edge, `+oriented by elevation` when the A/A′ order came from 3DEP, and
+map's edge, `+oriented by elevation` when the A/A′ order came from 3DEP,
+`+straight between its ends by elevation` when the line followed between two
+letters the section's length apart wandered from the straight one between
+them, the drawing marks no bend, and the straight one fits 3DEP better, and
 `+part of line by elevation` when the drawing is 1% to 15% shorter than the
 line found on the map and was laid at its own length along the part of it
 where it fits 3DEP best, at an end or between the ends (the section line in
