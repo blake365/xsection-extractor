@@ -699,13 +699,38 @@ line found on the map and was laid at its own length along the part of it
 where it fits 3DEP best, at an end or between the ends (the section line in
 the release is then that part), and `+map placed by a reviewer` when the map
 the line was found on was georeferenced by a person's points (§10.5) and
-not by its neatline or labels, and `+letters read again closer` when the
+not by its neatline or labels, `+map placed by elevation` when it was laid
+where the land surfaces of the sections drawn along its lines fit 3DEP
+together (§10.1.1), and `+letters read again closer` when the
 end letters were found only when the map was read a second time at higher
 resolution, asked for the section letters by name. That is done where the drawing fits there
 no worse than stretched over the whole line, and the fit reaches the review
 correlation.
+`line of section length that stops at both ends, an end letter read close up
+by a vision model` is a straight line found by its ink, or by where the
+ground fits the section's surface with a line drawn along it; the first
+kept only with the section's letter at an end, the second only with it at
+both, and either only where the ground confirms it.
 `line drawn by a reviewer` is a line a person placed on a map in place of
 any of these (§10.5).
+
+#### 10.1.1 Maps placed by elevation
+
+A mine plan, or a map of an irregular area, can print nothing that places
+it, and the catalogue's bounds can be another map's. Where fewer than half
+the sections with lines on a plate fit the ground as it lies, the plate is
+tried, at its scale, everywhere on the ground within its catalogued bounds
+and 15% (3 km at least) past them, for the one place where the surfaces drawn along its lines
+are the ground's. It is taken there where three sections or more agree
+(each with 0.6 or more of its surface's variance explained, 0.8 where that
+many do), or two at 0.8 with the next best place leaving two and a half
+times as much unexplained, or one, the only one on the plate, at 0.9 with
+nearly three times. On the ground beside 145 such sheets this places none.
+
+Its QA is then partly circular: the sections are where they fit. Two or
+more that fit one rigid sheet at one scale confirm each other, and MAY
+pass. A sheet laid by one section alone says nothing of that section, whose
+`QAPlacementStatus` is then never better than `review`.
 
 ### 10.2 Unit assignment and legend reading
 

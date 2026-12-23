@@ -1540,6 +1540,19 @@
   r 0.92 at +800 m (WSP 1421 C).
 - **A profile that is wrong in one place turns the whole section round**: 52 were laid end for
   end, nearly all because of a misread surface or a misplaced map. Mend those first.
+- **A sheet with several sections on it can be placed by them** (`ground.py`, 2026-12-23). With its lines and its scale
+  known, only a shift and a degree of turn are not, and every shift can be tried at once. MF-117's five sections put it
+  11 km from where its labels, misread, had it, and the two coordinates it prints then lie where the ground has them.
+  One section alone is weaker: on wrong ground it finds a place now and then, always where another section on the sheet disagrees.
+- **Try such a finder where nothing right is to be found**, not only where it should succeed. On the ground beside the maps
+  it took 5 places in 116 with the first limits, and none in 461 with those kept.
+- **The land surface is one of a few lines that run right across a drawing.** Found by their ink alone, seven a drawing, the
+  ground can pick among them: it took one for 28 of 89 sections whose surface was misread, and for none it
+  shouldn't of 122 whose line or map was wrong. Letting the ground guide the tracing would fit any line to it.
+- **A tenth of an inch is not level.** Two height scales 1.5 to 7 pt apart were taken for one; sloped by that, 128 of 456
+  sections come a quarter or more nearer the ground.
+- **Ranking a map's straight lines by the ground doesn't find a missed line**, because the line finder hasn't got it: 3 of 23.
+  Asking the ground first and then for ink near its answer does: 27 of 59. But 83 wrong lines fitted as well; the letters at the ends tell them apart.
 
 ## Finding sections on new maps (Ozarks, Leadville)
 

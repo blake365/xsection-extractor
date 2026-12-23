@@ -1153,6 +1153,7 @@ WEAK_LINES = {"line_length": "the one straight line of its length on the map",
 GROUND_PAST_M = 3000.0      # the least past the catalogue's bounds that a sheet is looked for by the ground (_by_the_ground)
 GROUND_ALONE_MM = 10.0      # on the map: one section moves a sheet no less than this from where its face puts it,
 GROUND_MOVED_MM = 2.0       # ... and several no less than this
+GROUND_WORSE = 1.25         # a section that fits where the sheet lies now may be this much further off where the others put it
 WEAK_LINE_R = 0.9     # a review on such a line needs this shape match where it fits best
 EDGE_PT = 4.0         # a line this near one side of its map's face all the way is most often the neat line itself
 OTHER_SCALE_LENGTH = 0.15   # on a plate placed at another scale, a line this far off the section's length is not taken ...
@@ -1468,14 +1469,17 @@ def _ground_line(key, s: dict, points: list, lift: tuple, both: bool) -> "ground
     return ground.Line(key, points, t, feet, both)
 
 
-def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], good: int, face: dict | None, bounds: dict, scale: int,
+def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], face: dict | None, bounds: dict, scale: int,
                    log) -> dict | None:
     """Where a plate lies, by the land surfaces of the sections whose lines
     are on it (ground.py): asked when every section has been checked, where
     most of those on the plate fail. `tried` has each section with its line
-    there ("s", "letter", "points", "method", "evidence"), `good` how many of
-    them are a pass or a review as the plate lies now, `face` where it was
-    put before, if it was. More must agree on the place than are good now.
+    there ("s", "letter", "points", "method", "evidence"), and its error in
+    feet where it is a pass or a review as the plate lies now ("good");
+    `face` is where it was put before, if it was. More must agree on the
+    place than are good now, those among them and hardly worse for it:
+    SIM-3440's C, 19 ft off where its map lies, would have been 103 off where
+    A and B, their drawings shifted along their lines, had it.
 
     The plate's scale is the map's, one it prints, the one its coordinates
     were read at, or one at which a drawing is true (its heights and
@@ -1500,7 +1504,7 @@ def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], good: int, fa
     was = (face or {}).get("graticule_fit") or {}
     scales: list[float] = []
     for v in [scale, was.get("scale"), plate_scale(tpl)] + [ln.true * IN / 0.0254 for ln in lines]:
-        if v and all(abs(v / u - 1) > 0.04 for u in scales) and len(scales) < 6:
+        if v and all(abs(v / u - 1) > 0.12 for u in scales) and len(scales) < 6:
             scales.append(float(v))
     west, south, east, north = (bounds[k] for k in ("west", "south", "east", "north"))
     k = dem.M_PER_DEG * math.cos(math.radians((south + north) / 2))
@@ -1523,7 +1527,13 @@ def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], good: int, fa
     v, hit = best
     agree = [ln.of for ln in lines if ln.key in hit["keys"]]
     alone = len(agree) == 1
-    if len(agree) <= good or alone and (was or (face or {}).get("graticule") or (face or {}).get("graticule_points") or
+    good = [o for o in tried if o.get("good")]
+    if good:
+        left = {ln.of["letter"]: math.sqrt(max(0.0, 1 - e) * float(np.var(ln.feet))) for ln, e in
+                ((next(q for q in lines if q.key == k), e) for k, e in zip(hit["keys"], hit["each"]))}
+        if len(agree) <= len(good) or any(left.get(o["letter"], math.inf) > GROUND_WORSE * o["good"] for o in good):
+            return None
+    if alone and (was or (face or {}).get("graticule") or (face or {}).get("graticule_points") or
                   not _between_letters(agree[0]["method"], agree[0]["evidence"])):
         return None
     letters = ", ".join(sorted(o["letter"] for o in agree))
@@ -1609,13 +1619,11 @@ def _line_by_the_ground(c: httpx.Client, tpl: Plate, face: dict, epsg: int, boun
             continue
         ev = {"score": hit["score"], "cover": hit["cover"], "tried": len(seen), "length_vs_section": round(hit["length_pt"] / length_pt, 3),
               "ends": [[round(v, 1) for v in e] for e in hit["ends"]], "by_ground": round(place["nse"], 3)}
-        _window_lettered(tpl, ev, letter, s.get("line_to"))
-        want = {letter, s.get("line_to")}
-        there = [any(t.rstrip("′") in want for t in end) for end in ev["letters_at_ends"]]
+        there = _window_lettered(tpl, ev, letter, s.get("line_to"), both=True)
         log(f"  {letter}: the ground fits its surface ({place['nse']:.2f}) along a line drawn on {tpl.name} ({hit['cover']:.2f} on ink); "
             f"at its ends {', '.join(ev['letters_at_ends'][0]) or 'no letter'} and {', '.join(ev['letters_at_ends'][1]) or 'no letter'}"
-            + (": taken as its line" if all(there) else ""))
-        if all(there):
+            + (": taken as its line" if there else ""))
+        if there:
             return tpl, [list(e) for e in hit["ends"]], "line_window", ev
     return None
 
@@ -1674,7 +1682,7 @@ WINDOW_LETTER_OFF_IN = 0.35   # a letter this near the line, across it (vtrace.C
 WINDOW_LETTER_ALONG_IN = (-0.6, 0.9)   # ... and from this far inside its end to this far past it
 
 
-def _window_lettered(pl: "Plate", ev: dict, letter: str, partner: str | None) -> bool:
+def _window_lettered(pl: "Plate", ev: dict, letter: str, partner: str | None, both: bool = False) -> bool:
     """Whether the section's letter (or its partner on a map lettered in
     pairs) is read close up at either end of a window line the ground has
     accepted (vtrace.letters_close, the vision model asked openly what
@@ -1689,7 +1697,10 @@ def _window_lettered(pl: "Plate", ev: dict, letter: str, partner: str | None) ->
     township line on flat ground in Wyoming passed as PP 495-C's G (r 0.93
     on 400 m of relief over 60 km), and a straight line from B to a point
     on no line as I-2683's bent B. Lines found by length alone have no word
-    on them; a letter at an end is one."""
+    on them; a letter at an end is one. Lines the ground itself points out
+    want `both`: of 91 wrong ones that fit it and lie on ink, 8 had the
+    letter at one end and none at both, where 15 of 27 right ones had it
+    (2026-12-23)."""
     from .vtrace import CLOSE_TURNED_PROMPT, letters_close
 
     want = {letter} | ({partner} if partner else set())
@@ -1710,8 +1721,11 @@ def _window_lettered(pl: "Plate", ev: dict, letter: str, partner: str | None) ->
                         WINDOW_LETTER_ALONG_IN[0] * IN <= along <= WINDOW_LETTER_ALONG_IN[1] * IN:
                     got.append(read)
         seen.append(got)
-    ev["letters_at_ends"] = seen
-    return any(t.rstrip("′") in want for end in seen for t in end)
+        if both and not any(t.rstrip("′") in want for t in got):
+            break
+    ev["letters_at_ends"] = seen + [[]] * (2 - len(seen))
+    there = [any(t.rstrip("′") in want for t in end) for end in ev["letters_at_ends"]]
+    return all(there) if both else any(there)
 
 
 def _try_next_window(s: dict, tmethod: str, why: str, metrics: dict | None) -> bool:
@@ -3132,7 +3146,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
     # Lines tried and what came of them, for the ground to place a plate by when
     # all sections have been checked (_by_the_ground): once, for the plates on
     # which none, or fewer than half, is a pass or a review.
-    tried: dict[int, dict] = {}         # id(plate) -> {"plate", "face", "lines": {(sheet, letter): ...}, "good": {the same}}
+    tried: dict[int, dict] = {}         # id(plate) -> {"plate", "face", "lines": {(sheet, letter): ...},
+                                        #               "good": {(sheet, letter): its error, ft}}
     by_ground_done = False
 
     def by_ground() -> bool:
@@ -3145,7 +3160,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             good = len(t["good"])
             if not t["lines"] or (good and len(t["lines"]) - good < max(2, good + 1)):
                 continue
-            face = _by_the_ground(c, t["plate"], list(t["lines"].values()), good, t["face"], bounds, m["scale"], log)
+            face = _by_the_ground(c, t["plate"], [o | {"good": t["good"].get(k)} for k, o in t["lines"].items()], t["face"],
+                                  bounds, m["scale"], log)
             if face:
                 faces[(id(t["plate"]), "ground")] = face
                 for o in t["lines"].values():
@@ -3456,7 +3472,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 queue.insert(0, (pl, s, barred | {id(tpl)}))
                 continue
             line_found = (tpl, ends)
-            on = tried.setdefault(id(tpl), {"plate": tpl, "face": None, "lines": {}, "good": set()})
+            on = tried.setdefault(id(tpl), {"plate": tpl, "face": None, "lines": {}, "good": {}})
             if not tmethod.startswith(("line_length", "line_window", "clef_line")) or (pl.sha, letter) not in on["lines"]:
                 # (a copy: nothing its naming puts in the section after is to be found here)
                 on["lines"][(pl.sha, letter)] = {"pl": pl, "s": dict(s), "letter": letter, "points": [list(q) for q in tpts],
@@ -3844,7 +3860,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         if line_found and status in ("qa_pass", "qa_review"):
             lines_taken.append((id(line_found[0]), letter, line_found[1], pl.sha, pl.name))
             if id(line_found[0]) in tried:
-                tried[id(line_found[0])]["good"].add((pl.sha, letter))
+                tried[id(line_found[0])]["good"][(pl.sha, letter)] = metrics["rmse_at_best_offset_ft"]
                 tried[id(line_found[0])]["face"] = face
         settled(pl, s, status, later)
     yield "end", {"faceless": sorted(faceless), "any_face": any(faces.values()), "found": bool(found),
