@@ -311,7 +311,7 @@ only elsewhere whose age or the unit's isn't known.
 |---|---|
 | DAS1 | this report (the release, with this spec's version) |
 | DAS2 | the source map (authors, year, title, publisher, series; NGMDB link) |
-| DAS3 | USGS 3D Elevation Program, as used for QA |
+| DAS3 | USGS 3D Elevation Program, as used for QA: the elevation files and the date of each, or the service, in `Notes` |
 | further | Macrostrat, Geolex, ICS, when links use them |
 
 **Glossary.** GeMS table: `Term`, `Definition`, `DefinitionSourceID`,
@@ -767,6 +767,10 @@ two together (since 2026-12-12; before, it was the placement alone).
 | QARmseMeters | RMS difference at that offset |
 | QABiasMeters | Mean (section − 3DEP), unshifted |
 | QAReliefMeters | 3DEP relief along the line |
+
+The elevations are those of the 1/3 arc-second (some 10 m) files USGS
+publishes; those of its ImageServer, at up to 1 m, where the files have none
+and in records made before 2026-12-23. `DataSources` says which (DAS3).
 
 `QAPlacementStatus`, the 3DEP check:
 

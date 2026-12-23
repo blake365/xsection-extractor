@@ -3241,3 +3241,22 @@ The USGS's own 1/3 arc-second tiles, read directly, gave the same grades but for
 **Not built**, in the order proposed: folio strips (their base's height, upside down, margins: 48 fails); plans that
 print townships only (83 sections); walls of trenches and the like marked as no section (93); both height axes with the tilt
 between them; the ground search for a section's place, for maps that still fail.
+
+### 2026-12-23 (morning): the ground is read from USGS's elevation files, not asked of its service (`dem.py`)
+
+Blake: "I want to switch elevation sources", after a night in which the service took 18 to 26 s a request.
+
+- **What is read now**: 3DEP at 1/3 arc-second (some 10 m), from the files USGS publishes, a degree square each; only
+  the blocks a line crosses are fetched (`rasterio`, a new dependency). A line takes 1 to 2 s, and nothing the next time.
+  All 319 squares our maps lie on have a file.
+- **The service is the backup**: asked for points no file has (the sea, over the border), and for five minutes at a time
+  while the files can't be reached. What it gave for that reason is not kept, so the files are asked again. Tried
+  with the files gone, cut off half way, and with neither, when the check stops as before.
+- **Each record says what it was checked against**: `ground`, with the files and their dates, and a release's `DataSources`
+  says it too. USGS renews these files often (204 of the 319 are from 2026), so a line's heights are kept (`cache/ground/`).
+- **What it changes**: the 1,580 sections on straight lines, measured again on the files, differ from the service by
+  2.8 ft rms at the median, 7.6 at the 90th percentile and 67 at most (I-2660, 6,000 ft of relief). Seven grades
+  move, all at a limit: PP 107 B, OF-73-280 A, OF-87-152 B, C-144 A and GQ-1775 C from pass to review, PP 235 B and PP 1024 C the other way.
+@CORE@
+- Records made before this keep the service's heights until they are checked again, so the change wants a
+  recheck of every map before a release: every section then stands on one source.

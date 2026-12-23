@@ -164,33 +164,36 @@ class _Files:
             time.sleep(2 ** attempt * 2)
         return self.dates[name]
 
-    def block(self, name: str, row: int, col: int) -> np.ndarray:
-        """A block of a file, in metres, NaN where it has nothing."""
+    def _tried(self, name: str, what):
+        """What `what` makes of a file, opened if it isn't yet; tried again where it can't be read."""
         import rasterio
-        from rasterio.windows import Window
 
-        key = (name, row, col)
-        if key in self.blocks:
-            self.blocks.move_to_end(key)
-            return self.blocks[key]
         for attempt in range(FILE_TRIES):
             try:
                 with rasterio.Env(GDAL_HTTP_USERAGENT=USER_AGENT, GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
                                   CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif", GDAL_HTTP_TIMEOUT="60", GDAL_CACHEMAX=16):
                     if name not in self.open:
                         self.open[name] = rasterio.open(FILES.format(name))
-                    f = self.open[name]
-                    h, w = f.block_shapes[0]
-                    there = Window(col * w, row * h, min(w, f.width - col * w), min(h, f.height - row * h))
-                    z = f.read(1, window=there).astype(float)
-                z[z == f.nodata] = np.nan
-                break
+                    return what(self.open[name])
             except rasterio.errors.RasterioError as e:
                 self.open.pop(name, None)
                 if attempt == FILE_TRIES - 1:
                     raise _Unreachable(str(e)[:120]) from e
                 time.sleep(2 ** attempt * 2)
-        self.blocks[key] = z
+
+    def block(self, name: str, row: int, col: int) -> np.ndarray:
+        """A block of a file, in metres, NaN where it has nothing."""
+        key = (name, row, col)
+        if key in self.blocks:
+            self.blocks.move_to_end(key)
+            return self.blocks[key]
+
+        def read(f):
+            h, w = f.block_shapes[0]
+            z = f.read(1, window=((row * h, min((row + 1) * h, f.height)), (col * w, min((col + 1) * w, f.width)))).astype(float)
+            z[z == f.nodata] = np.nan
+            return z
+        z = self.blocks[key] = self._tried(name, read)
         if len(self.blocks) > BLOCKS_KEPT:
             self.blocks.popitem(last=False)
         return z
@@ -206,11 +209,8 @@ class _Files:
             if when is None:
                 continue
             at = np.array([i for i, q in enumerate(square) if q == (n, w)])
-            self.block(name, 0, 0)          # opens it
-            f = self.open[name]
-            h, wide = f.block_shapes[0]
-            col = (lons[at] - f.transform.c) / f.transform.a - 0.5
-            row = (lats[at] - f.transform.f) / f.transform.e - 0.5
+            (h, wide), to = self._tried(name, lambda f: (f.block_shapes[0], f.transform))
+            col, row = (lons[at] - to.c) / to.a - 0.5, (lats[at] - to.f) / to.e - 0.5
             c0, r0 = np.floor(col).astype(int), np.floor(row).astype(int)
             fx, fy = col - c0, row - r0
             z = np.zeros(len(at))

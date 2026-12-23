@@ -61,6 +61,13 @@
 
 ## Elevation and datums
 
+- The ground is read from USGS's own elevation files since 2026-12-23 (`dem.py`): a
+  file a degree square, named for its north-west corner (`n40w106` is 39° to 40° N, 105° to
+  106° W), running six cells past it all round, so the four cells round a point are always in
+  one file. All 319 squares our maps lie on have one. They stop at the coast and the
+  borders, where the service is asked. USGS brings them up to date often (204 of the 319
+  were from 2026), so a line's heights are kept with the files' dates.
+- Opening one of them by reading its first block costs a megabyte nobody wants.
 - 3DEP `getSamples` takes a whole multipoint in one POST and returns 1 m
   values in metres, keyed by `locationId` (not in input order). It throws the
   odd 502; retry with backoff and cache replies. Some evenings it stays
@@ -916,12 +923,11 @@
   size, and with no sign of a limit on us) was idle nine tenths of twelve
   hours. A cached reply is found by its points now (`dem._known`). When a
   machine is slow, see first whether it is working or waiting.
-- 3DEP's elevations can also be read from the USGS's own files, the 1/3 arc-second
-  tiles (Cloud Optimized GeoTIFFs, `prd-tnm.s3.amazonaws.com`), without the
-  service. On 189 lines sampled both ways (2026-12-23) the two differ by 2.5 ft rms at the
-  median, 6.3 ft at the 90th percentile and 23 ft at most, and a section's r by 0.013 at most. Of the
-  sections of 201 maps checked with each (ground asked for before came from the cache in both), one
-  changed its grade, at its limit (RMSE 102.0 ft against 101.2). A line takes some 1.4 s where the service took 18 to 26 s a request that night. Not in the pipeline.
+- The service was slow because it is a service. The same elevations in USGS's files
+  (Cloud Optimized GeoTIFFs, of which a line needs a few blocks) take 1 to 2 s a
+  line, where it took 18 to 26 s a request on the night of 2026-12-23. On
+  1,580 section lines the two differ by 2.8 ft rms at the median and 7.6 at the 90th percentile, and seven grades of
+  the 1,580 move, each at its limit.
 - The same Tesseract, not only the same language file. 5.3.4 and 5.5.3 with
   one `eng.traineddata` read plates' small type so differently that 2,216
   words of 3,016 were not the same word in the same place, and a cached

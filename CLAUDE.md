@@ -292,7 +292,9 @@ numbers. Look at the plot.
 
 - `~/bsg-cross/` (override with `BSGX_HOME`): `bsgx.db` (SQLite), `sheets/`
   (downloaded PDFs, one directory per NGMDB id; untrusted input, never
-  executed), `cache/` (NGMDB and 3DEP JSON replies; under `cache/hough/`
+  executed), `cache/` (NGMDB's JSON replies; under `cache/ground/` the
+  heights of each line sampled, with the dates of the files they are from, and
+  under `cache/3dep/` the replies of 3DEP's service; under `cache/hough/`
   the segments of each straight-line search, by its pixels; under `cache/placed/`
   each map's sections as last placed, for `--saved`; under `cache/review/`
   the review page's check logs and each map's georeference as it last saw
@@ -385,8 +387,11 @@ numbers. Look at the plot.
    on a plate placed at another scale is taken only where its line there runs
    between its two letters or, read at that scale, it is drawn true (its line
    its length, its heights unexaggerated), and then takes the plate's scale.
-5. `check.py` + `dem.py`: 3DEP `getSamples` along the trace vs the section's
-   top surface. Verdict at the best along-line offset (≤ 60 m). Sections with
+5. `check.py` + `dem.py`: 3DEP's elevations along the trace vs the section's
+   top surface. They are read from USGS's 1/3 arc-second files, a degree square
+   each, by `rasterio`; its service (`getSamples`) is asked only for points no
+   file has (the sea, over the border) and while the files can't be reached.
+   The record says which files, with their dates (`ground`). Verdict at the best along-line offset (≤ 60 m). Sections with
    no placeable trace are kept as `needs_trace`, with why in the record. A
    line with nothing for it but its length, or two letters OCR read, is kept
    only where the ground confirms it. A sheet that comes in two files is
