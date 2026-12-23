@@ -3804,7 +3804,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         if (weak or edge) and not confirmed:
             weak = weak or "a line along the map's own edge"
             if given:
-                log(f"  {letter}: {weak} did not fit the ground where the others put its map either; left as it was")
+                log(f"  {letter}: {weak} did not fit the ground closely enough there either; left as it was")
                 continue
             why = (f"{weak} did not fit the ground (r {metrics['corr_at_best_offset']:.2f} where it fits best, "
                    f"{metrics['best_offset_m']:+.0f} m along) and is not taken as its line")
