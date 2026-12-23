@@ -948,6 +948,9 @@ that are in the wrong place"). Only the 284 maps with a fail were searched, so t
 | `ngmdb:2398:S2` (Folio 196) | review | 12 mm, 1.5 km | the map is placed too far north |
 | `ngmdb:4345:F` (PP 349-B) | review | 10 mm, 0.6 km | not looked into |
 
+Put right in the pipeline on 2026-12-23, for the next release: C-23 A and C and Folio 45 S3, whose maps are
+now placed by the coordinates they print, and PP 663-B D, which fails. The other seven are as they were.
+
 ### 9. Section letters can change between releases
 
 GeMS letters (`CSA`, `CSB`, …) are given to the sections in a release, in

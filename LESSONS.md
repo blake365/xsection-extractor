@@ -916,6 +916,12 @@
   size, and with no sign of a limit on us) was idle nine tenths of twelve
   hours. A cached reply is found by its points now (`dem._known`). When a
   machine is slow, see first whether it is working or waiting.
+- 3DEP's elevations can also be read from the USGS's own files, the 1/3 arc-second
+  tiles (Cloud Optimized GeoTIFFs, `prd-tnm.s3.amazonaws.com`), without the
+  service. On 189 lines sampled both ways (2026-12-23) the two differ by 2.5 ft rms at the
+  median, 6.3 ft at the 90th percentile and 23 ft at most, and a section's r by 0.013 at most. Of the
+  sections of 201 maps checked with each (ground asked for before came from the cache in both), one
+  changed its grade, at its limit (RMSE 102.0 ft against 101.2). A line takes some 1.4 s where the service took 18 to 26 s a request that night. Not in the pipeline.
 - The same Tesseract, not only the same language file. 5.3.4 and 5.5.3 with
   one `eng.traineddata` read plates' small type so differently that 2,216
   words of 3,016 were not the same word in the same place, and a cached
@@ -1260,6 +1266,9 @@
   colour on each side of it, the surface the same one, so the cost of a step is ink missing
   plus colour changing. On twenty such drawings with their map lines known, 15 came out at
   r 0.93 or better; most of the rest had a wrong line on the map.
+- A scale that counts up again below sea level is read down to sea level at most, and its drawing cut
+  there: GQ-1773's A lost all but its hills. Follow the colour down from the land surface
+  (`raster.colour_ends_below`), not from the lowest tick, which can lie in the drawing below (I-2626 A).
 - **A surface that leaves the ground and comes back**, each way steeper than 0.8 and to about
   the height it left, has caught a label, a fold or a bed below. Bridge it, and keep the
   bridge only where 3DEP is nearer for it: canyon walls do the same.
@@ -1519,6 +1528,10 @@
 
 - **The land surface is a line someone drew, not the top of the colour.** On New England's
   bedrock maps the rock is coloured far above it.
+- **A line along the map's own edge is the neat line** four times in five (27 of 34 failed), but not
+  always: PP 594-M's A and PP 855's A and G run there and pass. Let the ground say so outright.
+- **A fit at the end of the along-line search confirms nothing.** A surface that is one step gave
+  r 0.92 at +800 m (WSP 1421 C).
 - **A profile that is wrong in one place turns the whole section round**: 52 were laid end for
   end, nearly all because of a misread surface or a misplaced map. Mend those first.
 

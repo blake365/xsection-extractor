@@ -21,7 +21,7 @@ re-editions of the same quad.
 | 1 | Inventory: NGMDB maps per area, tagged by sheet content, editions collapsed | done (`inventory`) |
 | 2 | Find the plate(s) and the sections on them | done: vector, line-only vector, scans |
 | 3 | Read each section's frame: end labels, elevation axis, extent, VE | done (text layer and/or Tesseract) |
-| 4 | Put the trace on the ground: map-face corners → lon/lat, datum shift | done; traces on busy 1:100k scans still fail |
+| 4 | Put the trace on the ground: map-face corners → lon/lat, held against the coordinates the plate prints, datum shift | done; traces on busy 1:100k scans still fail |
 | 5 | Self-check: section top surface vs 3DEP along the trace | done (`check`, `status`) |
 | 5a | Second checks from the page: the map's colours along the line against the section's top; unit names against the legend's colours and the map | recorded in every record as `map_match` and `name_check` (`mapmatch.py`, `namecheck.py`); measurements, no verdict uses them |
 | 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | vector sections done; scans and line drawings by segmentation (`regions.py`); folio strips by segmentation + vision-read labels and legends |
@@ -3180,3 +3180,64 @@ not checked.
 
 Not fixed, by the rule that a state is run whole first. Pennsylvania (35 maps)
 is next in line and waits for Blake.
+
+### 2026-12-23 (night): maps placed by the coordinates they print, lines that need both their letters, the land surface lettered SURFACE (`coords.py`); checked in a copy, not rechecked
+
+Blake: "Ok let's get started", on the fixes proposed after the two looks at the sections with no line and
+the fails (2026-12-22); then "Work independently tonight on the additional fixes".
+
+**What it gave.** The core set and every map a new rule moves, 201 maps, checked in a copy on
+the USGS service. Placement alone, over all 2,538 records:
+
+| | Pass | Review | Fail | No line |
+|---|---|---|---|---|
+| Before | 604 | 594 | 688 | 652 |
+| After | 724 | 665 | 549 | 605 |
+
+- 214 sections rose to a pass or a review, on 80 maps. On the core set nothing fell.
+- **Eleven placed sections fell**, each looked at: PP 663-B D was on a line that is not its own (DATA_QUALITY.md, 8).
+  I-2670 P and GQ-1775 A ran along their maps' edges. PP 216 A, WSP 1410 B, WSP 1421 B and WSP 1779-U A fitted only
+  730 to 800 m along, on the wrong line or map. WSP 1468 C is along an edge on flat ground. PP 495-C L (r 0.41) and Folio
+  157 S4 (r 0.16) fitted nothing. Folio 45 S4, the one pass, was on a map 18 mm out of place; in its right place the
+  height of its strip's base is seen to be misread, and it is a review.
+- **Against printed lines**: `tools/known_lines.py` holds the ends seen by eye of 844 lines whose sections had
+  failed or had no line. 138 are now placed as a pass or a review, 111 of them with both ends within 6 mm of the printed ones
+  (81 within 3 mm). The other 27 were gone through one by one: most are the same
+  line laid in part or on another plate, or a record that now holds another drawing of the sheet; PP 216 F, PP 465 D
+  and PP 806 A, all reviews, have a wrong end.
+- With the geology's grade, passes go from 316 to 408. Part of that is the rules for names already on `main`
+  (items 8 to 12), which these records had not been through: they also take the pass from nine sections
+  whose placement still passes (PP 202 B, PP 297-F D, PP 594-M D, PP 1024 D, C-23 C, Bulletins 1147-F E and 1181-L E,
+  GQ-1775 I, WSP 1598 D).
+
+**What was built**
+
+1. **Turned pages opened upright** (`plate.open_sheet`): 13 maps, 51 sections, of which none had passed; now
+   34 pass, 4 are reviews, 8 fail and 5 have no line.
+2. **A map face is held against the latitudes and longitudes printed on it** (`coords.py`, `check._by_coordinates`),
+   and gives way where they outweigh it. In this check that moved a plate 71 times and placed one with no face
+   129 times. The rules (which labels count, when one meridian and one parallel are enough, index maps) are in LESSONS.md
+   and were set on 713 plates of 670 maps.
+3. **A section whose line stands between both its letters on its own sheet's map is looked for nowhere else**; if
+   that map has no coordinates it has no line, and the record says so. **Sections at a scale of their own** by the
+   share of their widths their letters stand apart (PP 486-H's at a fifth).
+4. **A line needs both its letters.** With one read, the other is asked for close up; without it, or along the map's own
+   edge, the line is kept only where the ground confirms it. A line followed through bends that
+   the drawing doesn't mark is tried straight too.
+5. **The land surface along the line lettered SURFACE** on drawings coloured above the ground: nine maps of Vermont, whose
+   37 sections had 4 placed and now have 22; such a drawing read to its true foot; and **spikes and pits** in a
+   surface bridged where 3DEP is nearer for it.
+
+**Found on the way**: sections read from a SURFACE line were cut at the lowest height read, since a scale that counts
+up again below sea level is read to sea level; and `remove_rotation` forgets a page's crop.
+
+**Tried and dropped**: corners set again on the printed neatline (121 lines, no better); NAD83 where no datum is
+stated (NAD27 is better in every period to 2010).
+
+**Elevations.** The USGS service answered in 18 to 26 s a request, and three maps had to be run again (HTTP 504).
+The USGS's own 1/3 arc-second tiles, read directly, gave the same grades but for one section at its limit, and take
+1.4 s a line (LESSONS.md, "Speed"). Blake's to choose; nothing in the pipeline has changed.
+
+**Not built**, in the order proposed: folio strips (their base's height, upside down, margins: 48 fails); plans that
+print townships only (83 sections); walls of trenches and the like marked as no section (93); both height axes with the tilt
+between them; the ground search for a section's place, for maps that still fail.
