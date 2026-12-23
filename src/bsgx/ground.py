@@ -212,7 +212,7 @@ def lines_like(z: np.ndarray, east_m: float, south_m: float, line: Line, m_per_p
 
 
 TURNED_STEP = 3.0       # degrees between the turns tried for a sheet that can lie any way
-TURNED_BY = 2           # of its lines, those with most relief, whose places are the ones looked at
+TURNED_BY = 5           # of its lines, those with most relief, whose places are the ones looked at: a misread surface has the most
 TURNED_PLACES = 25      # of each
 TURNED_GAP = 0.30       # the most the misfit may be against the next best place's: 23 of 24 right ones had 0.14 or less
 
@@ -220,12 +220,11 @@ TURNED_GAP = 0.30       # the most the misfit may be against the next best place
 def turned_sheet(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_per_pt: float, map_mm: float) -> dict | None:
     """As `sheet`, for a map printed at an angle on its page: every turn is
     tried. The places one line fits are few enough to lay the rest at each.
-    Three sections must agree, each as well as `sheet` first asks. Of 29
-    sheets turned by any angle on purpose it finds 23, all within 3.5 mm; on
+    Three sections must agree, as `sheet` asks of three. Of 29
+    sheets turned by any angle on purpose it finds 26, all within 3.5 mm; on
     the ground beside them it places none in 116 tries (2026-12-23)."""
-    agrees, least, nse, _ = RULES[0]
     lines = [ln for ln in lines if ln.length_pt * m_per_pt / max(east_m, south_m) >= SAMPLES_LEAST]
-    if len(lines) < least:
+    if len(lines) < 3:
         return None
     turns = [float(v) for v in np.arange(-180.0, 180.0, TURNED_STEP)]
     laid = []
@@ -235,19 +234,21 @@ def turned_sheet(z: np.ndarray, east_m: float, south_m: float, lines: list[Line]
                 laid.append(fitted(z, east_m, south_m, lines, m_per_pt, p, sheet_turn=False))
     if not laid:
         return None
-    best = max(laid, key=lambda p: (sum(v >= agrees for v in p["each"]), p["nse"]))
-    agree = [k for k, v in enumerate(best["each"]) if v >= agrees]
-    if len(agree) < least:
-        return None
-    kept = [lines[k] for k in agree]
-    found = fitted(z, east_m, south_m, kept, m_per_pt, best, sheet_turn=False)
+    radius = max(2 * APART_MM * map_mm, 0.1 * max(ln.length_pt for ln in lines) * m_per_pt)      # as in `places`
+    for agrees, least, nse, _ in RULES[:2]:
+        best = max(laid, key=lambda p: (sum(v >= agrees for v in p["each"]), p["nse"]))
+        agree = [k for k, v in enumerate(best["each"]) if v >= agrees]
+        if len(agree) < least:
+            continue
+        kept = [lines[k] for k in agree]
+        found = fitted(z, east_m, south_m, kept, m_per_pt, best, sheet_turn=False)
 
-    def middle(p):
-        return kept[0].at(np.array([0.5]), m_per_pt, p["turn"], p["about"])[0] + (p["x"], p["y"])
-    apart = [float(np.mean(np.clip([p["each"][k] for k in agree], 0, 1))) for p in laid
-             if np.hypot(*(middle(p) - middle(found))) > 2 * APART_MM * map_mm or
-             abs((p["turn"] - found["turn"] + 180) % 360 - 180) > 2 * TURNED_STEP]
-    left = (1 - found["nse"]) / max(1 - max(apart, default=0.0), 1e-6)
-    if found["nse"] < nse or left > TURNED_GAP:
-        return None
-    return found | {"keys": [ln.key for ln in kept], "gap": round(left, 3)}
+        def middle(p, ln=kept[0]):
+            return ln.at(np.array([0.5]), m_per_pt, p["turn"], p["about"])[0] + (p["x"], p["y"])
+        apart = [float(np.mean(np.clip([p["each"][k] for k in agree], 0, 1))) for p in laid
+                 if np.hypot(*(middle(p) - middle(found))) > radius or
+                 abs((p["turn"] - found["turn"] + 180) % 360 - 180) > 2 * TURNED_STEP]
+        left = (1 - found["nse"]) / max(1 - max(apart, default=0.0), 1e-6)
+        if found["nse"] >= nse and left <= TURNED_GAP:
+            return found | {"keys": [ln.key for ln in kept], "gap": round(left, 3)}
+    return None

@@ -1464,8 +1464,30 @@ def _undirected(s: dict, tmethod: str, ev: dict | None) -> bool:
         (tmethod.startswith("vision_close") and not (ev or {}).get("directed")) or s.get("label_source") != "labels"
 
 
-def _ground_line(key, s: dict, points: list, lift: tuple, both: bool) -> "ground.Line | None":
-    """A section's surface along a line on a page, for ground.py."""
+def _on_base(feet: np.ndarray) -> tuple[int, int]:
+    """Which part of a surface read is not its drawing's base line: a drawing
+    narrower than its frame has the surface step down to the base at an end,
+    and run along it to the side (MF-136's A and D). (first, last + 1)"""
+    low, high = float(feet.min()), float(feet.max())
+    base = feet < low + 0.05 * (high - low)
+    first, last = 0, len(feet)
+    if base.all() or high - low < 200:
+        return first, last
+    inside = np.flatnonzero(~base)
+    near = max(1, len(feet) // 50)
+    step = low + 0.4 * (high - low)
+    if inside[0] > near and feet[min(inside[0] + near, len(feet) - 1)] > step:
+        first = int(inside[0]) + near
+    if len(feet) - 1 - inside[-1] > near and feet[max(inside[-1] - near, 0)] > step:
+        last = int(inside[-1]) + 1 - near
+    return (first, last) if last - first > 0.4 * len(feet) else (0, len(feet))
+
+
+def _ground_line(key, s: dict, points: list, lift: tuple, both: bool, length_m: float,
+                 whole: bool = False) -> "ground.Line | None":
+    """A section's surface along a line on a page, for ground.py: without the
+    narrow jumps no ground has, and (but for its `whole` line) without what
+    of it is the drawing's base."""
     ax, surf = axis_from_dict(s["axis"]), np.array(s["surface_pt"], dtype=float)
     x0, x1 = s["extent_x_pt"]
     order = np.argsort(surf[:, 0], kind="stable")
@@ -1473,7 +1495,16 @@ def _ground_line(key, s: dict, points: list, lift: tuple, both: bool) -> "ground
     feet = (ax.elev_ft(surf[order, 1]) + _datum_slant_ft(s, x1 - x0) * t) * lift[0] + lift[1]
     if len(t) < 2 or math.dist(points[0], points[-1]) <= 0:
         return None
-    return ground.Line(key, points, t, feet, both)
+    whole_pt = LineString(points).length
+    even = np.linspace(0.0, 1.0, 400)
+    feet, _ = _without_jumps(np.interp(even, t, feet), length_m)
+    a, b = (0, len(feet)) if whole else _on_base(feet)
+    if (a, b) != (0, len(feet)):
+        points = [list(q) for q in substring(LineString(points), even[a], even[b - 1], normalized=True).coords]
+        even, feet = (even[a:b] - even[a]) / (even[b - 1] - even[a]), feet[a:b]
+    ln = ground.Line(key, points, even, feet, both)
+    ln.whole_pt = whole_pt
+    return ln
 
 
 def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], face: dict | None, bounds: dict, scale: int,
@@ -1498,13 +1529,16 @@ def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], face: dict | 
     lines, true = [], {}
     for o in tried:
         s = o["s"]
-        ln = _ground_line(len(lines), s, o["points"], o["lift"], _undirected(s, o["method"], o["evidence"]))
+        # (at the map's scale, or drawn true if that is longer: too short a line makes real slopes jumps)
+        width = s["extent_x_pt"][1] - s["extent_x_pt"][0]
+        length_m = width * max(scale * 0.0254 / IN, abs(axis_from_dict(s["axis"]).ft_per_pt) / FT_PER_M)
+        ln = _ground_line(len(lines), s, o["points"], o["lift"], _undirected(s, o["method"], o["evidence"]), length_m)
         if ln is None:
             continue
         ln.of = o
         ax, (x0, x1) = axis_from_dict(s["axis"]), s["extent_x_pt"]
         # metres on the ground to a point of the plate if the drawing is true; and if it is at the plate's scale
-        ln.true, ln.same = abs(ax.ft_per_pt) / FT_PER_M * (x1 - x0) / ln.length_pt, (x1 - x0) / ln.length_pt
+        ln.true, ln.same = abs(ax.ft_per_pt) / FT_PER_M * (x1 - x0) / ln.whole_pt, (x1 - x0) / ln.whole_pt
         lines.append(ln)
     if not lines:
         return None
@@ -1609,7 +1643,7 @@ def _line_by_the_ground(c: httpx.Client, tpl: Plate, face: dict, epsg: int, boun
     if not 1.0 * IN <= length_pt <= math.dist(quad[0], quad[2]):
         return None
     got = dem.grid_ft(c, west, south, east, north, max(10.0, length_m / 45, max((east - west) * k, (north - south) * dem.M_PER_DEG) / 900))
-    ln = _ground_line(0, s, [[0.0, 0.0], [length_pt, 0.0]], lift, False) if got else None
+    ln = _ground_line(0, s, [[0.0, 0.0], [length_pt, 0.0]], lift, False, length_m, whole=True) if got else None
     if ln is None or np.ptp(ln.feet) < GROUND_LINE_RELIEF_FT:
         return None
     page_scale = m_per_pt * IN / 0.0254
