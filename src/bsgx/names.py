@@ -120,7 +120,7 @@ class Macrostrat:
         """The names of the units in Macrostrat's columns at a place
         (latitude, longitude), with what each is part of. A column stands for
         some 20,000 km2, and those within 200 km are the one there and its
-        neighbours. (Asked for the neighbours itself, the service fails where
+        neighbors. (Asked for the neighbors itself, the service fails where
         two columns overlap: 44.2, -114.5.)"""
         if where is None:
             return set()

@@ -1,17 +1,17 @@
-"""Do the sections' unit names agree with their colours, and with the map?
+"""Do the sections' unit names agree with their colors, and with the map?
 
     uv run python tools/name_check.py
 
 Reads `name_check` from the records under ~/bsg-cross/out (`bsgx.namecheck`
 writes it during `check`). Per pass or review section: how many legend
-colours were known; the share of its named area whose fill is another
-unit's legend colour and far from its own ("in another's colour"); for
+colors were known; the share of its named area whose fill is another
+unit's legend color and far from its own ("in another's color"); for
 framed sections, the share of the named surface the map speaks for and the
 share of that where the map's unit is the polygon's; and the largest
-disagreements, as "name>what the colour or the map says".
+disagreements, as "name>what the color or the map says".
 
 It is a list of names to look at, not of names that are wrong: the map
-shows surficial deposits where a section shows bedrock, and legend colours
+shows surficial deposits where a section shows bedrock, and legend colors
 read from a scan can be off (folio legends are).
 """
 
@@ -56,15 +56,15 @@ def main() -> None:
         rows.append((share or 0.0, f"{d['map']['series'][-30:]} {d['label']}", kind, nc["legend_colours"], share,
                      mp.get("spoken"), mp.get("agree"), what, what_map))
     pct = lambda v: "" if v is None else f"{100 * v:.0f}%"  # noqa: E731
-    print(f"{'Section':34} {'Kind':16} {'Colours':>7} {'In another’s colour':>20} {'Map speaks':>10} {'Agrees':>7}  Colour says; map says")
+    print(f"{'Section':34} {'Kind':16} {'Colors':>7} {'In another’s color':>20} {'Map speaks':>10} {'Agrees':>7}  Color says; map says")
     for r in sorted(rows, key=lambda r: (-r[0], r[1])):
         print(f"{r[1]:34} {r[2]:16} {r[3]:>7} {pct(r[4]):>20} {pct(r[5]):>10} {pct(r[6]):>7}  "
               f"{', '.join(r[7])}{'; ' if r[7] and r[8] else ''}{('map: ' + ', '.join(r[8])) if r[8] else ''}")
     print()
     for kind, t in tally.items():
-        line = f"{kind}: {t['checked']:.0f} of {t['sections']:.0f} sections have legend colours"
+        line = f"{kind}: {t['checked']:.0f} of {t['sections']:.0f} sections have legend colors"
         if t["area"]:
-            line += (f"; {100 * t['against'] / t['area']:.1f}% of their named area is in another unit's colour, "
+            line += (f"; {100 * t['against'] / t['area']:.1f}% of their named area is in another unit's color, "
                      f"{t['over 5%']:.0f} sections at 5% or more")
         if t["spoken"]:
             line += (f"; the map speaks for {100 * t['spoken'] / t['map sections']:.0f}% of the named surface "

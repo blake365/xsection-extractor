@@ -17,8 +17,8 @@ What can be measured without the answer:
   it (the release cuts those out, smallest first, which this matches).
 - **Symbols the legend lacks.** A label read off the section and not in the
   legend: a misread label, or a legend read short.
-- **Colours against names** (`namecheck`): a polygon in another unit's
-  legend colour, far from its own. 20802 C (one polygon labelled Till, in
+- **Colors against names** (`namecheck`): a polygon in another unit's
+  legend color, far from its own. 20802 C (one polygon labeled Till, in
   the Flaxville's orange) and 4969 B (a brown body named granite, the
   legend's brown being pꞒm) were passes.
 - **How much of the line has a body under it.** 20802 C's one polygon
@@ -28,17 +28,17 @@ What can be measured without the answer:
   `regions.label_regions`) is two units or more read as one: OF-94-591 A, a
   line drawing, is one white polygon named Ttv with Ta, Thd and Tqd printed
   in it. So is one with a label each of four or more other units, more of
-  them than of its own: thin beds are labelled once (OF-59-90 D was a pass
+  them than of its own: thin beds are labeled once (OF-59-90 D was a pass
   as one polygon named Ꞓwb over 85% of it, eleven other units' labels in
   it). Fewer than four are often a label set beside its bed. Such a
   polygon's area doesn't count as named. Where no other unit's label is
   printed inside, a line drawing read as one blank region still shows: one
   polygon of paper white over nearly all of it (OF-96-537 A, one white
-  polygon named Qls under a 14 km line). A coloured section can be one unit
+  polygon named Qls under a 14 km line). A colored section can be one unit
   through most of its length; a blank one read whole is the lines not
   followed.
 
-The map's colour along the line (`name_check.map`) is not used: the map
+The map's color along the line (`name_check.map`) is not used: the map
 shows surficial deposits where a section draws the bedrock under them
 (99068 A), so it disagrees with sections that are right.
 
@@ -63,8 +63,8 @@ UNDIVIDED_MAX = 0.10     # share of the body in polygons holding another unit's 
 OTHER_LABELS = 2         # printed labels of another unit that make a polygon undivided
 OTHER_UNITS = 4          # ... or labels of this many other units, one each, more of them than of its own
 ONE_BLANK_MAX = 0.90     # share of the body one paper-white polygon may cover
-PAPER_L, PAPER_CHROMA = 88.0, 10.0   # CIELAB: a fill this light and this grey is the paper
-CONTRADICTED_MAX = 0.10  # share of the colour-checked area in another unit's colour
+PAPER_L, PAPER_CHROMA = 88.0, 10.0   # CIELAB: a fill this light and this gray is the paper
+CONTRADICTED_MAX = 0.10  # share of the color-checked area in another unit's color
 COVER_MIN = 0.90         # share of the line with a body drawn under it
 GRID = (400, 200)        # points along and down the section, for the shares
 
@@ -129,8 +129,8 @@ def shares(rec: dict) -> dict:
 
 
 def _paper(rgb) -> bool:
-    """A fill that is the paper: light and nearly without colour (a line
-    drawing's regions, or a coloured section's blank ones). Scanned paper is
+    """A fill that is the paper: light and nearly without color (a line
+    drawing's regions, or a colored section's blank ones). Scanned paper is
     yellowed: OF-89-431's reads (0.96, 0.95, 0.88), chroma 9."""
     if not rgb:
         return False
@@ -199,8 +199,8 @@ def grade(rec: dict, standing: dict | None = None) -> dict:
                            + ", ".join(sh["unlisted_symbols"][:6]))
         if contradicted is not None and contradicted > CONTRADICTED_MAX:
             worst = sorted((rec.get("name_check") or {}).get("contradicted") or [], key=lambda c: -c["area_share"])
-            said = sorted({f"{c['symbol']} in {c['colour_says']}'s colour" for c in worst[:3]})
-            reasons.append(f"on {pct(contradicted)} of the area its colour can check, the colour is another unit's"
+            said = sorted({f"{c['symbol']} in {c['colour_says']}'s color" for c in worst[:3]})
+            reasons.append(f"on {pct(contradicted)} of the area its color can check, the color is another unit's"
                            + (f" ({'; '.join(said)})" if said else ""))
         if cov is not None and cov < COVER_MIN:
             reasons.append(f"a body is drawn under {pct(cov)} of its line")

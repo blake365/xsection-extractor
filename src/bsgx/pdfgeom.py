@@ -13,7 +13,7 @@ _DRAWINGS: dict[tuple, list] = {}
 
 
 def page_key(page: pymupdf.Page) -> tuple:
-    """A page's identity within this process, for memoising what is read from it."""
+    """A page's identity within this process, for memoizing what is read from it."""
     return (id(page.parent), page.number, round(page.rect.width, 2), round(page.rect.height, 2))
 
 

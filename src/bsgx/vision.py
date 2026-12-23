@@ -462,10 +462,10 @@ SCALE_UNITS = {"feet": ("ft", 1.0), "foot": ("ft", 1.0), "ft": ("ft", 1.0), "met
 def section_scale(img: np.ndarray) -> list[dict] | None:
     """The vertical scales a vision model reads on one end of a section:
     [{"x", "unit" ("ft" | "m"), "ticks": [(value in that unit, y)]}] in `img`
-    pixels, kilometres and thousands of feet multiplied out. None without a
+    pixels, kilometers and thousands of feet multiplied out. None without a
     backend. For a section the vision model boxed whose ticks OCR does not
     read as an axis (section._end_axis): ticks every 20 ft (PP 401), labels
-    in kilometres (OF-99-533-B), two labels and METERS (SIM-2892), faint
+    in kilometers (OF-99-533-B), two labels and METERS (SIM-2892), faint
     print."""
     if not available():
         return None
@@ -525,7 +525,7 @@ def legend_entries(img: np.ndarray, dpi: int = 200) -> list[dict] | None:
     ages (age brackets span many entries, so they need the whole column), but
     is downscaled enough to misread small symbols (Ꞓsh as Ꞓsb). Then each
     piece at full resolution gives each box's symbol and where the box is; its
-    symbols win, and the box gives the unit's legend colour."""
+    symbols win, and the box gives the unit's legend color."""
     if not available():
         return None
     h, w = img.shape[:2]
@@ -571,7 +571,7 @@ def legend_entries(img: np.ndarray, dpi: int = 200) -> list[dict] | None:
 
 def dmu_entries(img: np.ndarray) -> list[dict] | None:
     """Map units described on one page of a map's text (its description of
-    map units), as legend entries without colours; None without a backend."""
+    map units), as legend entries without colors; None without a backend."""
     if not available():
         return None
     got = ask_image(_png(img), DMU)
@@ -583,7 +583,7 @@ def dmu_entries(img: np.ndarray) -> list[dict] | None:
 
 
 def symbol(text) -> str:
-    """A map-unit symbol as read by a model, normalised: no spaces, no stray
+    """A map-unit symbol as read by a model, normalized: no spaces, no stray
     diacritics (an italic g read as ġ), the turned-R Triassic ligature as R, and
     the whole ligature as TR where the model writes it as one letter (Ћ)."""
     s = unicodedata.normalize("NFKD", re.sub(r"\s+", "", str(text or "")))
@@ -607,7 +607,7 @@ def _name_key(name) -> str:
 
 
 def _legend_boxes(img: np.ndarray, dpi: int) -> list[dict]:
-    """Symbol, name and swatch colour of each legend box, from full-resolution
+    """Symbol, name and swatch color of each legend box, from full-resolution
     pieces of the column."""
     h, w = img.shape[:2]
     piece, overlap = min(h, 1400), 220
@@ -628,7 +628,7 @@ def _legend_boxes(img: np.ndarray, dpi: int) -> list[dict]:
                 continue
             if not sym or any(o["symbol"] == sym and abs(o["y"] - y) < 0.3 * dpi for o in out):
                 continue
-            # the swatch's colour: its middle, without the symbol's ink
+            # the swatch's color: its middle, without the symbol's ink
             x0, x1 = int(max(0, x - 0.12 * dpi)), int(min(w, x + 0.12 * dpi))
             y0, y1 = int(max(0, y - 0.07 * dpi)), int(min(h, y + 0.07 * dpi))
             px = img[y0:y1, x0:x1][~ink[y0:y1, x0:x1]]
@@ -683,7 +683,7 @@ def swatch_legend(img: np.ndarray, boxes: list[tuple], dpi: int = 150, under: bo
         packed, _, n, before = _pack(part, int(np.ceil(part.shape[0] / 2)) + 100, overlap=100, along_x=False)
         prompt = (f"The image shows one tall column cut into {n} piece(s), laid left to right in reading order; "
                   f"pieces overlap a little, so list each numbered box once. " if n > 1 else "") + SWATCH_LEGEND
-        if under:   # NCGS quads: the name is centred under its box, not beside it
+        if under:   # NCGS quads: the name is centered under its box, not beside it
             prompt += " In this legend each unit's name is printed under its box, centred, with the description under that."
         got = _ask_shrunk(packed, prompt, before)
         for g in got if isinstance(got, list) else []:

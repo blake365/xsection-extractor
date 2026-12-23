@@ -3,7 +3,7 @@
 Everything here comes from the PDF's text layer and vector paths. Coordinates are
 PDF points (1/72 in) with y growing downward.
 
-A section is recognised by a pair of end labels on one baseline ("A" ... "A′",
+A section is recognized by a pair of end labels on one baseline ("A" ... "A′",
 at least 3 in apart) with a numeric elevation axis under the left label. The
 same letter elsewhere on the plate, joined by a stroked line, is the section's
 trace on the map face.
@@ -123,7 +123,7 @@ def _depths_below_sea_level(column: list) -> list | None:
 
     A section drawn far below sea level can count down from it without a
     sign: 5000, SEA LEVEL, 5,000, 10,000 ... 25,000 (I-2540-A, feet at one end
-    and metres at the other). Read as printed, the values rise down the page
+    and meters at the other). Read as printed, the values rise down the page
     and no axis fits."""
     def yc(nv):
         return (nv[0][1] + nv[0][3]) / 2
@@ -148,7 +148,7 @@ def _cluster(items: list, key, tol: float) -> list[list]:
     return groups
 
 
-AXIS_TOL_PT = 3.5  # a tick label's centre may sit this far from the fitted axis
+AXIS_TOL_PT = 3.5  # a tick label's center may sit this far from the fitted axis
 
 
 AXIS_PRUNE_FROM = 48     # numbers in a column from which lines are ruled out before they are counted
@@ -268,8 +268,8 @@ def _fit_axes_in_column(column: list, min_span: float = 0.5 * IN) -> list[list]:
 
 
 def _round_tick(v: float) -> bool:
-    """An elevation tick value: a multiple of 50 (feet or metres), or a round
-    value converted to the other unit and rounded (a metre axis beside a feet
+    """An elevation tick value: a multiple of 50 (feet or meters), or a round
+    value converted to the other unit and rounded (a meter axis beside a feet
     one reads 3048, 2438, 1829 for 10,000, 8,000, 6,000 ft: Coal Map C-97-A)."""
     if v % 50 == 0:
         return True
@@ -349,7 +349,7 @@ def find_axes(words: list, min_span: float = 0.5 * IN) -> list[Axis]:
                 vals = np.array([nv[1] for nv in run])
                 if not all(_round_tick(v) for v in vals):
                     continue
-                # Elevation ticks step by hundreds of feet or metres; grid-tick
+                # Elevation ticks step by hundreds of feet or meters; grid-tick
                 # labels in the collar (UTM 4385, 4384, ...) step by one. Interior
                 # steps are multiples of one base step (OCR may drop a tick); the end
                 # ticks may be irregular (MS-36 runs 8000, 6000, 4000, 2500).
@@ -507,7 +507,7 @@ def find_trace(page: pymupdf.Page, words: list, drawings: list | None, letter: s
 
 
 PATTERN_MARK_IN2 = 0.004   # a fill smaller than this on paper may be a pattern's mark
-PATTERN_MARKS = 50         # ... if its colour has this many such fills on the section
+PATTERN_MARKS = 50         # ... if its color has this many such fills on the section
 
 
 def _without_pattern_marks(fills: list) -> list:
@@ -515,16 +515,16 @@ def _without_pattern_marks(fills: list) -> list:
 
     Some plates draw a unit's pattern (dashes, crosses, stipple) as thousands
     of tiny filled shapes over the unit's own fill: SIM 3451's one section
-    came out as 42,406 polygons, 37,000 of them one grey and named for the
-    granite they are printed on. A colour is a pattern's ink if it has
+    came out as 42,406 polygons, 37,000 of them one gray and named for the
+    granite they are printed on. A color is a pattern's ink if it has
     fifty small fills and either that many of them lie on a larger fill of
-    another colour, or it has no fill that isn't small (marks printed on a
+    another color, or it has no fill that isn't small (marks printed on a
     unit left white have nothing under them). Its small fills are dropped.
 
     Small units lie on their hosts too, but not in hundreds (SIM 3400 has 21
-    small fills of one colour that do: dikes); and the slivers a land surface
+    small fills of one color that do: dikes); and the slivers a land surface
     cuts off a unit (SIM 3491 has 163 on one section) lie on nothing and are
-    in the colours of units that have large fills."""
+    in the colors of units that have large fills."""
     def is_small(g) -> bool:      # by area: a pattern's form lines are long, and as thin as its dots
         return g.area < PATTERN_MARK_IN2 * IN * IN
 
@@ -598,7 +598,7 @@ def _surface_line(drawings: list, union, top: list) -> tuple | None:
 
     Some sections show the rocks eroded off as well as those in the ground:
     the fills run up to the top of the scale and the land surface is a line
-    drawn through them, labelled SURFACE (USGS SIM 3491 and SIM 3542: "the
+    drawn through them, labeled SURFACE (USGS SIM 3491 and SIM 3542: "the
     Iberville Formation is not mapped but is projected in the air"). The top
     of the fills is then the top of the box, 2,200 to 3,500 ft above the
     ground. Taken only where both signs are there: the top of the fills is
@@ -697,7 +697,7 @@ def _candidates(labs: list[Label], axes: list[Axis]) -> list[dict]:
 
 
 def _pair_units(left: Axis, right: Axis | None) -> None:
-    """Axes at both ends of a section a factor of 3.28 apart are feet and metres.
+    """Axes at both ends of a section a factor of 3.28 apart are feet and meters.
 
     The ratio is stronger evidence than whichever unit word happens to be closest.
     """

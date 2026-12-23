@@ -11,13 +11,13 @@ or asking the model again, reads some sheets differently, so a reviewer's
 verdicts made there can stop counting here (review.py, `stale`). A whole-map
 check lists the readings it used in out/<ngmdb_id>/caches.json
 (src/bsgx/caches.py); `export` packs those of every map in
-sources/sheets.json whose licence is verified, with each map's NGMDB
+sources/sheets.json whose license is verified, with each map's NGMDB
 inventory row so that `check` can run on it without `inventory`. With the
 pack taken in, BSGX_VISION=cache and (where the pack has classifier replies)
 BSGX_CLASSIFIER=cache, `check` asks no model anything and reads those maps
 as the machine that made the pack did (CONTRIBUTING.md).
 
-Nothing from a sheet whose licence is unverified goes in: the replies are
+Nothing from a sheet whose license is unverified goes in: the replies are
 readings of the sheet. Import takes only cache files, under the names a
 cache gives them, and never replaces a reading already there.
 """
@@ -82,7 +82,7 @@ def export(out: Path, only: list[int] | None = None) -> None:
         f"SELECT * FROM area_maps WHERE ngmdb_id IN ({','.join('?' * len(public))})", public)]
     manifest = {"made": datetime.date.today().isoformat(), "software": f"xsection-extractor ({commit()})",
                 "vision": "claude-cli:sonnet, effort high", "maps": public, "files": len(files),
-                "held_out_unverified_licence": len(held)}
+                "held_out_unverified_license": len(held)}
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         z.writestr("README.md", README.format(name=out.name))
@@ -94,7 +94,7 @@ def export(out: Path, only: list[int] | None = None) -> None:
     for f in files:
         kinds[f.split("/")[0]] = kinds.get(f.split("/")[0], 0) + 1
     print(f"{out}: {len(public)} maps, {len(files)} readings ({', '.join(f'{k} {v}' for k, v in sorted(kinds.items()))}), "
-          f"{out.stat().st_size / 1e6:.0f} MB; {len(held)} map(s) left out for an unverified licence"
+          f"{out.stat().st_size / 1e6:.0f} MB; {len(held)} map(s) left out for an unverified license"
           + (f"; {len(gone)} listed reading(s) no longer in the cache" if gone else ""))
 
 

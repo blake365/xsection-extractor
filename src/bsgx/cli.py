@@ -85,7 +85,7 @@ def inspect(id: int = typer.Option(..., "--id", help="NGMDB id of a fetched shee
             for s in find_sections(page):
                 ax = s["axis"]
                 print(f"    section {s['label']}–{s['label']}′: {s['n_fills']} filled polygons, "
-                      f"{len(s['fill_colors'])} colours; axis {ax['unit']} {min(ax['values']):.0f}–"
+                      f"{len(s['fill_colors'])} colors; axis {ax['unit']} {min(ax['values']):.0f}–"
                       f"{max(ax['values']):.0f}; trace via {s['trace_method']} with "
                       f"{len(s['trace_pt'] or [])} vertices")
         print(f"  previews in {out}")
@@ -241,7 +241,7 @@ def release(
     out: Path = typer.Option(None, help="Output directory (default ~/bsg-cross/release, or release-local "
                                        "with --include-unverified)."),
     include_unverified: bool = typer.Option(False, "--include-unverified",
-                                            help="Also sections whose source licence is unverified (local use "
+                                            help="Also sections whose source license is unverified (local use "
                                                  "only: such a build is not for distribution)."),
     include_unidentified: bool = typer.Option(False, "--include-unidentified",
                                               help="Also sections on which no map unit was identified (every "

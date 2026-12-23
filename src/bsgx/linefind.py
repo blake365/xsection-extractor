@@ -2,7 +2,7 @@
 on a map plate where none of its letters could be read.
 
 Most sections with no line have one printed (PLAN.md, 2026-12-15): a
-hairline of the weight of the township grid, across coloured units and
+hairline of the weight of the township grid, across colored units and
 contours, on a scan of the 1920s to 1960s. The tracer's thin-line ink holds
 nearly all of such a line (a median 96% of 48 lines found by eye, with 6% of
 the plate inked), and the length search (`labels.straight_lines`) still
@@ -52,7 +52,7 @@ VOTES_SHARE = 0.3       # ... and, for a section, votes for this share of the le
 PEAKS_MOST = 800        # the strongest lines looked along, for a section
 TOL = 0.05              # windows from this much shorter to this much longer than the length wanted
 COVER_LEAST = 0.55      # a window less on ink than this is no line
-BESIDE_IN = 0.04        # how far to either side a hairline's neighbours are looked at
+BESIDE_IN = 0.04        # how far to either side a hairline's neighbors are looked at
 BEYOND_IN = 0.4         # how far past each end ink that runs on is counted
 FRAME_PAD_IN = 0.3      # a section's own frame, and this much round it, is not searched
 REFINE = 1              # each window's ends moved to where the ink along its line starts and stops

@@ -77,7 +77,7 @@ a pixel differently. Step 4 says how to tell.)
    ```
 
    `fetch` downloads the map's sheets from the publisher and takes its NGMDB
-   catalogue entry from `sources/inventory.json`. Sheets, caches and results
+   catalog entry from `sources/inventory.json`. Sheets, caches and results
    go to `~/bsg-cross/` (set `BSGX_HOME` to put them elsewhere), outside the
    repository. With a pack and
    `BSGX_VISION=cache`, a `check` that ends by saying some questions were not
@@ -133,7 +133,7 @@ a pixel differently. Step 4 says how to tell.)
 Your corrections (lines, heights, names, drawn lines, legend fixes, map
 placements) are inputs to the pipeline: every later run applies them. A
 verdict is tied to the numbers it was given on, and stops counting if a
-later run moves the section's line more than a millimetre of map or changes
+later run moves the section's line more than a millimeter of map or changes
 its fit by more than 15%; the page then asks for another look. An accepted
 section shows as `ReviewStatus` `accepted` in the data release, and a
 rejected one is left out of it.

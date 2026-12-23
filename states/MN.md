@@ -9,7 +9,7 @@ Every batch is a first run.
 
 Minnesota has 82 maps with sections, 7 from the USGS; 4 of those have a
 listed plate, are the newest edition of their quadrangle and were not yet
-in the pipeline. The rest are the state survey's, their licences not
+in the pipeline. The rest are the state survey's, their licenses not
 checked.
 
 **All 4 were run on 2026-12-20 in one batch. 14 records: none pass, 4
@@ -22,7 +22,7 @@ about $24 at the API's price (each reply's `cost_usd`).
 
 ## The maps
 
-- **I-1157** (1979, tunnelling in the Twin Cities, 1:24,000): six
+- **I-1157** (1979, tunneling in the Twin Cities, 1:24,000): six
   records. E places as a pass (r 0.986, RMSE 7 ft) and fails on geology,
   24% named; C and D reviews (r 0.956, 0.891); A twice and B fail, 730 to
   800 m along. The ground rises 44 to 280 ft along these lines.

@@ -17,7 +17,7 @@ writes the picture, the truth and the prediction, one above the other, for
 every section and condition to ~/bsg-cross/benchmark/.
 
 Another method is scored by adding it to METHODS: a function from (image,
-body mask, text mask, dpi, the sheet's colour) to a label image. Try a new one here first; it
+body mask, text mask, dpi, the sheet's color) to a label image. Try a new one here first; it
 goes into regions.py when it wins.
 """
 
@@ -61,7 +61,7 @@ def _released(regs: list[dict], body: np.ndarray) -> np.ndarray:
 
 
 def line_first(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int, paper=None, **how) -> np.ndarray:
-    """The pipeline's scan path: shapes from drawn lines, joined by colour."""
+    """The pipeline's scan path: shapes from drawn lines, joined by color."""
     return _released(segment_image(img, body, text, lambda x, y: (x, y), 1.0, dpi=dpi, absorb_thin=True,
                                    paper=paper, **how), body)
 
@@ -73,7 +73,7 @@ def broken_closed(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int,
 
 
 def colour_first(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int, paper=None) -> np.ndarray:
-    """The method it replaced: blur, cluster colours, connected areas."""
+    """The method it replaced: blur, cluster colors, connected areas."""
     return _released(segment_image_colour(img, body, text, lambda x, y: (x, y), 1.0, dpi=dpi, absorb_thin=True), body)
 
 
@@ -83,7 +83,7 @@ def texture(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int, paper
     return line_first(img, body, text, dpi, paper, patterned=True)
 
 
-METHODS = {"line-first": line_first, "line-first, broken lines closed": broken_closed, "colour-first (replaced)": colour_first,
+METHODS = {"line-first": line_first, "line-first, broken lines closed": broken_closed, "color-first (replaced)": colour_first,
            "texture (patterned sections)": texture}
 
 
@@ -165,7 +165,7 @@ def dashed_drawing(img: np.ndarray, region: np.ndarray, body: np.ndarray) -> np.
 
 
 def sheet_colour(img: np.ndarray, body: np.ndarray) -> np.ndarray | None:
-    """The sheet's own colour, as the pipeline measures it (regions._paper):
+    """The sheet's own color, as the pipeline measures it (regions._paper):
     the commonest above the land surface."""
     top = np.where(body.any(axis=0), body.argmax(axis=0), 0)
     sky = np.arange(body.shape[0])[:, None] < top[None, :] - 16
@@ -224,7 +224,7 @@ def patterned_drawing(img: np.ndarray, region: np.ndarray, unit: np.ndarray, bod
 
 def truth_of(sec: dict, frame: pymupdf.Rect, body: np.ndarray) -> tuple[np.ndarray, np.ndarray, int]:
     """(region image, unit image, specks dropped). Fills painted in drawing
-    order, a unit being a fill colour; regions are connected areas of a unit."""
+    order, a unit being a fill color; regions are connected areas of a unit."""
     h, w = body.shape
     s = DPI / IN
     unit = np.zeros((h, w), dtype=np.int32)
@@ -458,7 +458,7 @@ def score_case(job: tuple) -> list[tuple]:
     body, region, unit = (case[k] for k in ("body", "region", "unit"))
     if (region > 0).sum() < COVER_MIN * body.sum():
         # the frame takes in something that isn't this section (a rough
-        # box from the vision model, a neighbouring drawing)
+        # box from the vision model, a neighboring drawing)
         print(f"  left out, fills cover {(region > 0).sum() / body.sum():.0%} of its frame: {case['name']}", file=sys.stderr)
         return []
     out = []

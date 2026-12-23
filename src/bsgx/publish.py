@@ -3,17 +3,17 @@
 The pipeline record (out/<id>/<sha>/<label>.json) is for review and
 reproduction: page coordinates, map-face fits, diagnostics. A product is what
 an app or API serves: the section's line in lon/lat (A→A′), its land surface
-and the 3DEP ground in metres along the line, unit polygons, an image of the
-section placed in the same coordinates, and source, licence and QA.
+and the 3DEP ground in meters along the line, unit polygons, an image of the
+section placed in the same coordinates, and source, license and QA.
 
     publish/
-      manifest.json          schema, counts, licences
+      manifest.json          schema, counts, licenses
       index.geojson          every section line, for location queries
       sections/<id>.json     one product per section
       img/<id>.png           the section as printed, placed by `image.extent`
 
 Building this is local. Anything leaving the machine (R2/D1, the app) must
-come from sheets whose licence is verified; `source.licence_verified` says so.
+come from sheets whose license is verified; `source.license_verified` says so.
 """
 
 import json
@@ -97,7 +97,7 @@ def _profiles(rec: dict) -> tuple[list, list]:
 def _polygons(rec: dict, links) -> tuple[list, list]:
     """Unit polygons in (d_m, z_m), simplified, and the units they belong to.
 
-    Polygons the legend couldn't name keep a placeholder unit per fill colour.
+    Polygons the legend couldn't name keep a placeholder unit per fill color.
     """
     named = rec.get("units") or {}
     means = ages.meanings(rec.get("legend") or [])
@@ -279,7 +279,7 @@ def build_product(conn: sqlite3.Connection, rec: dict, out: Path, links: "UnitLi
             "ngmdb_id": rec["ngmdb_id"], "title": m["title"], "authors": m["authors"],
             "publisher": m["publisher"] or sheet["publisher"], "series": m["series"],
             "year": m["year"], "scale": m["scale"], "url": sheet["url"],
-            "licence": sheet["licence"], "licence_verified": sheet["licence"] not in UNVERIFIED,
+            "license": sheet["licence"], "license_verified": sheet["licence"] not in UNVERIFIED,
             "credit": credit,
         },
         "qa": {"status": q["status"], "corr": round(q["corr_at_best_offset"], 3),
@@ -323,8 +323,8 @@ def publish(conn: sqlite3.Connection, statuses: tuple[str, ...] = ("qa_pass", "q
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "sections": len(products),
         "by_status": counts,
-        "licences": sorted({p["source"]["licence"] or "unknown" for p in products}),
-        "unverified_licence_sections": sum(1 for p in products if not p["source"]["licence_verified"]),
+        "licenses": sorted({p["source"]["license"] or "unknown" for p in products}),
+        "unverified_license_sections": sum(1 for p in products if not p["source"]["license_verified"]),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     return manifest | {"products": products}

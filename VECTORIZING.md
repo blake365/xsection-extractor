@@ -14,19 +14,19 @@ and need no vectorizing. Everything else (scans, line drawings, plates whose
 geology is an embedded image, folio strips) goes through `regions.py`:
 
 1. blur the section body to smooth fill patterns away;
-2. cluster the colours (k-means in Lab) and take connected areas of one
-   colour as regions;
+2. cluster the colors (k-means in Lab) and take connected areas of one
+   color as regions;
 3. give lines, text and slivers to the nearest region;
-4. name each region from the legend's colours and from labels read by OCR
+4. name each region from the legend's colors and from labels read by OCR
    or a vision model.
 
-It is region-first: colour decides the shapes, and the drawn contacts only
-count as gaps between colours. What goes wrong follows from that:
+It is region-first: color decides the shapes, and the drawn contacts only
+count as gaps between colors. What goes wrong follows from that:
 
 - a patterned fill (stipple, hatching, crosses, bricks, foliation lines)
   breaks one unit into many regions or leaves a ragged edge;
-- two units of similar colour become one region;
-- a thin bed is blurred into its neighbours;
+- two units of similar color become one region;
+- a thin bed is blurred into its neighbors;
 - a fault or a leader line splits a unit, and a label inside it leaves a hole;
 - blank paper inside the frame becomes a polygon;
 - a folio section is all pattern on tinted paper.
@@ -37,7 +37,7 @@ what is under the surface.
 ## What exists elsewhere (looked at 2026-12-08)
 
 - **Macrostrat** (`UW-Macrostrat/macrostrat`) ingests vector GIS files.
-  Nothing in the organisation vectorizes a raster.
+  Nothing in the organization vectorizes a raster.
 - **Mapboard topology-manager** (`Mapboard/topology-manager`, Apache-2.0, by
   Macrostrat's developers) builds a map from linework: lines are noded into
   a topology, every enclosed face is a polygon, and a face takes its unit by
@@ -77,7 +77,7 @@ does not move the score is not kept.
    them, and score its regions against the publisher's fills. Below.
 2. **Line-first polygons.** Find the contacts, faults, land surface and frame
    as lines; close their gaps; node them; take every face as a polygon. Then
-   colour, pattern and labels vote on what each face is. Shapes come from the
+   color, pattern and labels vote on what each face is. Shapes come from the
    drawn lines, so a pattern can confuse a name but not an outline, and a
    thin bed between two drawn lines survives.
 3. **Borrowed masks as votes.** Run LOAM on section crops with their legend
@@ -97,7 +97,7 @@ where 3DEP says little. It does nothing below the surface.
 
 Built as a measurement on 2026-12-08 (`mapmatch.py`, `map_match` in every
 record; PLAN.md has the numbers). It finds where along its line a section's
-top colours match the map's. It does not name polygons yet. On folio strips
+top colors match the map's. It does not name polygons yet. On folio strips
 it gives the first number for polygons that needs no truth: the strip as
 printed matches the map in place on 28 of 41 strips, its polygons on 19.
 
@@ -108,7 +108,7 @@ on a born-digital plate, drawn with vector fills:
 
 - **Truth.** The publisher's fills below the land surface, painted in
   drawing order onto the section's pixel grid (200 dpi, the scan path's
-  own). A *unit* is a fill colour. A *truth region* is a connected area of
+  own). A *unit* is a fill color. A *truth region* is a connected area of
   one unit, so it does not matter how the artwork happened to be cut into
   pieces. Pixels no fill covers (linework, blank paper) are not scored.
 - **Prediction.** `regions.segment_image` on a picture of the same section,
@@ -134,7 +134,7 @@ on a born-digital plate, drawn with vector fills:
   - *boundary F1*: contacts within 0.02 in of paper of a true contact
     (precision), and true contacts with a predicted one that near (recall).
 
-What it does not measure. Modern plates are flat colour, so the stipple and
+What it does not measure. Modern plates are flat color, so the stipple and
 hatching of old scans and folios are under-tested: a method can do well here
 and still fail on a 1905 folio. The damage is synthetic. Naming by the
 pipeline's own legend and labels is not scored yet, only what naming could
@@ -147,7 +147,7 @@ first gap; the review tool is where they would come from.
 
 26 sections on 11 maps; 920 truth regions, 247 of them small; 960 in² of
 section scored. Three more sections (GMS-13 C, D and E) are left out: their
-frames are rough boxes that take in a neighbouring drawing, and the fills
+frames are rough boxes that take in a neighboring drawing, and the fills
 cover under 40% of them.
 
 |  | Recovered | Regions found % | Small found % | Unit purity % | Pieces | Contact P % | Contact R % | Contact F1 |
@@ -203,15 +203,15 @@ prediction one above the other):
   drill hole. Lines are treated as walls, and nothing joins a unit back
   together across one. This is most of "pieces 2.1".
 - **A strip along every contact.** Blurring to smooth patterns mixes two
-  units' colours where they meet, and the mix is its own colour: a thin
+  units' colors where they meet, and the mix is its own color: a thin
   region runs along the contact (Map 180 B, SIM 3491 A). This is much of the
   contact precision of 64%.
-- **Pale units become one.** GMS-14 A is three greys and a pale green with
+- **Pale units become one.** GMS-14 A is three grays and a pale green with
   clear contact lines between them, and it comes out as a single region:
-  the colours are closer than the merge threshold. The lines that separate
+  the colors are closer than the merge threshold. The lines that separate
   them are ignored.
 - **Thin beds go.** A quarter of small regions are found. A bed narrower
-  than the blur is not a colour any more.
+  than the blur is not a color any more.
 
 The first three are what line-first polygons are meant to fix; the second
 is also fixable where it is.
@@ -221,20 +221,20 @@ is also fixable where it is.
 `line_first` in `tools/polygon_benchmark.py`; not in the pipeline yet.
 
 1. A boundary map from the picture as it is, not blurred: thin dark strokes
-   (a black top-hat of lightness) and changes of colour (the Lab gradient).
+   (a black top-hat of lightness) and changes of color (the Lab gradient).
 2. Basins: the connected quiet areas between boundaries. Every other pixel
    goes to the nearest basin, so a line is split down its middle.
 3. A basin that is thin and darker than what lies either side is a drawn
    line, and is shared out.
-4. Touching basins of one colour are joined, nearest colours first. A
-   basin's colour is the mean of its quiet pixels, which is far steadier
+4. Touching basins of one color are joined, nearest colors first. A
+   basin's color is the mean of its quiet pixels, which is far steadier
    than any pixel's, so the test is tight (7 Lab units, against the 12 the
    blurred pixels needed).
-5. A basin under 0.006 in² joins the neighbour most like it, and what that
+5. A basin under 0.006 in² joins the neighbor most like it, and what that
    brings together is joined again.
 
 It is not a topology of noded lines yet. It is the same idea at pixel
-level: the drawn lines and colour edges make the shapes, and colour only
+level: the drawn lines and color edges make the shapes, and color only
 decides which shapes belong together.
 
 |  | Recovered | Regions found % | Small found % | Unit purity % | Pieces | Contact P % | Contact R % | Contact F1 |
@@ -262,7 +262,7 @@ Where it is worse or no better:
 **On real scans** (no truth; pictures in `~/bsg-cross/benchmark/real/`, the
 scan, the old method and line-first one above the other):
 
-- I-2088 D, a colour scan with a cross pattern: the old method leaves a
+- I-2088 D, a color scan with a cross pattern: the old method leaves a
   ragged strip down every fault and cuts the basement into six; line-first
   gives the basement as two clean units and the cover as four. It loses the
   thin dashed band and the orange sliver at the surface.
@@ -280,13 +280,13 @@ Three ways to thin units were scored on the `scan` pictures:
 |---|---|---|
 | first version | 76 | 42 |
 | a thin bed starts a basin of its own | 78 | 48 |
-| plus a pass over pixels the wrong colour for their basin | 73 | 43 |
+| plus a pass over pixels the wrong color for their basin | 73 | 43 |
 | plus the old method's small regions where line-first has none | 78 | 49 |
 
 - **Kept: thin-bed seeding.** A connected patch of quiet pixels that the
   erosion wipes out starts a basin whole, if it has 12 pixels. The least
   region kept went from 0.006 to 0.003 in².
-- **Dropped: the wrong-colour pass.** On noisy pictures it cut big regions
+- **Dropped: the wrong-color pass.** On noisy pictures it cut big regions
   up (recovered 0.94 to 0.86, pieces 1.4 to 2.1).
 - **Dropped: combining with the old method.** It found no more regions and
   cost contact precision. The old method's blur loses the same thin beds.
@@ -304,9 +304,9 @@ function, scored on the polygons it returns:
 | line-first, clean | 0.95 | 83 | 55 | 98 | 1.1 | 86 | 94 | 0.90 |
 | line-first, scan | 0.93 | 77 | 44 | 97 | 1.2 | 86 | 90 | 0.88 |
 | line-first, scan, no words | 0.94 | 79 | 45 | 97 | 1.1 | 87 | 91 | 0.89 |
-| colour-first (replaced), clean | 0.69 | 53 | 26 | 94 | 2.3 | 65 | 87 | 0.75 |
-| colour-first (replaced), scan | 0.70 | 52 | 26 | 94 | 2.1 | 64 | 86 | 0.73 |
-| colour-first (replaced), scan, no words | 0.70 | 52 | 22 | 93 | 2.1 | 62 | 87 | 0.72 |
+| color-first (replaced), clean | 0.69 | 53 | 26 | 94 | 2.3 | 65 | 87 | 0.75 |
+| color-first (replaced), scan | 0.70 | 52 | 26 | 94 | 2.1 | 64 | 86 | 0.73 |
+| color-first (replaced), scan, no words | 0.70 | 52 | 22 | 93 | 2.1 | 62 | 87 | 0.72 |
 
 **Full recheck, every map.** No status changed (polygons don't touch the
 3DEP check).
@@ -324,7 +324,7 @@ function, scored on the polygons it returns:
 - Folio strips gained nothing and came out in half as many pieces again. A
   strip is hatching and stipple from end to end, with few quiet places for
   a basin to start; Knoxville S2 became a row of dark slabs. **Folio strips
-  stay on the colour-first method** (`folio.strip_regions`). A second
+  stay on the color-first method** (`folio.strip_regions`). A second
   recheck confirmed every strip is back exactly where it was.
 
 Next, in this order:
@@ -339,14 +339,14 @@ Next, in this order:
 The black-and-white Open-File quadrangles of 1989 to 1997 came out as one
 region a section (OF-92-336 B: one white region under 10 km of line, Ta,
 Thd and Tdi printed in it). Step 4 of `region_labels` joins touching basins
-of one colour, so that a unit cut by a fault is whole again; on a line
+of one color, so that a unit cut by a fault is whole again; on a line
 drawing every basin is paper, so it joined the whole section across every
 contact.
 
 **A line-drawing condition in the benchmark** (`line_drawing`): each case
 with paper where its fills were, the true contacts drawn as thin dark lines
 (about 0.5 pt), and the drawing's own dark marks kept (strokes, letters,
-pattern), clean and made to look scanned. The coloured conditions are as
+pattern), clean and made to look scanned. The colored conditions are as
 they were.
 
 |  | Recovered | Regions found % | Small found % | Unit purity % | Pieces | Contact P % | Contact R % | Contact F1 |
@@ -361,20 +361,20 @@ they were.
 
 What changed, each scored before it was kept:
 
-- **On a line drawing, colourless basins are not joined across a drawn
+- **On a line drawing, colorless basins are not joined across a drawn
   line** (`_join_same` with `drawn`): a pair is kept apart where half or
   more of the edge between them lies on a drawn line, or within two pixels
-  of one (beds too thin for a basin of their own leave their neighbours
+  of one (beds too thin for a basin of their own leave their neighbors
   meeting in the middle of the bed, on paper: without the two pixels
   recovered was 0.70 and 0.65, purity 89%). Lines are anything 20 darker
   than their surroundings (black-hat, Lab L); at 40, faint scans like
   OF-92-336 B lost their contacts (0.68 on the scanned drawings).
 - **Only on a line drawing** (`_line_drawing`: 90% of the body, leaving out
-  lines and letters, without colour). Applied to every colourless basin,
-  it cost the coloured conditions 0.03 (MS-38 B 0.95 to 0.69: its grey
-  basement came out a piece to each fault block). The coloured sections
-  are 0.74 colourless or less, the line drawings 0.94 or more.
-- **On a line drawing, a region under 0.01 in² joins a neighbour** (0.003
+  lines and letters, without color). Applied to every colorless basin,
+  it cost the colored conditions 0.03 (MS-38 B 0.95 to 0.69: its gray
+  basement came out a piece to each fault block). The colored sections
+  are 0.74 colorless or less, the line drawings 0.94 or more.
+- **On a line drawing, a region under 0.01 in² joins a neighbor** (0.003
   in² otherwise): a patterned drawing's cells are each enclosed by drawn
   lines, and OF-90-25 B, stipple, brick and bedding from end to end, came
   out in 848 pieces. Now 257, and 1.5 and 1.9 pieces a unit on the
@@ -386,9 +386,9 @@ What changed, each scored before it was kept:
   pattern cells (0.74 to 0.51, scanned 0.29: a long contact borders many
   basins, each along a short stretch of it, and they joined across it).
 
-Units on line drawings come out in more pieces than in colour (1.5 and 1.9
+Units on line drawings come out in more pieces than in color (1.5 and 1.9
 to 1.1 and 1.2): drill holes, section bends, faults and dashed lines cut
-units the colour used to join back, and each piece needs a label of its
+units the color used to join back, and each piece needs a label of its
 own to be named. That is the cost of not merging units, which named them
 wrongly. Patterned line drawings (OF-90-25, Bulletin 1142-F) are still a
 mesh of cells: hatching and stipple as texture is step 2 of the plan.
@@ -401,7 +401,7 @@ Two things outside the benchmark, found on the scans themselves and kept:
 - **A label printed in a region names it before labels from outside**
   (`label_regions`): a label above the land surface names a deposit too
   thin to be a region and fell to the region below; OF-92-336 A's Ta under
-  Jumbo Peak was named Qls by two of them. On the coloured maps whose names
+  Jumbo Peak was named Qls by two of them. On the colored maps whose names
   moved with it, OF-81-581 B's body went from Qo (93%) to Pzg and I-2267
   A and B lost a Qls polygon to the unit printed in it; Bulletin 1141-K D
   (Kgd to Qg) and OF-80-983 A (TMza to TMzpg) are wrong both ways, their
@@ -417,7 +417,7 @@ printed in one polygon), nearly all line drawings. Dashed and dotted
 contacts, which were blamed for it, are one cause of four:
 
 1. **A tinted sheet was not known for a line drawing.** Cream, tan or pink
-   paper counted as colour, and the section was joined across every contact
+   paper counted as color, and the section was joined across every contact
    (OF-83-725 C, 97% one region; OF-59-90, OF-64-108).
 2. **Units leaked together through small basins.** Whether a drawn line
    parts two basins was judged once, on the basins as first found; a speck
@@ -450,17 +450,17 @@ publisher's own contacts are strokes, and showed through as unbroken lines.
 | broken lines closed, dashed, scan | 0.63 | 42 | 21 | 85 | 1.8 | 0.79 |
 | broken lines closed, line drawing | 0.75 | 61 | 31 | 96 | 1.7 | 0.84 |
 
-The coloured and patterned conditions are as they were (0.95 and 0.93; 0.36
+The colored and patterned conditions are as they were (0.95 and 0.93; 0.36
 and, by texture, 0.54).
 
 - **A line drawing on a tinted sheet is known by two tests, and takes both**
-  (`_line_drawing`): with the sheet's own colour taken off, 90% of the body
-  is without colour; and 70% of what has no line on it is within 8 (CIELAB)
-  of the sheet. The first alone let pale coloured sections in (PP 465 J,
+  (`_line_drawing`): with the sheet's own color taken off, 90% of the body
+  is without color; and 70% of what has no line on it is within 8 (CIELAB)
+  of the sheet. The first alone let pale colored sections in (PP 465 J,
   Bulletin 863 C), and their ruling cut them into up to 1,543 pieces. The
-  second alone let in coloured sections with much blank sheet: 127 of the 741
+  second alone let in colored sections with much blank sheet: 127 of the 741
   scans tried below, and passes with them (I-330 A and B, I-2201 A). The
-  benchmark could show neither: its coloured sections are strongly coloured
+  benchmark could show neither: its colored sections are strongly colored
   and have no blank sheet in them.
 - **The edge between two regions is all the edges between what they have
   grown from** (`_join_drawn`), the pair with the least line between them
@@ -496,10 +496,10 @@ B from 26% to 94%, OF-94-591 A from 56% to 94%. The five new passes were
 looked at and are right in the main (OF-94-591 A, OF-82-778 A and C, PP 152 H
 and V). Six passes go: OF-81-658 B and D, OF-89-212 B and OF-89-351 A were
 one unit's name over several units, their legends read in part; OF-89-309 C
-is at the line (76% to 75%); **Bulletin 793 C is a loss**, its coloured ruling
+is at the line (76% to 75%); **Bulletin 793 C is a loss**, its colored ruling
 on cream paper cut into 200 cells.
 
-**The other 741 scanned sections**, mostly coloured, are nearly all as they
+**The other 741 scanned sections**, mostly colored, are nearly all as they
 were: 16 change, 5 of them newly taken for line drawings, none with its lines
 closed. Of the 290 placed as a pass, 146 pass on their geology and 55 fail,
 before and after; Bulletin 1042-A trades one at the line for another: A in
@@ -508,20 +508,20 @@ C out (75% to 71%).
 
 - **Tried and not kept**: counting only black ink as a line, for Bulletin
   793 (OF-83-725 and OF-80-489 lose what they gained: ink on a stained sheet
-  is not black either); asking for less colour in a blank region (PP 152 loses
+  is not black either); asking for less color in a blank region (PP 152 loses
   its divisions); a small region joining across the least line in place of
-  the nearest colour (nothing gained).
+  the nearest color (nothing gained).
 - **Left**: drawings that stop short of the base with their contacts open
   below (OF-59-90: everything joins under them); OF-83-725 E, still 66%
-  undivided; coloured ruling and halftone on a pale sheet (Bulletin 793 C;
+  undivided; colored ruling and halftone on a pale sheet (Bulletin 793 C;
   Bulletin 969-F H, which fails on its placement; PP 152 E, whose ruled
-  colours are cut into 99 pieces when its lines are closed, 48% named); a
+  colors are cut into 99 pieces when its lines are closed, 48% named); a
   label at the end of a leader; and the legends read in part, which now cost more names than
   the shapes do.
 
-### Step 3, continued: uncoloured beds named in words (2026-12-22)
+### Step 3, continued: uncolored beds named in words (2026-12-22)
 
-Beds a section is not about are often left uncoloured under it, with their
+Beds a section is not about are often left uncolored under it, with their
 names in words, and come out as one region (Coal Investigations Maps C-58,
 C-61, C-66, C-82 and C-90, five of the 45 maps with such names). `wordnames.py`
 divides a region that has several names in it, which `region_labels` did for
@@ -529,7 +529,7 @@ few of them, for it has to work on any drawing. What differs, with several
 names saying that there are beds to part:
 
 - the lines are found first and the parts are what they enclose; no basin is
-  joined to another by its colour;
+  joined to another by its color;
 - ink under words is kept where it runs on in one direction, and dashes are
   joined end to end, across words too, and carried on to the next line;
 - two parts either side of an upright line (a drill hole) whose edges on it are
@@ -537,7 +537,7 @@ names saying that there are beds to part:
 - a part with a line still running through it, or with two names, has none;
 - a part without a name that has a line drawn under it is rock, and counts as
   unnamed; blank sheet below the last line is left out;
-- a name given to a whole region stays on the colour it is printed on
+- a name given to a whole region stays on the color it is printed on
   (`_unlike`): rock in a pattern can be one region with the sheet beside it.
 
 It is for these regions only. It needs the names, and has not been scored on
@@ -568,28 +568,28 @@ and scanned.
 | line-first, patterned | 0.36 | 13 | 3 | 81 | 9.4 | 15 | 46 | 0.23 |
 | line-first, patterned, scan | 0.30 | 11 | 2 | 82 | 10.9 | 15 | 46 | 0.23 |
 
-The coloured conditions are as they were (0.95, 0.93, 0.94).
+The colored conditions are as they were (0.95, 0.93, 0.94).
 
 Kept:
 
-- **A line drawing is told by colour alone** (`_line_drawing`, `_blank`):
-  a scanned patterned drawing's ink blurs its body grey, so only 0.76 to
-  0.94 of it was light enough and it went the colour path (0.15). By
-  colour alone it is 1.00 colourless; the coloured sections stay at 0.79
+- **A line drawing is told by color alone** (`_line_drawing`, `_blank`):
+  a scanned patterned drawing's ink blurs its body gray, so only 0.76 to
+  0.94 of it was light enough and it went the color path (0.15). By
+  color alone it is 1.00 colorless; the colored sections stay at 0.79
   or less.
 - **Pattern cells of one texture are joined** (`_join_texture`): each
   region takes the texture class most of its pixels have (`_textures`: the
   ink in a 0.12 in window and its share in horizontal, vertical and
   diagonal strokes; `_texture_classes`: ten classes, seeded), and touching
   regions under 0.02 in² of one textured class are joined, before small
-  regions are absorbed (which on paper joins them to any neighbour). A
+  regions are absorbed (which on paper joins them to any neighbor). A
   thin bed between contacts is larger than a cell and stays; plain line
   drawings find more small units with it (28% to 33%).
-- **No name borrowed by colour on a line drawing** (`label_regions`): a
-  pattern's colour is its ink and paper mixed, patterns come out greys
+- **No name borrowed by color on a line drawing** (`label_regions`): a
+  pattern's color is its ink and paper mixed, patterns come out grays
   alike, and 1142-F D's pꞒ units borrowed Klg.
 - **Paper below the drawing is left out where no label is printed in it**
-  (`undrawn`, applied in `check`): colourless, under 4% ink, reaching the
+  (`undrawn`, applied in `check`): colorless, under 4% ink, reaching the
   section's base and touching the land surface along no more than a
   twentieth of its width.
 
@@ -628,7 +628,7 @@ from a plain one, and nothing in the pixels did it. Blake: ask a model.
 Cloudflare's Clef models answer a fixed choice with a probability for each
 option. On 24 sections of known kind (five patterned from Bulletin 1142-F
 and OF-90-25, nine plain from the Washington Open-File quadrangles and
-I-2719, ten coloured scans and vector sections, Map 169 B coloured over
+I-2719, ten colored scans and vector sections, Map 169 B colored over
 white among them), each sent as up to four pieces of about a megapixel,
 twice:
 
@@ -636,8 +636,8 @@ twice:
 |---|---|---|---|---|
 | clef-2 | 48 | identical | 0.80 to 0.99 | none |
 | clef | 48 | identical | 0.71 to 0.98 | none |
-| clef-flash | 46 | identical | 0.55 to 0.97 | PP 349-B E, coloured, as patterned |
-| clef-omni | 30 | identical | | 18 coloured as patterned or plain |
+| clef-flash | 46 | identical | 0.55 to 0.97 | PP 349-B E, colored, as patterned |
+| clef-omni | 30 | identical | | 18 colored as patterned or plain |
 
 With clef-2, patterned sections 0.95 to 0.97 patterned, plain ones 0.97 to
 0.99 plain (0.03 patterned at most). About 1,400 input tokens a section.
@@ -651,7 +651,7 @@ every turn of them (GM 202-NE A: 93% of it with a symbol to 10%). Asked four
 ways, with "form lines" beside "patterned" (each unit a pattern of its own),
 on the 24 and those eight: the unit-patterned sections 0.82 to 0.97
 patterned, the form-line ones 0.13 to 0.69 but for OF-93-391 A (0.93, form
-lines with a brick-patterned band), plain and coloured ones 0.01 at most.
+lines with a brick-patterned band), plain and colored ones 0.01 at most.
 Plain and form lines are mistaken for each other (OF-94-591's sections have
 dashed form lines in them), which changes nothing: only "patterned" at 0.8
 or more is read by texture.

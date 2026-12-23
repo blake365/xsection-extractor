@@ -5,7 +5,7 @@
 For each section in EXAMPLES: the printed drawing as released (scaled down to
 1,800 px wide), the section drawn from its released record, and that record
 (SPEC.md). The drawing is what the data says, not the check plot: each
-polygon in its unit's legend colour and labelled with the map's own symbol,
+polygon in its unit's legend color and labeled with the map's own symbol,
 faults as heavy lines, at the vertical exaggeration printed on the map so its
 shapes can be laid beside the print, with the 3DEP ground surface over it and
 the units' names from the map's legend below (not their ages, which
@@ -63,7 +63,7 @@ def _polygons(rec: dict) -> list[tuple]:
 
 
 def _ground(ngmdb_id: int, label: str) -> tuple[list, list] | None:
-    """The 3DEP profile `check` sampled along the line, in metres."""
+    """The 3DEP profile `check` sampled along the line, in meters."""
     recs = sorted(glob.glob(str(OUT_DIR / str(ngmdb_id) / "*" / f"{label}.json")), key=lambda p: Path(p).stat().st_mtime)
     prof = json.loads(Path(recs[-1]).read_text()).get("profile") if recs else None
     if not prof:
@@ -78,7 +78,7 @@ def draw(rec: dict, ground, path: Path) -> None:
     ve = float(rec.get("PrintedVerticalExaggeration") or 1.0)
 
     def colour(p):
-        """The polygon's colour as read off the drawing, so it can be laid beside the print."""
+        """The polygon's color as read off the drawing, so it can be laid beside the print."""
         d = dmu.get(p["MapUnit"]) or {}
         return _rgb(p.get("FillRGB")) or _rgb(d.get("AreaFillRGB")) or (0.85, 0.85, 0.85)
 
@@ -88,7 +88,7 @@ def draw(rec: dict, ground, path: Path) -> None:
             seen.setdefault(p["MapUnit"], []).append(_rgb(p["FillRGB"]))
 
     def unit_colour(u):
-        """A unit's swatch: the commonest colour its polygons were read in."""
+        """A unit's swatch: the commonest color its polygons were read in."""
         cs = seen.get(u)
         return max(set(cs), key=cs.count) if cs else colour({"MapUnit": u})
 
@@ -181,8 +181,8 @@ def main(release: Path) -> None:
         uid = f"ngmdb-{ngmdb_id}-{label}"
         rec_path = release / f"ngmdb-{ngmdb_id}" / "sections" / f"{uid}.json"
         rec = json.loads(rec_path.read_text())
-        if not rec.get("LicenceVerified"):
-            raise SystemExit(f"{uid}: licence not verified; not an example")
+        if not rec.get("LicenseVerified"):
+            raise SystemExit(f"{uid}: license not verified; not an example")
         shutil.copy(rec_path, out / f"{name}.json")
 
         img = Image.open(release / f"ngmdb-{ngmdb_id}" / "images" / f"{uid}.png").convert("RGB")

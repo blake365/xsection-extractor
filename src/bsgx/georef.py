@@ -162,7 +162,7 @@ def estimate_page_scale(page: pymupdf.Page, expected_pt: tuple[float, float],
         ys = _edge_pair(hsegs, ey, 1.5, 0.012, 3)
         if not (xs and ys):
             continue
-        # support relative to the edge's own length, so small k isn't favoured
+        # support relative to the edge's own length, so small k isn't favored
         cands.append((min(xs[2] / ey, ys[2] / ex), float(k)))
     best = None
     if cands:
@@ -390,7 +390,7 @@ def graticule_corners(words: list, corners_pt: dict, bounds: dict, scale: int) -
     face and parallel labels beside it fix that: two distinct values along an
     edge give that coordinate along the edge, extrapolated to the corners. A
     label within 0.35 in of a face corner labels the corner (corner labels sit
-    beside it, not centred on it); others mark the tick at their centre. A fit
+    beside it, not centered on it); others mark the tick at their center. A fit
     must imply the map's scale within 4%, which catches misread labels.
 
     Returns {"corners_lonlat", "graticule"} or None when no edge has two labels."""
@@ -501,7 +501,7 @@ def graticule_frame(words: list, scale: int, bounds: dict, page_rect: pymupdf.Re
     bounds' size re-laid the plate at 0.75x when it is at real size.
 
     Returns {"k", "bounds", "rows", "cols"}: k is the page's size relative to the
-    paper plate; bounds are the labelled extremes. None without a consistent
+    paper plate; bounds are the labeled extremes. None without a consistent
     row and column."""
     lons, lats = [], []
     for lab in graticule_labels(words):
@@ -577,11 +577,11 @@ def graticule_frame(words: list, scale: int, bounds: dict, page_rect: pymupdf.Re
 
 
 def graticule_points(page: pymupdf.Page, words: list, bounds: dict, scale: int) -> dict | None:
-    """An affine page→lon/lat fit from labelled points: a longitude label and a
+    """An affine page→lon/lat fit from labeled points: a longitude label and a
     latitude label printed together mark a corner of the map's outline (Map
     74, a park with a stepped boundary, labels every step). Each pair is
     snapped to the nearest crossing of long dark straight runs (the outline's
-    corner) within 0.8 in, else taken at the pair's centre.
+    corner) within 0.8 in, else taken at the pair's center.
 
     Fitted by trying every three points and keeping the largest set that
     agrees within 15 pt (a misread label falls out), then least squares. The
@@ -686,7 +686,7 @@ def graticule_fit(words: list, scale: int, bounds: dict, cover: bool = True, hol
     1153's plate 3 is at 1:48,000 under a 1:24,000 publication, PP 478's
     plate 2 at 1:96,000). `holds` are page points the fit is to take in (a
     section's line): a plate can carry two maps of one area side by side,
-    labelled alike (PP 478's plate 5), and the one with more labels need not
+    labeled alike (PP 478's plate 5), and the one with more labels need not
     be the line's. Of the fits found, the one kept holds the points, then
     rests on most labels, then is at the map's own scale; one at another
     scale says so (`graticule_fit.scale`). Minutes-only labels, each

@@ -1,7 +1,7 @@
 """Faults and contacts in cross sections (GeMS CSxContactsAndFaults).
 
 On born-digital (vector) plates the linework is exact: a fault is a stroke of
-the weight, dash and colour the plate's legend gives for faults ("Fault—Dashed
+the weight, dash and color the plate's legend gives for faults ("Fault—Dashed
 where approximately located; dotted where concealed", next to a 1.25 pt line).
 Sections don't always use the legend's exact weight (MS-36 draws its faults at
 1.0 pt against a 1.25 pt legend), so a stroke clearly heavier than the plate's

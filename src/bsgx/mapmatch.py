@@ -1,8 +1,8 @@
-"""The map checks the section: colours along the line against the section's top.
+"""The map checks the section: colors along the line against the section's top.
 
 The map on a plate shows which unit is at the surface at every point of a
-section's line, in the inks the section is drawn in. So the colours along the
-line on the map should be the colours along the top of the section, in the
+section's line, in the inks the section is drawn in. So the colors along the
+line on the map should be the colors along the top of the section, in the
 same order and at the same distances. Where they are, the drawing lies along
 its line as it was placed; slid along the line, the match gets worse. That is
 a second measure of where a section sits along its line, from the page alone:
@@ -12,8 +12,8 @@ the georeference or the heights, which 3DEP checks.
 It is a measurement in the record (`map_match`), not a verdict. What it can't
 see (PLAN.md, 2026-12-08):
 
-- a map printed without colour gives a flat curve (`map_spread` near 0);
-- some maps leave a unit white that the section colours (I-2088's basement);
+- a map printed without color gives a flat curve (`map_spread` near 0);
+- some maps leave a unit white that the section colors (I-2088's basement);
 - the map shows surficial deposits and water where the section shows the
   bedrock under them (SIM 3491 A's east half), so a mismatch is not an error;
 - a folio strip covers the map on one side of its line; the map is sampled on
@@ -40,7 +40,7 @@ STRIP_TOP_BAND_IN = (0.015, 0.06)  # under a strip's land surface
 INK_SHARE = 0.35               # the darkest pixels of a patch are lines, lettering and pattern
 SEARCH_M = 800.0               # as far as the 3DEP check slides a section, or
 SEARCH_MM = 16.0               # this far on the map where that is further (2 km at 1:125,000)
-MIN_COVER = 0.5                # the share of samples that must have a colour on both sides of the match
+MIN_COVER = 0.5                # the share of samples that must have a color on both sides of the match
 
 
 def n_samples(length_pt: float) -> int:
@@ -66,7 +66,7 @@ def _along(pts: np.ndarray, n: int):
 
 
 def _band(img: np.ndarray, clip: pymupdf.Rect, x, y, tx, ty, nx, ny, band_in: tuple, step_pt: float) -> np.ndarray:
-    """The paper's tint at each point (x, y): the median colour, ink left out,
+    """The paper's tint at each point (x, y): the median color, ink left out,
     of a patch `band_in` inches out along (nx, ny) and two steps long. RGB 0-1,
     NaN where the patch is off the page or the point is NaN."""
     k = DPI / IN
@@ -88,7 +88,7 @@ def _band(img: np.ndarray, clip: pymupdf.Rect, x, y, tx, ty, nx, ny, band_in: tu
 
 
 def map_sides(page: pymupdf.Page, trace_pt: list, n: int) -> list[np.ndarray]:
-    """The map's colour either side of a line drawn on it, at n points along it."""
+    """The map's color either side of a line drawn on it, at n points along it."""
     pts = np.array(trace_pt, dtype=float)
     img, clip = _render(page, pts, LINE_BAND_IN[1] + 0.2)
     x, y, tx, ty, step = _along(pts, n)
@@ -96,8 +96,8 @@ def map_sides(page: pymupdf.Page, trace_pt: list, n: int) -> list[np.ndarray]:
 
 
 def polygon_tops(polygons: list[dict], length_m: float, n: int) -> np.ndarray:
-    """The colour of the polygon at the surface, at n points along the section
-    (polygon records: exterior in metres along, feet)."""
+    """The color of the polygon at the surface, at n points along the section
+    (polygon records: exterior in meters along, feet)."""
     polys = []
     for p in polygons:
         if len(p.get("exterior") or []) < 3 or not p.get("fill_rgb"):
@@ -149,13 +149,13 @@ def _lab(rgb: np.ndarray) -> np.ndarray:
 
 
 def slide(top: np.ndarray, sides: list[np.ndarray], length_m: float, scale: int) -> dict | None:
-    """Where along the line the section's top colours match the map's best.
+    """Where along the line the section's top colors match the map's best.
 
     The difference is the CIELAB distance between the top and the map, the
     nearer side where there are two, averaged along the line. `clearness` is
     how much better the best place is than the worst in the search, as a
-    share: near 0 the match says nothing (no colour, or the same colour all
-    along). None if under half the line has a colour on both."""
+    share: near 0 the match says nothing (no color, or the same color all
+    along). None if under half the line has a color on both."""
     n = len(top)
     tl, sl = _lab(top), [_lab(s) for s in sides]
     have = np.isfinite(tl).all(axis=1) & np.any([np.isfinite(s).all(axis=1) for s in sl], axis=0)
@@ -200,7 +200,7 @@ def framed(page: pymupdf.Page, trace_pt: list, polygons: list[dict], length_m: f
     n = n_samples(float(np.hypot(np.diff(pts[:, 0]), np.diff(pts[:, 1])).sum()))
     top = polygon_tops(polygons, length_m, n)
     got = slide(top[::-1] if turned else top, map_sides(page, trace_pt, n), length_m, scale)
-    return got and {"method": "map colour either side of the line", "top": "polygons"} | got
+    return got and {"method": "map color either side of the line", "top": "polygons"} | got
 
 
 def strip(page: pymupdf.Page, s: dict, profile_ft, polygons: list[dict], length_m: float, scale: int) -> dict | None:
@@ -213,6 +213,6 @@ def strip(page: pymupdf.Page, s: dict, profile_ft, polygons: list[dict], length_
     if not got:
         return None
     by_polygons = slide(polygon_tops(polygons, length_m, n), [outside], length_m, scale)
-    return {"method": "map colour outside the strip's line", "top": "strip as printed"} | got | {
+    return {"method": "map color outside the strip's line", "top": "strip as printed"} | got | {
         "polygons": by_polygons and {k: by_polygons[k] for k in ("best_offset_m", "diff_in_place", "diff_at_best",
                                                                  "diff_most", "clearness")}}

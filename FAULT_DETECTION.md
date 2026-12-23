@@ -125,8 +125,8 @@ Vector plates get style, queries and names from the PDF; scans don't.
 - **The band test.** A real fault with a contact or dragged bed running close
   and parallel to it is dropped as a band edge unless the model reported
   movement arrows.
-- **Colour.** Linework is dark, unsaturated pixels. A fault printed in a
-  colour (red is common on newer maps) wouldn't be traced. All faults in the
+- **Color.** Linework is dark, unsaturated pixels. A fault printed in a
+  color (red is common on newer maps) wouldn't be traced. All faults in the
   current sample are black, so this is untested.
 - **Joining pieces.** One fault reported in two stacked pieces is joined when
   their ends are within 0.06 in; the joined points are ordered along their

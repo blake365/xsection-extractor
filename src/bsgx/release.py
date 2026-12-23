@@ -9,7 +9,7 @@
         images/<uid>.png, .pgw       the printed section and its world file (§7)
 
 Built from the pipeline records (full resolution, not the app products).
-Only sections from licence-verified sources are released unless asked
+Only sections from license-verified sources are released unless asked
 otherwise; those builds say so in their manifest and catalog.
 """
 
@@ -31,7 +31,7 @@ from .gpkg import GeoPackage
 from . import ages, geology, names, review
 from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image
 
-SPEC_VERSION = "xsection/1.0-draft"
+SPEC_VERSION = "xsection/1.0-draft.2"
 RELEASE_DIR = HOME / "release"
 DATA_LICENCE = "CC-BY-4.0"
 GEOD = Geod(ellps="GRS80")
@@ -55,12 +55,12 @@ GLOSSARY = {
     "DMUUnit1": "A map-unit entry in the Description of Map Units.",
 }
 
-UNIT_ASSIGNMENT = {"legend_colour": "legend fill colour", "near_legend_colour": "nearest legend colour",
-                   "label+colour": "printed label and legend colour", "section_colour": "section fill colour",
-                   "map_colour": "map fill colour", "region_colour": "adjacent colour", "unmatched": "none",
+UNIT_ASSIGNMENT = {"legend_colour": "legend fill color", "near_legend_colour": "nearest legend color",
+                   "label+colour": "printed label and legend color", "section_colour": "section fill color",
+                   "map_colour": "map fill color", "region_colour": "adjacent color", "unmatched": "none",
                    "printed_name": "name printed in words (vision model)",
                    "reviewer": "named by a reviewer",
-                   "reviewer_colour": "colour of a polygon named by a reviewer"}
+                   "reviewer_colour": "color of a polygon named by a reviewer"}
 EXTRACTION = {"vector": "vector fills", "folio_strip": "folio strip"}
 GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length": "line of section length",
           "labels": "label positions", "line_first": "line between section letters",
@@ -226,7 +226,7 @@ class Linker:
 # ---------------------------------------------------------------- one section
 
 def _along(line: list, d: np.ndarray, length_m: float) -> tuple[np.ndarray, np.ndarray]:
-    """Lon/lat of points d metres along a lon/lat polyline, on the geodesic of
+    """Lon/lat of points d meters along a lon/lat polyline, on the geodesic of
     each segment (scaled so the record's length lands on the line's end)."""
     lon = np.array([p[0] for p in line], float)
     lat = np.array([p[1] for p in line], float)
@@ -298,7 +298,7 @@ def _clean_polygons(polys: list[tuple[Polygon, dict]]) -> tuple[list[tuple[Polyg
 
 def section_model(rec: dict) -> dict:
     """Everything the encodings need from one pipeline record, in the section
-    frame (metres along the line from A, metres elevation)."""
+    frame (meters along the line from A, meters elevation)."""
     label_reader, legend_reader = _readers(rec)
     q = rec["qa"]
     rmse_m = round(q["rmse_at_best_offset_ft"] * FT, 1)
@@ -316,7 +316,7 @@ def section_model(rec: dict) -> dict:
                 "printed label (OCR)" if label_reader == "tesseract" else "printed label")
             reader = label_reader
         else:
-            # a label that chose between units of one colour was read the same way
+            # a label that chose between units of one color was read the same way
             assignment, reader = UNIT_ASSIGNMENT.get(how, how), (
                 label_reader if how == "label+colour" else rec["section"].get("name_reader") if how == "printed_name" else None)
         attrs = {"symbol": sym, "fill": p["fill_rgb"], "UnitAssignment": assignment,
@@ -340,7 +340,7 @@ def section_model(rec: dict) -> dict:
 def _json_rings(g: Polygon) -> list:
     """A polygon's rings for the JSON record, rounded to 0.1 m. Rounding can
     make a thin ring cross itself (22 polygons of 1,600); those are written
-    to the centimetre, or the millimetre, whichever first leaves them valid."""
+    to the centimeter, or the millimeter, whichever first leaves them valid."""
     rings = []
     for nd in (1, 2, 3):
         rings = [[[round(x, nd), round(y, nd)] for x, y in ring.coords] for ring in (g.exterior, *g.interiors)]
@@ -422,8 +422,8 @@ XS_FIELDS = [("CrossSections_ID", str), ("CrossSection", str), ("SectionUID", st
              ("ReviewStatus", str), ("ReviewDate", str),
              ("ReviewNote", str), ("ReviewerHeightShiftMeters", float), ("ReviewerVerticalScale", float),
              ("ImageFile", str), ("ImageXMin", float),
-             ("ImageXMax", float), ("ImageYMin", float), ("ImageYMax", float), ("Licence", str),
-             ("LicenceVerified", bool), ("Credit", str), ("SoftwareVersion", str), ("SpecVersion", str)]
+             ("ImageXMax", float), ("ImageYMin", float), ("ImageYMax", float), ("License", str),
+             ("LicenseVerified", bool), ("Credit", str), ("SoftwareVersion", str), ("SpecVersion", str)]
 DMU_FIELDS = [("DescriptionOfMapUnits_ID", str), ("MapUnit", str), ("Name", str), ("FullName", str), ("Age", str),
               ("Description", str), ("HierarchyKey", str), ("ParagraphStyle", str), ("Label", str), ("Symbol", str),
               ("AreaFillRGB", str), ("AreaFillPatternDescription", str), ("DescriptionSourceID", str),
@@ -451,7 +451,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
     letters = section_letters([(uid_of(r), r["label"], r.get("_plate") or "") for r in recs])
     models = sorted((section_model(r) for r in recs), key=lambda s: letters[uid_of(s["rec"])])
 
-    # units across the map: MapUnit identifiers, unidentified units by fill colour
+    # units across the map: MapUnit identifiers, unidentified units by fill color
     units: dict[str, dict] = {}
     for s in models:
         for sym, u in (s["rec"].get("units") or {}).items():
@@ -500,7 +500,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
             links.append({"MapUnit": map_unit[sym]} | {k: v for k, v in ln.items() if k != "_src"})
     for j, (rgb, mu) in enumerate(unidentified.items(), start=len(dmu) + 1):
         dmu.append({"MapUnit": mu, "Name": "Unidentified unit", "FullName": "Unidentified unit", "Age": None,
-                    "Description": f"A unit the extraction did not identify; fill colour {rgb} on the sheet.",
+                    "Description": f"A unit the extraction did not identify; fill color {rgb} on the sheet.",
                     "HierarchyKey": f"{j:03d}", "ParagraphStyle": "DMUUnit1", "Label": None, "Symbol": None,
                     "AreaFillRGB": rgb, "AreaFillPatternDescription": None, "DescriptionSourceID": "DAS1",
                     "GeoMaterial": None, "GeoMaterialConfidence": None, "LegendReader": None})
@@ -572,8 +572,8 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
         srs = SRS_BASE + idx
         wkt1, wkt2 = _engineering_wkt(uid)
         gp.add_srs(srs, f"section {uid}", "xsection", srs, wkt1,
-                   f"Section frame of {uid}: x metres along the section line from its first-named end, "
-                   f"y metres elevation; true scale", wkt2)
+                   f"Section frame of {uid}: x meters along the section line from its first-named end, "
+                   f"y meters elevation; true scale", wkt2)
         L = s["length_m"]
         line = _densify(s["line_lonlat"], L)
         cal = f"CAL{idx}"
@@ -618,7 +618,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
             gp.insert(l_tab, {f"{l_tab}_ID": f"CS{letter}CAF{k}"} | row, g, srs)
             line_rows.append((f"CS{letter}CAF{k}", row, g))
 
-        # 3-D: each (x, y) at x metres along the line, elevation y
+        # 3-D: each (x, y) at x meters along the line, elevation y
         def to3d(coords):
             c = np.asarray(coords, float)
             lon, lat = _along(line, c[:, 0], L)
@@ -662,7 +662,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
               "ImageFile": f"images/{fid}.png",
               "ImageXMin": img["extent"]["d0"], "ImageXMax": img["extent"]["d1"],
               "ImageYMin": img["extent"]["z_bottom"], "ImageYMax": img["extent"]["z_top"],
-              "Licence": licence, "LicenceVerified": verified, "Credit": credit, "SoftwareVersion": version,
+              "License": licence, "LicenseVerified": verified, "Credit": credit, "SoftwareVersion": version,
               "SpecVersion": SPEC_VERSION}
         gp.insert("CrossSections", xs)
 
@@ -673,7 +673,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
             "Line": {"type": "LineString", "coordinates": line}, "LengthMeters": xs["LengthMeters"],
             "MapScale": xs["MapScale"], "VerticalDatum": xs["VerticalDatum"],
             "PrintedVerticalExaggeration": xs["PrintedVerticalExaggeration"],
-            "SectionFrame": {"x": "metres along Line from its first vertex", "y": "metres above VerticalDatum"},
+            "SectionFrame": {"x": "meters along Line from its first vertex", "y": "meters above VerticalDatum"},
             "LandSurface": {"frame": "section", "coordinates": s["surface"]},
             "MapUnitPolys": [{"MapUnitPolys_ID": pid} | r | {"frame": "section", "coordinates": _json_rings(g)}
                              for pid, r, g in poly_rows],
@@ -693,14 +693,14 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
                                       "QAGeologyNotes")} | {"Reference": "DAS3"},
             "Review": {k: xs[k] for k in ("ReviewStatus", "ReviewDate", "ReviewNote", "ReviewerHeightShiftMeters",
                                           "ReviewerVerticalScale")},
-            "Licence": licence, "LicenceVerified": verified, "Credit": credit,
+            "License": licence, "LicenseVerified": verified, "Credit": credit,
         }
         (root / "sections" / f"{fid}.json").write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")))
         records.append(record)
         catalog.append({"type": "Feature", "geometry": record["Line"], "properties": {
             "SectionUID": uid, "Label": xs["Label"], "Title": m["title"], "Year": m["year"],
             "MapScale": xs["MapScale"], "LengthMeters": xs["LengthMeters"], "QAStatus": status,
-            "QAGeologyStatus": xs["QAGeologyStatus"], "Licence": licence, "LicenceVerified": verified, "Record": f"{source_id}/sections/{fid}.json",
+            "QAGeologyStatus": xs["QAGeologyStatus"], "License": licence, "LicenseVerified": verified, "Record": f"{source_id}/sections/{fid}.json",
             "GeoPackage": f"{source_id}/{source_id}.gpkg"}})
         log(f"  {uid} → CS{letter}: {len(poly_rows)} polygons, {len(line_rows)} lines; overlaps removed "
             f"{s['overlap_m2']:.0f} m², interior gaps {s['gaps_m2']:.0f} m²")
@@ -721,7 +721,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
 def has_units(rec: dict) -> bool:
     """Whether any of a section's polygons was given a map unit. A section with
     none is shapes without geology: every polygon would be an unidentified
-    unit of its own colour."""
+    unit of its own color."""
     return any(p.get("symbol") for p in rec.get("polygons", []))
 
 
@@ -803,16 +803,16 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         "ByQAStatus": {k: sum(1 for p in props if p["QAStatus"] == k) for k in ("pass", "review")},
         "ByQAGeologyStatus": {k: sum(1 for p in props if p.get("QAGeologyStatus") == k)
                               for k in ("pass", "review", "fail")},
-        "Licences": sorted({p["Licence"] for p in props}),
-        "IncludesUnverifiedLicences": include_unverified,
+        "Licenses": sorted({p["License"] for p in props}),
+        "IncludesUnverifiedLicenses": include_unverified,
         "SkippedUnverifiedSections": skipped,
         "IncludesUnidentifiedSections": include_unidentified,
         "SkippedUnidentifiedSections": sorted(held),
         "SkippedUnfinishedSections": sorted(unfinished),
         "SkippedLettersGivenTwice": sorted(twice),
-        "DataLicence": f"{DATA_LICENCE}, with each section's Credit"
+        "DataLicense": f"{DATA_LICENCE}, with each section's Credit"
                        + ("" if not include_unverified else
-                          "; NOT FOR DISTRIBUTION: includes sections whose source licence is unverified"),
+                          "; NOT FOR DISTRIBUTION: includes sections whose source license is unverified"),
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     return manifest

@@ -99,7 +99,7 @@ uv run python tools/line_finders.py          # score the ways of finding a strai
 uv run python tools/known_lines.py           # the records' lines against 844 printed ones seen by eye (--save F, --against F): after a change to placing
 uv run python tools/line_offsets.py          # where the along-line offsets come from: one shift per map, line length, bias
 uv run python tools/map_match.py             # what the map says about where each section lies along its line
-uv run python tools/name_check.py            # unit names against the legend's colours and the map: names to look at
+uv run python tools/name_check.py            # unit names against the legend's colors and the map: names to look at
 uv run python tools/decisions.py [sections]  # each use of the decision model on cases of known answer (sources/decisions/)
 uv run python tools/caches.py export         # the public maps' OCR and vision readings, for others to check them the same way
 uv run python tools/caches.py import F.zip   # take such a pack in (CONTRIBUTING.md)
@@ -191,12 +191,12 @@ keyboard: a typed symbol is matched to the legend's by its keyboard form
 and one the legend lacks is printed as the map prints its ages
 (`units.printed_symbol`: `pCb` as `pꞒb`), the page asking whether a P is
 Permian or Pennsylvanian (IP).
-A name also goes to the section's polygons of the same colour that nothing
+A name also goes to the section's polygons of the same color that nothing
 better named (`reviewer_colour`). The page shows the map's legend beside its
 plates, and a reviewer can add a unit the legend lacks, correct one or drop
 one that is no unit; that is the map's (`maps` in the file, not an entry's),
 `check` lays it over every legend it reads for the map, and saving it checks
-the whole map. A unit given a colour names the map's polygons of that colour
+the whole map. A unit given a color names the map's polygons of that color
 as a printed swatch does. A reviewer can also place a map by hand: pairs of
 points on one plate and on the base map (`placement` on the map's entry),
 three at least; `check` georeferences that plate by their best affine fit in
@@ -223,7 +223,7 @@ type isn't a text layer, where the section drawings are on a plate, section
 end letters and graticule labels on scans, the section letters in the margins
 of a folio map whose sections are ruled on sheets of their own, the
 description of map units in a map's text, the rock a scanned section names
-in words instead of by a symbol (`wordnames.py`, which divides an uncoloured
+in words instead of by a symbol (`wordnames.py`, which divides an uncolored
 region between several such names by the lines in it), and faults on scans and
 strips. `BSGX_VISION` picks the backend: `claude-cli`
 (default, runs `claude -p` with only the Read tool), `openrouter` (needs
@@ -267,7 +267,7 @@ asked only when named in `BSGX_CLASSIFIER_USES`: it gained no section
 where tried), where no other method found one: each is shown with guides
 along it and its ends close up, and one it puts at 0.9 or more, with no
 other within 0.3 of it, is taken, kept only where the ground confirms it
-like a line found by its length (`clef_line`). And what kind of drawing a scanned section is (`drawing`: coloured, patterned, form
+like a line found by its length (`clef_line`). And what kind of drawing a scanned section is (`drawing`: colored, patterned, form
 lines or a plain line drawing): a section it calls patterned (0.8 or more)
 is read by its patterns' textures (`regions.texture_regions`), every other
 one as without it. `BSGX_CLASSIFIER` picks `clef` (Cloudflare Workers AI),
@@ -300,15 +300,15 @@ numbers. Look at the plot.
   the review page's check logs and each map's georeference as it last saw
   it), `out/` (records + plots).
 - In the repo, curated: `areas/<slug>.json` (area bboxes), `sources/sheets.json`
-  (sheet download URLs with publisher and licence, verified in code on fetch;
+  (sheet download URLs with publisher and license, verified in code on fetch;
   `"colour_management": "off"` has a map's sheets drawn without MuPDF's
-  colour management, for one whose render never ends with it: SIM-2832;
+  color management, for one whose render never ends with it: SIM-2832;
   `text` is the pamphlet published with the plates, fetched to
   `sheets/<id>/text/` and the `texts` table, never searched for sections,
   and read for its description of map units when no plate has a legend:
   `maptext.py`),
   `reviews/<ngmdb_id>.json` (reviewers' verdicts and corrections, a file a map),
-  `sources/inventory.json` (NGMDB's catalogue row of every map with a sheet,
+  `sources/inventory.json` (NGMDB's catalog row of every map with a sheet,
   so a clone can check one without `inventory`; `fetch` adds new maps' rows
   to it and fills a database that lacks a row from it),
   `sources/lines_by_eye.json` (section lines found by eye on the plates for
@@ -339,7 +339,7 @@ numbers. Look at the plot.
    A section is an `A`…`A′` label pair with an elevation axis (`find_axes`,
    RANSAC), or two axes over the same height range. Land surface from the
    union of vector fills, else `raster.surface_from_pixels`; where the rock
-   is coloured above the ground and the ground is a line lettered SURFACE,
+   is colored above the ground and the ground is a line lettered SURFACE,
    from that line (`check._lettered_surface`); a spike or pit no ground has is
    bridged where 3DEP is nearer for it (`check._without_jumps`). The letters a
    vision model reads over each drawing (`check._own_letters`) then give a
@@ -425,11 +425,11 @@ numbers. Look at the plot.
    `publish.py` also ask for the intervals they link. Which formation in
    Macrostrat and Geolex a unit's name is, `names.py` says when a release is
    built: a change to it needs no recheck.
-6. `mapmatch.py`: the map's colours along the line against the colours along
+6. `mapmatch.py`: the map's colors along the line against the colors along
    the section's top, and where along the line they match best. Written to
    the record as `map_match`; a measurement, not a verdict.
-7. `namecheck.py`: each named polygon's colour against the legend's, and the
-   map's colour along the line as a vote for the polygon at the surface.
+7. `namecheck.py`: each named polygon's color against the legend's, and the
+   map's color along the line as a vote for the polygon at the surface.
    Written to the record as `name_check`; it renames nothing.
 8. `classify.py` (optional): decisions asked of Cloudflare's Clef. What
    each plate is, before steps 3 and 4 look at it (no vision boxing where no
@@ -440,7 +440,7 @@ numbers. Look at the plot.
    texture, not by its drawn lines (`regions.texture_regions`).
 9. `geology.py`: the geology's grade (pass, review, fail) from the legend,
    the share of the section named with a legend unit, symbols the legend
-   lacks, colours against names and how much of the line has a body. A
+   lacks, colors against names and how much of the line has a body. A
    section passes only if its placement (step 5) and its geology both do
    (Blake, 2026-12-12); the record keeps `qa.placement`, `qa.geology` and
    the two together as `qa.status` (SPEC.md §10.3).
@@ -452,9 +452,16 @@ numbers. Look at the plot.
   purpose; never automate past it or send a browser User-Agent. Sheets come
   from openly downloadable sources (pubs.usgs.gov, state surveys) listed in
   `sources/sheets.json`, or by hand.
-- **Licences:** record publisher and licence for every sheet. USGS work is
-  public domain; state surveys vary. Nothing derived from a sheet whose licence
+- **Licenses:** record publisher and license for every sheet. USGS work is
+  public domain; state surveys vary. Nothing derived from a sheet whose license
   is `unverified` gets published.
+- **Spelling:** American everywhere: documents, comments, messages, what a
+  release writes (Blake, 2026-12-23). Not to be changed: the prompts in
+  `vision.py`, `vtrace.py`, `wordnames.py` and `classify.py`, which are part of
+  their caches' keys (a letter changed asks every reading again); text compared
+  with what maps print; WKT's `"metre"`; names in the code, the records and
+  `sources/` (`legend_colour`, `licence`); `docs/history/` and `PLAN.md`'s
+  entries up to that day.
 - **Working style:** Blake drives milestone by milestone. Commit each
   finished milestone on `main` without asking (recheck clean, `PLAN.md`
   logged; a reviewer's `reviews/` files in their own commit); never

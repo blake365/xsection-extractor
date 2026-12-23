@@ -11,12 +11,12 @@ its threshold and a file of cases with known answers it is tested on
 - `lines`: whether a straight line on a map is a section's line, lettered
   at its ends (`is_line`).
 
-**drawing.** Coloured, patterned (black and white, each unit in a fill
+**drawing.** Colored, patterned (black and white, each unit in a fill
 pattern of its own), drawn with form lines (black and white, dashes
 following bedding or foliation inside units divided by contacts), or a plain
-line drawing. The polygons of a scanned section are made one way for colour and another
+line drawing. The polygons of a scanned section are made one way for color and another
 for a line drawing, and a black-and-white drawing whose units are patterns
-needs a third (`regions.texture_regions`). Colour can be told from the
+needs a third (`regions.texture_regions`). Color can be told from the
 pixels; a patterned drawing can't be told from a plain one by anything in
 them that was tried (VECTORIZING.md, step 4), and a decision model tells
 them apart at a glance: Cloudflare's Clef-2 called 24 sections of known kind

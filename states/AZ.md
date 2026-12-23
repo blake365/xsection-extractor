@@ -32,7 +32,7 @@ minutes (PP 486-H, PP 281) were checked again with `RECHECK_MINUTES=120`
 records from 2000 on pass; batch 2, 14 of 18). The four folios lose the
 most: their strips land on their lines and sit thousands of feet under the
 ground (below). The mid-century Professional Papers and Bulletins place
-but are reviews, many for coloured drawings whose colours were not matched
+but are reviews, many for colored drawings whose colors were not matched
 to the legend's.
 
 ## Batches
@@ -94,7 +94,7 @@ and three are close reviews.
 
 **The best batch of any state so far: 14 of 18 pass.** Born-digital maps
 of the Grand Canyon country, their lines from vector strokes, their
-drawings coloured and named from the legend's text.
+drawings colored and named from the legend's text.
 
 | Map | Files | What happened |
 |---|---|---|
@@ -117,14 +117,14 @@ drawings coloured and named from the legend's text.
 ## Batch 4: 1993 to 1998
 
 Scans now. Placed as closely as the batch before, but reviews for the
-colours against names.
+colors against names.
 
 | Map | Files | What happened |
 |---|---|---|
 | I-2608 (1998), Nankoweap Rapids area, Grand Canyon, Quaternary, 1:2,000 | 1 | Nothing found. |
-| I-2541 (1997), Chiricahua National Monument, volcanic geology, 1:24,000 | 1 | A placed (r 0.994) on a bent line and a review: Trcm in Tr's colour on 44%. |
-| OF-96-6 (1996), Silver Bell and West Silver Bell Mountains, 1:24,000 | 1 | A a review (r 0.979), 150 ft above; grey. B has no line (r 0.86 at 590 m along). |
-| GQ-1718 (1994), Centennial Wash quadrangle, 1:24,000 | 1 | **A, B and C placed (r 0.992 to 0.996, RMSE 34 to 46 ft), 94 to 97% named**, and reviews for colours against names on 17 to 39%. |
+| I-2541 (1997), Chiricahua National Monument, volcanic geology, 1:24,000 | 1 | A placed (r 0.994) on a bent line and a review: Trcm in Tr's color on 44%. |
+| OF-96-6 (1996), Silver Bell and West Silver Bell Mountains, 1:24,000 | 1 | A a review (r 0.979), 150 ft above; gray. B has no line (r 0.86 at 590 m along). |
+| GQ-1718 (1994), Centennial Wash quadrangle, 1:24,000 | 1 | **A, B and C placed (r 0.992 to 0.996, RMSE 34 to 46 ft), 94 to 97% named**, and reviews for colors against names on 17 to 39%. |
 | OF-93-590-A (1993), Chiricahua National Monument, 1:24,000 | 1 | B a review (r 0.985), 65% named; A fails 270 m along. White line drawings. *2026-12-22: A's printed line bends three times over Sugarloaf Mountain; on it r is 0.99 (`FAILED_SECTIONS.md`).* |
 
 ## Batch 5: 1988 to 1992
@@ -133,7 +133,7 @@ colours against names.
 |---|---|---|
 | OF-92-241 (1992), Rustler Park quadrangle, 1:24,000 | 1 | Nothing found. |
 | OF-90-201 (1990), Valentine SE quadrangle, 1:24,000 | 1 | A, B and C have no line on any plate. *2026-12-22: their lines were found; the plate's corner labels are read and the fit refuses them by 1.8 pt (`NO_LINES.md`).* |
-| OF-90-258 (1990), Jumpup Canyon and Big Springs quadrangles, 1:62,500 | 1 | A placed (r 0.997, 37 km) and a review: a grey drawing, 47% named. |
+| OF-90-258 (1990), Jumpup Canyon and Big Springs quadrangles, 1:62,500 | 1 | A placed (r 0.997, 37 km) and a review: a gray drawing, 47% named. |
 | I-1310-E (1988), geochemical maps, Silver City 1° × 2°, 1:250,000 | 2 | No section: every frame found (B, G) the decision model calls a legend. Rightly, by the title. |
 | I-1663 (1988), San Francisco Mountain, Elden Mountain and Dry Lake Hills, 1:24,000 | 1 | **D passes** (r 0.998). A and C reviews (r 0.943, 0.968), B fails (r 0.794): sections through the volcano whose peaks stand where the ground's do not, the inner basin drawn higher than the ground. |
 
@@ -146,7 +146,7 @@ with no legend read.
 |---|---|---|
 | OF-88-547 (1988), Planet 2 SW quadrangle, 1:24,000 | 1 | A, C and D placed (r 0.790 to 0.942) and reviews: pale drawings, no legend read. No B recorded. |
 | OF-88-597 (1988), Monkeys Head quadrangle, 1:24,000 | 1 | **A passes** (r 0.996), **a white line drawing 93% named**: a pass to doubt, as Nevada's OF-59-90 F. B and C reviews (B 120 m along). |
-| OF-85-277 (1985), Artillery Peak NW quadrangle, 1:24,000 | 1 | A, C and D placed (r 0.970 to 0.991) and reviews: grey, no legend read. **B fails at the end of the search with r 0.984**: a long even slope fits anywhere along it. |
+| OF-85-277 (1985), Artillery Peak NW quadrangle, 1:24,000 | 1 | A, C and D placed (r 0.970 to 0.991) and reviews: gray, no legend read. **B fails at the end of the search with r 0.984**: a long even slope fits anywhere along it. |
 | OF-80-788 (1980), Sonsela Butte 4 SE quadrangle, 1:24,000 | 1 | Nothing found. |
 | OF-76-703 (1976), Wupatki NE quadrangle, 1:24,000 | 1 | A and B have no line on any plate. |
 
@@ -161,12 +161,12 @@ lower Colorado and Gila, with many plates; one reached the recheck's
 | PP 486-G (1973), geohydrology of the Parker–Blythe–Cibola area, 1:125,000 | many | C has no line. |
 | PP 486-H (1973), geohydrology of the Yuma area, 1:125,000 | many | Stopped at the 45-minute limit; checked again to its end (6 minutes). A to E, G and I have no line; H fails 720 m along. |
 | OF-72-51 (1972), an Apollo 9 photo near Point of Rocks, 1:24,000 | 2 | A fails at the end of the search: a white drawing whose top is not followed. *2026-12-22: the drawing read as A is B–B′, cut at both ends (`FAILED_SECTIONS.md`).* |
-| PP 748 (1972), Santa Rita Mountains, 1:12,000 | many | A, B, D and E placed (r 0.950 to 0.989) and reviews: **coloured drawings 0 to 46% named**, the legend not matched to them. C fails 680 m along. The same letters on a plate placed by its graticule at 1:96,000 (an index map, by the look of it) have no line, eight times too long there; G, H and I have no line. *2026-12-22: it is no index map. Plates 2 and 4 are at 1:12,000, with their latitudes and longitudes in very pale grey, not read (`NO_LINES.md`).* |
+| PP 748 (1972), Santa Rita Mountains, 1:12,000 | many | A, B, D and E placed (r 0.950 to 0.989) and reviews: **colored drawings 0 to 46% named**, the legend not matched to them. C fails 680 m along. The same letters on a plate placed by its graticule at 1:96,000 (an index map, by the look of it) have no line, eight times too long there; G, H and I have no line. *2026-12-22: it is no index map. Plates 2 and 4 are at 1:12,000, with their latitudes and longitudes in very pale gray, not read (`NO_LINES.md`).* |
 | PP 655-D (1971), Gila River Phreatophyte Project, 1:24,000 | many | Nothing found. |
 
 ## Batch 8: 1964 to 1969
 
-The second call's first batch. Coloured Professional Papers and a
+The second call's first batch. Colored Professional Papers and a
 Bulletin of the copper country, placed but mostly reviews: 20 of 33.
 
 | Map | Files | What happened |
@@ -183,7 +183,7 @@ Bulletin of the copper country, placed but mostly reviews: 20 of 33.
 |---|---|---|
 | WSP 1771 (1964), central Apache County, 1:125,000 | many | **A passes** (r 0.975), 100 km, 92% named. |
 | Bulletin 1103 (1963), Monument Valley area, 1:62,500 | many | A fails: its drawing a flat strip at 5,300 ft under a mesa to 8,000 (heights not read, or not a section to the land). A on another plate and B have no line. *2026-12-22: A is a section of Pipe 2, a few hundred feet long, whose line is on the plane-table map of its own plate (`FAILED_SECTIONS.md`).* |
-| Bulletin 1137 (1963), Lees Ferry area, 1:24,000 | many | **A to E placed as closely as any in the state** (r 0.993 to 1.000, RMSE 45 to 62 ft) and all reviews: **coloured drawings 8 to 27% named**, the legend's colours not matched to theirs. |
+| Bulletin 1137 (1963), Lees Ferry area, 1:24,000 | many | **A to E placed as closely as any in the state** (r 0.993 to 1.000, RMSE 45 to 62 ft) and all reviews: **colored drawings 8 to 27% named**, the legend's colors not matched to theirs. |
 | Bulletin 1141-E (1963), Cenozoic geology of the Mammoth area, 1:63,360 | many | Nothing found. |
 | Bulletin 1141-H (1963), Pinal Ranch quadrangle, 1:24,000 | many | **A passes** (r 0.997), all named. |
 
@@ -232,15 +232,15 @@ failing for its heights**.
 
 ## Seen and not fixed
 - **A born-digital 30′ × 60′ map with no line found** (I-2688, Grand
-  Canyon): to look at, its neighbours of the same series all placing.
+  Canyon): to look at, its neighbors of the same series all placing.
 - **A map placed off by one shift**: PP 471 (B to D, 660 to 800 m), as
   Nevada's PP 322 and PP 465.
 - **A white drawing that passes as named** (OF-88-597 A), as Nevada's
   OF-59-90 F.
 - **A section on an even slope that fits all along it** fails at the end
   of the search (OF-85-277 B, r 0.984).
-- **Coloured drawings placed closely and barely named** (PP 748, Bulletin
-  1137): the legend read but its colours not matched to the drawing's.
+- **Colored drawings placed closely and barely named** (PP 748, Bulletin
+  1137): the legend read but its colors not matched to the drawing's.
 - **A frame that holds more than one drawing** (WSP 1576-A, Bulletin
   1177), the tops jumping between them; WSP 1576-A B's polygons the scan
   itself, not divided.

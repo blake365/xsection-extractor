@@ -1,6 +1,6 @@
 # Census: published maps with cross sections, by state
 
-What there is to work through. Every map in NGMDB's MapView catalogue at 1:250,000 or more detailed
+What there is to work through. Every map in NGMDB's MapView catalog at 1:250,000 or more detailed
 whose sheet listing says it carries a cross section, counted by state, by who owns it and by series.
 `tools/census.py` makes this file and the worklists in `census/`; don't edit them by hand.
 
@@ -11,7 +11,7 @@ whose sheet listing says it carries a cross section, counted by state, by who ow
 - Each detailed map's sheet listing was read for its content tags and its state. 9,454 list a
   cross section on at least one sheet.
 - A map that covers two states counts in both, so the state rows add up to more than the total.
-- The tag comes from NGMDB's cataloguers and is nearly always right, but it says the map has a
+- The tag comes from NGMDB's catalogers and is nearly always right, but it says the map has a
   section, not that a usable file of the plate is openly downloadable. See "What we can get" below.
 - Owner is the publisher: USGS; a state's geological survey under whatever name it had (and a few
   other state agencies); another federal agency; or other (universities, societies, foundations).
@@ -94,7 +94,7 @@ Warehouse lists a plate file (see "What we can get"). The worklist has one row p
 
 ## State surveys and other publishers
 
-Each is a separate licence question. Publishers with ten or more maps with sections.
+Each is a separate license question. Publishers with ten or more maps with sections.
 
 | Publisher | Owner | Maps with sections | Since 2000 | Years | In pipeline |
 |---|---|---|---|---|---|
@@ -225,7 +225,7 @@ Each is a separate licence question. Publishers with ten or more maps with secti
 - **USGS.** Public domain. NGMDB has a full scan of nearly every map behind a download form that
   this project does not automate; a person can fetch them. What can be fetched without a person is
   what the Publications Warehouse (pubs.usgs.gov) holds, counted below.
-- **State surveys.** Most offer free downloads from their own sites. Their licences differ and are
+- **State surveys.** Most offer free downloads from their own sites. Their licenses differ and are
   not verified, so nothing from them is released yet. Their `file` column says `not checked`:
   nobody has looked for an open download of those.
 

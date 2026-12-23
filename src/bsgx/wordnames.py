@@ -1,9 +1,9 @@
 """Rock that a section names in words ("Jurassic rocks, undivided") and by no symbol.
 
-Beds under a coloured drawing are often left uncoloured, with their names
+Beds under a colored drawing are often left uncolored, with their names
 printed on them in words, and the legend has no entry for them: I-2108 C's
 "Jurassic rocks undivided", C-58 A's Tropic Shale, Dakota Formation and
-Jurassic rocks. Being one colour they come out of `regions.segment` as one
+Jurassic rocks. Being one color they come out of `regions.segment` as one
 region without a name. A vision model reads the names (`vision.rock_names`);
 here each is put on the region it stands in, and a region with several is
 divided between them by the lines drawn in it (`divide`).
@@ -46,7 +46,7 @@ OUT_IN = 0.22                # a line that ends this near another, or the region
 SAME_BED = 0.8               # two parts either side of an upright line with this share of their edges on it in common: one bed
 INSIDE_IN = 0.5              # a line this long left inside a part: more than one bed
 SLIVER_IN = 0.08             # a part along a region's foot thinner than this is what the section's base line cuts off
-UNLIKE, UNLIKE_IN = 20.0, 0.10      # Lab colour this far from what is round the name, over a patch this wide: not what the name is on
+UNLIKE, UNLIKE_IN = 20.0, 0.10      # Lab color this far from what is round the name, over a patch this wide: not what the name is on
 UNLIKE_IN2 = 0.2             # ... where there is this much of it: a thrust's name in spaced letters is 0.12 (PP 238 H)
 CONTACT = 0.5                # the share of a part's width along which another part lies right above or below it
 
@@ -58,7 +58,7 @@ def _nameless(a: dict | None) -> bool:
 
 def name_windows(regions: list[dict], attribution: list, words: list, frame: pymupdf.Rect) -> list[pymupdf.Rect]:
     """The parts of a section to read for rocks named in words: round the words
-    (`ROCK_NAMED`) printed in regions that no label or colour has named, or
+    (`ROCK_NAMED`) printed in regions that no label or color has named, or
     that hold the labels of several units, with the rest of their printed line:
     "Paleozoic and/or Cretaceous rocks" is 3 in long (PP 461 A), and a name cut
     off by a picture's edge isn't read."""
@@ -93,7 +93,7 @@ def _printed_line(w, words: list) -> pymupdf.Rect:
 
 def with_their_symbols(attribution: list, names: list, labels: list, new: list[dict]) -> tuple[list, list]:
     """The regions' names, and the names in words, once `new` units have been
-    read with their symbols beside their names: a region labelled with such a
+    read with their symbols beside their names: a region labeled with such a
     symbol has its unit now, unless as many labels of other units are in it
     (PP 238 J's blank sheet under its thrust), and its other `labels` (Point,
     symbol) are names of it like the words."""
@@ -111,13 +111,13 @@ def name_in_words(regions: list[dict], attribution: list, names: list, img: np.n
     (Point, symbol, name), the symbol a legend unit's or the name itself;
     `img` is the frame's picture at `DPI`.
 
-    A region with one name takes it: the whole of it where it has a colour of
+    A region with one name takes it: the whole of it where it has a color of
     its own, and so is one unit, or where the name is one for all that is there
     ("Pre-Mississippian rocks"); else what the lines in it leave round the
     name. Not a region with another drawn between two parts of it over a tenth
     of its width: Bulletin 1147-F E's "Tertiary rocks" stand on its basement,
     and the blank sheet under that is one region with them round its end. What
-    is of another colour than round the name stays without it (`_unlike`):
+    is of another color than round the name stays without it (`_unlike`):
     GQ-438 A's patterned lava beside its blank "Pre-Tertiary rocks".
 
     A region with several names is divided by the lines in it (`divide`) and
@@ -188,7 +188,7 @@ def _between(mask: np.ndarray, others: np.ndarray) -> float:
 
 
 def _unlike(img: np.ndarray, mask: np.ndarray, text: np.ndarray, spots: list) -> np.ndarray:
-    """What of a region is not of the colour round the names in it: rock drawn
+    """What of a region is not of the color round the names in it: rock drawn
     in a pattern that came out as one region with the blank sheet beside it."""
     ok = ((mask > 0) & ~text).astype(np.float32)
     size = (0, 0), UNLIKE_IN / 2 * DPI

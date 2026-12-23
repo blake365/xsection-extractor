@@ -51,7 +51,7 @@ the data.
 ## Examples
 
 Each pair is the section as printed and the section drawn from its released
-record: each polygon in the colour read off the drawing and labelled with the
+record: each polygon in the color read off the drawing and labeled with the
 map's own symbol, faults as heavy lines, the 3DEP ground surface (black line)
 over the top, at the vertical exaggeration printed on the map, and the units'
 names from the map's legend below. Lay the labels beside the print's. The
@@ -73,7 +73,7 @@ of them named, and 13 faults. Fit to 3DEP: RMSE 20 m over 12 km.
 
 Section A–A′ of the North and South Moccasin Mountains, Fergus County, Montana
 (USGS I-1362, 1:24,000), from the Montana run. The plate is a scan: the
-shapes are taken from the drawn lines and joined by colour, and 95% of the
+shapes are taken from the drawn lines and joined by color, and 95% of the
 area is named from the symbols printed on it, read by OCR. The syenite
 porphyry (Ts), the band of intrusive breccia (Tib) that cuts it, and the
 folded beds to the west and tilted beds to the east, Devonian to Cretaceous,
@@ -124,7 +124,7 @@ keeps the first-run numbers):
 A section's placement passes when its surface matches 3DEP closely, and
 needs review when it matches well enough to be worth a person's look. Since
 v0.2.0 a section passes only if its geology passes too: a legend read, at
-least three quarters of the section named with its units, and no colours
+least three quarters of the section named with its units, and no colors
 that contradict the names ([`SPEC.md`](SPEC.md) §10.3). Of the 63 placed
 true, 38 pass that way; v0.1.0 counted passes by the surface alone. Born-digital maps do much
 better than these averages and old scans worse. The baseline documents
@@ -140,7 +140,7 @@ survey maps are extracted and held back (see below).
 ## What is out there
 
 [`CENSUS.md`](CENSUS.md) counts every map in the National Geologic Map Database's MapView
-catalogue that carries a cross section, by state, publisher and series:
+catalog that carries a cross section, by state, publisher and series:
 9,454 maps at 1:250,000 or more detailed, 3,787 of them from the USGS and
 5,519 from state surveys. [`census/`](census/) has a worklist for each state, one row
 per map.
@@ -153,17 +153,17 @@ far, among them every such map of Washington (73), Idaho (58), Montana
 rest of the USGS maps are quadrangle maps whose full scan is behind a
 download form at NGMDB, which this project does not automate.
 
-## Sources, access and licences
+## Sources, access and licenses
 
 The rules this project keeps:
 
 - **Open endpoints, honestly.** Every request goes to a public API or a
   public download, with a User-Agent that says what we are. NGMDB's own sheet
   downloads sit behind a bot check; we do not automate past it.
-- **Every sheet has a recorded publisher and licence**
+- **Every sheet has a recorded publisher and license**
   ([`sources/sheets.json`](sources/sheets.json)). USGS work is in the public domain. State surveys'
   terms vary.
-- **Nothing is released from a sheet whose licence we have not verified.**
+- **Nothing is released from a sheet whose license we have not verified.**
   Maps from three state surveys are in the test sets because they are the
   best modern maps of those areas. Their sections are extracted on our own
   machine to measure the method, and are held out of every release until the
@@ -189,10 +189,10 @@ left out, or credited differently, please
    The section's line is then traced on the map between its end labels.
 5. **Check.** 3DEP elevations along the line are compared with the section's
    top edge. Two more checks come from the sheet itself and are recorded
-   with each section: the map's colours along the line against the colours
-   along the section's top, and each unit name against the legend's colour
+   with each section: the map's colors along the line against the colors
+   along the section's top, and each unit name against the legend's color
    for it.
-6. **Units.** Polygons are matched to the map's legend by colour and label,
+6. **Units.** Polygons are matched to the map's legend by color and label,
    and the legend's names are linked to Macrostrat, Geolex and the ICS time
    scale.
 7. **Review.** `bsgx review` is a local page where a person accepts or
@@ -224,7 +224,7 @@ Optionally, a decision model (Cloudflare's Clef) sorts a publication's
 plates (maps, sheets of sections, columns and logs, plans), so that the
 vision model isn't asked about plates with nothing to find; checks that
 each frame found as a section is one, and not a piece of the map face or a
-scale bar; and recognises black-and-white sections whose units are told
+scale bar; and recognizes black-and-white sections whose units are told
 apart by fill patterns, which are then read by their patterns: set `CLOUDFLARE_ACCOUNT_ID`
 and `CLOUDFLARE_API_TOKEN` (a token with Workers AI permission),
 `BSGX_CLASSIFIER_MODEL` to choose the model (default `clef-2`), and
@@ -265,7 +265,7 @@ has the steps. Later releases will carry a pack of what OCR and the vision
 model read on the public-domain maps, so that a map checks on your machine
 as it does here without Tesseract or a Claude account.
 
-## Licence
+## License
 
 Code: MIT ([`LICENSE`](LICENSE)). Released data: CC-BY 4.0, with each
 section's credit line. Source maps keep their publishers' terms. To cite the

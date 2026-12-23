@@ -12,7 +12,7 @@ place, a parallel's the latitude. The page is taken to be the map at a scale
 it may be at, laid true and upright: that is what a label is worth something
 against. How far a sheet may depart from it (its paper shrunk, stretched,
 turned or skewed) is known well enough to be held to (the priors), so few
-labels place a plate, and one parallel labelled at both ends is enough of
+labels place a plate, and one parallel labeled at both ends is enough of
 latitude where the meridians show the scale. `georef.graticule_fit` needs two
 values of each and five labels, and leaves out how the meridians draw
 together, which on a map a degree wide is 20 points.
@@ -28,8 +28,8 @@ from .georef import EARTH_R_M, M_PER_IN, PageToLonLat, graticule_labels
 from .pdfgeom import PT_PER_IN as IN
 
 RAD = math.pi / 180
-MM = IN / 25.4                  # page points to a millimetre
-TOLERANCE_PT = 12.0             # how far a label's centre may be from its line's place
+MM = IN / 25.4                  # page points to a millimeter
+TOLERANCE_PT = 12.0             # how far a label's center may be from its line's place
 LABEL_PT = 4.0                  # how far it usually is
 # How far sheets depart from a page printed true and upright: its scale, its
 # turn, how much more it is stretched one way than the other, its skew.
@@ -47,11 +47,11 @@ GUESSED_SCALES = (2_000, 2_400, 3_600, 4_800, 6_000, 7_200, 9_600, 10_000, 12_00
 
 
 def readings(words: list, bounds: dict, seen: list = (), anywhere: bool = False) -> list[tuple]:
-    """(x, y, value, is_lat) for each coordinate label on a plate: its centre
+    """(x, y, value, is_lat) for each coordinate label on a plate: its center
     in page points and its signed value. A label is given once however many
     readers read it, and as a latitude and as a longitude where it could be
     either. Within a degree of the map's bounds, or `anywhere` in the country
-    (the catalogue's bounds can be another map's). `seen` are the words a
+    (the catalog's bounds can be another map's). `seen` are the words a
     vision model read; both readers' labels go through `graticule_labels`."""
     lat_sign, lon_sign = (-1 if bounds["south"] < 0 else 1), (-1 if bounds["west"] < 0 else 1)
     lons = (-180.0, -64.0) if anywhere and lon_sign < 0 else (bounds["west"] - 1, bounds["east"] + 1)
@@ -74,10 +74,10 @@ def readings(words: list, bounds: dict, seen: list = (), anywhere: bool = False)
 
 
 def _weight(o: tuple, bounds: dict, scale: float) -> float:
-    """What a label counts for: one the catalogue's bounds hold, whole; one
+    """What a label counts for: one the catalog's bounds hold, whole; one
     outside them less; and least a bare whole degree outside them, which is
     most often a label whose minutes went unread (map 20966's 37°52′30″, read as
-    37° at both corners, agrees with itself and is a hundred kilometres off)."""
+    37° at both corners, agrees with itself and is a hundred kilometers off)."""
     lo, hi = (bounds["south"], bounds["north"]) if o[3] else (bounds["west"], bounds["east"])
     near = 0.02 + 0.006 * scale / 111_320
     if lo - near <= o[2] <= hi + near:
@@ -217,8 +217,8 @@ def _fit(obs: list[tuple], weights: list[float], scale: float, hold, scale_most:
 
 
 def _outside(at: Placement, lons: list, lats: list, hold) -> float:
-    """How far a point is outside the longitudes and latitudes labelled, as a
-    share of what they span. A plate can carry two maps labelled alike, or a
+    """How far a point is outside the longitudes and latitudes labeled, as a
+    share of what they span. A plate can carry two maps labeled alike, or a
     map and its index: the labels a line is not among are another map's. (Half
     an inch is let go, and a coordinate with one value spans nothing.)"""
     if hold is None:
@@ -237,7 +237,7 @@ def _trusted(f: dict, guessed: bool, bounds: dict, hold) -> bool:
     """Whether a fit's labels are enough to place a plate by: two values of
     longitude or of latitude show the scale; without them the labels are a
     cross, which places a plate only at a scale it is known to be at. A fit
-    that takes the line out of the catalogue's bounds, by half their size and
+    that takes the line out of the catalog's bounds, by half their size and
     a quarter of a degree, is another map's on the sheet or a misreading
     (SIM 3379's index map, 2 m of map away), unless six labels in both
     coordinates agree on it: then the bounds are the ones that are wrong."""
@@ -328,7 +328,7 @@ def support(face: dict, obs: list[tuple], bounds: dict, scale: float) -> tuple[f
 
 def apart_mm(face: dict, f: dict, bounds: dict, line: list, scale: float) -> tuple[float, float]:
     """How far a face and a fit put a line from each other, east and north, in
-    millimetres of the map: the most of its points."""
+    millimeters of the map: the most of its points."""
     pts = np.array(line, float)
     lon1, lat1 = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))(pts[:, 0], pts[:, 1])
     lon2, lat2 = f["at"].lonlat(pts[:, 0], pts[:, 1])
@@ -418,9 +418,9 @@ def _ruled(page: pymupdf.Page, a: tuple, b: tuple, reach_pt: float) -> list[tupl
 def on_lines(page: pymupdf.Page, f: dict) -> tuple[Placement, int]:
     """A fit moved onto the lines its labels name, where they are ruled (the
     neatlines of a quadrangle, the graticule across a map): (placement, how
-    many lines). A label's centre is 2 to 3 points from its line; the line
+    many lines). A label's center is 2 to 3 points from its line; the line
     itself is where it is. Lines are looked for within 4 mm of where the
-    outermost labelled meridians and parallels should be. Other lines run
+    outermost labeled meridians and parallels should be. Other lines run
     close by (a double border, a township line half an inch inside a
     neatline), so of each edge's the set is taken that one sheet, stretched
     and skewed no more than sheets are, fits to within a point, and that
@@ -457,7 +457,7 @@ def on_lines(page: pymupdf.Page, f: dict) -> tuple[Placement, int]:
 
 def as_face(f: dict, page: pymupdf.Page, bounds: dict) -> dict:
     """A fit as a map face: the corners of the longitudes and latitudes
-    labelled, widened on a plate at the publication's scale to the catalogue's
+    labeled, widened on a plate at the publication's scale to the catalog's
     bounds as far as they lie on the page (a detail map's are its own)."""
     at, lines = on_lines(page, f)
     r = page.rect

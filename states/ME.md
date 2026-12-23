@@ -8,7 +8,7 @@ asked for on 2026-12-22, run on this machine with the pipeline as it was at
 
 Maine has 118 maps with sections, 26 from the USGS; 15 of those have a listed
 plate, are the newest edition of their quadrangle and were not yet in the
-pipeline. The rest are the state survey's, their licences not checked.
+pipeline. The rest are the state survey's, their licenses not checked.
 
 **All 15 were run on 2026-12-22 in three batches. 49 records: 3 pass, 16 are
 reviews, 27 fail and 3 have no line.** By placement alone 8 of 46 placed pass.
@@ -76,7 +76,7 @@ are from before 1992, and three are folios.
 
 - **Map and margin read as folio strips** (GF-158 S1, S2, S4, S5; GF-192 S5;
   GF-149 S1), while four drawn strips and a leg were missed. All were on sheets of pale
-  colour with patterned strips laid at a slant.
+  color with patterned strips laid at a slant.
 - **Names and symbols over the ground taken for part of it** (OF-68-184, PP 527,
   B 1201-E), as in Michigan and Wisconsin.
 - **A surface that falls to the base line or down a contact** (MF-259 A,

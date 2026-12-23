@@ -41,12 +41,12 @@
   4384, …) fit a line perfectly. Require steps ≥ 50; end ticks may be
   irregular (MS-36 runs 8000, 6000, 4000, 2500), interior ones not.
 - Unit words mislead when two sections sit side by side ("FEET" from the
-  neighbour's axis). Feet and metres axes on one section differ by 3.28; use it.
+  neighbor's axis). Feet and meters axes on one section differ by 3.28; use it.
 - Don't mask text before finding the section's connected ink: a label sitting
   on the profile line cuts it, and the widest remaining piece is a buried
   contact. Find the component on raw ink; mask text only when reading the top
   edge, and bridge the gaps.
-- Thin neatlines render light grey at 100 dpi; detect dark lines at 150 dpi with
+- Thin neatlines render light gray at 100 dpi; detect dark lines at 150 dpi with
   an unsaturated-and-fairly-dark test, not near-black.
 - Some scanned map images have no neatline at all, just content that stops at
   the quad boundary. Find the face where ink density steps, at the expected size.
@@ -69,7 +69,7 @@
   were from 2026), so a line's heights are kept with the files' dates.
 - Opening one of them by reading its first block costs a megabyte nobody wants.
 - 3DEP `getSamples` takes a whole multipoint in one POST and returns 1 m
-  values in metres, keyed by `locationId` (not in input order). It throws the
+  values in meters, keyed by `locationId` (not in input order). It throws the
   odd 502; retry with backoff and cache replies. Some evenings it stays
   down for longer (504s, 2026-12-21). A batch that never came was once left
   as no data and the section judged on the rest, which nothing in the record
@@ -78,12 +78,12 @@
   called" even after a transform; use `get_last_used_operation()`. NAD27 →
   NAD83 in western Colorado is about 52 m west, 2 m south (op "NAD27 to NAD83
   (7)", NADCON).
-- A section drawn true with its scale in metres, read in feet, reads 3.28
+- A section drawn true with its scale in meters, read in feet, reads 3.28
   times exaggerated and sits thousands of feet under the ground with its
   shape right. The unit is often not where an axis reader looks: set
   sideways along the axis ("Meters"), on one of two scales side by side
   ("3000 m" beside "10,000 ft"), in a note elsewhere, or not printed (ticks
-  at 305, 1525 and 2745: round feet in metres). The exaggeration says it
+  at 305, 1525 and 2745: round feet in meters). The exaggeration says it
   where the word doesn't. Correlation is the same in either unit; the
   error and the best offset are not.
 
@@ -134,7 +134,7 @@
 - Folio structure sections are placed on "the line at the upper edge of the
   blank space" (the folio text), i.e. the sky band's cut edge, not the sea-level
   baseline. Reading the baseline as the line gave r ≈ 0.
-- Sample the strips' paper colour inside the map face: the page margin can be a
+- Sample the strips' paper color inside the map face: the page margin can be a
   different white from the cream strips.
 - Sea level is where the section body ends (paper resumes), not the darkest
   straight line: that is often the strip's outer cut edge, ~0.12 in further.
@@ -152,7 +152,7 @@
   (Globe, Bisbee, Clifton, Ray, Central Black Hills). Their base heights
   ("3000 feet above sea level") run along the strip at its angle, so an
   OCR that reads only level or sideways never sees them; turn the crop to
-  the strip. Turn it in grey and smoothly, then binarise: turning the black
+  the strip. Turn it in gray and smoothly, then binarize: turning the black
   and white crop pixel by pixel broke Ray's lettering.
 - On a strip laid on the map, the map's own lines past its end look like a
   sea-level rule beside it. Central Black Hills' strips took one inside the
@@ -173,11 +173,11 @@
 
 ## Legends and unit names
 
-- On a scan, a unit's colour in its drawing is a poor guide to its legend
+- On a scan, a unit's color in its drawing is a poor guide to its legend
   swatch: for polygons whose label names them, the own swatch is the
   nearest for a third of the area (median ΔE 6.7, a quarter over 14). The
   swatches are sampled right (no shift on average); the units vary. Any
-  colour rule there names about one polygon in six or seven wrongly.
+  color rule there names about one polygon in six or seven wrongly.
 - A scan whose legend finder finds no boxes usually still has a legend:
   small boxes beside their names, a correlation chart, a description of
   map units in columns. Its OCR reads the heading (EXPLANATION,
@@ -187,39 +187,39 @@
 - A legend read that way may be partial, and a label it lacks should keep
   its symbol. But only a vision model's label: Tesseract reads hatching as
   TT, TTT, SS, and kept, they outvote real labels.
-- A legend swatch that is the paper (a unit printed uncoloured, or a box
-  read white) is no colour evidence: every blank polygon is "in its
-  colour". On coloured scans it was half of what the colour check flagged.
+- A legend swatch that is the paper (a unit printed uncolored, or a box
+  read white) is no color evidence: every blank polygon is "in its
+  color". On colored scans it was half of what the color check flagged.
   Nor is a blank polygon evidence against its name: pale scanned fills
   read as paper (flagging them took 16 passes, tried and undone).
 - Paper is not white. On 333 of 1,214 scanned sections the sheet is cream,
-  tan, green or grey, and its colour is some unit's swatch. Measure it: the
-  commonest colour above the land surface, not the median, which takes in a
-  map or another drawing standing there. A name given to paper by its colour
+  tan, green or gray, and its color is some unit's swatch. Measure it: the
+  commonest color above the land surface, not the median, which takes in a
+  map or another drawing standing there. A name given to paper by its color
   was wrong every time looked at (20 of 20).
-  A label printed by blank sheet is no better evidence on a coloured
+  A label printed by blank sheet is no better evidence on a colored
   section: 22 of 38 passes that were over 40% paper named by a label were
   passes on blank sheet. The unit's swatch tells it (a unit printed in a
-  colour is not the sheet), except where the swatch is pale itself.
+  color is not the sheet), except where the swatch is pale itself.
 - An undivided line drawing has four causes, not one: a tinted sheet taken for
-  colour, units leaking together through a speck beside a solid contact,
+  color, units leaking together through a speck beside a solid contact,
   contacts that really are dashed or dotted, and labels on leader lines.
   Find which before fixing any (VECTORIZING.md, step 3 continued).
-- "Without colour once the sheet's own is taken off" is not "the colour of
-  the sheet": pale tints pass the first and fail the second, and a coloured
+- "Without color once the sheet's own is taken off" is not "the color of
+  the sheet": pale tints pass the first and fail the second, and a colored
   section with much blank sheet does the reverse. A line drawing on a tinted
-  sheet passes both. The benchmark's coloured sections cannot show either
+  sheet passes both. The benchmark's colored sections cannot show either
   mistake; real scans did, and the second only when the rule was tried on the
-  coloured ones too (741 sections), not just on those it was made for (335).
+  colored ones too (741 sections), not just on those it was made for (335).
 - More of a section named is not better by itself. Six OF-59-90 sections went
   from failing to "passing" with one label on a region of eight units, because
   the labels that would have told on it were of units the legend, read in part,
   lacks. Count those against the region (they name nothing), and look at every
   new pass.
-- On born-digital plates a polygon's fill is exactly its legend swatch's colour.
+- On born-digital plates a polygon's fill is exactly its legend swatch's color.
   Trust that over a label: labels for thin units sit beside them, and "same
-  colour as a labelled polygon" then spreads one misplaced label to every
-  polygon of that colour.
+  color as a labeled polygon" then spreads one misplaced label to every
+  polygon of that color.
 - CGS legend entries hang-indent continuation lines 0.25 in; a bold name and the
   regular text after it are separate text lines on one row.
 - The next entry's bold title, back at the anchor x, ends an entry even when its
@@ -248,11 +248,11 @@
 
 ## Polygons from pixels
 
-- Lift text out of the linework *and* out of the colour regions: otherwise each
+- Lift text out of the linework *and* out of the color regions: otherwise each
   label (dark glyphs on a light fill) becomes a little region of its own.
-- Don't let a k-means cluster spread a label: two units in one colour family
-  (Dakota and Mancos greens) share a cluster, and "same cluster as a labelled
-  region" names Mancos slices Dakota. Borrow only from a near-identical colour,
+- Don't let a k-means cluster spread a label: two units in one color family
+  (Dakota and Mancos greens) share a cluster, and "same cluster as a labeled
+  region" names Mancos slices Dakota. Borrow only from a near-identical color,
   with no rival label nearly as close; line drawings never borrow.
 - A plate's legend can be partial (OF-14-14's plate lists surficial units; the
   bedrock ones are in the booklet). Keep text-layer labels the legend lacks, by
@@ -275,9 +275,9 @@
 - The drafters label every thin band (Roan gneiss dikes in Cranberry granite)
   where it reaches the surface, so a big region's own unit is often outvoted.
   Thin bands drawn dark aren't regions of their own; pick the label whose rock,
-  just under the surface, matches the region's colour, and skip labels standing
+  just under the surface, matches the region's color, and skip labels standing
   on linework.
-- Paper-coloured "regions" inside a strip are depths the geologist left blank,
+- Paper-colored "regions" inside a strip are depths the geologist left blank,
   not a unit. Drop them.
 - Binary opening of the paper mask closes the hairline gap between a label and
   the surface line under it, so the label joins the body and reads as a spike
@@ -290,8 +290,8 @@
 - One strip read twice (a crossing strip splits its sky band): keep the reading
   with the most usable length. "Pass beats review" kept a 3 in piece of a 16 in
   strip.
-- Pale units with different patterns but similar colour (Whiteside granite's
-  dashes, Henderson granite's squares, both pink) merge after blurring; colour
+- Pale units with different patterns but similar color (Whiteside granite's
+  dashes, Henderson granite's squares, both pink) merge after blurring; color
   alone can't split them.
 - The strip reader's old spike filter was named for spikes into the sky but,
   for both strip orientations, removed narrow dips into the rock. That turned
@@ -308,14 +308,14 @@
   age brackets; on a disagreement take the longer symbol when one ends the
   other, ignore case-only differences, and otherwise trust the full-resolution
   read.
-- Folio legend swatch colours don't name strip regions: the nearest swatch
-  colour agreed with the region's own label in 39 of 72 labelled regions (the
+- Folio legend swatch colors don't name strip regions: the nearest swatch
+  color agreed with the region's own label in 39 of 72 labeled regions (the
   areal sheet and the structure sheet were printed apart). Use them for display.
 - Thin units drawn as narrow wedges of dense dark hatching (Roan gneiss) can't
-  be split out by colour: clustering with the lines blurred in merges the
+  be split out by color: clustering with the lines blurred in merges the
   subtle brown bands, and line density lights up dense gneiss patterns as much
   as the wedges. They would need shape detection (an outlined wedge).
-- Some folio strips are printed upside down relative to their neighbours (sky
+- Some folio strips are printed upside down relative to their neighbors (sky
   band on the other side of the line). Raggedness picked the wrong edge on
   Mount Mitchell's: pale map past the straight cut edge passes for paper and
   makes it look ragged. "Ink just past the edge" fails too (the map tint is
@@ -471,8 +471,8 @@
   0.96).
 - Closely stacked sections: ink entering the frame across its top edge is the
   section above (M-171 B read A's bottom unit as its land surface).
-- Section lines on scanned quads are thin grey lines: an absolute darkness cut
-  misses them; local contrast (30 below the neighbourhood median, unsaturated)
+- Section lines on scanned quads are thin gray lines: an absolute darkness cut
+  misses them; local contrast (30 below the neighborhood median, unsaturated)
   finds them.
 - A vision model reads section end letters on map plates reliably (tiles at
   110 dpi, ~10 s a plate). Between a letter pair, search straight lines (ends
@@ -488,16 +488,16 @@
   around the content is not the face. The printed graticule labels are: on
   M-180 a "110°00′ W" at the top and bottom edges put the 110° meridian 1.7 km
   from where the content rectangle and the bounds put it. Fitting longitude
-  along each edge from its labelled ticks moved the corners 1.6′, and all five
+  along each edge from its labeled ticks moved the corners 1.6′, and all five
   sections went from review (±800 m) to pass.
 - Corner labels sit beside the corner (a right-aligned "109°00′ W" ending at
-  it); interior labels are centred on their tick. Snap a label near a corner
+  it); interior labels are centered on their tick. Snap a label near a corner
   to the corner.
 - OCR reads hatch patterns as words ("SSS", "SRS", "Sees"), often at
   confidence 100. Their boxes are too tall or too wide for their letters.
   Masked as labels, they erased GM 202-NW's land surface for 1.5 km (r 0.78 →
   0.994 once only text-shaped words are masked).
-- Tick values are round, but a metre axis beside a feet one reads 3048, 2438,
+- Tick values are round, but a meter axis beside a feet one reads 3048, 2438,
   1829 (C-97-A): count a converted round value as round. Drop a non-round end
   tick ("20004" for 4000) rather than the whole axis.
 - Sections stacked in a column share an axis column: an axis belongs to the
@@ -524,7 +524,7 @@
   above a section drawing falls inside one (Map 74's A). With only one end
   letter left, search the straight line of the section's length leaving it.
 - "Another section's letter sits between this letter and the axis" must
-  mean a labelled row (letter and primed partner): a stray "E" took M-181's
+  mean a labeled row (letter and primed partner): a stray "E" took M-181's
   C axis and the section was renamed E.
 - A park or district map with a stepped outline labels each step's corner
   with a longitude and a latitude printed together. Paired, snapped to the
@@ -553,7 +553,7 @@
   it: the leader stays, and half the labels aren't read. What sets lettering
   apart from a hill is sky under it: paper that connects round it to the sky
   above. The surface is that sky's floor.
-- Following the sky needs guards. An uncoloured drawing is paper inside, and
+- Following the sky needs guards. An uncolored drawing is paper inside, and
   a faint surface line has gaps (GM 202-NW dropped 300 columns onto hatch
   marks in a trial): follow the sky only down to just below the lowest ground
   within 0.3 in, and lower a stretch only when it is narrow and its new floor
@@ -600,37 +600,37 @@
   and the NCGS scanned quads. Unit naming was built on the Glenwood CGS
   plates and the folios. The release holds such sections out; 13 remain.
 
-## Legends that aren't text; units that share a colour
+## Legends that aren't text; units that share a color
 
 - A plate can be vector and still have no text: UGS M-180's description of
   map units is 33,900 paths and zero characters (its type is outlines). The
   legend reader, which reads symbols from text spans inside swatch boxes,
   found no legend, and the map's five passing sections had no units.
-- The boxes are still exact: rectangles with the units' fill colours. Take
-  boxes and colours from the PDF and only the reading from a vision model.
+- The boxes are still exact: rectangles with the units' fill colors. Take
+  boxes and colors from the PDF and only the reading from a vision model.
   Number the boxes on the image so each answer is tied to a box; read a
   column at a time (two chunks at 150 dpi keep 8 pt type legible) and ask for
   the age headings in reading order, carrying the last one into the next
-  column. Tesseract read about half the symbols in the coloured boxes.
+  column. Tesseract read about half the symbols in the colored boxes.
 - Legend boxes are told from a correlation chart's boxes by the description
   beside them (OCR words), and by their size: one stray 15 pt box started a
   "column" that cut the Triassic and Permian entries off from their names.
 - Sections lump units. M-180 draws formations on the map and groups on its
   1:100,000 sections ("P", "TR", "Jgc", "Km": "shown on cross sections
-  only"), in the same colours as one of their formations: 7 of a section's 8
-  colours are shared by two or three legend units. Taking the first legend
-  entry of a colour (what the nearest-colour fallback did) names them wrong
+  only"), in the same colors as one of their formations: 7 of a section's 8
+  colors are shared by two or three legend units. Taking the first legend
+  entry of a color (what the nearest-color fallback did) names them wrong
   without a sign. A printed label in the polygon decides; labels on the map's
-  other sections vote for the colour; with no label anywhere, no unit.
+  other sections vote for the color; with no label anywhere, no unit.
 - Tesseract can't read the Triassic ligature, so "TR" polygons got no label
   from OCR words (up to 22% of a section's area); a vision read of the
   section's labels does. Its positions are approximate, which a label that
-  must also match the polygon's colour forgives.
+  must also match the polygon's color forgives.
 - Type set as outlines comes through as fills: 515 of M-180's 637 section
   "polygons" were letters. Small near-black fills are lettering and
   arrowheads, not units.
 - `max(set(hits), key=hits.count)` breaks ties by set order, which for
-  strings changes with every Python process (hash randomisation): OF-98-03's
+  strings changes with every Python process (hash randomization): OF-98-03's
   region holding a "Jm" and a "Je" label changed name from run to run, three
   results in three runs. Break ties by something on the page (the label
   nearest the polygon's middle).
@@ -683,10 +683,10 @@
 
 - Legend boxes on a scan: look for patches of anything that isn't paper whose
   filled-in shape is a swatch-sized rectangle. "A dark outline round a light
-  inside" missed half of M-171's legend: olive and grey fills are as dark as
+  inside" missed half of M-171's legend: olive and gray fills are as dark as
   linework. Boxes that touch each other (a correlation chart, a table) are
   one patch of another shape, which leaves them out for free.
-- Legends differ in where the name is: beside the box (most), or centred
+- Legends differ in where the name is: beside the box (most), or centered
   under it (NCGS quads), and one plate can have both (a chart of units with
   names under the boxes, and their descriptions with names beside). Read
   each layout as its own set of columns.
@@ -716,7 +716,7 @@
 - Labels on scanned sections aren't in their units: they stand above the
   land surface over them, or beside them on leader lines. Asked to say where
   each label points, the model mostly gave the letters' own positions. What
-  works: the label names the region within 0.35 in whose colour is nearest
+  works: the label names the region within 0.35 in whose color is nearest
   the unit's legend swatch, nearer regions preferred. With labels inside
   regions only, 4-10 of 46 labels landed (I-2088 A).
 - The vision model reads the Triassic ligature as Tr, T, Ƭr and as the
@@ -726,7 +726,7 @@
   each become a region. Thin regions lying inside one other region can be
   merged into it (I-2088 A: 172 polygons to 70); a thin unit between two
   different units stays.
-- Legend colours name regions only on a coloured legend printed on the same
+- Legend colors name regions only on a colored legend printed on the same
   sheet (M-171: the nearest swatch is within ΔE 6 of the region). Across
   sheets it agrees with the labels about half the time (I-2088), and a line
   drawing's swatches are all paper: with one read, every blank region
@@ -739,7 +739,7 @@
 - **A bed with a wrong name often has the right label in it, of a unit the
   legend lacks.** Labels the legend didn't know were dropped before naming, so
   the bed took the nearest known one: Bulletin 1137 B's Navajo sandstone,
-  labelled Jn three times, was Qs from a dune's label. On 1,076 scanned
+  labeled Jn three times, was Qs from a dune's label. On 1,076 scanned
   sections 2,562 labels of 633 kinds went so. Let an unknown label hold its
   region and leave it nameless; then ask what the unit is.
 - **A legend read in part looks like a whole one.** Boxes that hold two or
@@ -779,7 +779,7 @@
   region, settings), or every warm run pays for the render it was meant to
   save.
 - Check a rewrite for speed against the old code on real inputs, and then
-  on everything: every optimisation here left all 59 records identical.
+  on everything: every optimization here left all 59 records identical.
 - Profile the slow maps apart from the quick ones. The core set is quick
   maps by construction, and its time went to reading plates (rendering,
   text, axes, legends); the five slowest maps spent theirs looking for
@@ -817,7 +817,7 @@
   eighth: on a map of a dozen plates, with each section's line looked for
   on every plate, every plate was drawn again for every section. Kept by
   bytes, least recently used out first, they are drawn once.
-- Vectorised is not always quicker. All the dark runs of a mask found at
+- Vectorized is not always quicker. All the dark runs of a mask found at
   once with `nonzero` were slower than the loop over its rows on real
   scans (0.64 s for 0.27): few rows have a run, and the loop's `where` on
   one row is cheap. The rewrite was measured on real plates and taken out.
@@ -841,7 +841,7 @@
   takes a line's votes out of the accumulator only if the line is as long
   as the least length asked for, so what it finds after its first line
   depends on that length, and each section asks its own. One transform a
-  plate with the segments sorted afterwards would be quick and would not
+  plate with the segments sorted afterward would be quick and would not
   be the same segments.
 - The same pixels can be had sooner only where MuPDF is doing something
   other than drawing. A clip of a scan is 0.3 s and all of it is decoding
@@ -882,7 +882,7 @@
   across every angle's row, and its peaks are the same for every section.
   A finder built on it found as many of the 389 confirmed lines (130 for
   129) and not the same ones (PLAN.md, 2026-12-17). Same count, other
-  results: a swap to weigh, not an optimisation.
+  results: a swap to weigh, not an optimization.
 - When a search finds little, measure the ink before the search. The
   lines found by eye for sections with none were 96% on the tracer's ink
   (median) and in the search's first twelve candidates for 6 of 48: the
@@ -1002,11 +1002,11 @@
 
 - A section the vision model boxes is dropped where no elevation scale is
   read at its ends, and OCR's scale reader wants ticks that are multiples
-  of 50 at steps of 50 or more: ticks every 20 ft, labels in kilometres or
+  of 50 at steps of 50 or more: ticks every 20 ft, labels in kilometers or
   thousands (4 to −4), two labels and METERS, or faint print all fail it.
   Reading the scale with a vision model found 32 sections on 15 maps. Its
   unit is what it is least sure of (OF-99-533-B's thousands of feet read
-  as kilometres): try the other where the heights come out misread.
+  as kilometers): try the other where the heights come out misread.
 - The section finder needs the page's OCR to read a section's end letters
   and three of its ticks. On plates it wasn't tuned on it mostly doesn't:
   15 of 28 sections weren't found (ticks 4 pt high on sections an inch and a
@@ -1040,7 +1040,7 @@
   are printed (`georef.graticule_fit`); don't ask for a row and a column of
   them along a neatline. Five labels fix it to 2-3 pt.
 - Labels beat no face and a face of the wrong size. They don't beat a
-  neatline face of the right size: label centres are 2-3 pt from their
+  neatline face of the right size: label centers are 2-3 pt from their
   ticks, and a fit on five labels can be turned a third of a degree. Used
   everywhere, the fit cost Map 180 three passes and made SIM-3151 and GM
   202-NW worse.
@@ -1051,8 +1051,8 @@
   1:250,000 map).
 - **Labels can be another map's.** An index map prints its own, at its own scale, and they
   agree with each other (Bulletin 1030-I; SIM-3184). A label cut short agrees with its like: 37°52′30″ read as
-  37° at both corners is a hundred kilometres off and consistent. So a label outside the
-  catalogue's bounds counts for less, a bare whole degree outside them least, and a fit at a scale
+  37° at both corners is a hundred kilometers off and consistent. So a label outside the
+  catalog's bounds counts for less, a bare whole degree outside them least, and a fit at a scale
   nobody prints needs more of them.
 - **One meridian and one parallel fix a map only if its scale is known.** Such a cross
   is trusted at the publication's scale or one the plate prints, and gives way to any
@@ -1072,8 +1072,8 @@
   line to it (PP 413's lines lost 12%).
 - When two letters are the section's length apart, they are its ends. A
   fully inked line between a wrong pair of letters (a neatline) scores
-  better on coverage than the real line over dense colour.
-- A thin black line over a saturated colour is coloured in a scan, and a
+  better on coverage than the real line over dense color.
+- A thin black line over a saturated color is colored in a scan, and a
   thin-linework mask that drops saturated pixels loses it. The section's
   own length says how far the line runs.
 - Two elevation scales on one section are two measurements. When they
@@ -1081,7 +1081,7 @@
   (0.1 in), the section is slanted on the sheet, and reading from one scale
   tilts it: "sits N ft high, more toward one end" was this on three maps
   (Bat Cave A had been put down to the trace missing the ridges).
-- Paper isn't one colour on a folded sheet. Darker across a fold is a shade;
+- Paper isn't one color on a folded sheet. Darker across a fold is a shade;
   yellow along a fold is a hue. On a line drawing, ink is what is dark in
   the paper's brightest channel; a stain keeps its red.
 - Line drawings come in pieces: a section can stop for a tenth of an inch at
@@ -1099,7 +1099,7 @@
   to end, with clean paper under it. It is the widest connected thing in the
   frame, so it must go before the section's component is picked.
 - Sections drawn end to end put two scales back to back in the gap. "The
-  scale with the most ticks read" picks the neighbour's half the time; the
+  scale with the most ticks read" picks the neighbor's half the time; the
   section's own is the one toward its drawing.
 - A vision model's box round a section can start an inch before the
   section does. Search for its scale well inside the box as well as outside.
@@ -1178,8 +1178,8 @@
   each with its own idea of where the section ends, up to an inch and a
   half out. Their union keeps the worst. The median of the ends that a tile
   didn't cut is closer: PP 454-J C went from fail to review, r 0.75 to 0.93.
-- Some sections colour the rocks restored above the ground (I-2540-A). The
-  top of the colour isn't the land surface there; the surface is a line
+- Some sections color the rocks restored above the ground (I-2540-A). The
+  top of the color isn't the land surface there; the surface is a line
   through the drawing.
 
 ## The review tool
@@ -1192,7 +1192,7 @@
   is an input: `check` applies it every run, so it survives changes to the
   code that finds lines. A verdict is about what the reviewer saw: it is
   stored with the section's numbers and stops counting when the line has
-  moved over a millimetre of map or the RMSE by over 15%.
+  moved over a millimeter of map or the RMSE by over 15%.
 - Don't fork from a process that has used pyproj. The review server started
   `bsgx check` with `subprocess.Popen`, and the child died with a segfault
   and no output: PROJ registers an at-fork handler that closes its SQLite
@@ -1218,7 +1218,7 @@
   starts a check. A georeference belongs to the map, not to the line.
 - A keyboard has no Ꞓ. A reviewer types `pCpu` and `PPwu` for the
   legend's `pꞒpu` and `PIPwu`, and a name that matches no legend symbol has
-  no unit name, age or colour in the release. Match typed symbols with the
+  no unit name, age or color in the release. Match typed symbols with the
   age glyphs folded (`units.typed_symbol`), show the match before it is
   used, and let the reviewer keep what they typed.
 - Don't make anyone type it at all (Blake: "I wouldn't expect others to").
@@ -1229,7 +1229,7 @@
   IP, and both are typed P. Ask.
 - Most of the names that matched nothing were not spellings: 43 of 51 were
   units the legend as read lacks. A legend has to be correctable in the page,
-  once for the map, and a unit added there with a colour does what a printed
+  once for the map, and a unit added there with a color does what a printed
   swatch does.
 - A record's legend is the corrected one. To show a correction taken back
   before the map is checked again, each corrected entry keeps what it was
@@ -1268,18 +1268,18 @@
   stand over the scales, outside the frame that runs from scale to scale.
   Two sections on two sets had taken their own letters for their line
   (I-2088 D for months, I-2540-A B and C).
-- A surface line through a colour scan can be told from a contact by the
-  colour being the same on both sides of it. That finds half of one; the
+- A surface line through a color scan can be told from a contact by the
+  color being the same on both sides of it. That finds half of one; the
   other half needs something that knows which of several level lines is
   the ground.
 
-- **The word SURFACE says which level line is the ground** where rock is coloured above it.
+- **The word SURFACE says which level line is the ground** where rock is colored above it.
   Follow the thin line it is set along (`raster.lettered_line`): a contact has another
-  colour on each side of it, the surface the same one, so the cost of a step is ink missing
-  plus colour changing. On twenty such drawings with their map lines known, 15 came out at
+  color on each side of it, the surface the same one, so the cost of a step is ink missing
+  plus color changing. On twenty such drawings with their map lines known, 15 came out at
   r 0.93 or better; most of the rest had a wrong line on the map.
 - A scale that counts up again below sea level is read down to sea level at most, and its drawing cut
-  there: GQ-1773's A lost all but its hills. Follow the colour down from the land surface
+  there: GQ-1773's A lost all but its hills. Follow the color down from the land surface
   (`raster.colour_ends_below`), not from the lowest tick, which can lie in the drawing below (I-2626 A).
 - **A surface that leaves the ground and comes back**, each way steeper than 0.8 and to about
   the height it left, has caught a label, a fold or a bed below. Bridge it, and keep the
@@ -1337,14 +1337,14 @@
   render the publisher's fills as a picture, run the scan method on it,
   compare. The first run said half the true regions were found.
 - Blurring to smooth patterns is what hurt most. It mixes two units'
-  colours along their contact, and the mix becomes a thin region of its
-  own; it removes thin beds; and it forces a loose colour threshold.
-  A region's mean colour is steady without any blurring.
+  colors along their contact, and the mix becomes a thin region of its
+  own; it removes thin beds; and it forces a loose color threshold.
+  A region's mean color is steady without any blurring.
 - A line is not a wall. Treating every dark line as a boundary and never
   joining across one cut each bed at every drill hole and fault. Find the
-  shapes from lines, then join the ones of one colour.
+  shapes from lines, then join the ones of one color.
 - scipy's `watershed_ift` and OpenCV's `watershed` price a step by the
-  difference between neighbouring pixels, not by the value of a cost image.
+  difference between neighboring pixels, not by the value of a cost image.
   Fed a boundary map, a basin creeps up the soft end of a stroke and runs
   its whole length. For flooding by boundary strength use scikit-image's,
   or give every boundary pixel to the nearest basin.
@@ -1376,7 +1376,7 @@
   rocks" is 3 in long, and an inch and a half round "rocks" began at
   "leozoic".
 - **A share also rises when what it is a share of shrinks.** Dividing C-90 B's
-  uncoloured beds took its named share from 0.70 to 0.87, a good part of that
+  uncolored beds took its named share from 0.70 to 0.87, a good part of that
   because the beds drawn there without a name had been dropped as blank sheet.
   Look at the pictures of the sections whose numbers got better, not only of
   those that got worse.
@@ -1399,26 +1399,26 @@
 
 - A folio strip hides the map on one side of its line only. The line is
   the strip's upper cut edge; the map runs up to it on the other side.
-- The colour match is on the page. It checks where the drawing lies along
+- The color match is on the page. It checks where the drawing lies along
   its drawn line, not where the line is on the ground: a map misplaced by
-  a kilometre matches perfectly.
+  a kilometer matches perfectly.
 - A ratio of small differences looks like a signal. On a map with no
-  colour every difference is small and the best place is "63% better"
-  than the worst. Ask how much colour there is before reading a minimum.
+  color every difference is small and the best place is "63% better"
+  than the worst. Ask how much color there is before reading a minimum.
 - A mismatch is not an error. Maps show surficial deposits and water;
   sections show the bedrock under them. Some maps leave their commonest
   unit white.
-- Drop the darkest third of each patch before taking its colour: lines,
+- Drop the darkest third of each patch before taking its color: lines,
   lettering, contours and pattern are ink, and the tint under them is
   what the map and the section share.
-- The map's colour can't name a polygon. It is the polygon's own colour,
+- The map's color can't name a polygon. It is the polygon's own color,
   read off another part of the sheet, and reaches a name through the same
   legend. It can check a name; to give one, read the map's labels.
 - Ask the map which of the section's own units is at the surface, not
   which legend unit. Sections lump formations into groups; against the
   whole legend the map "disagrees" with every lumped polygon.
-- A label wins over a colour it flatly contradicts (a polygon named for
-  alluvium in a Silurian formation's purple). A polygon's colour against
+- A label wins over a color it flatly contradicts (a polygon named for
+  alluvium in a Silurian formation's purple). A polygon's color against
   the legend is a check on every label-given name.
 - A check that fails partway leaves a map with no sections in the
   database until it is run again. `tools/recheck.py` says "gone"; rerun
@@ -1437,11 +1437,11 @@
   sheet a limit of its own or it takes the whole run's report with it.
 - A section that passes can hold 42,000 polygons. A pattern drawn as tiny
   filled shapes is fills to the PDF. Count polygons per section when a new
-  born-digital map comes in; hundreds of fills in one colour, each a few
+  born-digital map comes in; hundreds of fills in one color, each a few
   points across and lying on another fill, are ink.
 - Tiny is not the test for a pattern mark. A land surface cuts slivers off
   real units, and dikes are small fills lying on their hosts. Marks come in
-  hundreds per colour; slivers lie on nothing and share a colour with large
+  hundreds per color; slivers lie on nothing and share a color with large
   fills.
 - "Never ends" was a cubic fit on one column. Numbers within 0.08 in of
   each other's edge make a column, link by link, and a digit pass over a
@@ -1459,9 +1459,9 @@
   core set.
 - A check that never ends with almost no memory in use is inside one call
   to a library. SIM-2832 (Crater Lake) has been stopped at 45 minutes every
-  time, its log empty: `sample <pid>` shows MuPDF's colour management
+  time, its log empty: `sample <pid>` shows MuPDF's color management
   (lcms2) building tone curves, from the first whole-page render (the one
-  the plate question is asked on), at 20 MB of memory. With colour
+  the plate question is asked on), at 20 MB of memory. With color
   management off (`pymupdf.TOOLS.set_icc(False)`) each of its four sheets
   draws in 2 s. Off for every map is not the answer: 12 of the core set's
   51 maps then draw differently. Python's alarm does not interrupt it
@@ -1494,13 +1494,13 @@
 - **A section takes another map's line when its own plate is not placed.** The
   letters repeat from plate to plate, and on one plate from set to set (PP 663-B's
   location map has two A to D). Low ground lets it through as a review.
-- **The catalogue's scale can be wrong**, once by ten (OF-2013-1267-B), and so can
+- **The catalog's scale can be wrong**, once by ten (OF-2013-1267-B), and so can
   a sheet's re-laying: a sheet of sections has no graticule to check it by.
 - **A drawing's letters at its ends name it, not the letter nearest it**; where a
   report numbers its sections in Roman numerals, I, V and X are not letters.
 - **A sheet's sections are at one scale, and their letters say which.** Where three or more
   drawings of a sheet have their letters on the map the same share of their widths apart,
-  that share is the scale, whatever the catalogue has. One drawing alone says so only when
+  that share is the scale, whatever the catalog has. One drawing alone says so only when
   at that share its heights come out unexaggerated.
 - **Looking settles what the numbers only suggest.** Several causes written down
   from the evidence alone were wrong when their plates were looked at.
@@ -1517,7 +1517,7 @@
   tried, r 0.95 turns up by chance on a smooth profile. What tells is the gap to the
   second best.
 - **3DEP's `exportImage` widens the box asked for** until its pixels are square in degrees,
-  and does not say so in the picture. Asked for a grid square in metres, it gives one
+  and does not say so in the picture. Asked for a grid square in meters, it gives one
   stretched north to south. Test a grid against known profiles before using it (the
   first try here had a passing section 4 km off).
 - **A map face can fit its size to 0.3% and be on the wrong rectangle.** The size check
@@ -1538,8 +1538,8 @@
   300 dpi (121 lines, no change in the fits), and taking NAD83 for maps that don't
   state a datum (NAD27 fits better in every period up to 2010).
 
-- **The land surface is a line someone drew, not the top of the colour.** On New England's
-  bedrock maps the rock is coloured far above it.
+- **The land surface is a line someone drew, not the top of the color.** On New England's
+  bedrock maps the rock is colored far above it.
 - **A line along the map's own edge is the neat line** four times in five (27 of 34 failed), but not
   always: PP 594-M's A and PP 855's A and G run there and pass. Let the ground say so outright.
 - **A fit at the end of the along-line search confirms nothing.** A surface that is one step gave
@@ -1588,7 +1588,7 @@
 - Single letters in a margin are not for Tesseract (two or three of six,
   among mine names). A vision model on three pieces a side read all 24.
 - Before 1927 a map's graticule is on an older datum, and can lie hundreds
-  of metres off. Sections on two bearings measure it; sections on one
+  of meters off. Sections on two bearings measure it; sections on one
   cannot.
 
 ## Running a whole state (Washington)
@@ -1626,7 +1626,7 @@
   vision calls a map; publications of the 1950s to 1970s passed 9 of 83 at
   65. The worklist's order, by series, starts with the hardest.
 - **A pass can be a line and a surface and nothing else.** A black-and-
-  white line drawing has no colours to divide, and its body comes out as
+  white line drawing has no colors to divide, and its body comes out as
   one polygon. The 3DEP check does not see below the surface.
 - **A fix aimed at a symptom can buy nothing.** Sections crossed between
   two plates lettered alike looked like 25 records; keeping each to its own
@@ -1653,8 +1653,8 @@
   which the Publications Warehouse lists as the publication's document.
   Keep such a text apart from the sheets: anything among the sheets is
   searched for sections.
-- **Joining touching regions of one colour is only safe where there is
-  colour.** On a line drawing every region is paper; the drawn contact is
+- **Joining touching regions of one color is only safe where there is
+  color.** On a line drawing every region is paper; the drawn contact is
   the only thing between two units.
 - **Tesseract reads linework as words**, with boxes up to 2 by 0.9 in. A
   text mask built from them hides the contacts it covers.
@@ -1670,10 +1670,10 @@
   symbol left with a stand-in in it fails the symbol test and its legend
   entry is dropped without a word: I-2618 lost every Cambrian unit. Read
   what a stand-in means from the ages the legend prints beside it.
-- **A labelled box on the map face looks like a legend swatch.** The text
+- **A labeled box on the map face looks like a legend swatch.** The text
   beside it is the map's (strike and dip, other units' symbols), and a
   long string of it beat a real description for the same symbol.
-- **Form lines are patterns too.** Asked whether a section was coloured,
+- **Form lines are patterns too.** Asked whether a section was colored,
   patterned or plain, a decision model called foliation dashes patterned;
   read by texture, a unit came apart at every fold. Ask for form lines as
   an answer of their own.
@@ -1727,7 +1727,7 @@
 - **A shape that fits is not heights that fit.** The placement test let any
   section with r ≥ 0.85 be a review, so a strip read off the wrong tick
   (Folio 91 S2, 4,632 ft under 1,133 ft of relief) and a section read with
-  its feet taken for metres (OF-85-216 C, 17,950 ft above) were reviews,
+  its feet taken for meters (OF-85-216 C, 17,950 ft above) were reviews,
   and reviews go in the release. Sort each status by its worst numbers
   now and then, not only the failures.
 - **A scale's yardstick must be the map's.** A label fit at another scale

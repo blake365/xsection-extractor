@@ -110,7 +110,7 @@ The last batch in worklist order.
 | Bulletin 1142-F (1962), magnesite belt of Stevens County, 1:36,000 | 2 | 5 (A to E) | A black-and-white map of a belt that runs corner to corner across its sheet. D and E are reviews (r 0.93 and 0.91; E's surface has a block of lettering on it). B fits at r 0.97 but 500 m along its line, a fail. A fails (r 0.29). C looked for its line on plate 2, a sheet of columnar sections with no map, and has none. |
 | Bulletin 1161-F (1964), Bald Knob quadrangle, 1:62,500 | 1 | 3 (A, B, C) | C is a review (r 0.91, RMSE 285 ft). A and B fail: A's surface stands 1,000 to 2,500 ft over the ground along its whole length, B fits 550 m along. Lettering stands on all three surfaces as steps. *2026-12-22: A's line is the map's east edge, not A–A′, which fits at r 0.98; B's is straight where printed, at r 0.95 (`FAILED_SECTIONS.md`).* |
 | Bulletin 1169 (1964), Curlew quadrangle, 1:62,500 | 4 | 2 (A, B) on plate 1 | **B passes** (r 0.994, RMSE 113 ft). A is a review at r 0.995 with RMSE 226 ft, a height offset. The other three plates are a structure map and two mine maps, read and rightly empty. |
-| C-8 (1951), eastern Centralia-Chehalis coal district, 1:31,680 | 2 | 3 (A, B, C) | All three found, all fail (r 0.40, 0.89, 0.52). Line drawings on low ground, 250 to 1,500 ft; B and C fit only at the end of the search, so their lines are in the wrong place. One polygon each. The check took 36 minutes on two sheets of 54 x 39 in. *2026-12-22: A's and C's lines are right (B's has a bend ours lacks). The catalogue's bounds are not the map's: 46°45′ is printed 146 pt from where the face puts it, and all three want to move 51 mm (`FAILED_SECTIONS.md`).* |
+| C-8 (1951), eastern Centralia-Chehalis coal district, 1:31,680 | 2 | 3 (A, B, C) | All three found, all fail (r 0.40, 0.89, 0.52). Line drawings on low ground, 250 to 1,500 ft; B and C fit only at the end of the search, so their lines are in the wrong place. One polygon each. The check took 36 minutes on two sheets of 54 x 39 in. *2026-12-22: A's and C's lines are right (B's has a bend ours lacks). The catalog's bounds are not the map's: 46°45′ is printed 146 pt from where the face puts it, and all three want to move 51 mm (`FAILED_SECTIONS.md`).* |
 | Folio 106 (1904), Mount Stuart, 1:125,000 | 2 | about 4 strips | Two strips found, both fail. S1 fits at the end of the search (r 0.91); S2's surface is a straight ramp, not a reading of the drawing. The areal-geology and structure sheets only: the folio's economic and topography sheets were left out, as for the other folios. *2026-12-22: S1's map face is on the paper's edge (with the printed corners r 0.98), and S2 is a piece of the map, not a strip (`FAILED_SECTIONS.md`).* |
 
 ## Batch 3 (2026-12-09): 2013 to 2017
@@ -131,7 +131,7 @@ The first batch newest first. All born-digital.
 |---|---|---|---|
 | SIM-3211 (2012), Bellevue South, east half, 1:24,000 | 1 | 1 | **A passes** (r 0.996, RMSE 40 ft at −40 m). |
 | SIM-3160 (2011), Uncas, 1:24,000 | 1 | 1 | **A passes** (r 0.999, RMSE 16 ft); its drawing covers the first 4 km of a 5.5 km line. The pamphlet was left out. |
-| SIM-3181 (2011), Suquamish, 1:24,000 | 1 | 5 | **B passes** (RMSE 6 ft). A, C and E are reviews and D fails, all four in the same way: the shape is right (r 0.96 to 0.999 in place) and the surface stands at about a third of the ground's height, 60 to 100 ft where the ground is 250 to 300. Looks like a scale in metres read as feet on four of the five; not looked into. Borehole logs are drawn on the sections and come out as polygons. |
+| SIM-3181 (2011), Suquamish, 1:24,000 | 1 | 5 | **B passes** (RMSE 6 ft). A, C and E are reviews and D fails, all four in the same way: the shape is right (r 0.96 to 0.999 in place) and the surface stands at about a third of the ground's height, 60 to 100 ft where the ground is 250 to 300. Looks like a scale in meters read as feet on four of the five; not looked into. Borehole logs are drawn on the sections and come out as polygons. |
 | SIM-3187 (2011), Wildcat Lake, 1:24,000 | 1 | 1 | **A passes** (r 0.999, RMSE 26 ft). The pamphlet was left out. |
 | SIM-3065 (2009), northeastern Seattle, 1:12,000 | 1 | 1 | Fails (r 0.94, RMSE 36 ft at −130 m; the limit at 1:12,000 is ±30 m). Its line was placed straight between letters read by the vision model. Borehole logs come out as polygons. *2026-12-22: the printed line has two bends, which the drawing marks (`FAILED_SECTIONS.md`).* |
 
@@ -178,7 +178,7 @@ Scans from here on, apart from I-2538.
 
 | Map | Plates | What happened |
 |---|---|---|
-| GQ-1682 (1993), Cowlitz Falls, 1:24,000 | 1 | **A and B pass** (r 0.998 and 0.999), with 89 and 35 polygons that look like the drawing. C has no line. A colour scan. |
+| GQ-1682 (1993), Cowlitz Falls, 1:24,000 | 1 | **A and B pass** (r 0.998 and 0.999), with 89 and 35 polygons that look like the drawing. C has no line. A color scan. |
 | GQ-1681 (1993), Spirit Lake West, 1:24,000 | 1 | **B passes** (r 0.999). A and C are reviews (RMSE 93 and 95 ft). |
 | OF-94-591 (1994), East Canyon Ridge, 1:24,000 | 2 | **A and C pass** (r 0.998 and 0.997), one or two polygons each. B fails: no line was found for it and one was laid by its length, 2,500 ft off the ground. |
 | OF-93-709 (1994), Aeneas Valley, 1:48,000 | 2 | B is a review (r 0.993, 170 m along). A fails: its line is from labels and is not A's. |
@@ -188,7 +188,7 @@ Scans from here on, apart from I-2538.
 
 | Map | Plates | What happened |
 |---|---|---|
-| I-1963 (1993), Skykomish River 30 x 60 minute, 1:100,000 | 1 | A and B fail (r 0.67 and 0.57): the lines are in the wrong place on a 78 x 34 in colour scan. The pamphlet was left out. |
+| I-1963 (1993), Skykomish River 30 x 60 minute, 1:100,000 | 1 | A and B fail (r 0.67 and 0.57): the lines are in the wrong place on a 78 x 34 in color scan. The pamphlet was left out. |
 | OF-93-297 (1993), Blue Lake, 1:24,000 | 2 | **A, B and D pass** (r 0.996 to 0.998). C has no line. Line drawings: 7 to 15 slivers each and no body. |
 | OF-92-336 (1992), McCoy Peak, 1:24,000 | 2 | **A and B pass** (r 0.998). C is a review (RMSE 150 ft). |
 | MF-2161 (1991), Vashon and Maury Islands, 1:24,000 | 1 | Two drawings found with no letters read and no line; no record kept. |

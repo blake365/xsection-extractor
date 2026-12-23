@@ -155,17 +155,17 @@ backend.
 
 ## Rules that apply
 
-- **Licences of the plates.** A weights file in a public repository is
+- **Licenses of the plates.** A weights file in a public repository is
   derived from the plates it was trained on. Train only on USGS plates or
-  on state plates whose licence is verified, as with anything else
+  on state plates whose license is verified, as with anything else
   published (CLAUDE.md).
-- **Licences of the weights.** Some research weights are for non-commercial
+- **Licenses of the weights.** Some research weights are for non-commercial
   use only, and Backseat Geologist is a commercial app. Check before
   building on any.
 
 ## Not checked
 
-- Whether the soduco weights can be downloaded, and under what licence.
+- Whether the soduco weights can be downloaded, and under what license.
 - How long a training run takes here. Somewhere between under an hour and
   a few hours is an estimate with no run behind it.
 - What a rented GPU costs now. A single consumer-class GPU was well under

@@ -91,7 +91,7 @@ the first state run on a token of its own).
 
 Three born-digital maps, then scans: 30′ × 60′ and 1:50,000 maps, and the
 Coal Investigations maps of the Kaiparowits Plateau. Born-digital and
-coloured scans place well; the reviews are mostly the geology (white
+colored scans place well; the reviews are mostly the geology (white
 drawings, no legend read, a share named under 75%) and two heights read
 too low on I-1937.
 
@@ -100,17 +100,17 @@ too low on I-1937.
 | OF-2010-1334 (2011), Cottonwood Mountain quadrangle, 1:24,000 | 1 | **A and B pass** (r 0.978 and 0.996), 94 and 97% named. |
 | I-2655 (2004), Kanab 30′ × 60′, 1:100,000 | 1 | **A and B pass** (r 0.990 and 0.978, 200 m either way along), 95% named. |
 | I-2645-A (2002), central Marysvale volcanic field, 1:100,000 | 1 | **A passes** (r 0.990, on a vector stroke), 89% named. |
-| OF-98-581 (1998), Oquirrh Mountains, 1:50,000 | 2 | **Nine sections, B to J, none with a line.** The map plate is a faded grey mosaic of quadrangles; lines between OCR'd letters (C r 0.86, E r 0.48) and window lines did not fit. A not found. |
-| I-2547 (1997), central Escalante Desert, 1:50,000 | 1 | A is placed (r 0.987, 90 m along) and a review: 76% of what colour can check is another unit's (Tsr in Tt's, Tt in Qep's). |
+| OF-98-581 (1998), Oquirrh Mountains, 1:50,000 | 2 | **Nine sections, B to J, none with a line.** The map plate is a faded gray mosaic of quadrangles; lines between OCR'd letters (C r 0.86, E r 0.48) and window lines did not fit. A not found. |
+| I-2547 (1997), central Escalante Desert, 1:50,000 | 1 | A is placed (r 0.987, 90 m along) and a review: 76% of what color can check is another unit's (Tsr in Tt's, Tt in Qep's). |
 | GQ-1722 (1994), Hatch Rock quadrangle, 1:62,500 | 1 | **A passes** (r 0.992), 78% named. |
 | MF-2250 (1994), Nutters Hole quadrangle, 1:24,000 | 1 | A is placed (r 0.997, RMSE 20 ft) and a review: a white line drawing, nothing named. |
 | C-144 (1993), Horse Flat quadrangle, 1:24,000 | 1 | **A and B pass** (r 0.972 and 0.999), 88 and 91% named. |
 | C-137 (1991), Horse Mountain quadrangle, 1:24,000 | 1 | **A passes** (r 0.996), all named. B a review on low relief (r 0.933), 51% named. |
-| C-140 (1991), Fourmile Bench quadrangle, 1:24,000 | 1 | A a review on low relief (r 0.959), 76 ft under the ground; Qal in Kw's colour. |
-| I-1937 (1991), Nephi 30′ × 60′, 1:100,000 | 1 | Three reviews. B is placed (r 0.982) with colours against names. **A, 95 km, fits its first 20 km and lies 2,000 to 3,000 ft under the ground from 30 km on** (r 0.894); D is 724 ft under the ground along its whole length (r 0.991). No C recorded. |
+| C-140 (1991), Fourmile Bench quadrangle, 1:24,000 | 1 | A a review on low relief (r 0.959), 76 ft under the ground; Qal in Kw's color. |
+| I-1937 (1991), Nephi 30′ × 60′, 1:100,000 | 1 | Three reviews. B is placed (r 0.982) with colors against names. **A, 95 km, fits its first 20 km and lies 2,000 to 3,000 ft under the ground from 30 km on** (r 0.894); D is 724 ft under the ground along its whole length (r 0.991). No C recorded. |
 | OF-91-124 (1991), Panaca Summit and Prohibition Flat quadrangles, 1:24,000 | 2 | A and B placed (r 0.995 and 0.990) and reviews: white line drawings, A 29% named. A's line found as a bent line from its letters. |
 | OF-91-433 (1991), Oak City area, surficial, 1:31,680 | 4 | Nothing found. Its sections are a generalized one along the Sevier River valley, lettered by place names, and one along Big Gully with only B′. |
-| C-129 (1990), Needle Eye Point quadrangle, 1:24,000 | 1 | A placed (r 0.994) and a review: coloured, but nothing named. |
+| C-129 (1990), Needle Eye Point quadrangle, 1:24,000 | 1 | A placed (r 0.994) and a review: colored, but nothing named. |
 | C-130 (1990), East of the Navajo quadrangle, 1:24,000 | 1 | A placed (r 0.994) and a review: no legend read (one unit named). |
 | C-131 (1990), Ship Mountain Point quadrangle, 1:24,000 | 1 | A placed (r 0.994) and a review: 62% named, a third of it not divided between its units. |
 | C-132 (1990), Petes Cove quadrangle, 1:24,000 | 1 | A a review (r 0.987), 109 ft above the ground; all named. |
@@ -166,7 +166,7 @@ a Water-Supply Paper. 6 pass and 28 are reviews of 51 records; 9 fail.
 | PP 971 (1977), Confusion Range, 1:125,000 | 1 | Nothing found. |
 | C-74 (1975), Henrieville quadrangle, 1:24,000 | 1 | A placed (r 0.994) and a review: no legend read. |
 | MF-579 (1974), Southam Canyon quadrangle, 1:24,000 | 1 | A fails (r 0.775 on the line, nothing named). |
-| C-55 to C-66 (1973), ten quadrangles of the Kaiparowits Plateau, 1:24,000 | 2 each | **C-57 A, C-60 A, C-63 A and C-66 A pass** (r 0.997 to 1.000). The other eight sections are placed (r 0.973 to 1.000) and reviews: a named share of 40 to 71%, colours against names, or (C-59 A, C-64 A) 91 ft above the ground and RMSE 213 ft. C-61 A's line is a window line. |
+| C-55 to C-66 (1973), ten quadrangles of the Kaiparowits Plateau, 1:24,000 | 2 each | **C-57 A, C-60 A, C-63 A and C-66 A pass** (r 0.997 to 1.000). The other eight sections are placed (r 0.973 to 1.000) and reviews: a named share of 40 to 71%, colors against names, or (C-59 A, C-64 A) 91 ft above the ground and RMSE 213 ft. C-61 A's line is a window line. |
 | PP 516-D (1967), Tintic Valley, gravity and aeromagnetic, 1:125,000 | 3 | A a review 180 m along (r 0.933). |
 | WSP 1836 (1967), upper Sevier River basins, 1:250,000 | 13 | **A and C pass** (r 0.985, 0.989, 250 to 270 m along). B a review 600 m along. **D and F are reviews that are wrong**: D's top flat at 6,400 ft under a ridge to 9,000 (r 0.258, let through as "low relief" on 3,178 ft of it), F's flat under the ground's rise. |
 | PP 518 (1966), Weber Delta district, 1:62,500 | 4 | A placed on two sheets (r 0.998, 0.999, RMSE 11 and 15 ft) and reviews: nothing named. |
@@ -174,7 +174,7 @@ a Water-Supply Paper. 6 pass and 28 are reviews of 51 records; 9 fail.
 | Bulletin 1190 (1965), Montezuma Canyon area, 1:62,500 | 2 | A placed on one sheet (r 0.999) and a review; on the other it fails 380 m along. |
 | PP 490 (1965), Flaming Gorge area, 1:48,000 | 4 | Eleven sections. A, B, E, F and K reviews (r 0.857 to 0.993, E 380 m and K 340 m along); G and J fail along the line; C, D, H and I have no line. Stopped by the time limit, checked again. |
 | Bulletin 1125 (1964), White Canyon area, 1:48,000 | 5 | Nothing found. |
-| Bulletin 1142-K (1964), Eureka quadrangle, 1:24,000 | 2 | A placed (r 0.998) and a review: colours against names on 46%. |
+| Bulletin 1142-K (1964), Eureka quadrangle, 1:24,000 | 2 | A placed (r 0.998) and a review: colors against names on 46%. |
 | Bulletin 1142-L (1964), Tintic Junction quadrangle, 1:24,000 | 2 | A a review (r 0.976): no legend read. |
 | Bulletin 1192 (1965), Temple Mountain district, 1:24,000 | 8 | Eleven records for three letters over its sheets. **B passes by placement** (r 0.989) and is a review, 70% named. **Two As and a B have heights near 0 ft, 5,766 to 6,138 ft under the ground** (not read); a C 760 ft above it; the rest fail along the line or have no line. Stopped by the time limit, checked again. *2026-12-22: the two at 0 ft are plate 6's sections of the Camp Bird 12 workings, 290 ft long, with heights from an assumed datum, laid on another mine's lines (`FAILED_SECTIONS.md`).* |
 
@@ -190,14 +190,14 @@ pass and 22 are reviews of 61 records; 26 fail. Batch 17 failed 11 of 13.
 | PP 415 (1964), Thomas and Dugway Ranges, 1:31,680 | 4 | **E passes** (r 0.989) on a bent line. B, C and D placed and reviews; A fails (r 0.453). |
 | PP 454-D (1964), Little Cottonwood and Bells Canyons, glaciation, 1:24,000 | 4 | Nothing found. |
 | Bulletin 1132 (1963), Deer Flat area, 1:24,000 | 5 | A placed (r 0.998) and a review; B fails (r 0.792). A and B on another sheet have no line. |
-| PP 363 (1963), Capitol Reef area, 1:62,500 | 4 | A to D placed (r 0.994 to 0.998) and reviews: 51 to 71% named, colours against names. |
+| PP 363 (1963), Capitol Reef area, 1:62,500 | 4 | A to D placed (r 0.994 to 0.998) and reviews: 51 to 71% named, colors against names. |
 | PP 257-C (1962), southern Cache Valley, 1:55,000 | 3 | Nothing found. |
 | PP 389 (1962), Cedar Mountain quadrangle, 1:24,000 | 2 | A placed (r 1.000) and a review, 72% named. |
-| Bulletin 1087-H (1960), Clay Hills area, 1:62,500 | 2 | A placed (r 0.991) and a review: colours against names on 55%. |
+| Bulletin 1087-H (1960), Clay Hills area, 1:62,500 | 2 | A placed (r 0.991) and a review: colors against names on 55%. |
 | Bulletin 1069 (1959), Thomas Range fluorspar district, 1:12,000 | 4 | **B passes** (r 0.996). A and C reviews (C on a window line). Five other readings of A and B on other sheets have no line. |
 | Bulletin 1072-O (1959), Naval Oil-Shale Reserve No. 2, 1:48,000 | 3 | A fails at the end of the search. |
 | Bulletin 1021-E (1956), Comb Ridge, 1:63,360 | 1 | Nothing found. |
-| Bulletin 1007 (1955), Uinta River–Brush Creek area, 1:63,360 | 6 | A fails: its top flat along the frame, 1,292 ft above the ground. *2026-12-22: the map is 380 mm out: the catalogue's north edge, 40.417, is not the map's, which goes past 40°30′ (`FAILED_SECTIONS.md`).* |
+| Bulletin 1007 (1955), Uinta River–Brush Creek area, 1:63,360 | 6 | A fails: its top flat along the frame, 1,292 ft above the ground. *2026-12-22: the map is 380 mm out: the catalog's north edge, 40.417, is not the map's, which goes past 40°30′ (`FAILED_SECTIONS.md`).* |
 | MF-14 (1954), Granite Mountain area, 1:12,000 | 1 PDF of 1,045 MB | D and F placed (r 0.946, 0.980) and reviews. **A, B and C take the frame's pale fill for the land, 1,250 to 1,380 ft above the ground**; E fails 230 m along. |
 | PP 257-A (1953), northern Utah Valley, 1:62,500 | 5 | **A, B, C, E and F fail**: white drawings of lake deposits on 100 to 800 ft of relief, their tops along boxes and labels, not the ground. No legend read. |
 | PP 226 (1951), Paunsaugunt region, 1:63,360 | 6 | B a review 230 m along (r 0.923). |
@@ -219,13 +219,13 @@ pass and 22 are reviews of 61 records; 26 fail. Batch 17 failed 11 of 13.
 - **Heights read too low on I-1937**: D 724 ft under the ground along its
   length, A from 30 km of 95 on. A constant offset does not fail them.
 - **OF-98-581**: nine sections on a sheet of their own, no line on a faded
-  grey map plate.
+  gray map plate.
 - **Heights some 5,000 ft low, the shape right**: OF-82-778 A to D,
   OF-79-1656 B, Folio 65's three strips; and near 0 ft on Bulletin 1192.
   Utah's ground is high (5,000 to 7,000 ft), and an axis read low by its
   base or a label stands out. Ten fails.
   **Fixed 2026-12-20** (PLAN.md) for OF-82-778 and OF-79-1656 B: their
-  scales are in metres, read in feet (3.28 times exaggerated as read). A
+  scales are in meters, read in feet (3.28 times exaggerated as read). A
   to D and B are reviews, OF-82-778 A, C and D passing on placement (r
   0.977 to 0.982, RMSE 68 to 73 ft) with no legend read. Folio 65 is the
   folio strips' item; Bulletin 1192 stays. **Folio 65 2026-12-20**
@@ -252,7 +252,7 @@ pass and 22 are reviews of 61 records; 26 fail. Batch 17 failed 11 of 13.
   anything else, the columns under its EXPLANATION, DESCRIPTION and
   CORRELATION headings are read by a vision model; C-90 A, C-95 A and B, OF-82-778 D and Bulletin 793 C and F pass.
 - **Maps with no section, sorted by eye (2026-12-20, PLAN.md)**: of 15,
-  7 have sections that were drawn and missed (PP 80 and PP 971, coloured
+  7 have sections that were drawn and missed (PP 80 and PP 971, colored
   sections beside their maps; OF-83-725, six lettered line sections on
   sheet 2; OF-81-247, OF-88-646 turned 90°, OF-91-433, Bulletin 1021-E);
   6 have none to find (maps, hydrology, mine plans, well and water

@@ -161,7 +161,7 @@ function render(hit, near) {
     ${others.length ? `<h2>Also nearby</h2><div class="list">${others.map(n => `<button data-id="${n.id}">${byId[n.id].title}
       <span class="muted small">· ${(n.distance_m/1000).toFixed(1)} km away</span></button>`).join("")}</div>` : ""}
     <h2>Source</h2><div class="small">${p.source.credit}<br><a href="${p.source.url}">${p.source.url}</a><br>
-      Licence: ${p.source.licence}${p.source.licence_verified ? "" : " (not yet verified; not for distribution)"}</div>`;
+      License: ${p.source.license}${p.source.license_verified ? "" : " (not yet verified; not for distribution)"}</div>`;
   panel.querySelector("#back").onclick = () => { current = null; map.getSource("sel").setData({type:"FeatureCollection",features:[]}); showList(); };
   panel.querySelectorAll(".ve button").forEach(b => b.onclick = () => { ve = b.dataset.ve; render(hit, near); });
   panel.querySelectorAll(".list button[data-id]").forEach(b => b.onclick = () => select(b.dataset.id, near));

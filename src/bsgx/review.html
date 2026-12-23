@@ -357,7 +357,7 @@ function draw() {
     </section>
     <section class="card" id="legendcard">
       <h3>The map's legend</h3>
-      <p class="muted small" style="margin:0 0 8px">The units as read from the map, with your corrections. A correction is the map's: saving it checks the whole map, and every section of it takes it. A colour you give a unit names the map's polygons of that colour, as a printed swatch does.</p>
+      <p class="muted small" style="margin:0 0 8px">The units as read from the map, with your corrections. A correction is the map's: saving it checks the whole map, and every section of it takes it. A color you give a unit names the map's polygons of that color, as a printed swatch does.</p>
       ${d.legend_pending ? `<p class="warn">Legend corrections are saved, but this record was made without them.</p>` : ""}
       <div id="lgwrap"><div id="lglist"></div>
         <div><div class="controls" style="margin:0 0 6px"><select id="lgpl"></select><button class="btn" data-z="1">Fit</button><button class="btn" data-z="2">2×</button><button class="btn" data-z="4">4×</button><span class="muted small" id="lgpmsg"></span></div>
@@ -462,12 +462,12 @@ function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))
 
 // ---------- geology on the drawing ----------
 const HOW = {
-  "label": "a label read inside it", "label+colour": "a label, among the units its colour allows",
-  "legend_colour": "its fill is a legend colour exactly", "near_legend_colour": "the nearest legend colour",
-  "region_colour": "the colour of a labelled region of this section", "section_colour": "the unit its colour has elsewhere in this section",
-  "map_colour": "the unit its colour has on the map", "unmatched": "nothing matched",
+  "label": "a label read inside it", "label+colour": "a label, among the units its color allows",
+  "legend_colour": "its fill is a legend color exactly", "near_legend_colour": "the nearest legend color",
+  "region_colour": "the color of a labeled region of this section", "section_colour": "the unit its color has elsewhere in this section",
+  "map_colour": "the unit its color has on the map", "unmatched": "nothing matched",
   "printed_name": "its name, printed in it in words",
-  "reviewer": "a reviewer", "reviewer_colour": "the colour of a polygon a reviewer named on this section",
+  "reviewer": "a reviewer", "reviewer_colour": "the color of a polygon a reviewer named on this section",
 };
 const PALETTE = ["#4e79a7", "#f28e2b", "#59a14f", "#e15759", "#b07aa1", "#76b7b2", "#edc948", "#9c755f", "#ff9da7", "#1b9e77",
                  "#7570b3", "#d95f02", "#66a61e", "#e7298a", "#a6761d", "#1f78b4", "#b2df8a", "#fb9a99", "#cab2d6", "#8dd3c7"];
@@ -486,7 +486,7 @@ function geoCard(d) {
     ${g.stale ? `<p class="warn">Geology reviewed ${esc(g.date)} by ${esc(g.by || "?")} (${esc(g.given)}ed), but ${esc(g.stale)}. The verdict doesn't count until you save it again.</p>` :
       g.given ? `<p class="muted small">Geology ${esc(g.given)}ed ${esc(g.date)} by ${esc(g.by || "?")}.</p>` : ""}
     <div class="controls" style="margin:0 0 8px">
-      ${has ? `<label>Fill <select id="gmode"><option value="unit">by unit</option><option value="legend">legend colour</option><option value="read">colour as read</option><option value="none">outlines only</option></select></label>
+      ${has ? `<label>Fill <select id="gmode"><option value="unit">by unit</option><option value="legend">legend color</option><option value="read">color as read</option><option value="none">outlines only</option></select></label>
       <label>Opacity <input type="range" id="gop" min="0" max="100" value="${G.op}"></label>
       <label>Show <select id="ghi"><option value="">every polygon</option><option value="unnamed">only those with no unit</option><option value="doubt">only names in doubt</option><option value="mine">only what I named</option></select></label>
       <label><input type="checkbox" id="glab" ${G.labels ? "checked" : ""}> names</label>
@@ -516,7 +516,7 @@ function drawGeo() {
   // the reviewer's names, each on the polygon under it (the smallest that holds its point)
   S.names = (d.names || []).map(n => ({...n}));
   v.polygons.forEach(p => { delete p.mine; delete p.pending; });
-  S.names.forEach(n => { const i = n.v ? polygonAt(n.v) : null; if (i != null && !(n.not_rock && n.applied)) v.polygons[i].mine = n; });   // a struck polygon is gone from the record: its point lies in a neighbour now
+  S.names.forEach(n => { const i = n.v ? polygonAt(n.v) : null; if (i != null && !(n.not_rock && n.applied)) v.polygons[i].mine = n; });   // a struck polygon is gone from the record: its point lies in a neighbor now
   v.polygons.forEach(p => {
     let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
     for (const [x, y] of p.ring) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -826,7 +826,7 @@ function setBrush(b) {
   if (!el) return;
   // the bar is always there, so that the drawing does not move under the pointer when naming starts
   el.classList.toggle("on", !!b);
-  if (b) { el.innerHTML = `<span>Click a polygon to ${b.pick ? `give <b>${esc(b.pick)}</b> its colour in the legend` : b.not_rock ? "strike it as <b>not rock</b>" : `name it <b>${esc(b.symbol)}</b>`}.</span><button id="gstop">Stop (Esc)</button>`; $("#gstop").onclick = () => { setBrush(null); drawGeoSide(); }; }
+  if (b) { el.innerHTML = `<span>Click a polygon to ${b.pick ? `give <b>${esc(b.pick)}</b> its color in the legend` : b.not_rock ? "strike it as <b>not rock</b>" : `name it <b>${esc(b.symbol)}</b>`}.</span><button id="gstop">Stop (Esc)</button>`; $("#gstop").onclick = () => { setBrush(null); drawGeoSide(); }; }
   else el.textContent = "Click a polygon to look at it and name it. To name several, press “name” beside a unit and click each one.";
 }
 function drawMarkers() {
@@ -930,9 +930,9 @@ function polyText(p, full) {
   const state = e.unsaved ? " (not saved yet)" : e.waiting ? " (saved; the check has not run with it)" : "";
   return `<b>${e.struck ? "Not rock" : e.symbol ? esc(e.symbol) : "No unit"}</b>${u.name ? " · " + esc(u.name) : ""}${u.age ? ` <span class="muted">(${esc(u.age)})</span>` : ""}
     <div class="muted">${esc(by)}${state}${(e.mine || e.unsaved) && p.symbol && p.how !== "reviewer" && p.symbol !== e.symbol ? `; the pipeline said ${esc(p.symbol)}` : ""} · ${pct(p.share)} of the area${full ? ` · ${p.ring.length} points` : ""}</div>
-    ${p.colour_says ? `<div class="flag">Its colour is the legend's for ${esc(p.colour_says)}.</div>` : ""}
+    ${p.colour_says ? `<div class="flag">Its color is the legend's for ${esc(p.colour_says)}.</div>` : ""}
     ${p.map_says ? `<div class="flag">The map shows ${esc(p.map_says)} along the line above it.</div>` : ""}
-    ${full && p.fill ? `<div class="muted">colour as read <span class="sw" style="display:inline-block; vertical-align:-3px; background:${rgb(p.fill)}"></span></div>` : ""}
+    ${full && p.fill ? `<div class="muted">color as read <span class="sw" style="display:inline-block; vertical-align:-3px; background:${rgb(p.fill)}"></span></div>` : ""}
     ${full && u.description ? `<div style="margin-top:4px">${esc(u.description)}</div>` : ""}`;
 }
 function hoverGeo(e) {
@@ -969,8 +969,8 @@ function drawGeoSide() {
   side.innerHTML = `
     <div><b>${st.polygons}</b> polygon${st.polygons === 1 ? "" : "s"} · <b>${pct(st.named_share)}</b> of their area named · <b>${st.units.length}</b> unit${st.units.length === 1 ? "" : "s"}</div>
     <div class="muted">${faults.length} fault${faults.length === 1 ? "" : "s"}${byVision ? ` (${byVision} seen by the vision model)` : ""}${undist ? "; contacts and faults not told apart" : ""}</div>
-    ${nc ? `<div style="margin-top:4px">${nc.contradicted_share == null ? `<span class="muted">No legend colours to check names against.</span>` :
-        nc.contradicted_share > 0 ? `<span class="flag">Colour contradicts the name on ${pct(nc.contradicted_share)} of the named area checked.</span>` : `<span class="muted">No name is contradicted by its colour.</span>`}
+    ${nc ? `<div style="margin-top:4px">${nc.contradicted_share == null ? `<span class="muted">No legend colors to check names against.</span>` :
+        nc.contradicted_share > 0 ? `<span class="flag">Color contradicts the name on ${pct(nc.contradicted_share)} of the named area checked.</span>` : `<span class="muted">No name is contradicted by its color.</span>`}
       ${nc.map ? (nc.map.disagree && nc.map.disagree.length ? `<span class="flag">The map along the line names ${nc.map.disagree.length} polygon${nc.map.disagree.length === 1 ? "" : "s"} at the surface otherwise</span>` : `<span class="muted">The map along the line contradicts none`) + ` <span class="muted">(it agrees on ${pct(nc.map.agree)} of the surface it speaks for).</span></span>` : ""}
       ${doubts ? `<div class="muted">Polygons in doubt are outlined in orange.</div>` : ""}</div>` : ""}
     ${S.names.length ? `<div style="margin-top:4px"><b>${S.names.length}</b> name${S.names.length === 1 ? "" : "s"} of yours${(() => { const w = S.names.filter(n => n.fresh || !n.applied).length, m = S.names.filter(n => n.missed).length; return (w ? `, ${w} not in the record yet` : "") + (m ? `, <span class="flag">${m} fell in no polygon</span>` : ""); })()}</div>` : ""}
@@ -1117,11 +1117,11 @@ function drawLegend() {
       <label title="as you'd type it: C for Ꞓ, IP for Pennsylvanian">symbol <input type="text" data-f="symbol" value="${esc(e.symbol)}" style="width:80px"></label>
       <label>name <input type="text" data-f="name" value="${esc(e.name || "")}" style="width:230px"></label>
       <label>age <input type="text" data-f="age" value="${esc(e.age || "")}" style="width:130px"></label>
-      <label>colour <input type="color" data-f="fill" value="${toHex(e.fill || [0.85, 0.85, 0.85])}"></label>
-      ${n ? `<button class="btn" data-a="mean" title="the colour, as read, of this section's polygons named ${esc(e.symbol)}">from its ${n} polygon${n === 1 ? "" : "s"} here</button>` : ""}
+      <label>color <input type="color" data-f="fill" value="${toHex(e.fill || [0.85, 0.85, 0.85])}"></label>
+      ${n ? `<button class="btn" data-a="mean" title="the color, as read, of this section's polygons named ${esc(e.symbol)}">from its ${n} polygon${n === 1 ? "" : "s"} here</button>` : ""}
       ${G.v && G.v.polygons.length ? `<button class="btn" data-a="pickpoly">click a polygon</button>` : ""}
       <button class="btn" data-a="pickplate" title="click the unit's swatch on the plate on the right">click its swatch on the plate</button>
-      ${f && f.fill ? `<button class="btn" data-a="nofill">take my colour off</button>` : ""}
+      ${f && f.fill ? `<button class="btn" data-a="nofill">take my color off</button>` : ""}
       ${S.lpick === e.symbol ? `<span class="flag">click its swatch on the plate…</span>` : ""}
     </div>`;
   };
@@ -1130,7 +1130,7 @@ function drawLegend() {
       : `read by ${readerName(e.source)}`;
     const junk = !/[\p{L}\p{N}]/u.test(e.symbol || "");
     return `<div class="lrow ${e.source === "reviewer" ? "mine" : ""}" data-s="${esc(e.symbol)}">
-      <span class="lsw ${e.fill ? "" : "none"}" style="${e.fill ? `background:${rgb(e.fill)}` : ""}" title="${e.fill ? "its colour in the legend" : "no colour"}"></span>
+      <span class="lsw ${e.fill ? "" : "none"}" style="${e.fill ? `background:${rgb(e.fill)}` : ""}" title="${e.fill ? "its color in the legend" : "no color"}"></span>
       <b>${esc(e.symbol)}</b>
       <div>${e.name ? esc(e.name) : `<span class="muted">no name</span>`}${e.age ? ` <span class="muted">(${esc(e.age)})</span>` : ""}
         <div class="muted">${esc(by)}${on.has(e.symbol) ? ` · on this section (${polysOf(e.symbol).length})` : ""}${junk ? ` · <span class="flag">no letter or number: a map symbol?</span>` : ""}</div></div>
@@ -1140,7 +1140,7 @@ function drawLegend() {
   };
   el.innerHTML = `<div class="muted small" style="margin-bottom:6px">${rows.length} unit${rows.length === 1 ? "" : "s"}${mine ? ` · ${mine} correction${mine === 1 ? "" : "s"} of yours${S.ldirty ? ", not saved" : ""}` : ""}</div>
     ${missing.length ? `<div class="lmissing"><b>On this section, not in the legend:</b> ${missing.map(sym => { const ways = printings(sym, rows.map(e => e.symbol).filter(Boolean)); return `<span style="white-space:nowrap">${esc(sym)} (${polysOf(sym).length}) ${ways.map(w => `<button class="btn" data-add="${esc(w.symbol)}" data-from="${esc(sym)}" style="padding:0 6px; font-size:11px">add ${esc(w.symbol)}${w.ages.length ? ` (${esc(w.ages.join(", "))})` : ""}</button>`).join(" ")}</span>`; }).join(" · ")}
-      <div class="muted">A unit added with its polygons' colour names the map's other polygons of that colour.</div></div>` : ""}
+      <div class="muted">A unit added with its polygons' color names the map's other polygons of that color.</div></div>` : ""}
     ${rows.map(row).join("")}
     ${drops.map(f => `<div class="lrow dropped" data-was="${esc(f.was)}"><span class="lsw none"></span><b>${esc(f.was)}</b><div class="muted">dropped by you</div><span class="acts"><button data-a="back">put back</button></span></div>`).join("")}
     ${rows.length || drops.length ? "" : `<p class="muted">No legend was read from this map. Add its units here.</p>`}`;
@@ -1205,7 +1205,7 @@ function showPlate(at) {
     if (S.lzoom < 8) { S.lzoom *= 2; showPlate([fx, fy]); }
   };
 }
-// the colour round a point of the plate's picture: the median of 7 × 7 pixels, so a letter in the swatch doesn't count
+// the color round a point of the plate's picture: the median of 7 × 7 pixels, so a letter in the swatch doesn't count
 function sampleAt(img, fx, fy) {
   try {
     const k = 3, n = 2 * k + 1, c = document.createElement("canvas"); c.width = c.height = n;
@@ -1241,7 +1241,7 @@ async function saveLegend() {
 // ---------- placing the map by hand ----------
 // pairs of points, each on a plate (page points) and on the base map (NAD83); three or more give the plate's georeference
 const P = {open: false, plate: null, points: [], sel: null, zoom: 1, markers: []};
-const metres = (a, b) => { const lat = (a[1] + b[1]) / 2 * Math.PI / 180; return Math.hypot((a[0] - b[0]) * 111320 * Math.cos(lat), (a[1] - b[1]) * 110540); };
+const meters = (a, b) => { const lat = (a[1] + b[1]) / 2 * Math.PI / 180; return Math.hypot((a[0] - b[0]) * 111320 * Math.cos(lat), (a[1] - b[1]) * 110540); };
 // the affine transformation from page points to longitude and latitude that fits the pairs best (review.placement_face); null if they are in a line
 function affineFit(pairs) {
   const solve = vals => {
@@ -1258,7 +1258,7 @@ function affineFit(pairs) {
   const lon = solve(pairs.map(p => p.lonlat[0])), lat = solve(pairs.map(p => p.lonlat[1]));
   if (!lon || !lat) return null;
   const at = (x, y) => [lon[0] + lon[1] * x + lon[2] * y, lat[0] + lat[1] * x + lat[2] * y];
-  const off = pairs.map(p => metres(at(p.pt[0], p.pt[1]), p.lonlat));
+  const off = pairs.map(p => meters(at(p.pt[0], p.pt[1]), p.lonlat));
   return {at, off, rms: Math.sqrt(off.reduce((a, v) => a + v * v, 0) / off.length)};
 }
 const complete = () => P.points.filter(p => p.pt && p.lonlat);
@@ -1301,10 +1301,10 @@ function showPlacerPlate(at) {
   const w = Math.min(9000, Math.round((box.clientWidth || 600) * P.zoom * (window.devicePixelRatio || 1)));
   box.innerHTML = `<div id="plinner" style="position:relative; width:${P.zoom * 100}%"><img id="plimg" alt="${esc(pl.name)}" style="width:100%; display:block" src="/img/page?id=${S.d.ngmdb_id}&plate=${encodeURIComponent(pl.name)}&w=${w}"><div id="plmarks"></div></div>`;
   const img = $("#plimg"), msg = $("#plpmsg");
-  const centre = () => { if (at) { box.scrollLeft = at[0] * box.scrollWidth - box.clientWidth / 2; box.scrollTop = at[1] * box.scrollHeight - box.clientHeight / 2; } };
-  centre();
+  const center = () => { if (at) { box.scrollLeft = at[0] * box.scrollWidth - box.clientWidth / 2; box.scrollTop = at[1] * box.scrollHeight - box.clientHeight / 2; } };
+  center();
   const stop = ticking(s => { msg.textContent = "loading the plate…" + (s < 2 ? "" : ` ${s} s`); });
-  img.onload = () => { stop(); msg.textContent = ""; centre(); };
+  img.onload = () => { stop(); msg.textContent = ""; center(); };
   img.onerror = () => { stop(); msg.textContent = "the plate could not be drawn"; };
   img.onclick = e => {
     const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;

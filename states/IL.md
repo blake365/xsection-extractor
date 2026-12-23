@@ -8,7 +8,7 @@ Every batch is a first run.
 
 Illinois has 206 maps with sections and only 3 from the USGS, 2 of them with
 a listed plate and not yet in the pipeline. **202 are the state survey's,
-which is where its sections are**: their licences are not checked.
+which is where its sections are**: their licenses are not checked.
 
 **Both were run on 2026-12-22 in one batch. 3 records: 1 fails and 2 have no
 line.** Cost: 12 files, 17 MB, 15 minutes, and 319 vision readings, about $5

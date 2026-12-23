@@ -42,7 +42,7 @@ These hold for every agent, whoever it works for.
    downloads sit behind a bot check on purpose: never automate past it, and
    never send a browser User-Agent. Sheets come from the addresses in
    `sources/sheets.json`.
-2. **Nothing from a sheet with an unverified licence leaves the machine.**
+2. **Nothing from a sheet with an unverified license leaves the machine.**
    State survey sheets (`"licence": "unverified"` in `sources/sheets.json`)
    may be fetched and checked locally to measure the method, but no crop,
    plot, polygon, record or model reply made from one goes into the
@@ -84,7 +84,7 @@ uv run bsgx fetch --id 113783   # a map's sheets, from sources/sheets.json
 uv run bsgx check --id 113783   # find, place and check its sections
 ```
 
-`fetch` also takes the map's NGMDB catalogue entry from
+`fetch` also takes the map's NGMDB catalog entry from
 `sources/inventory.json`, so `inventory` is not needed for a map that has a
 sheet. A check writes each section's record and its QA plot to
 `~/bsg-cross/out/<ngmdb_id>/<sha16>/<label>.json` and `.png`: the extracted
@@ -152,7 +152,7 @@ maintainer rechecks the change on their own records before merging.
   would add, and any lesson, in the description, and the maintainer puts
   them in on merge.
 - **New maps**: an entry in `sources/sheets.json` needs its publisher and
-  licence (USGS: `public domain (USGS)`; anything else `unverified` until
+  license (USGS: `public domain (USGS)`; anything else `unverified` until
   its terms are confirmed). The maintainer adds maps a state at a time
   (`states/`, with a census only the maintainer's machine has), so open an issue before
   adding maps outside that.
@@ -162,4 +162,4 @@ maintainer rechecks the change on their own records before merging.
 The documents and comments say what was done and what it measured, in plain
 words and with numbers, and what is known to be wrong. A comment says why
 the code is as it is, often with the map that made it so. Match the text
-around your change, its spelling included (colour, licence).
+around your change, its spelling included (color, license).

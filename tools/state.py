@@ -107,7 +107,7 @@ def area(st: str) -> None:
                  f"{datetime.date.today().isoformat()}), put into the pipeline's database by `tools/state.py area {st}` "
                  f"from census.db. Not a held-out set: maps are added in the order of census/{st}.csv and worked on "
                  "as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the "
-                 "neighbouring states' maps too, and is not how this area is filled.",
+                 "neighboring states' maps too, and is not how this area is filled.",
     }, indent=2) + "\n")
     print(f"{STATES[st]}: {len(maps)} maps with sections in area '{slug(st)}'; wrote {path.relative_to(REPO_ROOT)}")
 

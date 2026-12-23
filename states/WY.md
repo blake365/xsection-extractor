@@ -38,7 +38,7 @@ placement alone, passed 33 of 206.
 The state cost 1,158 MB of downloads, 196 minutes of checking and 3,928
 vision calls (Blake: the pace is fine for his limits); the decision model
 answered 526 questions. It sorted 241 plates, 125 of them not boxed for
-having no section drawn, and classed 94 drawings: 59 coloured, 18
+having no section drawn, and classed 94 drawings: 59 colored, 18
 patterned (read by texture), 9 plain and 8 form lines. It dropped no frame
 as not a section. No Wrangler refusals.
 
@@ -98,12 +98,12 @@ whose geology does not pass, most with no legend read.
 | SIM-3053 (2008), Upper Cretaceous and Tertiary strata and coal stratigraphy, 1:100,000 | 3 | Nothing found on three born-digital sheets, at the normal size or twice it. |
 | SIM-2835 (2004), Peach Orchard Flat quadrangle, 1:24,000 | 1 | Nothing found: born-digital, an 11-page PDF of which two pages were looked at as plates. |
 | C-141 (1992), Elkol quadrangle, 1:24,000 | 1 | **A passes** (r 0.994, RMSE 37 ft), all named. |
-| I-2280 (1992), Precambrian rocks of the Medicine Bow Mountains, 1:50,000 | 1 | B is placed (r 0.995) and C nearly (170 ft above the ground); both reviews at 36% and 30% named, B with Xmg in Wc's colour. A fails 710 m along. |
-| C-120 (1989), Point of Rocks quadrangle, 1:24,000 | 2 | A is a review (r 0.963, 70 m along): coloured and divided, but no legend read. |
+| I-2280 (1992), Precambrian rocks of the Medicine Bow Mountains, 1:50,000 | 1 | B is placed (r 0.995) and C nearly (170 ft above the ground); both reviews at 36% and 30% named, B with Xmg in Wc's color. A fails 710 m along. |
+| C-120 (1989), Point of Rocks quadrangle, 1:24,000 | 2 | A is a review (r 0.963, 70 m along): colored and divided, but no legend read. |
 | C-121 (1989), Bitter Creek NW quadrangle, 1:24,000 | 2 | A is a review (100 m along, r 0.874 on 463 ft of relief): no legend read. |
 | PP 1460 (1988), Casper Mountain, 1:20,000 | 1 | A has no line on any map face. |
-| C-91 (1985), Maverick Spring quadrangle, 1:24,000 | 1 | A is a review (r 0.964), 64% named, Qal in Kc's colour on a third of it. |
-| OF-85-216 (1985), Logan 30 x 60 minute, 1:100,000 | 3 | C is a **review 17,950 ft above the ground** (r 0.967): its heights about 3.3 times the ground's, feet read as metres by the look of it, on the one line of its length. A constant offset does not fail it. Only C found; two of three plates not boxed. *2026-12-22: the kilometre tick 3 runs into 10,000 ft and was read as 30000; its line is wrong too (`FAILED_SECTIONS.md`).* |
+| C-91 (1985), Maverick Spring quadrangle, 1:24,000 | 1 | A is a review (r 0.964), 64% named, Qal in Kc's color on a third of it. |
+| OF-85-216 (1985), Logan 30 x 60 minute, 1:100,000 | 3 | C is a **review 17,950 ft above the ground** (r 0.967): its heights about 3.3 times the ground's, feet read as meters by the look of it, on the one line of its length. A constant offset does not fail it. Only C found; two of three plates not boxed. *2026-12-22: the kilometer tick 3 runs into 10,000 ft and was read as 30000; its line is wrong too (`FAILED_SECTIONS.md`).* |
 | OF-83-748 (1983), Pine Mountain–Oil Mountain area, 1:31,680 | 4 | A, B and C are placed (r 0.962 to 0.992) and reviews: white line drawings, no legend read. D fails 500 m along. 12 minutes. |
 | PP 1049-D (1983), thorium and rare-earth deposits, southern Bear Lodge Mountains, 1:24,000 | 2 | A and B are placed (r 0.973 and 0.985): A a review for 116 ft above the ground, B for 26% named. C, found on the plate turned, has no line. |
 | OF-81-717 (1981), Seminoe Dam SE quadrangle, 1:24,000 | 3 | A and B have no line on any map face. |
@@ -168,11 +168,11 @@ line, twelve of them Bulletin 804's.
 | I-332 (1961), part of southwestern Wyoming, 1:250,000 | 1 | Nothing found, at the normal size or twice it. |
 | WSP 1490 (1960), Platte County, 1:125,000 | 4 | A fails 16,800 ft above the ground: by the plot, one frame holds two drawings, one above the other, and the heights are read across both. A second A, on another plate, has no line. |
 | Bulletin 1074-F (1959), Miller Hill area, 1:48,000 | 3 | D has no line. |
-| Bulletin 1078 (1959), Buffalo–Lake DeSmet area, 1:48,000 | 18 | **C and F pass**; A, B, D and E are placed (r 0.989 to 0.999) and reviews: A and B at 72% and 73% named, D at 53%, E for Qp in Qls's colour. 17 minutes. |
+| Bulletin 1078 (1959), Buffalo–Lake DeSmet area, 1:48,000 | 18 | **C and F pass**; A, B, D and E are placed (r 0.989 to 0.999) and reviews: A and B at 72% and 73% named, D at 53%, E for Qp in Qls's color. 17 minutes. |
 | WSP 1377 (1957), Goshen County, 1:93,000 | 4 | Nothing found; three of four plates not boxed. |
 | Bulletin 1021-I (1956), Devils Tower National Monument, 1:4,800 | 3 | A fails 520 m along at a scale where the limit is 12 m. |
 | Bulletin 1030-I (1956), uranium deposits in the Red Desert, 1:63,360 | 13 | B twice and C, each on a plate of its own, have no line. |
-| Bulletin 1027-B (1955), Crazy Woman Creek area, 1:48,000 | 6 | **A passes** (r 0.991, 91% named). B and C are placed (r 0.996 and 0.997) and reviews for colours against names on 62% and 42% of them. |
+| Bulletin 1027-B (1955), Crazy Woman Creek area, 1:48,000 | 6 | **A passes** (r 0.991, 91% named). B and C are placed (r 0.996 and 0.997) and reviews for colors against names on 62% and 42% of them. |
 | C-23 (1954), Lake De Smet area, 1:48,000 | 2 | **C passes** (r 0.980, all named). A and B have no line. |
 | Bulletin 804 (1929), Hanna and Carbon basins, 1:62,500 | 10 | **Twelve sections, none with a line**, lettered A to P along the map, all on one plate. |
 
@@ -229,7 +229,7 @@ Roughly in order of the sections each costs.
   line drawings of 50 to 130 km at −800 m, the end of the search, their
   shapes right (batch 6). Its map plate placed by twelve labels at RMS 4
   pt, 6 km from where its face was found.
-- **No legend read**: the coloured coal maps C-120, C-121, OF-80-489 and
+- **No legend read**: the colored coal maps C-120, C-121, OF-80-489 and
   OF-80-52, Bulletin 1121-M, OF-76-794, Bulletin 806-D, and OF-83-748's
   white line drawings, so sections placed well are reviews (batches 1 to
   13).
@@ -239,7 +239,7 @@ Roughly in order of the sections each costs.
   14).
 - **Heights read wrong, and a review all the same**: OF-85-216 C 17,950 ft
   above the ground (heights about 3.3 times the ground's, feet read as
-  metres by the look of it), PP 495-D M 12,100 ft above, Folio 91 S2
+  meters by the look of it), PP 495-D M 12,100 ft above, Folio 91 S2
   4,630 ft under (batches 2, 6 and 15). A constant offset alone does not
   fail a section; at this size it should. *Again* (Oregon's folio strips).
   **Fixed 2026-12-14** (PLAN.md): an offset larger than the ground's

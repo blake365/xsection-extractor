@@ -8,7 +8,7 @@ Every batch is a first run.
 
 Wisconsin has 63 maps with sections, 15 from the USGS; 10 of those have a
 listed plate, are the newest edition of their quadrangle and were not yet
-in the pipeline. The rest are the state survey's, their licences not
+in the pipeline. The rest are the state survey's, their licenses not
 checked.
 
 **All 10 were run on 2026-12-21 in two batches. 20 records: 1 passes, 10
@@ -32,13 +32,13 @@ ground with 90 to 330 ft of relief, drawn at 24 to 104 times their height.
 - **WSP 1796** (1965, Portage County, 1:62,500): two reviews, A (r 0.90) and
   B (r 0.81), 98% named, 430 and 570 m along.
 - **PP 513** (1966, Menominee iron district, 1:24,000): four sections in
-  colour under two maps. B a review (r 0.835, RMSE 15 ft). A on plate 1 and A
+  color under two maps. B a review (r 0.835, RMSE 15 ft). A on plate 1 and A
   and C on plate 2 fail at r 0.46 to 0.77: the unit symbols printed over the
   ground are taken into it, as blocks up to 500 ft high. 46 to 49% of them
   is named; most of the rest is the blue Michigamme slate (pꞒm), which with
   the Sturgeon quartzite (pꞒs) is missing from the legend read (16 units).
 - **WSP 1421** (1957, Outagamie County, 1:86,500): four sections of wells
-  joined by lines, no colour. B and D reviews at r 0.5, 730 and 790 m along;
+  joined by lines, no color. B and D reviews at r 0.5, 730 and 790 m along;
   A and C fail, C on its frame's base.
 - **WSP 1779-U** (1965, Dane County, 1:250,000): two sections named by
   places (Blue Mounds to London, Brooklyn to near De Forest), with no

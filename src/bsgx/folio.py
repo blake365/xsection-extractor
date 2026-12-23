@@ -710,7 +710,7 @@ def strip_place(s: dict, x: float, y: float) -> tuple[float, float] | None:
 
 
 def strip_ground(s: dict, scale: int, length_m: float):
-    """A function from a place on the page to (metres along the strip's line,
+    """A function from a place on the page to (meters along the strip's line,
     feet above sea level) as `strip_regions` has them, before any reviewer's
     height correction; None off the strip."""
     p0 = np.array(s["trace_pt"][0], dtype=float)
@@ -727,9 +727,9 @@ def strip_ground(s: dict, scale: int, length_m: float):
 
 def strip_regions(page: pymupdf.Page, s: dict, profile_t, profile_ft, scale: int, length_m: float,
                   dpi: int = 200) -> tuple[list[dict], dict]:
-    """Unit regions of a folio strip, as polygons in (metres along the line, feet
+    """Unit regions of a folio strip, as polygons in (meters along the line, feet
     above sea level). The body is everything between the land surface (the
-    strip's own profile) and sea level. Paper-coloured regions are where the
+    strip's own profile) and sea level. Paper-colored regions are where the
     section was left blank, not a unit, and are dropped."""
     from .regions import _lab, segment_image_colour
 
@@ -750,7 +750,7 @@ def strip_regions(page: pymupdf.Page, s: dict, profile_t, profile_ft, scale: int
     # Folio units come in close tints of one family (pale and darker pinks for
     # two granites, tan gneiss); the scans' default merge of ΔE 12 chains them
     # into one region.
-    # Still the colour-first method. Line-first (regions.segment_image) takes
+    # Still the color-first method. Line-first (regions.segment_image) takes
     # its shapes from drawn lines, and a strip is hatching and stipple from
     # end to end: tried on the 46 strips it left their named area where it
     # was and cut them into half as many pieces again (VECTORIZING.md).
@@ -763,8 +763,8 @@ def strip_regions(page: pymupdf.Page, s: dict, profile_t, profile_ft, scale: int
     linework = (lum < np.percentile(lum[body], 95) - 110) & (sat < 90) if body.any() else lum < 0
 
     def colour_under(d_m: float) -> np.ndarray | None:
-        """Colour of the rock just under the land surface at d_m, linework
-        excluded as in the regions' own colours; None where it is mostly
+        """Color of the rock just under the land surface at d_m, linework
+        excluded as in the regions' own colors; None where it is mostly
         linework (a dike or band drawn as a dark line)."""
         c = int(round(d_m / m_per_px))
         half, top, depth = int(0.02 * dpi), int(0.015 * dpi), int(0.06 * dpi)
@@ -991,7 +991,7 @@ def set_ruled_datum(strips: list[dict], datum_ft: float, scale: int) -> None:
         s["profile_ft"] = [datum_ft + h * scale / 12.0 for h in s.pop("heights_in")]
 
 
-BLANK_DELTA_E = 8.0          # a strip region this close to the paper colour is blank paper
+BLANK_DELTA_E = 8.0          # a strip region this close to the paper color is blank paper
 STRIP_MERGE_DELTA_E = 8.0
 
 
@@ -1010,9 +1010,9 @@ def assign_labels(regions: list[dict], labels: list[tuple[float, float, str]], d
     below it within `drop_ft`.
 
     Thin units (dikes, narrow bands drawn dark) are too small to be regions and
-    merge into their neighbours; a label standing over one would name the wrong
+    merge into their neighbors; a label standing over one would name the wrong
     region. So a label counts only if the rock right under it has the region's
-    colour, and a region with several symbols takes the best colour match."""
+    color, and a region with several symbols takes the best color match."""
     from shapely.geometry import LineString, Point
 
     from .regions import _lab
@@ -1039,7 +1039,7 @@ def assign_labels(regions: list[dict], labels: list[tuple[float, float, str]], d
             if de > LABEL_DELTA_E:
                 continue
         hits[idx].append((sym, de))
-    # A region that collects several symbols takes the one whose labelled rock
+    # A region that collects several symbols takes the one whose labeled rock
     # looks most like it: the drafters label every thin band where it reaches
     # the surface, so the region's own unit is often outvoted.
     out = []
@@ -1060,8 +1060,8 @@ LABEL_DELTA_E = 20.0
 
 def strip_units(page: pymupdf.Page, s: dict, scale: int, length_m: float, known: set[str], canon) -> dict:
     """Regions of a folio strip and the unit each one is, from the strip's labels
-    (read by a vision model; see vision.py) and, failing a label, a labelled
-    region of the same colour."""
+    (read by a vision model; see vision.py) and, failing a label, a labeled
+    region of the same color."""
     from . import vision
     from .regions import borrow_labels
 

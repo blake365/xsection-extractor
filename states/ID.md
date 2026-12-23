@@ -74,7 +74,7 @@ counted (ten of twelve).
 | OF-96-537 (1996), part of May Mountain, 1:24,000 | 1 | **A passes** (r 0.999, RMSE 40 ft) on a line laid by its length: the one time in two states that was right. |
 | I-1819 (1992), Challis 1 x 2 degree, 1:250,000 | 1 | Nothing found, at either size. |
 | OF-92-280 (1992), Blizzard Mountain North, 1:24,000 | 1 | **A passes** (r 0.994). |
-| I-1882 (1991), Bayhorse area, 1:62,500 | 1 | C is a review (r 0.968). A, B and D fail (r −0.12 to 0.51); E has no line. A 58 x 42 in colour scan. |
+| I-1882 (1991), Bayhorse area, 1:62,500 | 1 | C is a review (r 0.968). A, B and D fail (r −0.12 to 0.51); E has no line. A 58 x 42 in color scan. |
 | I-1947-A to E (1990 to 1991), north wall of the Snake River canyon, 1:24,000 | 5 | Strip maps with profiles along the canyon wall. Of some fifteen drawings found, eleven had no letter read and were dropped without a record; the four with a letter have no line. Nothing placed on five maps. |
 | OF-89-142 (1989), Mackay 4 (Grouse) NW, 1:24,000 | 1 | A has no line. |
 | OF-89-431 (1989), Mackay 4 (Grouse) SE, 1:24,000 | 1 | **A passes** (r 0.990). A line drawing: three polygons. |

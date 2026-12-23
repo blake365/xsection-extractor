@@ -305,7 +305,7 @@ SURFACE_PROMPT = (
 def surface_words(page: pymupdf.Page, frame: pymupdf.Rect) -> list[tuple]:
     """Where SURFACE is printed on a drawing, as a vision model reads it: a
     box round each in page points. OCR reads one of two or three on a scan,
-    set on a slope over dark colour."""
+    set on a slope over dark color."""
     if not vision.available():
         return []
     k = SURFACE_DPI / 72.0
@@ -382,7 +382,7 @@ def _tiles(page: pymupdf.Page) -> list[pymupdf.Rect]:
 def graticule_words(page: pymupdf.Page) -> list[tuple]:
     """Lat/lon labels on a scanned plate read by a vision model, as word
     tuples (x0, y0, x1, y1, text) in page points with a nominal box around the
-    model's centre. For corner labels too small or faint for Tesseract (Bat
+    model's center. For corner labels too small or faint for Tesseract (Bat
     Cave's, whose page scale then came out 0.36 instead of 0.50). Replies are
     cached on disk by image."""
     if not vision.available():
@@ -404,9 +404,9 @@ def graticule_words(page: pymupdf.Page) -> list[tuple]:
 
 
 def thin_linework(img: np.ndarray, dpi: int, thick: bool = True) -> tuple[np.ndarray, np.ndarray | None]:
-    """Thin dark lines by local contrast: darker than their neighbourhood's
-    median by 30 grey levels and unsaturated (brown contours and red lines drop
-    out). Section lines on scanned quads are thin grey lines that an absolute
+    """Thin dark lines by local contrast: darker than their neighborhood's
+    median by 30 gray levels and unsaturated (brown contours and red lines drop
+    out). Section lines on scanned quads are thin gray lines that an absolute
     darkness cut (made for faults) misses entirely."""
     import cv2
     from scipy import ndimage
@@ -884,7 +884,7 @@ def bent_trace(page: pymupdf.Page, a: tuple, legs_pt: list[float], b: tuple | No
     where the drawing puts it), and the best is fitted leg by leg to its
     ink at full resolution (`straight_between`), its bends where the fitted
     legs meet. With both letters it is searched from each end. Bulletin
-    1181-B's lines bend two to six times through dense colour; the
+    1181-B's lines bend two to six times through dense color; the
     pipeline's other tracers, which follow ink from a letter, left them
     within an inch of it."""
     from scipy import ndimage
@@ -1037,7 +1037,7 @@ def _without_spurs(page: pymupdf.Page, pts: list) -> list:
 
     A section line bends by tens of degrees. A corner over 90° is a doubling
     back and goes. A corner over 45° goes if the line is drawn straight
-    between its neighbours (ink on 80% of the chord): then the corner was a
+    between its neighbors (ink on 80% of the chord): then the corner was a
     detour, where at a real bend the chord crosses open map."""
     pts = [list(p) for p in pts]
     kept: set[tuple] = set()
@@ -1071,7 +1071,7 @@ def _short_of_letters(pts: list, a: tuple, b: tuple) -> list:
     letters. The ink is followed 0.3 in beyond each letter in case the line
     drifts, and a letter set in line with the line is ink too: Bulletin
     1181-L's A-A′ ran through its A′ and on along a contact, 0.3 in too far
-    on a line 1.75 in long. An end stops at the letter's centre, or 0.06 in
+    on a line 1.75 in long. An end stops at the letter's center, or 0.06 in
     (half a letter) before it when the letter lies on the line."""
     p0, p1 = np.asarray(pts[0], dtype=float), np.asarray(pts[1], dtype=float)
     d = p1 - p0
@@ -1102,7 +1102,7 @@ def _to_section_length(pts: list, a: tuple, b: tuple, length_pt: float) -> tuple
     The letters stand just past the line's ends. An end over 0.4 in short of
     its letter (measured along the line) wasn't followed that far: I-2201's
     A-A′ starts at the neatline over solid orange, where a thin black line
-    reads as coloured, and was picked up 1.3 in on. The shortfall against the
+    reads as colored, and was picked up 1.3 in on. The shortfall against the
     section's own length is added at such ends, in proportion to how far short
     each is, and never past the letter."""
     p0, p1 = np.asarray(pts[0], dtype=float), np.asarray(pts[1], dtype=float)
@@ -1171,7 +1171,7 @@ def own_letters(labs: list[dict], frame: pymupdf.Rect, extent: tuple[float, floa
     its primed partner the most of its width apart from end to end (either
     way round: a drawing can run from A′ to A): the record's own letter's
     pair where it is there, else the pair nearest the drawing's ends. A
-    letter taken from the axes or a neighbour is wrong this way (PP 292's
+    letter taken from the axes or a neighbor is wrong this way (PP 292's
     "A" reads B and B′ at its ends, Bulletin 1141-P's "D" A and A′), and two
     drawings framed as one read X, X′, Y, Y′ (WSP 1697's D). Along a chain
     (X, X′, X″, read as one letter primed twice) the first X′ is the end
@@ -1254,7 +1254,7 @@ def pair_boxes(page: pymupdf.Page, key: str, boxes: list[dict]) -> list[dict]:
                 ra, rb = pymupdf.Rect(a["rect"]), pymupdf.Rect(b["rect"])
                 rows = min(ra.y1, rb.y1) - max(ra.y0, rb.y0) >= 0.5 * min(ra.height, rb.height)
                 # two boxes of one drawing overlap (804's A and B by 1,300 pt of
-                # 2,000); neighbouring sections on a row only come near
+                # 2,000); neighboring sections on a row only come near
                 meet = min(ra.x1, rb.x1) - max(ra.x0, rb.x0) > 0.25 * min(ra.width, rb.width)
                 lo, hi = sorted([a.get("letter"), b.get("letter")], key=lambda v: v or "")
                 if rows and meet and nxt(lo, hi):
@@ -1463,7 +1463,7 @@ def vision_trace(page: pymupdf.Page, key: str, letter: str, expected_len_pt: flo
                     ev["extended_in"] = grown
             return with_ratio((pts, ev))
         # No line could be followed between them: a thin line over dense
-        # colour is covered for a quarter of its length (PP 413: four
+        # color is covered for a quarter of its length (PP 413: four
         # sections, each pair of letters within 3% of its section's length).
         # The letters are the ends, and the 3DEP check judges the result.
         u, p = pairs[close[0][1]]
@@ -1764,7 +1764,7 @@ def close_letter_line(page: pymupdf.Page, key: str, letter: str, partner: str | 
         if grown:
             ev["extended_in"] = grown
     else:
-        # a hairline over dense colour, not followed: the letters are its ends
+        # a hairline over dense color, not followed: the letters are its ends
         pts, ev["letters_only"] = [list(a), list(b)], True
     ev["length_vs_section"] = round(math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) / length_pt, 3)
     return pts, ev

@@ -48,7 +48,7 @@ class Line:
         self.length_pt, self.share = float(d[-1]), d / d[-1]
 
     def at(self, share, m_per_pt: float, turn: float, about) -> np.ndarray:
-        """Metres east and south of `about`'s place, at shares of the line."""
+        """Meters east and south of `about`'s place, at shares of the line."""
         q = np.c_[np.interp(share, self.share, self.page[:, 0]), np.interp(share, self.share, self.page[:, 1])]
         q = (q - about) * m_per_pt
         co, si = math.cos(math.radians(turn)), math.sin(math.radians(turn))
@@ -67,7 +67,7 @@ def places(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_pe
            turns=TURNS) -> list[dict]:
     """The best places of a page on a grid of heights (feet), best first and
     apart: {"nse", the mean over the lines of the share of each drawn
-    surface's variance the ground there explains; "x", "y", metres of the
+    surface's variance the ground there explains; "x", "y", meters of the
     lines' middle (`about`) east and south of the grid's corner; "turn"}."""
     rows, cols = z.shape
     level = float(np.nanmean(z))
@@ -160,7 +160,7 @@ def fitted(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_pe
     got = each(best)
     out = place | {"x": place["x"] + best[0] * step, "y": place["y"] + best[1] * step, "turn": place["turn"] + best[2] * turn_step,
                    "stretch": 1 + 0.01 * float(best[3]), "each": got, "nse": float(np.mean(np.clip(got, 0, 1)))}
-    # where its first line starts and ends, metres east and south of the grid's corner
+    # where its first line starts and ends, meters east and south of the grid's corner
     out["ends"] = lines[0].at(np.array([0.0, 1.0]), m_per_pt * out["stretch"], out["turn"], out["about"]) + (out["x"], out["y"])
     return out
 

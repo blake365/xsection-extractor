@@ -4,7 +4,7 @@ The top edge of a cross section is the land surface along its line. Sampling
 USGS 3DEP along the georeferenced trace and comparing profiles checks the trace
 placement and both scales at once, with no person involved.
 
-Hand-drafted profiles sit a millimetre or two off along the line, and on a canyon
+Hand-drafted profiles sit a millimeter or two off along the line, and on a canyon
 wall that turns into hundreds of feet of vertical error. So the verdict allows a
 small along-line offset and judges the fit at the best one; the raw numbers are
 kept in the record too. Thresholds are provisional until the Glenwood pilot has
@@ -71,7 +71,7 @@ from .section import (FT_PER_M, _overlap, add_located, axis_from_dict, find_sect
 from .sources import colour_managed, sheet_files, text_files  # noqa: E402
 from .maptext import text_legend  # noqa: E402
 
-# Tolerances are in millimetres on the map, so they scale with the map: a
+# Tolerances are in millimeters on the map, so they scale with the map: a
 # 2.5 mm drafting offset is 60 m at 1:24,000 and 312 m at 1:125,000.
 PASS_MIN_CORR = 0.97           # at the best along-line offset; 0.9 for 1:100k and smaller
 PASS_MIN_CORR_SMALL_SCALE = 0.90
@@ -88,7 +88,7 @@ REVIEW_MAX_BIAS_RELIEF = 1.0   # a constant offset larger than the ground's own 
 MIN_VERTICAL_EXAGGERATION = 0.6  # read flatter than this, a section's heights are misread: none is drawn
                                # squashed (OF-85-216 C at 0.5, 17,950 ft above the ground; PP 495-D M at
                                # 0.31); 9 of 759 placed records read so, 7 of them fails already
-METRES_AS_FEET_VE = (3.1, 3.45)  # a section drawn true with its scale in metres, read in feet, reads 3.28
+METRES_AS_FEET_VE = (3.1, 3.45)  # a section drawn true with its scale in meters, read in feet, reads 3.28
                                # times exaggerated: 13 of 1,561 placed records read 3.19 to 3.35 and sat
                                # 2,500 to 5,300 ft under the ground; 3 drawn so in feet (3.18 to 3.34) fit it
 LEVEL_SHARE = 0.4              # a surface with less of the ground's rise and fall than this is not its surface, or its
@@ -547,7 +547,7 @@ def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = N
     files = sheet_files(conn, ngmdb_id)
     unmanaged = not colour_managed(ngmdb_id)
     if unmanaged:
-        log("its sheets are drawn without colour management (sources/sheets.json)")
+        log("its sheets are drawn without color management (sources/sheets.json)")
     for pdf, sha, member in files:
         doc = plate_mod.open_sheet(pdf)
         for pno in plate_mod.plate_pages(doc):
@@ -950,7 +950,7 @@ def _place_plate(tpl: Plate, tpts: list, mid: list, bounds: dict, scale: int, ex
     face_bounds = bounds
     face = _face(tpl, bounds, scale, exclude, inside=[mid])
     if not face and tpl.graticule:
-        # The face at the size its labelled extremes give (I-2088's
+        # The face at the size its labeled extremes give (I-2088's
         # bounds are the publication's, a third larger than its map).
         face_bounds = tpl.graticule["bounds"]
         face = _face(tpl, face_bounds, scale, exclude, inside=[mid])
@@ -986,12 +986,12 @@ def _place_plate(tpl: Plate, tpts: list, mid: list, bounds: dict, scale: int, ex
         log(f"  {tpl.name}: corners from graticule labels on the {', '.join(grat['graticule']['edges_fitted'])} "
             f"edge(s); up to {moved * 60:.1f}′ from the bounds")
     elif face and face_bounds is not bounds:
-        # no edge with two labels: the labelled extremes are the corners
+        # no edge with two labels: the labeled extremes are the corners
         face["corners_lonlat"] = {
             "tl": [face_bounds["west"], face_bounds["north"]], "tr": [face_bounds["east"], face_bounds["north"]],
             "br": [face_bounds["east"], face_bounds["south"]], "bl": [face_bounds["west"], face_bounds["south"]]}
     if face and not grat:
-        # Labelled outline corners (a park's stepped boundary): if they
+        # Labeled outline corners (a park's stepped boundary): if they
         # disagree with the face by over 0.1 in, they georeference it.
         cp = graticule_points(tpl.page, tpl.words, bounds, scale)
         if cp:
@@ -1007,7 +1007,7 @@ def _place_plate(tpl: Plate, tpts: list, mid: list, bounds: dict, scale: int, ex
                 face["corners_lonlat"] = {c: aff(*face["corners_pt"][c])
                                                 for c in ("tl", "tr", "br", "bl")}
                 face["graticule_points"] = cp
-                log(f"  {tpl.name}: georeferenced from {len(used)} labelled outline corners "
+                log(f"  {tpl.name}: georeferenced from {len(used)} labeled outline corners "
                     f"(RMS {cp['rms_pt']} pt); the face put them up to {off_m:.0f} m off")
     # The plate's latitude and longitude labels, wherever they are
     # printed, against the face: its own words' labels always; on a
@@ -1015,7 +1015,7 @@ def _place_plate(tpl: Plate, tpts: list, mid: list, bounds: dict, scale: int, ex
     # model reads too. They georeference the plate where there is no
     # face, and in place of a face of the wrong size if their fit is
     # nearer the map's scale than the face is. A neatline face of the
-    # right size is better than they are (label centres are 2-3 pt
+    # right size is better than they are (label centers are 2-3 pt
     # from their ticks): in its place they cost Map 180 three passes.
     size_err = _edge_scale_error(face, face_bounds, scale) if face else None
     # A face that is only where the page's content ends, of the
@@ -1086,7 +1086,7 @@ def _by_coordinates(pl: Plate, face: dict | None, line: list, bounds: dict, scal
             fit = coords.fit(obs, bounds, scale, printed, pl.scale, mid)
             lon, lat = coords.support(face, obs, bounds, scale) if face else (0.0, 0.0)
     if not fit and lon + lat < 1:
-        # The catalogue's bounds can be another map's: map 20751's are two
+        # The catalog's bounds can be another map's: map 20751's are two
         # degrees south of it. Labels a degree or more outside them are taken where
         # enough of them agree (`coords._trusted`).
         far = coords.readings(pl.words, bounds, seen, anywhere=True)
@@ -1175,7 +1175,7 @@ WEAK_LINES = {"line_length": "the one straight line of its length on the map",
               "clef_line": "the straight line of its length the decision model took for its line",
               "one_letter": "a line of its length from the one letter of it read",
               "bent_letter": "a line bent at its drawing's bend marks from one letter read"}
-GROUND_PAST_M = 3000.0      # the least past the catalogue's bounds that a sheet is looked for by the ground (_by_the_ground)
+GROUND_PAST_M = 3000.0      # the least past the catalog's bounds that a sheet is looked for by the ground (_by_the_ground)
 GROUND_ALONE_MM = 10.0      # on the map: one section moves a sheet no less than this from where its face puts it,
 GROUND_MOVED_MM = 2.0       # ... and several no less than this
 GROUND_WORSE = 1.25         # a section that fits where the sheet lies now may be this much further off where the others put it
@@ -1298,9 +1298,9 @@ def _lettered_surface(pl: "Plate", s: dict, ask: bool, log) -> dict | None:
     """A section with its land surface along the line lettered SURFACE, where
     its drawing has one below the surface read; else None.
 
-    Maps of folded rock colour it above the ground too, as it was before it
-    wore away, and draw the ground as a thin line through the colour. The
-    surface read is then the top of the colour, thousands of feet up: 28 of
+    Maps of folded rock color it above the ground too, as it was before it
+    wore away, and draw the ground as a thin line through the color. The
+    surface read is then the top of the color, thousands of feet up: 28 of
     the 34 placed sections of ten maps of New England and New Jersey failed
     for it (2026-12-22). The word marks the line (`raster.lettered_line`).
     With `ask`, or where OCR reads the word at all, the vision model says
@@ -1340,10 +1340,10 @@ def _lettered_surface(pl: "Plate", s: dict, ask: bool, log) -> dict | None:
         base = s.get("base_y_pt", s["axis"]["y_bottom"])
         ends = colour_ends_below(pl.page, surface)
         if ends and ends > base + 0.1 * IN:
-            log(f"  {s.get('label')}: its colour goes on {(ends - base) / IN:.1f} in under the lowest height read; read to there")
+            log(f"  {s.get('label')}: its color goes on {(ends - base) / IN:.1f} in under the lowest height read; read to there")
             new |= {"base_y_pt": ends, "frame_pt": [frame.x0, frame.y0, frame.x1, max(frame.y1, ends + 0.1 * IN)]}
     log(f"  {s.get('label')}: its land surface is the line lettered SURFACE ({len(boxes)} time(s), {on:.2f} on ink), "
-        f"{float(np.median(under)) / IN:.1f} in below the top of its colour")
+        f"{float(np.median(under)) / IN:.1f} in below the top of its color")
     return new
 
 
@@ -1562,7 +1562,7 @@ def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], face: dict | 
             continue
         ln.of = o
         ax, (x0, x1) = axis_from_dict(s["axis"]), s["extent_x_pt"]
-        # metres on the ground to a point of the plate if the drawing is true; and if it is at the plate's scale
+        # meters on the ground to a point of the plate if the drawing is true; and if it is at the plate's scale
         ln.true, ln.same = abs(ax.ft_per_pt) / FT_PER_M * (x1 - x0) / ln.whole_pt, (x1 - x0) / ln.whole_pt
         lines.append(ln)
     if not lines:
@@ -1664,7 +1664,7 @@ def _line_by_the_ground(c: httpx.Client, tpl: Plate, face: dict, epsg: int, boun
     lon, lat, _ = to_nad83(*to_ll(at[:, 0], at[:, 1]), epsg)
     south, north, k = float(lat.min()), float(lat.max()), dem.M_PER_DEG * math.cos(math.radians(float(lat.min() + lat.max()) / 2))
     west, east = float(lon.min()), float(lon.max())
-    # metres east and south of the corner, from page points
+    # meters east and south of the corner, from page points
     fit = np.linalg.lstsq(np.c_[np.ones(len(at)), at], np.c_[(lon - west) * k, (north - lat) * dem.M_PER_DEG], rcond=None)[0]
     m_per_pt = math.sqrt(abs(np.linalg.det(fit[1:])))
     x0, x1 = s["extent_x_pt"]
@@ -1982,10 +1982,10 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
         su["attribution"], spread = review.spread_names([r.get("rgb") for r in su["regions"]],
                                                         su["attribution"], exact=False)
         if spread:
-            log(f"  {label}: {spread} more polygon(s) named by the colour of one a reviewer named")
+            log(f"  {label}: {spread} more polygon(s) named by the color of one a reviewer named")
     read_ft = list(s["profile_ft"])
     if (vs, shift) != (1.0, 0.0):
-        # the strip's regions are in (metres along, feet): lift them with its surface
+        # the strip's regions are in (meters along, feet): lift them with its surface
         for r in su["regions"]:
             r["geom"] = shapely_translate(shapely_scale(r["geom"], 1.0, vs, origin=(0, 0)), 0.0, shift)
         s["profile_ft"] = (np.array(s["profile_ft"]) * vs + shift).tolist()
@@ -1998,7 +1998,7 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
             f"(clearness {map_match['clearness']:.2f})")
     name_check = namecheck.check(polygons, legend)
     _log_name_check(log, label, name_check)
-    # GeMS lines in isotropic metres; strips carry no stroke data, so shared
+    # GeMS lines in isotropic meters; strips carry no stroke data, so shared
     # edges can't be told apart as contacts or faults.
     ft = 0.3048
     polys_m = [shapely_scale(r["geom"], 1.0, ft, origin=(0, 0)) for r in su["regions"]]
@@ -2089,7 +2089,7 @@ def _log_name_check(log, label: str, nc: dict | None) -> None:
         return
     said = []
     if nc.get("contradicted_share"):
-        said.append(f"{100 * nc['contradicted_share']:.0f}% of its named area is in another unit's legend colour")
+        said.append(f"{100 * nc['contradicted_share']:.0f}% of its named area is in another unit's legend color")
     mp = nc.get("map")
     if mp and mp.get("spoken"):
         said.append(f"the map speaks for {100 * mp['spoken']:.0f}% of its named surface and agrees on "
@@ -2158,7 +2158,7 @@ def _reviewer_names(log, label: str, names: list[dict], geoms: list, attribution
 
 
 def _polygon_records(fills: list, attribution: list, to_m_ft) -> list[dict]:
-    """Polygon records, exterior in (metres along the line, feet); `to_m_ft`
+    """Polygon records, exterior in (meters along the line, feet); `to_m_ft`
     maps the fills' coordinate arrays to those."""
     out = []
     for (geom, rgb), a in zip(fills, attribution):
@@ -2186,7 +2186,7 @@ def _named_and_undivided(regs: list[dict], attribution: list, legend: list[dict]
 
 
 def _line_records(lines: list[dict], to_m_ft) -> list[dict]:
-    """GeMS line records, coordinates in (metres along the line, feet)."""
+    """GeMS line records, coordinates in (meters along the line, feet)."""
     out = []
     for ln in lines:
         g = ln["geom"].simplify(0.3, preserve_topology=False) if ln["geom"].length > 1 else ln["geom"]
@@ -2345,7 +2345,7 @@ def _folio_legend(plates: list, bounds: dict, scale: int, log) -> tuple[list[dic
             has_faults = has_faults or bool(vision.legend_has_faults(col))
     log(f"folio legend: {len(entries)} unit(s)" + (f" via vision ({vision.READER})"
                                                    if entries else "") +
-        f", {sum(1 for e in entries.values() if e.get('fill'))} with swatch colours")
+        f", {sum(1 for e in entries.values() if e.get('fill'))} with swatch colors")
     for e in entries.values():
         if e.get("symbol_first_read"):
             log(f"  {e['name']}: symbol {e['symbol_first_read']} re-read as {e['symbol']}")
@@ -2367,7 +2367,7 @@ def _own_letters(pl: "Plate", secs: list[dict], log) -> list[dict]:
     Three things are read off them before the section's line is looked for
     (the 2026-12-15 eye pass found 156 of 176 unplaced lines printed, 35 of
     them missed for these): its letter, where the one it had came from its
-    scales or a neighbour (PP 292's "A" is B–B′, its plate-2 "E" A–A′); the
+    scales or a neighbor (PP 292's "A" is B–B′, its plate-2 "E" A–A′); the
     second letter of a pair-lettered drawing (Bulletin 803's F to G); and
     how much of what was read is the drawing. A frame can hold two drawings
     (WSP 1697's D: C, C′, D, D′ along it) or one that runs on past the end
@@ -2474,7 +2474,7 @@ def _named_in_words(pl: "Plate", sec: dict, regs: list[dict], attribution: list,
                     letter: str, log) -> tuple[list[dict], list, list[dict]]:
     """A scanned section's regions, names and legend, with the rock that is
     named on the drawing in words and by no symbol named by them ("Jurassic
-    rocks, undivided" on the uncoloured sheet under I-2108 C's beds). Asked of
+    rocks, undivided" on the uncolored sheet under I-2108 C's beds). Asked of
     a vision model only where OCR reads such a word in a region without a
     name; Tesseract gives a name's lines in any order. A symbol printed with a
     name ("Cretaceous Dakota Sandstone (Kd)") that the legend lacks is a unit
@@ -2708,7 +2708,7 @@ def _map_legend(plates: list, found: list, cache: dict) -> list[dict]:
                 elif (prev["fill"] is None and e["fill"] is not None) or \
                         (bool(prev["fill"] is None) == bool(e["fill"] is None)
                          and len(e["description"] or "") > len(prev["description"] or "")):
-                    # the entry with a swatch colour; between two alike, the fuller description
+                    # the entry with a swatch color; between two alike, the fuller description
                     merged[e["symbol"]] = e
         if not merged and cache.get("texts"):
             # no plate has a legend: the units are described in the map's text
@@ -2815,7 +2815,7 @@ def _headed_legend(plates: list, log) -> list[dict]:
             else:
                 got = _explanation_columns(p, rect, done)
             if sum(e.get("fill") is not None for e in got) >= 3 and all(geology._paper(e["fill"]) for e in got if e.get("fill")):
-                # a plate printed without colours says nothing of the unit's colour on another (Bulletin 1151's plate 5)
+                # a plate printed without colors says nothing of the unit's color on another (Bulletin 1151's plate 5)
                 got = [e | {"fill": None} for e in got]
             for e in got:
                 e = e | {"symbol": pennsylvanian(e["symbol"], e.get("age"))}
@@ -2937,7 +2937,7 @@ def _dmu_columns(p, head) -> list[dict]:
     model as a page of a map's text is (`vision.dmu_entries`), until the
     page's edge or a column with no unit. OF-85-277's runs on over two more
     columns after its heading, and the first alone gave its 14 Quaternary
-    units, not the Tertiary ones its sections are labelled with."""
+    units, not the Tertiary ones its sections are labeled with."""
     from . import vision
 
     out: list[dict] = []
@@ -3603,7 +3603,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             mid = list(LineString(tpts).interpolate(0.5, normalized=True).coords[0])
             if faces.get(key) and faces[key].get("method") == "graticule_fit" and not _holds_line(faces[key], mid):
                 # The plate's label fit was made for another section's line, on
-                # another of its maps (PP 478's plates 3 and 5 carry two, labelled
+                # another of its maps (PP 478's plates 3 and 5 carry two, labeled
                 # alike): this line gets a fit of its own.
                 key = (id(tpl), round(mid[0]), round(mid[1]))
             elif key in faces and faces[key] is None and not placed:
@@ -3813,17 +3813,17 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 try_elsewhere(pl, s, tpl, tmethod, tscore, barred)
                 yield from untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
                 continue
-        # Its scale in metres, read in feet. The unit is set sideways along
+        # Its scale in meters, read in feet. The unit is set sideways along
         # the axis (OF-84-494's "Meters"), beside the top value on one of two
         # scales side by side ("3000 m", OF-79-1656), elsewhere on the sheet,
         # or not at all (OF-82-1030's ticks at 305 and 1525, round feet in
-        # metres). Drawn true, such a section reads 3.28 times exaggerated and
-        # its heights fail; read in metres it is kept where the ground fits it
+        # meters). Drawn true, such a section reads 3.28 times exaggerated and
+        # its heights fail; read in meters it is kept where the ground fits it
         # clearly better, under half the error, as a folio strip's other
         # readings are. A reviewer's factor on the heights stands instead.
         # A scale a vision model read (section._vision_end_axes) can have its
         # unit wrong either way: OF-99-533-B's 4 to −4 is thousands of feet,
-        # read as kilometres, and sat 9,000 ft high. Its other unit is tried
+        # read as kilometers, and sat 9,000 ft high. Its other unit is tried
         # where its heights are misread, under the same rule.
         in_metres = None
         other_unit = None
@@ -3833,7 +3833,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             elif s.get("scale_read") == "vision":
                 other_unit = "ft" if ax.unit == "m" else "m"
         # And a section drawn exaggerated, by its number: SIM-3181's three read
-        # 16.4 times in feet, 5.0 in metres, and PP 495-D's M 0.31 in metres,
+        # 16.4 times in feet, 5.0 in meters, and PP 495-D's M 0.31 in meters,
         # 1.02 in feet. The ground must then be all but settled by it.
         nearer = 0.5
         if not other_unit and lift == (1.0, 0.0) and status != "qa_pass":
@@ -3874,7 +3874,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             status = verdict(metrics, m["scale"])
         if status == "qa_fail" and not s.get("surface_line") and not s.get("_surface_asked") and \
                 metrics["bias_at_best_offset_ft"] > 0 and not placed:
-            # Above the ground: is the ground a line through its colour?
+            # Above the ground: is the ground a line through its color?
             s["_surface_asked"] = True
             lettered = _lettered_surface(pl, s, True, log)
             if lettered:
@@ -4039,7 +4039,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         return (x - sx0) / (sx1 - sx0) * length_m / 1000.0, e * lift[0] + lift[1]
 
     fills = s.pop("_fills")
-    vector_fills = bool(fills)     # the publisher's own colours, exact
+    vector_fills = bool(fills)     # the publisher's own colors, exact
     # A reviewer's lines (review.py): cuts and deletes change the polygons before they are named.
     shape_ops = fix.get("shapes") or []
     shapes_done: set[int] = set()
@@ -4048,7 +4048,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
     attribution = [None] * len(fills)
     legend = _map_legend(plates, found, legends)
     if fills:
-        # vector fills: the plate's own legend colours
+        # vector fills: the plate's own legend colors
         key = id(pl)
         if key not in legends:
             legends[key] = [] if pl.rotation else _fixed_legend(
@@ -4137,7 +4137,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         fills = [fills[k] for k in keep]
         attribution, spread = review.spread_names([rgb for _, rgb in fills], attribution, exact=vector_fills)
         if spread:
-            log(f"  {letter}: {spread} more polygon(s) named by the colour of one a reviewer named")
+            log(f"  {letter}: {spread} more polygon(s) named by the color of one a reviewer named")
     units_used = _units_used(attribution, legend)
 
     def to_m_ft(x, y):
@@ -4154,7 +4154,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         if map_match:
             log(f"  {letter}: the map along its line matches the section's top best "
                 f"{map_match['best_offset_m']:+.0f} m along (clearness {map_match['clearness']:.2f})")
-    # Its names against the legend's colours and, on a line found on a plate, the map's.
+    # Its names against the legend's colors and, on a line found on a plate, the map's.
     on_map = tpl is not None and bool(tpts)
     name_check = namecheck.check(polygons, (legends.get(id(pl)) or []) + legend, tpl.page if on_map else None,
                                  tpts if on_map else None, length_m, turned="reversed_by_dem" in tmethod)
@@ -4324,9 +4324,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             plates, found = p["plates"], p["found"]
             # the map's text, read for a legend when no plate has one (maptext.py)
             legends: dict = {"legend_fix": legend_fix, "texts": text_files(conn, ngmdb_id), "log": log}
-            # What printed labels say each fill colour is, over all the map's vector
-            # sections: sections lump units, so several legend units share a colour,
-            # and a section with no label on a colour takes the others' word for it.
+            # What printed labels say each fill color is, over all the map's vector
+            # sections: sections lump units, so several legend units share a color,
+            # and a section with no label on a color takes the others' word for it.
             colour_prior: dict = {}
             if any(s.get("_fills") for _, s in found):
                 legend_all = _map_legend(plates, found, legends)

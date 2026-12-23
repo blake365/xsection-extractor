@@ -1,7 +1,7 @@
 """Step 6: which map unit each section polygon is.
 
 On a born-digital plate the legend ("Description of map units") is a column of
-coloured swatches, each holding the unit's symbol, with its description beside
+colored swatches, each holding the unit's symbol, with its description beside
 it: "Leadville Limestone (Mississippian)—Gray to bluish-gray…". A section
 polygon is named by the symbol printed inside it, else by matching its fill to
 a swatch. Geology symbol fonts encode age glyphs as ASCII or control
@@ -281,7 +281,7 @@ def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
                 and r.y0 - 0.06 * IN <= ln["bbox"].y0 < stop - 0.02 * IN]
         # A description is a left-aligned block: anchor on the line beside the
         # swatch, keep lines aligned with it, and same-row pieces that follow on
-        # directly (a bold name, then regular text). Neighbouring columns' text
+        # directly (a bold name, then regular text). Neighboring columns' text
         # in the same band is dropped.
         first = [ln for ln in band if ln["bbox"].x0 <= r.x1 + 0.6 * IN and ln["bbox"].y0 < r.y1]
         if not first:
@@ -289,7 +289,7 @@ def read_legend(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[dict]:
         anchor = min(ln["bbox"].x0 for ln in first)
         top = min(ln["bbox"].y0 for ln in first)
         # The next entry's title, back at the anchor and in bold, ends this one
-        # (covers entries whose swatch wasn't recognised).
+        # (covers entries whose swatch wasn't recognized).
         titles = [ln["bbox"].y0 for ln in band
                   if ln["bold"] and abs(ln["bbox"].x0 - anchor) < 0.08 * IN and ln["bbox"].y0 > top + 0.05 * IN]
         if titles:
@@ -388,7 +388,7 @@ def _swatch_boxes(page: pymupdf.Page, exclude: list[pymupdf.Rect]) -> list[tuple
             continue
         if any(ex.intersects(r) for ex in exclude):
             continue
-        # Outline-only boxes (line-drawing maps) have no colour to match on.
+        # Outline-only boxes (line-drawing maps) have no color to match on.
         fill = tuple(round(c, 4) for c in d["fill"][:3]) if d.get("fill") is not None else None
         out.append((r, fill))
     return out
@@ -401,11 +401,11 @@ def read_swatch_legend(page: pymupdf.Page, words: list, exclude: list[pymupdf.Re
     map units, and Tesseract reads about half the symbols in its boxes), or,
     with `pixels`, a scan.
 
-    The boxes and their fill colours come from the PDF, exactly, or from the
+    The boxes and their fill colors come from the PDF, exactly, or from the
     scan's pixels (`raster.swatch_boxes`); a vision model reads each box's
     symbol, the unit's name and the age heading it stands under, a column at
     a time. `words` (OCR) tell legend boxes, which have a name beside them or
-    (NCGS quads) centred under them, from the boxes of a correlation chart; a
+    (NCGS quads) centered under them, from the boxes of a correlation chart; a
     plate with both layouts (a chart of units and their descriptions) is read
     both ways. `fine` reads at 200 dpi, for scans made at half size.
     Descriptions aren't read."""
@@ -454,7 +454,7 @@ def read_swatch_legend(page: pymupdf.Page, words: list, exclude: list[pymupdf.Re
         for k, col in enumerate(cols):
             col.sort(key=lambda b: b[0].y0)
             if under:
-                # names centred under the boxes: the column is centred on them
+                # names centered under the boxes: the column is centered on them
                 mid, half = (col[0][0].x0 + col[0][0].x1) / 2, min(pitch, 4.0 * IN) / 2
                 clip = pymupdf.Rect(mid - half, page.rect.y0, mid + half, page.rect.y1) & page.rect
             else:
@@ -594,7 +594,7 @@ def unit_shaped(text: str) -> str | None:
     the legend lacks. What `canonical_symbol` takes for a symbol without a
     legend is meant for words any reader gave: 2,562 labels of 633 kinds on
     1,076 scanned sections were dropped by it, and the rock each stood in was
-    a neighbour's to name (Bulletin 1141-K's Prichard, pꞒp1, was Kgd;
+    a neighbor's to name (Bulletin 1141-K's Prichard, pꞒp1, was Kgd;
     Bulletin 1141-H's gneiss, p€pi, Tgp, 2026-12-22)."""
     t = re.sub(r"[\s.,:;()\[\]{}'’?]", "", _cambrian(text))
     return t if len(t) <= 8 and UNIT_SHAPED.fullmatch(t) and t not in ("UL", "RB", "SL", "MSL") else None
@@ -724,12 +724,12 @@ def _colour_dist(a, b) -> float:
 
 def attribute(page: pymupdf.Page, frame: pymupdf.Rect, fills: list, legend: list[dict],
               words: list | None = None, prior: dict | None = None) -> list[dict]:
-    """A unit for each section polygon: by a label inside it, else by colour.
+    """A unit for each section polygon: by a label inside it, else by color.
 
     `words` are OCR words, for a plate whose labels aren't in a text layer;
     they count only when they match a legend symbol. `prior` is what labels
-    on the map's other sections say a fill colour is (`colour_votes`), for
-    colours several legend units share.
+    on the map's other sections say a fill color is (`colour_votes`), for
+    colors several legend units share.
 
     Returns one dict per fill, in order: {"symbol", "how"}.
     """
@@ -755,9 +755,9 @@ def attribute(page: pymupdf.Page, frame: pymupdf.Rect, fills: list, legend: list
     def exact(rgb) -> list[str]:
         return [sym for fill, syms in by_colour.items() if _colour_dist(fill, rgb) < 0.02 for sym in syms]
 
-    # 1. A fill that is exactly a legend swatch's colour is that unit (labels can
+    # 1. A fill that is exactly a legend swatch's color is that unit (labels can
     #    sit beside a thin unit rather than in it); a label only breaks ties
-    #    between units that share a colour.
+    #    between units that share a color.
     from .regions import pick_label
 
     out: list[dict | None] = []
@@ -773,7 +773,7 @@ def attribute(page: pymupdf.Page, frame: pymupdf.Rect, fills: list, legend: list
         else:
             out.append(None)
     # 2. Unresolved polygons take the unit of a resolved one with the same fill,
-    #    else the nearest legend colour within tolerance.
+    #    else the nearest legend color within tolerance.
     votes: dict[tuple, dict[str, int]] = {}
     for (geom, rgb), r in zip(fills, out):
         if r:
@@ -789,7 +789,7 @@ def attribute(page: pymupdf.Page, frame: pymupdf.Rect, fills: list, legend: list
             out[i] = {"symbol": max(prior[rgb], key=prior[rgb].get), "how": "map_colour"}
             continue
         if len(exact(rgb)) > 1:
-            # Several units share this colour (a formation and the group it is
+            # Several units share this color (a formation and the group it is
             # lumped into on sections) and no label on the map says which:
             # don't guess.
             out[i] = {"symbol": None, "how": "unmatched"}
@@ -803,7 +803,7 @@ def attribute(page: pymupdf.Page, frame: pymupdf.Rect, fills: list, legend: list
 
 
 def colour_votes(fills: list, attribution: list, into: dict | None = None) -> dict:
-    """Fill colour → {symbol: polygons} for polygons a printed label named,
+    """Fill color → {symbol: polygons} for polygons a printed label named,
     added to `into`: evidence one section's labels give the others."""
     votes = into if into is not None else {}
     for (_, rgb), a in zip(fills, attribution):

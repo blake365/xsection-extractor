@@ -8,10 +8,10 @@
 Reads the records under ~/bsg-cross/out and the profiles stored in them. It
 asks 3DEP nothing and changes nothing.
 
-`shift`: a section's check finds the offset s (metres along its line, toward
+`shift`: a section's check finds the offset s (meters along its line, toward
 the line's end) at which its drawn surface fits the ground best: the
 drawing's point at t + s/L lies on the ground at t, so the line belongs s
-metres back along its own direction u. If the whole map were misplaced by T
+meters back along its own direction u. If the whole map were misplaced by T
 (east, north), every section on it would show s = -T.u. T is fitted from all
 but one section and the one left out is predicted. Offsets here are found
 with the constant height difference taken out, so a section sitting high or
@@ -197,7 +197,7 @@ def length(rows):
         if abs(r["s"]) >= SEARCH - 15 or r["r"] < 0.85:
             continue
         lim = check.PASS_MAX_OFFSET_MM / 1000.0 * r["scale"]
-        excess = (1 / r["stretch"] - 1) * r["L"]   # metres the line is longer than the drawing
+        excess = (1 / r["stretch"] - 1) * r["L"]   # meters the line is longer than the drawing
         if abs(r["s"]) <= lim:
             continue
         n_all += 1

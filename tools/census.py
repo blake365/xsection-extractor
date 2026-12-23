@@ -298,7 +298,7 @@ def _states(row) -> list[str]:
 
 
 def _pipeline() -> dict:
-    """What the pipeline has done with each map: its sheet's licence and its
+    """What the pipeline has done with each map: its sheet's license and its
     sections by QA status."""
     out: dict[int, dict] = {}
     for src in json.loads((REPO_ROOT / "sources" / "sheets.json").read_text()):
@@ -550,7 +550,7 @@ def report() -> None:
     out = []
     w = out.append
     w("# Census: published maps with cross sections, by state\n")
-    w("What there is to work through. Every map in NGMDB's MapView catalogue at 1:250,000 or more detailed\n"
+    w("What there is to work through. Every map in NGMDB's MapView catalog at 1:250,000 or more detailed\n"
       "whose sheet listing says it carries a cross section, counted by state, by who owns it and by series.\n"
       "`tools/census.py` makes this file and the worklists in `census/`; don't edit them by hand.\n")
     w("## How it was counted\n")
@@ -560,7 +560,7 @@ def report() -> None:
       "  cross section on at least one sheet."
       + (f" **{unread:,} sheet listings are still unread, so every count here is low.**" if unread else ""))
     w("- A map that covers two states counts in both, so the state rows add up to more than the total.\n"
-      "- The tag comes from NGMDB's cataloguers and is nearly always right, but it says the map has a\n"
+      "- The tag comes from NGMDB's catalogers and is nearly always right, but it says the map has a\n"
       "  section, not that a usable file of the plate is openly downloadable. See \"What we can get\" below.\n"
       "- Owner is the publisher: USGS; a state's geological survey under whatever name it had (and a few\n"
       "  other state agencies); another federal agency; or other (universities, societies, foundations).\n"
@@ -596,7 +596,7 @@ def report() -> None:
     w("")
 
     w("## State surveys and other publishers\n")
-    w("Each is a separate licence question. Publishers with ten or more maps with sections.\n")
+    w("Each is a separate license question. Publishers with ten or more maps with sections.\n")
     pubs = collections.defaultdict(list)
     for m in maps:
         if owner(m["publisher"]) != "USGS":
@@ -655,7 +655,7 @@ def report() -> None:
     w("- **USGS.** Public domain. NGMDB has a full scan of nearly every map behind a download form that\n"
       "  this project does not automate; a person can fetch them. What can be fetched without a person is\n"
       "  what the Publications Warehouse (pubs.usgs.gov) holds, counted below.\n"
-      "- **State surveys.** Most offer free downloads from their own sites. Their licences differ and are\n"
+      "- **State surveys.** Most offer free downloads from their own sites. Their licenses differ and are\n"
       "  not verified, so nothing from them is released yet. Their `file` column says `not checked`:\n"
       "  nobody has looked for an open download of those.\n")
     if asked:

@@ -32,7 +32,7 @@ SERVICE_IS = "USGS 3DEP getSamples"
 FILE_TRIES = 4          # of a file that can't be reached, over some 15 s, before the service is asked
 AWAY_S = 300            # then they are not tried again for so long
 BLOCKS_KEPT = 48        # blocks of the files held in memory, 1 MB each
-DIGITS = 7              # of a degree: a line's points are taken to the centimetre, so that they find its heights again
+DIGITS = 7              # of a degree: a line's points are taken to the centimeter, so that they find its heights again
 URL = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples"
 BATCH = 200
 FT_PER_M = 3.280839895
@@ -48,7 +48,7 @@ class NoAnswer(RuntimeError):
     nothing to be judged by."""
 
 
-SAME = 1e-8    # degrees, a millimetre: points this near are the same points
+SAME = 1e-8    # degrees, a millimeter: points this near are the same points
 
 
 def _at(pts: list) -> Path:
@@ -94,7 +94,7 @@ def index_cache() -> int:
 
 
 def _from_service(c: httpx.Client, lons: np.ndarray, lats: np.ndarray, tries: int) -> np.ndarray:
-    """Metres at each point from 3DEP's `getSamples`, NaN where it has none."""
+    """Meters at each point from 3DEP's `getSamples`, NaN where it has none."""
     out = np.full(len(lons), np.nan)
     for start in range(0, len(lons), BATCH):
         sl = slice(start, start + BATCH)
@@ -189,7 +189,7 @@ class _Files:
                 time.sleep(2 ** attempt * 2)
 
     def block(self, name: str, row: int, col: int) -> np.ndarray:
-        """A block of a file, in metres, NaN where it has nothing."""
+        """A block of a file, in meters, NaN where it has nothing."""
         key = (name, row, col)
         if key in self.blocks:
             self.blocks.move_to_end(key)
@@ -206,7 +206,7 @@ class _Files:
         return z
 
     def heights(self, c: httpx.Client, lons: np.ndarray, lats: np.ndarray) -> tuple[np.ndarray, dict]:
-        """Metres at each point, between the four cells round it, NaN where
+        """Meters at each point, between the four cells round it, NaN where
         the files have none; and the files they are from, with their dates."""
         out, dates = np.full(len(lons), np.nan), {}
         square = [(math.ceil(y), math.ceil(-x)) if np.isfinite(x + y) else None for x, y in zip(lons, lats)]
@@ -245,7 +245,7 @@ def _kept(lons: np.ndarray, lats: np.ndarray) -> Path:
 
 
 def _heights(c: httpx.Client, lons, lats, tries: int) -> dict:
-    """What is kept of a line: `m`, its points' heights in metres, None where
+    """What is kept of a line: `m`, its points' heights in meters, None where
     nothing has them; `files`, those they are from and their dates;
     `service`, how many of them the service gave."""
     lons, lats = np.round(np.asarray(lons, dtype=float), DIGITS), np.round(np.asarray(lats, dtype=float), DIGITS)
@@ -296,7 +296,7 @@ GRID_STEP_M = 0.25      # heights of a grid are kept to this
 def grid_ft(c: httpx.Client, west: float, south: float, east: float, north: float,
             cell_m: float) -> tuple[np.ndarray, float, float] | None:
     """The ground over a box, in feet, NaN where the files have none: rows from
-    the north, columns from the west, and a cell's size in metres, east and
+    the north, columns from the west, and a cell's size in meters, east and
     south. Read from the files' overviews and kept; None where they can't be
     reached."""
     k = math.cos(math.radians((south + north) / 2)) * M_PER_DEG

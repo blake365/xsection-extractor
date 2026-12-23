@@ -23,7 +23,7 @@ re-editions of the same quad.
 | 3 | Read each section's frame: end labels, elevation axis, extent, VE | done (text layer and/or Tesseract) |
 | 4 | Put the trace on the ground: map-face corners → lon/lat, held against the coordinates the plate prints, datum shift | done; traces on busy 1:100k scans still fail |
 | 5 | Self-check: section top surface vs 3DEP along the trace | done (`check`, `status`) |
-| 5a | Second checks from the page: the map's colours along the line against the section's top; unit names against the legend's colours and the map | recorded in every record as `map_match` and `name_check` (`mapmatch.py`, `namecheck.py`); measurements, no verdict uses them |
+| 5a | Second checks from the page: the map's colors along the line against the section's top; unit names against the legend's colors and the map | recorded in every record as `map_match` and `name_check` (`mapmatch.py`, `namecheck.py`); measurements, no verdict uses them |
 | 6 | Vectorize units: polygon → map unit symbol → legend text → Macrostrat/Geolex | vector sections done; scans and line drawings by segmentation (`regions.py`); folio strips by segmentation + vision-read labels and legends |
 | 7 | Review by a person; publish | `bsgx review`: a local page over every section, with accept or reject, a line drawn on a map and height corrections, kept in `reviews/<ngmdb_id>.json` (a file a map since 2026-12-11; `reviews/decisions.json` before) and applied by `check` (its own tool, not part of backseat-admin). The polygons are shown over the drawing, with a verdict of their own; a reviewer names or strikes polygons, corrects the map's legend, places a map by hand, and draws, deletes or moves a section's lines (log, 2026-12-10 and 2026-12-11) |
 
@@ -61,12 +61,12 @@ re-editions of the same quad.
 - **Honest access.** Open APIs with an honest User-Agent; no automation past
   NGMDB's Turnstile. Ask NGMDB for bulk access once there's a pilot to show,
   offering the vectorized sections back.
-- **Licence per sheet** (`sources/sheets.json`), like bsg-corpus and the app's
+- **License per sheet** (`sources/sheets.json`), like bsg-corpus and the app's
   creditLines contract.
 
 ### QA thresholds (provisional)
 
-In `check.py`, in millimetres on the map so they scale with it. At the best
+In `check.py`, in millimeters on the map so they scale with it. At the best
 along-line offset within ±800 m: pass if the offset is within 2.5 mm (60 m at
 1:24k, 312 m at 1:125k), r ≥ 0.97 (0.90 at 1:100k and smaller) and RMSE ≤
 max(1 mm of map, 5% of relief) (79 ft at 1:24k); review if r ≥ 0.85, or if
@@ -91,9 +91,9 @@ hand-traced sections; review minutes per section.
 
 ### Open questions
 
-- CGS licence terms for derived data (sources marked `unverified`).
+- CGS license terms for derived data (sources marked `unverified`).
 - How sections are attributed to units: label text inside polygons vs legend
-  swatch colours. CGS's `aaaGeology` font encodes Pennsylvanian `IP` as `&`
+  swatch colors. CGS's `aaaGeology` font encodes Pennsylvanian `IP` as `&`
   and Cambrian `Ꞓ` as `_` in the text layer (LESSONS.md).
 - Bent sections (multi-vertex traces), multiple sections per plate, sections
   with vertical exaggeration, sections that extend past the map edge.
@@ -3357,3 +3357,19 @@ Blake: "Ok I'll say yes", to the question the entry above leaves open.
 - **Seen and not fixed**: I-2803 A's right height scale reads well (800 to −1,600, drawn true). Where the two scales disagree and the
   left makes the section fail, the right could be tried.
 - **Next**: every map checked again on this code, on the Mac, overnight.
+
+### 2026-12-23 (afternoon): American spelling, in the release's format too
+
+Blake, on the API's docs page: "i'm noticing UK spellings, should all be american", and of the next release: "that release should use
+american spellings".
+
+- **The format is `xsection/1.0-draft.2`** (SPEC.md §12): `Licence` is `License`, `LicenceVerified` is `LicenseVerified`, the manifest's
+  three like them, `UnitAssignment` says `color`, `SectionFrame` says `meters`. Releases 0.1.0 to 0.3.0 keep the old names. The viewer's
+  products (`publish`) say `license` too.
+- **Everything else people read**: the documents, comments, the review page, messages. Left as they were: the vision and decision
+  models' prompts (their caches go by the text), what is compared with a map's print, WKT's `"metre"`, names in the code and the records
+  (`legend_colour`, `sheets.licence`), and this log up to here.
+- **Checked**: without comments and docstrings the code is the same as before but for 61 strings, none in a prompt. Seven maps that
+  between them have every way a unit is named, released by the old code and the new: 48 files, 6,814 GeoPackage rows, and no
+  difference but the spelling. Three maps checked by both: the same records but for a phrase in `map_match`. So no recheck is needed.
+- **Next**: `bsg-cross-api` reads the old names (`scripts/build-release.mjs`, `src/openapi.ts`); it changes when it moves to the next release.

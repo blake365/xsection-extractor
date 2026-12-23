@@ -8,7 +8,7 @@ asked for on 2026-12-22, run on this machine with the pipeline as it was at
 
 Vermont has 132 maps with sections, 41 from the USGS; 24 of those have a
 listed plate, are the newest edition of their quadrangle and were not yet
-in the pipeline. The rest are the state survey's, their licences not
+in the pipeline. The rest are the state survey's, their licenses not
 checked.
 
 **All 24 were run on 2026-12-22 in five batches. 84 records: 9 pass, 10 are
@@ -17,11 +17,11 @@ pass. Three maps gave no section. Every check ran to its end. Cost: 60
 files, 1.2 GB, 2.5 hours, and 4,220 vision readings, about $68 at the API's
 price (the readings each map's `caches.json` lists).
 
-**One thing fails most of them. Vermont's bedrock maps colour the rock above
+**One thing fails most of them. Vermont's bedrock maps color the rock above
 the ground as well as below it, the folds carried up into the air, and draw
-the ground as a thin line through the colour, often lettered SURFACE. We take
-the top of the colour for the ground.** It is the first cause of 24 of the 40
-fails, on nine maps, 2,200 to 6,100 ft too high on most. A section coloured only
+the ground as a thin line through the color, often lettered SURFACE. We take
+the top of the color for the ground.** It is the first cause of 24 of the 40
+fails, on nine maps, 2,200 to 6,100 ft too high on most. A section colored only
 up to the ground passes: 8 of the 9 passes are on four maps of the same series.
 
 The sections of the first fifteen maps that fail or have no line were looked up one by one the
@@ -31,24 +31,24 @@ looked at for this page.
 ## The maps, newest first
 
 - **SIM-3535** (2025, Bellows Falls, 1:24,000): A and C pass (r 1.00, 36 and
-  21 ft). B is coloured above the ground.
-- **SIM-3440** (2020, Mount Ascutney): A, B and C are coloured above the ground,
+  21 ft). B is colored above the ground.
+- **SIM-3440** (2020, Mount Ascutney): A, B and C are colored above the ground,
   to a level top at 4,000 ft.
 - **SIM-3462** (2020, Springfield): A and B pass (r 1.00, RMSE 13 and 15 ft).
 - **SIM-3361** (2016, Hartland): B and C pass (r 1.00, 26 and 32 ft). A's
   printed line bends; ours is straight.
 - **SIM-3184** (2011, the state, 1:100,000): ten sections. A to G have no line:
   the plate their lines are on was fitted to its index map. H, I and J are
-  coloured above the ground, their heights in kilometres read as thousands of
+  colored above the ground, their heights in kilometers read as thousands of
   feet. A to G are drawn the same way and would fail too, once placed.
 - **SIM-3111** (2010, Montpelier and Barre West): A and B pass (31 and 48 ft).
-  C is right and roughly drawn (370 ft too high at one end). D is coloured
+  C is right and roughly drawn (370 ft too high at one end). D is colored
   above the ground.
 - **I-2626** (2001, Rochester), **I-2636** (2001, Saxtons River), **I-2598**
   (2000, Chester), **GQ-1773** (2000, Cavendish) and **I-2552** (1999, West
-  Dover and Jacksonville): 17 sections, all fail, all coloured above the
+  Dover and Jacksonville): 17 sections, all fail, all colored above the
   ground. Eight were also laid end for end to fit the false top, I-2636's
-  heights are metres read as feet, and Cavendish's E took in two other
+  heights are meters read as feet, and Cavendish's E took in two other
   drawings.
 - **OF-97-703** (1997, Chittenden): B a review (r 0.96, RMSE 97 ft). A's
   surface leaves the faint ground line for a thrust.
@@ -57,7 +57,7 @@ looked at for this page.
 - **OF-96-32** (1996, Andover): A and B slide from the faint ground line down
   the thrusts.
 - **I-1898-D** (1995, Sherbrooke-Lewiston, 1:250,000): six regional sections
-  of 54 to 148 km in colour; the lines looked at (C, E, F) are right. A, B and E reviews, C, D and F fail:
+  of 54 to 148 km in color; the lines looked at (C, E, F) are right. A, B and E reviews, C, D and F fail:
   they stand 170 to 860 ft over the ground (B 380 ft under), where 1 mm of the
   drawing is 820 ft, and five fit best 700 to 800 m along. F has r 0.95.
 - **OF-94-410** (1994, Lower Waterford): A places as a pass (r 0.99, RMSE 27 ft) and B as a
@@ -89,12 +89,12 @@ looked at for this page.
 
 ## Seen and not fixed
 
-- **Rock coloured above the ground** (24 sections; `FAILED_SECTIONS.md`): the
+- **Rock colored above the ground** (24 sections; `FAILED_SECTIONS.md`): the
   ground is the thin line, lettered SURFACE on many. It is also what will stop
   SIM-3184's other seven.
 - **Sections laid end for end to fit a surface misread.** The end-letters were
   read right on these.
-- **Heights in metres or kilometres read as feet** (I-2636, SIM-3184).
+- **Heights in meters or kilometers read as feet** (I-2636, SIM-3184).
 - **A surface that falls to the base line** where the ground line is faint
   (OF-94-410 C and D, OF-96-32, OF-97-703 A).
 - **Plans with no coordinates** (PP 345, PP 1016, MF-8): 20 records on

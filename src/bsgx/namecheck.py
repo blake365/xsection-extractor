@@ -1,24 +1,24 @@
-"""Do a section's unit names agree with its colours, and with the map?
+"""Do a section's unit names agree with its colors, and with the map?
 
 Nothing checked what a section holds. Two witnesses can, where the legend
-has colours:
+has colors:
 
-- **The polygon's own colour.** A polygon named X whose fill is another
-  unit's legend colour, and far from X's, was named by a label that belongs
-  to a neighbour (I-2201 B: a polygon named Qyf, alluvial fan, in exactly the
+- **The polygon's own color.** A polygon named X whose fill is another
+  unit's legend color, and far from X's, was named by a label that belongs
+  to a neighbor (I-2201 B: a polygon named Qyf, alluvial fan, in exactly the
   Roberts Mountains Formation's purple).
-- **The map along the line.** The map's colour at each point of the line,
+- **The map along the line.** The map's color at each point of the line,
   taken to the nearest of the section's own units, is a vote for the polygon
   at the surface there (`mapmatch.map_sides`).
 
-The map's colour is the section's colour (that is what `mapmatch` measures),
-so the map cannot name a polygon its own colour doesn't: both go through the
-same legend. What the map adds is a second reading of that colour from
+The map's color is the section's color (that is what `mapmatch` measures),
+so the map cannot name a polygon its own color doesn't: both go through the
+same legend. What the map adds is a second reading of that color from
 another part of the sheet. So this is a check, in the record as
 `name_check`, and it renames nothing.
 
 A disagreement is not always a wrong name: the map shows surficial deposits
-where the section shows the bedrock under them, a legend colour read from a
+where the section shows the bedrock under them, a legend color read from a
 scan can be off (folio legends are: LESSONS.md), and the legend known here
 may lack the unit the map shows.
 """
@@ -31,12 +31,12 @@ from shapely.geometry import LineString, Polygon
 
 from . import mapmatch
 
-NEAR = 6.0        # a fill this close (CIELAB) to a legend colour is that colour
+NEAR = 6.0        # a fill this close (CIELAB) to a legend color is that color
 FAR = 10.0        # ... and this much nearer to it than to its own unit's contradicts its name
-MAP_NEAR = 12.0   # the map's tint, sampled through linework, within this of a legend colour
+MAP_NEAR = 12.0   # the map's tint, sampled through linework, within this of a legend color
 MAP_MARGIN = 3.0  # ... and this much nearer to it than to the next
 MAP_SHARE = 0.5   # the share of a polygon's surface the map's unit must cover to speak for it
-PAPER_L, PAPER_CHROMA = 88.0, 10.0   # a swatch this light and grey is the paper: a unit printed uncoloured
+PAPER_L, PAPER_CHROMA = 88.0, 10.0   # a swatch this light and gray is the paper: a unit printed uncolored
 
 
 def _legend_lab(legend: list[dict]) -> tuple[list[str], np.ndarray]:
@@ -45,20 +45,20 @@ def _legend_lab(legend: list[dict]) -> tuple[list[str], np.ndarray]:
         if e.get("fill") is not None and e.get("symbol") and e["symbol"] not in seen:
             seen[e["symbol"]] = e["fill"]
     syms = list(seen)
-    if not syms:     # a legend with no colours (a map printed without colour)
+    if not syms:     # a legend with no colors (a map printed without color)
         return [], np.zeros((0, 3))
     return syms, mapmatch._lab(np.array([seen[s] for s in syms], dtype=float).reshape(-1, 3))
 
 
 def by_colour(polygons: list[dict], syms: list[str], lab: np.ndarray) -> dict:
     """Named polygons whose fill contradicts their name: within NEAR of another
-    unit's legend colour and FAR nearer to it than to their own. Shares are of
-    the area of named polygons whose unit has a legend colour."""
+    unit's legend color and FAR nearer to it than to their own. Shares are of
+    the area of named polygons whose unit has a legend color."""
     checked = against = 0.0
     found = []
-    # A unit printed uncoloured (Bulletin 1042-C's quartz veins), or whose
+    # A unit printed uncolored (Bulletin 1042-C's quartz veins), or whose
     # box was read as white (Bulletin 1131's greenstone), has the paper for
-    # its swatch, and every blank polygon is "in its colour": on coloured
+    # its swatch, and every blank polygon is "in its color": on colored
     # scans that was half of what this flagged (2026-12-20). It speaks for
     # no polygon; its own polygons are still checked against the rest.
     paper = (lab[:, 0] > PAPER_L) & (np.hypot(lab[:, 1], lab[:, 2]) < PAPER_CHROMA)
@@ -164,8 +164,8 @@ def by_map(page: pymupdf.Page, trace_pt: list, polygons: list[dict], length_m: f
 def check(polygons: list[dict], legend: list[dict], page: pymupdf.Page | None = None, trace_pt: list | None = None,
           length_m: float | None = None, turned: bool = False) -> dict | None:
     """The `name_check` of a section: its polygons against the legend's
-    colours, and, given the map plate and the line on it, against the map.
-    None where the legend has under two colours."""
+    colors, and, given the map plate and the line on it, against the map.
+    None where the legend has under two colors."""
     syms, lab = _legend_lab(legend)
     if len(syms) < 2 or not polygons:
         return None

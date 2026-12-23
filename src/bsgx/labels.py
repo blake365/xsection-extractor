@@ -1,10 +1,10 @@
 """Finding small labels on old scans by looking where they must be.
 
-Whole-page OCR on a busy colour scan misses the small bold letters that end a
+Whole-page OCR on a busy color scan misses the small bold letters that end a
 section (A, A′) and many elevation ticks. But the pipeline usually knows where
 to look: above the ends of a section it has already found, and at the ends of
 a straight line on the map whose length matches the section. OCR on a small
-upsampled crop, binarised and restricted to the expected characters, reads
+upsampled crop, binarized and restricted to the expected characters, reads
 them far more reliably.
 """
 
@@ -57,7 +57,7 @@ def ocr_region(page: pymupdf.Page, rect: pymupdf.Rect, dpi: int = 500, psm: int 
     lettering set sideways: 90 for words that read up the page. The boxes
     come back on the page as printed.
 
-    The crop is binarised (Otsu) so dark print stands out from map colours.
+    The crop is binarized (Otsu) so dark print stands out from map colors.
     Cached by the crop's pixels and the OCR settings; an index from (page,
     region, settings) to that entry saves rendering the crop just to find it,
     which was a quarter to a third of a large scan's time (174 crops of
@@ -130,7 +130,7 @@ def ocr_turned(page: pymupdf.Page, rect: pymupdf.Rect, angle_deg: float, dpi: in
     runs along the strip, at whatever angle the strip lies on the map). One
     line of text a line; no word positions, which would not be the page's.
 
-    The crop is turned grey and smoothly, then binarised: turning the black
+    The crop is turned gray and smoothly, then binarized: turning the black
     and white picture pixel by pixel broke Ray's "1000 feet" so that
     Tesseract did not read it. Cached by the turned crop's pixels."""
     rect = rect & page.rect

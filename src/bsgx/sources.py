@@ -29,7 +29,7 @@ def source_for(ngmdb_id: int) -> dict | None:
 
 
 def colour_managed(ngmdb_id: int) -> bool:
-    """Whether a map's sheets are drawn with MuPDF's colour management, and
+    """Whether a map's sheets are drawn with MuPDF's color management, and
     the switch set that way for this process: on, unless its entry in
     sources/sheets.json says `"colour_management": "off"`.
 
@@ -38,7 +38,7 @@ def colour_managed(ngmdb_id: int) -> bool:
     and the map was stopped at 45 minutes at every check for want of its
     first picture. Without it each of its four sheets draws in seconds. It
     is not off for every map: 12 of the core set's 51 maps then draw in
-    other colours (2026-12-16), and colours name units. Called wherever a
+    other colors (2026-12-16), and colors name units. Called wherever a
     map's sheets are opened (`sheet_files`); records say so on their plate."""
     managed = (source_for(ngmdb_id) or {}).get("colour_management") != "off"
     pymupdf.TOOLS.set_icc(managed)
@@ -46,7 +46,7 @@ def colour_managed(ngmdb_id: int) -> bool:
 
 
 def sync_inventory(conn: sqlite3.Connection, ngmdb_id: int) -> None:
-    """A map's NGMDB catalogue row, kept in sources/inventory.json for every
+    """A map's NGMDB catalog row, kept in sources/inventory.json for every
     map with a sheet, so that a clone can check a map without `inventory`:
     the state areas were filled from a census only one machine has
     (tools/state.py). A database without the row takes it from the file; a

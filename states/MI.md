@@ -8,7 +8,7 @@ Every batch is a first run.
 
 Michigan has 95 maps with sections, 43 from the USGS; 18 of those have a
 listed plate, are the newest edition of their quadrangle and were not yet
-in the pipeline. The rest are the state survey's, their licences not
+in the pipeline. The rest are the state survey's, their licenses not
 checked.
 
 **All 18 were run on 2026-12-21 and 12-22 in four batches. 60 records: 2
@@ -26,7 +26,7 @@ detail maps and sections at larger scales on plates of their own.
 - **SIM-3383** (2017, Berrien County and Lake Michigan, 1:50,000): A and B
   pass (r 0.986 and 0.994, RMSE 12 and 11 ft). C is a review: its top came
   out a level line, and 60% of it is one undivided polygon.
-- **PP 769** (1975, Palmer, 1:24,000): eleven sections in colour on plate 1.
+- **PP 769** (1975, Palmer, 1:24,000): eleven sections in color on plate 1.
   A and B cross open iron pits dug since the map: 3DEP is 400 to 900 ft under
   the section over 1 km of each. D, E and H are reviews (RMSE 18 to 31 ft).
   The names of faults over the ground are taken into it as spikes on A, B, C,
@@ -39,7 +39,7 @@ detail maps and sections at larger scales on plates of their own.
   three plates. On plate 1 B and C are reviews (RMSE 50 and 38 ft)
   and A fits 390 m along. On plate 2 B is read from a level line at 740 ft
   and A and C have no line; on plate 4 none of the four has.
-- **B 1044** (1956, Kiernan, 1:24,000): plate 1's A and B in colour are
+- **B 1044** (1956, Kiernan, 1:24,000): plate 1's A and B in color are
   reviews (RMSE 74 and 60 ft, over 150 to 180 ft of relief). **Plate 3's six
   sections, at 1:7,200, all fail: plate 2, the detail map their lines are on,
   was laid on the whole quadrangle's bounds**, so a line of 1.7 km came out
@@ -57,11 +57,11 @@ detail maps and sections at larger scales on plates of their own.
   E on plate 4, lines on the two halves of plate 1. Their letters were not
   found there and no straight line of their lengths fits.
 - **PP 310** (1961, central Dickinson County, 1:24,000): **the three long
-  sections in colour under plate 2's two halves were not found**, though the
+  sections in color under plate 2's two halves were not found**, though the
   decision model put a section on both at 0.99. Plate 3's A, at 1:2,400, has
   no map face.
 - **I-2696** (2001, Keweenaw Peninsula, 1:100,000): three sections in
-  colour; no map face found on a map with the coast for its outline.
+  color; no map face found on a map with the coast for its outline.
 - **OF-73-280** (1973, Marenisco, 1:20,000): A follows the ground but for two
   places' names over it, read as hills 700 ft high; 2% named, its line
   drawing hardly divided.
@@ -80,10 +80,10 @@ detail maps and sections at larger scales on plates of their own.
   plate prints it.
 - **Names of faults and places over the ground taken for part of it** (PP
   769, PP 788, OF-73-280), as in Wisconsin (PP 513).
-- **Colour sections under a map not found** (PP 310 plate 2).
+- **Color sections under a map not found** (PP 310 plate 2).
 - **A folio scanned on its side** (GF-62), and a section turned on its side
   beside its map (OF-75-152).
-- **Line drawings that fit a few hundred metres along** (the four Keweenaw
+- **Line drawings that fit a few hundred meters along** (the four Keweenaw
   quadrangles): the lines' letters stand outside the map's edge, and where
   the drawing starts from isn't told.
 - **Ground that has changed**: open pits (PP 769 A and B) and a reservoir. No

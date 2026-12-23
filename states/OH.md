@@ -8,7 +8,7 @@ Every batch is a first run.
 
 Ohio has 70 maps with sections and only 4 from the USGS, 2 of them with a
 listed plate and not yet in the pipeline. The other 66 are the state
-survey's, their licences not checked.
+survey's, their licenses not checked.
 
 **Both were run on 2026-12-22 in one batch. 6 records: 5 are reviews and 1
 fails.** By placement alone 1 of 6 passes. Cost: 6 files, 46 MB, 11 minutes,
@@ -17,7 +17,7 @@ and 182 vision readings, about $3 at the API's price (the readings each map's
 
 ## The maps
 
-- **PP 511** (1966, Portage County, 1:62,500): six sections in colour, 33 to
+- **PP 511** (1966, Portage County, 1:62,500): six sections in color, 33 to
   40 km long, drawn at 26 times their height, and all six found with the
   right line. B places as a pass (r 0.974, RMSE 25 ft over 331 ft of relief);
   A, D and E are reviews (r 0.938, 0.967 and 0.885, RMSE 34, 19 and 28 ft).
@@ -29,8 +29,8 @@ and 182 vision readings, about $3 at the API's price (the readings each map's
   - C (RMSE 81 ft) takes the words over the place where F crosses it for a
     hill 300 ft high and 2 km wide. The same words put a spike on B, D and E.
 - **PP 1691** (2008, the Chesapeake and Ohio Canal, 1:110,000): Maryland and
-  its neighbours, not Ohio, for all its name. No section found. It has one,
-  a long strip in colour along the river under the map, whose ends are places
+  its neighbors, not Ohio, for all its name. No section found. It has one,
+  a long strip in color along the river under the map, whose ends are places
   and not letters.
 
 ## Seen and not fixed

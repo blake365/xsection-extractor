@@ -38,7 +38,7 @@ of plate: born-digital (vector or mixed) 6 pass of 21, scans 12 of 102.
 The state cost 881 MB of downloads, 188 minutes of checking and 1,913
 vision calls; the decision model answered 251 questions. It sorted 87
 plates: 25 were not boxed for having no section drawn, and 15 had no line
-looked for on them for being no map. It classed 52 drawings: 25 coloured,
+looked for on them for being no map. It classed 52 drawings: 25 colored,
 21 plain, 4 form lines and 2 patterned (OF-95-18 and OF-95-20, read by
 texture). It dropped no frame as not a section. No Wrangler refusals.
 
@@ -94,9 +94,9 @@ found.
 | SIM-3528 (2024), Scoggins Dam, Henry Hagg Lake and Scoggins Valley, 1:12,000 | 4 | All four fail, the sections' tops 100 to 700 ft under the ground and 130 to 800 m along. The sections (sheet 4) are of the Option 3 dam site, and their lines are on sheet 3, a detail map of the site; sheet 3 was fitted to the publication's 1:12,000 bounds by its edges and the sections read at 1:12,000. 99% of each named. |
 | OF-2009-1172 (2009), Carlton quadrangle, 1:24,000 | 1 | A fails at the end of the search (r 0.50), on a line between letters the vision model read. The section is drawn at true scale (VE 1.0) to 6,000 ft deep, so its surface has 1,000 ft of relief in 16 km. *2026-12-22: the profile is drawn twice as tall as its own axis says (r 0.995 along the printed line) (`FAILED_SECTIONS.md`).* |
 | OF-2009-1186 (2009), Buxton quadrangle, 1:24,000 | 1 | **A and B pass** (r 0.994 and 0.996), lines read as strokes, all or nearly all named. |
-| SIM-2832 (2008), Mount Mazama and Crater Lake caldera, 1:24,000 | 4 | **Stopped at 45 minutes; nothing recorded.** Four sheets, 208 MB, the largest 57 x 45 in. The log holds only the stop line, so what the check was doing is not known. *2026-12-16: it was in MuPDF's colour management, on its first render; drawn without it (`"colour_management": "off"` in `sources/sheets.json`) the check ends in 4 minutes and finds no section. Rightly: sheet 4, which NGMDB lists as cross sections, is eleven panoramas of the caldera walls drawn from photographs (A to K, located on an index map), not sections along lines.* |
+| SIM-2832 (2008), Mount Mazama and Crater Lake caldera, 1:24,000 | 4 | **Stopped at 45 minutes; nothing recorded.** Four sheets, 208 MB, the largest 57 x 45 in. The log holds only the stop line, so what the check was doing is not known. *2026-12-16: it was in MuPDF's color management, on its first render; drawn without it (`"colour_management": "off"` in `sources/sheets.json`) the check ends in 4 minutes and finds no section. Rightly: sheet 4, which NGMDB lists as cross sections, is eleven panoramas of the caldera walls drawn from photographs (A to K, located on an index map), not sections along lines.* |
 | SIM-3017 (2008), Camas quadrangle, 1:24,000 | 1 | **A and B pass** (r 0.990 and 0.999), 99% named. |
-| I-2683 (2004), Bend 30 x 60 minute, 1:100,000 | 2 | Both on lines between letters the vision model read, and both far along: B a review 490 m along (r 0.993, RMSE 267 ft), A a fail at the end of the search, 800 m. Drawn at true scale, so 267 ft is under a millimetre of drawing. Named in full from a legend of 146 units. 21 minutes. |
+| I-2683 (2004), Bend 30 x 60 minute, 1:100,000 | 2 | Both on lines between letters the vision model read, and both far along: B a review 490 m along (r 0.993, RMSE 267 ft), A a fail at the end of the search, 800 m. Drawn at true scale, so 267 ft is under a millimeter of drawing. Named in full from a legend of 146 units. 21 minutes. |
 | SIM-2834 (2004), Saint Helens quadrangle, 1:24,000 | 1 | A and B are reviews: A placed (r 0.997, RMSE 9 ft) with 50% named; B named 78% on low relief (115 ft). |
 | OF-2001-226 (2001), Dixonville quadrangle, 1:24,000 | 1 | Nothing found, at the normal size or twice it. |
 | OF-2000-351 (2000), Salem East and Turner quadrangles, 1:24,000 | 2 | **Salem East A passes** (r 0.984, all named), its plate placed from seven graticule labels. Salem East B's line between OCR letters did not fit (r 0.18). Turner's B and H have no line: no map face was found on the Turner plate. |
@@ -122,10 +122,10 @@ units read. 4 pass and 11 are reviews of 27 sections.
 | OF-97-527 (1997), Myrtle Creek quadrangle, 1:24,000 | 1 | Nothing found, at the normal size or twice it. |
 | OF-95-18 (1996), White Rock quadrangle, 1:24,000 | 1 | A fails 120 m along (r 0.815). Drawn at true scale to 11,000 ft below sea level; 21% named. |
 | OF-95-20 (1996), Lane Mountain quadrangle, 1:24,000 | 1 | A is a review: placed (r 0.983, RMSE 91 ft) on a line of its length with its letters read by OCR at the ends, 46% named. |
-| I-2455 (1995), Newberry volcano, 1:62,500 | 2 | **B passes** (r 0.999, 88% named). A is a review 490 m along (r 0.989), 246 ft above the ground. A colour scan whose fills come out streaked. 21 minutes. |
+| I-2455 (1995), Newberry volcano, 1:62,500 | 2 | **B passes** (r 0.999, 88% named). A is a review 490 m along (r 0.989), 246 ft above the ground. A color scan whose fills come out streaked. 21 minutes. |
 | OF-92-695 (1992), Carberry Creek quadrangle, 1:24,000 | 1 | A is placed (r 0.991, RMSE 75 ft) and a review for its geology: no legend read. B fails 220 m along (r 0.59). |
 | MF-2171 (1991), May Creek Schist, 1:62,500 | 1 | **B passes** (r 0.979), laid along the middle of a line 0.5 km longer than the drawing; 92% named from the pamphlet's units, with faults from the vision model. A fails 634 ft above the ground (r 0.83). C has no line. 15 minutes. |
-| I-1891 (1991), Cascade Range between 43° and 44° N, 1:125,000 | 1 | **B passes** (r 0.996, RMSE 383 ft at this scale). C is a review, 379 ft above the ground, and A fails 440 m along on a line followed as pixels (r 0.76). Colours against names on 19 to 20% of A and C. |
+| I-1891 (1991), Cascade Range between 43° and 44° N, 1:125,000 | 1 | **B passes** (r 0.996, RMSE 383 ft at this scale). C is a review, 379 ft above the ground, and A fails 440 m along on a line followed as pixels (r 0.76). Colors against names on 19 to 20% of A and C. |
 | OF-90-312 (1990), Dooley Mountain quadrangle, 1:24,000 | 2 | **Read twice**, from the plate and from its preview, two files of one 41 x 60 in sheet: eleven records for five letters. A to D are reviews, 240 to 430 ft under the ground (r 0.91 to 0.99); E and the preview's B have no line. None named: a legend of two units read. The renderer says "overly large image"; the check went on. 19 minutes. |
 | OF-89-212 (1989), Windy Point quadrangle, 1:24,000 | 1 | **B passes** (r 0.998, 83% named). A is a review (r 0.927), 39% named. |
 
@@ -140,7 +140,7 @@ damsite and waterpower plans.
 |---|---|---|
 | OF-89-351 (1989), The V quadrangle, 1:24,000 | 1 | **A and B pass** (r 0.995 and 0.998), 96% and 94% named from three units read. A black-and-white line drawing. |
 | OF-80-865 (1980), waterpower and reservoir sites, Nestucca River basin, 1:4,800 | 3 | Skipped as a map of plans: A and B are on a plate with no map face. No record. |
-| I-680 (1972), Burns 1 x 2 degree, 1:250,000 | 1 | **B passes** 590 m along (r 0.914), within the limit at this scale. A is a review with r −0.26 at the end of the search: at 1:250,000 its 1,761 ft of relief is "low", so the shape test does not fail it. D is placed (r 0.936) and a review for its geology (43% named, Tsts in Tsv's colour). C and E have no line, C's one line of its length not fitting (r 0.53). The drawings leave some units blank, so the top has gaps. |
+| I-680 (1972), Burns 1 x 2 degree, 1:250,000 | 1 | **B passes** 590 m along (r 0.914), within the limit at this scale. A is a review with r −0.26 at the end of the search: at 1:250,000 its 1,761 ft of relief is "low", so the shape test does not fail it. D is placed (r 0.936) and a review for its geology (43% named, Tsts in Tsv's color). C and E have no line, C's one line of its length not fitting (r 0.53). The drawings leave some units blank, so the top has gaps. |
 | WSP 1997 (1972), Molalla–Salem slope, 1:48,000 | 3 | A and B are placed (r 0.998, RMSE 33 and 69 ft) and reviews for their geology: a body is drawn under 42% and 65% of the line, the rest left blank in the drawing. C, D and E, on the plate's south half, have no line: lines of their length did not fit (r 0.45 and 0.50) or none was found. |
 | MF-302 (1969), Myrtle Point area, 1:48,000 | 1 | A is a review 150 m along (r 0.948). B fails 780 m along (r 0.18); a spike to 3,000 ft in its top. |
 | GQ-438 (1966), Aldrich Mountain quadrangle, 1:62,500 | 1 | A is a review (r 0.979, RMSE 214 ft), 64% named; its plate placed from five graticule labels. D fails at the end of the search, a drawing of upright bands with a top that is not the ground's. B has no map face round its line, C's one line of its length did not fit. |
@@ -149,7 +149,7 @@ damsite and waterpower plans.
 | WSP 1793 (1965), East Portland area, 1:62,500 | 2 | A and E have no line: a line between OCR letters (r 0.27) and the one line of its length (r 0.46) did not fit. |
 | WSP 1597 (1964), upper Grande Ronde River basin, 1:62,500 | 6 | B and C fail, their tops thrown up to 15,000 ft by text or logs drawn above them. E has no line. Four of six plates not boxed: no section drawn, by the decision model. |
 | WSP 1620 (1964), Umatilla River basin, 1:125,000 | 2 | A is placed over 70 km (r 0.996, RMSE 53 ft) and a review at 74% named, under the 75% a pass needs. |
-| Bulletin 1122-D (1963), Anlauf and Drain quadrangles, 1:62,500 | 2 | A is a review (r 0.990), 221 ft above the ground, fills streaked; on 98% of what its colour can check, the colour is another unit's (Qal in Tt's). B fails at the end of the search. |
+| Bulletin 1122-D (1963), Anlauf and Drain quadrangles, 1:62,500 | 2 | A is a review (r 0.990), 221 ft above the ground, fills streaked; on 98% of what its color can check, the color is another unit's (Qal in Tt's). B fails at the end of the search. |
 | WSP 1610-B (1963), waterpower in the Trask River basin, 1:6,000 | 2 | A on plate 1 fails: a top read as a flat line at 600 ft over 0.55 km, none named. A, B and C on plate 2 have no line: no map face. Two drawings read as second As dropped. |
 | Bulletin 982-B (1953), Coos Bay coal field, 1:24,000 | 4 | Nothing found, at the normal size or twice it; three of four plates not boxed. |
 | Bulletin 955-F (1951), Bonanza–Nonpareil quicksilver district, 1:22,800 | 10 | C and D have no line: no map face found round them on any of the ten small plates. |
@@ -229,7 +229,7 @@ Roughly in order of the sections each costs.
   both do.
 - **Drawings that leave units blank count as no body**: WSP 1997 A and B
   (a body under 42% and 65% of the line), I-680's gaps (batch 7).
-- **Colour scans whose fills come out streaked**: I-2455's two, Bulletin
+- **Color scans whose fills come out streaked**: I-2455's two, Bulletin
   1122-D A (batches 5 and 9). They pass and review anyway.
 - **Drawings with no letter dropped**: OF-2000-376, WSP 1610-B (batches 2
   and 9). *Again.*

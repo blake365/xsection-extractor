@@ -70,9 +70,9 @@ the limits for reasons of their own.
 |---|---|---|
 | Face put on a wrong rectangle: the paper's edge, the sheet's border, the legend, the sections under the map (`wrong_rectangle`) | 69 | 28 |
 | Map at another scale than thought, mostly a mine plan or a detail map given the whole district's bounds (`other_scale`) | 50 | 17 |
-| The catalogue's bounds are not the printed map's (`wrong_bounds`) | 30 | 16 |
+| The catalog's bounds are not the printed map's (`wrong_bounds`) | 30 | 16 |
 | PDF page stored turned (`turned_page`; LESSONS.md) | 18 | 5 |
-| Map a few millimetres off: parallels that sag, a datum, a corner (`slightly_off`) | 11 | 5 |
+| Map a few millimeters off: parallels that sag, a datum, a corner (`slightly_off`) | 11 | 5 |
 | Map printed turned on its sheet, by 1.5° to 45° (`turned_map`) | 10 | 3 |
 | A coordinate misread, or an inset's taken (`labels_misread`) | 10 | 5 |
 
@@ -90,7 +90,7 @@ the limits for reasons of their own.
   0.94 to 1.00), MF-117's 25 mm, C-8's 51 mm, Folio 112's a whole 5′.
 - OF-82-834 is upside down: 41°15′ was read as 41.0. All five sections fit at r 0.999
   mirrored about the map's foot. Bulletin 390's minutes of longitude were read as
-  latitudes, 60 km out. Bulletin 1082-J is two degrees out in the catalogue itself.
+  latitudes, 60 km out. Bulletin 1082-J is two degrees out in the catalog itself.
 - Turned maps: Bulletin 971's true north points 26° right of the sheet's top, MF-136 is
   printed at 45°. Turned pages: all eight sections of I-2680 fit at r 0.996 to 1.000 at one
   shift, and SIM-2860 C and SIR-2007-5046 B, not run in the test of NO_LINES.md, at 0.999.
@@ -143,9 +143,9 @@ the limits for reasons of their own.
 | The drawing above (`drawing_above`) | 8 | 7 |
 | Other jumps (`other`) | 4 | 4 |
 
-- **Rock in colour above the ground.** Ten bedrock maps, nine of Vermont and one of New Jersey
-  (I-2540-A), colour the folded rock hundreds to thousands of feet into the air. The ground is a
-  thin line through the middle, mostly lettered SURFACE, and we take the top of the colour. Of the 34 sections with a line on these maps 30 fail, 28 of
+- **Rock in color above the ground.** Ten bedrock maps, nine of Vermont and one of New Jersey
+  (I-2540-A), color the folded rock hundreds to thousands of feet into the air. The ground is a
+  thin line through the middle, mostly lettered SURFACE, and we take the top of the color. Of the 34 sections with a line on these maps 30 fail, 28 of
   them for this, so new maps in New England will fail the same way. (The other three are PP
   465's, where the surface climbs faults drawn above the ground.)
 - The others are mostly jumps over a small part of the length: 4 to 12% of it at a label, a
@@ -160,7 +160,7 @@ the limits for reasons of their own.
 | A folio strip's base is lettered "2500 feet above sea level" and taken for sea level, or sea level put on another mark (`strip_base`) | 17 | 9 |
 | The scan is tilted and one axis is used for all of it, or a strip is laid askew (`tilt`) | 12 | 11 |
 | Another drawing's axis (`other_axis`) | 6 | 5 |
-| Metres for feet or feet for metres (`unit`) | 5 | 5 |
+| Meters for feet or feet for meters (`unit`) | 5 | 5 |
 | Ticks misread (`ticks_misread`) | 3 | 3 |
 | The printed heights are themselves 1,000 ft wrong (`printed_wrong`: OF-98-105 B, PP 297-D B) | 2 | 2 |
 
@@ -212,7 +212,7 @@ are chance (Bulletin 1175 Y, PP 461 E, OF-92-363 A). Eleven of the 33 are in rel
 | GQ-1775 (22657) | A, C, H | A is on the north neat line; r 0.995 to 0.999 beside it |
 | I-1663 (9878) | A, C | 18 and 28 mm |
 | I-2608 (13121) | C | 34 mm (68 m), as B: a datum |
-| OF-97-697 (18829) | C | 31 mm: the catalogue's bounds, as its fails |
+| OF-97-697 (18829) | C | 31 mm: the catalog's bounds, as its fails |
 | PP 490 (4501) | B, E, F, K | 10 to 14 mm: one coordinate label is an index map's |
 | Folio 48 (2454) | C, F, H, J, K, L*, M | 10 to 14 mm, all one way |
 | Folio 45 (2451) | S3* | map 16 mm off |
@@ -229,15 +229,15 @@ Steps 1 to 6 and most of 8 were built on 2026-12-23 (PLAN.md has what each chang
 counts are sections with it as their main cause; most need a second thing put right as well.
 
 1. **Ask the printed coordinates** before keeping a face made from pixels or from the
-   catalogue's bounds, and place the map by them where they disagree (92 sections by latitude
+   catalog's bounds, and place the map by them where they disagree (92 sections by latitude
    and longitude). **Built** (`coords.py`). Not built: townships (33), which need the land grid,
-   and no catalogue bounds for a plan that prints a far larger scale (27, the mine plans).
+   and no catalog bounds for a plan that prints a far larger scale (27, the mine plans).
 2. **A line needs both its letters.** None along the map's own edge from one letter, and the far
    side of the map searched for the second, set sideways too (45: `neat_line`, `one_end`).
    **Built**: a line from one letter, or along the edge, is kept only where the ground takes it.
 3. **A section's line only on the map that has it**: its caption's plate, then its own sheet's
    map (47; the same step as 4 in NO_LINES.md). **Built** for the sheet's own map; captions are not read.
-4. **The ground is the thin line** where a drawing colours rock above it, and most of all where
+4. **The ground is the thin line** where a drawing colors rock above it, and most of all where
    a line is lettered SURFACE (28, and more of New England to come). **Built** for lettered lines
    (`check._lettered_surface`).
 5. **The page's turn** taken out (18, and 22 with no line). **Built** (`plate.open_sheet`).
@@ -270,7 +270,7 @@ line is on; `right_plate` and `right_ends_pt`, the printed line's ends in points
 displayed (the letter's end first; bends are in the note); `fits_at`, where the elevation data picks
 one place: ends in NAD83, `r`, `heights_off_ft`, and how far and how much turned it is from our
 line; `confidence`, `by`, `note`. A null is not known or not needed. The places are left out for
-GMS-13, whose licence is not verified.
+GMS-13, whose license is not verified.
 
 ## Counts by area
 
@@ -355,7 +355,7 @@ Moab held-out:
 | Folio 106 (2306) | 2 | map: face on the wrong rectangle 1: S1 (by lat/lon) · no section: margin or map read as a strip 1: S2 |
 | Folio 107 (2307) | 1 | no section: margin or map read as a strip 1: S1 |
 | Folio 111 (2311) | 4 | map: map at another scale 2: S1, S2 (by lat/lon) · surface: strip upside down 1: S4 · heights: strip's base or sea level 1: S1 |
-| Folio 112 (2312) | 9 | map: catalogue's bounds not the map's 6: S3, S4, S5, S6, S7, S8 (by lat/lon) · surface: strip upside down 3: S1, S2, S9 |
+| Folio 112 (2312) | 9 | map: catalog's bounds not the map's 6: S3, S4, S5, S6, S7, S8 (by lat/lon) · surface: strip upside down 3: S1, S2, S9 |
 | Folio 127 (2328) | 1 | no section: margin or map read as a strip 1: S8 |
 | Folio 129 (2330) | 4 | surface: strip upside down 1: S1 · heights: tilted or laid askew 1: S4 · drawing: more than the drawing 2: S5, S6 |
 | Folio 143 (2345) | 1 | surface: strip upside down 1: S6 |
@@ -393,7 +393,7 @@ Moab held-out:
 | PP 202 (4195) | 1 | line: line on other ink 1: C |
 | PP 216 (4206) | 4 | line: line on another plate's map 4: A, C ×3 |
 | PP 218 (4208) | 1 | diagram, no exact line 1: A |
-| PP 220 (4211) | 1 | map: catalogue's bounds not the map's 1: B (by lat/lon) |
+| PP 220 (4211) | 1 | map: catalog's bounds not the map's 1: B (by lat/lon) |
 | PP 226 (4217) | 2 | map: face on the wrong rectangle 2: C, F (by township) |
 | PP 237 (4225) | 1 | drawn roughly 1: B |
 | PP 238 (4226) | 5 | line: line on other ink 2: A, J · line: letters misread 1: C · line: line on the map's edge 1: N · drawing: drawing cut short 1: M |
@@ -425,7 +425,7 @@ Moab held-out:
 | PP 489 (4499) | 5 | map: face on the wrong rectangle 4: A, B, C, D (by lat/lon) · line: line on the map's edge 1: B |
 | PP 490 (4501) | 2 | map: coordinates misread 1: J (by lat/lon) · line: letters misread 1: G |
 | PP 495-C (4507) | 2 | line: bends missed 1: R · line: another map's or drawing's letters 1: S |
-| PP 495-D (4508) | 8 | map: map a few mm off 6: C, E, F, I, L, R (by lat/lon) · surface: drawing's base line 1: J · heights: feet and metres 1: M |
+| PP 495-D (4508) | 8 | map: map a few mm off 6: C, E, F, I, L, R (by lat/lon) · surface: drawing's base line 1: J · heights: feet and meters 1: M |
 | PP 511 (4529) | 1 | heights: ticks misread 1: F |
 | PP 513 (4531) | 3 | line: line on other ink 1: A · line: laid end for end 1: C · surface: labels 1: A |
 | PP 526-A (4563) | 1 | line: line on another plate's map 1: A |
@@ -435,7 +435,7 @@ Moab held-out:
 | PP 96 (4668) | 2 | surface: the drawing above 1: A · ground changed since 1: B |
 | PP 1024 (4685) | 2 | line: another map's or drawing's letters 1: A · line: line on the map's edge 1: E |
 | PP 1267 (4778) | 4 | map: map at another scale 4: A, B, C, D (by mine grid) |
-| PP 1460 (4886) | 1 | map: catalogue's bounds not the map's 1: A (by lat/lon) |
+| PP 1460 (4886) | 1 | map: catalog's bounds not the map's 1: A (by lat/lon) |
 | PP 1471 (4893) | 1 | line: one end wrong 1: A |
 | PP 1495 (4905) | 1 | line: another map's or drawing's letters 1: A |
 | PP 663-B (4986) | 5 | map: map at another scale 3: A, B, C (by lat/lon) · drawing: more than the drawing 2: A, B |
@@ -443,7 +443,7 @@ Moab held-out:
 | PP 726-A (5018) | 1 | line: one end wrong 1: A |
 | PP 748 (5029) | 1 | line: line on the map's edge 1: C |
 | PP 769 (5039) | 7 | surface: labels 1: C · surface: the drawing above 1: F · surface: folds and stains 1: J · heights: another drawing's axis 1: K · drawing: another section's drawing 1: G · ground changed since 2: A, B |
-| PP 798-B (5052) | 1 | map: catalogue's bounds not the map's 1: A (by state plane) |
+| PP 798-B (5052) | 1 | map: catalog's bounds not the map's 1: A (by state plane) |
 | PP 806 (5055) | 1 | line: line on the map's edge 1: A |
 | PP 956 (5119) | 1 | heights: tilted or laid askew 1: B |
 | MF-2171 (5800) | 1 | drawn roughly 1: A |
@@ -466,7 +466,7 @@ Moab held-out:
 | I-1891 (9970) | 1 | line: line on other ink 1: A |
 | I-1963 (10042) | 1 | line: line on other ink 1: A |
 | I-2280 (10213) | 1 | surface: a ruled line above 1: A |
-| OF-79-1283 (11101) | 2 | map: catalogue's bounds not the map's 2: A, B (by lat/lon) |
+| OF-79-1283 (11101) | 2 | map: catalog's bounds not the map's 2: A, B (by lat/lon) |
 | OF-79-1612 (11193) | 1 | surface: a ruled line above 1: A |
 | OF-80-489 (11661) | 1 | surface: folds and stains 1: A |
 | OF-80-52 (11677) | 1 | surface: a ruled line above 1: A |
@@ -481,7 +481,7 @@ Moab held-out:
 | I-2540-A (13025) | 4 | surface: top of rock drawn above ground 4: A, B, C, D |
 | I-2593 (13063) | 1 | line: line on the map's edge 1: A |
 | I-2608 (13121) | 2 | map: map a few mm off 1: B (by lat/lon) · surface: a ruled line above 1: A |
-| GQ-1801 (13137) | 1 | heights: feet and metres 1: I |
+| GQ-1801 (13137) | 1 | heights: feet and meters 1: I |
 | OF-99-34 (13175) | 1 | line: line on other ink 1: B |
 | PP 444 (13187) | 1 | line: one end wrong 1: C |
 | OF-84-494 (13427) | 2 | line: line cut or run short 1: B · line: line on other ink 1: E |
@@ -492,7 +492,7 @@ Moab held-out:
 | OF-82-834 (13837) | 5 | map: coordinates misread 5: A, B, C, D, E (by lat/lon) |
 | OF-83-748 (14208) | 1 | ground too flat 1: D |
 | OF-77-350 (14409) | 1 | map: coordinates misread 1: A (by lat/lon) |
-| OF-77-592 (14485) | 1 | heights: feet and metres 1: A |
+| OF-77-592 (14485) | 1 | heights: feet and meters 1: A |
 | OF-74-98 (15087) | 1 | map: face on the wrong rectangle 1: A (by township) |
 | OF-75-625 (15220) | 4 | map: map at another scale 1: N (by mine grid) · line: line on another plate's map 3: A, D, R |
 | OF-76-527 (15366) | 2 | line: one end wrong 1: C · drawn roughly 1: B |
@@ -504,7 +504,7 @@ Moab held-out:
 | OF-89-142 (17583) | 1 | map: face on the wrong rectangle 1: A (by lat/lon) |
 | OF-95-18 (18376) | 1 | map: map printed turned 1: A (by lat/lon) |
 | OF-96-26 (18568) | 3 | line: laid end for end 1: B · surface: a bed below 2: A, C |
-| OF-97-697 (18829) | 2 | map: catalogue's bounds not the map's 1: A (by lat/lon) · drawing: another section's drawing 1: B |
+| OF-97-697 (18829) | 2 | map: catalog's bounds not the map's 1: A (by lat/lon) · drawing: another section's drawing 1: B |
 | OF-97-703 (18830) | 1 | surface: a bed below 1: A |
 | OF-97-722 (18836) | 1 | line: laid end for end 1: A |
 | OF-99-138 (18903) | 1 | heights: tilted or laid askew 1: A |
@@ -512,7 +512,7 @@ Moab held-out:
 | OF-92-363 (19245) | 1 | drawing: another section's drawing 1: B |
 | OF-96-32 (19360) | 2 | surface: a bed below 2: A, B |
 | OF-99-331 (19453) | 1 | surface: a bed below 1: A |
-| C-8 (19561) | 3 | map: catalogue's bounds not the map's 3: A, B, C (by lat/lon) |
+| C-8 (19561) | 3 | map: catalog's bounds not the map's 3: A, B, C (by lat/lon) |
 | C-16 (19569) | 1 | surface: a bed below 1: A |
 | C-23 (19576) | 1 | heights: another drawing's axis 1: B |
 | C-83 (19645) | 2 | surface: labels 2: A, B |
@@ -524,24 +524,24 @@ Moab held-out:
 | Bulletin 806-D (20464) | 2 | surface: a bed below 1: E · drawing: more than the drawing 1: C |
 | Bulletin 814 (20481) | 1 | line: line on other ink 1: D |
 | Bulletin 841 (20507) | 1 | map: face on the wrong rectangle 1: C (by township) |
-| Bulletin 1007 (20527) | 2 | map: catalogue's bounds not the map's 2: A, B (by lat/lon) |
+| Bulletin 1007 (20527) | 2 | map: catalog's bounds not the map's 2: A, B (by lat/lon) |
 | Bulletin 1010 (20535) | 13 | map: map at another scale 5: A ×2, B, C, D (by mine grid) · line: line on another plate's map 5: A ×4, C · no section: mine workings 3: B, C, D |
-| Bulletin 1021-I (20562) | 1 | map: catalogue's bounds not the map's 1: A (by township) |
+| Bulletin 1021-I (20562) | 1 | map: catalog's bounds not the map's 1: A (by township) |
 | Bulletin 1026 (20574) | 2 | surface: drawing's base line 1: A · heights: tilted or laid askew 1: B |
-| Bulletin 1027-F (20579) | 5 | map: catalogue's bounds not the map's 5: A, B, C, D, E (by features) |
+| Bulletin 1027-F (20579) | 5 | map: catalog's bounds not the map's 5: A, B, C, D, E (by features) |
 | Bulletin 1027-P (20586) | 1 | line: line on other ink 1: A |
 | Bulletin 1030-F (20610) | 1 | line: line on another plate's map 1: A |
 | Bulletin 1042-N (20639) | 1 | line: line on the map's edge 1: C |
 | Bulletin 1044 (20645) | 6 | map: map at another scale 6: A, B, C, D, E, F (by township) |
-| Bulletin 1046-I (20651) | 1 | map: catalogue's bounds not the map's 1: A (by township) |
+| Bulletin 1046-I (20651) | 1 | map: catalog's bounds not the map's 1: A (by township) |
 | Bulletin 1053 (20661) | 2 | map: face on the wrong rectangle 2: B, C (by lat/lon) |
-| Bulletin 1055-H (20668) | 4 | map: catalogue's bounds not the map's 1: A (by lat/lon) · line: bends missed 2: A, B · line: line on another plate's map 1: A |
+| Bulletin 1055-H (20668) | 4 | map: catalog's bounds not the map's 1: A (by lat/lon) · line: bends missed 2: A, B · line: line on another plate's map 1: A |
 | Bulletin 1063-B (20694) | 1 | line: line cut or run short 1: B |
 | Bulletin 1063-M (20705) | 1 | line: line on other ink 1: A |
-| Bulletin 1072-O (20727) | 1 | map: catalogue's bounds not the map's 1: A (by lat/lon) |
+| Bulletin 1072-O (20727) | 1 | map: catalog's bounds not the map's 1: A (by lat/lon) |
 | Bulletin 1074-F (20734) | 1 | line: bends missed 1: A |
 | Bulletin 1081-E (20742) | 1 | heights: tilted or laid askew 1: C |
-| Bulletin 1082-J (20751) | 3 | map: catalogue's bounds not the map's 2: A, B (by lat/lon) · map: map at another scale 1: A (by mine grid) |
+| Bulletin 1082-J (20751) | 3 | map: catalog's bounds not the map's 2: A, B (by lat/lon) · map: map at another scale 1: A (by mine grid) |
 | Bulletin 1087-J (20767) | 1 | map: map at another scale 1: B (by lat/lon) |
 | Bulletin 1103 (20788) | 1 | line: line on another plate's map 1: A |
 | Bulletin 1107-H (20793) | 2 | line: line on another plate's map 1: A · surface: drawing's base line 1: A |
@@ -558,7 +558,7 @@ Moab held-out:
 | Bulletin 1153 (20901) | 5 | line: line on other ink 1: A · line: one end wrong 3: A, B, F · line: line on another plate's map 1: F |
 | Bulletin 1161-F (20915) | 2 | line: line on the map's edge 1: A · line: line on other ink 1: B |
 | Bulletin 1175 (20941) | 4 | line: line on other ink 1: E · surface: a ruled line above 1: Z · heights: another drawing's axis 2: A, C |
-| Bulletin 1177 (20943) | 1 | map: catalogue's bounds not the map's 1: A (by lat/lon) |
+| Bulletin 1177 (20943) | 1 | map: catalog's bounds not the map's 1: A (by lat/lon) |
 | Bulletin 1179 (20945) | 2 | surface: drawing's base line 1: B · surface: labels 1: D |
 | Bulletin 1181-B (20947) | 1 | line: one end wrong 1: B |
 | Bulletin 1181-G (20949) | 1 | line: line on another plate's map 1: A |
@@ -581,7 +581,7 @@ Moab held-out:
 | I-2552 (22689) | 5 | surface: top of rock drawn above ground 5: A, B, C, D, E |
 | OF-99-533-B (23160) | 2 | surface: a ruled line above 2: A, B |
 | WSP 1358 (24334) | 1 | surface: drawing's base line 1: C |
-| WSP 1421 (24376) | 2 | map: catalogue's bounds not the map's 1: A (by lat/lon) · surface: drawing's base line 1: C |
+| WSP 1421 (24376) | 2 | map: catalog's bounds not the map's 1: A (by lat/lon) · surface: drawing's base line 1: C |
 | WSP 1490 (24431) | 1 | heights: another drawing's axis 1: A |
 | WSP 659 (24622) | 1 | surface: labels 1: A |
 | WSP 1576-A (24753) | 3 | map: face on the wrong rectangle 2: A, C (by township) · surface: drawing's base line 1: B |
@@ -621,9 +621,9 @@ Moab held-out:
 | SIM-3065 (87554) | 1 | line: bends missed 1: A |
 | PP 257-A (93501) | 5 | surface: surface jumps 1: B · surface: a ruled line above 2: E, F · drawing: several drawings as one 2: A, C |
 | SIM-3111 (94305) | 2 | surface: top of rock drawn above ground 1: D · drawn roughly 1: C |
-| SIM-3181 (96385) | 1 | heights: feet and metres 1: D |
+| SIM-3181 (96385) | 1 | heights: feet and meters 1: D |
 | SIM-3184 (96860) | 3 | surface: top of rock drawn above ground 3: H, I, J |
-| SIM-3161 (97186) | 1 | heights: feet and metres 1: B |
+| SIM-3161 (97186) | 1 | heights: feet and meters 1: B |
 | OF-52-82 (100280) | 2 | map: face on the wrong rectangle 1: B (by lat/lon) · line: line on other ink 1: A |
 | SIM-3349 (104040) | 1 | drawing: another section's drawing 1: A |
 | SIM-3354 (104156) | 1 | surface: surface jumps 1: F |

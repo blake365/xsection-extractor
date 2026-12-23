@@ -1,7 +1,7 @@
 # Geologic cross sections from published maps: data specification
 
-Draft 1.0 (2026-12-06). Project: **xsection-extractor**. Schema identifier:
-`xsection/1.0-draft`. Code: MIT. Released data: CC-BY 4.0 (§11).
+Draft 1.0 (2026-12-06, second draft 2026-12-23). Project: **xsection-extractor**. Schema identifier:
+`xsection/1.0-draft.2`. Code: MIT. Released data: CC-BY 4.0 (§11).
 
 This document specifies how cross sections extracted from published geologic
 maps are delivered, so that anyone (a state survey, Macrostrat, a GIS user, a
@@ -51,7 +51,7 @@ The key words MUST, SHOULD and MAY are used as in RFC 2119.
 - The section line is a polyline in longitude/latitude, **NAD83** (EPSG:4269).
   Sources on NAD27 are converted (NADCON); the transformation used is
   recorded.
-- In GeoJSON (RFC 7946) the same coordinates are labelled CRS84 (WGS 84), as
+- In GeoJSON (RFC 7946) the same coordinates are labeled CRS84 (WGS 84), as
   that format requires. NAD83 and WGS 84 differ by 1–2 m in the conterminous
   US, far below the positional uncertainty of the data.
 - Vertices run from the first-named end (A) to the second (A′). Bent sections
@@ -62,10 +62,10 @@ The key words MUST, SHOULD and MAY are used as in RFC 2119.
 GeMS gives each cross section "its own spatial reference framework" but does
 not define it. This spec defines it:
 
-- **x = distance along the section line, in metres**, measured along the
+- **x = distance along the section line, in meters**, measured along the
   polyline from its A end (x = 0) to its A′ end. For bent sections, x is the
   cumulative distance along the bends.
-- **y = elevation, in metres**, above the vertical datum recorded for the
+- **y = elevation, in meters**, above the vertical datum recorded for the
   section (`VerticalDatum`, §8.3).
 - **True scale.** Coordinates are stored without vertical exaggeration
   (1 m of x equals 1 m of y). The exaggeration printed on the source is kept as
@@ -80,7 +80,7 @@ says which frame it is in (§4).
 ### 3.3 Real-world 3-D (derived)
 
 Any section-frame point (x, y) maps to a point in space: the location x
-metres along the section line, at elevation y. A section is then a vertical
+meters along the section line, at elevation y. A section is then a vertical
 sheet that can be drawn in QGIS, Cesium, ArcGIS Pro or a fence diagram.
 
 - In the GeoPackage, 3-D layers use **EPSG:5498** (NAD83 + NAVD88 height), so
@@ -96,7 +96,7 @@ A release is a directory (or zip) per source map, plus a catalog:
 ```
 <release>/
   catalog.geojson                 every section line, with summary properties (§9)
-  manifest.json                   release metadata, licences, spec version
+  manifest.json                   release metadata, licenses, spec version
   <source-id>/                    e.g. ngmdb-2349
     <source-id>.gpkg              GeMS-aligned GeoPackage, all sections of this map (§5)
     sections/<section-uid>.json   one JSON record per section (§6)
@@ -105,7 +105,7 @@ A release is a directory (or zip) per source map, plus a catalog:
     3d/<section-uid>.geojson      3-D polygons and boundaries (§3.3; not yet produced, see §14)
 ```
 
-`bsgx release` builds this directory (licence-verified sources only;
+`bsgx release` builds this directory (license-verified sources only;
 `--include-unverified` builds a local, not-for-distribution copy). A section
 on which no polygon was given a map unit is held out: it is placed on the
 ground and checked, but carries no geology, only shapes
@@ -138,7 +138,7 @@ One GeoPackage per source map. It is a GeMS-style database restricted to the
 cross sections: it has the DMU, DataSources and Glossary for the units and
 terms the sections use, the section lines on the map, and one set of
 cross-section tables per section. It does **not** contain the map's own
-`MapUnitPolys` or `ContactsAndFaults` (this project doesn't vectorise maps),
+`MapUnitPolys` or `ContactsAndFaults` (this project doesn't vectorize maps),
 so it is GeMS-aligned, not a complete GeMS database. Merging it into a
 survey's full GeMS database for the same map is straightforward: the table
 and field names match.
@@ -162,7 +162,7 @@ printed label is kept in `CrossSections.Label`.
 - One engineering CRS per section, `srs_id` 900001, 900002, … with
   `organization` = `xsection` and a WKT2 `ENGCRS` definition (GeoPackage CRS
   WKT extension, `definition_12_063`): Cartesian, axes "distance along section
-  line" (metre) and "elevation" (metre), datum "section <SectionUID>". The
+  line" (meter) and "elevation" (meter), datum "section <SectionUID>". The
   WKT1 `definition` is the equivalent `LOCAL_CS`.
 - The files are GeoPackage 1.2 (the version the CRS WKT extension belongs to)
   and pass GDAL's `validate_gpkg.py --extra --warning-as-error`.
@@ -194,7 +194,7 @@ smallest polygon first, which cuts the inner units back out as holes. Areas
 the source left blank (folio strips often leave depths undrawn, and a scanned
 drawing can stop short of its frame's base) are not units and stay as gaps;
 their edges are `cross section boundary` lines. On a scan such an area is one
-in the sheet's own colour that reaches the base and hardly touches the land
+in the sheet's own color that reaches the base and hardly touches the land
 surface, with little or nothing drawn in it, no unit's label printed in it
 clear of the drawing and no rock named in it in words.
 
@@ -209,7 +209,7 @@ clear of the drawing and no rock named in it in words.
 | Notes | GeMS | null |
 | UnitAssignment | extension | how the polygon got its unit (§10.2) |
 | UnitAssignmentReader | extension | the OCR or model that read the label, if any |
-| FillRGB | extension | the polygon's own colour on the sheet, `rrr,ggg,bbb` |
+| FillRGB | extension | the polygon's own color on the sheet, `rrr,ggg,bbb` |
 
 **CSAContactsAndFaults** (LineString, section frame).
 
@@ -246,21 +246,21 @@ rows from the legend when known.
 | MapUnit | ASCII identifier (§8.1); null for headings |
 | Name | the unit name as printed |
 | FullName | name with age as printed, e.g. `Shady limestone (Cambrian)` |
-| Age | the age as printed: in brackets after the name, or the heading or bracket the unit stands under (§8.4), not normalised |
+| Age | the age as printed: in brackets after the name, or the heading or bracket the unit stands under (§8.4), not normalized |
 | Description | the legend description as printed |
 | HierarchyKey | legend order as read, `nnn` (GeMS format); units the legend lacks follow, then unidentified units |
 | ParagraphStyle | `DMUUnit1`, `DMUHeading1`, … (Glossary terms) |
 | Label | symbol as printed (Unicode) |
 | Symbol | null |
-| AreaFillRGB | legend swatch colour, GeMS format `rrr,ggg,bbb`; null if not sampled |
+| AreaFillRGB | legend swatch color, GeMS format `rrr,ggg,bbb`; null if not sampled |
 | AreaFillPatternDescription | short description of the swatch pattern, if read |
 | DescriptionSourceID | the source map's DataSources_ID (DAS1 for unidentified units) |
 | GeoMaterial | null unless assigned (GeMS appendix 1 terms) |
 | GeoMaterialConfidence | null unless assigned |
 | LegendReader | extension: how the legend entry was read (§10.2) |
 
-Polygons with no unit get a DMU row per fill colour, `MapUnit` = `UNID1`,
-`UNID2`, …, `Name` = `Unidentified unit`, `AreaFillRGB` = that colour, so
+Polygons with no unit get a DMU row per fill color, `MapUnit` = `UNID1`,
+`UNID2`, …, `Name` = `Unidentified unit`, `AreaFillRGB` = that color, so
 every polygon still has a valid `MapUnit`. A symbol read on the section but
 missing from the legend (the plate's legend is partial) gets a row with its
 symbol and no name.
@@ -349,16 +349,16 @@ metadata, provenance and QA.
 | QACorrelation, QARmseMeters, QABiasMeters, QAOffsetMeters, QAReliefMeters | §10.3 |
 | ReviewStatus, ReviewDate, ReviewNote, ReviewerHeightShiftMeters, ReviewerVerticalScale | what a person decided and changed (§10.5); null where nobody has looked |
 | ImageFile | `images/<SectionUID file name>.png` |
-| Licence, LicenceVerified, Credit | §11 |
+| License, LicenseVerified, Credit | §11 |
 | SoftwareVersion | extraction software and version, e.g. `xsection-extractor 0.1 (c128376)` |
-| SpecVersion | `xsection/1.0-draft` |
+| SpecVersion | `xsection/1.0-draft.2` |
 
 The 3-D layers (§3.3) are **MapUnitPolys3D** (PolygonZ) and
 **ContactsAndFaults3D** (LineStringZ), in EPSG:5498. Each has a
 `CrossSection` field and the section-frame feature's ID (`MapUnitPolys_ID`,
 `ContactsAndFaults_ID`), and otherwise mirrors its section-frame table. A
-vertex at x metres along the section is placed on the section line's
-geodesic, x metres from its first end, at height y.
+vertex at x meters along the section is placed on the section line's
+geodesic, x meters from its first end, at height y.
 
 ## 6. JSON record
 
@@ -371,7 +371,7 @@ sections of a map (S2 doesn't pass QA), so join on `SectionUID`.
 
 ```json
 {
-  "SpecVersion": "xsection/1.0-draft",
+  "SpecVersion": "xsection/1.0-draft.2",
   "SectionUID": "ngmdb:2349:S3",
   "CrossSection": "B",
   "Label": "S3–S3′",
@@ -384,8 +384,8 @@ sections of a map (S2 doesn't pass QA), so join on `SectionUID`.
   "VerticalDatum": "source sea level",
   "PrintedVerticalExaggeration": 1.0,
   "SectionFrame": {
-    "x": "metres along Line from its first vertex",
-    "y": "metres above VerticalDatum"
+    "x": "meters along Line from its first vertex",
+    "y": "meters above VerticalDatum"
   },
   "LandSurface": {
     "frame": "section",
@@ -400,7 +400,7 @@ sections of a map (S2 doesn't pass QA), so join on `SectionUID`.
       "Symbol": null,
       "DataSourceID": "DAS2",
       "Notes": null,
-      "UnitAssignment": "adjacent colour",
+      "UnitAssignment": "adjacent color",
       "UnitAssignmentReader": null,
       "FillRGB": "208,176,160",
       "frame": "section",
@@ -478,7 +478,7 @@ sections of a map (S2 doesn't pass QA), so join on `SectionUID`.
     {
       "DataSources_ID": "DAS1",
       "Source": "this report",
-      "Notes": "xsection-extractor release, xsection/1.0-draft, xsection-extractor 0.1 (0ee895f+changes). Cross sections extracted automatically from the source map; see CrossSections for method and QA.",
+      "Notes": "xsection-extractor release, xsection/1.0-draft.2, xsection-extractor 0.1 (0ee895f+changes). Cross sections extracted automatically from the source map; see CrossSections for method and QA.",
       "URL": null
     },
     {
@@ -527,8 +527,8 @@ sections of a map (S2 doesn't pass QA), so join on `SectionUID`.
     "ReviewerHeightShiftMeters": null,
     "ReviewerVerticalScale": null
   },
-  "Licence": "public domain (USGS)",
-  "LicenceVerified": true,
+  "License": "public domain (USGS)",
+  "LicenseVerified": true,
   "Credit": "Keith, Arthur, 1907, Pisgah folio, North Carolina-South Carolina. U.S. Geological Survey, Geologic Atlas of the United States Folio GF-147"
 }
 ```
@@ -547,7 +547,7 @@ can check the vector data against the original.
   along a slanted line on the map; they are resampled so x runs along the
   section line and y is elevation).
 - A **world file** (`.pgw`) gives the pixel → section-frame transform: pixel
-  size in metres along x and y (negative), zero rotation, and the centre of
+  size in meters along x and y (negative), zero rotation, and the center of
   the upper-left pixel in (x, y). Any GIS can then overlay the image on the
   section-frame vectors.
 - The image's extent in the section frame is also in `CrossSections` /
@@ -593,7 +593,7 @@ map.
   on a height printed at its base, "2500 feet above sea level", which is
   then its datum).
 - Every released section has been checked against USGS 3DEP elevations
-  (NAVD88). The NGVD29–NAVD88 difference (about a metre or two in most of the
+  (NAVD88). The NGVD29–NAVD88 difference (about a meter or two in most of the
   US) is far below the data's uncertainty, so the 3-D layers place all
   sections in EPSG:5498 (NAVD88 height). The stated datum stays in the
   metadata.
@@ -617,7 +617,7 @@ been the Permian, the Pennsylvanian, the Pleistocene and the Proterozoic,
 map doesn't settle gives no link. Letters give a period, never an epoch, and
 `Age` stays null: the map doesn't print it.
 
-Normalised ages are links: Macrostrat interval IDs
+Normalized ages are links: Macrostrat interval IDs
 (with Macrostrat's numeric bounds in Ma) and ICS chart URIs. Old terms are
 mapped explicitly when linking (e.g. `Lower X` → Early X; `Algonkian`,
 `Late Proterozoic` → Neoproterozoic is close, not exact), and the
@@ -627,12 +627,12 @@ mapped explicitly when linking (e.g. `Lower X` → Early X; `Algonkian`,
 
 `catalog.geojson`: a GeoJSON FeatureCollection with one LineString per
 section (map frame), properties: `SectionUID`, `Label`, `Title` (source
-title), `Year`, `MapScale`, `LengthMeters`, `QAStatus`, `QAGeologyStatus`, `Licence`,
-`LicenceVerified`, `Record` (relative path to the JSON record), `GeoPackage`.
+title), `Year`, `MapScale`, `LengthMeters`, `QAStatus`, `QAGeologyStatus`, `License`,
+`LicenseVerified`, `Record` (relative path to the JSON record), `GeoPackage`.
 
 `manifest.json`: spec version, release date, software version, counts by QA
-status and by geology status, the list of licences, the release's own licence, how many sections
-were skipped for an unverified licence, the `SectionUID`s held out for
+status and by geology status, the list of licenses, the release's own license, how many sections
+were skipped for an unverified license, the `SectionUID`s held out for
 having no identified unit (`SkippedUnidentifiedSections`), and those held
 out because the extraction of their source map was stopped before it had
 read the whole map (`SkippedUnfinishedSections`): a release holds every
@@ -717,9 +717,9 @@ any of these (§10.5).
 #### 10.1.1 Maps placed by elevation
 
 A mine plan, or a map of an irregular area, can print nothing that places
-it, and the catalogue's bounds can be another map's. Where fewer than half
+it, and the catalog's bounds can be another map's. Where fewer than half
 the sections with lines on a plate fit the ground as it lies, the plate is
-tried, at its scale, everywhere on the ground within its catalogued bounds
+tried, at its scale, everywhere on the ground within its cataloged bounds
 and 15% (3 km at least) past them, for the one place where the surfaces drawn along its lines
 are the ground's. It is taken there where three sections or more agree
 (each with 0.6 or more of its surface's variance explained, 0.8 where that
@@ -741,18 +741,18 @@ pass. A sheet laid by one section alone says nothing of that section, whose
 
 | Value | Meaning |
 |---|---|
-| `legend fill colour` | Fill colour equals a legend swatch (vector plates) |
-| `nearest legend colour` | Fill colour closest to a legend swatch, without an exact match (vector plates) |
-| `printed label and legend colour` | Several legend units share the fill colour (a formation and the group it is lumped into on sections); a printed label in the polygon says which |
-| `section fill colour` | Same fill colour as a polygon of this section assigned by its label |
-| `map fill colour` | Same fill colour as a polygon assigned by its label on another section of the same map |
+| `legend fill color` | Fill color equals a legend swatch (vector plates) |
+| `nearest legend color` | Fill color closest to a legend swatch, without an exact match (vector plates) |
+| `printed label and legend color` | Several legend units share the fill color (a formation and the group it is lumped into on sections); a printed label in the polygon says which |
+| `section fill color` | Same fill color as a polygon of this section assigned by its label |
+| `map fill color` | Same fill color as a polygon assigned by its label on another section of the same map |
 | `printed label` | A label from the PDF text layer lies in or on the polygon |
 | `printed label (OCR)` | Same, read by OCR; accepted only if it matches the legend |
 | `printed label (vision model)` | Same, read by a vision model |
-| `name printed in words (vision model)` | The rock's name is printed in the polygon in words, with no symbol or beside one the legend lacks ("Jurassic rocks, undivided"), and a vision model read it. An uncoloured area with several such names is divided between them by the lines drawn in it |
-| `adjacent colour` | Borrowed from a labelled polygon of near-identical colour |
+| `name printed in words (vision model)` | The rock's name is printed in the polygon in words, with no symbol or beside one the legend lacks ("Jurassic rocks, undivided"), and a vision model read it. An uncolored area with several such names is divided between them by the lines drawn in it |
+| `adjacent color` | Borrowed from a labeled polygon of near-identical color |
 | `named by a reviewer` | A person looking at the printed drawing said which unit the polygon is (§10.5); `UnitAssignmentReader` is null |
-| `colour of a polygon named by a reviewer` | Same fill colour as a polygon a reviewer named on this section (the same colour on vector plates; on scans within a small distance, and nearer it than any polygon named otherwise), where nothing else had named it or its unit was only borrowed from another polygon's colour; `UnitAssignmentReader` is null |
+| `color of a polygon named by a reviewer` | Same fill color as a polygon a reviewer named on this section (the same color on vector plates; on scans within a small distance, and nearer it than any polygon named otherwise), where nothing else had named it or its unit was only borrowed from another polygon's color; `UnitAssignmentReader` is null |
 | `none` | Not assigned; `MapUnit` is an unidentified unit |
 
 `LegendReader` (DMU) and `UnitAssignmentReader` (polygons): `text layer`,
@@ -773,14 +773,14 @@ name as printed there, its `Age` what the name says, if it says one, and its
 `Label` the symbol printed with the name, or else the name.
 
 On scans a label counts for a region it lies in, or, read by a vision model,
-for a region within 0.35 in whose colour is nearest the unit's legend swatch:
+for a region within 0.35 in whose color is nearest the unit's legend swatch:
 printed labels there stand above the land surface or on leader lines.
-`nearest legend colour` on a scan means the region's colour is within a
+`nearest legend color` on a scan means the region's color is within a
 small distance of one legend swatch and of no other. A label of a unit the
 legend lacks still claims its region, which is then left without a name and
-not given a neighbour's. Labels of a Quaternary deposit that all stand at or
+not given a neighbor's. Labels of a Quaternary deposit that all stand at or
 over the land surface name no region 0.2 in thick or more, unless it is in the
-deposit's own colour: they are of a cover too thin to be a region.
+deposit's own color: they are of a cover too thin to be a region.
 
 ### 10.3 QA
 
@@ -833,15 +833,15 @@ in (as `MapUnitPolys` are cut):
   four or more other units, more of them than of its own; its area doesn't
   count as named); or one polygon of paper white (CIELAB lightness
   over 88, chroma under 10) over 90% of it or more (a line drawing read
-  whole); or over 10% of it in symbols the legend lacks; or over 10% of the area whose colour
-  can be checked against the legend's swatches in another unit's colour
+  whole); or over 10% of it in symbols the legend lacks; or over 10% of the area whose color
+  can be checked against the legend's swatches in another unit's color
   and far from its own; or a body drawn under less than 90% of the line.
 - `pass`: none of these.
 - A reviewer's verdict on the geology, while the polygons are as they were
   when it was given (§10.5), takes the grade's place: accepted is `pass`,
   rejected `fail`. `QAGeologyNotes` says so, with what was measured.
 
-The map's colour along the line is not used: maps show surficial deposits
+The map's color along the line is not used: maps show surficial deposits
 where sections draw the bedrock under them.
 
 `QAStatus`: `pass` when both are; `review` when the placement is `review`,
@@ -853,7 +853,7 @@ reliability SHOULD use `pass` only; those that need only the line and the
 surface MAY use `QAPlacementStatus`.
 
 `ExtractionErrorMeters` on boundaries is the section's QA RMSE, converted to
-metres, as an estimate of how far a line may be from where the source drew
+meters, as an estimate of how far a line may be from where the source drew
 it. It says nothing about the geologist's own uncertainty, which grows with
 depth and isn't stated on most maps.
 
@@ -863,7 +863,7 @@ depth and isn't stated on most maps.
 
 | Value | Type it gives | Meaning |
 |---|---|---|
-| `legend style` | the legend's fault kind | A stroke with the weight, colour and dash of the legend's fault symbol (vector plates) |
+| `legend style` | the legend's fault kind | A stroke with the weight, color and dash of the legend's fault symbol (vector plates) |
 | `line weight` | `fault` | A near-black stroke clearly heavier than the plate's contacts (≥ 0.9 pt and ≥ 1.8× the contact weight), inside the section body; sections don't always use the legend's exact weight |
 | `vision model (<backend>:<model>)` | `fault` | Scans and folio strips: a vision model listed the line as a fault (as points along it) and, shown it again, classed it as a fault rather than a band, contact or blank edge; the geometry is the printed line traced along the model's points, curves included. Lines that are one edge of a thin band are dropped unless the model saw movement arrows. Only where the map's legend has a fault symbol. `Notes` gives the model's reason |
 | `polygon boundary, no fault stroke` | `contact` | An edge between units on a vector plate with no fault stroke along it |
@@ -892,7 +892,7 @@ What a person decided about a section is beside them:
 | ReviewStatus | `accepted` when a reviewer looked at the section as released and accepted it; null when nobody has, or when the section's line or fit has changed since they did |
 | ReviewDate | the day of that verdict (ISO 8601) |
 | ReviewNote | the reviewer's note, if any |
-| ReviewerHeightShiftMeters | metres a reviewer added to every elevation of the section (a sea level read in the wrong place); null if none |
+| ReviewerHeightShiftMeters | meters a reviewer added to every elevation of the section (a sea level read in the wrong place); null if none |
 | ReviewerVerticalScale | factor a reviewer applied to elevations about sea level (a vertical scale read wrong); null if none |
 
 A reviewer's line shows as `GeoreferenceMethod` `line drawn by a reviewer`.
@@ -901,14 +901,14 @@ A reviewer can also name a polygon, which shows as its `UnitAssignment`
 scale, a patch of paper taken for a unit), which is then not in the section
 at all. Either is done by a point on the printed drawing and applies to the
 polygon found under that point. A name also goes to the section's polygons
-of the same colour that nothing else named (`colour of a polygon named by
+of the same color that nothing else named (`color of a polygon named by
 a reviewer`, §10.2).
 
 A reviewer can correct a map's legend as read: add a unit it lacks (its
-symbol, and the name, age and swatch colour where they give them), correct
+symbol, and the name, age and swatch color where they give them), correct
 an entry, or drop one that is not a unit (a map symbol read as one). Such
 an entry is a DMU row like any other, with `LegendReader` `reviewer`, and a
-swatch colour given this way names the map's polygons of that colour as a
+swatch color given this way names the map's polygons of that color as a
 printed swatch does.
 
 A reviewer types symbols on a keyboard. A typed symbol is matched to the
@@ -948,23 +948,32 @@ acceptance doesn't override the check (open question, §15). Consumers that
 need a person's word SHOULD use `ReviewStatus` = `accepted`; most sections
 have none.
 
-## 11. Licences and attribution
+## 11. Licenses and attribution
 
-- Each section carries the source's licence (`Licence`), whether it has been
-  verified with the publisher (`LicenceVerified`), and a `Credit` line that
+- Each section carries the source's license (`License`), whether it has been
+  verified with the publisher (`LicenseVerified`), and a `Credit` line that
   MUST be shown wherever the section is.
 - Sections from sources whose terms aren't verified are not released.
 - Released data is licensed **CC-BY 4.0** (attribution to xsection-extractor
   and to each section's source via its `Credit`). Only sources that allow it
   are released; USGS publications are public domain. Links to Macrostrat carry
-  Macrostrat's licence (CC-BY 4.0) via DataSources.
+  Macrostrat's license (CC-BY 4.0) via DataSources.
 - The software is MIT-licensed (`LICENSE`).
 
 ## 12. Versioning
 
 `SpecVersion` follows semantic versioning. Adding optional fields, tables or
 vocabulary terms is a minor version; renaming, removing or changing the
-meaning of anything is a major version. Drafts carry `-draft`.
+meaning of anything is a major version. Drafts carry `-draft`, and a draft
+that renames something a number after it.
+
+- `xsection/1.0-draft.2` (2026-12-23, releases after 0.3.0): American spelling.
+  `Licence` is `License`, `LicenceVerified` is `LicenseVerified`; in the
+  manifest `Licences`, `IncludesUnverifiedLicences` and `DataLicence` are
+  `Licenses`, `IncludesUnverifiedLicenses` and `DataLicense`; the values of
+  `UnitAssignment` say `color`, and `SectionFrame` says `meters`. Nothing else
+  changed.
+- `xsection/1.0-draft`: releases 0.1.0 to 0.3.0.
 
 ## 13. Alignment summary
 
@@ -1015,7 +1024,7 @@ Known quality issues in the released data are in `DATA_QUALITY.md`.
    from the first-named end; whether to keep the printed left-to-right order
    instead is open.
 7. **Sections a reviewer accepts that fail the check.** Some fail for what
-   the drawing is, not for where it was put (I-2540-A colours the rocks
+   the drawing is, not for where it was put (I-2540-A colors the rocks
    eroded off above the ground, so its top isn't the land surface). They
    are not released now (§10.5). Releasing them on a person's word would
    need `fail` as a `QAStatus` value, or a way to say the check doesn't

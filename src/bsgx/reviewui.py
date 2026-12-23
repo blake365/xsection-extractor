@@ -464,14 +464,14 @@ def _strip_mirrored(s: dict) -> bool:
 
 
 def to_drawing(rec: dict):
-    """A function from (metres along the line, feet) to where that is on the
+    """A function from (meters along the line, feet) to where that is on the
     drawing as the review page shows it, and which picture that is: `page`
     (page points of the plate, turned as the section was found) or `strip` (a
     folio strip straightened, in pixels at STRIP_DPI, the way its lettering
     reads). None for a section with no polygons to place.
 
     It is `check`'s own mapping run backwards: polygons are recorded in
-    metres and feet, after any reviewer's height correction, and the page
+    meters and feet, after any reviewer's height correction, and the page
     shows them where they were read."""
     s, length_m = rec.get("section") or {}, (rec.get("trace") or {}).get("length_m")
     if not length_m:

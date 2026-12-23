@@ -19,14 +19,14 @@ its end. Cost: 8 files, 43 MB, 13 minutes, 332 vision calls.
 
 - **C-89** (1981, Cussicks Spring, 1:24,000): A twice (one reading per
   method), r 0.963 and 0.991, RMSE 33 and 16 ft; the second places as a
-  pass. Both are reviews on geology: the map's colour along the line is
+  pass. Both are reviews on geology: the map's color along the line is
   Tfu's where the section has Qal and Qgd. The plots match the ground
   closely; the section is all Fort Union with a thin skin of drift.
 - **Bulletin 1073** (1959, Smoke Creek–Medicine Lake–Grenora, 1:62,500):
   two sections A, both with no line. The best candidate for one fits at
   r 0.81 but 800 m along, at the end of the search.
 - **C-38** (1956, Chalky Buttes, 1:31,680): no section found. The scan is
-  very faint (light grey on white), and the section along A–A′ at the foot
+  very faint (light gray on white), and the section along A–A′ at the foot
   of the sheet was not boxed, even at twice the size.
 
 ## Seen and not fixed

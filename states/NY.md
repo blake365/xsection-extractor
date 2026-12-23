@@ -9,7 +9,7 @@ asked for on 2026-12-22, run on this machine with the pipeline as it was at
 New York has 114 maps with sections, 33 from the USGS; 16 of those have a
 listed plate, are the newest edition of their quadrangle and were not yet
 in the pipeline. The rest are mostly the state survey's and museum's, their
-licences not checked.
+licenses not checked.
 
 **All 16 were run on 2026-12-22 in four batches. 40 records: 3 pass, 10 are
 reviews, 10 fail and 17 have no line.** By placement alone 3 of 23 placed
@@ -52,7 +52,7 @@ by one the same day (`FAILED_SECTIONS.md`, `NO_LINES.md`); it is short here.
   Plum Island), **I-2692** (2000, the Sound off Roanoke Point): seven sections
   drawn at a scale other than their map's, none with a line. I-2692's two are
   seismic profiles of the sea floor.
-- **I-1725** (1989, Beaver Creek, 1:18,000): three sections in colour, their
+- **I-1725** (1989, Beaver Creek, 1:18,000): three sections in color, their
   lines found, on an irregular map with State Plane and UTM ticks and no face
   found.
 - **WSP 1619-GG** (1963, Southold, 1:48,000): B and F; the map is turned some

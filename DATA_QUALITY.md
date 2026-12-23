@@ -657,7 +657,7 @@ What to know about particular rows:
   alone, on low relief at 1:125,000 (472 ft on S1). The weakest rows here.
 - **PP 413 B and I-2201 A** dropped in Named % (77 to 25, 95 to 74) when
   scales that count down from sea level were read: their frames now reach
-  the printed base, and the added depth is unlabelled or blank paper, which
+  the printed base, and the added depth is unlabeled or blank paper, which
   comes out as an unidentified polygon.
 - **SIM 3491 and SIM 3542** are drawn from a DEM (r 1.000, RMSE 2 to 4 m).
   Their sections show rocks above the ground; only what is under the
@@ -674,7 +674,7 @@ What to know about particular rows:
   (Franklin Furnace S2) and by nothing on average: the segmentation of a
   strip is not the same on its mirror image, which says how unsteady the
   unit polygons of a strip are.
-- **SIM 2997 A** has four legend units whose swatch colour was not read
+- **SIM 2997 A** has four legend units whose swatch color was not read
   (Mg, Obl, Ocr, Os); their polygons carry no `AreaFillRGB`.
 - **The Smokies rows** were added without the row-by-row look the others
   had.
@@ -752,16 +752,16 @@ section area with a named unit, in the local build:
 
 | Section | Kind | Polygons (were) | Named % | How |
 |---|---|---|---|---|
-| I-2088 A, B, C | colour scan | 54, 70, 54 (172, 130, 91) | 99, 99, 84 | labels 81-92%, same colour as a labelled region 0-13% |
+| I-2088 A, B, C | color scan | 54, 70, 54 (172, 130, 91) | 99, 99, 84 | labels 81-92%, same color as a labeled region 0-13% |
 | C-97-A A, B, C | line scan, 1:100k | 8, 8, 8 | 100, 100, 90 | labels |
-| M-171 A, B | colour scan | 128, 52 (138, 59) | 76, 80 | labels, colour |
-| M-169 A, B | pale colour scan | 29, 31 | 39, 71 | labels, colour |
-| Map 74 A | colour scan | 141 (145) | 69 | labels, colour |
+| M-171 A, B | color scan | 128, 52 (138, 59) | 76, 80 | labels, color |
+| M-169 A, B | pale color scan | 29, 31 | 39, 71 | labels, color |
+| Map 74 A | color scan | 141 (145) | 69 | labels, color |
 | Black Mountain, Skyland, Fruitland A | line scans | 8, 10, 20 | 100, 88, 91 | labels |
-| I-2201 A, B | colour scan | 85, 77 | 95, 76 | labels |
-| PP 413 A, B, C | colour scan, 1:62,500 | 42, 35, 27 | 72, 77, 75 | labels, colour |
-| Bulletin 1181-L A, B, C, D | colour scan, sections 1.7 to 3 in long | 12, 17, 11, 3 | 74, 76, 79, 100 | labels |
-| PP 454-J A | colour scan, blurred | 33 | 36 | labels |
+| I-2201 A, B | color scan | 85, 77 | 95, 76 | labels |
+| PP 413 A, B, C | color scan, 1:62,500 | 42, 35, 27 | 72, 77, 75 | labels, color |
+| Bulletin 1181-L A, B, C, D | color scan, sections 1.7 to 3 in long | 12, 17, 11, 3 | 74, 76, 79, 100 | labels |
+| PP 454-J A | color scan, blurred | 33 | 36 | labels |
 | OF-90-25 A, B | line scan | 58, 59 | 0 (95% with a symbol) | labels; legend not read |
 
 How, and how far to trust it:
@@ -772,14 +772,14 @@ How, and how far to trust it:
   M-169, M-171 and Map 74 units have names but no `Age`.
 - Labels on a scanned section stand above the land surface or on leader
   lines. A label read by the vision model names a region within 0.35 in of
-  it, the one whose colour is nearest the unit's legend swatch. Where the
-  legend is on another sheet (I-2088) or is uncoloured (the NCGS quads,
-  C-97-A), colour says little and the label goes to the nearest region. A
-  label can therefore name a neighbour of its unit; individual labels aren't
+  it, the one whose color is nearest the unit's legend swatch. Where the
+  legend is on another sheet (I-2088) or is uncolored (the NCGS quads,
+  C-97-A), color says little and the label goes to the nearest region. A
+  label can therefore name a neighbor of its unit; individual labels aren't
   verified.
 - Thin regions lying inside one other region (form lines, bedding traces) are
   merged into it. A thin dike or bed drawn inside one unit goes the same way.
-- Still weak: M-169 A (39%: its pale colours merge in the segmentation, and
+- Still weak: M-169 A (39%: its pale colors merge in the segmentation, and
   one region spans several units), Map 74 A (bands of similar greens and
   yellows with few labels in its folded middle), M-171's Paradox salt (the
   legend box for IPp wasn't read, so its labels are dropped).
@@ -787,21 +787,21 @@ How, and how far to trust it:
   (a symbol came out `gms`, then `gr`); they are read at 200 dpi, which gave
   the fuller reading.
 
-M-180's legend is boxes with exact fill colours but type that isn't text; a
+M-180's legend is boxes with exact fill colors but type that isn't text; a
 vision model reads the symbol, name and age heading at each box (81 units),
-and printed labels choose between legend units that share a colour. All five
-sections are 100% named by area: 67-80% by `printed label and legend colour`
+and printed labels choose between legend units that share a color. All five
+sections are 100% named by area: 67-80% by `printed label and legend color`
 on A, B and C (labels read by Tesseract and a vision model), the rest by fill
-colour. The lettering on that plate is drawn as filled outlines, and 515 of
+color. The lettering on that plate is drawn as filled outlines, and 515 of
 the 637 polygons it had were letters; they are no longer taken as fills. The
 other UGS vector quads (M-181, M-183, M-240) are 98-100% named, from their
-legend fill colours.
+legend fill colors.
 
 ## Issues, most serious first
 
 ### 1. Unit polygons depend on the clustering seed
 
-Units on scans and folio strips are found by clustering colours (k-means).
+Units on scans and folio strips are found by clustering colors (k-means).
 Its seed is now fixed (OpenCV's random generator wasn't seeded before, so
 results depended on what ran earlier in the process), which makes builds
 repeatable. But the seed is an arbitrary choice, and the result swings with it.
@@ -818,18 +818,18 @@ unidentified units, raggedness (issue 3) and the contacts derived from polygon
 edges all inherit this. Fix: cluster under several seeds and keep the result
 that the strip's own labels agree with best (most area named, fewest
 unidentified units), or replace k-means with a method that doesn't depend on
-initialisation.
+initialization.
 
 ### 2. Unidentified units
 
-Polygons with no unit get `MapUnit` `UNID1`, `UNID2`, … per fill colour.
+Polygons with no unit get `MapUnit` `UNID1`, `UNID2`, … per fill color.
 In the public release they cover 0–64% of a section's area (PP 454-J A 64%,
-Asheville S6 45%, Mount Mitchell S3 42%; median 8%). Each unlabelled fill colour becomes its own
-unit, and a strip's colours vary slightly, so one real unit can appear as
+Asheville S6 45%, Mount Mitchell S3 42%; median 8%). Each unlabeled fill color becomes its own
+unit, and a strip's colors vary slightly, so one real unit can appear as
 several: the folio GeoPackages hold 43 (Asheville), 46 (Mount Mitchell) and 12
 (Pisgah) unidentified units. In the local build: GMS-13 D 74%, M-169 A 61%,
 OF-97-04 57%, Map 74 31% (63 "units"), M-169 B 29%, M-171 A 24% (48 "units");
-MS-36 fell from 24% to 3% when regions began taking a legend colour that one
+MS-36 fell from 24% to 3% when regions began taking a legend color that one
 swatch matches and no other does. Causes: no label was read inside the region (labels sit
 above the surface over the unit they name, and thin units carry the label);
 the region is a fragment from issue 1 or 3; thin units drawn as hatched bands
@@ -843,7 +843,7 @@ Pisgah S3 between 20 and 32 km is broken into irregular blobs inside the
 Henderson granite. Raggedness (perimeter per square-root area, on paper) is
 highest among folio strips for Pisgah S3 (38) and Mount Mitchell S3 (36),
 against 16–30 for the rest; on scans in the local build it reaches 71
-(OF-14-14) and 55 (MS-36), and 97 (M-171 A) and 184 (Map 74) on colour
+(OF-14-14) and 55 (MS-36), and 97 (M-171 A) and 184 (Map 74) on color
 scans; I-2088 A and B fell from 127 and 97 to 57 and 55 when their form lines
 stopped being regions. The measure also grows with the number of units
 (vector plates, whose edges are exact, range 13–45), so compare like with
@@ -854,16 +854,16 @@ are ragged too.
 
 `UnitAssignment` on each polygon says how its unit was decided. In the public
 release, 55–100% of each strip's area was named from a label read by a vision
-model; individual labels aren't verified. `adjacent colour` (a name borrowed
-from a labelled polygon of nearly the same colour) covers up to 15% (Pisgah
+model; individual labels aren't verified. `adjacent color` (a name borrowed
+from a labeled polygon of nearly the same color) covers up to 15% (Pisgah
 S3), and 30% on OF-14-14 in the local build. The folio legends themselves
 were read by a vision model (`LegendReader`); a second, full-resolution read
 corrected the misreads found so far (Ꞓsh read as Ꞓsb), but a legend misread
 would carry into every unit name on that map.
 
 Since 2026-12-08 each record carries a `name_check` (`tools/name_check.py`;
-not in the release yet): the share of a section's named area whose colour
-is another unit's legend colour, and for framed sections how often the map
+not in the release yet): the share of a section's named area whose color
+is another unit's legend color, and for framed sections how often the map
 along the line shows the polygon's own unit. On born-digital plates the map
 agrees on 92% of the named surface it speaks for, on scans 74%. It is the
 first number on names; PLAN.md lists the sections it points at.
@@ -908,7 +908,7 @@ checked.
 this was written). Filter on `QAStatus` where reliability matters. `bsgx
 review` is where a person gives a verdict on one (`ReviewStatus`); none has
 been given yet. Each record under `out/` now also says where the map's
-colours put the section along its line (`map_match`; `tools/map_match.py`),
+colors put the section along its line (`map_match`; `tools/map_match.py`),
 which is in place on 11 of the reviews with a clear match; it is not in the
 release.
 
@@ -986,10 +986,10 @@ affected (LESSONS.md, "Vision calls and the usage limit").
   first, which is right for units nested in a surrounding unit; where two
   outlines overlap by error, the smaller wins. Interior gaps (mostly depths
   the source left blank) are under 1% of section area.
-- **Legend colours aren't strip colours.** `AreaFillRGB` in the DMU is the
-  legend swatch; polygons' `FillRGB` is the colour on the strip. They often
+- **Legend colors aren't strip colors.** `AreaFillRGB` in the DMU is the
+  legend swatch; polygons' `FillRGB` is the color on the strip. They often
   differ (the nearest swatch matched the polygon's own label in 39 of 72
-  labelled regions): don't join on colour.
+  labeled regions): don't join on color.
 - **Ages up to 0.3.0.** Of 2,423 ages of drawn units (a unit counted once a
   section) 291 are of a period the unit's own symbol rules out, on 25 maps and
   76 sections, 62 of them with interval links that are then wrong too: a
@@ -1009,14 +1009,14 @@ affected (LESSONS.md, "Vision calls and the usage limit").
   on a section but missing from the legend have no name (60% of OF-14-14's
   area in the local build: its bedrock units are described in the booklet,
   not on the plate).
-- **3-D layers.** Polygons can extend a few metres past the section line's
+- **3-D layers.** Polygons can extend a few meters past the section line's
   ends; their 3-D vertices land up to 8 m beyond the line's end there.
   Vertical sheets show as lines in a 2-D map view.
 
 ## Ranked fixes
 
 1. Units on scans, the remainder: segmentation that separates pale units
-   (M-169) and similar colours (Map 74); labels the legend lacks; ages for
+   (M-169) and similar colors (Map 74); labels the legend lacks; ages for
    UGS legends, which print them only in the correlation chart.
 2. Choose the clustering among several seeds by agreement with the labels
    (issue 1). Largest effect on named area, unidentified units and contacts.

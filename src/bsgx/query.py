@@ -26,7 +26,7 @@ def load_products(root: Path = PUBLISH_DIR) -> list[dict]:
 
 
 def column_at(product: dict, d: float) -> list[dict]:
-    """Units cut by a vertical line at distance d along the section, top down (metres)."""
+    """Units cut by a vertical line at distance d along the section, top down (meters)."""
     probe = LineString([(d, -20_000.0), (d, 20_000.0)])
     out = []
     for p in product.get("polygons", []):

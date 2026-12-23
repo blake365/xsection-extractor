@@ -9,7 +9,7 @@ Every batch is a first run.
 
 Nebraska has 27 maps with sections, 12 from the USGS; 10 of those have a
 listed plate, are the newest edition of their quadrangle and were not yet
-in the pipeline. The rest are the state survey's, their licences not
+in the pipeline. The rest are the state survey's, their licenses not
 checked.
 
 **All 10 were run on 2026-12-20 in two batches. 36 records: 5 pass, 11
@@ -59,7 +59,7 @@ and the check says so on each.
 - **WSP 1779-W** (1964, Richardson County): A, B, C reviews on low relief,
   450 to 800 m along; C named 87%.
 - **Bulletin 1133-B** (1962, Hallam power plant site): A and B fail, 800 m
-  along at the end of the search, no legend read; grey drawings.
+  along at the end of the search, no legend read; gray drawings.
 
 ## Batch 2: 1946 to 1959
 
@@ -75,7 +75,7 @@ and the check says so on each.
   its top is flat at 1,800 ft, 500 ft under the ground (the frame's base
   taken for it).
 - **WSP 943** (1946, Scotts Bluff County): A, B, C pass (r 0.93 to 0.99,
-  RMSE 36 to 88 ft); D, E, F no line. The drawings are one grey, and
+  RMSE 36 to 88 ft); D, E, F no line. The drawings are one gray, and
   named 91 to 94%: to look at whether those names are earned.
 - **WSP 969** (1946, Box Butte County): A and C pass (r 0.98, 0.92); D a
   review 500 m along; B no line (a bent line from its marks, r 0.86 at
@@ -92,7 +92,7 @@ and the check says so on each.
   **2026-12-20** (PLAN.md): an error larger than the ground's relief, on
   ground too flat for correlation, fails; WSP 1358 C does. WSP 1410 B
   is a review on its shape (r 0.92) and stays one.
-- **Grey one-colour drawings that pass as named** (WSP 943 A to C, 91 to
+- **Gray one-color drawings that pass as named** (WSP 943 A to C, 91 to
   94%), as Nevada's OF-59-90 F: to look at.
 - **Sections found with no line on county groundwater maps** (WSP 1410,
   ten of eleven; WSP 1839-L, all four).

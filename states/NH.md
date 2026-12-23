@@ -8,7 +8,7 @@ asked for on 2026-12-22, run on this machine with the pipeline as it was at
 
 New Hampshire has 68 maps with sections, 9 from the USGS; 4 of those have a
 listed plate, are the newest edition of their quadrangle and were not yet in
-the pipeline. The rest are nearly all the state's, their licences not checked.
+the pipeline. The rest are nearly all the state's, their licenses not checked.
 
 **All 4 were run on 2026-12-22 in one batch. 21 records: 2 pass, 4 fail and 15
 have no line.** By placement alone 2 of 6 placed pass. Every check ran to its end. Cost: 13 files, 228 MB, 31
@@ -18,8 +18,8 @@ each map's `caches.json` lists).
 ## The maps
 
 - **SIM-3522** (2024, Woodstock, 1:24,000): B passes (r 1.00, RMSE 18 ft), all
-  of it named. A is coloured above the ground, to a level top at 5,000 ft with
-  a fold over it, and the top of the colour was taken for the ground 3,700 ft
+  of it named. A is colored above the ground, to a level top at 5,000 ft with
+  a fold over it, and the top of the color was taken for the ground 3,700 ft
   below, which is the thin line lettered SURFACE.
 - **OF-2013-1027** (2013, Pinardville, 1:24,000): A passes (r 1.00, RMSE 33 ft 40 m
   along), all of it named.
@@ -38,6 +38,6 @@ each map's `caches.json` lists).
 - **Sections drawn at a scale of their own, with a bar scale beside them**
   (WSP 1695): the lines, the letters and the plates' coordinates are all read;
   only the drawing's scale is missing. The same as `NO_LINES.md`'s third item.
-- **Rock coloured above the ground** (SIM-3522 A), as in Vermont.
+- **Rock colored above the ground** (SIM-3522 A), as in Vermont.
 - **The edge of a pasted strip taken for the ground** (OF-73-148 B).
 - **Letters misread** (WSP 1695 plate 3: Q as A).

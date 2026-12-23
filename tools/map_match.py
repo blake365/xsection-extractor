@@ -4,17 +4,17 @@
     uv run python tools/map_match.py --markdown   # the same as a table
 
 Reads `map_match` from the records under ~/bsg-cross/out (`bsgx.mapmatch`
-writes it during `check`): the colours along a section's line on the map
-against the colours along the section's top, and where along the line they
-match best. Columns: QA status; 3DEP's best offset and the map's (metres
+writes it during `check`): the colors along a section's line on the map
+against the colors along the section's top, and where along the line they
+match best. Columns: QA status; 3DEP's best offset and the map's (meters
 along the line; the pass limit is 2.5 mm of map); `clear`, how much better
 the map's best place is than its worst, as a share (under 0.15 the match
-says little); `spread`, how much the map's colour varies along the line
-(near 0: a map without colour); for folio strips, the offset by the strip's
+says little); `spread`, how much the map's color varies along the line
+(near 0: a map without color); for folio strips, the offset by the strip's
 polygons beside the offset by the strip as printed.
 
 A match is called clear when `clear` is 0.25 or more and the worst place in
-the search differs by 5 or more (CIELAB): on a map without colour the
+the search differs by 5 or more (CIELAB): on a map without color the
 differences are all small and their ratio means nothing (C-97-A B: 0.63 on
 differences of 2 to 5).
 """

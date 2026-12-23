@@ -69,7 +69,7 @@ LATLONG = re.compile(r"\b(?:lat(?:itude)?\.?\s*\d{2}°|\d{2,3}°\s?\d{1,2}[′'�
 
 
 def near_line(words, pts, dist_in: float) -> list[str]:
-    """Words whose centres lie within `dist_in` inches of the polyline."""
+    """Words whose centers lie within `dist_in` inches of the polyline."""
     p = np.asarray(pts, float)
     out = []
     for w in words:

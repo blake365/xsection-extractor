@@ -3,10 +3,10 @@ patterned plates.
 
 Inside the section body (below the land surface, above the section's base,
 between its end lines), the shapes come from what is drawn: dark strokes and
-changes of colour bound basins, and every other pixel (a line, a letter, a
+changes of color bound basins, and every other pixel (a line, a letter, a
 pattern mark) goes to the nearest basin, so the body is fully partitioned.
-Colour then only decides which basins are one unit: touching basins of one
-colour are joined, so a unit cut by a drill hole or a fault is whole again.
+Color then only decides which basins are one unit: touching basins of one
+color are joined, so a unit cut by a drill hole or a fault is whole again.
 Nothing is blurred. VECTORIZING.md has the benchmark this is scored on
 (`tools/polygon_benchmark.py`); `segment_image_colour` is the method it
 replaced, kept as that benchmark's baseline.
@@ -28,34 +28,34 @@ from .raster import brightness, near_grey, render
 
 DPI = 200
 TEXT_MAX_IN = 0.2            # a word taller than this in a section is linework read as text (labels are ~0.1 in)
-MIN_REGION_IN2 = 0.003       # a region smaller than this joins the neighbour most like it
-SAME_UNIT = 7.0              # two regions whose colours are this close (OpenCV Lab units) are one unit
+MIN_REGION_IN2 = 0.003       # a region smaller than this joins the neighbor most like it
+SAME_UNIT = 7.0              # two regions whose colors are this close (OpenCV Lab units) are one unit
 THIN_SEED_PX = 12            # quiet pixels a thin bed needs to start a basin (at 200 dpi)
 LINE_IN = 0.03               # a basin no wider than this, and darker than what it lies between, is a drawn line
 DRAWN_DARK = 20.0            # a pixel this much darker than its surroundings (Lab L, black-hat) is on a drawn line
 LINED_SHARE = 0.5            # the share of the edge between two basins that runs on a drawn line, for a contact
-BLANK_L, BLANK_CHROMA = 60.0, 12.0    # OpenCV Lab: a basin above this dark and this grey has no colour of its own
-LINE_DRAWING = 0.9           # the share of a body without colour that makes it a line drawing
-SHEET_DELTA_E = 8.0          # CIELAB: ... with the sheet's own colour taken off, where this share of what has no line on it is this near it
+BLANK_L, BLANK_CHROMA = 60.0, 12.0    # OpenCV Lab: a basin above this dark and this gray has no color of its own
+LINE_DRAWING = 0.9           # the share of a body without color that makes it a line drawing
+SHEET_DELTA_E = 8.0          # CIELAB: ... with the sheet's own color taken off, where this share of what has no line on it is this near it
 SHEET_SHARE = 0.7
-LINE_DRAWING_MIN_IN2 = 0.01  # on one, a region smaller than this is a pattern's cell and joins a neighbour
-PAPER_L = 200.0              # OpenCV Lab: a colourless region this light is paper
+LINE_DRAWING_MIN_IN2 = 0.01  # on one, a region smaller than this is a pattern's cell and joins a neighbor
+PAPER_L = 200.0              # OpenCV Lab: a colorless region this light is paper
 UNDRAWN_INK = 0.04           # ink in a region of paper under which nothing is drawn in it (a line crossing it, its edges; a pattern is 0.10 or more)
 UNDRAWN_TOP = 0.05           # ... and the share of its width along which it may touch the land surface
-UNDRAWN_INK_COLOURED = 0.06  # ... on a coloured section, in the colour of its sheet: its edges, fringed by the tints above, are more of it
+UNDRAWN_INK_COLOURED = 0.06  # ... on a colored section, in the color of its sheet: its edges, fringed by the tints above, are more of it
 UNDRAWN_INK_BARE = 0.10      # ... and with nothing printed in it that says it is rock (`below_drawing`)
 BARE_LABEL_IN = 0.15         # a label in it no further than this from a drawn region is that region's, on a leader or crowded out
-PAPER_DELTA_E = 5.0          # CIELAB: a region this near the colour of the blank sheet above its section is paper
+PAPER_DELTA_E = 5.0          # CIELAB: a region this near the color of the blank sheet above its section is paper
 SKY_GAP_IN = 0.08            # that sheet is looked at from this far above the land surface (its line, thin deposits)
-SKY_BIN = 6                  # ... for its commonest colour, in steps of this much (OpenCV Lab)
+SKY_BIN = 6                  # ... for its commonest color, in steps of this much (OpenCV Lab)
 SKY_MIN_IN2 = 0.05           # ... where there is this much of it
 TEXTURE_IN = 0.12            # the window a pattern's texture is measured over
 TEXTURED = 0.12              # ink in that window for a place to have a pattern
 PATTERN_CELL_IN2 = 0.02      # a region this small on a line drawing can be a pattern's cell
 PATTERN_MIN_IN2 = 0.04       # the least region of a patterned drawing read by texture (texture_regions)
 TEXTURE_CLASSES = 10         # textures told apart on one drawing
-COLOUR_MIN_REGION_IN2 = 0.012   # the replaced method's: smaller connected pieces are absorbed by neighbours
-MERGE_DELTA_E = 12.0            # the replaced method's: colour clusters closer than this are one colour
+COLOUR_MIN_REGION_IN2 = 0.012   # the replaced method's: smaller connected pieces are absorbed by neighbors
+MERGE_DELTA_E = 12.0            # the replaced method's: color clusters closer than this are one color
 
 
 def _body_mask(h: int, w: int, frame: pymupdf.Rect, s: float, surface_pt: list, x_range: tuple,
@@ -112,11 +112,11 @@ def _absorb_thin(labels: np.ndarray, dpi: int) -> np.ndarray:
 
 
 def _paper(img: np.ndarray, frame: pymupdf.Rect, s: float, surface_pt: list, x_range: tuple) -> np.ndarray | None:
-    """The colour of the sheet a section is printed on (rgb, 0 to 1): the
-    commonest colour of the picture above its land surface. Scanned sheets are
+    """The color of the sheet a section is printed on (rgb, 0 to 1): the
+    commonest color of the picture above its land surface. Scanned sheets are
     cream, tan or green (Bulletin 1147-F), not white. The commonest and not
     the median, since a frame can hold the map or another drawing above the
-    land (PP 349-C R) and the sheet is one colour where they are many. None
+    land (PP 349-C R) and the sheet is one color where they are many. None
     where the frame shows too little above the land."""
     surf = np.array(surface_pt, dtype=float)
     h, w = img.shape[:2]
@@ -130,7 +130,7 @@ def _paper(img: np.ndarray, frame: pymupdf.Rect, s: float, surface_pt: list, x_r
     lab = cv2.cvtColor(px[None], cv2.COLOR_RGB2LAB)[0].astype(np.int32)
     n = 256 // SKY_BIN + 2
     count = np.bincount(np.ravel_multi_index((lab // SKY_BIN).T, (n, n, n)), minlength=n ** 3).reshape(n, n, n)
-    # a colour on the edge of a step is spread over two: each step is counted with those beside it
+    # a color on the edge of a step is spread over two: each step is counted with those beside it
     top = np.unravel_index(int(np.argmax(ndimage.uniform_filter(count.astype(np.float64), 3, mode="constant"))), count.shape)
     near = (np.abs(lab // SKY_BIN - np.array(top)) <= 1).all(axis=1)
     return np.median(px[near], axis=0) / 255.0
@@ -155,7 +155,7 @@ def _text_mask(h: int, w: int, frame: pymupdf.Rect, s: float, words: list) -> np
 
 def segment(page: pymupdf.Page, sec: dict, words: list, y_bottom: float, patterned: bool = False,
             close: bool = False) -> list[dict]:
-    """Regions of one section: shapely polygon (page points), median colour, cluster."""
+    """Regions of one section: shapely polygon (page points), median color, cluster."""
     frame = pymupdf.Rect(sec["frame_pt"])
     img = render(page, DPI, clip=frame)
     h, w = img.shape[:2]
@@ -178,7 +178,7 @@ def _touching(labels: np.ndarray) -> np.ndarray:
 
 
 def _colours(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Each region's mean colour over its quiet pixels (all of them if it has
+    """Each region's mean color over its quiet pixels (all of them if it has
     none), how many those are, and its area."""
     n = int(labels.max())
     flat = labels.ravel()
@@ -206,9 +206,9 @@ def _relabel(labels: np.ndarray, parent: np.ndarray) -> np.ndarray:
 
 
 def _off_sheet(lab: np.ndarray, paper: np.ndarray | None) -> np.ndarray:
-    """OpenCV's Lab with its colours told from the sheet's own (`paper`): paper
+    """OpenCV's Lab with its colors told from the sheet's own (`paper`): paper
     and what is printed on it in black have none, on a cream or tan sheet too.
-    Differences between colours are as they were."""
+    Differences between colors are as they were."""
     if paper is None:
         return lab
     out = lab.copy()
@@ -222,18 +222,18 @@ def _line_drawing(lab: np.ndarray, body: np.ndarray, quiet: np.ndarray, paper: n
     between its units.
 
     It is where nearly all of its body, leaving out what is near black, is
-    without colour. Colour, not lightness: a scanned patterned drawing's ink
-    blurs its body grey (0.76 to 0.94 of it light, 1.00 of it colourless).
-    The benchmark's coloured sections are 0.79 colourless or less (MS-38 B,
-    its basement grey), their line-drawing and patterned versions 1.00.
+    without color. Color, not lightness: a scanned patterned drawing's ink
+    blurs its body gray (0.76 to 0.94 of it light, 1.00 of it colorless).
+    The benchmark's colored sections are 0.79 colorless or less (MS-38 B,
+    its basement gray), their line-drawing and patterned versions 1.00.
 
-    It is also where nearly all of its body is without colour once the
+    It is also where nearly all of its body is without color once the
     sheet's is taken off, and most of what has no line on it (`quiet`) is the
-    colour of the sheet: OF-83-725's sheets are cream, which counted as
-    colour, and its sections were joined across every contact into one
-    region. It takes both. By how little colour is left alone, PP 465 J's and
+    color of the sheet: OF-83-725's sheets are cream, which counted as
+    color, and its sections were joined across every contact into one
+    region. It takes both. By how little color is left alone, PP 465 J's and
     Bulletin 863 C's pale tints pass for paper, and their ruling cut them
-    into 1,543 and 183 pieces; by nearness to the sheet alone, a coloured
+    into 1,543 and 183 pieces; by nearness to the sheet alone, a colored
     section with much blank sheet in it does (I-330 A and B, cut from 75
     pieces into 374 and from 36 into 234). `loosely` goes by the first all
     the same, for a section its labels show undivided (check.py)."""
@@ -256,8 +256,8 @@ def _line_drawing(lab: np.ndarray, body: np.ndarray, quiet: np.ndarray, paper: n
 
 
 def _blank(colour: np.ndarray) -> np.ndarray:
-    """Which regions have no colour of their own: paper, a grey fill, or a
-    pattern's cell blurred grey on a scan."""
+    """Which regions have no color of their own: paper, a gray fill, or a
+    pattern's cell blurred gray on a scan."""
     return (colour[:, 0] > BLANK_L) & (np.hypot(colour[:, 1] - 128.0, colour[:, 2] - 128.0) < BLANK_CHROMA)
 
 
@@ -284,7 +284,7 @@ def _texture_classes(tex: np.ndarray, body: np.ndarray, dpi: int) -> np.ndarray:
     """Each body pixel's texture class (-1 outside): its texture (`_textures`:
     the amount of ink, as a log, and the share in each stroke direction)
     clustered into TEXTURE_CLASSES, then each pixel given the class most of
-    its neighbours have. Seeded, so a map reads the same on every run."""
+    its neighbors have. Seeded, so a map reads the same on every run."""
     tot = tex[..., 0]
     x = np.concatenate([np.log(tot + 0.02)[..., None] * 1.5, tex[..., 1:] / (tot[..., None] + 0.02)], axis=-1)
     ys, xs = np.nonzero(body)
@@ -397,10 +397,10 @@ def _join_texture(labels: np.ndarray, ink: np.ndarray, body: np.ndarray, dpi: in
 
 
 def _join_same(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit: float) -> np.ndarray:
-    """Touching regions of one colour become one: nearest colours first, each
+    """Touching regions of one color become one: nearest colors first, each
     test against what the two have grown into. Across a drawn line too, so
     that a unit cut by a fault or a drill hole is whole: kept apart, MS-38
-    B's grey basement came out a piece to each fault block. On a line drawing,
+    B's gray basement came out a piece to each fault block. On a line drawing,
     `_join_drawn`."""
     colour, weight, _ = _colours(labels, lab, quiet)
     pairs = _touching(labels)
@@ -422,7 +422,7 @@ def _join_same(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit
 
 def _edges(labels: np.ndarray, drawn: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Pairs of regions that share an edge, the length of each edge, and how
-    much of it runs on a drawn line (either pixel of a neighbouring pair on one)."""
+    much of it runs on a drawn line (either pixel of a neighboring pair on one)."""
     a = np.concatenate([labels[:, :-1].ravel(), labels[:-1, :].ravel()])
     b = np.concatenate([labels[:, 1:].ravel(), labels[1:, :].ravel()])
     on = np.concatenate([(drawn[:, :-1] | drawn[:, 1:]).ravel(), (drawn[:-1, :] | drawn[1:, :]).ravel()])
@@ -435,7 +435,7 @@ def _edges(labels: np.ndarray, drawn: np.ndarray) -> tuple[np.ndarray, np.ndarra
 
 def _join_drawn(labels: np.ndarray, lab: np.ndarray, quiet: np.ndarray, same_unit: float,
                 drawn: np.ndarray) -> np.ndarray:
-    """`_join_same` on a line drawing: two regions without colour of their own
+    """`_join_same` on a line drawing: two regions without color of their own
     (`_blank`) are not joined across a drawn line, since every region is paper
     and the contacts are the only thing between its units (OF-92-336 B was
     joined into one region under its whole line).
@@ -515,27 +515,27 @@ def region_labels(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int 
                   same_unit: float = SAME_UNIT, thin_seeds: bool = True,
                   patterned: bool = False, paper: np.ndarray | None = None,
                   close: bool = False) -> tuple[np.ndarray, np.ndarray, bool]:
-    """Shapes from the drawn lines, names from colour: (label image, quiet
+    """Shapes from the drawn lines, names from color: (label image, quiet
     pixels, whether it was divided as a line drawing). 0 is outside the body.
 
     1. A boundary map: thin dark strokes (contacts, faults, pattern marks,
-       any line) and changes of colour, with no blurring of the picture.
+       any line) and changes of color, with no blurring of the picture.
     2. Basins: the quiet places between boundaries, each an area no line or
-       colour edge crosses, grown out to meet in the middle of the lines.
+       color edge crosses, grown out to meet in the middle of the lines.
        Patterns and lines that are not contacts make too many basins on
        purpose.
     3. A basin that is a drawn line (thin, and darker than what lies either
-       side) is shared out between its neighbours.
-    4. Join basins that touch and are the same colour. A basin's colour is
+       side) is shared out between its neighbors.
+    4. Join basins that touch and are the same color. A basin's color is
        the mean of its quiet pixels, which is far steadier than a pixel's, so
        the test can be tight; a unit cut by a drill hole or a fault is joined
        back, and two pale units with a contact between them are not. On a
-       line drawing, basins with no colour of their own are not joined
+       line drawing, basins with no color of their own are not joined
        across a drawn line: the line is all there is between two units.
        With `close`, a drawing is more readily taken for one
        (`_line_drawing`, loosely), and its dashed and dotted lines are closed
        before any of this (brokenlines.py).
-    5. A basin too small to be a unit joins the neighbour most like it, and
+    5. A basin too small to be a unit joins the neighbor most like it, and
        what that brings together is joined again."""
     k = dpi / 200.0
     h, w = body.shape
@@ -626,8 +626,8 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
 
     `to_xy(col, row)` maps pixel coordinates to the output coordinates;
     `px_per_unit2` converts an output-unit area back to pixels. A region's
-    `cluster` says which regions are one colour, touching or not. `paper` is
-    the colour of the sheet (`_paper`), and a region of that colour is marked.
+    `cluster` says which regions are one color, touching or not. `paper` is
+    the color of the sheet (`_paper`), and a region of that color is marked.
     `close`: a line drawing's broken lines divide it too (brokenlines.py).
     """
     if body.sum() < 1000:
@@ -639,11 +639,11 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
     if n == 0:
         return []
     lab = cv2.cvtColor(cv2.medianBlur(img, 3), cv2.COLOR_RGB2LAB).astype(np.float32)
-    # A coloured section divided as a line drawing, loosely, is coloured still
+    # A colored section divided as a line drawing, loosely, is colored still
     # when it is named: PP 152 V's blank sheet under its thrust was named Cpa.
     line_drawing = lined and _line_drawing(lab, body, quiet, paper)
     colour, _, area = _colours(labels, lab, quiet)
-    # regions of one colour, wherever they are
+    # regions of one color, wherever they are
     ids = [i for i in range(1, n + 1) if area[i] > 0]
     cluster = {i: i for i in ids}
     for a in sorted(ids, key=lambda i: -area[i]):
@@ -672,8 +672,8 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
     dark = cv2.morphologyEx(lab[..., 0], cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
     inked = np.asarray(ndimage.mean((dark > DRAWN_DARK).astype(np.float32), labels, np.arange(n + 1)))
     blank = _blank(colour) & (colour[:, 0] > PAPER_L)
-    # Regions in the sheet's own colour (`colour` is in OpenCV's Lab). Under
-    # nine tenths of the body, and it not colourless: tints on a sheet left
+    # Regions in the sheet's own color (`colour` is in OpenCV's Lab). Under
+    # nine tenths of the body, and it not colorless: tints on a sheet left
     # partly blank, though the sheet may be enough of it for a line drawing
     # (WSP 1771 A, whose blank sheet a label would name).
     on_paper = np.zeros(n + 1, dtype=bool)
@@ -718,8 +718,8 @@ def segment_image(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px
 def segment_image_colour(img: np.ndarray, body: np.ndarray, text: np.ndarray, to_xy, px_per_unit2: float,
                          dpi: int = DPI, merge_delta_e: float = MERGE_DELTA_E, k: int = 10,
                          absorb_thin: bool = False) -> list[dict]:
-    """The method `segment_image` replaced: blur, cluster colours, take
-    connected areas of one colour. Body mask in, regions out.
+    """The method `segment_image` replaced: blur, cluster colors, take
+    connected areas of one color. Body mask in, regions out.
 
     `to_xy(col, row)` maps pixel coordinates to the output coordinates;
     `px_per_unit2` converts an output-unit area back to pixels.
@@ -731,7 +731,7 @@ def segment_image_colour(img: np.ndarray, body: np.ndarray, text: np.ndarray, to
     paper = float(np.percentile(lum[body], 95))
     lines = (lum < paper - 110) & near_grey(img, 90) & ~text
 
-    # Smooth patterns, then cluster colours (Lab) inside the body.
+    # Smooth patterns, then cluster colors (Lab) inside the body.
     blur = cv2.GaussianBlur(img, (0, 0), sigmaX=3.0 * dpi / DPI)
     lab = cv2.cvtColor(blur, cv2.COLOR_RGB2LAB).astype(np.float32)
     usable = body & ~lines & ~text
@@ -817,79 +817,79 @@ def segment_image_colour(img: np.ndarray, body: np.ndarray, text: np.ndarray, to
 
 
 LABEL_REACH_IN = 0.35        # how far from its letters a label's unit can be
-LABEL_REACH_DELTA_E = 40.0   # an inch of distance weighs this much colour difference
-LEGEND_DELTA_E = 6.0         # a region this near one legend colour, and no other, is that unit
-SWATCH_PAPER_L, SWATCH_PAPER_CHROMA = 88.0, 10.0   # CIELAB: a swatch this light and grey is the paper (as in namecheck)
+LABEL_REACH_DELTA_E = 40.0   # an inch of distance weighs this much color difference
+LEGEND_DELTA_E = 6.0         # a region this near one legend color, and no other, is that unit
+SWATCH_PAPER_L, SWATCH_PAPER_CHROMA = 88.0, 10.0   # CIELAB: a swatch this light and gray is the paper (as in namecheck)
 LABEL_AGAINST_DELTA_E = 10.0 # a label whose unit's swatch is this much further from a region than the
-                             # swatch the region matches is a neighbour's label (namecheck.FAR); on a coloured
-                             # section, one whose swatch is this far from the sheet's colour is not blank sheet's
+                             # swatch the region matches is a neighbor's label (namecheck.FAR); on a colored
+                             # section, one whose swatch is this far from the sheet's color is not blank sheet's
 LABEL_FAR_DELTA_E = 20.0     # a label from outside a region whose unit's swatch is this far from it is a
-                             # neighbour's, whatever swatch the region matches
+                             # neighbor's, whatever swatch the region matches
 
 
 def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: set[str] | None,
                   canon, near: list | None = None, legend_fill: dict | None = None,
                   own_swatches: bool = False, unlisted: list | None = None) -> list[dict]:
     """A symbol for each region: the unit label inside it, else (when the region's
-    colour cluster carries exactly one label elsewhere) that label.
+    color cluster carries exactly one label elsewhere) that label.
 
     `canon(word) -> symbol | None` decides what counts as a unit label.
 
     `near` are labels as (Point, symbol) that needn't lie in their unit: on a
     scanned section a label stands above the land surface over its unit, or
     beside it on a leader line. Each names a region within 0.35 in: the one
-    whose colour is nearest the unit's legend swatch (`legend_fill`: symbol →
-    rgb), nearer regions preferred; without a swatch colour, the nearest.
+    whose color is nearest the unit's legend swatch (`legend_fill`: symbol →
+    rgb), nearer regions preferred; without a swatch color, the nearest.
     With `legend_fill`, regions still unnamed take the unit whose swatch
-    colour they match, where one swatch is near and no other is.
+    color they match, where one swatch is near and no other is.
 
-    `own_swatches`: the swatch colours are the publisher's own fills (a
-    born-digital plate), so a region in one swatch's colour is that unit
+    `own_swatches`: the swatch colors are the publisher's own fills (a
+    born-digital plate), so a region in one swatch's color is that unit
     whatever label lies in it. A label for a unit whose swatch is far from
-    the region's colour is a neighbour's (a thin unit's label printed in the
+    the region's color is a neighbor's (a thin unit's label printed in the
     unit under it) and is dropped: MS-36 A had 14% of its named area in the
     Maroon Formation's blue named Tb, basalt.
 
-    Without it (a scan, whose swatch colours are read off the scan) such a
-    label is dropped too, going by coloured swatches only, but the swatch the
+    Without it (a scan, whose swatch colors are read off the scan) such a
+    label is dropped too, going by colored swatches only, but the swatch the
     region matches does not name it. Of 40 such regions looked at on 25 maps
     (2026-12-21) the label was wrong on 36 (a thin cover's Qal naming the
     bedrock, a dike's label the rock it cuts, a label naming blank paper) and
     the matched swatch right on 15: many scanned tints are alike, and the
     paper of a yellowed sheet is some unit's. The region takes another label
-    printed in it, or that of a labelled region of its colour, or none.
+    printed in it, or that of a labeled region of its color, or none.
 
-    A region in the colour of the sheet itself (`paper`, `_paper`) takes
+    A region in the color of the sheet itself (`paper`, `_paper`) takes
     neither: no second label once its own is dropped, and no name from its
-    colour. Paper under a drawing, or units left uncoloured, went from one
+    color. Paper under a drawing, or units left uncolored, went from one
     wrong name to the next (Bulletins 723 B, 1147-F E and 1087-H A passed so).
-    On a coloured section (`on_tints`: not nearly all of it in the sheet's
-    colour) any label whose unit the legend prints in a colour goes against
-    it, whatever other swatch it is near: the label is a neighbour's, whose
+    On a colored section (`on_tints`: not nearly all of it in the sheet's
+    color) any label whose unit the legend prints in a color goes against
+    it, whatever other swatch it is near: the label is a neighbor's, whose
     drawing stops above the blank sheet. Of 38 sections that passed with over
     40% of their area so named, 22 were false (2026-12-21); of the largest
-    such name on each of 40 maps, 3 were right (units left uncoloured on the
+    such name on each of 40 maps, 3 were right (units left uncolored on the
     section: WSP 1598 A's Te, I-2540-A D's fnd, Bulletin 1147-F E's Ts) and 4
-    half right. A unit whose swatch is itself nearly the sheet's colour is
+    half right. A unit whose swatch is itself nearly the sheet's color is
     still taken at its label's word.
 
     Three more, for the labels a completed legend brings (2026-12-21, the
     largest regions they rename looked at, two a map). A label from outside a
     region, or standing on the land surface over it (`_over_surface`), whose
-    unit's swatch is LABEL_FAR_DELTA_E from the region's colour is dropped
+    unit's swatch is LABEL_FAR_DELTA_E from the region's color is dropped
     whatever swatch the region matches: of 38 so renamed 27 were better and 7
     worse. (Not where its unit shares one swatch with another, a box read for
-    both, no other label is by the region and no swatch is near its colour:
-    PP 344-E's wq and ws.) Where one of a region's labels has its colour, one
-    from outside whose unit has no colour to go by, or one
-    LABEL_AGAINST_DELTA_E further from it, gives way to it; its colour being
+    both, no other label is by the region and no swatch is near its color:
+    PP 344-E's wq and ws.) Where one of a region's labels has its color, one
+    from outside whose unit has no color to go by, or one
+    LABEL_AGAINST_DELTA_E further from it, gives way to it; its color being
     the legend's nearest to the region will do at twice LEGEND_DELTA_E, a
     scan's section and legend not being one tint, but not for a Quaternary
     unit, whose pale one is near most (27 of 31 so renamed the better). A label
-    inside gives way so too where the one with the region's colour is itself
+    inside gives way so too where the one with the region's color is itself
     printed in it (PP 956 B's PIPm, outvoted by three lenses' ls; 12 so renamed,
     9 the better and none the worse). And blank sheet with two or more
-    labels of another unit printed in it is undivided, whatever their colours
+    labels of another unit printed in it is undivided, whatever their colors
     (WSP 969 A, WSP 1771 A).
 
     And a Quaternary unit's labels name no rock THICK_COVER_IN thick or more
@@ -897,14 +897,14 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     surface: they are its cover's, too thin to be a region. Of the 60 largest
     such regions looked at, a section each (2026-12-22), some 40 were named
     wrong, and each of the ten with the label printed well down in the bed
-    was named right. A bed in the unit's own colour is still its, unless
-    another label by it has the colour as nearly (C-141 A's Qas and Kh) or the
+    was named right. A bed in the unit's own color is still its, unless
+    another label by it has the color as nearly (C-141 A's Qas and Kh) or the
     unit's box is the sheet's own white, which any pale bed is near (WSP 1771
     A's Qal), and so is one that lies under other beds (PP 1050 D's Qao).
 
     `unlisted` are labels as (Point, text) of units the legend lacks. They name
     nothing, but a region is theirs as it would be a listed unit's, and is left
-    without a name: Bulletin 1137 B's Navajo sandstone, labelled Jn three times
+    without a name: Bulletin 1137 B's Navajo sandstone, labeled Jn three times
     over it, took Qs from the one label of a dune, and MR-72 A's PIPw the Ppr
     beside it on a leader. On a line drawing they count, like a listed unit's, among the
     other units' labels printed in a region (`other_labels`): OF-81-658 D
@@ -952,7 +952,7 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
         else:
             _, i = min(cands)
         hits[i].append((pt, sym))
-    # Swatch colours name regions only on a coloured map. A line drawing's
+    # Swatch colors name regions only on a colored map. A line drawing's
     # swatches are all paper: with one of them read, every blank region
     # "matched" it (Bat Cave's two regions both came out Qal).
     pairs = [float(np.linalg.norm(a - b)) for i, a in enumerate(swatch.values()) for b in list(swatch.values())[i + 1:]]
@@ -965,7 +965,7 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             nearest = min(d.values())
             if nearest < LEGEND_DELTA_E:
                 hits[i] = [(pt, sym) for pt, sym in h if sym not in d or d[sym] - nearest < LABEL_AGAINST_DELTA_E]
-    unlabelled = set()     # regions of a scan whose every label went against their colour
+    unlabelled = set()     # regions of a scan whose every label went against their color
     if not own_swatches and coloured:
         tinted = {sym: l for sym, l in swatch.items() if not _paper_swatch(l)}
         shared = {a for a in tinted for b in tinted if a != b and np.linalg.norm(tinted[a] - tinted[b]) < 0.5}     # one box read for two
@@ -982,17 +982,17 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             syms = {sym for _, sym in h}
             if len(syms) > 1 or blank or not syms <= shared or nearest < 2 * LEGEND_DELTA_E:
                 against |= {sym for sym in syms if d.get(sym, 0.0) >= LABEL_FAR_DELTA_E} - within
-            right = {sym for sym in syms if d.get(sym) == nearest and nearest < 2 * LEGEND_DELTA_E}      # a label with its colour
+            right = {sym for sym in syms if d.get(sym) == nearest and nearest < 2 * LEGEND_DELTA_E}      # a label with its color
             if right:
                 against |= {sym for sym in syms if d.get(sym, 0.0) - nearest >= LABEL_AGAINST_DELTA_E} - within
             if any(sym[0] != "Q" for sym in right) or any(d.get(sym, np.inf) < LEGEND_DELTA_E for sym in syms):
-                # another whose unit has no colour to go by gives way to it
+                # another whose unit has no color to go by gives way to it
                 against |= {sym for sym in syms if sym not in d} - within
             if nearest < LEGEND_DELTA_E and not blank and right & within:
-                # nor does another printed in it outvote the unit printed in it whose colour it has (a lens's label)
+                # nor does another printed in it outvote the unit printed in it whose color it has (a lens's label)
                 against |= {sym for sym in syms if d.get(sym, np.inf) - nearest >= LABEL_AGAINST_DELTA_E}
             if blank and regions[i].get("on_tints"):
-                # nor is blank sheet a unit's whose swatch was not read, on a map that prints its units in colours
+                # nor is blank sheet a unit's whose swatch was not read, on a map that prints its units in colors
                 against |= {sym for _, sym in h if sym in (legend_fill or {}) and sym not in swatch}
             if against:
                 hits[i] = [(pt, sym) for pt, sym in h if sym not in against]
@@ -1049,7 +1049,7 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
     for i, (o, h) in enumerate(zip(out, hits)):
         if o:
             if regions[i].get("paper") and not lined:
-                # blank sheet with several units' labels in it is no one of them, whatever their colours
+                # blank sheet with several units' labels in it is no one of them, whatever their colors
                 h = [(pt, sym) for pt, sym in [*h, *(near or []), *(unlisted or [])] if owner(pt) == i]
                 others = _printed_inside([(pt, sym) for pt, sym in h if sym not in (o["symbol"], o.get("printed"))])
             else:
@@ -1058,8 +1058,8 @@ def label_regions(regions: list[dict], words: list, frame: pymupdf.Rect, known: 
             if others:
                 own = _printed_inside([(pt, sym) for pt, sym in h if sym in (o["symbol"], o.get("printed")) and owner(pt) == i])
                 o |= {"other_labels": others, "own_labels": sum(own.values())}
-    # On a line drawing a region's colour is its ink and paper mixed: patterned
-    # units come out greys alike, and a name borrowed by it is anyone's
+    # On a line drawing a region's color is its ink and paper mixed: patterned
+    # units come out grays alike, and a name borrowed by it is anyone's
     # (Bulletin 1142-F D's units took Klg). Names are not borrowed there.
     if lined:
         out = [o or {"symbol": None, "how": "unmatched"} for o in out]
@@ -1091,12 +1091,12 @@ def below_drawing(regions: list[dict], attribution: list, words: list, labels: l
     (`undrawn`), and, with more ink in them (`undrawn_if_bare`: the ends of
     faults and leaders, the drawing's lower edge), which nothing names and
     nothing printed in them says are rock. Left in, they counted as rock without a
-    name: Bulletin 1078 A, C and D, coloured to the last bed, were 60 to 68%
+    name: Bulletin 1078 A, C and D, colored to the last bed, were 60 to 68%
     named (Blake, 2026-12-22).
 
-    Rock left uncoloured says so: by its name in words (PP 461 A's Paleozoic
+    Rock left uncolored says so: by its name in words (PP 461 A's Paleozoic
     and/or Cretaceous rocks), or by a unit's label well clear of anything drawn
-    (Bulletin 1205 B's beds, which go on below its colours). Words are asked only
+    (Bulletin 1205 B's beds, which go on below its colors). Words are asked only
     of the second kind: under some fifty drawings the first holds rock no legend
     lists (Jurassic rocks, undivided), left out since item 8. `words` are the
     page's, (x0, y0, x1, y1, text, ..);
@@ -1195,10 +1195,10 @@ def pick_label(hits: list, geom) -> str:
 
 
 def borrow_labels(regions: list[dict], out: list) -> list[dict]:
-    """Fill the unlabelled entries of `out` (None) from labelled regions' colours."""
-    # An unlabelled region takes a label only from a labelled region of nearly the
-    # same colour, and only if no differently-labelled region is about as close:
-    # units in one colour family (Dakota and Mancos greens) must not borrow each
+    """Fill the unlabeled entries of `out` (None) from labeled regions' colors."""
+    # An unlabeled region takes a label only from a labeled region of nearly the
+    # same color, and only if no differently-labeled region is about as close:
+    # units in one color family (Dakota and Mancos greens) must not borrow each
     # other's names. Line drawings (all white) and paper never borrow.
     labs = [_lab(r["rgb"]) for r in regions]
     for i, r in enumerate(regions):
@@ -1224,7 +1224,7 @@ BORROW_MARGIN = 6.0
 
 
 def _paper_swatch(lab: np.ndarray) -> bool:
-    """A swatch that is the paper: a unit printed uncoloured, or a box read white (namecheck.by_colour)."""
+    """A swatch that is the paper: a unit printed uncolored, or a box read white (namecheck.by_colour)."""
     return bool(lab[0] > SWATCH_PAPER_L and np.hypot(lab[1], lab[2]) < SWATCH_PAPER_CHROMA)
 
 

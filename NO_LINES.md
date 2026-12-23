@@ -72,7 +72,7 @@ letters, had been found, on a plate that was then not placed
   1:24,000 and were fitted at 1:62,500 and 1:250,000, so lines that were right (eight
   of the ten sections on them) came out 2.5 to 10 times too long.
 - **Labels printed and not read**: PP 748's plates 2 and 4 (14 sections) in very pale
-  grey, taken for 1:96,000 and really 1:12,000; OF-84-693 and Bulletin 1107-H in
+  gray, taken for 1:96,000 and really 1:12,000; OF-84-693 and Bulletin 1107-H in
   pale ink; WSP 1619-GG's at a slant, its map turned some 35°.
 - **A right scale refused**: Bulletin 1111-G A's plate 3 was fitted at 1:48,000 and
   the section turned down as 3.33 times exaggerated; the drawing prints
@@ -99,18 +99,18 @@ letters, had been found, on a plate that was then not placed
   PP 349-C H, drawn on a slant at about 1:48,000 for maps at 1:24,000; PP 769 A and Bulletin
   1103 A twice their map's scale; WSP 1298 A some 90 times, its line a bar 19 pt long.
 - 40 are also bent, most from well to well, with the bends not always marked.
-- **The catalogue's scale is wrong**: OF-2013-1267-B is 1:350,000, not 1:35,000;
+- **The catalog's scale is wrong**: OF-2013-1267-B is 1:350,000, not 1:35,000;
   OF-93-715 1:48,000, not 1:62,500; OF-84-684, 685 and 686 1:20,000, not 1:24,000.
 
 ### Line not found on a placed plate (77)
 
 - Mostly hairlines whose letters are small, set along the line and inside the
-  map over colour: PP 490 C, D, H and I, PP 238 E, F, G and P, Bulletins 390, 854,
+  map over color: PP 490 C, D, H and I, PP 238 E, F, G and P, Bulletins 390, 854,
   1007 and 1175, PP 162 G.
 - 24 are bent, and only straight lines were tried, or one bend of several was
   read: OF-91-433 A (four bends, all marked), Bulletin 1053 A, WSP 969 B, GQ-438 C,
   PP 651 A.
-- Letters outside the map's edge: Bulletin 814 A. Letters set sideways over colour:
+- Letters outside the map's edge: Bulletin 814 A. Letters set sideways over color:
   Bulletin 1151 A.
 - Lines checked on the ground by hand: PP 297-F C fits at r 0.927 (RMSE 142 ft).
   Bulletin 971 H is 1,870 pt for a drawing of 1,866, edge to edge of its map, and
@@ -236,7 +236,7 @@ PP 526-A A, Bulletin 1107-H A (plate 16's), Bulletin 1153 F (plate 4's), Bulleti
 
 Placements the helpers doubt, the map face found not being the map: OF-80-802 (235 pt
 too far west), OF-84-686 (1:20,000 fitted at 1:24,000), WSP 1669-R plate 3, Bulletin 1027-F plate 28,
-Bulletin 1192 plates 4, 5 and 7, OF 82-113, PP 489 plate 4, and GMS-13, whose labelled corners are
+Bulletin 1192 plates 4, 5 and 7, OF 82-113, PP 489 plate 4, and GMS-13, whose labeled corners are
 not read.
 
 ## What to do, in the order proposed

@@ -511,19 +511,19 @@ def name_polygons(geoms: list, attribution: list, names: list[dict], where=None)
 
 
 # What a reviewer's name may take the place of on a polygon of the same
-# colour: no unit, or one borrowed from another polygon's colour. Not a
-# printed label, nor a legend colour, which is the publisher's own word.
+# color: no unit, or one borrowed from another polygon's color. Not a
+# printed label, nor a legend color, which is the publisher's own word.
 SPREAD_OVER = (None, "unmatched", "section_colour", "map_colour", "region_colour")
 
 
 def spread_names(colours: list, attribution: list, exact: bool) -> tuple[list, int]:
     """A reviewer's names carried to the section's other polygons of the same
-    colour that nothing better named (`SPREAD_OVER`): told what one is, the
-    pipeline names the rest of that unit. The same colour on a vector plate
+    color that nothing better named (`SPREAD_OVER`): told what one is, the
+    pipeline names the rest of that unit. The same color on a vector plate
     (`exact`); on a scan or a strip, within the distance at which a region
-    borrows a labelled region's name, and nearer that than any polygon named
+    borrows a labeled region's name, and nearer that than any polygon named
     otherwise, by the reviewer or by a label printed in it (two units of one
-    colour). Paper white never: an uncoloured drawing is white throughout.
+    color). Paper white never: an uncolored drawing is white throughout.
     Returns the attribution and how many it named."""
     import numpy as np
 
@@ -535,7 +535,7 @@ def spread_names(colours: list, attribution: list, exact: bool) -> tuple[list, i
     printed = [(i, a["symbol"]) for i, a in enumerate(attribution)
                if a and a.get("symbol") and a.get("how") in ("label", "label+colour")]
     labs = [None if c is None else _lab(c) for c in colours]
-    # the same colour on a vector plate as `units.attribute` takes a legend's: channels off by 0.02 in all
+    # the same color on a vector plate as `units.attribute` takes a legend's: channels off by 0.02 in all
     limit, margin = (0.02, 0.0) if exact else (BORROW_DELTA_E, BORROW_MARGIN)
 
     def apart(i, j):
@@ -586,7 +586,7 @@ def _metres(p, q) -> float:
 def stale(entry: dict, rec: dict) -> str | None:
     """Why an entry's verdict no longer describes the section, or None.
 
-    The line may move a millimetre of map (50 m at least) and the RMSE by 15%
+    The line may move a millimeter of map (50 m at least) and the RMSE by 15%
     (15 ft at least) before the verdict needs another look."""
     seen, now = entry.get("seen") or {}, fingerprint(rec)
     if not seen:

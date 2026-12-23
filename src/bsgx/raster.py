@@ -182,7 +182,7 @@ def channel_min(img: np.ndarray) -> np.ndarray:
 
 def off_colour(img: np.ndarray, colour: np.ndarray) -> np.ndarray:
     """`np.abs(img.astype(int) - colour).sum(axis=2)`: how far each pixel is
-    from a colour, summed over the channels. A channel at a time: the whole
+    from a color, summed over the channels. A channel at a time: the whole
     picture as 64-bit numbers, three times over, was 72 bytes a pixel (2 GB
     for a plate at 150 dpi), and the sum over the channels numpy's slow
     loop. The terms are whole or half numbers, so the sum is the same."""
@@ -197,7 +197,7 @@ def off_colour(img: np.ndarray, colour: np.ndarray) -> np.ndarray:
 
 def chroma(img: np.ndarray) -> np.ndarray:
     """`img.max(axis=2).astype(int) - img.min(axis=2)`: how far a pixel is
-    from grey."""
+    from gray."""
     return channel_max(img).astype(int) - channel_min(img)
 
 
@@ -397,7 +397,7 @@ def merge_words(pdf_words: list, ocr: list[tuple], keep_both: bool = False) -> l
     if keep_both:
         return out + list(ocr)
     # Words within 50 pt of each other (left and top) are in the same cell of
-    # a 50 pt grid or in neighbouring ones. Every OCR word against every word
+    # a 50 pt grid or in neighboring ones. Every OCR word against every word
     # kept so far was 1.2 billion comparisons on the core set, a twentieth of
     # its time; the words kept are the same.
     cells: dict[tuple, list] = {}
@@ -477,10 +477,10 @@ def _crease(img: np.ndarray, ink: np.ndarray, lc: int, rc: int, dpi: int) -> np.
 def _drawing_ink(img: np.ndarray, dpi: int) -> np.ndarray:
     """What is drawn in a section's frame: every pixel that isn't paper.
 
-    Paper is one colour (`_paper_colour`) and ink anything 60 levels (summed
-    over the channels) from it, except on an uncoloured drawing whose paper
+    Paper is one color (`_paper_colour`) and ink anything 60 levels (summed
+    over the channels) from it, except on an uncolored drawing whose paper
     is uneven. A folded sheet scans darker on one side of the fold and yellow
-    along it: against one paper colour, OF-90-25's sheet right of its fold
+    along it: against one paper color, OF-90-25's sheet right of its fold
     was ink from top to bottom, a stain along the top of section B's frame
     was ink too, and the section's land surface ran along the top of its
     frame for its last 6 km. There:
@@ -490,12 +490,12 @@ def _drawing_ink(img: np.ndarray, dpi: int) -> np.ndarray:
       105% as bright as the whole drawing's paper) is paper, and any other
       tile takes the whole drawing's;
     - ink is what is darker than the paper in its brightest channel, by 25
-      levels. A stain keeps its red; a line, however grey, doesn't.
+      levels. A stain keeps its red; a line, however gray, doesn't.
 
     Uneven means a tile 20 levels (summed) from the whole drawing's paper, or
     1% of the pixels stained (aged-paper tones, yellower than the paper, that
     the plain rule calls ink). Only on line drawings (under 2% of the pixels
-    coloured, aged-paper tones aside): on a coloured section a tile can lie
+    colored, aged-paper tones aside): on a colored section a tile can lie
     inside one pale fill, which would pass for paper, and fills are ink."""
     whole = _paper_colour(img)
     plain = off_colour(img, whole) > 60
@@ -524,7 +524,7 @@ def _drawing_ink(img: np.ndarray, dpi: int) -> np.ndarray:
         return plain
     cy = [(a + b) / 2 for a, b in zip(ys[:-1], ys[1:])]
     cx = [(a + b) / 2 for a, b in zip(xs[:-1], xs[1:])]
-    # the tiles' brightest channel, bilinear between their centres
+    # the tiles' brightest channel, bilinear between their centers
     peak = grid.max(axis=2)
     rows = np.stack([np.interp(np.arange(w), cx, peak[i]) for i in range(len(cy))])   # (tile rows, w)
     if len(cy) > 1:
@@ -542,9 +542,9 @@ def swatch_boxes(page: pymupdf.Page, dpi: int = 150) -> list[tuple]:
     A box is a connected patch of anything that isn't paper (its outline, its
     fill, the symbol in it) whose filled-in shape is a rectangle of swatch
     size. Looking for a dark outline round a light inside missed every box
-    with a dull fill (half of UGS M-171's legend): olive and grey fills are as
+    with a dull fill (half of UGS M-171's legend): olive and gray fills are as
     dark as linework. Boxes that touch each other (a correlation chart, a
-    table) are one patch of another shape, and are left out. The fill colour
+    table) are one patch of another shape, and are left out. The fill color
     is the box's middle without the symbol's ink."""
     try:
         img = render(page, dpi)
@@ -652,7 +652,7 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
         run of ink, or on a faint scan, where the line comes out in pieces
         (OF-90-25: an axis 700 px tall, its longest piece 185), the column
         with that much ink in all and 2.5 times what the columns past it have
-        (inside a colour fill every column is full, and none stands out)."""
+        (inside a color fill every column is full, and none stands out)."""
         if not len(cols_near):
             return None
         if runs[cols_near].max() >= tall:
@@ -774,7 +774,7 @@ def _under_lettering(top: np.ndarray, ink: np.ndarray, dpi: int) -> np.ndarray:
     such a thing has sky under it: paper that connects round it to the sky
     above. Where the sky reaches under the edge, the surface is its floor.
 
-    On an uncoloured drawing the inside of the section is paper too, and a gap
+    On an uncolored drawing the inside of the section is paper too, and a gap
     in a faint surface line lets the sky in (GM 202-NW: 300 columns dropped
     onto hatch marks). So the sky is followed only down to just below the
     lowest ground within 0.3 in, ink is thickened a pixel to close hairline
@@ -863,7 +863,7 @@ def native_dpi(page: pymupdf.Page, cap: int = 300) -> int | None:
 def dark_segments(page: pymupdf.Page, dpi: int | None = None, min_len_in: float = 1.0):
     """Long straight dark runs as (pos, lo, hi, length) rows in points: (vertical, horizontal).
 
-    Thin printed lines render grey once anti-aliased and pale scans have no true
+    Thin printed lines render gray once anti-aliased and pale scans have no true
     black, so "dark" is any unsaturated pixel well below the paper's brightness.
     Scans are read at their native resolution so hairlines survive.
     """
@@ -916,7 +916,7 @@ def content_face(page: pymupdf.Page, expected_pt: tuple[float, float], dpi: int 
 
     For scans whose map image is simply cropped at the quadrangle boundary, with
     no neatline drawn. Gives a rectangle, so the polyconic trapezoid's 0.03 in
-    is not modelled; the DEM check absorbs that.
+    is not modeled; the DEM check absorbs that.
     """
     img = render(page, dpi)
     ink = off_colour(img, _paper_colour(img)) > 60
@@ -1007,10 +1007,10 @@ def trace_from_pixels(page: pymupdf.Page, a_xy, b_xy, dpi: int = 100,
 
 
 def colour_ends_below(page: pymupdf.Page, surface: list, most_in: float = 8.0, dpi: int = 100) -> float | None:
-    """Where the colour under a drawing's land surface ends: the page height
+    """Where the color under a drawing's land surface ends: the page height
     the deepest of its columns reach without a gap, from the surface down (a
     gap is the paper between it and the drawing below); None where fewer than
-    half of them are coloured there."""
+    half of them are colored there."""
     xs, ys = np.array(surface, float).T
     clip = pymupdf.Rect(xs.min(), ys.min(), xs.max(), ys.max() + most_in * 72.0) & page.rect
     if clip.height < 2 or clip.width < 20:
@@ -1018,7 +1018,7 @@ def colour_ends_below(page: pymupdf.Page, surface: list, most_in: float = 8.0, d
     s = dpi / 72.0
     img = render(page, dpi, clip=clip).astype(np.float32)
     lum, chroma = img.mean(axis=2), img.max(axis=2) - img.min(axis=2)
-    light = lum >= np.percentile(lum, 90)       # the paper, or the lightest colour where there is none
+    light = lum >= np.percentile(lum, 90)       # the paper, or the lightest color where there is none
     ink = (lum < np.median(lum[light]) - 20) | (chroma > np.median(chroma[light]) + 20)
     gap = max(2, round(0.04 * dpi))
     h, w = ink.shape
@@ -1031,7 +1031,7 @@ def colour_ends_below(page: pymupdf.Page, surface: list, most_in: float = 8.0, d
     return float(clip.y0 + np.percentile(end, 98) / s)
 
 
-EDGE_COST = 0.4         # what lying between two colours costs a line against lying off ink
+EDGE_COST = 0.4         # what lying between two colors costs a line against lying off ink
 LINE_ON_INK = 0.6       # this much of the way on a thin line, or no line was followed
 
 
@@ -1055,7 +1055,7 @@ def lines_across(page: pymupdf.Page, rect: pymupdf.Rect, plain: int = 4, under_s
     if h < 20 or w < 100:
         return []
     lum = img.mean(axis=2)
-    # darker than the paper or the colour round it (lines up to a tenth of an inch wide)
+    # darker than the paper or the color round it (lines up to a tenth of an inch wide)
     dark = np.clip((ndimage.grey_closing(lum, size=(11, 11)) - lum) / 60.0, 0, 1)
     off = 1 - np.maximum(dark, np.roll(dark, 1, axis=0))
     paper = np.median(img[:max(4, h // 12)].reshape(-1, 3), axis=0)
@@ -1103,9 +1103,9 @@ def lettered_line(page: pymupdf.Page, frame: pymupdf.Rect, boxes: list, x0: floa
     The way across that lies most on thin dark line, bending as little as it
     can, passes each of `boxes` (the word's places) within a letter's height
     and a half, and stays in the drawing: under `top_pt`, its top edge. Contacts cross the line, darker than it, and have
-    another colour on each side, which it has not. (The
-    land surface of drawings coloured above the ground, lettered SURFACE:
-    three Vermont maps' seven at r 0.96 to 0.999, whose top of colour had
+    another color on each side, which it has not. (The
+    land surface of drawings colored above the ground, lettered SURFACE:
+    three Vermont maps' seven at r 0.96 to 0.999, whose top of color had
     0.25 to 0.59.)"""
     s = dpi / 72.0
     clip = pymupdf.Rect(x0, frame.y0, x1, frame.y1) & page.rect
@@ -1114,7 +1114,7 @@ def lettered_line(page: pymupdf.Page, frame: pymupdf.Rect, boxes: list, x0: floa
     h, w = lum.shape
     if h < 20 or w < 100:
         return None
-    # darker than what is just above and below: on dark colours too
+    # darker than what is just above and below: on dark colors too
     dark = np.clip((ndimage.median_filter(lum, size=(int(0.075 * dpi) | 1, 3)) - lum) / 22.0, 0, 1)
     # along a tenth of an inch at every slope the ground can have
     half = max(1, int(0.06 * dpi))
@@ -1124,7 +1124,7 @@ def lettered_line(page: pymupdf.Page, frame: pymupdf.Rect, boxes: list, x0: floa
         for t in range(-half, half + 1):
             run += np.roll(np.roll(dark, -t, axis=1), -int(round(slope * t)), axis=0)
         along = np.maximum(along, run / (2 * half + 1))
-    # a contact has another colour under it than over it; the line has one rock on both sides
+    # a contact has another color under it than over it; the line has one rock on both sides
     off = max(2, int(0.035 * dpi))
     even = ndimage.uniform_filter(img, size=(3, int(0.05 * dpi) | 1, 1))
     other = np.abs(np.roll(even, off, axis=0) - np.roll(even, -off, axis=0)).mean(axis=2)

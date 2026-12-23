@@ -78,7 +78,7 @@ def _ink(img: np.ndarray, body: np.ndarray, text: np.ndarray, dpi: int) -> np.nd
 
 def _marks(ink: np.ndarray, dpi: int) -> tuple[list[dict], np.ndarray, np.ndarray]:
     """The drawing's marks: dashes (both ends, the direction out of each,
-    length and width), dots (centres) and the lines, as a mask."""
+    length and width), dots (centers) and the lines, as a mask."""
     n, lab, stats, centres = cv2.connectedComponentsWithStats(ink.astype(np.uint8), connectivity=8)
     dashes, dots, line = [], [], np.zeros(n, dtype=bool)
     for i in range(1, n):

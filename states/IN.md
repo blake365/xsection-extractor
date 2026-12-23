@@ -8,7 +8,7 @@ Every batch is a first run.
 
 Indiana has 64 maps with sections, 8 from the USGS, all 8 with a listed
 plate and not yet in the pipeline. The other 56 are the state survey's,
-their licences not checked.
+their licenses not checked.
 
 **All 8 were run on 2026-12-22 in two batches. 11 records: 1 passes, 9 are
 reviews, 1 fails and none is without a line.** By placement alone 3 of 11
