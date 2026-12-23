@@ -817,16 +817,43 @@ def _datum_slant_ft(sec: dict, length_pt: float) -> float:
     2%, and the slant be under 2.5% (1.4°): more is two different scales. Two
     scales under 0.1 in apart are level, as far as their ticks can be read
     (I-2201's are 0.03 in apart, and its sections fit a little worse slanted)."""
+    ax = axis_from_dict(sec["axis"])
+    diff = _scales_apart_ft(sec, (ax.y_top + ax.y_bottom) / 2, length_pt)
+    return diff if abs(diff) / ax.ft_per_pt >= 0.1 * IN else 0.0
+
+
+def _scales_apart_ft(sec: dict, y: float, length_pt: float) -> float:
+    """How much higher the right-hand scale reads than the left at a height
+    on the page, in feet; 0 where they aren't one scale."""
     if not sec.get("axis_right"):
         return 0.0
     ax, rax = axis_from_dict(sec["axis"]), axis_from_dict(sec["axis_right"])
-    if abs(rax.ft_per_pt / ax.ft_per_pt - 1) > 0.02:
-        return 0.0
-    mid = (ax.y_top + ax.y_bottom) / 2
-    diff = float(rax.elev_ft(mid)) - float(ax.elev_ft(mid))
-    if not 0.1 * IN <= abs(diff) / ax.ft_per_pt <= 0.025 * length_pt:
+    diff = float(rax.elev_ft(y)) - float(ax.elev_ft(y))
+    if abs(rax.ft_per_pt / ax.ft_per_pt - 1) > 0.02 or abs(diff) / ax.ft_per_pt > 0.025 * length_pt:
         return 0.0
     return diff
+
+
+SLANT_LEAST_PT = 1.5        # two scales nearer than this are level
+SLANT_NEARER = 0.75         # a slant under a tenth of an inch is taken where it leaves this much of the error, or less
+
+
+def _small_slant(t, sec_ft, dem_ft, length_m: float, sec: dict, turned: bool, metrics: dict) -> tuple[float, dict] | None:
+    """A slant too small to be sure of from two scales' ticks, where the
+    ground says it is there: (feet, the comparison with it). Of 456 sections
+    whose two scales stand 1.5 to 7.2 pt apart, 128 were a quarter or more
+    nearer the ground with it (a median 0.61 of the error left), and 21 as
+    much further (2026-12-23)."""
+    x0, x1 = sec["extent_x_pt"]
+    surf = np.array(sec["surface_pt"], dtype=float)
+    diff = _scales_apart_ft(sec, float(np.median(surf[:, 1])), x1 - x0)
+    if abs(diff) / abs(axis_from_dict(sec["axis"]).ft_per_pt) < SLANT_LEAST_PT:
+        return None
+    got = compare(t, sec_ft + diff * (1 - t if turned else t), dem_ft, length_m)
+    if got["rmse_at_best_offset_ft"] <= SLANT_NEARER * metrics["rmse_at_best_offset_ft"] and \
+            got["corr_at_best_offset"] >= metrics["corr_at_best_offset"] - 0.002:
+        return diff, got
+    return None
 
 
 PART_OF_LINE = (0.85, 0.99)    # a drawing this share of its line's length may cover part of it
@@ -3515,6 +3542,15 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                     return e * lift[0] + lift[1]
                 metrics = as_m | {"vertical_exaggeration": (sec_scale / IN / 12.0) / ax.ft_per_pt}
                 status = verdict(metrics, m["scale"])
+        slanted = _small_slant(t, sec_ft, dem_ft, length_m, s, turned, metrics) \
+            if not slant_ft and not in_metres and lift == (1.0, 0.0) else None
+        if slanted:
+            was, slant_ft = metrics["rmse_at_best_offset_ft"], slanted[0]
+            log(f"  {letter}: its right-hand scale reads {slant_ft:+.0f} ft against its left ({slant_ft / ax.ft_per_pt:+.1f} pt); "
+                f"sloped by that it is nearer the ground (RMSE {was:.0f} ft to {slanted[1]['rmse_at_best_offset_ft']:.0f})")
+            sec_ft = sec_ft + slant_ft * (1 - t if turned else t)
+            metrics = slanted[1] | {"vertical_exaggeration": metrics["vertical_exaggeration"]}
+            status = verdict(metrics, m["scale"])
         if status == "qa_fail" and not s.get("surface_line") and not s.get("_surface_asked") and \
                 metrics["bias_at_best_offset_ft"] > 0 and not placed:
             # Above the ground: is the ground a line through its colour?
