@@ -1168,7 +1168,8 @@ def _vision_method(ev: dict) -> str:
 
 def _drop_windows(s: dict) -> None:
     """The window search's working keys, not for a record (its tries are, as `window_lines`)."""
-    for k in ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "letter_ratio", "_surface_asked"):
+    for k in ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "letter_ratio", "_surface_asked",
+              "_drawn_tried"):
         s.pop(k, None)
 
 
