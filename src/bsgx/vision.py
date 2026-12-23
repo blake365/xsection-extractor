@@ -288,6 +288,20 @@ DMU = (
 # 14 in strip is 4,000 px long and 200 px tall. Cut long images into overlapping
 # pieces and stack them, so the labels keep their size.
 
+STRIP_SHEET = (
+    "It was cut from a map sheet of a U.S. Geological Survey folio of about 1900 and straightened. Such sheets have "
+    "geologic cross sections laid along their lines on the map: a strip with blank paper (sky) over an uneven land "
+    "surface, and under it a body of rock drawn in colours or patterns down to a straight lower edge. (1) Say what "
+    "the picture mostly shows: 'section' for such a strip, 'map' for a piece of the map itself (contour lines, "
+    "streams, roads, towns) with no section in it, 'margin' for the sheet's margin, its neat line, a legend or blank "
+    "paper. (2) For a section, say whether it is the right way up as shown, the sky over the rock and its lettering "
+    "upright: true or false. (3) List each piece of lettering that says how high a level line of the section is, such as "
+    "'Sea level', '2500 feet above sea level', \"5300' above sea level\" or '1000 feet below sea level', printed "
+    "along the lower edge, under it or beside an end of the strip: its text as printed, that height in feet (0 for sea level, negative "
+    "below it) and the y pixel of the level line it belongs to, with the x pixel of the lettering. Do not guess: "
+    "only what is printed. Reply with ONLY a JSON object {\"what\": \"section\"|\"map\"|\"margin\", \"upright\": "
+    "true|false|null, \"levels\": [{\"text\": str, \"feet\": number, \"x\": int, \"y\": int}]}.")
+
 MAX_SIDE = 1560
 MAX_PIXELS = 1_150_000
 GAP = 24
@@ -378,6 +392,30 @@ def strip_labels(img: np.ndarray, ask: str = STRIP_LABELS) -> list[dict] | None:
         if text and not any(o["text"] == text and abs(o["x"] - x) < 40 and abs(o["y"] - y) < 30 for o in out):
             out.append({"text": text, "x": x, "y": y})
     return out
+
+
+def strip_sheet(img: np.ndarray) -> dict | None:
+    """What a strip cut from a folio's section sheet is, whether it is the
+    right way up, and the heights lettered along it: {"what", "upright",
+    "levels": [{"text", "feet", "x", "y"}]} in `img` pixels. None without a
+    backend or an answer."""
+    if not available():
+        return None
+    piece = min(img.shape[1], 1400)
+    packed, back, n, before = _pack(img, piece, overlap=min(160, piece // 4), along_x=True)
+    ph, pw = packed.shape[:2]
+    got = _ask_shrunk(packed, (f"The image ({pw}x{ph} px) shows one long strip cut into {n} pieces, stacked top to bottom with white "
+                               f"gaps; pieces overlap a little. " if n > 1 else f"The image is {pw}x{ph} px. ") + STRIP_SHEET, before)
+    if not isinstance(got, dict):
+        return None
+    levels = []
+    for g in got.get("levels") or []:
+        try:
+            x, y = back(float(g["x"]), float(g["y"]))
+            levels.append({"text": str(g["text"]), "feet": float(g["feet"]), "x": x, "y": y})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return {"what": got.get("what"), "upright": got.get("upright"), "levels": levels}
 
 
 def section_labels(img: np.ndarray, pointed: bool = False) -> list[dict] | None:

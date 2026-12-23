@@ -36,6 +36,8 @@ DIGITS = 7              # of a degree: a line's points are taken to the centimet
 URL = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples"
 BATCH = 200
 FT_PER_M = 3.280839895
+M_PER_DEG = 111_320.0   # of latitude
+NO_HEIGHT = -32768
 TRIES = 7      # of a batch the service doesn't answer, over about two minutes
 
 
@@ -130,6 +132,11 @@ def _from_service(c: httpx.Client, lons: np.ndarray, lats: np.ndarray, tries: in
     return out
 
 
+def _square_name(n: int, w: int) -> str:
+    """A degree square by its north-west corner, as USGS names its file."""
+    return f"{'n' if n >= 0 else 's'}{abs(n):02d}{'w' if w >= 0 else 'e'}{abs(w):03d}"
+
+
 class _Unreachable(RuntimeError):
     """A file that may be there couldn't be read."""
 
@@ -204,7 +211,7 @@ class _Files:
         out, dates = np.full(len(lons), np.nan), {}
         square = [(math.ceil(y), math.ceil(-x)) if np.isfinite(x + y) else None for x, y in zip(lons, lats)]
         for n, w in sorted({q for q in square if q}):
-            name = f"{'n' if n >= 0 else 's'}{abs(n):02d}{'w' if w >= 0 else 'e'}{abs(w):03d}"
+            name = _square_name(n, w)
             when = self.date(c, name)
             if when is None:
                 continue
@@ -281,3 +288,47 @@ def ground_of(c: httpx.Client, lons, lats) -> dict:
     h = _heights(c, lons, lats, TRIES)
     return {"source": FILES_ARE if h["files"] else SERVICE_IS, "files": h["files"]} | \
         ({"points_from_service": h["service"]} if h["files"] and h["service"] else {})
+
+
+GRID_STEP_M = 0.25      # heights of a grid are kept to this
+
+
+def grid_ft(c: httpx.Client, west: float, south: float, east: float, north: float,
+            cell_m: float) -> tuple[np.ndarray, float, float] | None:
+    """The ground over a box, in feet, NaN where the files have none: rows from
+    the north, columns from the west, and a cell's size in metres, east and
+    south. Read from the files' overviews and kept; None where they can't be
+    reached."""
+    k = math.cos(math.radians((south + north) / 2)) * M_PER_DEG
+    cols, rows = max(8, round((east - west) * k / cell_m)), max(8, round((north - south) * M_PER_DEG / cell_m))
+    box = [round(v, 5) for v in (west, south, east, north)]
+    path = CACHE_DIR / "ground" / "grids" / f"{hashlib.sha1(json.dumps([FILES_ARE, *box, cols, rows]).encode()).hexdigest()[:20]}.npz"
+    size = ((east - west) * k / cols, (north - south) * M_PER_DEG / rows)
+    if path.exists():
+        z = np.load(path)["z"]
+        return np.where(z == NO_HEIGHT, np.nan, z * (GRID_STEP_M * FT_PER_M)).astype(np.float32), *size
+    out = np.full((rows, cols), np.nan, np.float32)
+    try:
+        for n in range(math.floor(south) + 1, math.ceil(north) + 1):
+            for w in range(math.floor(-east) + 1, math.ceil(-west) + 1):
+                name = _square_name(n, w)
+                x0, x1, y0, y1 = max(west, -w), min(east, 1 - w), max(south, n - 1), min(north, n)
+                a, b = (round((x - west) / (east - west) * cols) for x in (x0, x1))
+                t, u = (round((north - y) / (north - south) * rows) for y in (y1, y0))
+                if b <= a or u <= t or _files.date(c, name) is None:
+                    continue
+
+                def read(f, x0=x0, x1=x1, y0=y0, y1=y1, shape=(u - t, b - a)):
+                    to = f.transform
+                    z = f.read(1, window=(((y1 - to.f) / to.e, (y0 - to.f) / to.e), ((x0 - to.c) / to.a, (x1 - to.c) / to.a)),
+                               out_shape=shape)
+                    return np.where(z == f.nodata, np.nan, z)
+                out[t:u, a:b] = _files._tried(name, read)
+    except _Unreachable:
+        return None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name(f"{path.stem}.{os.getpid()}.npz")
+    np.savez_compressed(part, z=np.where(np.isnan(out), NO_HEIGHT, np.round(out / GRID_STEP_M)).astype(np.int16))
+    part.replace(path)
+    z = np.round(out / GRID_STEP_M) * (GRID_STEP_M * FT_PER_M)
+    return z.astype(np.float32), *size

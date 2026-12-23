@@ -120,8 +120,23 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
             other_side = _strip_reading(alt, c, s, dpi, scale)
             if other_side is not None and abs(other_side["strip"]["angle_deg"]) <= 90:
                 sides.append(other_side | {"group": group, "side_tried": True})
+    for o in out:
+        o["on_sheet"] = strip_on_sheet(page, o)
     _apply_sheet_depth(out, scale)
     return out + _other_readings(page, out, scale) + sides
+
+
+def no_strip(s: dict) -> str | None:
+    """Why a strip read is none, by how a vision model sees it on its sheet: a
+    piece of the map or the margin beside a strip, or a strip read from its
+    lower edge, whose right reading is another's. Of the 64 strips that failed
+    (2026-12-23) 28 were; None where it is one, or nothing was answered."""
+    on = s.get("on_sheet") or {}
+    if s.get("side_tried") or not on:
+        return None
+    if on.get("what") in ("map", "margin"):
+        return f"a piece of the {on['what']}"
+    return "a strip read upside down" if on.get("upright") is False else None
 
 
 def _strip_reading(strip: dict, c: np.ndarray, s: float, dpi: int, scale: int) -> dict | None:
@@ -210,10 +225,25 @@ def _other_readings(page: pymupdf.Page, strips: list[dict], scale: int) -> list[
     if dz >= 0.01 * IN:
         out += [_with_sea_level(s, -dz, scale, "sheet_depth_tried")
                 for s in strips if s["sea_level_from"] == "body_end"]
+    # The heights lettered along a strip, as a vision model reads them on the
+    # sheet: of 14 strips standing on a height that Tesseract didn't read it
+    # read 10 (2026-12-23). Where a strip has none, the one its sheet's
+    # others stand on: a sheet's strips are cut to one base (Philipsburg).
+    at_base = [lv["feet"] for s in strips for lv in ((s.get("on_sheet") or {}).get("levels") or [])[:1]
+               if abs(lv["under_base_pt"]) <= LEVEL_NEAR_PT]
+    common = max(set(at_base), key=at_base.count) if at_base else None
     for s in strips:
         datum = ruled_datum_ft(page, s, step=100) or strip_datum_ft(page, s, step=100)
         if datum:
             out.append(_with_sea_level(s, datum * 12.0 / scale * IN, scale, "datum_label") | {"datum_ft": datum})
+        levels = (s.get("on_sheet") or {}).get("levels") or []
+        tried = {(lv["feet"], under) for lv in levels for under in (lv["under_base_pt"], 0.0)
+                 if under or abs(lv["under_base_pt"]) <= LEVEL_NEAR_PT}
+        if not levels and common is not None and at_base.count(common) >= 2:
+            tried = {(common, 0.0)}
+        for feet, under in sorted(tried):
+            if feet != datum or under:
+                out.append(_with_sea_level(s, under + feet * 12.0 / scale * IN, scale, "datum_label") | {"datum_ft": feet})
         if s["sea_level_from"] == "mark":
             out.append(_with_sea_level(s, 0.0, scale, "base_tried"))
     return out
@@ -610,6 +640,38 @@ def rectify(page: pymupdf.Page, s: dict, dpi: int, mirror: bool = False) -> np.n
     xy = ((1 - f) * (p0 + t * (p1 - p0)) + f * (q0 + t * (q1 - q0))) * k
     return cv2.remap(img, xy[..., 0].astype(np.float32), xy[..., 1].astype(np.float32),
                      cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+
+
+LEVEL_NEAR_PT = 16.0        # a height lettered this near a strip's base may be the base's: it is set beside its line
+SHEET_DPI = 200
+SHEET_PAST_IN = 1.3         # of the sheet shown past a strip's ends, where its base is often lettered
+SHEET_UNDER_IN = 0.45       # ... and under its base
+
+
+def strip_on_sheet(page: pymupdf.Page, s: dict) -> dict | None:
+    """What a vision model reads on a strip as it lies on its sheet, with the
+    paper round it (`vision.strip_sheet`): "what", "upright", and "levels",
+    the heights lettered along it, each with how far under the strip's base
+    (points, negative above it) the level line it names runs."""
+    from . import vision
+    import cv2
+
+    p0, p1 = (np.array(p, dtype=float) for p in s["trace_pt"])
+    b0, b1 = (np.array(p, dtype=float) for p in s["base_pt"])
+    along, down = (p1 - p0) / np.linalg.norm(p1 - p0), (b0 - p0) / np.linalg.norm(b0 - p0)
+    k = SHEET_DPI / 72.0
+    if is_mirrored(p0, p1, b0):         # seen from the other end its lettering reads
+        p0, p1, b0, b1, along = p1, p0, b1, b0, -along
+    past, over, under = SHEET_PAST_IN * IN, 0.1 * IN, SHEET_UNDER_IN * IN
+    deep = float(np.linalg.norm(b0 - p0))
+    w, h = int((np.linalg.norm(p1 - p0) + 2 * past) * k), int((deep + over + under) * k)
+    x, y = np.meshgrid(np.arange(w) / k - past, np.arange(h) / k - over)
+    at = p0 + x[..., None] * along + y[..., None] * down
+    img = cv2.remap(render(page, SHEET_DPI), (at[..., 0] * k).astype(np.float32), (at[..., 1] * k).astype(np.float32),
+                    cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(255, 255, 255))
+    got = vision.strip_sheet(img)
+    return got and got | {"levels": [{"text": lv["text"], "feet": lv["feet"], "x_in": round((lv["x"] / k - past) / IN, 2),
+                                      "under_base_pt": round(lv["y"] / k - over - deep, 1)} for lv in got["levels"]]}
 
 
 def strip_point(s: dict, t, f) -> tuple:

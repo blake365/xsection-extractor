@@ -35,7 +35,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from . import plate as plate_mod  # noqa: E402
 from .config import OUT_DIR  # noqa: E402
 from .dem import ground_of, sample_ft  # noqa: E402
-from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, rectify, strip_ground,  # noqa: E402
+from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, no_strip, rectify, strip_ground,  # noqa: E402
                     strip_units)
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
 from .folio import is_structure_sheet  # noqa: E402
@@ -1578,6 +1578,9 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
     readings = {g: sum(1 for e in evaluated if e[0]["group"] == g) for g in best}
     for i, g in enumerate(sorted(best), start=1):
         s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = best[g]
+        if status == "qa_fail" and not s.get("letter") and (why := no_strip(s)):
+            log(f"  S{i}: {why}, not a section; dropped")       # the others keep their numbers
+            continue
         s["readings"] = readings[g]
         yield {"pl": pl, "s": s, "label": s.get("letter") or f"S{i}", "face": face, "ruled": bool(ruled), "transform": xform,
                "ends_lonlat": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
