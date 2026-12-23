@@ -32,6 +32,7 @@ from shapely.geometry import LineString, Point, Polygon
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+from . import dem, ground  # noqa: E402
 from . import plate as plate_mod  # noqa: E402
 from .config import OUT_DIR  # noqa: E402
 from .dem import ground_of, sample_ft  # noqa: E402
@@ -1122,6 +1123,8 @@ WEAK_LINES = {"line_length": "the one straight line of its length on the map",
               "clef_line": "the straight line of its length the decision model took for its line",
               "one_letter": "a line of its length from the one letter of it read",
               "bent_letter": "a line bent at its drawing's bend marks from one letter read"}
+GROUND_PAST_M = 3000.0      # the least past the catalogue's bounds that a sheet is looked for by the ground (_by_the_ground)
+GROUND_ALONE_MM = 10.0      # on the map: one section moves a sheet no less than this from where its face puts it
 WEAK_LINE_R = 0.9     # a review on such a line needs this shape match where it fits best
 EDGE_PT = 4.0         # a line this near one side of its map's face all the way is most often the neat line itself
 OTHER_SCALE_LENGTH = 0.15   # on a plate placed at another scale, a line this far off the section's length is not taken ...
@@ -1352,6 +1355,103 @@ def _scale_by_coordinates(pl: "Plate", bounds: dict, scale: int) -> int | None:
     another map's)."""
     f = coords.fit(coords.readings(pl.words, bounds), bounds, scale, printed_scales(pl), pl.scale)
     return int(f["scale"]) if f and not f["own"] and coords.shows_scale(f) else None
+
+
+def _undirected(s: dict, tmethod: str, ev: dict | None) -> bool:
+    """Whether a line's first end isn't known to be its drawing's left one."""
+    return tmethod.startswith(("line_length", "line_window", "clef_line", "one_letter", "vision_same")) or \
+        (tmethod.startswith("vision_close") and not (ev or {}).get("directed")) or s.get("label_source") != "labels"
+
+
+def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], face: dict | None, bounds: dict, scale: int, log) -> dict | None:
+    """Where a plate lies, by the land surfaces of the sections whose lines
+    are on it (ground.py): asked when every section has been checked and none
+    is placed on the plate as a pass or a review. `tried` has each section
+    with its line there ("s", "letter", "points", "method", "evidence"),
+    `face` where the plate was put before, if it was.
+
+    The plate's scale is the map's, one it prints, the one its coordinates
+    were read at, or one at which a drawing is true (its heights and
+    distances at one scale). Two sections or more that agree place a plate
+    whatever put it elsewhere. One alone does only where its line runs between
+    its letters and no coordinates place the plate: and what is laid down by
+    its own surface can't then be passed by it (`_placements` holds it at
+    review)."""
+    lines, true = [], {}
+    for o in tried:
+        s = o["s"]
+        ax, surf = axis_from_dict(s["axis"]), np.array(s["surface_pt"], dtype=float)
+        x0, x1 = s["extent_x_pt"]
+        order = np.argsort(surf[:, 0], kind="stable")
+        t = (surf[order, 0] - x0) / (x1 - x0)
+        feet = (ax.elev_ft(surf[order, 1]) + _datum_slant_ft(s, x1 - x0) * t) * o["lift"][0] + o["lift"][1]
+        ln = ground.Line(len(lines), o["points"], t, feet, _undirected(s, o["method"], o["evidence"]))
+        if ln.length_pt <= 0 or len(t) < 2:
+            continue
+        ln.of = o
+        # metres on the ground to a point of the plate if the drawing is true; and if it is at the plate's scale
+        ln.true, ln.same = abs(ax.ft_per_pt) / FT_PER_M * (x1 - x0) / ln.length_pt, (x1 - x0) / ln.length_pt
+        lines.append(ln)
+    if not lines:
+        return None
+    was = (face or {}).get("graticule_fit") or {}
+    scales: list[float] = []
+    for v in [scale, was.get("scale"), plate_scale(tpl)] + [ln.true * IN / 0.0254 for ln in lines]:
+        if v and all(abs(v / u - 1) > 0.04 for u in scales) and len(scales) < 6:
+            scales.append(float(v))
+    west, south, east, north = (bounds[k] for k in ("west", "south", "east", "north"))
+    k = dem.M_PER_DEG * math.cos(math.radians((south + north) / 2))
+    past_x, past_y = max(0.15 * (east - west), GROUND_PAST_M / k), max(0.15 * (north - south), GROUND_PAST_M / dem.M_PER_DEG)
+    west, east, south, north = west - past_x, east + past_x, south - past_y, north + past_y
+    wide, high = (east - west) * k, (north - south) * dem.M_PER_DEG
+    best = None
+    for v in scales:
+        m_per_pt = v * 0.0254 / IN
+        use = [ln for ln in lines if abs(ln.true / m_per_pt - 1) < 0.12 or abs(ln.same - 1) < 0.12]
+        if not use:
+            continue
+        cell = max(10.0, max(wide, high) / ground.CELLS_MOST, min(min(ln.length_pt for ln in use) * m_per_pt / 60, 90.0))
+        got = dem.grid_ft(c, west, south, east, north, cell)
+        hit = got and ground.sheet(*got, use, m_per_pt, v / 1000.0)
+        if hit and (best is None or (len(hit["keys"]), hit["nse"]) > (len(best[1]["keys"]), best[1]["nse"])):
+            best = (v, hit)
+    if not best:
+        return None
+    v, hit = best
+    agree = [ln.of for ln in lines if ln.key in hit["keys"]]
+    alone = len(agree) == 1
+    if alone and (was or (face or {}).get("graticule") or (face or {}).get("graticule_points") or
+                  not _between_letters(agree[0]["method"], agree[0]["evidence"])):
+        return None
+    letters = ", ".join(sorted(o["letter"] for o in agree))
+    r = tpl.page.rect
+    corners = {"tl": [r.x0, r.y0], "tr": [r.x1, r.y0], "br": [r.x1, r.y1], "bl": [r.x0, r.y1]}
+    co, si = (f(math.radians(hit["turn"])) for f in (math.cos, math.sin))
+    m_per_pt = v * 0.0254 / IN * hit["stretch"]
+
+    def at(x, y):
+        dx, dy = (x - hit["about"][0]) * m_per_pt, (y - hit["about"][1]) * m_per_pt
+        return [float(west + (hit["x"] + dx * co - dy * si) / k), float(north - (hit["y"] + dx * si + dy * co) / dem.M_PER_DEG)]
+    new = {"method": "ground_fit", "corners_pt": corners, "corners_lonlat": {n: at(*q) for n, q in corners.items()},
+           "source": f"where the land surface{'' if alone else 's'} of section{'' if alone else 's'} {letters} "
+                     f"fit{'s' if alone else ''} the ground",
+           "size_check": {"max_size_error": round(abs(hit["stretch"] - 1), 4)},
+           "ground_fit": {"sections": sorted(o["letter"] for o in agree), "of": len(tried), "scale": round(v),
+                          "explained": round(hit["nse"], 3), "next_best": hit["gap"], "turn_deg": round(hit["turn"], 2),
+                          "stretch": round(hit["stretch"], 4)}}
+    moved = ""
+    if face:
+        mid = [np.array([q]) for q in LineString(agree[0]["points"]).interpolate(0.5, normalized=True).coords[0]]
+        a = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))(*mid)
+        b = PageToLonLat(corners, bounds, new["corners_lonlat"])(*mid)
+        off = GEOD_NAD83.inv(float(a[0][0]), float(a[1][0]), float(b[0][0]), float(b[1][0]))[2]
+        new["ground_fit"]["moved_m"] = round(off)
+        moved = f", {off / 1000:.1f} km from where its {face['method']} put it"
+        if alone and off < GROUND_ALONE_MM * v / 1000.0:
+            return None
+    log(f"{tpl.name}: placed by the ground at 1:{v:,.0f}{moved}: the surface{'' if alone else 's'} of {letters} "
+        f"{'is' if alone else 'are'} explained {hit['nse']:.0%} there, and the next best place leaves {1 / max(hit['gap'], 1e-3):.1f} times as much over")
+    return new
 
 
 def _between_letters(tmethod: str, ev: dict | None) -> bool:
@@ -2862,7 +2962,31 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             yield "untraced", {"pl": pl, "s": s, "why": why, "lines": lines}
         settled(pl, s, "needs_trace", later)
 
-    while queue:
+    # Lines tried and what came of them, for the ground to place a plate by when
+    # all sections have been checked (_by_the_ground): once, for the plates with
+    # no section placed on them as a pass or a review.
+    tried: dict[int, dict] = {}         # id(plate) -> {"plate", "face", "lines": {(sheet, letter): ...}, "good"}
+    by_ground_done = False
+
+    def by_ground() -> bool:
+        """The plates the ground places, their sections back in the queue with the lines found there."""
+        nonlocal by_ground_done
+        if by_ground_done or placed_map:
+            return False
+        by_ground_done = True
+        for t in tried.values():
+            if t["good"] or not t["lines"]:
+                continue
+            face = _by_the_ground(c, t["plate"], list(t["lines"].values()), t["face"], bounds, m["scale"], log)
+            if face:
+                faces[(id(t["plate"]), "ground")] = face
+                for o in t["lines"].values():
+                    again = {k: v for k, v in o["s"].items() if k not in ("_whole", "_straight", "_bent_over", "_windows_only", "_whys")}
+                    again["_given"] = (t["plate"], o["points"], o["method"], o["evidence"], face)
+                    queue.append((o["pl"], again, frozenset()))
+        return bool(queue)
+
+    while queue or by_ground():
         pl, s, barred = queue.pop(0)
         letter = _resolve_letter(s, plates, taken)
         if not letter:
@@ -2900,6 +3024,9 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         # a map replaces the search for one, and the map face with it.
         fix = review.corrections(review.find(fixes, ngmdb_id, pl.sha, pl.number, review.place(s), letter, pl.member))
         placed = fix.get("line_lonlat")
+        # A reviewer's height: a factor on elevations about sea level, then feet added.
+        lift = (fix.get("vertical_scale", 1.0), fix.get("shift_ft", 0.0))
+        given = s.pop("_given", None)       # its line on a plate the ground has placed since (by_ground)
         # plates on which the line from its one letter read has been turned down
         one_no = s.get("_one_letter", frozenset())
         if placed:
@@ -2907,6 +3034,15 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             tpl, tpts, tmethod, tscore = None, None, "reviewer", None
             face = {"method": "reviewer", "source": "line placed by a reviewer", "size_check": {"max_size_error": 0.0}}
             epsg, datum_note = 4269, "line placed by a reviewer on a NAD83 map"
+        elif given:
+            tpl, tpts, tmethod, tscore, face = given
+            line_found = (tpl, (list(tpts[0]), list(tpts[-1])))
+            to_ll = PageToLonLat(face["corners_pt"], bounds, face["corners_lonlat"])
+            tmethod = f"{tmethod}+map_by_dem"
+            if s.get("letter_ratio", {}).get(id(tpl)):
+                sec_scale = round(face["ground_fit"]["scale"] * s["letter_ratio"][id(tpl)])
+                s["scale_by_letters"] = sec_scale
+            epsg, datum_note = 4269, "map placed by the heights of the ground, which are on NAD83"
         else:
             # The section's own plate first, by every method that finds a drawn
             # line, and only then the map's other plates: a paper's second plate
@@ -3123,6 +3259,11 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 queue.insert(0, (pl, s, barred | {id(tpl)}))
                 continue
             line_found = (tpl, ends)
+            on = tried.setdefault(id(tpl), {"plate": tpl, "face": None, "lines": {}, "good": False})
+            if not tmethod.startswith(("line_length", "line_window", "clef_line")) or (pl.sha, letter) not in on["lines"]:
+                # (a copy: nothing its naming puts in the section after is to be found here)
+                on["lines"][(pl.sha, letter)] = {"pl": pl, "s": dict(s), "letter": letter, "points": [list(q) for q in tpts],
+                                                 "method": tmethod, "evidence": tscore, "lift": lift}
             key = id(tpl)
             mid = list(LineString(tpts).interpolate(0.5, normalized=True).coords[0])
             if faces.get(key) and faces[key].get("method") == "graticule_fit" and not _holds_line(faces[key], mid):
@@ -3151,6 +3292,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             if key not in faces:
                 faces[key] = _place_plate(tpl, tpts, mid, bounds, m["scale"], printed_frames(found, tpl), turned_copies, log)
             face = faces[key]
+            on["face"] = on["face"] or face
             if not face and not placed:
                 faceless.add(tpl.name)
                 unplaced.setdefault(id(s), []).append(
@@ -3208,8 +3350,6 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         ts = (surf[:, 0] - sx0) / (sx1 - sx0)
         slant_ft = _datum_slant_ft(s, sx1 - sx0)
 
-        # A reviewer's height: a factor on elevations about sea level, then feet added.
-        lift = (fix.get("vertical_scale", 1.0), fix.get("shift_ft", 0.0))
         if lift != (1.0, 0.0):
             log(f"  {letter}: heights corrected by a reviewer (×{lift[0]:g}, {lift[1]:+.0f} ft)")
 
@@ -3226,10 +3366,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         # (a reviewer's line runs from the drawing's left end to its right)
         # (and a line between two letters read alike on the map, the prime missed,
         # or one of them read close up without a prime to tell them apart)
-        undirected = not placed and (tmethod.startswith(("line_length", "line_window", "clef_line", "one_letter",
-                                                         "vision_same")) or
-                                     (tmethod.startswith("vision_close") and not (tscore or {}).get("directed")) or
-                                     s.get("label_source") != "labels")
+        undirected = not placed and _undirected(s, tmethod, tscore)
         if not placed and _follows_other_ink(tpts, tmethod, tscore, Lp_of(tpl), s):
             def fit_r(pts):
                 xy = np.array(pts, dtype=float)
@@ -3307,7 +3444,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         # misread, and the section fails (verdict).
         metrics["vertical_exaggeration"] = (sec_scale / IN / 12.0) / ax.ft_per_pt / (lift[0] or 1.0)
         status = verdict(metrics, m["scale"])
-        other = (face.get("graticule_fit") or {}).get("scale")
+        other = (face.get("graticule_fit") or face.get("ground_fit") or {}).get("scale")
         ratio = ((sx1 - sx0) / IN * sec_scale * 0.0254) / length_m
         if other and not placed and abs(ratio - 1) > OTHER_SCALE_LENGTH:
             # A plate placed by its labels at another scale than the map's (its
@@ -3332,6 +3469,9 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 why = (f"its line's plate, placed by its labels at 1:{other:,}, makes the line "
                        f"{1 / ratio:.2f} times the section's length, and the section is not drawn true at that "
                        f"scale (exaggerated {ve_other:.2f} times); not taken")
+                if given:
+                    log(f"  {letter}: {why}")
+                    continue
                 if tmethod.startswith("line_window") and _try_next_window(s, tmethod, why, metrics):
                     log(f"  {letter}: {why}; the next line of its length that stops at both ends is tried")
                     queue.insert(0, (pl, s, barred))
@@ -3382,6 +3522,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             lettered = _lettered_surface(pl, s, True, log)
             if lettered:
                 s.update(lettered)
+                if given:
+                    s["_given"] = given
                 queue.insert(0, (pl, s, barred))
                 continue
         weak = WEAK_LINES.get(tmethod.split("+")[0])
@@ -3413,6 +3555,9 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             continue
         if (weak or edge) and not confirmed:
             weak = weak or "a line along the map's own edge"
+            if given:
+                log(f"  {letter}: {weak} did not fit the ground where the others put its map either; left as it was")
+                continue
             why = (f"{weak} did not fit the ground (r {metrics['corr_at_best_offset']:.2f} where it fits best, "
                    f"{metrics['best_offset_m']:+.0f} m along) and is not taken as its line")
             if tmethod.startswith("bent_letter") and s.pop("_bent_over", False):
@@ -3438,6 +3583,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             continue
         if tmethod.startswith("line_window") and not _window_lettered(tpl, tscore, letter, s.get("line_to")):
             # The ground took it; its letters must be at its ends too.
+            if given:
+                continue
             got = tscore["letters_at_ends"]
             why = (f"a straight line of its length that stops at both ends fitted the ground (r "
                    f"{metrics['corr_at_best_offset']:.2f}), but no {letter} was read at its ends close up (read: "
@@ -3453,6 +3600,9 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             continue
         s.pop("_bent_over", None)
         _drop_windows(s)
+        if status == "qa_pass" and (face.get("ground_fit") or {}).get("sections") == [letter]:
+            log(f"  {letter}: it fits, but its map lies where this section's own surface put it, with nothing else to say so: review")
+            status = "qa_review"
         later = later_of(s)
         if not keeps(pl, letter, status, metrics["rmse_ft"]):
             settled(pl, s, status, later)
@@ -3473,6 +3623,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft}
         if line_found and status in ("qa_pass", "qa_review"):
             lines_taken.append((id(line_found[0]), letter, line_found[1], pl.sha, pl.name))
+            if id(line_found[0]) in tried:
+                tried[id(line_found[0])]["good"] = True
         settled(pl, s, status, later)
     yield "end", {"faceless": sorted(faceless), "any_face": any(faces.values()), "found": bool(found),
                   "not_sections": not_sections}

@@ -1,0 +1,183 @@
+"""Where a sheet lies, by the land surfaces of the sections drawn along its lines.
+
+A plate whose lines are known on the page and whose scale is known is off by
+one shift, and a degree or so of turn, from its place on the ground. Every
+shift is tried at once (`places`: a line's misfit to the ground at every
+position is three correlations, done by FFT), all the plate's sections
+together, over the ground its map may be of. A place is taken only where it
+stands clear of every other (`sure`).
+
+Tried on 96 sheets that pass where they are, and on the ground beside their
+maps, where nothing right is to be found (2026-12-23): @CAL@
+"""
+
+import math
+
+import numpy as np
+from scipy import fft, ndimage, optimize
+
+TURNS = (-1.0, 0.0, 1.0)        # degrees a sheet can lie from upright, tried; then fitted
+ONE_NSE, ONE_GAP = 0.90, 0.50   # of one section: its score, and its misfit against the next place's
+MORE_NSE, MORE_GAP = 0.80, 0.50     # of two or more that agree
+AGREES_NSE = 0.80               # a section this well explained by a place agrees with it
+CELLS_MOST = 2000               # along a side of the ground tried
+SAMPLES_LEAST = 14              # cells along a line, below which the files are too coarse for it
+APART_MM = 6.0                  # on the map: nearer than this, two places are one
+
+
+class Line:
+    """A section's line on a page and the surface drawn along it: `page`
+    points from the end the drawing starts at, `t` and `feet` along it.
+    `both`: which end that is isn't known."""
+
+    def __init__(self, key, page, t, feet, both: bool):
+        self.key, self.both = key, both
+        self.page = np.asarray(page, float)
+        self.t, self.feet = np.asarray(t, float), np.asarray(feet, float)
+        d = np.r_[0.0, np.cumsum(np.hypot(*np.diff(self.page, axis=0).T))]
+        self.length_pt, self.share = float(d[-1]), d / d[-1]
+
+    def at(self, share, m_per_pt: float, turn: float, about) -> np.ndarray:
+        """Metres east and south of `about`'s place, at shares of the line."""
+        q = np.c_[np.interp(share, self.share, self.page[:, 0]), np.interp(share, self.share, self.page[:, 1])]
+        q = (q - about) * m_per_pt
+        co, si = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        return np.c_[q[:, 0] * co - q[:, 1] * si, q[:, 0] * si + q[:, 1] * co]
+
+    def sampled(self, n: int) -> tuple[np.ndarray, np.ndarray]:
+        s = np.linspace(self.t[0], self.t[-1], n)
+        return s, np.interp(s, self.t, ndimage.uniform_filter1d(self.feet, max(1, len(self.feet) // n)))
+
+
+def _nse(z, y) -> float:
+    return float(1 - np.mean((z - y) ** 2) / max(float(np.var(y)), 1.0))
+
+
+def places(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_per_pt: float, map_mm: float,
+           turns=TURNS) -> list[dict]:
+    """The best places of a page on a grid of heights (feet), best first and
+    apart: {"nse", the mean over the lines of the share of each drawn
+    surface's variance the ground there explains; "x", "y", metres of the
+    lines' middle (`about`) east and south of the grid's corner; "turn"}."""
+    rows, cols = z.shape
+    level = float(np.nanmean(z))
+    ground = np.nan_to_num(z - level, nan=0.0).astype(np.float32)
+    about = np.vstack([ln.page for ln in lines]).mean(axis=0)
+    reach = max(float(np.abs(ln.page - about).max()) for ln in lines) * m_per_pt * 1.02
+    shape = (fft.next_fast_len(rows + int(2 * reach / south_m) + 4, True), fft.next_fast_len(cols + int(2 * reach / east_m) + 4, True))
+    f1, f2 = fft.rfft2(ground, shape), fft.rfft2(ground * ground, shape)
+    found = []
+    radius = max(APART_MM * map_mm, 0.1 * max(ln.length_pt for ln in lines) * m_per_pt)
+    for turn in turns:
+        total = np.zeros((rows, cols), np.float32)
+        for ln in lines:
+            n = int(min(200, max(24, ln.length_pt * m_per_pt / max(east_m, south_m) * 1.2)))
+            s, y = ln.sampled(n)
+            y = (y - level).astype(np.float32)
+            q = ln.at(s, m_per_pt, turn, about)
+            gx, gy = q[:, 0] / east_m, q[:, 1] / south_m
+            fx, fy = np.floor(gx).astype(int), np.floor(gy).astype(int)
+            ax, ay = gx - fx, gy - fy
+            best = None
+            for way in ((y, y[::-1]) if ln.both else (y,)):
+                ones, drawn = np.zeros(shape, np.float32), np.zeros(shape, np.float32)
+                for dx in (0, 1):
+                    for dy in (0, 1):
+                        w = (ax if dx else 1 - ax) * (ay if dy else 1 - ay) / n
+                        cell = ((fy + dy) % shape[0], (fx + dx) % shape[1])
+                        np.add.at(ones, cell, w)
+                        np.add.at(drawn, cell, w * way)
+                mse = (fft.irfft2(f2 * np.conj(fft.rfft2(ones)) - 2 * f1 * np.conj(fft.rfft2(drawn)), shape)[:rows, :cols]
+                       + float(np.mean(way ** 2)))
+                nse = 1 - mse / max(float(np.var(way)), 1.0)
+                best = nse if best is None else np.maximum(best, nse)
+            # off the grid's edge there is no ground to say anything
+            x0, x1, y0, y1 = -gx.min(), cols - 1 - gx.max(), -gy.min(), rows - 1 - gy.max()
+            best[:max(0, math.ceil(y0)), :] = best[max(0, math.floor(y1) + 1):, :] = 0
+            best[:, :max(0, math.ceil(x0))] = best[:, max(0, math.floor(x1) + 1):] = 0
+            total += np.clip(best, 0, 1)
+        total /= len(lines)
+        for _ in range(3):
+            i, j = np.unravel_index(int(np.argmax(total)), total.shape)
+            if total[i, j] <= 0:
+                break
+            found.append({"nse": float(total[i, j]), "x": (j + 0.5) * east_m, "y": (i + 0.5) * south_m, "turn": turn, "about": about})
+            total[max(0, int(i - radius / south_m)):int(i + radius / south_m) + 2,
+                  max(0, int(j - radius / east_m)):int(j + radius / east_m) + 2] = 0
+    found.sort(key=lambda p: -p["nse"])
+    apart: list[dict] = []
+    for p in found:
+        if all(math.hypot(p["x"] - o["x"], p["y"] - o["y"]) > radius for o in apart):
+            apart.append(p)
+    return apart
+
+
+def gap(found: list[dict]) -> float:
+    """The best place's misfit over the next one's: 0 stands alone, 1 is a tie."""
+    return (1 - found[0]["nse"]) / max(1 - found[1]["nse"], 1e-6) if len(found) > 1 else 1.0 - found[0]["nse"]
+
+
+def fitted(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_per_pt: float, place: dict) -> dict:
+    """A place moved, turned a little and stretched by up to 1.5% to where its
+    lines fit best, with each line's own share explained (`each`)."""
+    ground = np.nan_to_num(z, nan=float(np.nanmean(z)))
+    samples = [(ln, *ln.sampled(160)) for ln in lines]
+    step = 1.5 * max(east_m, south_m)
+    half = max(float(np.abs(ln.page - place["about"]).max()) for ln in lines) * m_per_pt
+    turn_step = max(0.1, math.degrees(step / max(half, 1.0)))
+
+    def each(p):
+        out = []
+        for ln, s, y in samples:
+            q = ln.at(s, m_per_pt * (1 + 0.01 * p[3]), place["turn"] + p[2] * turn_step, place["about"])
+            gx = (place["x"] + p[0] * step + q[:, 0]) / east_m - 0.5
+            gy = (place["y"] + p[1] * step + q[:, 1]) / south_m - 0.5
+            h = ndimage.map_coordinates(ground, [gy, gx], order=1, mode="nearest")
+            out.append(max(_nse(h, y), _nse(h, y[::-1])) if ln.both else _nse(h, y))
+        return out
+
+    def cost(p):
+        turned = abs(place["turn"] + p[2] * turn_step)
+        return -float(np.mean(np.clip(each(p), 0, 1))) + 0.02 * (max(0.0, abs(p[3]) - 1.5) ** 2 + max(0.0, turned - 1.5) ** 2)
+    start = np.zeros((5, 4))
+    start[1:] = np.eye(4)
+    best = optimize.minimize(cost, start[0], method="Nelder-Mead", options={"maxiter": 220, "initial_simplex": start,
+                                                                          "xatol": 0.02, "fatol": 1e-5}).x
+    got = each(best)
+    return place | {"x": place["x"] + best[0] * step, "y": place["y"] + best[1] * step, "turn": place["turn"] + best[2] * turn_step,
+                    "stretch": 1 + 0.01 * float(best[3]), "each": got, "nse": float(np.mean(np.clip(got, 0, 1)))}
+
+
+def sheet(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_per_pt: float, map_mm: float) -> dict | None:
+    """The one place the ground picks for a sheet, or None: what `fitted`
+    gives, with `keys`, the lines that agree on it, and `gap`.
+
+    All the lines are tried together, then each alone, since some of a sheet's
+    may be wrong or have a surface misread; the place most of them agree on is
+    tried again with those that do, and must stand clear of the next."""
+    least = min(ln.length_pt for ln in lines) * m_per_pt
+    if least / max(east_m, south_m) < SAMPLES_LEAST:
+        lines = [ln for ln in lines if ln.length_pt * m_per_pt / max(east_m, south_m) >= SAMPLES_LEAST]
+        if not lines:
+            return None
+    alone = {id(ln): places(z, east_m, south_m, [ln], m_per_pt, map_mm) for ln in lines}
+    seeds = [p[0] for p in alone.values() if p and p[0]["nse"] >= AGREES_NSE]
+    if len(lines) > 1:
+        seeds += places(z, east_m, south_m, lines, m_per_pt, map_mm)[:2]
+    best = None
+    for seed in seeds:
+        got = fitted(z, east_m, south_m, lines, m_per_pt, seed | {"about": seed["about"]}) if len(lines) > 1 else seed
+        agree = [ln for ln, v in zip(lines, got.get("each", [seed["nse"]])) if v >= AGREES_NSE]
+        rank = (len(agree), got["nse"])
+        if agree and (best is None or rank > best[0]):
+            best = (rank, agree)
+    if best is None:
+        return None
+    agree = best[1]
+    found = alone[id(agree[0])] if len(agree) == 1 else places(z, east_m, south_m, agree, m_per_pt, map_mm)
+    if not found:
+        return None
+    nse, most = (ONE_NSE, ONE_GAP) if len(agree) == 1 else (MORE_NSE, MORE_GAP)
+    if found[0]["nse"] < nse or gap(found) > most:
+        return None
+    return fitted(z, east_m, south_m, agree, m_per_pt, found[0]) | {"keys": [ln.key for ln in agree], "gap": round(gap(found), 3)}
