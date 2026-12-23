@@ -95,6 +95,12 @@
   flat for correlation, compare the error with the ground's own relief.
   But r under 0.5 is not enough to fail: sections following flat ground
   within 100 ft read r 0.2 to 0.5, and a fail is not released.
+- Correlation says nothing of size. A drawing's base line read as its
+  surface matched a hillside at r 0.96, and a scale misread left a third of
+  the relief at r 0.94. Compare the spread of the heights read with the
+  ground's: of some 1,300 passes and reviews ten had under 0.4 of it, none
+  rightly, and every pass has 0.6 or more. Where the drawing would hardly
+  show the ground's relief, a level line can be right.
 - Raw RMSE punishes canyon walls: a section drafted 1 mm off along its line
   gives hundreds of feet of vertical error where the wall is steep. Judge the
   fit at the best small along-line offset and keep the raw numbers too.

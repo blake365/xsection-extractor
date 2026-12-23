@@ -3336,3 +3336,24 @@ Blake picked these two of what was left. The records are still as they were: bot
 - **Open, Blake's to decide**: whether a section with under 0.4 of the ground's relief should fail wherever it lies. Two of the seven would
   still be reviews after these changes (WSP 2047 A, I-2725 A). What may fail a section on flat ground was narrowed on
   2026-12-20, so the general rule is left as it was.
+
+### 2026-12-23 (midday, later): a surface with under 0.4 of the ground's relief fails
+
+Blake: "Ok I'll say yes", to the question the entry above leaves open.
+
+- **The rule** (`check._too_level`, SPEC.md §10.3): a land surface whose heights spread under 0.4 as far as the ground's
+  along its line fails, whatever its r. It asks for 50 ft of relief on the ground, and for that relief to be at least 1 mm high as
+  drawn: ground flatter than that may rightly be drawn level. No record tests that limit; it is there for the flat-ground sections
+  the rule of 2026-12-20 spared.
+- **Measured on every record** and the day's copies: ten of some 1,300 passes and reviews are under 0.4, all wrong (seven by the
+  count in the entry above). The lowest kept is at 0.41. Six of the ten the day's other fixes had put right or dropped.
+- **Four reviews now fail**: WSP 2047 A (0.03, nearly flat), I-2725 A (0.30), OF-82-552 E (0.39, its surface not the ground), and I-2803 A
+  (0.30 at r 0.94: its left height scale read 800, 400, 300, 200).
+- **One strip gained**: Folio 164 S2 had its upside-down reading kept, r 0.08; that now fails, and the upright one is kept,
+  r 0.89, a review.
+- **Checked** in a copy: the core set and 13 maps, 85 in all. Besides these four, and GF-164 S5, dropped before
+  this, nothing falls; no pass does. Saved placements hold
+  (`tools/placed_test.py`, four maps).
+- **Seen and not fixed**: I-2803 A's right height scale reads well (800 to −1,600, drawn true). Where the two scales disagree and the
+  left makes the section fail, the right could be tried.
+- **Next**: every map checked again on this code, on the Mac, overnight.

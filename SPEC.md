@@ -813,7 +813,11 @@ and in records made before 2026-12-23. `DataSources` says which (DAS3).
 - `fail`, whatever the shape (since 2026-12-14): heights misread, a
   constant offset from the ground larger than the ground's relief along
   the line (and than 1 mm of map), or heights that read as drawn under 0.6
-  times exaggerated. A reviewer's height correction (`shift_ft`,
+  times exaggerated. And (since 2026-12-23) a land surface with under 0.4 of
+  the ground's rise and fall along the line, by the standard deviations of the
+  two at the best offset, where the ground's relief is 50 ft or more and at
+  least 1 mm high as the section is drawn: it is not the surface, or its
+  heights are misread. A reviewer's height correction (`shift_ft`,
   `vertical_scale`) is applied before the test.
 
 `QAGeologyStatus`, the grade of what is drawn below the surface. Shares are

@@ -91,6 +91,11 @@ MIN_VERTICAL_EXAGGERATION = 0.6  # read flatter than this, a section's heights a
 METRES_AS_FEET_VE = (3.1, 3.45)  # a section drawn true with its scale in metres, read in feet, reads 3.28
                                # times exaggerated: 13 of 1,561 placed records read 3.19 to 3.35 and sat
                                # 2,500 to 5,300 ft under the ground; 3 drawn so in feet (3.18 to 3.34) fit it
+LEVEL_SHARE = 0.4              # a surface with less of the ground's rise and fall than this is not its surface, or its
+                               # heights are misread (Blake, 2026-12-23): of some 1,300 passes and reviews ten had
+                               # less, none rightly; the passes all 0.6 or more
+LEVEL_MIN_MM = 1.0             # ... where that rise and fall is this high as drawn, and
+LEVEL_MIN_FT = 50.0            # more than 3DEP's own error: flatter ground may be drawn level
 QUAD_SCALES = {20_000, 24_000, 25_000}
 SNAP_MAX_DEG = 0.0125          # NGMDB bounds further than this from the 7.5′ grid aren't a quadrangle's
                                # (quads: 0 to 0.008°; maps of other areas: 0.025° and up)
@@ -165,6 +170,8 @@ def reasons(m: dict, scale: int = 24_000) -> list[str]:
     out = []
     if _heights_wrong(m, scale):
         out.append(_heights_wrong(m, scale))
+    if _too_level(m, scale):
+        out.append(_too_level(m, scale))
     if abs(m["best_offset_m"]) > off_max:
         out.append(f"profile fits best {m['best_offset_m']:+.0f} m along the line (limit ±{off_max:.0f})")
         if _misplaced(m, scale):
@@ -189,7 +196,7 @@ def reasons(m: dict, scale: int = 24_000) -> list[str]:
 
 def verdict(m: dict, scale: int = 24_000) -> str:
     corr_min, off_max, rmse_floor = _limits(scale)
-    if _heights_wrong(m, scale):
+    if _heights_wrong(m, scale) or _too_level(m, scale):
         return "qa_fail"
     rmse_ok = m["rmse_at_best_offset_ft"] <= max(rmse_floor, PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"])
     if m["corr_at_best_offset"] >= corr_min and rmse_ok and abs(m["best_offset_m"]) <= off_max:
@@ -238,6 +245,20 @@ def _heights_wrong(m: dict, scale: int) -> str | None:
         return (f"its heights sit {abs(bias):.0f} ft {'above' if bias > 0 else 'below'} the ground, more than "
                 f"the ground's {m['dem_relief_ft']:.0f} ft of relief along the line: they are misread")
     return None
+
+
+def _too_level(m: dict, scale: int) -> str | None:
+    """Why a surface is too near level to be the ground's, or None. The
+    correlation says nothing of size: a drawing's base line read as its
+    surface matched a hillside at r 0.96 (Bulletin 1010's plate 6), and a
+    scale misread can leave a third of the relief at r 0.94 (I-2803 A).
+    Ground so flat that the drawing would hardly show it may be drawn level."""
+    share = m.get("relief_share")
+    drawn_mm = m["dem_relief_ft"] * 304.8 / scale * (m.get("vertical_exaggeration") or 1.0)
+    if share is None or share >= LEVEL_SHARE or m["dem_relief_ft"] < LEVEL_MIN_FT or drawn_mm < LEVEL_MIN_MM:
+        return None
+    return (f"what was read as its surface has {share:.0%} of the ground's rise and fall along the line "
+            f"({m['dem_relief_ft']:.0f} ft of relief): not its surface, or its heights are misread")
 
 
 def _misplaced(m: dict, scale: int) -> str | None:
@@ -1455,9 +1476,6 @@ def _scale_by_coordinates(pl: "Plate", bounds: dict, scale: int) -> int | None:
     return int(f["scale"]) if f and not f["own"] and coords.shows_scale(f) else None
 
 
-LEVEL_SHARE = 0.4       # a surface with less of the ground's rise and fall than this is not its surface (of 1,391
-                        # passes and reviews seven had less, none rightly; the passes all 0.6 or more, 2026-12-23)
-LEVEL_RELIEF_FT = 100.0
 USUAL_VE = (1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 8.0, 10.0, 20.0)      # what sections are drawn exaggerated by
 
 
@@ -3949,14 +3967,14 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             log(f"  {letter}: {why}; queued as needs_trace")
             yield from untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
             continue
-        if given and face.get("ground_fit") and metrics["relief_share"] < LEVEL_SHARE and metrics["dem_relief_ft"] >= LEVEL_RELIEF_FT:
+        if given and face.get("ground_fit") and _too_level(metrics, m["scale"]):
             # a line near level goes with any slope (Bulletin 1010's A of another mine, its base read: r 0.96)
             log(f"  {letter}: what was read as its surface has {metrics['relief_share']:.0%} of the ground's rise and fall there; "
                 f"left as it was")
             continue
         if s.get("_second") and status != "qa_pass" and not (
                 status == "qa_review" and metrics["corr_at_best_offset"] >= WEAK_LINE_R and
-                abs(metrics["best_offset_m"]) < OFFSET_SEARCH_M - 5 and metrics["relief_share"] >= LEVEL_SHARE):
+                abs(metrics["best_offset_m"]) < OFFSET_SEARCH_M - 5):
             log(f"  {letter}: along its line on {tpl.name} it doesn't fit either (r {metrics['corr_at_best_offset']:.2f}); left as it was")
             try_elsewhere(pl, s, tpl, tmethod, tscore, barred)
             settled(pl, s, "qa_fail", later_of(s))
