@@ -37,6 +37,7 @@ SPREAD = {"scale": 0.012, "turn": 0.6 * RAD, "stretch": 0.006, "skew": 0.3 * RAD
 SCALE_MOST, SCALE_MOST_GUESSED, TURN_MOST = 0.04, 0.02, 1.5
 APART_MM = 5.0                  # a face this near the labels' placement, along the line, is let stand
 AGREES_MM = 6.0                 # a label this near its place by a face agrees with it
+BOTH_MM = 10.0                  # a label can agree with two placements this far apart
 OUTWEIGHS = 1.7                 # how many times what sides with the face the labels against it must be worth
 # The scales a plate may be at when it is not at the publication's: tried,
 # but asked for more labels than the publication's or one the plate prints.
@@ -232,12 +233,21 @@ def _outside(at: Placement, lons: list, lats: list, hold) -> float:
     return far
 
 
-def _trusted(f: dict, guessed: bool) -> bool:
+def _trusted(f: dict, guessed: bool, bounds: dict, hold) -> bool:
     """Whether a fit's labels are enough to place a plate by: two values of
     longitude or of latitude show the scale; without them the labels are a
-    cross, which places a plate only at a scale it is known to be at."""
+    cross, which places a plate only at a scale it is known to be at. A fit
+    that takes the line out of the catalogue's bounds, by half their size and
+    a quarter of a degree, is another map's on the sheet or a misreading
+    (SIM 3379's index map, 2 m of map away), unless six labels in both
+    coordinates agree on it: then the bounds are the ones that are wrong."""
     if f["outside"] >= 1:
         return False
+    if hold is not None and not (f["n"] >= 6 and len(f["lons"]) > 1 and len(f["lats"]) > 1):
+        lon, lat = (float(v) for v in f["at"].lonlat(hold[0], hold[1]))
+        for v, lo, hi in ((lon, bounds["west"], bounds["east"]), (lat, bounds["south"], bounds["north"])):
+            if not lo - max(0.25, (hi - lo) / 2) <= v <= hi + max(0.25, (hi - lo) / 2):
+                return False
     if len(f["lons"]) < 2 and len(f["lats"]) < 2:
         return not guessed and f["worth"] >= 3.6
     if guessed:
@@ -261,7 +271,7 @@ def fit(obs: list[tuple], bounds: dict, scale: int, printed: list | tuple = (), 
         if guessed and best and best[1]["worth"] >= 0.6 * total:
             break       # most of the labels are explained: no other scale is looked at
         f = _fit(obs, [_weight(o, bounds, s) for o in obs], s, hold, SCALE_MOST_GUESSED if guessed else SCALE_MOST)
-        if not f or not _trusted(f, guessed):
+        if not f or not _trusted(f, guessed, bounds, hold):
             continue
         rank = f["score"] - (1 if guessed else 0)
         if best is None or rank > best[0]:
@@ -295,19 +305,26 @@ def apart_mm(face: dict, f: dict, bounds: dict, line: list, scale: float) -> tup
 
 def outweighs(face: dict, f: dict, obs: list[tuple], bounds: dict, line: list, scale: float) -> bool:
     """Whether the labels put a plate somewhere else than its face does, and
-    are the better evidence: along the line the two are over `APART_MM`
-    apart, and in each coordinate they are apart in, two labels or more say so
-    and more than side with the face. A face the labels agree with stands
-    however they would place the plate: a neatline is sharper than labels
-    beside it (Map 180 lost three passes to them)."""
+    are the better evidence. The two are over `APART_MM` apart along the line,
+    the labels are worth `OUTWEIGHS` times those that side with the face, and
+    in each coordinate the two disagree in, two labels or more say so, and
+    more than side with the face (within `BOTH_MM` of each other, the same
+    labels can agree with both). Where not one label sides with the face,
+    three that show the scale are enough.
+
+    A face the labels agree with stands however they would place the plate: a
+    neatline is sharper than labels beside it (Map 180 lost three passes to
+    them)."""
     east, north = apart_mm(face, f, bounds, line, scale)
     if max(east, north) <= APART_MM:
         return False
     lon, lat = support(face, obs, bounds, scale)
+    if lon + lat == 0 and f["worth"] >= 3 and max(len(f["lons"]), len(f["lats"])) > 1:
+        return True
     if f["worth"] < max(OUTWEIGHS * (lon + lat), lon + lat + 1.5):
         return False
-    return not (east > APART_MM and (f["worth_lon"] < 1.5 or f["worth_lon"] <= lon)) and \
-        not (north > APART_MM and (f["worth_lat"] < 1.5 or f["worth_lat"] <= lat))
+    return not (east > BOTH_MM and (f["worth_lon"] < 1.5 or f["worth_lon"] <= lon)) and \
+        not (north > BOTH_MM and (f["worth_lat"] < 1.5 or f["worth_lat"] <= lat))
 
 
 def _ruled(page: pymupdf.Page, a: tuple, b: tuple, reach_pt: float) -> list[tuple]:

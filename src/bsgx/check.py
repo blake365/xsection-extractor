@@ -1033,14 +1033,11 @@ def _by_coordinates(pl: Plate, face: dict | None, line: list, bounds: dict, scal
             lon, lat = coords.support(face, obs, bounds, scale) if face else (0.0, 0.0)
     if not fit and lon + lat < 1:
         # The catalogue's bounds can be another map's: map 20751's are two
-        # degrees south of it. Labels a degree or more outside them place the plate
-        # where two longitudes and two latitudes agree.
+        # degrees south of it. Labels a degree or more outside them are taken where
+        # enough of them agree (`coords._trusted`).
         far = coords.readings(pl.words, bounds, seen, anywhere=True)
         fit = coords.fit(far, bounds, scale, printed, pl.scale, mid) if len(far) > len(obs) else None
-        if fit and len(fit["lons"]) > 1 and len(fit["lats"]) > 1 and fit["n"] >= 5:
-            obs = far
-        else:
-            fit = None
+        obs = far if fit else obs
     if not fit or (face and not coords.outweighs(face, fit, obs, bounds, line, scale)):
         return face
     put = coords.as_face(fit, pl.page, bounds)
