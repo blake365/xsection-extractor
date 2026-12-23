@@ -3305,3 +3305,34 @@ changes, each tried where nothing right was to be found as well as where somethi
   along their lines. A section that fits where its sheet lies now must fit nearly as well where the others would put it.
 - **Not done**: the records themselves are as they were; every map is to be checked again on this code, on the Mac, overnight. The counts in
   `FAILED_SECTIONS.md` and `NO_LINES.md` are from before it.
+
+### 2026-12-23 (midday): maps printed at an angle, and a section that fails on one plate looked for on the others
+
+Blake picked these two of what was left. The records are still as they were: both go in before the recheck of every map.
+
+- **Sheets at any angle** (`ground.turned_sheet`): where a sheet placed upright fits nowhere, three sections or more that agree place it
+  turned. Tried on 29 sheets turned on purpose it finds 26, all within 3.5 mm; on the ground beside such sheets it places none in 116
+  tries. Two reports are placed by it, both with nothing right before: MF-136, printed at 45°, 2 pass and 3 reviews of its 5; and Bulletin
+  1010, whose mine plans lie along their ore bodies at 44° and 45°. With a third of its sheets, upright and at 1:847, Bulletin 1010
+  has 10 passes and 1 review.
+- **A mine's section at a scale of its own**: Bulletin 1010's Argentena sections are drawn at 1:1,210 and their plan at 1:847. A
+  drawing takes the scale it is true at where that makes it as long as its line; no scale that would have it squashed is tried.
+- **The other plates** (`try_elsewhere` in `check._placements`): a section that fails along its line on another plate than its own is
+  looked for on the rest, after the ground has placed what it can. What is found is taken only where it passes, or is a review with r 0.9 or
+  more; else the section stays as it was. This gives PP 495-D D its line back. On the six reports it was aimed at, the day's and the
+  night's changes with it, passes go from 20 to 28 and reviews from 26 to 34. My guess that it might help 40 sections was too high: 14 at
+  most.
+- **Two sections place a sheet only if they are half of those on it**: PP 216's plate 14 had been laid by two of its five, probably wrongly.
+  The known sheets still found are the same 112 of 140, and none of 461 on the wrong ground.
+- **A near-level line is not a surface** (`relief_share` in the record): the spread of the heights read over the ground's. A drawing's
+  base line had been laid on a sheet the ground placed and reached a review at r 0.964, since r says nothing of size. Under 0.4 is
+  turned down on such sheets and on second tries. Of the 1,391 passes and reviews on record 7 are under 0.4, all wrong; every pass is at
+  0.6 or more. It also tells metres from feet where the exaggeration doesn't (I-1311 A).
+- **Checked** in copies against the records of the start of the day: the core set and nine maps, 81 in all, with the final
+  code: 34 sections rise to a pass, 9 to a review, and none falls. Six more reports were checked before the last two rules went in: 19 sections rise there,
+  and two fails now have no line (PP 328 A, and an F of Bulletin 1153). Saved placements hold (`tools/placed_test.py`, five maps).
+- **What it costs**: a report of many plates takes longer to check, PP 495-D 281 s for 169 and Bulletin 1010 541 for 285.
+- **Not gained**: Bulletin 971 and OF-95-18 are still not placed.
+- **Open, Blake's to decide**: whether a section with under 0.4 of the ground's relief should fail wherever it lies. Two of the seven would
+  still be reviews after these changes (WSP 2047 A, I-2725 A). What may fail a section on flat ground was narrowed on
+  2026-12-20, so the general rule is left as it was.
