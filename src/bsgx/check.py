@@ -1278,8 +1278,8 @@ def _lettered_surface(pl: "Plate", s: dict, ask: bool, log) -> dict | None:
         # 1,560 ft on a drawing that goes to 3,300 ft under the sea, and
         # little but its hills was left under the line.
         base = s.get("base_y_pt", s["axis"]["y_bottom"])
-        ends = colour_ends_below(pl.page, x0, x1, base)
-        if ends > base + 0.1 * IN:
+        ends = colour_ends_below(pl.page, surface)
+        if ends and ends > base + 0.1 * IN:
             log(f"  {s.get('label')}: its colour goes on {(ends - base) / IN:.1f} in under the lowest height read; read to there")
             new |= {"base_y_pt": ends, "frame_pt": [frame.x0, frame.y0, frame.x1, max(frame.y1, ends + 0.1 * IN)]}
     log(f"  {s.get('label')}: its land surface is the line lettered SURFACE ({len(boxes)} time(s), {on:.2f} on ink), "
