@@ -1544,7 +1544,10 @@ def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], face: dict | 
         return None
     was = (face or {}).get("graticule_fit") or {}
     scales: list[float] = []
-    for v in [scale, was.get("scale"), plate_scale(tpl)] + [ln.true * IN / 0.0254 for ln in lines]:
+    # (those the most drawings are true at first: Bulletin 1010's plates have lines of four mines' sections)
+    true = [ln.true * IN / 0.0254 for ln in lines if ln.true]
+    true.sort(key=lambda v: -sum(abs(u / v - 1) < 0.12 for u in true))
+    for v in [scale, was.get("scale"), plate_scale(tpl)] + true:
         if v and all(abs(v / u - 1) > 0.12 for u in scales) and len(scales) < 6:
             scales.append(float(v))
     west, south, east, north = (bounds[k] for k in ("west", "south", "east", "north"))
@@ -1558,7 +1561,9 @@ def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], face: dict | 
     for lay, cells in ((ground.sheet, ground.CELLS_MOST), (ground.turned_sheet, 900)):
         for v in scales:
             m_per_pt = v * 0.0254 / IN
-            use = [ln for ln in lines if abs(ln.true / m_per_pt - 1) < 0.12 or abs(ln.same - 1) < 0.12]
+            # drawn true there, or as long as its line and no lower than true: sections are exaggerated, never squashed
+            use = [ln for ln in lines if abs(ln.true / m_per_pt - 1) < 0.12 or
+                   (abs(ln.same - 1) < 0.12 and ln.true < 1.12 * m_per_pt)]
             if not use:
                 continue
             cell = max(10.0, max(wide, high) / cells, min(min(ln.length_pt for ln in use) * m_per_pt / 60, 90.0))
