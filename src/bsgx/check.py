@@ -117,6 +117,8 @@ def compare(t: np.ndarray, sec_ft: np.ndarray, dem_ft: np.ndarray, length_m: flo
     }
     # How far toward A′ the section's profile sits relative to the ground.
     best = (out["rmse_ft"], 0.0, out["corr"], out["bias_ft"])
+    # ... and how much of the ground's rise and fall is drawn: its spread over the ground's
+    spread = float(np.std(sec_ft[ok])) / max(float(np.std(dem_ft[ok])), 1.0)
     for shift_m in np.arange(-OFFSET_SEARCH_M, OFFSET_SEARCH_M + 1, 10.0):
         shifted = np.interp(t + shift_m / length_m, t, sec_ft, left=np.nan, right=np.nan)
         m = ok & ~np.isnan(shifted)
@@ -126,9 +128,11 @@ def compare(t: np.ndarray, sec_ft: np.ndarray, dem_ft: np.ndarray, length_m: flo
         if e < best[0]:
             best = (e, float(shift_m), float(np.corrcoef(shifted[m], dem_ft[m])[0, 1]),
                     float(np.mean(shifted[m] - dem_ft[m])))
+            spread = float(np.std(shifted[m])) / max(float(np.std(dem_ft[m])), 1.0)
     out["best_offset_m"] = best[1]
     out["rmse_at_best_offset_ft"] = best[0]
     out["corr_at_best_offset"] = best[2]
+    out["relief_share"] = round(spread, 3)
     # How much of the misfit is the whole profile sitting high or low: a wrong
     # datum, sea level or tick reading shifts it without changing its shape.
     out["bias_at_best_offset_ft"] = best[3]
@@ -1451,6 +1455,9 @@ def _scale_by_coordinates(pl: "Plate", bounds: dict, scale: int) -> int | None:
     return int(f["scale"]) if f and not f["own"] and coords.shows_scale(f) else None
 
 
+LEVEL_SHARE = 0.4       # a surface with less of the ground's rise and fall than this is not its surface (of 1,391
+                        # passes and reviews seven had less, none rightly; the passes all 0.6 or more, 2026-12-23)
+LEVEL_RELIEF_FT = 100.0
 USUAL_VE = (1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 8.0, 10.0, 20.0)      # what sections are drawn exaggerated by
 
 
@@ -3814,7 +3821,9 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         if not other_unit and lift == (1.0, 0.0) and status != "qa_pass":
             ve = metrics["vertical_exaggeration"]
             in_other = ve / FT_PER_M if ax.unit == "ft" else ve * FT_PER_M
-            if _usual_ve(in_other) and not _usual_ve(ve):
+            # (or by how much of the ground's relief it has: I-1311's A, 1.2 times exaggerated, 0.35 of it)
+            share = metrics["relief_share"] * (FT_PER_M if ax.unit == "ft" else 1.0 / FT_PER_M)
+            if (_usual_ve(in_other) and not _usual_ve(ve)) or (0.8 < share < 1.25 and in_other > 0.9):
                 other_unit, nearer = ("m" if ax.unit == "ft" else "ft"), 0.3
         if other_unit:
             factor = FT_PER_M if other_unit == "m" else 1.0 / FT_PER_M
@@ -3940,8 +3949,14 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             log(f"  {letter}: {why}; queued as needs_trace")
             yield from untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
             continue
-        if s.get("_second") and status != "qa_pass" and not (status == "qa_review" and metrics["corr_at_best_offset"] >= WEAK_LINE_R
-                                                             and abs(metrics["best_offset_m"]) < OFFSET_SEARCH_M - 5):
+        if given and face.get("ground_fit") and metrics["relief_share"] < LEVEL_SHARE and metrics["dem_relief_ft"] >= LEVEL_RELIEF_FT:
+            # a line near level goes with any slope (Bulletin 1010's A of another mine, its base read: r 0.96)
+            log(f"  {letter}: what was read as its surface has {metrics['relief_share']:.0%} of the ground's rise and fall there; "
+                f"left as it was")
+            continue
+        if s.get("_second") and status != "qa_pass" and not (
+                status == "qa_review" and metrics["corr_at_best_offset"] >= WEAK_LINE_R and
+                abs(metrics["best_offset_m"]) < OFFSET_SEARCH_M - 5 and metrics["relief_share"] >= LEVEL_SHARE):
             log(f"  {letter}: along its line on {tpl.name} it doesn't fit either (r {metrics['corr_at_best_offset']:.2f}); left as it was")
             try_elsewhere(pl, s, tpl, tmethod, tscore, barred)
             settled(pl, s, "qa_fail", later_of(s))
