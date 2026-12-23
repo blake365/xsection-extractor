@@ -1259,6 +1259,48 @@ def _lettered_surface(pl: "Plate", s: dict, ask: bool, log) -> dict | None:
     return new
 
 
+JUMP_SLOPE = 0.8          # rise over run on the ground: steeper than this out and back is a jump
+JUMP_LEAST = 0.04         # of the surface's range of height, and
+JUMP_LEAST_FT = 60.0
+JUMP_WIDE = 0.14          # of the section's length, the most that is taken out at once
+
+
+def _without_jumps(heights_ft: np.ndarray, length_m: float) -> tuple[np.ndarray, list[tuple[float, float]]]:
+    """A surface with its spikes and pits bridged: (heights, the parts taken
+    out, as shares of its length).
+
+    A label read as ground, a fold in the paper, the top of a fault drawn
+    into the air, a dip to a bed below: the surface leaves the ground and
+    comes back at slopes the ground hasn't, to about the height it left.
+    Canyon walls do that too, so the caller takes it only where the ground
+    says it is nearer (`_placements`)."""
+    h = np.array(heights_ft, float)
+    n, ok = len(h), np.isfinite(h)
+    if ok.sum() < 50 or length_m <= 0:
+        return h, []
+    h = np.interp(np.arange(n), np.nonzero(ok)[0], h[ok])
+    run_ft = 3 * length_m / (n - 1) * FT_PER_M
+    least = max(JUMP_LEAST * float(np.percentile(h, 97) - np.percentile(h, 3)), JUMP_LEAST_FT)
+    out: list[tuple[float, float]] = []
+    for _ in range(12):
+        rise = h[3:] - h[:-3]
+        jumps = np.nonzero((np.abs(rise) / run_ft > JUMP_SLOPE) & (np.abs(rise) > least))[0]
+        best = None
+        for a in jumps:
+            for b in jumps[(jumps > a + 1) & (jumps <= a + JUMP_WIDE * n)]:
+                size = min(abs(rise[a]), abs(rise[b]))
+                if rise[a] * rise[b] < 0 and abs(h[b + 3] - h[a]) <= 0.4 * size and \
+                        (best is None or (size, a - b) > best[0]):
+                    best = ((size, a - b), int(a), int(b + 3))
+        if best is None:
+            break
+        _, lo, hi = best
+        h[lo:hi + 1] = np.linspace(h[lo], h[hi], hi - lo + 1)
+        out.append((lo / (n - 1), hi / (n - 1)))
+    h[~ok] = np.nan
+    return h, out
+
+
 STRAIGHT_BETTER_R = 0.01
 
 
@@ -3199,6 +3241,24 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                     tpts = [list(q) for q in substring(LineString(tpts), part[1], part[2], normalized=True).coords]
                     continue
             break
+        smooth_ft, jumps = _without_jumps(drawn_ft, length_m) if not placed else (drawn_ft, [])
+        if jumps:
+            nearer = compare(t, smooth_ft[::-1] if turned else smooth_ft, dem_ft, length_m)
+            if nearer["rmse_at_best_offset_ft"] < 0.95 * metrics["rmse_at_best_offset_ft"] and \
+                    nearer["corr_at_best_offset"] >= metrics["corr_at_best_offset"]:
+                log(f"  {letter}: {len(jumps)} jump(s) in the surface read, over {sum(b - a for a, b in jumps):.0%} of its length, "
+                    f"bridged (RMSE {metrics['rmse_at_best_offset_ft']:.0f} ft to {nearer['rmse_at_best_offset_ft']:.0f})")
+                metrics, drawn_ft = nearer, smooth_ft
+                sec_ft = smooth_ft[::-1].copy() if turned else smooth_ft
+                pts = np.array(s["surface_pt"], dtype=float)
+                order = np.argsort(pts[:, 0], kind="stable")
+                for a, b in jumps:
+                    xa, xb = sx0 + a * (sx1 - sx0), sx0 + b * (sx1 - sx0)
+                    ya, yb = np.interp([xa, xb], pts[order, 0], pts[order, 1])
+                    over = (pts[:, 0] > xa) & (pts[:, 0] < xb)
+                    pts[over, 1] = np.interp(pts[over, 0], [xa, xb], [ya, yb])
+                s["surface_pt"] = pts.tolist()
+                s["surface_bridged"] = [[round(a, 3), round(b, 3)] for a, b in sorted(jumps)]
         if undirected:
             tmethod += "+reversed_by_dem" if turned else "+oriented_by_dem"
         if part:
