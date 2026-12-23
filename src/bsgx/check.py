@@ -1578,7 +1578,7 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
     readings = {g: sum(1 for e in evaluated if e[0]["group"] == g) for g in best}
     for i, g in enumerate(sorted(best), start=1):
         s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = best[g]
-        if status == "qa_fail" and not s.get("letter") and (why := no_strip(s)):
+        if why := no_strip(s, status):
             log(f"  S{i}: {why}, not a section; dropped")       # the others keep their numbers
             continue
         s["readings"] = readings[g]

@@ -126,16 +126,18 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
     return out + _other_readings(page, out, scale) + sides
 
 
-def no_strip(s: dict) -> str | None:
+def no_strip(s: dict, status: str) -> str | None:
     """Why a strip read is none, by how a vision model sees it on its sheet: a
     piece of the map or the margin beside a strip, or a strip read from its
-    lower edge, whose right reading is another's. Of the 64 strips that failed
-    (2026-12-23) 28 were; None where it is one, or nothing was answered."""
+    lower edge, whose right reading is another's. Asked of a strip that fails;
+    of one at review only the second, which the ground can't tell where the
+    country is flat (GF-164). Of 64 that failed 32 were one or the other, of
+    109 at review 3, one of them wrongly, of 59 that passed none (2026-12-23)."""
     on = s.get("on_sheet") or {}
-    if s.get("side_tried") or not on:
+    if s.get("side_tried") or s.get("letter") or not on or status == "qa_pass":
         return None
     if on.get("what") in ("map", "margin"):
-        return f"a piece of the {on['what']}"
+        return f"a piece of the {on['what']}" if status == "qa_fail" else None
     return "a strip read upside down" if on.get("upright") is False else None
 
 
