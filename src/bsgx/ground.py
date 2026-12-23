@@ -5,10 +5,13 @@ one shift, and a degree or so of turn, from its place on the ground. Every
 shift is tried at once (`places`: a line's misfit to the ground at every
 position is three correlations, done by FFT), all the plate's sections
 together, over the ground its map may be of. A place is taken only where it
-stands clear of every other (`sure`).
+stands clear of every other (`RULES`).
 
-Tried on 96 sheets that pass where they are, and on the ground beside their
-maps, where nothing right is to be found (2026-12-23): @CAL@
+Tried on 140 sheets that pass where they are, it finds 112 of them, 47 of the
+49 with two sections or more, a median 1.9 mm on the map from there; one, with
+one section, 24 mm off along a line it can as well lie by. On the ground
+beside such sheets, where nothing right is to be found, it places none in 461
+tries (2026-12-23).
 """
 
 import math
@@ -17,9 +20,14 @@ import numpy as np
 from scipy import fft, ndimage, optimize
 
 TURNS = (-1.0, 0.0, 1.0)        # degrees a sheet can lie from upright, tried; then fitted
-ONE_NSE, ONE_GAP = 0.90, 0.50   # of one section: its score, and its misfit against the next place's
-MORE_NSE, MORE_GAP = 0.80, 0.50     # of two or more that agree
-AGREES_NSE = 0.80               # a section this well explained by a place agrees with it
+# What places a sheet, the first of these that holds: how well a section must be
+# explained by a place to agree with it, how many must, how well they must be
+# together, and the most their misfit may be against the next best place's.
+RULES = ((0.80, 3, 0.80, 0.50),
+         (0.60, 3, 0.60, 0.50),     # rough drawings, or a sheet out of shape
+         (0.80, 2, 0.80, 0.40),
+         (0.90, 1, 0.90, 0.35))     # one, and the only one there is on the sheet: another that disagrees speaks against it
+AGREES_NSE = RULES[0][0]
 CELLS_MOST = 2000               # along a side of the ground tried
 SAMPLES_LEAST = 14              # cells along a line, below which the files are too coarse for it
 LEANS = 0.004                   # what a degree of turn or a hundredth of stretch must gain in the share explained
@@ -157,6 +165,7 @@ def sheet(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_per
     All the lines are tried together, then each alone, since some of a sheet's
     may be wrong or have a surface misread; the place most of them agree on is
     tried again with those that do, and must stand clear of the next."""
+    lone = lines[0] if len(lines) == 1 else None
     least = min(ln.length_pt for ln in lines) * m_per_pt
     if least / max(east_m, south_m) < SAMPLES_LEAST:
         lines = [ln for ln in lines if ln.length_pt * m_per_pt / max(east_m, south_m) >= SAMPLES_LEAST]
@@ -166,20 +175,15 @@ def sheet(z: np.ndarray, east_m: float, south_m: float, lines: list[Line], m_per
     seeds = [p[0] for p in alone.values() if p and p[0]["nse"] >= AGREES_NSE]
     if len(lines) > 1:
         seeds += places(z, east_m, south_m, lines, m_per_pt, map_mm)[:2]
-    best = None
-    for seed in seeds:
-        got = fitted(z, east_m, south_m, lines, m_per_pt, seed | {"about": seed["about"]}) if len(lines) > 1 else seed
-        agree = [ln for ln, v in zip(lines, got.get("each", [seed["nse"]])) if v >= AGREES_NSE]
-        rank = (len(agree), got["nse"])
-        if agree and (best is None or rank > best[0]):
-            best = (rank, agree)
-    if best is None:
-        return None
-    agree = best[1]
-    found = alone[id(agree[0])] if len(agree) == 1 else places(z, east_m, south_m, agree, m_per_pt, map_mm)
-    if not found:
-        return None
-    nse, most = (ONE_NSE, ONE_GAP) if len(agree) == 1 else (MORE_NSE, MORE_GAP)
-    if found[0]["nse"] < nse or gap(found) > most:
-        return None
-    return fitted(z, east_m, south_m, agree, m_per_pt, found[0]) | {"keys": [ln.key for ln in agree], "gap": round(gap(found), 3)}
+    tried = [fitted(z, east_m, south_m, lines, m_per_pt, seed) if len(lines) > 1 else seed | {"each": [seed["nse"]]} for seed in seeds]
+    for agrees, least, nse, most in RULES:
+        sets = [(sum(v >= agrees for v in got["each"]), got["nse"], [ln for ln, v in zip(lines, got["each"]) if v >= agrees])
+                for got in tried]
+        n, _, agree = max(sets, key=lambda q: q[:2], default=(0, 0.0, []))
+        if n < least or (least == 1 and lone is None):
+            continue
+        found = alone[id(agree[0])] if n == 1 else places(z, east_m, south_m, agree, m_per_pt, map_mm)
+        if found and found[0]["nse"] >= nse and gap(found) <= most:
+            return fitted(z, east_m, south_m, agree, m_per_pt, found[0]) | {"keys": [ln.key for ln in agree],
+                                                                            "gap": round(gap(found), 3)}
+    return None
