@@ -1170,13 +1170,13 @@ def _vision_method(ev: dict) -> str:
 
 # What a section's search for a line keeps on it, and its other readings: not for a section looked at afresh
 _WORKING_KEYS = ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "_surface_asked", "_drawn_tried",
-                 "_whole", "_straight", "_bent_over", "window_lines")
+                 "_whole", "_straight", "_bent_over", "window_lines", "_elsewhere", "_second")
 
 
 def _drop_windows(s: dict) -> None:
     """The window search's working keys, not for a record (its tries are, as `window_lines`)."""
     for k in ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "letter_ratio", "_surface_asked",
-              "_drawn_tried"):
+              "_drawn_tried", "_second"):
         s.pop(k, None)
 
 
@@ -1519,16 +1519,21 @@ def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], face: dict | 
     west, east, south, north = west - past_x, east + past_x, south - past_y, north + past_y
     wide, high = (east - west) * k, (north - south) * dem.M_PER_DEG
     best = None
-    for v in scales:
-        m_per_pt = v * 0.0254 / IN
-        use = [ln for ln in lines if abs(ln.true / m_per_pt - 1) < 0.12 or abs(ln.same - 1) < 0.12]
-        if not use:
-            continue
-        cell = max(10.0, max(wide, high) / ground.CELLS_MOST, min(min(ln.length_pt for ln in use) * m_per_pt / 60, 90.0))
-        got = dem.grid_ft(c, west, south, east, north, cell)
-        hit = got and ground.sheet(*got, use, m_per_pt, v / 1000.0)
-        if hit and (best is None or (len(hit["keys"]), hit["nse"]) > (len(best[1]["keys"]), best[1]["nse"])):
-            best = (v, hit)
+    # upright first; then, for three sections or more, turned any way: a mine
+    # plan is printed along its ore body (Bulletin 1010's, at 44 degrees)
+    for lay, cells in ((ground.sheet, ground.CELLS_MOST), (ground.turned_sheet, 900)):
+        for v in scales:
+            m_per_pt = v * 0.0254 / IN
+            use = [ln for ln in lines if abs(ln.true / m_per_pt - 1) < 0.12 or abs(ln.same - 1) < 0.12]
+            if not use:
+                continue
+            cell = max(10.0, max(wide, high) / cells, min(min(ln.length_pt for ln in use) * m_per_pt / 60, 90.0))
+            got = dem.grid_ft(c, west, south, east, north, cell)
+            hit = got and lay(*got, use, m_per_pt, v / 1000.0)
+            if hit and (best is None or (len(hit["keys"]), hit["nse"]) > (len(best[1]["keys"]), best[1]["nse"])):
+                best = (v, hit)
+        if best:
+            break
     if not best:
         return None
     v, hit = best
@@ -1569,7 +1574,8 @@ def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], face: dict | 
         moved = f", {off / 1000:.1f} km from where its {face['method']} put it"
         if off < (GROUND_ALONE_MM if alone else GROUND_MOVED_MM) * v / 1000.0:
             return None         # it lies there already; what is wrong with its sections is something else
-    log(f"{tpl.name}: placed by the ground at 1:{v:,.0f}{moved}: the surface{'' if alone else 's'} of {letters} "
+    turned = f", turned {hit['turn']:+.0f}°" if abs(hit["turn"]) > 3 else ""
+    log(f"{tpl.name}: placed by the ground at 1:{v:,.0f}{turned}{moved}: the surface{'' if alone else 's'} of {letters} "
         f"{'is' if alone else 'are'} explained {hit['nse']:.0%} there, and the next best place leaves {1 / max(hit['gap'], 1e-3):.1f} times as much over")
     return new
 
@@ -3130,6 +3136,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         if placement in ("qa_pass", "qa_review"):
             return
         for what, other, barred in reversed([x for x in later if x[1] is not None]):
+            if what == "elsewhere":
+                log(f"  {s['label']}: looked for on the other plates too")
             if what == "whole":
                 other.update({k: s[k] for k in ("figure", "printed_scale") if k in s})
                 log(f"  {s['label']}: cut at its letters, it is {'a fail' if placement == 'qa_fail' else 'without a line'}; "
@@ -3139,10 +3147,28 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
     def later_of(s: dict) -> list:
         """A section's other readings, to check if this one doesn't place (settled)."""
         straight, barred = s.pop("_straight", (None, frozenset()))
-        return [("straight", straight, barred), ("whole", s.pop("_whole", None), frozenset())]
+        other, less = s.pop("_elsewhere", (None, frozenset()))
+        return [("straight", straight, barred), ("whole", s.pop("_whole", None), frozenset()), ("elsewhere", other, less)]
+
+    def try_elsewhere(pl, s: dict, tpl, method: str, evidence, barred: frozenset) -> None:
+        """A section that doesn't fit along the line found for it on another
+        plate, or on its own by less than both its letters: looked for again
+        without that plate, once this reading is settled. A paper's sets of
+        sections repeat their letters (PP 152 has five from A), and the first
+        plate with a line is not always theirs. What is found there is taken
+        only where the ground confirms it as it does a weak line, for it is a
+        second try."""
+        if tpl is (pl.parent if pl.rotation else pl) and _between_letters(method, evidence):
+            return
+        again = {k: v for k, v in s.items() if k not in _WORKING_KEYS}
+        # (its letters read closer on every plate again only where they have been already)
+        s["_elsewhere"] = (again | {"_second": "reread" if "+reread" in method else "as read"}, barred | {id(tpl)})
 
     def untraced(pl, s: dict, why: str, lines: list | None = None):
         later = later_of(s)
+        if s.get("_second"):        # what was found on the first plate stands
+            settled(pl, s, "needs_trace", later)
+            return
         still_open(pl, s)
         if keeps(pl, s["label"], "needs_trace", None):
             s.pop("_bent_over", None)
@@ -3383,7 +3409,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                                 f"line ({hit[1]['p']:.2f}, of {hit[1]['candidates']})")
                             trace = (cand, hit[0], "clef_line", hit[1])
                             break
-                if not trace and REREAD:
+                if not trace and REREAD and s.get("_second") != "as read":
                     # Its letters still unread: each scanned map plate read again closer,
                     # the whole plate, naming the map's section letters as they were before
                     # this search (vtrace.section_labels_closer: the same tiles and prompt
@@ -3457,7 +3483,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                         trace = (cand, hit[0], "line_length", None)
                         break
             trace = trace or fallback
-            if not trace and linefind.ON:
+            if not trace and linefind.ON and not s.get("_second"):
                 # Nothing found, or what was found turned down by the ground:
                 # the best straight lines of its length that stop at both ends,
                 # one after another (linefind.py; BSGX_WINDOW_LINES=off turns it off).
@@ -3480,7 +3506,9 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 continue
             line_found = (tpl, ends)
             on = tried.setdefault(id(tpl), {"plate": tpl, "face": None, "lines": {}, "good": {}})
-            if not tmethod.startswith(("line_length", "line_window", "clef_line")) or (pl.sha, letter) not in on["lines"]:
+            if s.get("_second"):
+                pass
+            elif not tmethod.startswith(("line_length", "line_window", "clef_line")) or (pl.sha, letter) not in on["lines"]:
                 # (a copy: nothing its naming puts in the section after is to be found here)
                 on["lines"][(pl.sha, letter)] = {"pl": pl, "s": dict(s), "letter": letter, "points": [list(q) for q in tpts],
                                                  "method": tmethod, "evidence": tscore, "lift": lift}
@@ -3695,6 +3723,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                     queue.insert(0, (pl, s, barred))
                     continue
                 log(f"  {letter}: {why}; queued as needs_trace")
+                try_elsewhere(pl, s, tpl, tmethod, tscore, barred)
                 yield from untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
                 continue
         # Its scale in metres, read in feet. The unit is set sideways along
@@ -3849,6 +3878,14 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             log(f"  {letter}: {why}; queued as needs_trace")
             yield from untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
             continue
+        if s.get("_second") and status != "qa_pass" and not (status == "qa_review" and metrics["corr_at_best_offset"] >= WEAK_LINE_R
+                                                             and abs(metrics["best_offset_m"]) < OFFSET_SEARCH_M - 5):
+            log(f"  {letter}: along its line on {tpl.name} it doesn't fit either (r {metrics['corr_at_best_offset']:.2f}); left as it was")
+            try_elsewhere(pl, s, tpl, tmethod, tscore, barred)
+            settled(pl, s, "qa_fail", later_of(s))
+            continue
+        if status == "qa_fail" and line_found and not given:
+            try_elsewhere(pl, s, tpl, tmethod, tscore, barred)
         s.pop("_bent_over", None)
         _drop_windows(s)
         if status == "qa_pass" and (face.get("ground_fit") or {}).get("sections") == [letter]:
