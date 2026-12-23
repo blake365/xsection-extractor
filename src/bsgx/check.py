@@ -64,7 +64,7 @@ from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, g
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
 from .pdfgeom import DrawingsWhenAsked, text_blocks  # noqa: E402
-from .raster import (LINE_ON_INK, TooLarge, colour_ends_below, content_face, lettered_line, merge_words,  # noqa: E402
+from .raster import (LINE_ON_INK, TooLarge, colour_ends_below, content_face, lettered_line, lines_across, merge_words,  # noqa: E402
                      ocr_words, render)
 from .section import (FT_PER_M, _overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
                       trace_label_pairs, trim_section)
@@ -1298,10 +1298,7 @@ def _lettered_surface(pl: "Plate", s: dict, ask: bool, log) -> dict | None:
     surface = [[float(x), float(np.interp(x, xs, ys))] for x in top[:, 0]]
     new = s | {"surface_pt": surface, "surface_line": True, "surface_words": len(boxes)}
     if s.get("_fills"):
-        ground = Polygon([(x0 - 1, frame.y1 + 2 * frame.height), (x0 - 1, surface[0][1])] + [tuple(q) for q in surface] +
-                         [(x1 + 1, surface[-1][1]), (x1 + 1, frame.y1 + 2 * frame.height)]).buffer(0)
-        cut = [(g.intersection(ground), col) for g, col in s["_fills"]]
-        new["_fills"] = [(g, col) for g, col in cut if not g.is_empty and g.area > 0.5]
+        new |= _fills_under(s, surface)
     else:
         # Its base is the lowest tick read, and such a scale counts up again
         # under sea level, where its ticks go unread: GQ-1773's A stopped at
@@ -1315,6 +1312,68 @@ def _lettered_surface(pl: "Plate", s: dict, ask: bool, log) -> dict | None:
     log(f"  {s.get('label')}: its land surface is the line lettered SURFACE ({len(boxes)} time(s), {on:.2f} on ink), "
         f"{float(np.median(under)) / IN:.1f} in below the top of its colour")
     return new
+
+
+DRAWN_NEARER = 0.6        # another drawn line is the surface where it leaves this much of the error, or less,
+DRAWN_R = 0.9             # ... and its shape is the ground's by this much, no less than what was read
+
+
+def _drawn_surface(pl: "Plate", s: dict, t, dem_ft, length_m: float, metrics: dict, undirected: bool, turned: bool,
+                   slant_ft: float, scale: int, log) -> dict | None:
+    """A section with its land surface along another line drawn right across
+    it, where the surface read is not the ground's and that line is; else None.
+
+    What was read as the surface can be the frame's top rule, the drawing
+    above, the base line, a buried horizon, a fold in the paper, a label's
+    leader or rock drawn above the ground: 89 sections failed for it with
+    nothing else known wrong that the ground could show. The few lines that
+    run right across the drawing are found by their ink alone
+    (`raster.lines_across`), and the ground picks between them. Of those 89 it
+    took one for 28; of 122 whose line or map was wrong, none it shouldn't
+    (2026-12-23)."""
+    ax = axis_from_dict(s["axis"])
+    frame, (x0, x1) = pymupdf.Rect(s["frame_pt"]), s["extent_x_pt"]
+    lo, hi = float(np.nanmin(dem_ft)), float(np.nanmax(dem_ft))
+    room = max(hi - lo, 100.0)
+    # as high as the ground could be drawn, half an inch out of the frame at most, and down to its base
+    zero = float(ax.elev_ft(0.0))
+    per_pt = float(ax.elev_ft(1.0)) - zero
+    y0 = min(max((hi + room - zero) / per_pt, frame.y0 - 0.5 * IN, 0.0), ax.y_top)
+    y1 = max(min((lo - room - zero) / per_pt, frame.y1 + 0.15 * IN), min(ax.y_bottom, y0 + 4 * IN))
+    best = None
+    for n, (xs, ys, on) in enumerate(lines_across(pl.page, pymupdf.Rect(x0 + 1, y0, x1 - 1, y1) & pl.page.rect), start=1):
+        at = np.interp(t, (xs - x0) / (x1 - x0), ax.elev_ft(ys)) + slant_ft * t
+        for back in ((False, True) if undirected else (turned,)):
+            got = compare(t, at[::-1] if back else at, dem_ft, length_m)
+            if best is None or got["rmse_at_best_offset_ft"] < best[0]["rmse_at_best_offset_ft"]:
+                best = got, n, xs, ys, on
+    if best is None:
+        return None
+    got, n, xs, ys, on = best
+    was = metrics["rmse_at_best_offset_ft"]
+    if got["rmse_at_best_offset_ft"] > DRAWN_NEARER * was or abs(got["best_offset_m"]) >= OFFSET_SEARCH_M - 5 or \
+            not got["corr_at_best_offset"] >= max(DRAWN_R, np.nan_to_num(metrics["corr_at_best_offset"])) or \
+            verdict(got | {"vertical_exaggeration": None}, scale) == "qa_fail":
+        return None
+    log(f"  {s.get('label')}: another line drawn across it is its land surface ({on:.2f} on ink): RMSE {was:.0f} ft with what was "
+        f"read, {got['rmse_at_best_offset_ft']:.0f} with it (r {got['corr_at_best_offset']:.3f})")
+    top = np.arange(x0, x1 + 1, 2.0)
+    surface = [[float(x), float(np.interp(x, xs, ys))] for x in top]
+    high = min(q[1] for q in surface)
+    new = {"surface_pt": surface, "surface_line": True, "surface_drawn": {"on_ink": round(on, 3), "rmse_as_read_ft": round(was, 1)},
+           "frame_pt": [frame.x0, min(frame.y0, high - 2), frame.x1, frame.y1]}
+    return new | _fills_under(s, surface)
+
+
+def _fills_under(s: dict, surface: list) -> dict:
+    """A vector section's fills with what is above its land surface cut off."""
+    if not s.get("_fills"):
+        return {}
+    frame, (x0, x1) = pymupdf.Rect(s["frame_pt"]), s["extent_x_pt"]
+    ground = Polygon([(x0 - 1, frame.y1 + 2 * frame.height), (x0 - 1, surface[0][1])] + [tuple(q) for q in surface] +
+                     [(x1 + 1, surface[-1][1]), (x1 + 1, frame.y1 + 2 * frame.height)]).buffer(0)
+    cut = [(g.intersection(ground), col) for g, col in s["_fills"]]
+    return {"_fills": [(g, col) for g, col in cut if not g.is_empty and g.area > 0.5]}
 
 
 JUMP_SLOPE = 0.8          # rise over run on the ground: steeper than this out and back is a jump
@@ -3008,7 +3067,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             if face:
                 faces[(id(t["plate"]), "ground")] = face
                 for o in t["lines"].values():
-                    again = {k: v for k, v in o["s"].items() if k not in ("_whole", "_straight", "_bent_over", "_windows_only", "_whys")}
+                    again = {k: v for k, v in o["s"].items() if k not in ("_whole", "_straight", "_bent_over", "_windows_only", "_whys",
+                                                                          "_drawn_tried")}
                     again["_given"] = (t["plate"], o["points"], o["method"], o["evidence"], face)
                     queue.append((o["pl"], again, frozenset()))
         return bool(queue)
@@ -3563,6 +3623,18 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 queue.insert(0, (pl, s, barred))
                 continue
         weak = WEAK_LINES.get(tmethod.split("+")[0])
+        if status != "qa_pass" and not weak and not s.get("surface_line") and not s.get("_drawn_tried") and lift == (1.0, 0.0):
+            # Is it another of the lines drawn across it that is the ground?
+            s["_drawn_tried"] = True
+            drawn = _drawn_surface(pl, s, t, dem_ft, length_m, metrics, undirected, turned, slant_ft, m["scale"], log) \
+                if not in_metres else None
+            if drawn:
+                s.pop("surface_bridged", None)
+                s.update(drawn)
+                if given:
+                    s["_given"] = given
+                queue.insert(0, (pl, s, barred))
+                continue
         edge = not placed and _along_edge(tpts, face)
         # A weak line is confirmed by how the drawing's shape fits along it;
         # heights read wrong (the drawing's, not the line's fault) don't undo that.

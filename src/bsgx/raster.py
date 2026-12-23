@@ -1035,6 +1035,66 @@ EDGE_COST = 0.4         # what lying between two colours costs a line against ly
 LINE_ON_INK = 0.6       # this much of the way on a thin line, or no line was followed
 
 
+ACROSS_DPI = 150
+ACROSS_STEEP = 4            # rows a line may climb from one column to the next
+ACROSS_BEND = 0.06          # what a row climbed costs, against a column off the ink
+ACROSS_SKY_IN = 0.25        # the land surface has blank paper this far above it ...
+ACROSS_SKY = 0.8            # ... and what a column with none costs a line looked for by that
+
+
+def lines_across(page: pymupdf.Page, rect: pymupdf.Rect, plain: int = 4, under_sky: int = 3) -> list[tuple]:
+    """The lines drawn right across a drawing, from the left side of `rect` to
+    the right: (x, y in page points, share of the way on ink), one after
+    another, each kept off those before it. `plain` of them are the ways
+    across that lie most on dark line and climb least; `under_sky` of them are
+    the same with blank paper above counted for them, as a land surface has
+    and a contact, a base line or a horizon has not."""
+    z = ACROSS_DPI / 72.0
+    img = render(page, ACROSS_DPI, clip=rect).astype(np.float32)
+    h, w = img.shape[:2]
+    if h < 20 or w < 100:
+        return []
+    lum = img.mean(axis=2)
+    # darker than the paper or the colour round it (lines up to a tenth of an inch wide)
+    dark = np.clip((ndimage.grey_closing(lum, size=(11, 11)) - lum) / 60.0, 0, 1)
+    off = 1 - np.maximum(dark, np.roll(dark, 1, axis=0))
+    paper = np.median(img[:max(4, h // 12)].reshape(-1, 3), axis=0)
+    drawn = np.clip(np.abs(img - paper).max(axis=2) / 50.0, 0, 1)
+    so_far = np.vstack([np.zeros((1, w), np.float32), np.cumsum(drawn, axis=0)])
+    n = int(ACROSS_SKY_IN * ACROSS_DPI)
+    under = np.maximum(np.arange(h) - 3, 0)
+    above = (so_far[under] - so_far[np.maximum(under - n, 0)]) / n
+    out = []
+    for first, count in ((off, plain), (off + ACROSS_SKY * above, under_sky)):
+        cost = first.astype(np.float32)
+        for _ in range(count):
+            total, came = cost[:, 0].copy(), np.zeros((w, h), np.int8)
+            for x in range(1, w):
+                best, arg = total.copy(), np.zeros(h, np.int8)
+                for k in range(1, ACROSS_STEEP + 1):
+                    for way in (k, -k):
+                        q = np.full(h, np.inf, np.float32)
+                        if way > 0:
+                            q[k:] = total[:-k]
+                        else:
+                            q[:-k] = total[k:]
+                        q += ACROSS_BEND * k
+                        better = q < best
+                        best[better], arg[better] = q[better], way
+                total, came[x] = best + cost[:, x], arg
+            rows = np.zeros(w, int)
+            y = int(np.argmin(total))
+            for x in range(w - 1, -1, -1):
+                rows[x] = y
+                y -= int(came[x, y])
+            cols = np.arange(w)
+            out.append((rect.x0 + (cols + 0.5) / z, rect.y0 + (rows + 0.5) / z, float(1 - off[rows, cols].mean())))
+            for d in range(-5, 6):      # the next keeps off it
+                at = np.clip(rows + d, 0, h - 1)
+                cost[at, cols] = np.maximum(cost[at, cols], 1.6)
+    return out
+
+
 def lettered_line(page: pymupdf.Page, frame: pymupdf.Rect, boxes: list, x0: float, x1: float, top_pt: list,
                   dpi: int = 200) -> tuple[np.ndarray, np.ndarray, float] | None:
     """The thin line across a drawing that a word is printed on, from `x0` to
