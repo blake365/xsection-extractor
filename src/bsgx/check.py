@@ -1451,6 +1451,13 @@ def _scale_by_coordinates(pl: "Plate", bounds: dict, scale: int) -> int | None:
     return int(f["scale"]) if f and not f["own"] and coords.shows_scale(f) else None
 
 
+USUAL_VE = (1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 8.0, 10.0, 20.0)      # what sections are drawn exaggerated by
+
+
+def _usual_ve(ve: float) -> bool:
+    return any(abs(ve / u - 1) < 0.04 for u in USUAL_VE)
+
+
 def _undirected(s: dict, tmethod: str, ev: dict | None) -> bool:
     """Whether a line's first end isn't known to be its drawing's left one."""
     return tmethod.startswith(("line_length", "line_window", "clef_line", "one_letter", "vision_same")) or \
@@ -1698,8 +1705,8 @@ def _window_lettered(pl: "Plate", ev: dict, letter: str, partner: str | None, bo
     on 400 m of relief over 60 km), and a straight line from B to a point
     on no line as I-2683's bent B. Lines found by length alone have no word
     on them; a letter at an end is one. Lines the ground itself points out
-    want `both`: of 91 wrong ones that fit it and lie on ink, 8 had the
-    letter at one end and none at both, where 15 of 27 right ones had it
+    want `both`: of 83 wrong ones that fit it and lie on ink, 9 had the
+    letter at one end and none at both, where 20 of 35 right ones had it
     (2026-12-23)."""
     from .vtrace import CLOSE_TURNED_PROMPT, letters_close
 
@@ -3709,10 +3716,19 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 other_unit = "m"
             elif s.get("scale_read") == "vision":
                 other_unit = "ft" if ax.unit == "m" else "m"
+        # And a section drawn exaggerated, by its number: SIM-3181's three read
+        # 16.4 times in feet, 5.0 in metres, and PP 495-D's M 0.31 in metres,
+        # 1.02 in feet. The ground must then be all but settled by it.
+        nearer = 0.5
+        if not other_unit and lift == (1.0, 0.0) and status != "qa_pass":
+            ve = metrics["vertical_exaggeration"]
+            in_other = ve / FT_PER_M if ax.unit == "ft" else ve * FT_PER_M
+            if _usual_ve(in_other) and not _usual_ve(ve):
+                other_unit, nearer = ("m" if ax.unit == "ft" else "ft"), 0.3
         if other_unit:
             factor = FT_PER_M if other_unit == "m" else 1.0 / FT_PER_M
             as_m = compare(t, sec_ft * factor, dem_ft, length_m)
-            if as_m["rmse_at_best_offset_ft"] < 0.5 * metrics["rmse_at_best_offset_ft"]:
+            if as_m["rmse_at_best_offset_ft"] < nearer * metrics["rmse_at_best_offset_ft"]:
                 log(f"  {letter}: read {metrics['vertical_exaggeration']:.2f} times exaggerated, its heights "
                     f"{abs(metrics['bias_at_best_offset_ft']):.0f} ft off; its scale read in "
                     f"{'metres' if other_unit == 'm' else 'feet'} fits the ground "
