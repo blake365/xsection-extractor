@@ -37,6 +37,7 @@ SPREAD = {"scale": 0.012, "turn": 0.6 * RAD, "stretch": 0.006, "skew": 0.3 * RAD
 SCALE_MOST, SCALE_MOST_GUESSED, TURN_MOST = 0.04, 0.02, 1.5
 APART_MM = 5.0                  # a face this near the labels' placement, along the line, is let stand
 AGREES_MM = 6.0                 # a label this near its place by a face agrees with it
+OUTWEIGHS = 1.7                 # how many times what sides with the face the labels against it must be worth
 # The scales a plate may be at when it is not at the publication's: tried,
 # but asked for more labels than the publication's or one the plate prints.
 GUESSED_SCALES = (2_000, 2_400, 3_600, 4_800, 6_000, 7_200, 9_600, 10_000, 12_000, 14_400, 15_840, 18_000, 20_000,
@@ -254,8 +255,11 @@ def fit(obs: list[tuple], bounds: dict, scale: int, printed: list | tuple = (), 
     own = [float(scale)] + ([scale * relaid] if abs(relaid - 1) > 0.02 else [])
     known = own + [float(p) for p in printed if 1_000 <= p <= 1_000_000]
     best = None
+    total = sum(_weight(o, bounds, scale) for o in obs)
     for s in dict.fromkeys(known + [float(v) for v in GUESSED_SCALES]):
         guessed = s not in known
+        if guessed and best and best[1]["worth"] >= 0.6 * total:
+            break       # most of the labels are explained: no other scale is looked at
         f = _fit(obs, [_weight(o, bounds, s) for o in obs], s, hold, SCALE_MOST_GUESSED if guessed else SCALE_MOST)
         if not f or not _trusted(f, guessed):
             continue
@@ -300,7 +304,7 @@ def outweighs(face: dict, f: dict, obs: list[tuple], bounds: dict, line: list, s
     if max(east, north) <= APART_MM:
         return False
     lon, lat = support(face, obs, bounds, scale)
-    if f["worth"] < lon + lat + 1.5:
+    if f["worth"] < max(OUTWEIGHS * (lon + lat), lon + lat + 1.5):
         return False
     return not (east > APART_MM and (f["worth_lon"] < 1.5 or f["worth_lon"] <= lon)) and \
         not (north > APART_MM and (f["worth_lat"] < 1.5 or f["worth_lat"] <= lat))
