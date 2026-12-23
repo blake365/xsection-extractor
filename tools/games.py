@@ -34,6 +34,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import shlex
 import shutil
 import sqlite3
@@ -280,6 +281,12 @@ def main() -> None:
         t = time.time()
         bring_readings(HOME)
         send(HOME)
+        # The packages the code sent wants (rasterio, 2026-12-23). Those built
+        # there to draw as the Mac does stay as long as their versions do.
+        said = ssh(f"cd {THERE}/repo && PATH=$HOME/.local/bin:$PATH uv sync --frozen 2>&1")
+        if stock := [ln.strip() for ln in said.split("\n") if re.match(r"\s*[+~]\s*(pymupdf|opencv)", ln)]:
+            raise SystemExit(f"uv put stock libraries in on games-1 ({'; '.join(stock)}): run tools/build_as_mac.sh there, "
+                             "then this again")
         run = ask("start", *rest)
         launch(f"{THERE}/runs/{run}/start.sh")
         print(f"sent in {time.time() - t:.0f} s; started {run}")
