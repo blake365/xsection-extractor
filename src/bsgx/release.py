@@ -114,6 +114,23 @@ def rgb_text(rgb) -> str | None:
     return ",".join(f"{int(round(float(c) * 255)):03d}" for c in rgb[:3])
 
 
+def ground_note(recs: list[dict]) -> str:
+    """Which of 3DEP's elevations the sections of a map were checked against
+    (`dem.py`). A record that doesn't say is from before 2026-12-23, when all were
+    asked of the service."""
+    grounds = [r.get("ground") or {} for r in recs]
+    files = {n: day for g in grounds for n, day in (g.get("files") or {}).items()}
+    by_service = any(not g.get("files") or g.get("points_from_service") for g in grounds)
+    said = []
+    if files:
+        said.append("1/3 arc-second DEM sampled along each section line for QA; files, with the date of each: " +
+                    ", ".join(f"USGS_13_{n} ({files[n]})" for n in sorted(files)) + ".")
+    if by_service:
+        said.append(("Where these have no ground, or could not be reached, the" if files else "The") +
+                    " best DEM there is, up to 1 m, by ImageServer getSamples.")
+    return " ".join(said)
+
+
 def georeference_method(method: str) -> str:
     parts = (method or "").split("+")
     if "reviewer" in parts:   # in place of whatever the pipeline found (a folio strip's own line, or none)
@@ -493,8 +510,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
            {"DataSources_ID": "DAS2", "Source": f"{authors or m['publisher']}, {m['year']}", "Notes": credit,
             "URL": sheet["url"]},
            {"DataSources_ID": "DAS3", "Source": "USGS 3D Elevation Program (3DEP)",
-            "Notes": "1 m DEM sampled along each section line for QA (ImageServer getSamples).",
-            "URL": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer"}]
+            "Notes": ground_note(recs), "URL": "https://www.usgs.gov/3d-elevation-program"}]
     vocab_sources = {"macrostrat": ("Macrostrat", "Macrostrat API v2 (CC-BY 4.0).", "https://macrostrat.org/api/v2"),
                      "geolex": ("Geolex", "USGS National Geologic Map Database Geolex.",
                                 "https://ngmdb.usgs.gov/Geolex/search"),

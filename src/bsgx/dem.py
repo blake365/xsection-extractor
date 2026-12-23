@@ -1,15 +1,38 @@
-"""USGS 3DEP elevations along a line (NAD83 lon/lat in, feet out)."""
+"""The height of the ground along a line, from USGS 3DEP (NAD83 lon/lat in, feet out).
+
+Read from the files USGS publishes of it, a degree square each at 1/3
+arc-second, some 10 m (`FILES`): Cloud Optimized GeoTIFFs, of which only the
+blocks a line crosses are fetched. Where no file has the ground, or none can
+be reached, 3DEP's own service is asked, `getSamples`, which was all that
+was asked until 2026-12-23: the same survey at up to 1 m, 18 to 26 s a request on a
+bad night. The two differ by 2.5 ft rms along a line (LESSONS.md, "Speed").
+
+A line's heights are kept once read (`cache/ground/`), with the date of each
+file they are from, since USGS brings its files up to date as it surveys.
+"""
 
 import hashlib
 import json
+import math
+import os
+import time
+from collections import OrderedDict
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 import httpx
 import numpy as np
 
-from .config import CACHE_DIR
+from .config import CACHE_DIR, USER_AGENT
 from .http import form_path, post_form_json
 
+FILES = "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/current/{0}/USGS_13_{0}.tif"
+FILES_ARE = "USGS 3DEP 1/3 arc-second"
+SERVICE_IS = "USGS 3DEP getSamples"
+FILE_TRIES = 4          # of a file that can't be reached, over some 15 s, before the service is asked
+AWAY_S = 300            # then they are not tried again for so long
+BLOCKS_KEPT = 48        # blocks of the files held in memory, 1 MB each
+DIGITS = 7              # of a degree: a line's points are taken to the centimetre, so that they find its heights again
 URL = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples"
 BATCH = 200
 FT_PER_M = 3.280839895
@@ -17,17 +40,18 @@ TRIES = 7      # of a batch the service doesn't answer, over about two minutes
 
 
 class NoAnswer(RuntimeError):
-    """3DEP didn't answer. The check stops, as at the vision usage limit: a
-    section judged on the ground that did come has a verdict that is about
-    the service (PP 152), and one with none of it has nothing to be judged by."""
+    """Neither the files nor the service answered. The check stops, as at the
+    vision usage limit: a section judged on the ground that did come has a
+    verdict that is about the service (PP 152), and one with none of it has
+    nothing to be judged by."""
 
 
 SAME = 1e-8    # degrees, a millimetre: points this near are the same points
 
 
 def _at(pts: list) -> Path:
-    """Where it is written which cached reply is for these points. A line's
-    ends differ in the last digit between two kinds of machine, and so does
+    """Where it is written which of the service's cached replies is for these
+    points. A line's ends differ in the last digit between two kinds of machine, and so does
     the hash of the request: 96% of what games-1 asked in its first full run
     the Mac had the answers to (LESSONS.md). The points' number and ends,
     rounded, find them again."""
@@ -67,9 +91,8 @@ def index_cache() -> int:
     return n
 
 
-def sample_ft(c: httpx.Client, lons, lats, tries: int = TRIES) -> np.ndarray:
-    lons = np.asarray(lons, dtype=float)
-    lats = np.asarray(lats, dtype=float)
+def _from_service(c: httpx.Client, lons: np.ndarray, lats: np.ndarray, tries: int) -> np.ndarray:
+    """Metres at each point from 3DEP's `getSamples`, NaN where it has none."""
     out = np.full(len(lons), np.nan)
     for start in range(0, len(lons), BATCH):
         sl = slice(start, start + BATCH)
@@ -101,7 +124,160 @@ def sample_ft(c: httpx.Client, lons, lats, tries: int = TRIES) -> np.ndarray:
                 d = (lons[sl] - s["location"]["x"]) ** 2 + (lats[sl] - s["location"]["y"]) ** 2
                 k = int(np.argmin(d))
             try:
-                out[start + int(k)] = float(s["value"]) * FT_PER_M
+                out[start + int(k)] = float(s["value"])
             except (TypeError, ValueError):
                 pass  # NoData
     return out
+
+
+class _Unreachable(RuntimeError):
+    """A file that may be there couldn't be read."""
+
+
+class _Files:
+    """USGS's elevation files as one check reads them: their dates, those open, and the blocks last read."""
+
+    def __init__(self):
+        self.dates: dict[str, str | None] = {}      # None: USGS has no file of the square
+        self.open: dict = {}
+        self.blocks: OrderedDict = OrderedDict()
+        self.away_until = 0.0       # not asked before then: they couldn't be reached
+        self.not_kept: dict[Path, dict] = {}        # lines the service gave because of that
+
+    def date(self, c: httpx.Client, name: str) -> str | None:
+        """The day a file was last brought up to date."""
+        for attempt in range(FILE_TRIES if name not in self.dates else 0):
+            try:
+                r = c.head(FILES.format(name))
+                why = f"HTTP {r.status_code}"
+            except httpx.TransportError as e:
+                r, why = None, type(e).__name__
+            if r is not None and r.status_code == 200:
+                when = r.headers.get("last-modified")
+                self.dates[name] = parsedate_to_datetime(when).date().isoformat() if when else "undated"
+                break
+            if r is not None and r.status_code in (403, 404):       # the store says either of a file it hasn't
+                self.dates[name] = None
+                break
+            if attempt == FILE_TRIES - 1:
+                raise _Unreachable(why)
+            time.sleep(2 ** attempt * 2)
+        return self.dates[name]
+
+    def block(self, name: str, row: int, col: int) -> np.ndarray:
+        """A block of a file, in metres, NaN where it has nothing."""
+        import rasterio
+        from rasterio.windows import Window
+
+        key = (name, row, col)
+        if key in self.blocks:
+            self.blocks.move_to_end(key)
+            return self.blocks[key]
+        for attempt in range(FILE_TRIES):
+            try:
+                with rasterio.Env(GDAL_HTTP_USERAGENT=USER_AGENT, GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR",
+                                  CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif", GDAL_HTTP_TIMEOUT="60", GDAL_CACHEMAX=16):
+                    if name not in self.open:
+                        self.open[name] = rasterio.open(FILES.format(name))
+                    f = self.open[name]
+                    h, w = f.block_shapes[0]
+                    there = Window(col * w, row * h, min(w, f.width - col * w), min(h, f.height - row * h))
+                    z = f.read(1, window=there).astype(float)
+                z[z == f.nodata] = np.nan
+                break
+            except rasterio.errors.RasterioError as e:
+                self.open.pop(name, None)
+                if attempt == FILE_TRIES - 1:
+                    raise _Unreachable(str(e)[:120]) from e
+                time.sleep(2 ** attempt * 2)
+        self.blocks[key] = z
+        if len(self.blocks) > BLOCKS_KEPT:
+            self.blocks.popitem(last=False)
+        return z
+
+    def heights(self, c: httpx.Client, lons: np.ndarray, lats: np.ndarray) -> tuple[np.ndarray, dict]:
+        """Metres at each point, between the four cells round it, NaN where
+        the files have none; and the files they are from, with their dates."""
+        out, dates = np.full(len(lons), np.nan), {}
+        square = [(math.ceil(y), math.ceil(-x)) if np.isfinite(x + y) else None for x, y in zip(lons, lats)]
+        for n, w in sorted({q for q in square if q}):
+            name = f"{'n' if n >= 0 else 's'}{abs(n):02d}{'w' if w >= 0 else 'e'}{abs(w):03d}"
+            when = self.date(c, name)
+            if when is None:
+                continue
+            at = np.array([i for i, q in enumerate(square) if q == (n, w)])
+            self.block(name, 0, 0)          # opens it
+            f = self.open[name]
+            h, wide = f.block_shapes[0]
+            col = (lons[at] - f.transform.c) / f.transform.a - 0.5
+            row = (lats[at] - f.transform.f) / f.transform.e - 0.5
+            c0, r0 = np.floor(col).astype(int), np.floor(row).astype(int)
+            fx, fy = col - c0, row - r0
+            z = np.zeros(len(at))
+            for dr, dc, share in ((0, 0, (1 - fx) * (1 - fy)), (0, 1, fx * (1 - fy)),
+                                  (1, 0, (1 - fx) * fy), (1, 1, fx * fy)):
+                # (a file runs six cells past its square: the cells round a point in the square are all in it)
+                r, k = r0 + dr, c0 + dc
+                v = np.empty(len(at))
+                for br, bc in sorted(set(zip((r // h).tolist(), (k // wide).tolist()))):
+                    here = (r // h == br) & (k // wide == bc)
+                    v[here] = self.block(name, br, bc)[r[here] - br * h, k[here] - bc * wide]
+                z += np.where(share > 0, v, 0.0) * share
+            out[at] = z
+            if np.isfinite(z).any():
+                dates[name] = when
+        return out, dates
+
+
+_files = _Files()
+
+
+def _kept(lons: np.ndarray, lats: np.ndarray) -> Path:
+    key = hashlib.sha1(json.dumps([FILES_ARE, lons.tolist(), lats.tolist()]).encode()).hexdigest()[:24]
+    return CACHE_DIR / "ground" / f"{key}.json"
+
+
+def _heights(c: httpx.Client, lons, lats, tries: int) -> dict:
+    """What is kept of a line: `m`, its points' heights in metres, None where
+    nothing has them; `files`, those they are from and their dates;
+    `service`, how many of them the service gave."""
+    lons, lats = np.round(np.asarray(lons, dtype=float), DIGITS), np.round(np.asarray(lats, dtype=float), DIGITS)
+    path = _kept(lons, lats)
+    if path.exists():
+        return json.loads(path.read_text())
+    if path in _files.not_kept:
+        return _files.not_kept[path]
+    m, files, reached = np.full(len(lons), np.nan), {}, time.monotonic() >= _files.away_until
+    if reached:
+        try:
+            m, files = _files.heights(c, lons, lats)
+        except _Unreachable as e:
+            print(f"USGS's elevation files could not be reached ({e}); 3DEP's service is asked for the next {AWAY_S // 60} min")
+            reached, _files.away_until = False, time.monotonic() + AWAY_S
+    gaps = np.isnan(m) & np.isfinite(lons + lats)
+    if gaps.any():
+        m[gaps] = _from_service(c, lons[gaps], lats[gaps], tries)
+    data = {"m": [None if np.isnan(v) else round(float(v), 3) for v in m], "files": files,
+            "service": int((gaps & np.isfinite(m)).sum())}
+    if not reached:         # the files are to be asked for it again another time
+        _files.not_kept[path] = data
+        return data
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(f".{os.getpid()}")
+    part.write_text(json.dumps(data))
+    part.replace(path)      # two checks can ask for one line
+    return data
+
+
+def sample_ft(c: httpx.Client, lons, lats, tries: int = TRIES) -> np.ndarray:
+    """The ground's height at each point, in feet; NaN where 3DEP has none.
+    `tries` are those of the service, where it is asked."""
+    return np.array([np.nan if v is None else v for v in _heights(c, lons, lats, tries)["m"]], dtype=float) * FT_PER_M
+
+
+def ground_of(c: httpx.Client, lons, lats) -> dict:
+    """Where a line's heights are from, for its record: {source, files} and,
+    where the service gave some or all of them, how many."""
+    h = _heights(c, lons, lats, TRIES)
+    return {"source": FILES_ARE if h["files"] else SERVICE_IS, "files": h["files"]} | \
+        ({"points_from_service": h["service"]} if h["files"] and h["service"] else {})

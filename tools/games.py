@@ -49,8 +49,8 @@ WSL = "wsl -d Ubuntu-24.04 --"
 THERE = "/home/blake/bsgx-recheck"
 REPO = Path(__file__).resolve().parents[1]
 CODE = ("src", "tools", "sources", "reviews", "areas")
-CACHES = ("3dep", "classify", "geolex", "hough", "macrostrat", "ngmdb", "ocr", "ocr_region", "pubs", "vision")
-READINGS = ("3dep", "classify", "ocr", "ocr_region", "vision")      # what a run there can add to
+CACHES = ("3dep", "classify", "geolex", "ground", "hough", "macrostrat", "ngmdb", "ocr", "ocr_region", "pubs", "vision")
+READINGS = ("3dep", "classify", "ground", "ocr", "ocr_region", "vision")      # what a run there can add to
 INPUTS = ("maps", "area_maps", "sheets", "texts")                   # tables a check reads; sections and checks it writes
 RUNS_KEPT = 3
 

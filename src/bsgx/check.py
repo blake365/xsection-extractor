@@ -34,7 +34,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from . import plate as plate_mod  # noqa: E402
 from .config import OUT_DIR  # noqa: E402
-from .dem import sample_ft  # noqa: E402
+from .dem import ground_of, sample_ft  # noqa: E402
 from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, rectify, strip_ground,  # noqa: E402
                     strip_units)
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
@@ -1581,7 +1581,8 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
         s["readings"] = readings[g]
         yield {"pl": pl, "s": s, "label": s.get("letter") or f"S{i}", "face": face, "ruled": bool(ruled), "transform": xform,
                "ends_lonlat": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
-               "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft, "metrics": metrics, "status": status}
+               "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft, "metrics": metrics, "status": status,
+               "ground": ground_of(c, lon, lat)}
 
 
 def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap: float, p: dict, legend: list[dict],
@@ -1687,6 +1688,7 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
         "units": units_used,
         "legend": _legend_record(legend),
         "strip_labels": {"reader": su["label_reader"], "labels": su["labels"]},
+        "ground": p["ground"],
         "profile": {"distance_m": dist_m.round(1).tolist(), "dem_ft": np.round(dem_ft, 1).tolist(),
                     "section_ft": np.round(sec_ft, 1).tolist()},
     }
@@ -3462,6 +3464,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         yield "section", {
             "pl": pl, "s": s, "letter": letter, "status": status, "metrics": metrics, "scales": scales, "in_metres": in_metres,
             "face": face, "tpl": tpl, "tpts": tpts, "tmethod": tmethod, "tscore": tscore, "placed": placed,
+            "ground": ground_of(c, lon, lat),
             "datum": {"epsg": epsg, "note": datum_note, "transform": xform}, "ax": ax, "slant_ft": slant_ft, "lift": lift,
             "ends_lonlat": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
             "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft}
@@ -3686,6 +3689,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         "contacts_and_faults": line_recs,
         "units": units_used,
         "legend": _legend_record(legends.get(id(pl)), legend),
+        "ground": p["ground"],
         "profile": {"distance_m": dist_m.round(1).tolist(),
                     "dem_ft": np.round(dem_ft, 1).tolist(),
                     "section_ft": np.round(sec_ft, 1).tolist()},
