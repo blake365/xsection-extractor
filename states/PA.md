@@ -96,6 +96,6 @@ about $65 at the API's price (the readings each map's `caches.json` lists).
 - **Strips with the right shape at the wrong height** (Folio 225 S5, S10, S12).
 - **Colored sections a third of an inch high under a map** (Bulletin 891), as in
   Bulletin 839 in Massachusetts.
-- **A plate too large to draw stops the check** (I-514-B).
+- **A plate too large to draw stops the check** (I-514-B). Fixed later that day.
 - **One section over several plates** (I-514-A L).
 - **A drawing of an outcrop taken for a section** (Bulletin 1994).

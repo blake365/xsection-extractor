@@ -340,7 +340,8 @@ numbers. Look at the plot.
    RANSAC), or two axes over the same height range. Land surface from the
    union of vector fills, else `raster.surface_from_pixels`; where the rock
    is colored above the ground and the ground is a line lettered SURFACE,
-   from that line (`check._lettered_surface`); a spike or pit no ground has is
+   from that line (`check._lettered_surface`), unless what was read without it
+   is nearer the ground along the section's line (`_nearer_surface`); a spike or pit no ground has is
    bridged where 3DEP is nearer for it (`check._without_jumps`). The letters a
    vision model reads over each drawing (`check._own_letters`) then give a
    section whose letter didn't come from its own end labels the drawing's

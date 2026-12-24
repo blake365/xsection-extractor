@@ -3466,8 +3466,24 @@ at 50ba04e, nothing changed. Only USGS maps with a listed plate; the state surve
 - **A ruled height line taken for the ground** (C-10, C-12: five fails, the drawn ground on 3DEP's in three of them), **strips of the right shape at
   the wrong height** (Folio 225: three), **surfaces read as blocks** (Bulletins 840, 1158-D and 1158-E, I-514-A), **a plate at 1:62,500 put at 1:190,080 by its printed
   coordinates** (PP 204: five with no line).
-- **Two checks stopped partway**, both by errors not caught: I-514-B (a plate too large to draw at 150 dpi) and MF-1923 (3DEP's service answers a point at sea with an
-  error). Their records are held out of a release until a check ends.
-- Cost: 204 files, 2.0 GB, 5.5 hours, 7,092 vision readings (about $112 at the API's price). The database now has 2,765 records on 855 maps: 575 pass, 1,125
+- **Two checks stopped partway**, both by errors not caught: I-514-B (a plate too large to draw at 150 dpi) and MF-1923 (3DEP's service answers with an error
+  where it covers none of the points asked for, 60 km out at sea). Their records are held out of a release until a check ends.
+- Cost: 204 files, 2.0 GB, 5.5 hours, 7,092 vision readings (about $112 at the API's price). The database now has 2,765 records on 755 of 855 maps: 575 pass, 1,125
   are reviews, 460 fail, 605 have no line.
 - **Next**: the SURFACE rule and the two errors, then what was missed: sections printed sideways, folio strips.
+
+### 2026-12-24 (morning): the ground picks between the line lettered SURFACE and what was read; two errors that stopped a check
+
+- **SURFACE.** The line lettered so was taken as the land surface before the ground was asked. Now both surfaces are kept, and along the section's line the
+  one that leaves under 0.8 of the other's error is used (`check._nearer_surface`), whichever was first. SIM-3491 B is a pass again (r -0.361 to 1.000, RMSE 15 ft);
+  C-27 A and C-41 A go from fails to reviews (r 0.974 and 0.923). PP 152 K takes the other surface too and still fails (r 0.72).
+- **A plate too large to draw** (I-514-B's plate 8, laid at 13 ft wide) gives no line instead of stopping the check. The map now runs to its end: 26 more records,
+  25 with no line and a fail, nearly all from one plate of 29 small sections.
+- **3DEP's service answers with an error**, not "no data", where it covers none of the points asked for: MF-1923's E, 60 km off Cape Cod. Asked again with a
+  point on land added it gives that point alone, so the others have no height; a second error still stops the check, as the service's own trouble.
+- Checked in a copy: the core set and the 15 maps the SURFACE rule was used on, 85 maps with those two, no section of the core set changed. Then those
+  maps, the two new ones with a line so lettered (SIM-3052, SIM-3171) and the two that had stopped, 19 in all, were checked for real. The same sections
+  changed, none for the worse. The database has 2,796 records on 755 maps: 576 pass, 1,127 are reviews, 460 fail, 633 have no line. No check is unfinished.
+- **Found, not built**: why folio strips are missed. `folio.find_strips` takes the color of the paper from the brightest 8% of the map's face, which on a pale map
+  with one or two strips is map. From the brightest 3%, Folio 110 gives its strip of 14 in and Folio 112 two of 4 in.
+- **Next**: what the four states showed as missed, before the release: folio strips, then sections printed sideways.

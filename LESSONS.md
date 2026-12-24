@@ -73,7 +73,11 @@
   odd 502; retry with backoff and cache replies. Some evenings it stays
   down for longer (504s, 2026-12-21). A batch that never came was once left
   as no data and the section judged on the rest, which nothing in the record
-  said; now the check stops and the map is run again.
+  said; now the check stops and the map is run again. Of points none of which
+  it covers (60 km off Cape Cod) it doesn't say "NoData": it answers 200 with an
+  error, "Failed cloud operation", each time. Ask again with a point on land
+  added: an answer then means the others have no height, another error that the
+  service is in trouble.
 - pyproj's `Transformer.description` reads "unavailable until proj_trans is
   called" even after a transform; use `get_last_used_operation()`. NAD27 →
   NAD83 in western Colorado is about 52 m west, 2 m south (op "NAD27 to NAD83
@@ -1294,6 +1298,8 @@
   color on each side of it, the surface the same one, so the cost of a step is ink missing
   plus color changing. On twenty such drawings with their map lines known, 15 came out at
   r 0.93 or better; most of the rest had a wrong line on the map.
+  The word is also set over a contact: taken before the ground was asked, it took SIM-3491 B
+  from r 1.000 to -0.361. Keep both surfaces and let the ground pick (`check._nearer_surface`).
 - A scale that counts up again below sea level is read down to sea level at most, and its drawing cut
   there: GQ-1773's A lost all but its hills. Follow the color down from the land surface
   (`raster.colour_ends_below`), not from the lowest tick, which can lie in the drawing below (I-2626 A).

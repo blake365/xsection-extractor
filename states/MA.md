@@ -25,9 +25,9 @@ readings each map's `caches.json` lists).
 - **SIM-3171** (2011, Grafton, 1:24,000): A and C pass (r 1.00, RMSE 8 and 23 ft); B
   is a review (r 0.93).
 - **MF-1923** (1987, Massachusetts Bay, 1:125,000): seismic profiles of the sea
-  floor; no line for five. The check then stopped: 3DEP's service answers a
-  point it has nothing for with an error that isn't caught. With no ground to
-  compare, none of its sections can be checked.
+  floor; no line for five. The check then stopped: of points 60 km out, where it
+  covers none, 3DEP's service answers with an error, which wasn't caught. Nearer
+  shore its heights are 0, so none of these sections can be checked.
 - **OF-78-220** (1978, Southbridge, 1:24,000): a near-black scan; the two records are
   pieces of the map face taken for sections.
 - **OF-78-484** (1978, Fall River-New Bedford, 1:125,000): A has no line. Its scale is
@@ -67,7 +67,7 @@ readings each map's `caches.json` lists).
   Bulletin 891 in Pennsylvania.
 - **A section printed sideways** (Bulletin 704 plate 2), as six maps in
   Pennsylvania.
-- **An error from 3DEP's service stops the check** (MF-1923).
+- **An error from 3DEP's service stops the check** (MF-1923). Fixed later that day.
 - **Sections of the sea floor** (MF-1923, PP 757): there is no ground to hold them
   to, and a check by 3DEP should say so and not try line after line.
 - **Dark scans, whose map face or border is taken for a section** (OF-78-220,
