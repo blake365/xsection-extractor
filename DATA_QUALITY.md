@@ -868,6 +868,11 @@ along the line shows the polygon's own unit. On born-digital plates the map
 agrees on 92% of the named surface it speaks for, on scans 74%. It is the
 first number on names; PLAN.md lists the sections it points at.
 
+**Names on passes, looked at by eye (2026-12-24, records after v0.3.0):** of 60 passes picked at
+random, 24 have a wrong unit's name on over 5% of their area and 6 on over a quarter. Among 356
+sections in the right place and held at review by their geology it is 168 and 42. A pass says that enough
+is named, not that each name was checked: [`UNIT_NAMES.md`](UNIT_NAMES.md).
+
 ### 5. Vertical position: the folio strips sit high
 
 The folio strips pass or nearly pass the shape test against 3DEP,

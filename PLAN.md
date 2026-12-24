@@ -3505,3 +3505,15 @@ don't continue to run them?"
   coordinates); 26 have 55 records, all of that kind. `tools/recheck.py` leaves them out of a run of every map or of an area; `--ids` and `--all` check them, and a map with a
   pass or a review is never left out. Their records stay. It saves 6% of a full run's work: the other 141 sections with nothing to fix are on maps that have others.
 - **The other 50 maps with no record stay in**: 46 have sections that were missed, 33 of them on maps of earlier states (`NO_LINES.md`), and four are not settled.
+
+### 2026-12-24 (later still): why units go unnamed, 356 sections sorted by eye; and names on passes are wrong more than we knew
+
+Blake: "start with the sorting and classifying". No code and no record changed. `UNIT_NAMES.md` has the whole, `sources/unit_names.json` each section.
+
+- **The 356 in the right place and held by their geology**, each looked at against its drawing: 177 are stopped by their polygons (two units read as one 66, a unit cut up by its own
+  pattern 45, blank paper 34, part not read 23, cut up otherwise 9), 158 by their names (the symbol missing from our legend 45, printed and not used 42, a bad legend 19, nothing printed 16, given
+  to a neighbor 15, named in words 14, misread 7), 21 by nothing much. For 285 the one cause put right would be enough.
+- **Wrong names**: 168 of them have one on over 5% of their area. So 60 passes were looked at too: **24 have, and 6 on over a quarter**. The grade measures how much is named and not whether it is right.
+- **Found on the way**: 23 maps have a legend color that is NaN, which can stop color from naming anything.
+- **Proposed order**: NaN colors; the legend asked for what the drawing prints; labels printed and not used; leaders; reading to the drawing's foot; joining patches; then blank paper and contacts. And a check on names before a
+  pass, its cost in passes measured first. For Blake to decide.
