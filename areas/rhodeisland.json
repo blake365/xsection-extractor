@@ -1,0 +1,12 @@
+{
+  "slug": "rhodeisland",
+  "name": "Rhode Island, the whole state",
+  "state": "RI",
+  "bbox": [
+    -71.894,
+    41.141,
+    -71.124,
+    42.125
+  ],
+  "notes": "Every map the census files under Rhode Island with a cross section (40 on 2026-12-24), put into the pipeline's database by `tools/state.py area RI` from census.db. Not a held-out set: maps are added in the order of census/RI.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}

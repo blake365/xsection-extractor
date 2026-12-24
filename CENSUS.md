@@ -51,7 +51,7 @@ Warehouse lists a plate file (see "What we can get"). The worklist has one row p
 | [Oregon](census/OR.csv) | 98 | 179 | 0 | 277 | 275 | 51 |  | 2 |
 | [Wyoming](census/WY.csv) | 221 | 44 | 1 | 266 | 253 | 72 |  | 3 |
 | [Washington](census/WA.csv) | 121 | 126 | 0 | 247 | 242 | 73 |  | 4 |
-| [Pennsylvania](census/PA.csv) | 101 | 125 | 0 | 226 | 222 | 2 | 2 | 34 |
+| [Pennsylvania](census/PA.csv) | 101 | 125 | 0 | 226 | 222 | 35 | 2 | 1 |
 | [Tennessee](census/TN.csv) | 58 | 160 | 2 | 220 | 218 | 7 | 5 | 33 |
 | [Illinois](census/IL.csv) | 3 | 202 | 1 | 206 | 196 | 2 |  |  |
 | [New Jersey](census/NJ.csv) | 29 | 173 | 1 | 203 | 180 | 7 | 11 | 6 |
@@ -60,7 +60,7 @@ Warehouse lists a plate file (see "What we can get"). The worklist has one row p
 | [South Carolina](census/SC.csv) | 17 | 133 | 2 | 152 | 151 |  |  | 7 |
 | [Mississippi](census/MS.csv) | 2 | 135 | 0 | 137 | 137 |  |  | 2 |
 | [Vermont](census/VT.csv) | 41 | 90 | 1 | 132 | 128 | 25 |  | 1 |
-| [Connecticut](census/CT.csv) | 84 | 37 | 2 | 123 | 114 |  |  | 20 |
+| [Connecticut](census/CT.csv) | 84 | 37 | 2 | 123 | 114 | 19 |  | 1 |
 | [Maine](census/ME.csv) | 26 | 91 | 1 | 118 | 115 | 15 |  | 1 |
 | [New York](census/NY.csv) | 33 | 75 | 6 | 114 | 113 | 20 |  | 1 |
 | [West Virginia](census/WV.csv) | 22 | 89 | 1 | 112 | 107 | 1 |  | 12 |
@@ -69,7 +69,7 @@ Warehouse lists a plate file (see "What we can get"). The worklist has one row p
 | [Oklahoma](census/OK.csv) | 15 | 91 | 1 | 107 | 107 |  |  | 10 |
 | [Alabama](census/AL.csv) | 13 | 86 | 4 | 103 | 103 |  |  | 9 |
 | [Michigan](census/MI.csv) | 43 | 44 | 8 | 95 | 95 | 19 |  |  |
-| [Massachusetts](census/MA.csv) | 82 | 2 | 0 | 84 | 79 |  |  | 21 |
+| [Massachusetts](census/MA.csv) | 82 | 2 | 0 | 84 | 79 | 19 |  | 2 |
 | [South Dakota](census/SD.csv) | 32 | 52 | 0 | 84 | 80 | 25 |  |  |
 | [Minnesota](census/MN.csv) | 7 | 75 | 0 | 82 | 79 | 4 |  |  |
 | [Ohio](census/OH.csv) | 4 | 66 | 0 | 70 | 63 | 2 |  |  |
@@ -83,7 +83,7 @@ Warehouse lists a plate file (see "What we can get"). The worklist has one row p
 | [Florida](census/FL.csv) | 5 | 44 | 0 | 49 | 49 |  |  | 4 |
 | [Georgia](census/GA.csv) | 15 | 22 | 4 | 41 | 41 |  |  | 8 |
 | [Delaware](census/DE.csv) | 0 | 41 | 0 | 41 | 41 |  |  |  |
-| [Rhode Island](census/RI.csv) | 13 | 23 | 4 | 40 | 39 |  |  | 6 |
+| [Rhode Island](census/RI.csv) | 13 | 23 | 4 | 40 | 39 | 6 |  |  |
 | [Nebraska](census/NE.csv) | 12 | 15 | 0 | 27 | 27 | 10 |  |  |
 | [North Dakota](census/ND.csv) | 3 | 19 | 0 | 22 | 21 | 3 |  |  |
 | [Hawaii](census/HI.csv) | 4 | 0 | 7 | 11 | 11 |  |  | 1 |
@@ -171,18 +171,18 @@ Each is a separate license question. Publishers with ten or more maps with secti
 | Series | Maps with sections | Years | In pipeline | By hand |
 |---|---|---|---|---|
 | Geologic Quadrangle Map | 1,308 | 1949 to 2013 | 16 | 21 |
-| Open-File Report | 492 | 1949 to 2026 | 163 | 8 |
-| Miscellaneous Investigations Series Map | 340 | 1973 to 2003 | 40 | 4 |
-| Bulletin | 290 | 1896 to 1996 | 146 |  |
-| Professional Paper | 261 | 1904 to 2010 | 125 |  |
-| Miscellaneous Geologic Investigations Map | 218 | 1956 to 1998 | 12 | 3 |
-| Miscellaneous Field Studies Map | 163 | 1971 to 2001 | 7 |  |
-| Geologic Atlas of the United States Folio | 148 | 1894 to 1945 | 47 |  |
-| Scientific Investigations Map | 139 | 2004 to 2025 | 65 |  |
+| Open-File Report | 492 | 1949 to 2026 | 175 | 8 |
+| Miscellaneous Investigations Series Map | 340 | 1973 to 2003 | 41 | 4 |
+| Bulletin | 290 | 1896 to 1996 | 167 |  |
+| Professional Paper | 261 | 1904 to 2010 | 129 |  |
+| Miscellaneous Geologic Investigations Map | 218 | 1956 to 1998 | 15 | 3 |
+| Miscellaneous Field Studies Map | 163 | 1971 to 2001 | 17 |  |
+| Geologic Atlas of the United States Folio | 148 | 1894 to 1945 | 60 |  |
+| Scientific Investigations Map | 139 | 2004 to 2025 | 71 |  |
 | Mineral Investigations Field Studies Map | 116 | 1950 to 1973 | 12 |  |
-| Water-Supply Paper | 103 | 1915 to 1989 | 44 |  |
+| Water-Supply Paper | 103 | 1915 to 1989 | 47 |  |
 | Oil and Gas Investigations Map | 82 | 1943 to 1966 |  |  |
-| Coal Investigations Map | 61 | 1951 to 1993 | 45 |  |
+| Coal Investigations Map | 61 | 1951 to 1993 | 48 |  |
 | Geologic Investigations Series Map | 44 | 1998 to 2007 | 32 | 1 |
 
 ## By decade, scale and kind
@@ -220,7 +220,7 @@ Each is a separate license question. Publishers with ten or more maps with secti
 
 ## What we can get
 
-779 of the 9,454 maps are in the pipeline.
+855 of the 9,454 maps are in the pipeline.
 
 - **USGS.** Public domain. NGMDB has a full scan of nearly every map behind a download form that
   this project does not automate; a person can fetch them. What can be fetched without a person is
@@ -266,7 +266,7 @@ A listed file has not been opened. It may be a plate without the section, or a s
 | other series | 22 | 8 | 2 | 4 |  | 2 | 6 |
 | **All** | 3,787 | 1,444 | 170 | 77 | 1,219 | 857 | 20 |
 
-857 USGS maps outside the pipeline have a plate file or an index
+781 USGS maps outside the pipeline have a plate file or an index
 page with files. 2 records were matched by series number alone, with a title that differs
 from NGMDB's and no link back to it; the worklists say which.
 

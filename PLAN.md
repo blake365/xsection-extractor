@@ -3442,3 +3442,32 @@ on USGS's elevation files.
   line are not sorted yet.
 - **Next**: Pennsylvania, Massachusetts, Connecticut and Rhode Island (77 USGS maps; Blake, 12-23), run whole before anything is fixed; then the
   SURFACE rule, the maps it touches checked again, and the release.
+
+### 2026-12-24 (6:40 AM): Pennsylvania, Massachusetts, Connecticut and Rhode Island run, all 76 maps
+
+Blake: "This set of states is good. Start on these if the recheck goes well." On the Mac straight after the full recheck, the pipeline as
+at 50ba04e, nothing changed. Only USGS maps with a listed plate; the state surveys' licenses are not checked.
+
+| | Maps | Records | Pass | Review | Fail | No line |
+|---|---|---|---|---|---|---|
+| Pennsylvania (`states/PA.md`) | 33 | 103 | 9 | 52 | 33 | 9 |
+| Massachusetts (`states/MA.md`) | 19 | 50 | 10 | 22 | 5 | 13 |
+| Connecticut (`states/CT.md`) | 18 | 29 | 1 | 11 | 7 | 10 |
+| Rhode Island (`states/RI.md`) | 6 | 13 | 2 | 3 | 7 | 1 |
+| **All four** | **76** | **195** | **22** | **88** | **52** | **33** |
+
+- **21 maps gave no section, and 13 of them have some that were missed**, about 45 drawings. This, not the fails, is the largest loss:
+  - *printed sideways* beside the map: 22 on six Pennsylvania maps (four are Bulletin 1994's, which gave a record of something else), and one in Massachusetts. Every plate is read turned both ways, but only by
+    its own words; the vision model is asked where the drawings are on the upright plate alone. I-1524's four, whose scales are typeset, were found.
+  - *folio strips*: 13 on seven structure sheets (Folios 92, 93, 94, 110 and 162), "0 strip(s)" on each. In the full recheck six maps say the same.
+  - *colored sections a quarter to a third of an inch high* under a map: 11 (Bulletins 839 and 891).
+- **Sections with no line printed**: nine maps of one series, "unconsolidated materials", have two each "across the northern part" and "across the
+  southern part of map area". Six of the 33 with no line are theirs, under letters misread.
+- **A ruled height line taken for the ground** (C-10, C-12: five fails, the drawn ground on 3DEP's in three of them), **strips of the right shape at
+  the wrong height** (Folio 225: three), **surfaces read as blocks** (Bulletins 840, 1158-D and 1158-E, I-514-A), **a plate at 1:62,500 put at 1:190,080 by its printed
+  coordinates** (PP 204: five with no line).
+- **Two checks stopped partway**, both by errors not caught: I-514-B (a plate too large to draw at 150 dpi) and MF-1923 (3DEP's service answers a point at sea with an
+  error). Their records are held out of a release until a check ends.
+- Cost: 204 files, 2.0 GB, 5.5 hours, 7,092 vision readings (about $112 at the API's price). The database now has 2,765 records on 855 maps: 575 pass, 1,125
+  are reviews, 460 fail, 605 have no line.
+- **Next**: the SURFACE rule and the two errors, then what was missed: sections printed sideways, folio strips.

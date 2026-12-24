@@ -9984,5 +9984,1019 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Maine, newest first (2026-12-22). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 19407,
+  "label": "USGS OF-97-33, Geologic map of the Nazareth quadrangle, Northampton County, Pennsylvania (1997)",
+  "url": "https://pubs.usgs.gov/of/1997/0033/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1997/0033/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 36 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 114853,
+  "label": "USGS Open-File Report 96-547, Geologic map of the Hellertown quadrangle, Northampton, Bucks, and Lehigh Counti (1996)",
+  "url": "https://pubs.usgs.gov/of/1996/0547/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1996/0547/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 31 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 114854,
+  "label": "USGS Open-File Report 96-700, Geologic map of the Catasauqua quadrangle, Northampton and Lehigh Counties, Penn (1996)",
+  "url": "https://pubs.usgs.gov/of/1996/0700/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1996/0700/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 22228,
+  "label": "USGS Bulletin 1994, Geology of the New Tripoli quadrangle, Lehigh, Berks, Schuylkill, and Carbon Cou (1993)",
+  "url": "https://pubs.usgs.gov/bul/1994/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1994/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 54 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 75636,
+  "label": "USGS OF-82-493, The geology of the Kutztown and Hamburg 7 1/2-minute quadrangles, eastern Pennsy (1982)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1982/0493/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1982/0493/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1982/0493/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 10 x 9 in; plate-2.pdf 12 x 8 in; plate-3.pdf 9 x 11 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 74869,
+  "label": "USGS OF-78-392, Preliminary geologic map and sections of the Kunkletown 7 1/2-minute quadrangle, (1978)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1978/0392/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1978/0392/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1978/0392/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 20 x 29 in; plate-2.pdf 19 x 30 in; plate-3.pdf 18 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 1256,
+  "label": "USGS I-514-A, Engineering geology of the Northeast Corridor, Washington D.C. to Boston, Massac (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/0514a/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/0514a/plate-2.pdf",
+   "https://pubs.usgs.gov/imap/0514a/plate-3.pdf",
+   "https://pubs.usgs.gov/imap/0514a/plate-4.pdf",
+   "https://pubs.usgs.gov/imap/0514a/plate-5.pdf",
+   "https://pubs.usgs.gov/imap/0514a/plate-6.pdf",
+   "https://pubs.usgs.gov/imap/0514a/plate-7.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 28 x 34 in; plate-2.pdf 28 x 34 in; plate-3.pdf 28 x 34 in; plate-4.pdf 28 x 34 in; plate-5.pdf 28 x 34 in; plate-6.pdf 38 x 46 in; plate-7.pdf 26 x 25 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 1257,
+  "label": "USGS I-514-B, Engineering geology of the Northeast Corridor, Washington D.C. to Boston, Massac (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/0514b/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/0514b/plate-2.pdf",
+   "https://pubs.usgs.gov/imap/0514b/plate-3.pdf",
+   "https://pubs.usgs.gov/imap/0514b/plate-4.pdf",
+   "https://pubs.usgs.gov/imap/0514b/plate-5.pdf",
+   "https://pubs.usgs.gov/imap/0514b/plate-6.pdf",
+   "https://pubs.usgs.gov/imap/0514b/plate-7.pdf",
+   "https://pubs.usgs.gov/imap/0514b/plate-8.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 32 x 36 in; plate-2.pdf 32 x 36 in; plate-3.pdf 32 x 36 in; plate-4.pdf 29 x 37 in; plate-5.pdf 29 x 33 in; plate-6.pdf 44 x 37 in; plate-7.pdf 38 x 46 in; plate-8.pdf 26 x 25 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 21006,
+  "label": "USGS Bulletin 1213, Geology of the Ransom quadrangle, Lackawanna, Luzerne, and Wyoming Counties, Pen (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1213/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1213/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1213/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1213/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 30 x 32 in; plate-2.pdf 24 x 37 in; plate-3.pdf 18 x 26 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20888,
+  "label": "USGS Bulletin 1143-B, Coal resources of Lawrence County, Pennsylvania (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1143b/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1143b/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1143b/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1143b/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1143b/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1143b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 26 x 22 in; plate-2.pdf 10 x 17 in; plate-3.pdf 31 x 16 in; plate-4.pdf 13 x 16 in; plate-5.pdf 33 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20940,
+  "label": "USGS Bulletin 1173, Bedrock geology of the Evitts Creek and Pattersons Creek quadrangles, Maryland,  (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1173/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1173/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1173/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1173/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1173/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 25 x 35 in; plate-2.pdf 25 x 31 in; plate-3.pdf 16 x 32 in; plate-4.pdf 12 x 17 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20859,
+  "label": "USGS Bulletin 1138, Geology and uranium occurrences of the northern half of the Lehighton, Pennsylva (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1138/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1138/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1138/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 23 x 17 in; plate-2.pdf 32 x 34 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4377,
+  "label": "USGS PP 379, Surficial geology and soils of the Elmira-Williamsport region, New York and Penn (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0379/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0379/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0379/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0379/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0379/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0379/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0379/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 30 x 28 in; plate-2.pdf 23 x 17 in; plate-3.pdf 42 x 24 in; plate-4.pdf 26 x 19 in; plate-5.pdf 19 x 16 in; plate-6.pdf 16 x 16 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 19600,
+  "label": "USGS C-43, Geology of the northern half of the Minersville quadrangle and part of the north (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/043/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/043/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/043/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 58 x 40 in; plate-2.pdf 57 x 40 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 4262,
+  "label": "USGS PP 288, Surficial geology and geomorphology of Potter County, Pennsylvania (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0288/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0288/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0288/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0288/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0288/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0288/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0288/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0288/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0288/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 15 x 15 in; plate-2.pdf 11 x 18 in; plate-3.pdf 18 x 12 in; plate-4.pdf 28 x 21 in; plate-5.pdf 15 x 16 in; plate-6.pdf 14 x 7 in; plate-7.pdf 18 x 11 in; plate-8.pdf 11 x 12 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 19565,
+  "label": "USGS C-12, Geology of anthracite in the southeastern part of the Mount Carmel quadrangle, P (1953)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/012/plate-2.pdf",
+   "https://pubs.usgs.gov/coal/012/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-2.pdf 43 x 38 in; plate-3.pdf 43 x 38 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 19563,
+  "label": "USGS C-10, Geology of anthracite in the east-central part of the Mount Carmel quadrangle, P (1951)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/010/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/010/plate-2.pdf",
+   "https://pubs.usgs.gov/coal/010/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 45 x 40 in; plate-2.pdf 45 x 39 in; plate-3.pdf 44 x 39 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 2433,
+  "label": "USGS Folio 227, Hollidaysburg-Huntingdon folio, Pennsylvania (1945)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/227/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/227/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/227/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/227/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/227/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 23 x 23 in; quad-1_structure.pdf 23 x 23 in; quad-2_area.pdf 23 x 23 in; quad-2_structure.pdf 23 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4196,
+  "label": "USGS PP 204, Geology of the Hanover-York district, Pennsylvania (1944)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0204/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0204/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0204/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 15 x 11 in; plate-2.pdf 32 x 29 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 21061,
+  "label": "USGS Bulletin 891, Geology and mineral resources of the Honeybrook and Phoenixville quadrangles, Pe (1938)",
+  "url": "https://pubs.usgs.gov/bul/0891/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/0891/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 30 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 21027,
+  "label": "USGS Bulletin 855, Geology and mineral resources of the Bellefonte quadrangle, Pennsylvania (1936)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0855/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0855/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0855/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 21 x 20 in; plate-2.pdf 24 x 8 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2430,
+  "label": "USGS Folio 224, Somerset-Windber folio, Pennsylvania (1934)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/224/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/224/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/224/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/224/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/224/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20506,
+  "label": "USGS Bulletin 840, Geology and mineral resources of the Middletown quadrangle, Pennsylvania (1933)",
+  "url": "https://pubs.usgs.gov/bul/0840/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/0840/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 23 x 26 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2429,
+  "label": "USGS Folio 223, Coatesville-West Chester folio, Pennsylvania-Delaware (1932)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/223/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/223/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/223/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/223/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/223/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2431,
+  "label": "USGS Folio 225, Fairfield-Gettysburg folio, Pennsylvania (1929)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/225/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/225/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/225/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/225/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/225/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2365,
+  "label": "USGS Folio 162, Philadelphia folio, Norristown, Germantown, Chester, and Philadelphia quadrangle (1909)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/162/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/162/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/162/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/162/quad-2_structure.pdf",
+   "https://pubs.usgs.gov/gf/162/quad-3_area.pdf",
+   "https://pubs.usgs.gov/gf/162/quad-4_area.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/162/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 19 x 22 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in; quad-3_area.pdf 20 x 23 in; quad-4_area.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2372,
+  "label": "USGS Folio 170, Mercersburg-Chambersburg folio, Pennsylvania (1909)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/170/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/170/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/170/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/170/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/170/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2335,
+  "label": "USGS Folio 133, Ebensburg folio, Pennsylvania (1905)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/133/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/133/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/133/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2310,
+  "label": "USGS Folio 110, Latrobe folio, Pennsylvania (1904)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/110/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/110/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/110/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2500,
+  "label": "USGS Folio 92, Gaines folio, Pennsylvania-New York (1903)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/092/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/092/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/092/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2501,
+  "label": "USGS Folio 93, Elkland-Tioga folio, Pennsylvania (1903)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/093/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/093/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/093/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/093/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/093/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 24 in; quad-2_area.pdf 20 x 24 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2502,
+  "label": "USGS Folio 94, Brownsville-Connellsville folio, Pennsylvania (1903)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/094/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/094/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/094/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/094/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/094/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2489,
+  "label": "USGS Folio 82, Masontown-Uniontown folio, Pennsylvania (1902)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/082/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/082/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/082/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/082/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/082/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Pennsylvania, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 103402,
+  "label": "USGS SIM-3345, Bedrock geologic map of the Worcester South quadrangle, Worcester County, Massac (2015)",
+  "url": "https://pubs.usgs.gov/sim/3345/sim3345.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (sim3345.pdf 62 x 37 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 98076,
+  "label": "USGS SIM-3200, Bedrock geologic map of the Nashua South quadrangle, Hillsborough County, New Ha (2013)",
+  "url": "https://pubs.usgs.gov/sim/3200/pdf/SIM_3200_map_sheet.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3200/pdf/SIM3200_pamphlet_low_rez.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (SIM_3200_map_sheet.pdf 30 x 37 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 96567,
+  "label": "USGS SIM-3171, Bedrock geologic map of the Grafton quadrangle, Worcester County, Massachusetts (2011)",
+  "url": "https://pubs.usgs.gov/sim/3171/pdf/SIM3171.PDF",
+  "text": [
+   "https://pubs.usgs.gov/sim/3171/pdf/SIM3171P.PDF"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM3171.PDF 46 x 32 in); left out as text: SIM3171P.PDF, 45 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 5490,
+  "label": "USGS MF-1923, Maps and seismic profiles showing geology of the inner continental shelf, Massac (1987)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/1923/plate-1.pdf",
+   "https://pubs.usgs.gov/mf/1923/plate-2.pdf",
+   "https://pubs.usgs.gov/mf/1923/plate-3.pdf",
+   "https://pubs.usgs.gov/mf/1923/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 55 x 42 in; plate-2.pdf 36 x 52 in; plate-3.pdf 35 x 52 in; plate-4.pdf 41 x 32 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 74847,
+  "label": "USGS OF-78-220, Preliminary bedrock, surficial, and structural data maps of the Southbridge quad (1978)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1978/0220/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1978/0220/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1978/0220/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1978/0220/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1978/0220/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 20 x 30 in; plate-2.pdf 19 x 28 in; plate-3.pdf 19 x 29 in; plate-4.pdf 21 x 10 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 74871,
+  "label": "USGS OF-78-484, Geologic map of the Fall River - New Bedford area, Massachusetts (1978)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1978/0484/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1978/0484/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1978/0484/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 18 x 26 in; plate-2.pdf 18 x 26 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 93250,
+  "label": "USGS OF-75-530, Preliminary bedrock geologic map of the East Brookfield quadrangle, Worcester Co (1975)",
+  "url": "https://pubs.usgs.gov/of/1975/0530/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1975/0530/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 21 x 5 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3638,
+  "label": "USGS MF-541-B, Map showing unconsolidated materials, Warren quadrangle, Massachusetts (1973)",
+  "url": "https://pubs.usgs.gov/mf/0541b/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 22 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5033,
+  "label": "USGS PP 757, Sedimentary framework of the western Gulf of Maine and the southeastern Massachu (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0757/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0757/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0757/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 42 x 28 in; plate-2.pdf 30 x 53 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 115983,
+  "label": "USGS Open-File Report 67-170, Geology of the Windsor quadrangle, Massachusetts (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1967/0170/plate-01.pdf",
+   "https://pubs.usgs.gov/of/1967/0170/plate-02.pdf",
+   "https://pubs.usgs.gov/of/1967/0170/plate-03.pdf",
+   "https://pubs.usgs.gov/of/1967/0170/plate-04.pdf",
+   "https://pubs.usgs.gov/of/1967/0170/plate-05.pdf",
+   "https://pubs.usgs.gov/of/1967/0170/plate-06.pdf",
+   "https://pubs.usgs.gov/of/1967/0170/plate-07.pdf",
+   "https://pubs.usgs.gov/of/1967/0170/plate-08.pdf",
+   "https://pubs.usgs.gov/of/1967/0170/plate-09.pdf",
+   "https://pubs.usgs.gov/of/1967/0170/plate-10.pdf",
+   "https://pubs.usgs.gov/of/1967/0170/plate-11.pdf",
+   "https://pubs.usgs.gov/of/1967/0170/plate-12.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1967/0170/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 12 PDFs as listed (plate-01.pdf 16 x 10 in; plate-02.pdf 12 x 10 in; plate-03.pdf 13 x 9 in; plate-04.pdf 19 x 10 in; plate-05.pdf 19 x 10 in; plate-06.pdf 19 x 9 in; plate-07.pdf 19 x 5 in; plate-08.pdf 20 x 27 in; plate-09.pdf 20 x 25 in; plate-10.pdf 20 x 27 in; plate-11.pdf 20 x 26 in; plate-12.pdf 37 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20924,
+  "label": "USGS Bulletin 1163-B, Geology of the Northwood quadrangle, Norfolk and Suffolk Counties, Massachusetts (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1163b/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1163b/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1163b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 26 x 32 in; plate-2.pdf 23 x 27 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20923,
+  "label": "USGS Bulletin 1163-A, Bedrock geology of the Salem quadrangle and vicinity, Massachusetts (1964)",
+  "url": "https://pubs.usgs.gov/bul/1163a/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1163a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 25 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24879,
+  "label": "USGS WSP 1669-Y, Ground-water resources of the Lowell area, Massachusetts (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1669y/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1669y/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1669y/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1669y/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 16 x 13 in; plate-2.pdf 23 x 45 in; plate-3.pdf 14 x 27 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 20691,
+  "label": "USGS Bulletin 1061-F, Glacial geology of the Mystic Lakes - Fresh Pond area, Massachusetts (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1061f/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/1061f/plate-15.pdf",
+   "https://pubs.usgs.gov/bul/1061f/plate-16.pdf",
+   "https://pubs.usgs.gov/bul/1061f/plate-17.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1061f/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 4 PDFs as listed (plate-14.pdf 18 x 29 in; plate-15.pdf 17 x 18 in; plate-16.pdf 13 x 10 in; plate-17.pdf 22 x 11 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 42921,
+  "label": "USGS OF-74-92, Preliminary geologic map of the Becket quadrangle, Berkshire, Hampshire and the  (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1974/0092/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1974/0092/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1974/0092/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 24 x 33 in; plate-2.pdf 23 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20626,
+  "label": "USGS Bulletin 1038, Geology and mineral resources of the Hudson and Maynard quadrangles, Massachuset (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1038/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1038/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1038/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1038/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 31 x 25 in; plate-2.pdf 32 x 20 in; plate-3.pdf 28 x 30 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 20505,
+  "label": "USGS Bulletin 839, Geology of the Boston area, Massachusetts (1932)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0839/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0839/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0839/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 30 x 22 in; plate-2.pdf 30 x 20 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20300,
+  "label": "USGS Bulletin 704, Geology of the igneous rocks of Essex County Massachusetts (1921)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0704/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0704/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/0704/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0704/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 14 x 13 in; plate-2.pdf 23 x 15 in; plate-3.pdf 20 x 26 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 2456,
+  "label": "USGS Folio 50, Holyoke folio, Massachusetts-Connecticut (1898)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/050/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/050/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/050/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/050/quad-surficial.pdf",
+   "https://pubs.usgs.gov/gf/050/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/050/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Massachusetts, newest first (2026-12-24). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 18 x 22 in; quad-historical.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in; quad-surficial.pdf 18 x 22 in; quad-topography.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 87601,
+  "label": "USGS SIM-3052, Bedrock geologic map of the Old Lyme quadrangle, New London and Middlesex Counti (2009)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3052/pdf/SIM30521.pdf",
+   "https://pubs.usgs.gov/sim/3052/pdf/SIM30522.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/3052/pdf/SIM3052P.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (SIM30521.pdf 46 x 28 in; SIM30522.pdf 38 x 29 in); left out as text: SIM3052P.pdf, 29 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 74151,
+  "label": "USGS SIM-2784, Quaternary geologic map of Connecticut and Long Island Sound Basin (2005)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/2005/2784/ConnSheet1.pdf",
+   "https://pubs.usgs.gov/sim/2005/2784/ConnSheet2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/2005/2784/SIM2784_webpamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (ConnSheet1.pdf 66 x 46 in; ConnSheet2.pdf 56 x 40 in); left out as text: SIM2784_webpamphlet.pdf, 76 page(s) of 8 x 11 in. 1:125,000."
+ },
+ {
+  "ngmdb_id": 21805,
+  "label": "USGS Bulletin 1573, Bedrock geology of the Bristol quadrangle, Hartford, Litchfield, and New Haven C (1989)",
+  "url": "https://pubs.usgs.gov/bul/1573/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1573/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 9292,
+  "label": "USGS I-1524, Bedrock geologic map of the Old Mystic and part of the Mystic quadrangles, Conne (1985)",
+  "url": "https://pubs.usgs.gov/imap/1524/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/1524/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 58 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 74748,
+  "label": "USGS OF-75-172, Surficial geologic map of the Southbury quadrangle, Connecticut (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1975/0172/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1975/0172/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1975/0172/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 22 x 30 in; plate-2.pdf 18 x 60 in; plate-3.pdf 22 x 15 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3664,
+  "label": "USGS MF-560-A, Map showing unconsolidated materials, Branford quadrangle, Connecticut (1974)",
+  "url": "https://pubs.usgs.gov/mf/0560a/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 23 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2883,
+  "label": "USGS MF-451-B, Map showing unconsolidated materials, Broad Brook quadrangle, Connecticut (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/0451b/plate-1.pdf",
+   "https://pubs.usgs.gov/mf/0451b/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 23 x 31 in; plate-2.pdf 36 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3598,
+  "label": "USGS MF-509-A, Map showing unconsolidated materials, Springfield South quadrangle, Massachusett (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/0509a/plate-1.pdf",
+   "https://pubs.usgs.gov/mf/0509a/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 22 x 29 in; plate-2.pdf 23 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3600,
+  "label": "USGS MF-510-A, Map showing unconsolidated materials, Moodus quadrangle, Connecticut (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/0510a/plate-1.pdf",
+   "https://pubs.usgs.gov/mf/0510a/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 23 x 30 in; plate-2.pdf 22 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3604,
+  "label": "USGS MF-512-A, Map showing unconsolidated materials, Tariffville quadrangle, Connecticut-Massac (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/0512a/plate-1.pdf",
+   "https://pubs.usgs.gov/mf/0512a/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 22 x 29 in; plate-2.pdf 22 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3617,
+  "label": "USGS MF-523-A, Map showing unconsolidated materials, New Britain quadrangle, Connecticut (1973)",
+  "url": "https://pubs.usgs.gov/mf/0487f/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3620,
+  "label": "USGS MF-524-A, Map showing unconsolidated materials, Deep River quadrangle, Connecticut (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/0524a/plate-1.pdf",
+   "https://pubs.usgs.gov/mf/0524a/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 22 x 31 in; plate-2.pdf 22 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3640,
+  "label": "USGS MF-542-A, Map showing unconsolidated materials, New Hartford quadrangle, Connecticut (1973)",
+  "url": "https://pubs.usgs.gov/mf/0542a/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 22 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 9580,
+  "label": "USGS I-784-A, Unconsolidated materials, Hartford North quadrangle, Connecticut (1972)",
+  "url": "https://pubs.usgs.gov/imap/0784a/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/0784a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20853,
+  "label": "USGS Bulletin 1133-G, Geology and hydrology of the Hartford Research Center, CANEL site, Middletown, C (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1133g/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1133g/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1133g/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 29 x 43 in; plate-2.pdf 28 x 35 in). 1:4,800."
+ },
+ {
+  "ngmdb_id": 20917,
+  "label": "USGS Bulletin 1161-I, Petrochemistry and bedrock geology of the Fitchville quadrangle, Connecticut (1964)",
+  "url": "https://pubs.usgs.gov/bul/1161i/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1161i/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24764,
+  "label": "USGS WSP 1578, Geology and ground-water resources of the Bristol - Plainville - Southington are (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1578/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1578/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1578/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1578/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 31 x 37 in; plate-2.pdf 27 x 37 in; plate-3.pdf 30 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24852,
+  "label": "USGS WSP 1661, Geology and ground water in the Farmington - Granby area, Connecticut (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1661/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1661/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1661/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1661/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Connecticut, newest first (2026-12-24). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 28 x 56 in; plate-2.pdf 14 x 14 in; plate-3.pdf 28 x 56 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 100752,
+  "label": "USGS SIM-3295, Bedrock geologic map of the Uxbridge quadrangle, Worcester County, Massachusetts (2014)",
+  "url": "https://pubs.usgs.gov/sim/3295/pdf/sim3295_uxbridge-geolmap.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3295/pdf/sim3295_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Rhode Island, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (sim3295_uxbridge-geolmap.pdf 54 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 68293,
+  "label": "USGS OF-75-562, Preliminary bedrock geologic map of the Newport and Prudence quadrangles and par (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1975/0562/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1975/0562/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1975/0562/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1975/0562/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Rhode Island, newest first (2026-12-24). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 23 x 33 in; plate-2.pdf 24 x 29 in; plate-3.pdf 24 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20908,
+  "label": "USGS Bulletin 1158-C, Bedrock geology of the Wickford quadrangle, Rhode Island (1964)",
+  "url": "https://pubs.usgs.gov/bul/1158c/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1158c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Rhode Island, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 23 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20909,
+  "label": "USGS Bulletin 1158-D, Bedrock geology of the Tiverton quadrangle, Rhode Island - Massachusetts (1964)",
+  "url": "https://pubs.usgs.gov/bul/1158d/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1158d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Rhode Island, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 26 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20910,
+  "label": "USGS Bulletin 1158-E, Bedrock geology of the Kingston quadrangle, Rhode Island (1964)",
+  "url": "https://pubs.usgs.gov/bul/1158e/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1158e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Rhode Island, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20907,
+  "label": "USGS Bulletin 1158-B, Bedrock geology of the Crompton quadrangle, Rhode Island (1963)",
+  "url": "https://pubs.usgs.gov/bul/1158b/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1158b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Rhode Island, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 31 in). 1:24,000."
  }
 ]

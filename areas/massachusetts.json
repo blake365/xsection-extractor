@@ -1,0 +1,12 @@
+{
+  "slug": "massachusetts",
+  "name": "Massachusetts, the whole state",
+  "state": "MA",
+  "bbox": [
+    -73.375,
+    41.1667,
+    -69.75,
+    44.0
+  ],
+  "notes": "Every map the census files under Massachusetts with a cross section (84 on 2026-12-24), put into the pipeline's database by `tools/state.py area MA` from census.db. Not a held-out set: maps are added in the order of census/MA.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}

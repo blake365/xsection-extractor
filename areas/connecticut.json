@@ -1,0 +1,12 @@
+{
+  "slug": "connecticut",
+  "name": "Connecticut, the whole state",
+  "state": "CT",
+  "bbox": [
+    -73.75,
+    40.8525,
+    -70.9122,
+    45.3478
+  ],
+  "notes": "Every map the census files under Connecticut with a cross section (123 on 2026-12-24), put into the pipeline's database by `tools/state.py area CT` from census.db. Not a held-out set: maps are added in the order of census/CT.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}

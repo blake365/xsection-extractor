@@ -1,0 +1,12 @@
+{
+  "slug": "pennsylvania",
+  "name": "Pennsylvania, the whole state",
+  "state": "PA",
+  "bbox": [
+    -80.52,
+    38.6667,
+    -70.8333,
+    42.6667
+  ],
+  "notes": "Every map the census files under Pennsylvania with a cross section (226 on 2026-12-24), put into the pipeline's database by `tools/state.py area PA` from census.db. Not a held-out set: maps are added in the order of census/PA.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}
