@@ -451,6 +451,15 @@ def symbol_of(text: str | None, legend: list[dict]) -> str | None:
     if NO_UNIT.search(text):
         return None
     known = {e["symbol"] for e in legend if e.get("symbol")}
+    if text in known:
+        return text
+    # the Pennsylvanian glyph and the Permian and Pennsylvanian pair come out many ways, in legends too: lPee, IPee, a double-struck P,
+    # PlPee for one unit (OF-98-03's Eagle Valley Evaporite)
+    text = _glyphs(text)
+    for form in (_glyphs, lambda s: PERMO_PENN.sub("P", _glyphs(s))):
+        hits = [k for k in known if form(k) == form(text)]
+        if len(hits) == 1:
+            return hits[0]
     sym = read_symbol(text, known) or typed_symbol(text, known)
     if sym in known and _precambrian(sym) == _precambrian(text):       # pꞒc is not the legend's Ꞓc (PP 587 D)
         return sym
@@ -460,6 +469,20 @@ def symbol_of(text: str | None, legend: list[dict]) -> str | None:
         return named.pop()
     # one letter is a symbol where the model reads it as one (Bulletin 1277 A's s); other readers take a hatch mark for one
     return unit_shaped(text) or (text if ONE_LETTER.fullmatch(text) else None)
+
+
+PERMO_PENN = re.compile(r"P*IP|PP")
+
+
+def _glyphs(symbol: str) -> str:
+    s = symbol.strip().replace("\u2119", "IP").replace("\u2c63", "IP").replace("\u20ac", "\ua792").replace("\u0404", "\ua792")
+    s = re.sub(r"Tr(?=[A-Z])", "TR", re.sub(r"[l1|](?=P)", "I", s))         # TrPs is TRPs
+    return re.sub(r"^pC(?=[a-z]|$)", "p\ua792", s)                          # pCsm is p\ua792sm
+
+
+def in_words(text: str | None) -> bool:
+    """Whether a unit the model names has a name and not a symbol: words, not letters that say an age."""
+    return bool(text) and bool(re.search(r"[A-Za-z]{2,}\s+[A-Za-z]{2,}|[a-z]{5}", text)) and not NO_UNIT.search(text)
 
 
 ONE_LETTER = re.compile(r"[A-Za-z]")

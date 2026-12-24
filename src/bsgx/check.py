@@ -2257,7 +2257,7 @@ def _traced_names(regs: list[dict], units: list[dict], labelled: list, legend: l
     for text in dict.fromkeys(u["unit"] for u in units if u["unit"]):
         sym = bodies.symbol_of(text, legend)
         how = None
-        if sym is None and re.search(r"[A-Za-z]{4}", text) and not bodies.NO_UNIT.search(text):
+        if sym is None and bodies.in_words(text):
             e = unit_in_words(text, None, legend, vision_mod.READER)
             if not any(e is x for x in legend):
                 legend.append(e)
@@ -2354,7 +2354,7 @@ def _names_seen(pl: "Plate", sec: dict, fills: list, attribution: list, own: lis
                 drop.add(i)
                 continue
             sym, how = bodies.symbol_of(r["unit"], own), None
-            if sym is None and r["unit"] and re.search(r"[A-Za-z]{4}", r["unit"]) and not bodies.NO_UNIT.search(r["unit"]):
+            if sym is None and bodies.in_words(r["unit"]):
                 e = unit_in_words(r["unit"], None, [*own, *legend], vision_mod.READER)
                 if not any(e is x for x in [*own, *legend]):
                     legend.append(e)
