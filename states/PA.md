@@ -90,7 +90,8 @@ about $65 at the API's price (the readings each map's `caches.json` lists).
   Each plate is read turned both ways, but by its own words alone; the vision
   model is asked where the drawings are only on the plate as printed. These are
   lettered by hand, or on dark scans, and OCR reads no scale.
-- **Folio strips not found**: 13 on seven sheets of five folios, in plain sight.
+- **Folio strips not found**: 13 on seven sheets of five folios, in plain sight. Two
+  causes, in `NO_LINES.md` ("Sections that were never read").
 - **A ruled height line taken for the ground** (C-10 B, C, D; C-12 B, D).
 - **A plate placed at the wrong scale by its printed coordinates** (PP 204).
 - **Strips with the right shape at the wrong height** (Folio 225 S5, S10, S12).

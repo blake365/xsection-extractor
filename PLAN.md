@@ -3484,6 +3484,9 @@ at 50ba04e, nothing changed. Only USGS maps with a listed plate; the state surve
 - Checked in a copy: the core set and the 15 maps the SURFACE rule was used on, 85 maps with those two, no section of the core set changed. Then those
   maps, the two new ones with a line so lettered (SIM-3052, SIM-3171) and the two that had stopped, 19 in all, were checked for real. The same sections
   changed, none for the worse. The database has 2,796 records on 755 maps: 576 pass, 1,127 are reviews, 460 fail, 633 have no line. No check is unfinished.
-- **Found, not built**: why folio strips are missed. `folio.find_strips` takes the color of the paper from the brightest 8% of the map's face, which on a pale map
-  with one or two strips is map. From the brightest 3%, Folio 110 gives its strip of 14 in and Folio 112 two of 4 in.
+- **Found, not built**: why folio strips are missed, on all seven sheets. On Folios 92 and 110 (and 112) `folio.find_strips` takes the paper's color from the map: the
+  brightest 8% of the face, where 3% finds them. On 93, 94 and 162, folios of several quadrangles, it looks over the whole map's bounds, off the side of the
+  sheet; held to the sheet's own quadrangle they are found.
+- **Written down**: the four states' 55 fails and 61 missing lines by cause, in `FAILED_SECTIONS.md` and `NO_LINES.md`, and there a new part for sections
+  that were never read, which no count shows.
 - **Next**: what the four states showed as missed, before the release: folio strips, then sections printed sideways.

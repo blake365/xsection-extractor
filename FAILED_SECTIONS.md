@@ -30,7 +30,25 @@ Every map was checked again that night on the fixes of 2026-12-22 and 12-23: 2,5
 | **All** | **648** | **59** | **173** | **335** | **54** | **27** |
 
 The other 73 fails: 25 had no line on 2026-12-22 (`NO_LINES.md`), and 48, on 32 maps, are not sorted by cause yet: 18 failed before on
-maps added after the look, 17 are sections found since, and 13 were reviews or a pass. Everything after this is as it was on 2026-12-22.
+maps added after the look, 17 are sections found since, and 13 were reviews or a pass.
+
+Later that day three of the 408 stopped failing (the line lettered SURFACE, `check._nearer_surface`), and four states were added (`states/PA.md`, `MA.md`,
+`CT.md`, `RI.md`): 460 of 2,796 records fail. The four states' 55, by one look at each and not in `sources/fails.json`:
+
+| What makes them fail | Sections | Where |
+|---|---|---|
+| Sections up to 150 km long at 1:250,000: surfaces read as steps or off the drawing, lines wrong, L's pieces each taken for the whole | 13 | I-514-A, I-514-B |
+| A ruled height line taken for the ground; on C-10 B and C the ground drawn lies on 3DEP's to within a few feet | 5 | C-10 B, C, D; C-12 B, D |
+| Surface read from what is lettered or drawn above the ground, a border, or the foot of the drawing | 7 | I-1524 A, B, D, E; OF 67-170 E; OF-74-92 A; OF-75-562 A |
+| Surface read as blocks, the steps as high as the relief | 5 | Bulletins 840 B, 1158-D A, B, 1158-E A, B |
+| Heights off by hundreds of feet or more; Folio 225 S5 and S10 have the ground's shape (r 0.98 and 0.99) | 5 | Folio 225 S5, S10, S12; Folio 223 S1; C-43 B |
+| The line is wrong | 5 | Bulletins 855 G, 1161-I A, B; WSP 1661 A; PP 204 A |
+| Not a section: an outcrop, pieces of a map | 4 | Bulletin 1994 A; OF-78-220 A, B; OF-75-562 C |
+| Drawn over the sea floor, which 3DEP doesn't have | 3 | Bulletin 1158-C A; MF-1923 A, B |
+| Two drawings read as one | 1 | C-43 G |
+| Not sorted | 7 | Folio 227 S1, S4, S5, S6; Folio 170 S1, S7; Bulletin 1061-F T |
+
+Missed sections, which leave no record, are in [NO_LINES.md](NO_LINES.md#sections-that-were-never-read). Everything after this is as it was on 2026-12-22.
 
 ## What makes them fail
 

@@ -27,7 +27,47 @@ below 460 still have none; `now` in `sources/no_lines.json` says where each one 
 | **All** | **616** | **48** | **83** | **25** | **460** |
 
 The other 112: 54 were fails on 2026-12-22, whose line the pipeline no longer takes without the ground's word (`FAILED_SECTIONS.md`), and 58, on
-18 maps, are not sorted yet. Everything after this is as it was on 2026-12-22.
+18 maps, are not sorted yet.
+
+**The four states added that day** (`states/PA.md`, `MA.md`, `CT.md`, `RI.md`) bring it to 633 of 2,796 records. Their 61, by one look at each map and
+not in `sources/no_lines.json`:
+
+| What stops them | Sections | Where |
+|---|---|---|
+| Small sections, 29 on one plate, their lines on maps at 1:250,000 | 25 | I-514-B |
+| Line not found, or not the one tried | 15 | WSP 1669-Y A to D; WSP 1578 B, D; PP 379 A, B; Bulletins 1138 B, 1158-B A, 1163-B C; SIM-2784 C; OF-78-484 A; OF-75-172 A (it bends); I-514-A L (cut over four plates) |
+| Drawn over the sea floor, which 3DEP doesn't have | 8 | MF-1923 |
+| No line printed: "across the southern part of map area" | 6 | MF-451-B, MF-509-A, MF-524-A, MF-542-A, MF-560-A, I-784-A |
+| Line's plate, at 1:62,500, put at 1:190,080 by the coordinates read on it | 5 | PP 204 B to F |
+| Drill logs, not a section; the file holds no map | 2 | Bulletin 1061-F A; OF-75-530 A |
+
+The six with no line printed run west to east (I-784-A letters its ends W and E) and look as wide as the map, so only the latitude is unknown: the ground
+might find it. Not tried.
+
+## Sections that were never read
+
+A map that gives no section leaves no record, so these are in no count above. 21 of the 76 maps of those four states gave none, and 13 of the 21 have
+some that could be placed, about 45 drawings (of the other eight, MF-541-B, MF-510-A and MF-512-A print sections with no line, and PP 757 the sea
+floor); Bulletin 1994 gave a record of something else and its four sections were missed too. None of this is fixed. Maps of other states have not been looked
+through for it since 2026-12-20 (item 7 in `PLAN.md`).
+
+| How they are printed | Sections | Maps | Why they are missed |
+|---|---|---|---|
+| Sideways, beside the map | 23 | OF-97-33, OF 96-547, OF 96-700, OF-82-493, OF-78-392, Bulletin 1994, Bulletin 704 plate 2 | Each plate is read turned both ways, but by OCR alone; the vision model is asked where the drawings are only on the plate as printed (`check._placements`). These are lettered by hand or on dark scans, and OCR finds no scale. I-1524's four, in type, were found. |
+| Folio strips laid over the map | 13 | Folios 92, 93, 94, 110, 162 | Two causes, below |
+| Colored, a quarter to a third of an inch high, under the map | 11 | Bulletins 839, 891 | Not boxed, even at twice the size. Not looked into. |
+| Lettered A-B under the map | 1 | Bulletin 704 plate 1 | Read as a pair, but no section made of it. Not looked into. |
+
+**The folio strips**, measured on all seven of their sheets on 2026-12-24 (the strips found, not yet laid on the ground):
+
+- *The paper's color is taken from the map* (Folios 92 and 110). `folio.find_strips` takes it from the brightest 8% of the map's face, and on a pale
+  map with one or two strips that is map. From the brightest 3% Folio 92 gives strips of 18.8 and 8.2 in and Folio 110 one of 13.6 in (with a
+  stray one of 2.1). Folio 112's second sheet, of an earlier state, gives two of 4 in the same way.
+- *The strips are looked for over the whole map's bounds* (Folios 93, 94 and 162). Where a folio has several quadrangles and a sheet is placed by its printed
+  coordinates, the face reaches half a degree, off the side of the sheet, and takes in its margin. Held to about the sheet's own quadrangle, Folio 93 gives one strip
+  and two, as drawn, Folio 94 one, and Folio 162's two sheets three and four (three are drawn on each).
+
+Everything after this is as it was on 2026-12-22.
 
 ## What stops them
 

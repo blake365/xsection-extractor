@@ -20,7 +20,7 @@ each map's `caches.json` lists).
 **Nine of the 18, and MF-541-B in Massachusetts, are one series, "unconsolidated
 materials". Eight of the nine print two sections "across the northern part"
 and "across the southern part of map area", with no letters and no line on the
-map**, only W and E at their ends. No reading of the plate can place them. Six of the ten records with no line
+map** (some have W and E at their ends). No reading of the plate can place them. Six of the ten records with no line
 are theirs.
 
 ## The maps, newest first
