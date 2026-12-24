@@ -48,8 +48,15 @@ might find it. Not tried.
 
 A map that gives no section leaves no record, so these are in no count above. 21 of the 76 maps of those four states gave none, and 13 of the 21 have
 some that could be placed, about 45 drawings (of the other eight, MF-541-B, MF-510-A and MF-512-A print sections with no line, and PP 757 the sea
-floor); Bulletin 1994 gave a record of something else and its four sections were missed too. None of this is fixed. Maps of other states have not been looked
-through for it since 2026-12-20 (item 7 in `PLAN.md`).
+floor); Bulletin 1994 gave a record of something else and its four sections were missed too. None of this is fixed.
+
+**33 maps of the states before them have sections that were missed as well** (every plate of the 79 that gave no record looked at, 2026-12-24; how many
+sections has not been counted): I-332, I-1819, I-2601; Folios 62, 83; PP 62, 78, 80, 376, 633, 655-D, 971, 1691; MF-2161; OF-75-152, OF-80-1174, OF-81-247, OF-88-646, OF-97-527,
+OF-97-783, OF-98-530, OF-2001-226; C-38; Bulletins 356, 732, 786-B, 798, 879, 988-G, 1021-E, 1021-L, 1142-E; WSP 1377. Most are the same kinds as below. Four are not
+settled: PP 177 and PP 508, whole reports in one file, and SIM-2835 and SIM-3053, whose sections may be stratigraphic diagrams.
+
+The other maps with no record have nothing to find, and with 26 whose records are all of that kind are set aside: `sources/set_aside.json` lists the 76, each with why.
+A recheck of every map leaves them out.
 
 | How they are printed | Sections | Maps | Why they are missed |
 |---|---|---|---|

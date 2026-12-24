@@ -84,6 +84,7 @@ uv run python tools/recheck.py --core [--ids 20846 4499]  # the core set (~5 min
 uv run python tools/recheck.py --core --saved # the same for a change to what is read in the sections, not where they lie
 uv run python tools/placed_test.py --core    # that a kept placement lists all it goes by: after a change to placed.py
 uv run python tools/recheck.py [--area moab] # every map with a sheet (~35 min at 160 maps): before a release is rebuilt
+uv run python tools/recheck.py --all         # and those set aside, which have nothing to find (sources/set_aside.json)
 uv run python tools/recheck.py --pick-core   # choose the core set again (sources/recheck_core.json): after a state is added
 uv run python tools/census.py crawl          # every map NGMDB lists and its sheet listing (hours; cached, resumes)
 uv run python tools/census.py files          # what the USGS Publications Warehouse lists for each USGS map (~1.5 h; cached, resumes)
@@ -319,6 +320,11 @@ numbers. Look at the plot.
   `sources/fails.json` (every fail on 2026-12-22: its cause, what is wrong
   with each part of its reading, its printed line's ends, and where the
   ground picks one place for it; `FAILED_SECTIONS.md`),
+  `sources/set_aside.json` (maps with nothing to find, each looked at and with
+  why: no plate in the file, no section drawn, none to the land, no line printed;
+  `tools/recheck.py` leaves them out of a run of every map or of an area, but not
+  with `--ids` or `--all`; take one off the list when something could be found
+  on it again),
   `sources/unavailable.json` (maps we looked for and found no usable open
   file of: the list to download by hand), `sources/recheck_core.json` (the
   core set for rechecks; `tools/recheck.py --pick-core` writes it),

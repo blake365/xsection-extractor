@@ -3490,3 +3490,18 @@ at 50ba04e, nothing changed. Only USGS maps with a listed plate; the state surve
 - **Written down**: the four states' 55 fails and 61 missing lines by cause, in `FAILED_SECTIONS.md` and `NO_LINES.md`, and there a new part for sections
   that were never read, which no count shows.
 - **Next**: what the four states showed as missed, before the release: folio strips, then sections printed sideways.
+
+### 2026-12-24 (later): what is left, what comes next, and 76 maps with nothing to find set aside
+
+Blake, on the whole picture: "yes 0.4.0 is the next goal but its not really a rush. naming units can be our next goal", and "can we cull "nothing to fix" maps so we
+don't continue to run them?"
+
+- **Where the 2,796 records stand**: 576 pass. 1,127 are reviews: 356 in the right place and held by their geology (215 of them only by how much of the
+  section is named), 362 with their geology right and their place not settled, 409 with neither. 1,093 fail or have no line, by main cause: the map placed wrong or not at all 346, the
+  line 243, the drawing misread 185, not sorted or mixed 123, nothing to fix 196.
+- **Order**: folio strips (two known causes); **the names**, first by sorting the 356 as the fails were sorted; a search of all passes and reviews for a place that
+  fits better (33 of 470 were in the wrong one on 12-22); then a full recheck and 0.4.0. Placing maps and the sections printed sideways after it.
+- **Set aside**: 76 maps, in `sources/set_aside.json` with why. 50 gave no record and have nothing for us (no plate in the file, no section drawn, diagrams, plans with no
+  coordinates); 26 have 55 records, all of that kind. `tools/recheck.py` leaves them out of a run of every map or of an area; `--ids` and `--all` check them, and a map with a
+  pass or a review is never left out. Their records stay. It saves 6% of a full run's work: the other 141 sections with nothing to fix are on maps that have others.
+- **The other 50 maps with no record stay in**: 46 have sections that were missed, 33 of them on maps of earlier states (`NO_LINES.md`), and four are not settled.

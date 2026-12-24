@@ -3,6 +3,7 @@
     uv run python tools/recheck.py --core          # the core set: after a change to the pipeline (minutes)
     uv run python tools/recheck.py --core --ids 20846 4499   # and the maps the change is aimed at
     uv run python tools/recheck.py                 # every map with a sheet fetched: before a release is rebuilt
+    uv run python tools/recheck.py --all           # and those set aside, which have nothing to find
     uv run python tools/recheck.py --area moab
     uv run python tools/recheck.py --ids 67308 10118 --workers 2
     uv run python tools/recheck.py --core --saved  # after a change to what is read in the sections, not to where they lie
@@ -19,6 +20,11 @@ quickest maps that have a pass or a review by it, and leaves out maps slower
 than CORE_SLOWEST seconds unless a way has no other. It is picked again when
 a state has been added, not before every run: a set that changes with the
 records can't show what a change did.
+
+Maps with nothing to find (`sources/set_aside.json`: no plate in the file, no
+section drawn, none with a line on the ground) are left out of a run of every
+map or of an area. `--ids` checks one all the same, and one with a pass or a
+review on record is never left out.
 
 Runs `bsgx check --id <id>` for each map in its own process, several at a
 time, then compares every section's record with what it was before: QA
@@ -75,6 +81,7 @@ from bsgx.config import CACHE_DIR  # noqa: E402
 
 FIELDS = ("status", "r", "rmse_ft", "offset_m", "polygons", "unit_area_pct", "units", "faults", "map_offset_m")
 CORE = Path(__file__).resolve().parents[1] / "sources" / "recheck_core.json"
+SET_ASIDE = CORE.with_name("set_aside.json")      # maps with nothing to find, and why
 CORE_EACH = 2          # maps wanted for each way of reading a plate
 CORE_SLOWEST = 150     # seconds; a slower map is taken only where a way has no other
 
@@ -248,6 +255,7 @@ def main() -> None:
     ap.add_argument("--core", action="store_true", help="the core set (sources/recheck_core.json), with --ids added to it")
     ap.add_argument("--saved", action="store_true",
                     help="start each map from its sections as last placed, where nothing that placed them has changed")
+    ap.add_argument("--all", action="store_true", help="also the maps set aside (sources/set_aside.json)")
     ap.add_argument("--pick-core", action="store_true", help="choose the core set again and stop")
     args = ap.parse_args()
 
@@ -267,6 +275,13 @@ def main() -> None:
         # every map with a sheet fetched, not only those with a section found:
         # a map on which nothing was found is the one a fix is most likely for
         ids = [r[0] for r in conn.execute("SELECT ngmdb_id FROM sheets UNION SELECT ngmdb_id FROM sections ORDER BY 1")]
+    if not (args.core or args.ids or args.all):
+        aside = {r["ngmdb_id"] for r in json.loads(SET_ASIDE.read_text())}
+        aside -= {r[0] for r in conn.execute("SELECT ngmdb_id FROM sections WHERE status IN ('qa_pass', 'qa_review')")}
+        left_out = [i for i in ids if i in aside]
+        ids = [i for i in ids if i not in aside]
+        if left_out:
+            print(f"{len(left_out)} map(s) with nothing to find left out (sources/set_aside.json; --all checks them too)")
     if not ids:
         raise SystemExit("no maps to check")
 
