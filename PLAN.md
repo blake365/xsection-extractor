@@ -3517,3 +3517,12 @@ Blake: "start with the sorting and classifying". No code and no record changed. 
 - **Found on the way**: 23 maps have a legend color that is NaN, which can stop color from naming anything.
 - **Proposed order**: NaN colors; the legend asked for what the drawing prints; labels printed and not used; leaders; reading to the drawing's foot; joining patches; then blank paper and contacts. And a check on names before a
   pass, its cost in passes measured first. For Blake to decide.
+
+### 2026-12-24 (evening): the vision model asked to name the polygons, 40 sections against names worked out by eye: right on 92% of the area, ours on 59%
+
+Blake: "lets run that test". No code and no record changed. `UNIT_NAMES.md`, "Asking the model", has the numbers and what they rest on.
+
+- **The question**: the drawing as printed, the same with our polygons outlined and numbered, the legend as we read it: which unit is each number? The model and settings are the pipeline's own.
+- **The answer**: right on 92% of the area against our 59%, wrong on 8% against 18%. Kept only where it is sure or agrees with us: right on 87%, wrong on 2%. No section worse. Asked twice, the same names.
+- **Not mended by it**: polygons that hold two units (10% of the area), blank paper, a legend that lacks a unit's name.
+- **Proposed**: make it the naming step, and hold a section where it contradicts a name. For Blake to decide.

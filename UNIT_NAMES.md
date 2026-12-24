@@ -11,6 +11,40 @@ and 60 passes picked at random, for whether their names are right. A dated look,
 3. **Passes too: 24 of the 60 have a wrong name on over 5% of their area, 18 on over 10%, 6 on over a quarter** (10% of the area on average). A pass says how much is named
    and that no color speaks against it, not that the names were checked. With 60 looked at, the true share over 5% is somewhere between 28 and 53%.
 
+## Asking the model: a test (2026-12-24)
+
+Blake: "lets run that test". The pipeline reads labels, finds which polygon each one belongs to, and carries names on by color. Instead, the vision model it already uses was shown each drawing with our polygons
+outlined and numbered, and asked what unit each number is.
+
+**Forty sections**, one to a map: 26 of the 356 reviews, spread over the causes below, and 14 of the 60 passes; 729 areas, each 0.4% of its section or more. The right names were worked out by eye before
+either way's names were looked at. Shares are of the area, each section counting the same.
+
+| | right (blank paper left unnamed too) | wrong | unnamed |
+| --- | ---: | ---: | ---: |
+| Our names now | 59% | 18% | 23% |
+| The model's | 92% | 8% | 0% |
+| The model's where it is sure (0.85), or ours say the same | 87% | 2% | 12% |
+
+- **No section came out worse**, 29 came out better. Resampling the forty, the model is right on 21 to 38 points more of the area.
+- **Its confidence can be used.** Where it says 0.95 or more (56% of the area) it was right every time; from 0.85, 95%; below that, about half.
+- **Where both give the same name (58% of the area) it is right 98% of the time.** Where they differ (13%), the model is right on 78% and we are on 1%.
+- **Every kind gains**: scans 60% to 88%, vector plates 76% to over 99%, folio strips 52% to 94%, the 14 passes 85% to 97%.
+- **Sections 75% named and with no wrong names on over 5%**: 10 of the 40 now, 31 with the third row's names.
+- It reads **units our legend lacks**: 9% of the area, on 12 sections, is named right with a symbol the legend doesn't have.
+- **Asked again** past the cache, 12 sections came back the same but for three areas; the one of any size was an answer it had put at 0.35.
+- **What it costs**: 4 pictures a section, 9 minutes for the forty. The 2,163 sections with a line would take about 8 hours, once; a polygon that changes shape asks its picture again.
+
+**Where it fails.** A polygon over a dozen units (OF-59-90 E, where one such is 77% of the section and no single name is right); a groundwater section whose units are not in the legend read for the map (PP 1424-A D); a unit named
+only in words beside one with a symbol and the same color (PP 465 G). It cannot mend polygons: 10% of the area is in ones that hold a second unit on a fifth or more. It says so for 59 of those 102, and for 57 that don't.
+
+**How far to trust it.** The sample leans to sections with trouble, so our 59% is not the share for the collection; the 14 passes were half chosen for having wrong names. The right names were worked out by helper agents
+with close-ups and the printed legends; 80 areas done again without looking agreed on 74, the other six small or half blank paper, and the largest disagreements were looked at one by one and stand. But the eye and the
+model tested are both Claude: a mistake both make would not show here. A few sections checked by a person would settle that.
+
+**Proposed**: make it the naming step. Take its name where it is sure or ours agree, leave the rest unnamed, and hold a section at review where it contradicts a name we are keeping. That is also the check on names
+before a pass asked about below, and takes the place of steps 2 to 4 there and part of 6. Still needed: NaN legend colors, a name from the printed legend for each symbol it adds, reading to the drawing's foot, blank paper and
+contacts. For Blake to decide; nothing is built.
+
 ## What stops the names
 
 | Cause | Sections | Maps | Main cause or another | Enough by itself |
