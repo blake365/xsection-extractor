@@ -2,13 +2,32 @@
 
 Why each section with no line on the ground has none. First written 2026-12-22,
 when 616 records on 199 maps had status `needs_trace` (states up to New York and
-Vermont's first map). It is a dated look, not a live count: `bsgx status` has the
-count now. `FAILED_SECTIONS.md` is the same for sections whose line does not fit
+Vermont's first map). It is a dated look, not a live count: the next part says
+where they stand since, and `bsgx status` has the count now. `FAILED_SECTIONS.md` is the same for sections whose line does not fit
 the ground.
 
 Every section is in `sources/no_lines.json`, with its class, the plate and ends
 of its line where they were seen, and a sentence of why. The table at the end
 of this file has a row for each map.
+
+## Where they stand on 2026-12-24
+
+Every map was checked again that night on the fixes of 2026-12-22 and 12-23. 572 of 2,570 records have no line. Of the 616 sections
+below 460 still have none; `now` in `sources/no_lines.json` says where each one is.
+
+| What stopped it on 2026-12-22 | Sections | Pass | Review | Fail | No line |
+|---|---|---|---|---|---|
+| `plate_unplaced` | 230 | 22 | 54 | 13 | 141 |
+| `other_scale` | 105 | 9 | 15 | 4 | 77 |
+| `not_a_section` | 93 | | | 1 | 92 |
+| `line_missed` | 77 | 4 | 7 | 1 | 65 |
+| `frame` | 38 | | 1 | 2 | 35 |
+| `turned_page` | 22 | 13 | 6 | 3 | |
+| `none_printed`, `index_only`, `sheets` | 51 | | | 1 | 50 |
+| **All** | **616** | **48** | **83** | **25** | **460** |
+
+The other 112: 54 were fails on 2026-12-22, whose line the pipeline no longer takes without the ground's word (`FAILED_SECTIONS.md`), and 58, on
+18 maps, are not sorted yet. Everything after this is as it was on 2026-12-22.
 
 ## What stops them
 

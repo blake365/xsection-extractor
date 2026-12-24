@@ -3415,3 +3415,30 @@ and then "go ahead" to widen the rule in time for the evening's recheck.
   unit with its label over it; and Bulletin 1063-L A's "older formations", since only the singular counted as a name in words.
 - **Left**: sheet with labels well down in it that belong to thin beds beside it (Bulletin 1111-F D), sheet run together with a pale unit
   (Bulletin 944-C D), and Bulletin 877 D, a fail, whose Tg is mostly sheet.
+
+### 2026-12-24 (1 AM): every map checked again, on the fixes of 12-22 and 12-23: 316 passes to 553
+
+On the Mac, 779 maps in 4.5 hours, none unfinished, no question to a model left without an answer. The code is 6a97536. All records now stand
+on USGS's elevation files.
+
+| | Pass | Review | Fail | No line | Records |
+|---|---|---|---|---|---|
+| Before | 316 | 882 | 688 | 652 | 2,538 |
+| Now | 553 | 1,037 | 408 | 572 | 2,570 |
+
+- **Up**: 275 sections became passes (163 reviews, 60 fails, 49 with no line, 3 new). 297 maps have a pass, 199 before.
+- **Down from a pass**: 38, each looked at. 37 are reviews. 35 of those still pass on their placement, and their geology's grade fell:
+  mostly blank sheet or an undivided drawing that had been named whole. Right names were lost on three: PP 297-F D ("am" for "bs"), a sheet of PP 388-B (Tc)
+  and Bulletin 793 C (Mancos Shale cut in slivers); four are not settled (PP 594-M D, PP 1024 D, Bulletin 1205 D, WSP 943 C). C-144 A is at the limit of r, and
+  Folio GF-45 S4 fits better than it did, but 380 m along.
+- **One pass became a fail, by a fault of ours**: SIM-3491 B, r 1.000 to -0.361. The rule for a line lettered SURFACE is used before the
+  ground is asked, and followed a contact 2 in below a surface that had been read right. C-27 A and C-41 A fell by it too (r 0.972 and 0.922). It raised 24 of the
+  39 sections it was used on, on 15 maps. **To fix**: keep whichever of the two lies nearer the ground.
+- **Other placements lost**: PP 663-B D (its sheet laid at 1:250,000 from four labels), Bulletin 1122-B A (labels read 28 km off), I-2670 P (no line found now),
+  GQ-1775 A (r 0.98, along the map's own edge, turned down), and the second scan of OF-90-312 (at 1:10,000; the first still gives its four sections).
+- **Against the 844 printed lines** (`tools/known_lines.py`): 140 sections are on their line that weren't, 6 are off it that were on. Six passes lie on another:
+  Folio GF-218 S1, PP 748 F, Bulletin 1010 I, and I-2670 A, B and C, whose letters are read otherwise now than in the list.
+- `FAILED_SECTIONS.md` and `NO_LINES.md` say where each cause stands now, and `now` in their lists where each section does. 48 fails and 58 sections with no
+  line are not sorted yet.
+- **Next**: Pennsylvania, Massachusetts, Connecticut and Rhode Island (77 USGS maps; Blake, 12-23), run whole before anything is fixed; then the
+  SURFACE rule, the maps it touches checked again, and the release.

@@ -3,7 +3,7 @@
 Why each section that fails QA fails. Looked at one by one on 2026-12-22, when 648
 of 2,433 records failed, on 284 maps (states up to New York and part of Vermont;
 310 passed, 859 were in review, 616 had no line: [NO_LINES.md](NO_LINES.md)). It is
-a dated look, not a live count: `bsgx status` has the count now. All 648 fail on their
+a dated look, not a live count: the next part says where they stand since, and `bsgx status` has the count now. All 648 fail on their
 placement; none on its geology alone, which only holds a pass back to a review.
 
 Every section is in `sources/fails.json`, with its cause, what is wrong with each part
@@ -11,6 +11,26 @@ of its reading, the true ends of its line where they were seen, and a sentence o
 of why. The table at the end of this file has a row for each map. Diagnoses made before
 this look are in
 [docs/history/FAILED_SECTIONS_EARLIER.md](docs/history/FAILED_SECTIONS_EARLIER.md).
+
+## Where they stand on 2026-12-24
+
+Every map was checked again that night on the fixes of 2026-12-22 and 12-23: 2,570 records on 779 maps, 553 pass, 1,037 in review,
+408 fail, 572 with no line. Of the 648 sections below, 335 still fail. `now` in `sources/fails.json` says where each one is.
+
+| Cause, as sorted on 2026-12-22 | Sections | Pass | Review | Fail | No line | Dropped or read under another letter |
+|---|---|---|---|---|---|---|
+| `plate` | 198 | 27 | 66 | 100 | 3 | 2 |
+| `line` | 191 | 13 | 46 | 92 | 40 | |
+| `surface` | 126 | 13 | 39 | 58 | 5 | 11 |
+| `heights` | 45 | 2 | 16 | 25 | 2 | |
+| `frame` | 36 | 3 | | 30 | 2 | 1 |
+| `scale` | 3 | | | 1 | 2 | |
+| `not_a_section`, `generalized` | 23 | 1 | 1 | 8 | | 13 |
+| `rough`, `changed`, `flat` | 26 | | 5 | 21 | | |
+| **All** | **648** | **59** | **173** | **335** | **54** | **27** |
+
+The other 73 fails: 25 had no line on 2026-12-22 (`NO_LINES.md`), and 48, on 32 maps, are not sorted by cause yet: 18 failed before on
+maps added after the look, 17 are sections found since, and 13 were reviews or a pass. Everything after this is as it was on 2026-12-22.
 
 ## What makes them fail
 
