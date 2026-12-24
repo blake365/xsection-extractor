@@ -53,7 +53,14 @@ def _legend_lab(legend: list[dict]) -> tuple[list[str], np.ndarray]:
 def by_colour(polygons: list[dict], syms: list[str], lab: np.ndarray) -> dict:
     """Named polygons whose fill contradicts their name: within NEAR of another
     unit's legend color and FAR nearer to it than to their own. Shares are of
-    the area of named polygons whose unit has a legend color."""
+    the area of named polygons whose unit has a legend color.
+
+    A body traced under a symbol printed on it (`traced_label`) is listed where
+    its color speaks for another unit, and not counted against the section: of
+    forty sections with names known by eye, the name was right on 83% of the
+    area where the two differed. A box in a legend is a small sample of ink and
+    paper; a folio's boxes are patterned as its sections are. A name given by a body's look was right on
+    46%, and counts."""
     checked = against = 0.0
     found = []
     # A unit printed uncolored (Bulletin 1042-C's quartz veins), or whose
@@ -77,7 +84,7 @@ def by_colour(polygons: list[dict], syms: list[str], lab: np.ndarray) -> dict:
             continue
         other = int(np.argmin(dist))
         if dist[other] <= NEAR and own - dist[other] >= FAR:
-            against += area
+            against += area if p.get("symbol_how") != "traced_label" else 0.0
             found.append((area, {"polygon": k, "symbol": sym, "colour_says": syms[other],
                                  "to_own": round(own, 1), "to_other": round(float(dist[other]), 1)}))
     found.sort(key=lambda f: -f[0])

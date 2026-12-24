@@ -1058,14 +1058,44 @@ def assign_labels(regions: list[dict], labels: list[tuple[float, float, str]], d
 LABEL_DELTA_E = 20.0
 
 
-def strip_units(page: pymupdf.Page, s: dict, scale: int, length_m: float, known: set[str], canon) -> dict:
+def traced_strip(page: pymupdf.Page, s: dict, scale: int, length_m: float, legend: list[dict]) -> tuple[list[dict], list[dict]] | None:
+    """A strip's bodies of rock as a vision model traces them (bodies.trace):
+    regions as `strip_regions` has them, and for each the unit the model says
+    it is. None where it can't be asked."""
+    from . import bodies
+
+    if not bodies.available():
+        return None
+    mirror = is_mirrored(s["trace_pt"][0], s["trace_pt"][1], s["sealevel_pt"][0])
+    img = rectify(page, s, bodies.DPI, mirror=mirror)
+    h, w = img.shape[:2]
+    sea_row = _sea_row(s, h)
+    t = np.linspace(0, 1, w)
+    z_row = sea_row - np.interp(1 - t if mirror else t, s["profile_t"], s["profile_ft"]) * 12.0 / scale * bodies.DPI
+    rows = np.arange(h)[:, None]
+    body = (rows > z_row[None, :] + 1) & (rows < h - 2)
+    got = bodies.trace(img, body, legend)
+    if got is None:
+        return None
+    ft_per_px, m_per_px = scale / 12.0 / bodies.DPI, length_m / (w - 1)
+    regs = bodies.regions(img, body, got[0], lambda x, y: (((w - 1 - x) if mirror else x) * m_per_px, (sea_row - y) * ft_per_px),
+                          1.0 / (m_per_px * ft_per_px))
+    return (regs, [got[1][r["mask_id"] - 1] for r in regs]) if regs else None
+
+
+def strip_units(page: pymupdf.Page, s: dict, scale: int, length_m: float, known: set[str], canon,
+                legend: list[dict] | None = None) -> dict:
     """Regions of a folio strip and the unit each one is, from the strip's labels
     (read by a vision model; see vision.py) and, failing a label, a labeled
-    region of the same color."""
+    region of the same color. Where a vision model traced its bodies (`traced`:
+    what it says each is), the regions are those and the names are for
+    check._traced_names to give."""
     from . import vision
     from .regions import borrow_labels
 
-    regs, ctx = strip_regions(page, s, s["profile_t"], s["profile_ft"], scale, length_m)
+    traced = traced_strip(page, s, scale, length_m, legend or [])
+    regs, ctx = (traced[0], {"colour_under": None, "paper": None}) if traced else \
+        strip_regions(page, s, s["profile_t"], s["profile_ft"], scale, length_m)
     if not regs:
         return {"regions": [], "attribution": [], "labels": [], "label_reader": None}
     dpi = 300
@@ -1083,7 +1113,8 @@ def strip_units(page: pymupdf.Page, s: dict, scale: int, length_m: float, known:
         z = (_sea_row(s, h) - lb["y"]) / dpi * scale / 12.0
         labels.append((d, z, sym))
     out = assign_labels(regs, labels, drop_ft=0.3 * scale / 12.0, colour_under=ctx["colour_under"])
-    return {"regions": regs, "attribution": borrow_labels(regs, out),
+    return {"regions": regs, "attribution": [a or {"symbol": None, "how": "unmatched"} for a in out] if traced else borrow_labels(regs, out),
+            "traced": traced[1] if traced else None,
             "labels": [[round(d, 1), round(z, 1), sym] for d, z, sym in labels],
             "label_reader": f"vision:{vision.READER}" if read is not None else None,
             "paper_rgb": ctx["paper"]}

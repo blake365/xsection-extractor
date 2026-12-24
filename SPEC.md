@@ -654,6 +654,7 @@ released.
 | `vector fills` | Polygons taken from the PDF's own vector fills |
 | `pixel segmentation` | Polygons segmented from the image (scans, line drawings) |
 | `pattern segmentation` | Polygons from a black-and-white drawing whose units are told apart by fill patterns, segmented by the patterns' textures, not by the drawn lines; used where a decision model called the section patterned, and only to the depth its patterns reach |
+| `traced by a vision model` | A vision model shown the drawing (a scan, a line drawing or a folio strip) outlined its bodies of rock; the record's `section.bodies` says which model. Contacts follow the drawn ones to about 0.02 in of paper on most of their length. Where the model can't be asked, the section is read in one of the ways of this table |
 | `folio strip` | A Geologic Atlas folio structure section, read from the image: a strip lying along its line on the map, or a section ruled on a sheet of its own |
 
 `GeoreferenceMethod` (how the line was placed on the ground): `vector stroke`,
@@ -751,6 +752,7 @@ pass. A sheet laid by one section alone says nothing of that section, whose
 | `printed label` | A label from the PDF text layer lies in or on the polygon |
 | `printed label (OCR)` | Same, read by OCR; accepted only if it matches the legend |
 | `printed label (vision model)` | Same, read by a vision model |
+| `pattern or place in the drawing (vision model)` | No symbol is printed for the body; a vision model named it by the pattern and tint of one that has a symbol, or by its place among the layers. Taken only where the model is sure, or where the tint, measured, is also nearest that of rock with that symbol |
 | `name printed in words (vision model)` | The rock's name is printed in the polygon in words, with no symbol or beside one the legend lacks ("Jurassic rocks, undivided"), and a vision model read it. An uncolored area with several such names is divided between them by the lines drawn in it |
 | `adjacent color` | Borrowed from a labeled polygon of near-identical color |
 | `named by a reviewer` | A person looking at the printed drawing said which unit the polygon is (§10.5); `UnitAssignmentReader` is null |
@@ -783,6 +785,12 @@ legend lacks still claims its region, which is then left without a name and
 not given a neighbor's. Labels of a Quaternary deposit that all stand at or
 over the land surface name no region 0.2 in thick or more, unless it is in the
 deposit's own color: they are of a cover too thin to be a region.
+
+On vector plates a vision model is also shown the section with its polygons
+outlined and numbered, and asked which unit each is. Where it is sure and says
+another unit than the fill's color or a label did, its name is the polygon's
+(`printed label (vision model)`, or by pattern or place), and a polygon it is sure
+is no rock (white paper under the drawing) is left out.
 
 No polygon is named for a loose deposit of the Quaternary (a unit whose symbol
 says Q alone, or that is named as fill, and that is no lava) where a quarter

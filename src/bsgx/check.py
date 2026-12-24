@@ -42,7 +42,7 @@ from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_d
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import linefind  # noqa: E402
-from . import caches, classify, coords, geology, mapmatch, namecheck, placed, review, unitorder  # noqa: E402
+from . import bodies, caches, classify, coords, geology, mapmatch, namecheck, placed, review, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
                      close_letter_line, far_letter, letter_pairs, vision_trace, REREAD)
@@ -2014,7 +2014,10 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
             ([f"line of {len(fix['line_lonlat'])} points"] if fix.get("line_lonlat") else []) +
             ([f"heights ×{vs:g}, {shift:+.0f} ft"] if (vs, shift) != (1.0, 0.0) else []) +
             ([f"{len(fix['names'])} name(s)"] if fix.get("names") else [])) + ")")
-    su = strip_units(pl.page, s, m["scale"], length_m, known, canon)
+    su = strip_units(pl.page, s, m["scale"], length_m, known, canon, legend)
+    s.pop("bodies", None)
+    if su.get("traced"):
+        su["attribution"], legend = _traced_names(su["regions"], su["traced"], su["attribution"], legend, s, label, log)
     su["attribution"] = unitorder.dropped(su["attribution"], [r["geom"] for r in su["regions"]],
                                           {e["symbol"]: e for e in reversed(legend)}, 1, unitorder.LEAST_IN / 12 * m["scale"],
                                           lambda said: log(f"  {label}: {said}"))
@@ -2036,6 +2039,9 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
         s["profile_ft"] = (np.array(s["profile_ft"]) * vs + shift).tolist()
     fills = [(r["geom"], r["rgb"]) for r in su["regions"]]
     polygons = _polygon_records(fills, su["attribution"], lambda x, y: (np.asarray(x), np.asarray(y)))
+    if s.get("bodies"):
+        legend = _with_listed([pl], [(r["geom"], a and a["symbol"]) for r, a in zip(su["regions"], su["attribution"])], legend, [], _LISTED.setdefault(
+            (ngmdb_id, pl.sha, pl.number), {}), label, log)
     units_used = _units_used(su["attribution"], legend)
     map_match = mapmatch.strip(pl.page, s, read_ft, polygons, length_m, m["scale"])
     if map_match:
@@ -2175,6 +2181,37 @@ def _legend_record(*legends: list[dict]) -> list[dict]:
     return out
 
 
+POINT_OFF_IN = 0.25      # how far a traced bed may lie from where it is printed, and a reviewer's point in it still be its
+
+
+def _names_in_their_beds(geoms: list, attribution: list, names: list[dict], where) -> list[dict]:
+    """A reviewer's points, moved into the traced beds they are of. A
+    point names the polygon under it, and the reviewer set it on the drawing: where a thin
+    bed was traced a little off its place, the point falls in the thick one
+    beside it (Bulletin 1042-A B: Ppr and Pps went to the Dinwoody and the
+    Wells). Where the body under a point carries another unit's symbol, read off
+    the drawing, and one of the point's own unit lies close by, the
+    point is that one's, which has its name. On framed sections, whose points are in inches of the page."""
+    from .units import keyboard
+
+    if where is not None or not any((a or {}).get("how") == "traced_label" for a in attribution):
+        return names
+    out = []
+    for n in names:
+        pt = Point(*map(float, n["at"]))
+        under = [k for k, g in enumerate(geoms) if g.contains(pt)]
+        k = min(under, key=lambda k: geoms[k].area, default=None)
+        a = attribution[k] if k is not None else None
+        own = n.get("symbol") and [j for j, b in enumerate(attribution) if b and b.get("symbol") and
+                                   keyboard(b["symbol"]) == keyboard(n["symbol"]) and geoms[j].distance(pt) < POINT_OFF_IN * IN]
+        if a and a.get("how") == "traced_label" and own and k not in own:
+            j = min(own, key=lambda j: geoms[j].distance(pt))
+            at = geoms[j].representative_point()
+            n = n | {"at": [round(at.x, 1), round(at.y, 1)]}
+        out.append(n)
+    return out
+
+
 def _reviewer_names(log, label: str, names: list[dict], geoms: list, attribution: list, known: set[str],
                     where=None):
     """A reviewer's names put on the polygons (review.name_polygons): the
@@ -2193,6 +2230,7 @@ def _reviewer_names(log, label: str, names: list[dict], geoms: list, attribution
         log(f"  {label}: reviewer's symbols in the legend's spelling: "
             + ", ".join(f"{a} as {b}" for a, b in sorted(spelt.items())))
     given = [n | {"symbol": spelt[n["symbol"]]} if n.get("symbol") in spelt else n for n in names]
+    given = _names_in_their_beds(geoms, attribution, given, where)
     attribution, drop, missed = review.name_polygons(geoms, attribution, given, where)
     keep = [k for k in range(len(geoms)) if k not in set(drop)]
     log(f"  {label}: {len(names) - len(missed)} of {len(names)} reviewer's name(s) put on a polygon"
@@ -2200,6 +2238,147 @@ def _reviewer_names(log, label: str, names: list[dict], geoms: list, attribution
         + (f"; {len(missed)} fell in no polygon" if missed else ""))
     return [attribution[k] for k in keep], keep, {"points": names, "missed": missed} | (
         {"spelt": spelt} if spelt else {})
+
+
+LABEL_BESIDE_IN = 0.5       # how far from its bed a label printed in the next one may be
+
+
+def _traced_names(regs: list[dict], units: list[dict], labelled: list, legend: list[dict], sec: dict, letter: str, log,
+                  points: list | None = None) -> tuple[list, list[dict]]:
+    """The names of a section's traced bodies (bodies.py) and its legend with
+    the units it names in words added. A body takes the name the model gives
+    it where it is sure (`bodies.is_sure`) or its tint bears the name out
+    (`bodies.by_tint`), else the label our own reading puts well inside it (`labelled`), else none. `points` are the labels read on the
+    section (Point, symbol): those of other units inside a body are kept with it for the
+    geology's grade, as label_regions does."""
+    from .regions import _printed_inside
+
+    legend, given = list(legend), {}
+    for text in dict.fromkeys(u["unit"] for u in units if u["unit"]):
+        sym = bodies.symbol_of(text, legend)
+        how = None
+        if sym is None and re.search(r"[A-Za-z]{4}", text) and not bodies.NO_UNIT.search(text):
+            e = unit_in_words(text, None, legend, vision_mod.READER)
+            if not any(e is x for x in legend):
+                legend.append(e)
+            sym, how = e["symbol"], "printed_name"
+        given[text] = (sym, how)
+    borne_out = bodies.by_tint(regs, [given.get(u["unit"], (None, None))[0] for u in units], units)
+    out = []
+    for i, (u, own) in enumerate(zip(units, labelled)):
+        sym, how = given.get(u["unit"], (None, None))
+        if sym and (bodies.is_sure(u) or i in borne_out):
+            out.append({"symbol": sym, "how": how or ("traced_label" if u["how"] == "label" else "traced_look")})
+        elif own and own.get("symbol") and own.get("how") == "label" and own.get("inside"):
+            out.append({"symbol": own["symbol"], "how": "label", "inside": True})
+        else:
+            out.append({"symbol": None, "how": "unmatched"})
+    owners: dict[int, list] = {}
+    for pt, sym in points or []:
+        # a thin bed's label is printed beside it, in the thick one: the bed is traced, and the label is its own
+        if any(o["symbol"] == sym and r["geom"].distance(pt) < LABEL_BESIDE_IN * IN for r, o in zip(regs, out)):
+            here = min((i for i, r in enumerate(regs) if r["geom"].contains(pt)), key=lambda i: regs[i]["geom"].area, default=None)
+            if here is None or out[here]["symbol"] != sym:
+                continue
+        inside = [i for i, r in enumerate(regs) if r["geom"].contains(pt)]
+        if inside:
+            owners.setdefault(min(inside, key=lambda i: regs[i]["geom"].area), []).append((pt, sym))
+    for i, hits in owners.items():
+        others = _printed_inside([h for h in hits if h[1] != out[i]["symbol"]]) if out[i]["symbol"] else {}
+        if others:
+            out[i] |= {"other_labels": others, "own_labels": sum(_printed_inside([h for h in hits if h[1] == out[i]["symbol"]]).values())}
+    if any(a["how"] == "printed_name" for a in out):
+        sec["name_reader"] = f"vision:{vision_mod.READER}"
+    sec["bodies"] = {"reader": f"vision:{vision_mod.READER}", "traced": len(regs),
+                     "unsure": sum(1 for i, u in enumerate(units) if not bodies.is_sure(u) and i not in borne_out)}
+    log(f"  {letter}: {len(regs)} bodies traced by {vision_mod.READER}, {sum(1 for a in out if a['symbol'])} named")
+    used = {a["symbol"] for a in out}
+    return out, [e for e in legend if not (e.get("source") or "").endswith("named in words on the section") or e["symbol"] in used]
+
+
+_LISTED: dict = {}      # what a folio's structure sheet lists, by sheet: its strips are named one at a time
+LISTED_MIN = 0.02        # share of a section in symbols its legend lacks from which the plates' lists of units are asked
+
+
+def _with_listed(plates: list, polygons: list, legend: list[dict], own: list[dict], cache: dict, letter: str, log) -> list[dict]:
+    """The legend with the units a section's polygons are named for and it
+    lacks, where the map's plates list them (bodies.listed_units, read once a
+    map). `polygons` are (shape, symbol)."""
+    known = {e["symbol"] for e in [*legend, *own]}
+    lacking: dict[str, float] = {}
+    for g, sym in polygons:
+        if sym and sym not in known:
+            lacking[sym] = lacking.get(sym, 0.0) + g.area
+    if sum(lacking.values()) < LISTED_MIN * sum(g.area for g, _ in polygons):
+        return legend
+    if "listed" not in cache:
+        seen, pages = set(), []
+        for p in plates:
+            if not p.rotation and (p.sha, p.member, p.number) not in seen:
+                seen.add((p.sha, p.member, p.number))
+                pages.append(p.page)
+        cache["listed"] = bodies.listed_units(pages)
+        log(f"legend: {len(cache['listed'])} unit(s) on the plates' lists, read by {vision_mod.READER} for symbols the legend lacks")
+    listed = cache["listed"]
+    added = []
+    for sym in sorted(lacking):
+        s = bodies.symbol_of(sym, list(listed.values())) if listed else None
+        if s in listed:
+            added.append(listed[s] | {"symbol": sym, "source": listed[s]["source"] + "; asked for by a section's label"})
+    log(f"  {letter}: {len(lacking)} symbol(s) the legend lacks; {len(added)} on the plates' lists"
+        + (f" ({', '.join(e['symbol'] for e in added)})" if added else ""))
+    return legend + added
+
+
+def _names_seen(pl: "Plate", sec: dict, fills: list, attribution: list, own: list[dict], legend: list[dict], letter: str,
+                log) -> tuple[list, list, list[dict]]:
+    """A vector section's fills and names with a vision model's reading of them
+    (bodies.name_areas): where it is sure and says another unit, that is the
+    polygon's name; what it is sure is no rock (a white shape under the drawing)
+    is left out; and small polygons it was not asked about go with the large ones of
+    their own fill where those all changed alike."""
+    sec.pop("bodies", None)
+    seen = bodies.of_fills(pl.page, sec, [g for g, _ in fills], own)
+    if seen is None:
+        return fills, attribution, legend
+    legend, new, drop = list(legend), list(attribution), set()
+    said: dict[tuple, list] = {}
+    changed = 0
+    for i, (r, (_, rgb)) in enumerate(zip(seen, fills)):
+        if r is None:
+            continue
+        was = (attribution[i] or {}).get("symbol")
+        name = was
+        if r["sure"] >= bodies.SURE_AREA:
+            if not r["rock"]:
+                drop.add(i)
+                continue
+            sym, how = bodies.symbol_of(r["unit"], own), None
+            if sym is None and r["unit"] and re.search(r"[A-Za-z]{4}", r["unit"]) and not bodies.NO_UNIT.search(r["unit"]):
+                e = unit_in_words(r["unit"], None, [*own, *legend], vision_mod.READER)
+                if not any(e is x for x in [*own, *legend]):
+                    legend.append(e)
+                sym, how = e["symbol"], "printed_name"
+            if sym and sym != was:
+                name = sym
+                new[i] = {"symbol": sym, "how": how or ("traced_label" if r["how"] in ("inside", "leader", "above") else "traced_look")}
+                changed += 1
+        said.setdefault(tuple(rgb or ()), []).append((was, name))
+    for i, (r, (_, rgb)) in enumerate(zip(seen, fills)):
+        pairs = said.get(tuple(rgb or ()))
+        if r is None and pairs and i not in drop:
+            was = (attribution[i] or {}).get("symbol")
+            to = {b for a, b in pairs if a == was}
+            if len(to) == 1 and (b := to.pop()) and b != was:
+                new[i] = {"symbol": b, "how": "section_colour"}
+    if any(a and a["how"] == "printed_name" for a in new):
+        sec["name_reader"] = f"vision:{vision_mod.READER}"
+    asked = sum(1 for r in seen if r)
+    sec["bodies"] = {"reader": f"vision:{vision_mod.READER}", "named": asked, "changed": changed, "not_rock": len(drop)}
+    log(f"  {letter}: {asked} of {len(fills)} polygon(s) named by {vision_mod.READER}: {changed} name(s) changed"
+        + (f", {len(drop)} left out as no rock" if drop else ""))
+    keep = [i for i in range(len(fills)) if i not in drop]
+    return [fills[i] for i in keep], [new[i] for i in keep], legend
 
 
 def _polygon_records(fills: list, attribution: list, to_m_ft) -> list[dict]:
@@ -4115,6 +4294,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
                       _printed_labels(pl, s, legends), colour_prior),
             [g for g, _ in fills], {e["symbol"]: e for e in reversed(legends[key] or legend)}, -1, unitorder.LEAST_IN * IN,
             lambda said: log(f"  {letter}: {said}"), sure=("legend_colour", "label+colour"))
+        fills, attribution, legend = _names_seen(pl, s, fills, attribution, legends[key] or legend, legend, letter, log)
     elif s.get("surface_method", "").startswith("pixels"):
         # scans, line drawings, patterned plates: segment the section's pixels
         frame = pymupdf.Rect(s["frame_pt"])
@@ -4166,28 +4346,44 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
                                              own_swatches=pl.prof["kind"] == "vector", unlisted=unlisted,
                                              covers={s for s, e in entries.items() if unitorder.loose(e)}, barred=barred),
                 [r["geom"] for r in regs], entries, -1, unitorder.LEAST_IN * IN, lambda said: log(f"  {letter}: {said}")), done
-        regs, attribution, shapes_done = divided(False)
-        # A line drawing whose labels show it undivided: its contacts may be
-        # dashed or dotted (brokenlines.py). Tried with them closed, and kept
-        # where more of it is named and divided.
+        y_base = s.get("base_y_pt", ax.y_bottom) + 0.03 * IN
         s.pop("broken_lines", None)
-        as_read = _named_and_undivided(regs, attribution, legend)
-        if not patterned and as_read[1] > geology.UNDIVIDED_MAX:
-            again = divided(True)
-            closed = _named_and_undivided(again[0], again[1], legend)
-            kept = closed[0] >= as_read[0] + CLOSED_GAIN
-            if kept:
-                regs, attribution, shapes_done = again
-                s["broken_lines"] = {"closed": True, "named": [round(as_read[0], 3), round(closed[0], 3)],
-                                     "undivided": [round(as_read[1], 3), round(closed[1], 3)]}
-            log(f"  {letter}: {as_read[1]:.0%} of it undivided and {as_read[0]:.0%} named; with its dashed and dotted lines "
-                f"closed {closed[1]:.0%} and {closed[0]:.0%}" + (", and read so" if kept else ": left as it was"))
-        regs, attribution, legend = _named_in_words(pl, s, regs, attribution, legend, [*(near or []), *(unlisted or [])],
-                                                    letter, log)
+        traced = bodies.of_section(pl.page, s, y_base, legend)
+        if traced:
+            regs, units = traced
+            if shape_ops:
+                pairs, shapes_done = review.edit_shapes([(r["geom"], (r, u)) for r, u in zip(regs, units)], shape_ops)
+                regs, units = [r | {"geom": g} for g, (r, _) in pairs], [u for _, (_, u) in pairs]
+            words_said = [u["unit"] for u in units if u["unit"]]
+            legend = _completed_legend(words_said, legend, plates, legends, letter, strict=not partial)
+            known = {e["symbol"] for e in legend}
+            attribution = label_regions(regs, words, frame, known, lambda w: canonical_symbol(w[4], known, strict=len(w) > 5), near=near,
+                                        unlisted=unlisted) if regs else []
+            points = [(Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2), sym) for w in words
+                      if (sym := canonical_symbol(w[4], known, strict=len(w) > 5))] + [*(near or []), *(unlisted or [])]
+            attribution, legend = _traced_names(regs, units, attribution, legend, s, letter, log, points)
+        else:
+            regs, attribution, shapes_done = divided(False)
+            # A line drawing whose labels show it undivided: its contacts may be
+            # dashed or dotted (brokenlines.py). Tried with them closed, and kept
+            # where more of it is named and divided.
+            as_read = _named_and_undivided(regs, attribution, legend)
+            if not patterned and as_read[1] > geology.UNDIVIDED_MAX:
+                again = divided(True)
+                closed = _named_and_undivided(again[0], again[1], legend)
+                kept = closed[0] >= as_read[0] + CLOSED_GAIN
+                if kept:
+                    regs, attribution, shapes_done = again
+                    s["broken_lines"] = {"closed": True, "named": [round(as_read[0], 3), round(closed[0], 3)],
+                                         "undivided": [round(as_read[1], 3), round(closed[1], 3)]}
+                log(f"  {letter}: {as_read[1]:.0%} of it undivided and {as_read[0]:.0%} named; with its dashed and dotted lines "
+                    f"closed {closed[1]:.0%} and {closed[0]:.0%}" + (", and read so" if kept else ": left as it was"))
+            regs, attribution, legend = _named_in_words(pl, s, regs, attribution, legend, [*(near or []), *(unlisted or [])],
+                                                        letter, log)
         fills = [(r["geom"], r["rgb"]) for r in regs]
         # paper below a drawing that stops short of the base, which no label names, is not rock
         # (a label printed in it keeps it; one from above the surface, attached by distance, doesn't)
-        undrawn = below_drawing(regs, attribution, pl.words, [*(near or []), *(unlisted or [])])
+        undrawn = [] if traced else below_drawing(regs, attribution, pl.words, [*(near or []), *(unlisted or [])])
         if undrawn:
             keep = [k for k in range(len(regs)) if k not in set(undrawn)]
             log(f"  {letter}: {len(undrawn)} region(s) of paper below the drawing left out "
@@ -4202,6 +4398,9 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         attribution, spread = review.spread_names([rgb for _, rgb in fills], attribution, exact=vector_fills)
         if spread:
             log(f"  {letter}: {spread} more polygon(s) named by the color of one a reviewer named")
+    if s.get("bodies"):
+        legend = _with_listed(plates, [(g, a and a["symbol"]) for (g, _), a in zip(fills, attribution)], legend, legends.get(id(pl)) or [],
+                              legends, letter, log)
     units_used = _units_used(attribution, legend)
 
     def to_m_ft(x, y):

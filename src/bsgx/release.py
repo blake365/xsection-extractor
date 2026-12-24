@@ -59,6 +59,8 @@ UNIT_ASSIGNMENT = {"legend_colour": "legend fill color", "near_legend_colour": "
                    "label+colour": "printed label and legend color", "section_colour": "section fill color",
                    "map_colour": "map fill color", "region_colour": "adjacent color", "unmatched": "none",
                    "printed_name": "name printed in words (vision model)",
+                   "traced_label": "printed label (vision model)",
+                   "traced_look": "pattern or place in the drawing (vision model)",
                    "reviewer": "named by a reviewer",
                    "reviewer_colour": "color of a polygon named by a reviewer"}
 EXTRACTION = {"vector": "vector fills", "folio_strip": "folio strip"}
