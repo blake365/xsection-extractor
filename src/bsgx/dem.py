@@ -38,6 +38,7 @@ BATCH = 200
 FT_PER_M = 3.280839895
 M_PER_DEG = 111_320.0   # of latitude
 NO_HEIGHT = -32768
+KNOWN = [-105.0, 40.0]  # a point on land the service has the height of: asked with points it answers with an error (_from_service)
 TRIES = 7      # of a batch the service doesn't answer, over about two minutes
 
 
@@ -93,24 +94,43 @@ def index_cache() -> int:
     return n
 
 
+def _form(pts: list) -> dict:
+    """What `getSamples` is asked for the points."""
+    return {
+        "geometry": json.dumps({"points": pts, "spatialReference": {"wkid": 4269}}),
+        "geometryType": "esriGeometryMultipoint",
+        "returnFirstValueOnly": "true",
+        "interpolation": "RSP_BilinearInterpolation",
+        "f": "json",
+    }
+
+
 def _from_service(c: httpx.Client, lons: np.ndarray, lats: np.ndarray, tries: int) -> np.ndarray:
     """Meters at each point from 3DEP's `getSamples`, NaN where it has none."""
     out = np.full(len(lons), np.nan)
     for start in range(0, len(lons), BATCH):
         sl = slice(start, start + BATCH)
         pts = [[float(x), float(y)] for x, y in zip(lons[sl], lats[sl])]
-        form = {
-            "geometry": json.dumps({"points": pts, "spatialReference": {"wkid": 4269}}),
-            "geometryType": "esriGeometryMultipoint",
-            "returnFirstValueOnly": "true",
-            "interpolation": "RSP_BilinearInterpolation",
-            "f": "json",
-        }
+        form = _form(pts)
         path = form_path(URL, form, "3dep")
         try:
             data = None if path.exists() else _known(pts)
             if data is None:
-                data = post_form_json(c, URL, form, namespace="3dep", attempts=tries)
+                for attempt in range(max(1, tries)):
+                    data = post_form_json(c, URL, form, namespace="3dep", attempts=tries)
+                    if "error" not in data:
+                        break
+                    # Points of which it covers none, out at sea, it answers
+                    # with an error (MF-1923's E, 60 km off Cape Cod: "Failed
+                    # cloud operation"), and not where one of them it does
+                    # cover: with such a point added, what it says of the
+                    # others is that they have no height.
+                    more = post_form_json(c, URL, _form(pts + [KNOWN]), namespace="3dep", attempts=tries)
+                    if any(q.get("locationId") == len(pts) for q in more.get("samples", [])):
+                        data = {"samples": [q for q in more["samples"] if q["locationId"] < len(pts)]}
+                        break
+                    if attempt < tries - 1:     # its own trouble, then
+                        time.sleep(min(2 ** attempt * 2, 30))
                 if path.exists() and not (at := _at(pts)).exists():
                     at.parent.mkdir(parents=True, exist_ok=True)
                     at.write_text(path.name)
@@ -119,7 +139,7 @@ def _from_service(c: httpx.Client, lons: np.ndarray, lats: np.ndarray, tries: in
         except httpx.TransportError as e:
             raise NoAnswer(type(e).__name__) from e
         if "error" in data:
-            raise RuntimeError(f"3DEP getSamples: {data['error']}")
+            raise NoAnswer(f"getSamples: {data['error']}")
         for s in data.get("samples", []):
             k = s.get("locationId")
             if k is None:  # match by position when the service omits the id

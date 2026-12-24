@@ -35,7 +35,7 @@ import numpy as np
 import pymupdf
 
 from .pdfgeom import PT_PER_IN as IN
-from .raster import kept, render
+from .raster import TooLarge, kept, render
 
 # On unless turned off (BSGX_WINDOW_LINES=off): its lines are offered to the
 # ground as a line known by its length alone is, for sections that would
@@ -188,7 +188,10 @@ def window_lines(page: pymupdf.Page, length_pt: float, exclude: list | None = No
     tol = TOL if tol is None else tol
     if length_pt < 0.5 * IN:
         return []
-    ink, near, peaks = _plate(page, exclude or [])
+    try:
+        ink, near, peaks = _plate(page, exclude or [])
+    except TooLarge:        # I-514-B's plate 8, re-laid 13 ft wide
+        return []
     s = DPI / 72.0
     L_px = length_pt * s
     peaks = peaks[peaks[:, 2] >= VOTES_SHARE * L_px][:PEAKS_MOST]
@@ -221,7 +224,10 @@ def line_near(page: pymupdf.Page, ends: list, length_pt: float, exclude: list | 
     points): of all that start and end within an inch to the side of there,
     the one most on thin ink with least beside it; its ends where that ink
     starts and stops. As `window_lines` gives one, or None where there is none."""
-    ink, near, _ = _plate(page, exclude or [])
+    try:
+        ink, near, _ = _plate(page, exclude or [])
+    except TooLarge:
+        return None
     s = DPI / 72.0
     a, b = (np.asarray(e, float) * s for e in ends)
     L = float(np.hypot(*(b - a)))

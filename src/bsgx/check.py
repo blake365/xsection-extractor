@@ -1195,13 +1195,13 @@ def _vision_method(ev: dict) -> str:
 
 # What a section's search for a line keeps on it, and its other readings: not for a section looked at afresh
 _WORKING_KEYS = ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "_surface_asked", "_drawn_tried",
-                 "_whole", "_straight", "_bent_over", "window_lines", "_elsewhere", "_second", "_from")
+                 "_surfaces_on", "_whole", "_straight", "_bent_over", "window_lines", "_elsewhere", "_second", "_from")
 
 
 def _drop_windows(s: dict) -> None:
     """The window search's working keys, not for a record (its tries are, as `window_lines`)."""
     for k in ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "letter_ratio", "_surface_asked",
-              "_drawn_tried", "_second", "_from"):
+              "_drawn_tried", "_second", "_from", "_other_surface", "_surfaces_on"):
         s.pop(k, None)
 
 
@@ -1304,7 +1304,9 @@ def _lettered_surface(pl: "Plate", s: dict, ask: bool, log) -> dict | None:
     the 34 placed sections of ten maps of New England and New Jersey failed
     for it (2026-12-22). The word marks the line (`raster.lettered_line`).
     With `ask`, or where OCR reads the word at all, the vision model says
-    where it is printed. What is under the line is the section."""
+    where it is printed. What is under the line is the section. The surface
+    read before is kept beside it (`_other_surface`): the word can stand by a
+    contact as well, and the ground picks (`_nearer_surface`)."""
     frame, (x0, x1) = pymupdf.Rect(s["frame_pt"]), s["extent_x_pt"]
     boxes = [tuple(w[:4]) for w in pl.words
              if w[4].strip(".,:;()").upper() == "SURFACE" and sum(ch.isupper() for ch in w[4]) >= 4]
@@ -1344,7 +1346,47 @@ def _lettered_surface(pl: "Plate", s: dict, ask: bool, log) -> dict | None:
             new |= {"base_y_pt": ends, "frame_pt": [frame.x0, frame.y0, frame.x1, max(frame.y1, ends + 0.1 * IN)]}
     log(f"  {s.get('label')}: its land surface is the line lettered SURFACE ({len(boxes)} time(s), {on:.2f} on ink), "
         f"{float(np.median(under)) / IN:.1f} in below the top of its color")
-    return new
+    return new | {"_other_surface": {k: s[k] for k in _SURFACE_KEYS if k in s}}
+
+
+# What a section's surface is read as, and what goes with it
+_SURFACE_KEYS = ("surface_pt", "surface_line", "surface_words", "base_y_pt", "frame_pt", "_fills")
+OTHER_NEARER = 0.8        # the other of its two surfaces is taken where it leaves this much of the error, or less
+
+
+def _nearer_surface(s: dict, line: tuple, t, dem_ft: list, length_m: list, elev_ft, metrics: dict, undirected: bool,
+                    log) -> bool:
+    """Whether the other of a section's two surfaces, the line lettered
+    SURFACE and what was read without it, is nearer the ground along `line`;
+    it then takes the other's place, and the section is to be checked again.
+
+    The line lettered SURFACE was taken before the ground was asked, and on
+    SIM-3491's B, read right (r 1.000), the word stands over a contact 2 in
+    down; C-27's A and C-41's A fell from a pass by it too (2026-12-24).
+    `dem_ft` and `length_m` are the ground along the line, and along all of
+    the line where only a part was taken. Neither surface is tried on one
+    line twice."""
+    other = s.get("_other_surface")
+    was = bool(s.get("surface_line"))
+    if not other or (not was, line) in (tried := s.get("_surfaces_on", frozenset()) | {(was, line)}):
+        return False
+    s["_surfaces_on"] = tried
+    pts = np.array(other["surface_pt"], dtype=float)
+    x0, x1 = s["extent_x_pt"]
+    at = np.interp(t, (pts[:, 0] - x0) / (x1 - x0), elev_ft(pts[:, 0], pts[:, 1]))
+    fits = [compare(t, h, z, far) for z, far in zip(dem_ft, length_m) for h in ((at, at[::-1]) if undirected else (at,))]
+    best = min(fits, key=lambda f: np.nan_to_num(f["rmse_at_best_offset_ft"], nan=np.inf))
+    if not best["rmse_at_best_offset_ft"] < OTHER_NEARER * metrics["rmse_at_best_offset_ft"]:
+        return False
+    log(f"  {s.get('label')}: " + ("what was read as its land surface is" if was else "the line lettered SURFACE is") +
+        f" nearer the ground than " + ("the line lettered SURFACE" if was else "what was read") +
+        f" (RMSE {metrics['rmse_at_best_offset_ft']:.0f} ft to {best['rmse_at_best_offset_ft']:.0f}, r "
+        f"{best['corr_at_best_offset']:.3f}): taken in its place")
+    s["_other_surface"] = {k: s[k] for k in _SURFACE_KEYS if k in s}
+    for k in _SURFACE_KEYS + ("surface_bridged",):
+        s.pop(k, None)
+    s.update(other)
+    return True
 
 
 DRAWN_NEARER = 0.6        # another drawn line is the surface where it leaves this much of the error, or less,
@@ -3716,6 +3758,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                     f"the ends of the line followed it fits the ground at r {straight_r:.3f}, as followed {bent_r:.3f}: taken straight")
                 tpts, tmethod = [list(tpts[0]), list(tpts[-1])], f"{tmethod}+straight_by_dem"
         part = None
+        line_key = ("placed",) if placed else (tpl.name, *(round(float(v), 1) for q in (tpts[0], tpts[-1]) for v in q))
+        whole = None        # the ground along all of its line, where only a part of it is taken
         while True:
             if placed:
                 lon, lat = review.along(placed, t)
@@ -3746,10 +3790,20 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 if part:
                     # The drawing covers one end of the line found: go again
                     # on that part of it.
-                    whole_m = length_m
+                    whole_m, whole = length_m, (dem_ft, length_m)
                     tpts = [list(q) for q in substring(LineString(tpts), part[1], part[2], normalized=True).coords]
                     continue
             break
+        along = [(dem_ft, length_m)] + ([whole] if whole else [])
+        if _nearer_surface(s, line_key, t, [z for z, _ in along], [far for _, far in along], elev_ft, metrics, undirected, log):
+            if given:
+                s["_given"] = given
+            elif tmethod.startswith("line_window"):     # the same line again, not the next
+                s["window_lines"].pop()
+                s["_windows"].insert(0, (tpl, {"ends": tscore["ends"], "score": tscore["score"], "cover": tscore["cover"],
+                                               "length_pt": tscore["length_vs_section"] * Lp_of(tpl)}))
+            queue.insert(0, (pl, s, barred))
+            continue
         smooth_ft, jumps = _without_jumps(drawn_ft, length_m) if not placed else (drawn_ft, [])
         if jumps:
             nearer = compare(t, smooth_ft[::-1] if turned else smooth_ft, dem_ft, length_m)
