@@ -108,6 +108,7 @@ def _legend(legend: list[dict]) -> tuple[list[tuple[str, tuple]], str]:
     if not units:
         return [], ""
     words = "; ".join(f"{e.get('symbol') or '?'} {(e.get('name') or '').strip()[:60]}".strip() for e in units)
+    words = words.replace("\x00", "")      # a symbol font's stand-in can be one, and no question can hold it
     return boxes, ("The map's legend, as a program read it: " + words + ". It can lack units and hold mistakes: where the drawing prints a symbol the legend lacks, "
                    "give the drawing's.\n")
 
@@ -548,7 +549,7 @@ def name_areas(img: np.ndarray, shapes: list, legend: list[dict]) -> list[dict |
             t = seen[i].intersection(here)
             if t.is_empty:
                 continue
-            for g in getattr(shapes[i], "geoms", [shapes[i]]):
+            for g in (g for g in getattr(shapes[i], "geoms", [shapes[i]]) if g.geom_type == "Polygon"):
                 d.line([((a * k) - x, (b - y0) * k) for a, b in g.exterior.coords], fill=(255, 0, 160), width=2)
             if t.area < 0.15 * seen[i].area and t.area / total < LEAST_SHARE:
                 continue
