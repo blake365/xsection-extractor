@@ -45,6 +45,9 @@ model tested are both Claude: a mistake both make would not show here. A few sec
 before a pass asked about below, and takes the place of steps 2 to 4 there and part of 6. Still needed: NaN legend colors, a name from the printed legend for each symbol it adds, reading to the drawing's foot, blank paper and
 contacts. For Blake to decide; nothing is built.
 
+**Later that day**: asked to trace the bodies itself, never seeing our polygons, the model puts 90% of the same area under its own unit, and does best where our polygons are wrong to begin with. On vector plates naming our
+polygons stays better (99% to 92%). [`VECTORIZING.md`](VECTORIZING.md), "The vision model traces the bodies".
+
 ## What stops the names
 
 | Cause | Sections | Maps | Main cause or another | Enough by itself |

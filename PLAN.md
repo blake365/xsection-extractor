@@ -3526,3 +3526,13 @@ Blake: "lets run that test". No code and no record changed. `UNIT_NAMES.md`, "As
 - **The answer**: right on 92% of the area against our 59%, wrong on 8% against 18%. Kept only where it is sure or agrees with us: right on 87%, wrong on 2%. No section worse. Asked twice, the same names.
 - **Not mended by it**: polygons that hold two units (10% of the area), blank paper, a legend that lacks a unit's name.
 - **Proposed**: make it the naming step, and hold a section where it contradicts a name. For Blake to decide.
+
+### 2026-12-24 (night): the vision model traces the bodies of rock itself, and does better than our code on scans, line drawings and patterns
+
+Blake, with their own lines over Folio 126 S2, asked for more thought about patterns: a swirl is a metamorphic rock, not contacts. No code and no record changed. `VECTORIZING.md`, "The vision model traces the bodies", has the whole.
+
+- **Told what the marks mean, the pipeline's model outlines the bodies**: on the benchmark, whose shapes are the publishers' own, patterned drawings go from 0.60 to 0.88 recovered and black-and-white ones from 0.69 to 0.90; colored ones stay about
+  where they were (0.93, 0.90), with more of the thin beds found.
+- **On the 40 sections of the naming test**: 90% of the area under its own unit, 58% now.
+- **The strip Blake drew**: 14 bodies where we have 39 pieces, a median 1.6 pixels from Blake's lines. The band they were unsure of is Ayh, by the pattern the folio's legend prints for it.
+- **Proposed**: trace scans, mixed plates and strips; keep a vector plate's own shapes and ask only for names. For Blake to decide.

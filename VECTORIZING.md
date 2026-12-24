@@ -674,3 +674,43 @@ as the base line was every column's lowest "pattern" on 1142-F D).
 lowest in a column go with it; a real patterned drawing seldom has one.) On
 any other kind of drawing it is worse than line-first (0.28 to 0.42), which
 is why it waits for the model's word.
+
+### The vision model traces the bodies (2026-12-24, tried, not built)
+
+Blake, with their own lines drawn over Folio 126 S2: "one thing i'm seeing is the struggles with patterns and artistic designs. it might be helpful to think about the images and rock type patterns more deeply." We cut
+that strip into 39 pieces along the folds of a schist; they drew seven bodies.
+
+The vision model the pipeline uses (Sonnet, high effort) was shown each drawing as printed, a ruler in the picture's own pixels along two sides, and the legend, and asked for an outline of each body of rock. The question says what
+the marks are: wavy lines the grain of a schist, scattered dashes an intrusive rock, dots a sandstone, bricks a limestone or a lava; and that a contact is where the pattern or tint differs on its two sides. It never sees our regions.
+
+**On the benchmark** (true shapes from the publishers' fills; 12 of its 29 cases at random, two left out for their frames), scan-like damage throughout, against the method the pipeline uses for each:
+
+|  | Recovered | Regions found % | Small found % | Unit purity % | Pieces | Contact P % | Contact R % | Contact F1 |
+|---|---|---|---|---|---|---|---|---|
+| colored: line-first | 0.93 | 80 | 45 | 97 | 1.1 | 87 | 90 | 0.88 |
+| colored: traced | 0.90 | 91 | 77 | 97 | 1.3 | 78 | 86 | 0.82 |
+| line drawing: line-first | 0.69 | 61 | 24 | 95 | 1.8 | 79 | 88 | 0.83 |
+| line drawing: traced | 0.90 | 92 | 78 | 98 | 1.5 | 85 | 94 | 0.89 |
+| patterned: texture | 0.60 | 36 | 0 | 88 | 1.8 | 28 | 50 | 0.36 |
+| patterned: traced | 0.88 | 87 | 66 | 97 | 1.5 | 80 | 86 | 0.83 |
+
+**On 40 printed sections** (`UNIT_NAMES.md`, "Asking the model"; right names by eye), the share of the area under its own unit:
+
+| | sections | ours now | the model names our polygons | the model traces |
+|---|---:|---:|---:|---:|
+| scans | 25 | 59% | 82% | 88% |
+| folio strips | 6 | 51% | 90% | 92% |
+| vector plates | 7 | 76% | 99% | 92% |
+| mixed | 2 | 17% | 98% | 97% |
+| all | 40 | 58% | 87% | 90% |
+
+- On the strip Blake drew, its contacts are a median 1.6 pixels (0.008 in) from theirs, 7 at most.
+- **Shapes from a vector plate's own fills stay**: they are exact, and there only the names are wanted.
+- **The ruler must read the picture's own pixels.** With a ruler that began at the drawing's corner, some answers were in its scale and some in the picture's, and whole tiles came out moved by the margin (86% instead of 90%).
+- It leaves a drawing's blank foot blank (OF-59-90 E, where one of our polygons covers 77% of the section).
+- Seen wrong: a large unlettered body left out where its label is in the next picture (OF-98-03 A); edges of a tint with no line drawn along it (PP 587 D), off by up to 0.15 in.
+- **Folio legends print a "section symbol"** beside many units: the pattern each is drawn with in the sections. It says what an unlettered body is (the band under the basalt of Folio 126 S2 is Ayh). The model saw it once, by hand.
+- **Tried beside it**: each pixel given to the unit whose tint and pattern it has, learned from the pieces the model had named surely. As good on Folio 126 S2, and worse than naming alone on layered strips (55 to 83%), where thin beds give it no sample.
+- About 3 pictures a section, 13 minutes for the forty; all 2,163 sections with a line would take about 12 hours. The question is new, so a legend or a tile that changes asks again.
+
+Scripts and pictures: `~/bsg-cross/notes/bodies-2026-12-24/` (Blake's machine). Proposed: scans, mixed plates and strips traced, vector plates named; the traced lines then snapped to the drawn ones. For Blake to decide.
