@@ -70,6 +70,7 @@ from .raster import (LINE_ON_INK, TooLarge, colour_ends_below, content_face, let
                      merge_words, ocr_words, render)
 from .section import (FT_PER_M, _overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
                       trace_label_pairs, trim_section)
+from .software import software_version  # noqa: E402
 from .sources import colour_managed, sheet_files, text_files  # noqa: E402
 from .maptext import text_legend  # noqa: E402
 
@@ -2260,6 +2261,7 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
         "ngmdb_id": ngmdb_id, "sheet_sha256": pl.sha, "sheet_member": pl.member,
         "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
         "label": s["label"], "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr, "rotation": pl.rotation},
+        "software": software_version(),
         "section": s, "qa": {"status": "needs_trace"} | ({"reasons": [why]} if why else {}),
     } | ({"unplaced_lines": unplaced} if unplaced else {}), indent=1))
     conn.execute(
@@ -2522,6 +2524,7 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
         "legend": _legend_record(legend),
         "strip_labels": {"reader": su["label_reader"], "labels": su["labels"]},
         "ground": p["ground"],
+        "software": software_version(),
         "profile": {"distance_m": dist_m.round(1).tolist(), "dem_ft": np.round(dem_ft, 1).tolist(),
                     "section_ft": np.round(sec_ft, 1).tolist()},
     }
@@ -4768,10 +4771,12 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         strict = status
         # What is measured decided all the above; the allowances (Blake, 2026-12-25) come last. A map one section's
         # surface put where it is can't be passed by them either.
-        allow = allowed(metrics, lim_scale, sure_line=bool(placed) or not (weak or edge),
-                        level=_but_for_a_constant(t, sec_ft, dem_ft, length_m, metrics)) \
-            if (face.get("ground_fit") or {}).get("sections") != [letter] and not unlike and \
-            (placed or not _on_graticule(lon_src, lat_src, lim_scale)) else None
+        barred_from = (face.get("ground_fit") or {}).get("sections") == [letter] or unlike or \
+            (not placed and _on_graticule(lon_src, lat_src, lim_scale))
+        # (kept, so that the rules can be put to the record again without a check: tools/rejudge.py)
+        metrics["line_is"] = "doubtful" if barred_from else "sure" if placed or not (weak or edge) else "weak"
+        allow = allowed(metrics, lim_scale, sure_line=metrics["line_is"] == "sure",
+                        level=_but_for_a_constant(t, sec_ft, dem_ft, length_m, metrics)) if not barred_from else None
         if allow:
             log(f"  {letter}: passes all the same: {allow['note']}")
             metrics, status = metrics | {"allowed": allow}, "qa_pass"
@@ -5066,6 +5071,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         "units": units_used,
         "legend": _legend_record(legends.get(id(pl)), legend),
         "ground": p["ground"],
+        "software": software_version(),
         "profile": {"distance_m": dist_m.round(1).tolist(),
                     "dem_ft": np.round(dem_ft, 1).tolist(),
                     "section_ft": np.round(sec_ft, 1).tolist()},

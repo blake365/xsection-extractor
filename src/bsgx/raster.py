@@ -1106,11 +1106,10 @@ def level_line(page: pymupdf.Page, rect: pymupdf.Rect) -> tuple[float, float, fl
     is how far askew the drawing lies on its sheet."""
     z = LEVEL_DPI / 72.0
     rect = rect & page.rect
-    img = render(page, LEVEL_DPI, clip=rect).astype(np.float32)
-    h, w = img.shape[:2]
+    lum = render(page, LEVEL_DPI, clip=rect).mean(axis=2, dtype=np.float32)
+    h, w = lum.shape
     if h < 12 or w < 150:
         return None
-    lum = img.mean(axis=2)
     # darker than what is just above and below: a rule, and not the edge of a tint
     up, down = np.roll(lum, 4, axis=0), np.roll(lum, -4, axis=0)
     dark = (np.minimum(up, down) - np.minimum(np.minimum(lum, np.roll(lum, 1, axis=0)), np.roll(lum, -1, axis=0))) > 28

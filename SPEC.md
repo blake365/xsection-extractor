@@ -353,7 +353,7 @@ metadata, provenance and QA.
 | ReviewStatus, ReviewDate, ReviewNote, ReviewerHeightShiftMeters, ReviewerVerticalScale | what a person decided and changed (§10.5); null where nobody has looked |
 | ImageFile | `images/<SectionUID file name>.png` |
 | License, LicenseVerified, Credit | §11 |
-| SoftwareVersion | extraction software and version, e.g. `xsection-extractor 0.1 (c128376)` |
+| SoftwareVersion | the extraction software that checked this section, e.g. `xsection-extractor 0.1 (c128376)`; sections of one release can differ, as one is checked again only where a change can move it |
 | SpecVersion | `xsection/1.0-draft.2` |
 
 The 3-D layers (§3.3) are **MapUnitPolys3D** (PolygonZ) and

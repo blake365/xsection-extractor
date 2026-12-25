@@ -1672,8 +1672,8 @@
   were not the map the bounds describe. Look at one section's own numbers
   before counting what a fix is worth.
 - **Checking every map after every change does not scale.** 160 maps took
-  35 minutes. A core set that covers each way of reading a plate takes 5;
-  every map is checked before a release.
+  35 minutes. A core set that covers each way of reading a plate takes 5.
+  (Every map was checked before a release until 2026-12-25; see "How much to run".)
 - **Count replies, not files.** Each vision call leaves two files in the
   cache, its reply and the image it was shown, and counting files doubled
   every vision-call figure for a day. The images are 99.96% of the cache
@@ -1837,3 +1837,33 @@
 - **A lost pass is not a loss until it is looked at.** Of 18, two had passed with one name over nearly the whole strip.
 - **Run a big change in a copy with the caches shared.** The answers and placements are kept wherever they were asked from, so the records could be taken
   in without running anything again, and a fix found late cost half an hour, not a night.
+
+## Following a printed line (2026-12-25)
+
+- **Turn the strip level and enlarge it, and the model follows a hairline.** Shown the map square around both letters it said "little" of a line on a
+  large sheet; shown the strip along it, level, with half of each shrunk pixel its darkest, it was sure of most, bends too. Two sizes of picture find
+  different lines, so both are asked.
+- **It is right about bends and wrong about ends**, by up to a third of an inch. Ends come from where the ink stops, the map's edge, the letters and the
+  drawing's length together; the ground picks only among those.
+- **A good fit is no proof of a line.** On level ground a straight line that is not the printed one can fit better than the one that is (Bulletin 1175 X).
+  Where the model is sure and the whole line lies on ink, the ink decides.
+- **What is put right along one line belongs to that line.** A surface cleaned of labels because the ground along a line said so stayed clean when that
+  line was turned down, and cost PP 416 two passes. Keep what was read, and go back to it.
+- **On a slope, height and place are one error.** A drawing pasted up 1.4 mm low fitted best 540 m along its line (Folio 225 S5), and 40 m with its
+  constant off. Take the constant off before asking how far along.
+- **Sections of one sheet judge their sheet.** If each, by a shift found from the others alone, is nearer the ground, the sheet is off. One section never is
+  evidence of its own map.
+
+## How much to run (2026-12-25)
+
+- **Most reruns told nothing.** 106 runs and some 50 hours in four days checked each of 856 maps six times over; 43% of the checks moved no section. The
+  last was to have been 382 maps for hours, of which 35 needed it.
+- **Ask what the change goes by.** A rule on what is already measured can be put to the records in seconds (`tools/rejudge.py`). A step in placing: the maps
+  whose kept placement ran it, or whose records show it did something (`tools/recheck.py --touched`, `--showing`). Some thirty, and ten at random.
+- **A run of every map did catch faults**: three causes on 12-17 (eight sections lost), the rule for SURFACE lines on 12-24 (three). The records show that rule
+  at work on 77 maps: picked by it, they would have told. A rare fault elsewhere can now get through; each section is still held to the ground by itself.
+- **Look at what limits a run before making it faster.** Two maps ran at a time on 15 cores, for each was counted at its peak and a third, and is there
+  for moments.
+- **A profiler can be wrong for a reason already written down here.** cProfile put half of every check on a plot's text again. Sampling
+  `sys._current_frames()` from a thread told the truth in a minute.
+

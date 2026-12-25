@@ -12,8 +12,7 @@ Otherwise you are working for a contributor, most likely on a fork, and this
 file is your instructions. `CLAUDE.md` still describes the code, the commands
 and where data lives correctly; read it. Its working style is the
 maintainer's and not yours: committing to `main` without asking, the
-`PLAN.md` log, the state-by-state order of new maps, and the full recheck
-before a release.
+`PLAN.md` log, and the state-by-state order of new maps.
 
 ## What to read
 
@@ -101,6 +100,10 @@ set of maps that between them exercise every way the pipeline reads a plate
 sheets), before and after, and look at what moved. A change that can't move
 a result (documents, tools, the review page) needs none of this: check the
 one map it touches, if any, by hand.
+
+A change to the rules alone (limits, allowances, grades) needs no map checked:
+`uv run python tools/rejudge.py` puts them to every record you have, in
+seconds, and says what would change.
 
 1. **Name the maps the change is aimed at**, with the sections and the
    failure, from the documents above.

@@ -15,8 +15,6 @@ otherwise; those builds say so in their manifest and catalog.
 
 import json
 import re
-import subprocess
-import tomllib
 import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,6 +27,7 @@ from shapely.ops import unary_union
 from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
 from . import ages, geology, names, review
+from .software import software_version
 from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image
 
 SPEC_VERSION = "xsection/1.0-draft.2"
@@ -83,21 +82,6 @@ GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length":
           "bent_letters": "line bent at the drawing's bend marks between end letters read by a vision model",
           "bent_letter": "line bent at the drawing's bend marks from an end letter read by a vision model",
           "reviewer": "line drawn by a reviewer"}
-
-
-def software_version() -> str:
-    """The release's software version: pyproject.toml's, the one place it is
-    set (v0.2.0's builds wrote "0.2" here by hand), and the commit."""
-    repo = Path(__file__).resolve().parents[2]
-    version = tomllib.loads((repo / "pyproject.toml").read_text())["project"]["version"]
-    try:
-        sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=repo, capture_output=True,
-                             text=True).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True,
-                               text=True).stdout.strip()
-    except OSError:
-        sha, dirty = "unknown", ""
-    return f"xsection-extractor {version} ({sha}{'+changes' if dirty else ''})"
 
 
 def ascii_map_unit(symbol: str) -> str:
@@ -672,7 +656,9 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
               "ImageFile": f"images/{fid}.png",
               "ImageXMin": img["extent"]["d0"], "ImageXMax": img["extent"]["d1"],
               "ImageYMin": img["extent"]["z_bottom"], "ImageYMax": img["extent"]["z_top"],
-              "License": licence, "LicenseVerified": verified, "Credit": credit, "SoftwareVersion": version,
+              "License": licence, "LicenseVerified": verified, "Credit": credit,
+              # the code that checked this section, which may be older than the release (CLAUDE.md, checks)
+              "SoftwareVersion": rec.get("software") or "xsection-extractor (not noted; before 2026-12-25)",
               "SpecVersion": SPEC_VERSION}
         gp.insert("CrossSections", xs)
 
