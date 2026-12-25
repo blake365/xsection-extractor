@@ -19,7 +19,9 @@ units go unnamed or get a wrong name (356 well-placed reviews and 60 passes look
 2026-12-24; `sources/unit_names.json`): read it before work on polygons, legends or names. `HELD_SECTIONS.md` says what holds
 sections with good geology at review (390 looked at, 2026-12-25;
 `sources/held.json`): read it before work on surfaces, heights, line ends,
-plate shifts or the limits. `SPEC.md`
+plate shifts or the limits. `MAP_PLACING.md` is the plan for the maps we can't
+place (338 sections; `sources/unplaced.json`): the federal survey grid, old
+topographic maps and NGMDB's MapView, in what order. Nothing in it is built. `SPEC.md`
 is the output format (GeMS-aligned, open formats); output work follows it,
 and changes to the format go there first. `FAULT_DETECTION.md` lists the known
 weaknesses of fault detection on scans and folio strips, with measurements. `DATA_QUALITY.md`

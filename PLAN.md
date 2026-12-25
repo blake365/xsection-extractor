@@ -3576,3 +3576,11 @@ Blake: "lets sort the 390": the reviews whose geology passes and that miss one l
 - **Tried and dropped**: heights read from the numbers' middles and not the ticks were thought to be why sections sit 1 to 2 mm high. They are not: the two are within 0.25 mm on 95% of 1,261 sections.
 - **Found on the way**: limits counted at the catalog's scale for 59 sections on plates at another (6 passes among them would be reviews); nine passes with bends lettered and a straight line; three maps not on NAD27; wide sheets placed as rectangles.
 - **Proposed order**: the limits' scale and the nine passes first, since they touch passes; then surfaces, askew drawings, plates; then line ends and bends; the rules when Blake has decided.
+
+### 2026-12-25 (later still): has somebody placed the maps we can't place? A plan
+
+Blake asked whether the maps we have trouble placing are not already placed by the national map system, and to write down how to go about it later. `MAP_PLACING.md` is the plan, `sources/unplaced.json` the 338 sections (126 maps) it is about. No code and no record changed.
+
+- **MapView has placed many**: 469 of the 755 maps checked have a sheet there, and 116 of the 338 sections are on such maps (62 on ones it has in full). Most mine plans are not there. It was down that day, and no way to get its placing was found.
+- **Two open sources work today**: USGS's historical topographic maps, scanned and placed, and BLM's grid of townships and sections, each tried with one request.
+- **Order**: the survey grid first (85 sections print townships or a tied corner), the topographic maps next (51 with only streams and contours, or nothing), MapView when it is up. 137 print latitude and longitude and need reading better.
