@@ -761,7 +761,8 @@ its map, and as in §10.1.1 the sections confirm each other.
 A line found from its two letters is taken as straight between them, or
 through what bends the drawing marks. Where the section is not a pass on it,
 where the drawing says that the line bends and the one found is straight, or
-where the line found is hardly on the map's ink, the strip of the map along
+where the line found is hardly on the map's ink (under half of it, or under
+four fifths of one traced through bends), the strip of the map along
 it is shown to a vision model, which says where the printed line begins, bends
 and ends. Each point is moved to where the pieces between lie best on dark
 ink; an end is put where the ink stops, at the map's edge, across from its
@@ -873,10 +874,11 @@ and in records made before 2026-12-23. `DataSources` says which (DAS3).
   None of them is for a section whose line lies along a parallel or meridian of
   the kind maps rule, which may be that and not its own, nor for one on a
   straight line hardly on ink where its drawing says that the line bends, or
-  a line that bends where no ink does.
+  one traced through bends of which a fifth or more is on no ink.
 - `review`, whatever it measures: a section whose own surface alone placed its
   map (§10.1.1), or one whose drawing says that its line bends and that lies on a
-  straight one hardly on ink, or ours bends where no ink does.
+  straight one hardly on ink, or on one traced through bends
+  of which a fifth or more is on no ink.
 - `review`: r ≥ 0.85, or relief under 0.25 in of map with RMSE in limits
   (and, since 2026-12-20, under the ground's relief along the line, with r
   not below 0); and |offset| ≤ 10 mm of map and short of the end of the ±800 m search (a

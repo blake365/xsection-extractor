@@ -1918,9 +1918,17 @@ COURSE_LEAST = 1.0
 COURSE_ON_INK = (0.25, 0.6)     # and at least this much on ink: where the model is sure of it, and where it isn't
 COURSE_SURE = 0.5
 COURSE_PASS_INK = 0.5           # a pass's line less on ink than this is followed too
+COURSE_BENT_INK = 0.8           # and one that bends as its dark pixels were traced, less on ink than this: 14 passes had
+                                # such a line, most with a detour or an end that is not the printed one's, at r up to 0.997
 COURSE_CERTAIN = (0.8, 0.95, 0.5, 1.5)  # sure, on ink; the line before on no more ink than this, and its ends' likelihood: then
                                          # the line followed is the printed one, and is taken though the ground be no nearer
 COURSE_BORNE_OUT = (4.0, 5.0)   # its ends' places so likely that the ground need not gain along the line, or only not lose
+
+
+def _on_ink(page: pymupdf.Page, points, method: str) -> tuple[float, float]:
+    """(How much of a line is on its map's ink, how much it should be.)"""
+    traced = len(points) > 2 and not method.startswith(("bent_letters", "stroke")) and "+followed" not in method
+    return float(course.fitted(page, points, shift_in=0.03)[1]), COURSE_BENT_INK if traced else COURSE_PASS_INK
 
 
 def _course_asked(page: pymupdf.Page, letter: str, got: dict, marks: list) -> tuple[list, list[dict]]:
@@ -4010,9 +4018,10 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                     continue
                 marks = got["line"]["s"].get("bends") or got["line"]["s"].get("bends_tried") or []
                 followed_on.add((*key, id(got["face"])))
-                if got["strict"] == "qa_pass" and not (marks and len(got["points"]) == 2) and \
-                        course.fitted(t["plate"].page, got["points"], shift_in=0.03)[1] >= COURSE_PASS_INK:
-                    continue
+                if got["strict"] == "qa_pass" and not (marks and len(got["points"]) == 2):
+                    ink, enough = _on_ink(t["plate"].page, got["points"], got["line"]["method"])
+                    if ink >= enough:
+                        continue
                 jobs.append((t["plate"], key, got, *_course_asked(t["plate"].page, key[1], got, marks)))
         if not jobs:
             return False
@@ -4763,10 +4772,10 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         # Drawn with bends, and laid on a straight line that is hardly on ink: that is not its printed line
         # (Bulletin 1027-N's B: r 0.915 along the way between two letters; its line turns off to a third). Nor is
         # one that bends where no ink does (Bulletin 803's H, r 0.98 along a zigzag beside its own straight line).
-        on_ink = None if placed else round(float(course.fitted(tpl.page, tpts, shift_in=0.03)[1]), 2)
-        unlike = on_ink is not None and on_ink < COURSE_PASS_INK and not s.get("line_followed") and \
+        on_ink, enough = (None, 0) if placed else _on_ink(tpl.page, tpts, tmethod)
+        unlike = on_ink is not None and on_ink < enough and not s.get("line_followed") and \
             (len(tpts) > 2 or bool(s.get("bends") or s.get("bends_tried")))
-        metrics["line_on_ink"] = on_ink
+        metrics["line_on_ink"] = None if on_ink is None else round(on_ink, 2)
         if unlike and status == "qa_pass":
             metrics["held"] = "the line it is laid on bends where the map's ink doesn't" if len(tpts) > 2 else \
                 "its drawing says that its line bends, and the straight one it is laid on is hardly on ink"
