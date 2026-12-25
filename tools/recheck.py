@@ -2,7 +2,9 @@
 
     uv run python tools/recheck.py --core          # the core set: after a change to the pipeline (minutes)
     uv run python tools/recheck.py --core --ids 20846 4499   # and the maps the change is aimed at
-    uv run python tools/recheck.py                 # every map with a sheet fetched: before a release is rebuilt
+    uv run python tools/recheck.py --touched vtrace._bent_search --random 10   # the maps a changed step runs on, and ten others
+    uv run python tools/recheck.py --showing surface_line --most 30            # thirty of those where it did something
+    uv run python tools/recheck.py                 # every map with a sheet fetched (hours)
     uv run python tools/recheck.py --all           # and those set aside, which have nothing to find
     uv run python tools/recheck.py --area moab
     uv run python tools/recheck.py --ids 67308 10118 --workers 2
@@ -50,7 +52,7 @@ the same records to the last field. Memory is what limits how many run at
 once, not cores, so checks are started by memory: each map's peak at its
 last check is kept (`cache/recheck/usage.json`, with the processor time it
 took, which a first run's wait on the vision model is not part of), and a
-map is started when its peak and a third again fits in what is left of
+map is started when nine tenths of its peak fits in what is left of
 `--memory` (three fifths of the machine's, unless given), up to `--workers`
 at once. A map not checked before counts as a fifth of the memory: five at
 a time, as it always was. Maps start in order, slowest first; while one
@@ -65,6 +67,8 @@ Logs go to ~/bsg-cross/cache/recheck/<time>/<id>.log.
 import argparse
 import json
 import os
+import pickle
+import random
 import re
 import shutil
 import subprocess
@@ -183,7 +187,14 @@ def snapshot(conn, ids: list[int]) -> dict[str, dict]:
 
 MINUTES = float(os.environ.get("RECHECK_MINUTES", "45"))    # for one map's check
 MACHINE_GB = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 2**30
-MEMORY_MARGIN = 1.3     # a map's peak moves from run to run, and with what else the machine is doing
+# What a check is counted at, of its peak at its last one. It is at its peak for
+# moments and holds some 0.6 of it on average, so the checks that run together
+# are hardly at theirs together. At 1.3, as it was, 282 maps ran 2.2 at a time and
+# took 188 minutes on 15 cores (2026-12-25); at 0.9 the same maps come to two
+# thirds of the time. What keeps that safe is `free_gb`: none is started, whatever
+# the sum says, unless its peak is free on the machine now.
+MEMORY_SHARE = 0.9
+MEMORY_LEFT_GB = 2.0    # and this much besides
 
 
 MAXRSS_GB = 2**30 if sys.platform == "darwin" else 2**20      # ru_maxrss is bytes on macOS, kilobytes on Linux
@@ -215,6 +226,62 @@ def run_one(ngmdb_id: int, log_dir: Path, *flags: str) -> tuple[int, float, int,
             time.sleep(0.5)
         proc.returncode = code      # it has been waited for: nothing is left for Popen to collect
     return ngmdb_id, time.time() - start, code, used.ru_utime + used.ru_stime, used.ru_maxrss / MAXRSS_GB
+
+
+def chosen(conn, functions: list[str], marks: list[str], others: int, most: int | None, ids: set[int]) -> list[int]:
+    """The maps that use a changed step, and some others.
+
+    What each map's sections were placed by is kept with them, every function
+    of the package that ran (src/bsgx/placed.py), so the maps a change to one
+    can move are known (`functions`): 8 of 855 for a scale read from
+    coordinates. Many run on nearly every map and mostly find nothing to do;
+    what they did where they did is in the records (`marks`: a word in a
+    line's method, a key of a section): a line lettered SURFACE was looked for
+    on 676 maps and taken on few. `most` takes that many of them at random."""
+    from bsgx.placed import FOLDER
+    aside = {r["ngmdb_id"] for r in json.loads(SET_ASIDE.read_text())}
+    have = {r[0] for r in conn.execute("SELECT DISTINCT ngmdb_id FROM sections")} - aside
+    wanted = {f"f:{f.replace('.', ':', 1)}" for f in functions if "." in f}
+    names = {f for f in functions if "." not in f}
+    hit, seen = {}, set()
+    for path in FOLDER.glob("*.pkl") if functions else ():
+        ran = pickle.loads(path.read_bytes())["code"]
+        for key in ran:
+            if key in wanted or (key.startswith("f:") and key.split(":")[2].split(".")[-1] in names):
+                hit.setdefault(int(path.stem), set()).add(key)
+                seen.add(key)
+    missing = [f for f in functions if not any(k == f"f:{f.replace('.', ':', 1)}" or k.split(":")[2].split(".")[-1] == f for k in seen)]
+    if missing:
+        raise SystemExit(f"no map's placing ran {', '.join(missing)}: a new step? name what calls it, or the maps with --ids")
+    for ngmdb_id, path in conn.execute("SELECT ngmdb_id, record_path FROM sections") if marks else ():
+        rec = json.loads(Path(path).read_text())
+        said = {*re.split(r"[+ ]", (rec.get("trace") or {}).get("method") or ""), *(rec.get("section") or {}), *(rec.get("qa") or {}),
+                *(rec.get("trace") or {}), *((rec["qa"].get("allowed") or {}).get("by") or [])}
+        if said & set(marks):
+            hit.setdefault(ngmdb_id, set()).add("record")
+    touched = sorted(set(hit) & have)
+    picked = set(touched) if not most or most >= len(touched) else set(random.sample(touched, most))
+    rest = sorted(have - picked - ids - set(touched))
+    extra = random.sample(rest, min(others, len(rest)))
+    if functions or marks:
+        print(f"{len(touched)} map(s) by {', '.join([*functions, *marks])}" + (f"; {len(picked)} of them at random" if len(picked) < len(touched) else ""))
+    if extra:
+        print(f"others at random: {' '.join(map(str, sorted(extra)))}")
+    return sorted(picked | ids | set(extra))
+
+
+def free_gb() -> float | None:
+    """The memory the machine could give a new process now, in GB, or None
+    where it doesn't say."""
+    try:
+        if sys.platform == "darwin":
+            out = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=5).stdout
+            size = int(re.search(r"page size of (\d+)", out)[1])
+            pages = {k: int(v) for k, v in re.findall(r"^Pages ([\w -]+):\s+(\d+)\.", out, re.M)}
+            return size * sum(pages.get(k, 0) for k in ("free", "inactive", "speculative", "purgeable")) / 2**30
+        return int(re.search(r"^MemAvailable:\s+(\d+) kB", Path("/proc/meminfo").read_text(), re.M)[1]) / 2**20
+    except (OSError, TypeError, ValueError, subprocess.SubprocessError):
+        return None
 
 
 def next_to_start(waiting: list[int], running: list[tuple[int, float]], now: float, memory: float,
@@ -255,6 +322,16 @@ def main() -> None:
     ap.add_argument("--core", action="store_true", help="the core set (sources/recheck_core.json), with --ids added to it")
     ap.add_argument("--saved", action="store_true",
                     help="start each map from its sections as last placed, where nothing that placed them has changed")
+    ap.add_argument("--touched", nargs="*", metavar="FUNCTION", default=[],
+                    help="the maps whose last placing ran any of these functions of the package (check._bent_search, "
+                         "or its name alone); with --random, others too")
+    ap.add_argument("--showing", nargs="*", metavar="MARK", default=[],
+                    help="the maps with a record that shows a step did something: a word of a line's method (followed, "
+                         "bent_letters), a key of the section, its trace or its qa (surface_line, slant_by, held), an allowance (flat)")
+    ap.add_argument("--random", type=int, default=0, metavar="N",
+                    help="and N other maps with sections, chosen at random: for what nobody expected")
+    ap.add_argument("--most", type=int, metavar="N", help="of the maps --touched and --showing find, N at random")
+    ap.add_argument("--list", action="store_true", help="say which maps would be checked and how long they took, and stop")
     ap.add_argument("--all", action="store_true", help="also the maps set aside (sources/set_aside.json)")
     ap.add_argument("--pick-core", action="store_true", help="choose the core set again and stop")
     args = ap.parse_args()
@@ -263,7 +340,11 @@ def main() -> None:
     if args.pick_core:
         pick_core(conn)
         return
-    if args.core:
+    if args.touched or args.showing or args.random:
+        if args.area or args.core or args.all:
+            raise SystemExit("--touched, --showing and --random go with --ids, not with --core, --area or --all")
+        ids = chosen(conn, args.touched, args.showing, args.random, args.most, set(args.ids or []))
+    elif args.core:
         ids = sorted({r["ngmdb_id"] for r in json.loads(CORE.read_text())} | set(args.ids or []))
     elif args.ids:
         ids = args.ids
@@ -275,7 +356,7 @@ def main() -> None:
         # every map with a sheet fetched, not only those with a section found:
         # a map on which nothing was found is the one a fix is most likely for
         ids = [r[0] for r in conn.execute("SELECT ngmdb_id FROM sheets UNION SELECT ngmdb_id FROM sections ORDER BY 1")]
-    if not (args.core or args.ids or args.all):
+    if not (args.core or args.ids or args.all or args.touched or args.showing or args.random):
         aside = {r["ngmdb_id"] for r in json.loads(SET_ASIDE.read_text())}
         aside -= {r[0] for r in conn.execute("SELECT ngmdb_id FROM sections WHERE status IN ('qa_pass', 'qa_review')")}
         left_out = [i for i in ids if i in aside]
@@ -294,6 +375,11 @@ def main() -> None:
     full = dict(last)
     last |= {i: s["s"] for i, s in short.items()}
     ids.sort(key=lambda i: -last.get(str(i), 1e9))
+    print(f"{len(ids)} map(s), {sum(last.get(str(i), 0) for i in ids) / 60:.0f} minutes one after another at their last checks"
+          + (f" ({sum(str(i) not in last for i in ids)} never checked)" if any(str(i) not in last for i in ids) else ""))
+    if args.list:
+        print(*ids)
+        return
 
     # What each map's last check used: its peak memory decides how many run at once.
     usage_path = CACHE_DIR / "recheck" / "usage.json"
@@ -301,7 +387,7 @@ def main() -> None:
 
     def needs(i: int) -> float:
         known = (short.get(str(i)) or usage.get(str(i), {})).get("peak_gb")
-        return min(args.memory, MEMORY_MARGIN * known) if known else args.memory / 5
+        return min(args.memory, MEMORY_SHARE * known) if known else args.memory / 5
 
     before = snapshot(conn, ids)
     log_dir = CACHE_DIR / "recheck" / time.strftime("%Y%m%d-%H%M%S")
@@ -320,9 +406,12 @@ def main() -> None:
                                   lambda i: last.get(str(i), 1e9))
                 if k is None:
                     break
+                free = free_gb() if running else None       # (with none running the first starts, whatever it takes)
+                if free is not None and free < needs(waiting[k]) / MEMORY_SHARE + MEMORY_LEFT_GB:
+                    break
                 ngmdb_id = waiting.pop(k)
                 running[pool.submit(run_one, ngmdb_id, log_dir, *(["--saved"] if args.saved else []))] = (ngmdb_id, now)
-            for done in wait(running, return_when=FIRST_COMPLETED)[0]:
+            for done in wait(running, timeout=15 if waiting else None, return_when=FIRST_COMPLETED)[0]:
                 del running[done]
                 ngmdb_id, secs, code, cpu, peak = done.result()
                 text = (log_dir / f"{ngmdb_id}.log").read_text()

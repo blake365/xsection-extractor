@@ -1071,10 +1071,13 @@ def traced_strip(page: pymupdf.Page, s: dict, scale: int, length_m: float, legen
     h, w = img.shape[:2]
     sea_row = _sea_row(s, h)
     t = np.linspace(0, 1, w)
-    z_row = sea_row - np.interp(1 - t if mirror else t, s["profile_t"], s["profile_ft"]) * 12.0 / scale * bodies.DPI
     rows = np.arange(h)[:, None]
-    body = (rows > z_row[None, :] + 1) & (rows < h - 2)
-    got = bodies.trace(img, body, legend)
+
+    def under(profile_ft):
+        z_row = sea_row - np.interp(1 - t if mirror else t, s["profile_t"], profile_ft) * 12.0 / scale * bodies.DPI
+        return (rows > z_row[None, :] + 1) & (rows < h - 2)
+    body = under(s["profile_ft"])
+    got = bodies.trace(img, body, legend, under(s["_profile_shown"]) if s.get("_profile_shown") else None)
     if got is None:
         return None
     ft_per_px, m_per_px = scale / 12.0 / bodies.DPI, length_m / (w - 1)

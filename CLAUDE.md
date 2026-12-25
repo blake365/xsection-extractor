@@ -85,12 +85,14 @@ uv run bsgx release [--include-unverified] [--include-unidentified]
 uv run bsgx near --lat 39.58 --lon -107.19   # sections near a point, and what's beneath it
 uv run bsgx review [--status]                # a local page to accept, reject or correct sections (127.0.0.1:8765)
 
-uv run python tools/games.py recheck         # every map on games-1, when Blake asks or before a release: send the code as it is, start it there
+uv run python tools/games.py recheck         # maps on games-1, when Blake asks: send the code as it is, start it there
 uv run python tools/games.py watch|status|changes|take  # follow it; what it changed; keep its records (without `take` nothing changes)
-uv run python tools/recheck.py --core [--ids 20846 4499]  # the core set (~5 min) and the maps a change is aimed at; print what changed
-uv run python tools/recheck.py --core --saved # the same for a change to what is read in the sections, not where they lie
+uv run python tools/rejudge.py               # the rules as they are now on every record, in seconds: after a change to limits, allowances or grades
+uv run python tools/recheck.py --touched check._bent_search --random 10 [--ids 20846]  # the maps a changed step is used on, and ten others; print what changed
+uv run python tools/recheck.py --core         # 72 maps that go through every way a plate is read (~25 min)
+uv run python tools/recheck.py --ids 20846 --saved # a change to what is read in the sections, not where they lie
 uv run python tools/placed_test.py --core    # that a kept placement lists all it goes by: after a change to placed.py
-uv run python tools/recheck.py [--area moab] # every map with a sheet (~35 min at 160 maps): before a release is rebuilt
+uv run python tools/recheck.py [--area moab] # every map with a sheet, or an area's (all: hours; not without Blake's yes)
 uv run python tools/recheck.py --all         # and those set aside, which have nothing to find (sources/set_aside.json)
 uv run python tools/recheck.py --pick-core   # choose the core set again (sources/recheck_core.json): after a state is added
 uv run python tools/census.py crawl          # every map NGMDB lists and its sheet listing (hours; cached, resumes)
@@ -113,57 +115,78 @@ uv run python tools/caches.py export         # the public maps' OCR and vision r
 uv run python tools/caches.py import F.zip   # take such a pack in (CONTRIBUTING.md)
 ```
 
-**This machine's checks decide what is merged; games-1, Blake's other machine,
-is the safety net** (Blake, 2026-12-22, in place of sending every recheck
-there: a run of every map takes as long on it as here, and work was waiting
-for it). A change is checked here on the core set and the maps it touches,
-about 15 minutes, in a copy of the records while it may not be kept
-(`~/bsg-cross/notes/check_in_copy.sh`), and merged when that is clean. games-1
-runs every map when Blake asks for it and before a release, not every night
-(Blake, later that day: fixes come first, and one full run covers several): `tools/games.py recheck` sends the code and
-starts it, `take` keeps what it found, once every changed status has a clear
-reason. Nothing waits for it but a release. **Read
-`~/bsg-cross/notes/games-1/README.md` before starting one, taking one, or a
-release**: it says whether a run is unfinished and what to do with it. `~/bsg-cross/notes/` is not in the repository: notes on Blake's
-machines and on work in hand go there, not in the public documents. Everyone
-else runs `tools/recheck.py` on their own machine.
+**Checks are small and chosen; there is no routine recheck of every map**
+(Blake, 2026-12-25: "smaller contained checks seems more efficient", after 106
+runs and 50 hours in four days, in which 43% of the map checks changed
+nothing). By what was changed:
 
-Recheck only when a change can move a result: what is read off a sheet,
-how a section or map is placed, measured or checked, or how its units are
-named. Not for documents, tools, the review page, or bookkeeping that
-leaves every record as it was; there, the maps the change touches, run once
-by hand, are enough (Blake, 2026-12-11: rechecks were being run too often).
-For a change that can move a result, run `tools/recheck.py --core --ids
-<the maps the change is aimed at>`: it rechecks the core set, passing maps
-included, and lists each section whose status, fit, polygons, named area,
-faults or map offset moved. No change means no line. For a change to what
-is read in the sections and not to where they lie (polygons, names, faults,
-grades), add `--saved`: a full check keeps each map's sections as it placed
-them (`cache/placed/`), with a hash of every function, constant and setting
-that placing them went by, noted as they ran, and `--saved` starts from
-there where none of those has changed since. A map for which one has is
-checked in full, and the run says how many and what changed, so nothing has
-to be declared and a change to both kinds is safe with it. The records are
-the same as a full check's (`placed.py`). A full check without it is still
-what a release is made from. The core set
-(`sources/recheck_core.json`) is 72 maps that between them go through every
-way the pipeline reads a plate, with a pass or a review on each. Checks are
-started by memory, not by a fixed number: each map's peak at its last check
-is on record (`cache/recheck/usage.json`) and a map starts when it fits in
-`--memory` (three fifths of the machine's), up to `--workers` at once; a map
-with no peak on record counts as a fifth of it. While the next map is too
-large for what is left, those after it that don't put it off go ahead of it.
-Rechecking
-every map after every change stopped being possible at 160 maps (Blake,
-2026-12-09). Every map is rechecked before a release is rebuilt if a change
-that can move a result has gone in since the last full recheck; that is
-where a regression outside the core set shows, and where the readings of
-the public maps are packed for reviewers (`tools/caches.py export`). A check that fails partway
-leaves its map with the sections it had got to, and marked as not finished
-(`checks` in the database; `bsgx status` lists such maps): `release` holds
-all of that map's sections out until a check of it runs to its end. A map
-of plans at 1:12,000 or larger whose section lines are all on plates with
-no map face is skipped, with why in the same table, and keeps no sections.
+1. **Nothing a record says** (documents, tools, the review page): no check, or
+   the maps it touches once by hand.
+2. **Rules on what is already measured** (limits, allowances, grades):
+   `tools/rejudge.py` puts the rules as they are now to every record in
+   seconds and lists what would change. No map is run for it; run the maps
+   it lists, if their records are to say so.
+3. **How anything is read, placed or named**: `tools/recheck.py --touched
+   <function> ... --random 10` checks the maps that use the step: each map's
+   kept placement (`cache/placed/`) lists every function that ran for it.
+   Where that is nearly every map, `--showing <mark>` takes those whose records
+   show that it did something (a word of a line's method, a key like
+   `surface_line`), and `--most 30` that many of them. Some 30 maps are enough
+   to judge by; the 10 at random are for what nobody expected. `--list` says
+   which and how long before anything runs. Several changes go into one run.
+   Run it in a copy of the records while it may not be kept
+   (`~/bsg-cross/notes/check_in_copy.sh`), and merge when each section that
+   dropped has a clear reason.
+
+**No run of over 30 minutes without Blake's yes**, and say beforehand what it
+is for and how long it should take. Never run the same maps again only so
+that their records match the code: each record says which code checked it
+(`software`), and a release may hold records of several versions.
+
+After a merge, a fix is brought to the maps that can gain by it (those with a
+section that fails or is held by what it mends) in batches of about 30,
+when it suits; each stands by itself. A run of every map is only for what
+changes them all and can't be judged from the records (another elevation
+source, another vision model), and Blake is asked first. What is given up is
+that a rare fault can reach a release: every section is still checked
+against the ground by itself.
+
+The core set (`sources/recheck_core.json`, `--core`) is 72 maps that between
+them go through every way the pipeline reads a plate, with a pass or a review
+on each: for a change to what every map uses (a render, the reading of
+words), or where it isn't known which step will show it.
+
+With `--saved` a map starts from where its last check placed its sections: a
+check keeps them (`cache/placed/`) with a hash of every function, constant and
+setting that placing them went by, noted as they ran. It is for a change to
+what is read in the sections and not to where they lie (polygons, names,
+faults, grades). A map for which one has changed is checked in full, and the run
+says how many and what, so nothing has to be declared. The records are the
+same as a full check's (`placed.py`).
+
+Checks are started by memory, not by a fixed number: each map's peak at its
+last check is on record (`cache/recheck/usage.json`) and a map starts when
+nine tenths of it fits in `--memory` (three fifths of the machine's) and all of
+it is free on the machine at that moment, up to `--workers` at
+once; a map with no peak on record counts as a fifth of `--memory`. While the next map
+is too large for what is left, those after it that don't put it off go
+ahead of it.
+
+games-1, Blake's other machine, runs maps only when Blake asks
+(`tools/games.py recheck` sends the code and starts it, `take` keeps what it
+found, once every changed status has a clear reason). **Read
+`~/bsg-cross/notes/games-1/README.md` before starting one, taking one, or a
+release**: it says whether a run is unfinished and what to do with it.
+`~/bsg-cross/notes/` is not in the repository: notes on Blake's machines and
+on work in hand go there, not in the public documents. Everyone else runs
+`tools/recheck.py` on their own machine.
+
+A check that fails partway leaves its map with the sections it had got to, and
+marked as not finished (`checks` in the database; `bsgx status` lists such
+maps): `release` holds all of that map's sections out until a check of it
+runs to its end. A map of plans at 1:12,000 or larger whose section lines are
+all on plates with no map face is skipped, with why in the same table, and
+keeps no sections.
 
 `bsgx review` (`review.py`, `reviewui.py`, `review.html`) is how a person
 decides on a section: accept or reject it, draw its line on a map, or shift
@@ -411,6 +434,13 @@ numbers. Look at the plot.
    both its ends. Where the ground is not the surface read and is another of
    the lines drawn right across the drawing, that line is the surface
    (`check._drawn_surface`, `raster.lines_across`).
+   Last, a section that is no pass by its numbers alone, or whose line is
+   hardly on ink, or straight where its drawing marks bends, has its printed
+   line followed (`course.py`): the vision model is shown the strip of the map
+   along it and says where the line begins, bends and ends, the points are
+   moved onto the ink, and the line is taken where the ground is nearer it
+   (`check._course`). `line_on_ink` in a record's `qa` is the share of its
+   line on ink.
 4. `georef.py`: NGMDB bounds snapped to the 7.5′ grid for quads; map-face
    corners by a cascade (geology fills → strokes → dark pixel runs →
    `raster.content_face`), all constrained by the size the map *should* be;
@@ -431,11 +461,16 @@ numbers. Look at the plot.
    `+map_by_dem`): three that agree, or two clear of any other place, or one
    alone, which is then held at review (SPEC.md §10.1.1); and three that
    agree place one printed at an angle (`ground.turned_sheet`).
+   A plate that did have a place is moved by up to 12 mm where the ground
+   says so for its sections, each judged by the others' shift
+   (`check._moved_sheet`, `ground.shared_shift`; lines `+map_moved_by_dem`).
 5. `check.py` + `dem.py`: 3DEP's elevations along the trace vs the section's
    top surface. They are read from USGS's 1/3 arc-second files, a degree square
    each, by `rasterio`; its service (`getSamples`) is asked only for points no
    file has (the sea, over the border) and while the files can't be reached.
-   The record says which files, with their dates (`ground`). Verdict at the best along-line offset (≤ 60 m). Sections with
+   The record says which files, with their dates (`ground`). Verdict at the best along-line offset (≤ 60 m), by limits at the scale
+   of the plate its line is on (`limits_scale`); `check.allowed` then passes what fits where it lies, lies on flat ground or is drawn a little high or low,
+   and the record says which (`qa.allowed`; Blake, 2026-12-25; SPEC.md §10.3). Sections with
    no placeable trace are kept as `needs_trace`, with why in the record. A
    line with nothing for it but its length, or two letters OCR read, is kept
    only where the ground confirms it. A sheet that comes in two files is

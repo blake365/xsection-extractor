@@ -960,7 +960,13 @@ that are in the wrong place"). Only the 284 maps with a fail were searched, so t
 | `ngmdb:4345:F` (PP 349-B) | review | 10 mm, 0.6 km | not looked into |
 
 Put right in the pipeline on 2026-12-23, for the next release: C-23 A and C and Folio 45 S3, whose maps are
-now placed by the coordinates they print, and PP 663-B D, which fails. The other seven are as they were.
+now placed by the coordinates they print, and PP 663-B D, which fails. On 2026-12-25 two more: Folio 48 L, whose map
+is moved to where its six sections agree, and PP 349-B F, whose line follows its printed bend. The other five are as they were.
+
+**Nine more are not on their printed line** (0.3.0; found 2026-12-25 by looking at every pass and at 390 reviews): their line is straight where the
+printed one bends, or bends where it doesn't. PP 646-D A (`ngmdb:4969:A`, a **pass**) takes a detour over its last fifth; the reviews are GQ-438 A (`905:A`, 45 mm of map off at
+its bend), PP 428 A (`4423:A`), PP 495-C Q and U (`4507`), OF-81-717 A (`12123:A`), Bulletin 803 H (`20460:H`), Bulletin 877 B (`21055:B`) and WSP 1997 D (`25500:D`). Put right in the
+pipeline the same day, but for Bulletin 803 H and Bulletin 877 B, which are held at review.
 
 ### 9. Section letters can change between releases
 
@@ -1020,6 +1026,9 @@ affected (LESSONS.md, "Vision calls and the usage limit").
   on a section but missing from the legend have no name (60% of OF-14-14's
   area in the local build: its bedrock units are described in the booklet,
   not on the plate).
+- **The land surface at a section's ends.** Up to 0.3.0 its first or last hundredth could drop or climb along the drawing's
+  own end line, by millimeters to centimeters on paper: on 184 of the 2,163 records with a line on 2026-12-25. Taken
+  off since where the ground is nearer without it.
 - **3-D layers.** Polygons can extend a few meters past the section line's
   ends; their 3-D vertices land up to 8 m beyond the line's end there.
   Vertical sheets show as lines in a 2-D map view.

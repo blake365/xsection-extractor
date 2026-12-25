@@ -44,7 +44,7 @@ def rows():
             "name": f"{d['map']['series']} {d['label']}",
             "kind": "folio strip" if folio else d["plate"]["kind"],
             "scale": d["map"]["scale"],
-            "limit": PASS_MAX_OFFSET_MM / 1000.0 * d["map"]["scale"],
+            "limit": PASS_MAX_OFFSET_MM / 1000.0 * (q.get("limits_scale") or d["map"]["scale"]),
             "status": q["status"][3:],
             "reasons": " ".join(q.get("reasons") or []),
             "dem": q["best_offset_m"],

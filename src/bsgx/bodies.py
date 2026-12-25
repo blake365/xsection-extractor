@@ -276,17 +276,19 @@ def _unit(r: dict) -> str | None:
     return u if u and u.lower() not in ("null", "none", "unknown", "?") else None
 
 
-def trace(img: np.ndarray, body: np.ndarray, legend: list[dict]) -> tuple[np.ndarray, list[dict]] | None:
+def trace(img: np.ndarray, body: np.ndarray, legend: list[dict], shown: np.ndarray | None = None) -> tuple[np.ndarray, list[dict]] | None:
     """The bodies of rock in a drawing at DPI: a label image (0 where there is
     none) and, for each label from 1, {"unit": as the model wrote it, "how",
     "sure"}. `img` shows the page about the section, with the symbols over it;
-    `body` is where rock can be, from the land surface to the base. None where
+    `body` is where rock can be, from the land surface to the base; `shown`,
+    where it was before labels were taken off the surface, sets what is
+    pictured, so that a drawing is not asked about again for it. None where
     there is no model, or a picture went without a reply: the section is then
     read as it was before."""
     if not available() or not body.any():
         return None
     boxes, words = _legend(legend)
-    views, k, (y0, _) = _views(img, body, boxes)
+    views, k, (y0, _) = _views(img, body if shown is None else shown, boxes)
     ask = TRACE.format(part="a" if len(views) == 1 else "part of a", whole="" if len(views) == 1 else WHOLE, legend=words,
                        swatches=" Under it are the legend's colors and symbols, as a program read them." if boxes else "")
     replies = _ask_all([(v["picture"], ask) for v in views], TRACE_EFFORT)
@@ -790,13 +792,14 @@ def of_section(page, sec: dict, y_bottom: float, legend: list[dict]) -> tuple[li
 
     if not available():
         return None
-    surface = [y for _, y in sec["surface_pt"]]
+    shown = sec.get("_surface_shown") or sec["surface_pt"]
+    surface = [y for _, y in shown]
     x0, x1 = sec["extent_x_pt"]
     clip = pymupdf.Rect(x0 - 10, min(surface) - (ABOVE + 0.05) * 72, x1 + 10, y_bottom + (BELOW + 0.05) * 72) & page.rect
     img = render(page, DPI, clip=clip)
     k = DPI / 72.0
-    body = _body_mask(*img.shape[:2], clip, k, sec["surface_pt"], (x0, x1), y_bottom)
-    got = trace(img, body, legend)
+    body, was = (_body_mask(*img.shape[:2], clip, k, line, (x0, x1), y_bottom) for line in (sec["surface_pt"], shown))
+    got = trace(img, body, legend, was)
     if got is None:
         return None
     regs = regions(img, body, got[0], lambda x, y: (clip.x0 + x / k, clip.y0 + y / k), k * k)

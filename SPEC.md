@@ -344,6 +344,7 @@ metadata, provenance and QA.
 | DatumTransformation | e.g. `NAD27 to NAD83 (7)`, or null |
 | QAStatus | `pass` or `review`: the placement and the geology together (§10.3) |
 | QAPlacementStatus | `pass` or `review`: the 3DEP check alone (§10.3) |
+| QAPlacementNotes | why the placement is not a pass; or, for one that passes outside a limit (§10.3), what was measured; null when it passes within them all |
 | QAGeologyStatus | `pass`, `review` or `fail`: the grade of the section's units and legend (§10.3) |
 | QANamedShare | share of the section's drawn area in a unit its legend names, 0 to 1 (§10.3) |
 | QAGeologyNotes | why the geology is not a pass, or a reviewer's word on it; null when it passes unremarked |
@@ -352,7 +353,7 @@ metadata, provenance and QA.
 | ReviewStatus, ReviewDate, ReviewNote, ReviewerHeightShiftMeters, ReviewerVerticalScale | what a person decided and changed (§10.5); null where nobody has looked |
 | ImageFile | `images/<SectionUID file name>.png` |
 | License, LicenseVerified, Credit | §11 |
-| SoftwareVersion | extraction software and version, e.g. `xsection-extractor 0.1 (c128376)` |
+| SoftwareVersion | the extraction software that checked this section, e.g. `xsection-extractor 0.1 (c128376)`; sections of one release can differ, as one is checked again only where a change can move it |
 | SpecVersion | `xsection/1.0-draft.2` |
 
 The 3-D layers (§3.3) are **MapUnitPolys3D** (PolygonZ) and
@@ -517,6 +518,7 @@ sections of a map (S2 doesn't pass QA), so join on `SectionUID`.
     "QAOffsetMeters": -200.0,
     "QAReliefMeters": 1646.6,
     "QAPlacementStatus": "pass",
+    "QAPlacementNotes": null,
     "QAGeologyStatus": "pass",
     "QANamedShare": 0.962,
     "QAGeologyNotes": null,
@@ -704,7 +706,10 @@ the release is then that part), and `+map placed by a reviewer` when the map
 the line was found on was georeferenced by a person's points (§10.5) and
 not by its neatline or labels, `+map placed by elevation` when it was laid
 where the land surfaces of the sections drawn along its lines fit 3DEP
-together (§10.1.1), and `+letters read again closer` when the
+together (§10.1.1), `+map moved by elevation` when that map was moved a
+little by them (§10.1.2), `+printed line followed by a vision model` when
+the line, found by the method named first, was then followed from letter to
+letter as it is printed (§10.1.3), and `+letters read again closer` when the
 end letters were found only when the map was read a second time at higher
 resolution, asked for the section letters by name. That is done where the drawing fits there
 no worse than stretched over the whole line, and the fit reaches the review
@@ -737,6 +742,37 @@ Its QA is then partly circular: the sections are where they fit. Two or
 more that fit one rigid sheet at one scale confirm each other, and MAY
 pass. A sheet laid by one section alone says nothing of that section, whose
 `QAPlacementStatus` is then never better than `review`.
+
+#### 10.1.2 Maps moved by elevation
+
+A map placed by its neatline or its labels can still lie off by a few
+millimeters: a face read a line too far out, a datum the sheet doesn't state.
+Then every section on it is off the ground by the same way and distance. Where
+the lines of a plate all agree that the ground's surface is theirs with the
+plate moved by one shift, of 12 mm of map at most, it is moved so. Each
+section is judged by a shift found from the others alone: two at least must
+be clearly nearer the ground with it (their error a fifth less or more) and none further, or three,
+if four times as many are nearer as further. A shift that is that from NAD27
+to NAD83 needs less, for a known cause explains it. One section never moves
+its map, and as in §10.1.1 the sections confirm each other.
+
+#### 10.1.3 Lines followed on the map
+
+A line found from its two letters is taken as straight between them, or
+through what bends the drawing marks. Where the section is not a pass on it,
+where the drawing says that the line bends and the one found is straight, or
+where the line found is hardly on the map's ink (under half of it, or under
+four fifths of one traced through bends), the strip of the map along
+it is shown to a vision model, which says where the printed line begins, bends
+and ends. Each point is moved to where the pieces between lie best on dark
+ink; an end is put where the ink stops, at the map's edge, across from its
+letter or where the model saw it, as these and the drawing's length agree. The
+line is taken only where 3DEP is nearer the section's surface along it than
+along the line before (by a tenth of the error or more, or, where ink, letters and length
+all speak for its ends, by no less); or where the model is sure of it, all of it
+lies on ink, and the line before lay on little: that line was not the printed one,
+whatever the ground says. So too in place of a line traced through bends and off
+its ink, for one with more of it on ink that the ground is not much further from.
 
 ### 10.2 Unit assignment and legend reading
 
@@ -820,7 +856,30 @@ and in records made before 2026-12-23. `DataSources` says which (DAS3).
 `QAPlacementStatus`, the 3DEP check:
 
 - `pass`: r ≥ 0.97 (≥ 0.90 at 1:100,000 and smaller), |offset| ≤ 2.5 mm of
-  map, RMSE ≤ max(1 mm of map, 5% of relief).
+  map, RMSE ≤ max(1 mm of map, 5% of relief). "Of map" is at the scale of the
+  plate the line is on, where that is not the map's (since 2026-12-25); on mine
+  plans the limits are never under 10 m along the line and 10 ft of height,
+  which is what the elevations are good for.
+- `pass` too, since 2026-12-25, for a section held from it by one of these
+  alone. `QAPlacementNotes` says which, with what was measured:
+  - it meets the limits for r and RMSE where it lies, though it would fit
+    better further along than the limit for that;
+  - relief is under 0.25 in of map, where shape says little, and r ≥ 0.85, with
+    its heights the ground's: the mean difference within 1 mm of map, the
+    scatter about it within 0.5 mm. Only on a line with a letter to say it is the section's;
+  - it is drawn a constant distance above or below the ground, up to 2 mm on the
+    paper, and is within every limit but for that, the offset too: on a slope a
+    drawing a little high fits best some way uphill, so its offset is taken with
+    the constant off. The heights are left as drawn; `QABiasMeters` is the distance.
+
+  None of them is for a section whose line lies along a parallel or meridian of
+  the kind maps rule, which may be that and not its own, nor for one on a
+  straight line hardly on ink where its drawing says that the line bends, or
+  one traced through bends of which a fifth or more is on no ink.
+- `review`, whatever it measures: a section whose own surface alone placed its
+  map (§10.1.1), or one whose drawing says that its line bends and that lies on a
+  straight one hardly on ink, or on one traced through bends
+  of which a fifth or more is on no ink.
 - `review`: r ≥ 0.85, or relief under 0.25 in of map with RMSE in limits
   (and, since 2026-12-20, under the ground's relief along the line, with r
   not below 0); and |offset| ≤ 10 mm of map and short of the end of the ±800 m search (a

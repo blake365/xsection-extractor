@@ -3584,3 +3584,24 @@ Blake asked whether the maps we have trouble placing are not already placed by t
 - **MapView has placed many**: 469 of the 755 maps checked have a sheet there, and 116 of the 338 sections are on such maps (62 on ones it has in full). Most mine plans are not there. It was down that day, and no way to get its placing was found.
 - **Two open sources work today**: USGS's historical topographic maps, scanned and placed, and BLM's grid of townships and sections, each tried with one request.
 - **Order**: the survey grid first (85 sections print townships or a tied corner), the topographic maps next (51 with only streams and contours, or nothing), MapView when it is up. 137 print latitude and longitude and need reading better.
+
+### 2026-12-25 (evening): the held sections put right, 833 passes to 1,185; checks made small
+
+Blake: "ok lets do the fixes and i agree with the yes on all three fixes", of the 390 reviews that missed one limit. Later that day, of the runs this took: "I want to be more efficient with how we do this",
+and to dropping routine rechecks of every map: "i agree, go ahead".
+
+- **Built** (HELD_SECTIONS.md, "Since then"; SPEC.md §10.1.2, 10.1.3, 10.3): a section's printed line followed on its map by the vision model (`course.py`); maps moved to where their sections agree; surfaces rid of bumps and of the
+  drawing's end lines; drawings laid askew put level; limits at the plate's own scale; and the three rules, each pass by one saying so.
+- **Checked on 335 maps**: pass 460 to 804, review 670 to 362, fail 221 to 186, no line 190 to 188. The whole collection, the three rules put to the rest: **1,185 pass, 554 review, 425 fail, 631 no line** (833, 870, 460 and 633 before).
+  995 passes are within the limits, 190 by one of the three rules (flat ground 91, drawn high or low 58, in place 41).
+  Of the 390, 275 pass.
+- **What dropped, each looked at**: 16 of 2,796. Nine passes are reviews: five lie on a line that bends where the map's ink doesn't, Bulletin 1027-N B on a straight one where the printed line bends, two (PP 216 D,
+  PP 349-D W) are held to their plate's own, larger scale, and Bulletin 1010 B had its bodies traced again with less named. Six reviews are fails: three by the plate's scale (PP 216 B and F, PP 349-D R), PP 367 A by its heights on 56 ft of relief,
+  and two that were on a wrong line or place before (PP 471 C, WSP 1358 E). Folio 219's S18 was a piece of margin.
+- **Found by the way: a dozen or more passes that were not on their printed line**, at r up to 0.997. The fit can't tell two lines a few millimeters apart. How much of each line is on ink can: 1,137 of 1,172 passes were mostly on it, and the rest and the doubtful kinds
+  were looked at (HELD_SECTIONS.md). A line that strayed from the ink now gives way to the printed one, or the section is held; `qa.line_on_ink` keeps the number. Nine sections of 0.3.0 are named in DATA_QUALITY.md.
+- **A mistake of the first run**: a surface smoothed for a line that was then turned down stayed smoothed for the next one, on 30 maps. They were run again; PP 416 F and O came back.
+- **Checks are small now** (CLAUDE.md): `tools/rejudge.py` puts the rules to every saved record in half a minute; `tools/recheck.py` takes the maps that used a function (`--touched`), whose records show a mark (`--showing`), and a few at
+  random, and runs more at once by the memory they really use. Each record says which code checked it (`software`), so a release may be made of records of several.
+- **Maps not run with this code: 420 of 755**, of which 186 have a section that could gain by it. In batches of about 30, when it suits.
+- **Not built**: keeping the results of line searches between runs. It would only speed up running the same map twice, which is what we now avoid.

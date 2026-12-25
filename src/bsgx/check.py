@@ -18,12 +18,14 @@ import math
 import re
 import sqlite3
 from dataclasses import dataclass, field, replace
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
 import matplotlib
 import numpy as np
 import pymupdf
+from scipy import ndimage
 from shapely.affinity import scale as shapely_scale
 from shapely.affinity import translate as shapely_translate
 from shapely.ops import substring
@@ -42,7 +44,7 @@ from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_d
 from .folio import is_structure_sheet  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import linefind  # noqa: E402
-from . import bodies, caches, classify, coords, geology, mapmatch, namecheck, placed, review, unitorder  # noqa: E402
+from . import bodies, caches, classify, coords, course, geology, mapmatch, namecheck, placed, review, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
                      close_letter_line, far_letter, letter_pairs, vision_trace, REREAD)
@@ -64,10 +66,11 @@ from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, g
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
 from .pdfgeom import DrawingsWhenAsked, text_blocks  # noqa: E402
-from .raster import (LINE_ON_INK, TooLarge, colour_ends_below, content_face, lettered_line, lines_across, merge_words,  # noqa: E402
-                     ocr_words, render)
+from .raster import (LINE_ON_INK, TooLarge, colour_ends_below, content_face, lettered_line, level_line, lines_across,  # noqa: E402
+                     merge_words, ocr_words, render)
 from .section import (FT_PER_M, _overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
                       trace_label_pairs, trim_section)
+from .software import software_version  # noqa: E402
 from .sources import colour_managed, sheet_files, text_files  # noqa: E402
 from .maptext import text_legend  # noqa: E402
 
@@ -78,6 +81,12 @@ PASS_MIN_CORR_SMALL_SCALE = 0.90
 PASS_MAX_OFFSET_MM = 2.5
 PASS_MAX_RMSE_MM = 1.0         # ... or PASS_MAX_RMSE_RELIEF of the relief, whichever is larger
 PASS_MAX_RMSE_RELIEF = 0.05
+# Three allowances (Blake, 2026-12-25, after 390 reviews that missed one limit
+# were looked at: HELD_SECTIONS.md). Each leaves the limits above as they are.
+FLAT_MIN_CORR = 0.85           # on ground too flat for its shape to say more (LOW_RELIEF_IN), with
+FLAT_SCATTER_MM = 0.5          # ... the heights this near the ground's once their constant is taken out,
+FLAT_BIAS_MM = 1.0             # ... and the constant no more than this
+DRAWN_OFF_MM = 2.0             # drawn this far up or down against its own scale, on paper, all along
 REVIEW_MIN_CORR = 0.85
 REVIEW_MAX_OFFSET_MM = 10.0    # review sections fit within 8.8 mm (I-2088 C, r 0.995); the two beyond
                                # (11.7, 12.8 mm) were a line from letter positions and columnar sections
@@ -156,18 +165,109 @@ def _low_relief(m: dict, scale: int) -> bool:
     return m["dem_relief_ft"] < LOW_RELIEF_IN * scale / 12.0
 
 
+DEM_CELL_M = 10.0          # the elevations stand this far apart, and the search along a line steps by it
+DEM_ERROR_FT = 10.0        # and are this good (3 m, 95% of them)
+
+
 def _limits(scale: int) -> tuple[float, float, float]:
-    """(min correlation, max offset m, max RMSE ft floor) for a map scale."""
+    """(min correlation, max offset m, max RMSE ft floor) for a map scale:
+    on a mine plan no tighter than the ground's elevations are good for (at
+    1:1,321 2.5 mm of map is 3 m, a third of one of their cells)."""
     corr = PASS_MIN_CORR if scale < 100_000 else PASS_MIN_CORR_SMALL_SCALE
-    offset_m = PASS_MAX_OFFSET_MM / 1000.0 * scale
-    rmse_ft = PASS_MAX_RMSE_MM / 1000.0 * scale * 3.280839895
-    return corr, offset_m, rmse_ft
+    offset_m = max(PASS_MAX_OFFSET_MM / 1000.0 * scale, DEM_CELL_M)
+    return corr, offset_m, max(PASS_MAX_RMSE_MM * _mm_ft(scale), DEM_ERROR_FT)
+
+
+def _mm_ft(scale: int) -> float:
+    """A millimeter of map on the ground, in feet."""
+    return scale / 304.8
+
+
+def _but_for_a_constant(t, sec_ft, dem_ft, length_m: float, m: dict) -> dict:
+    """How a section fits the ground with its mean height above it taken off.
+
+    Along a slope a drawing pasted up a little high fits best some way uphill
+    of where it lies: Folio 225's S5, 1.4 mm low on the paper, fitted 540 m
+    along, and without that constant 40 m. How far along a section belongs is
+    not known till its constant is off."""
+    return compare(t, np.asarray(sec_ft) - m["bias_ft"], dem_ft, length_m)
+
+
+def allowed(m: dict, scale: int = 24_000, sure_line: bool = True, level: dict | None = None) -> dict | None:
+    """Why a section that misses a limit passes all the same, or None:
+    {"by": [...], "note": ...}. (Blake, 2026-12-25.)
+
+    - `in_place`: it meets the limits where it lies; that it would fit a
+      little better some mm along is no reason to hold it (72 of 120 held for
+      their shift alone).
+    - `flat`: under a quarter inch of relief on the map shape can't reach r
+      0.97, drawn ever so well; its heights say it instead. Only on a line
+      known by its letters (`sure_line`): on flat ground any line fits.
+    - `drawn_off`: it follows the ground a constant up or down, as far as a
+      drawing is pasted up or inked off its own scale; its ticks are read
+      right (measured on 1,261 sections). The heights are left as drawn, and
+      the constant is written down. `level` is its fit without the constant
+      (`_but_for_a_constant`): within every limit then, it passes, though
+      with it it would have been a fail for its place along a slope.
+
+    A fit is looked at where it is best along the line, within the limit for
+    that, and where the section lies."""
+    status = verdict(m, scale)
+    corr_min, off_max, floor_ft = _limits(scale)
+    most_ft = max(floor_ft, PASS_MAX_RMSE_RELIEF * m["dem_relief_ft"])
+    flat, mm_ft = _low_relief(m, scale), _mm_ft(scale)
+    off_ft = DRAWN_OFF_MM * mm_ft / max(m.get("vertical_exaggeration") or 1.0, 1.0)
+    # most of its error the one constant, and that no more than a drawing is off by
+    constant = level is not None and abs(m["bias_ft"]) <= off_ft and m["bias_ft"] ** 2 >= 0.5 * m["rmse_ft"] ** 2 and \
+        verdict(level | {"vertical_exaggeration": m.get("vertical_exaggeration")}, scale) == "qa_pass"
+    if status == "qa_pass" or (status == "qa_fail" and not (constant and sure_line and not _heights_wrong(m, scale)
+                                                            and not _too_level(m, scale))):
+        return None
+    fits = [("in_place", m["corr"], m["rmse_ft"], m["bias_ft"])]
+    if abs(m["best_offset_m"]) <= off_max:
+        fits.insert(0, (None, m["corr_at_best_offset"], m["rmse_at_best_offset_ft"], m["bias_at_best_offset_ft"]))
+    best = None
+    for where, corr, rmse, bias in fits:
+        scatter = math.sqrt(max(0.0, rmse ** 2 - bias ** 2))
+        by, notes = [], []
+        if where:
+            by.append("in_place")
+            notes.append(f"it fits where it lies, {abs(m['best_offset_m']):.0f} m from where it would fit best")
+        if not corr >= corr_min:
+            if not (flat and sure_line and corr >= FLAT_MIN_CORR and scatter <= FLAT_SCATTER_MM * mm_ft
+                    and abs(bias) <= FLAT_BIAS_MM * mm_ft):
+                continue
+            by.append("flat")
+            notes.append(f"{m['dem_relief_ft']:.0f} ft of relief say little by their shape (r {corr:.3f}); its heights are the "
+                         f"ground's to within {scatter:.0f} ft")
+        elif rmse > most_ft:
+            if where or scatter > most_ft or abs(bias) > off_ft:        # (one allowance for its place, not two)
+                continue
+            by.append("drawn_off")
+            notes.append(f"it is drawn {abs(bias):.0f} ft {'above' if bias > 0 else 'below'} the ground all along "
+                         f"({scatter:.0f} ft without that)")
+        if best is None or len(by) < len(best["by"]):
+            best = {"by": by, "note": "; ".join(notes)}
+    if constant and (best is None or len(best["by"]) > 1 or status == "qa_fail"):
+        best = {"by": ["drawn_off"], "note": f"it is drawn {abs(m['bias_ft']):.0f} ft {'above' if m['bias_ft'] > 0 else 'below'} the ground all "
+                f"along; without that it lies within {abs(level['best_offset_m']):.0f} m of where it fits best "
+                f"({level['rmse_at_best_offset_ft']:.0f} ft off)"}
+    return best
+
+
+def limits_scale(face: dict | None, map_scale: int) -> int:
+    """The scale a section's limits are counted at, in mm of map: its line's
+    plate's own, where that is not the map's. A publication's plates are at
+    several (PP 107's plate 4 is 1:9,600, its map 1:62,500 in the catalog), and
+    59 sections had limits several times too wide or too narrow (2026-12-25)."""
+    own = ((face or {}).get("graticule_fit") or (face or {}).get("ground_fit") or {}).get("scale")
+    return int(own) if own and abs(own / map_scale - 1) > OTHER_SCALE_LENGTH else map_scale
 
 
 def reasons(m: dict, scale: int = 24_000) -> list[str]:
     """Why a section isn't a clean pass, in words a reviewer can act on."""
     corr_min, off_max, rmse_floor = _limits(scale)
-    out = []
+    out = [m["held"]] if m.get("held") else []
     if _heights_wrong(m, scale):
         out.append(_heights_wrong(m, scale))
     if _too_level(m, scale):
@@ -272,7 +372,7 @@ def _misplaced(m: dict, scale: int) -> str | None:
     # 282 ft in place and 264 at the end); that says nothing about its place.
     if off >= OFFSET_SEARCH_M - 5 and m["rmse_at_best_offset_ft"] <= 0.9 * m["rmse_ft"]:
         return f"fits best at the end of the ±{OFFSET_SEARCH_M:.0f} m search: how far along it belongs isn't known"
-    limit = REVIEW_MAX_OFFSET_MM / 1000.0 * scale
+    limit = max(REVIEW_MAX_OFFSET_MM / 1000.0 * scale, REVIEW_MAX_OFFSET_MM / PASS_MAX_OFFSET_MM * DEM_CELL_M)
     if off > limit:
         return f"over {REVIEW_MAX_OFFSET_MM:.0f} mm of map along the line (review limit ±{limit:.0f} m)"
     return None
@@ -860,24 +960,57 @@ def _scales_apart_ft(sec: dict, y: float, length_pt: float) -> float:
 
 
 SLANT_LEAST_PT = 1.5        # two scales nearer than this are level
-SLANT_NEARER = 0.75         # a slant under a tenth of an inch is taken where it leaves this much of the error, or less
+SLANT_MOST = 0.025          # of the drawing's width: more is no slant
+SLANT_SIZES = 0.10          # two scales this far apart in feet to a point are not one
+SLANT_NEARER = 0.9          # a slant not taken before the ground is asked is taken where it leaves this much of the error, or less
+LEVEL_ON_INK = 0.8          # a line ruled across the drawing is on ink this much of the way
+LEVEL_LEAST_PT = 1.0
 
 
-def _small_slant(t, sec_ft, dem_ft, length_m: float, sec: dict, turned: bool, metrics: dict) -> tuple[float, dict] | None:
-    """A slant too small to be sure of from two scales' ticks, where the
-    ground says it is there: (feet, the comparison with it). Of 456 sections
-    whose two scales stand 1.5 to 7.2 pt apart, 128 were a quarter or more
-    nearer the ground with it (a median 0.61 of the error left), and 21 as
-    much further (2026-12-23)."""
-    x0, x1 = sec["extent_x_pt"]
-    surf = np.array(sec["surface_pt"], dtype=float)
-    diff = _scales_apart_ft(sec, float(np.median(surf[:, 1])), x1 - x0)
-    if abs(diff) / abs(axis_from_dict(sec["axis"]).ft_per_pt) < SLANT_LEAST_PT:
-        return None
-    got = compare(t, sec_ft + diff * (1 - t if turned else t), dem_ft, length_m)
-    if got["rmse_at_best_offset_ft"] <= SLANT_NEARER * metrics["rmse_at_best_offset_ft"] and \
-            got["corr_at_best_offset"] >= metrics["corr_at_best_offset"] - 0.002:
-        return diff, got
+def _slants(pl: "Plate", s: dict) -> list[tuple[float, str]]:
+    """How far off level a drawing may lie on its sheet, by what is printed
+    on it, as feet its heights gain from its left end to its right:
+    by its two scales, though they stand under a tenth of an inch apart or are
+    not quite of a size (a tick read 2 points off makes them differ by 3%), and
+    by a line ruled right across it (`raster.level_line`). The ground picks
+    (`_slanted`).
+
+    On 1,220 drawings the ruled line's slant is the two scales' (r 0.95, a
+    median 1 point apart), and of 142 with one scale read 70 are nearer the
+    ground with it. Of 286 whose slant was taken by their scales, 5 would be
+    nearer level (2026-12-25)."""
+    ax, (x0, x1) = axis_from_dict(s["axis"]), s["extent_x_pt"]
+    most = SLANT_MOST * (x1 - x0)
+    out = []
+    if s.get("axis_right"):         # (in meters at one end and feet at the other: both are read in feet here)
+        rax = axis_from_dict(s["axis_right"])
+        # (at their middle, and at the height the surface has: not quite of a size, they differ)
+        for y in ((ax.y_top + ax.y_bottom) / 2, float(np.median(np.array(s["surface_pt"], dtype=float)[:, 1]))):
+            diff = float(rax.elev_ft(y)) - float(ax.elev_ft(y))
+            if abs(rax.ft_per_pt / ax.ft_per_pt - 1) <= SLANT_SIZES and SLANT_LEAST_PT <= abs(diff / ax.ft_per_pt) <= most:
+                out.append((diff, "its right-hand scale"))
+    if "_lean" not in s:
+        frame = pymupdf.Rect(s["frame_pt"])
+        s["_lean"] = level_line(pl.page, pymupdf.Rect(x0 + 2, min(frame.y0, ax.y_top), x1 - 2, max(frame.y1, ax.y_bottom) + 8))
+    if s["_lean"] and s["_lean"][2] >= LEVEL_ON_INK and LEVEL_LEAST_PT <= abs(s["_lean"][1] - s["_lean"][0]) <= most:
+        out.append(((s["_lean"][1] - s["_lean"][0]) * abs(ax.ft_per_pt), "a line ruled across it"))
+    return out
+
+
+def _slanted(pl: "Plate", t, sec_ft, dem_ft, length_m: float, s: dict, had_ft: float, turned: bool,
+             metrics: dict) -> tuple[float, dict, str] | None:
+    """The slant of `_slants` with which a section is clearly nearer the
+    ground than with the one it has (`had_ft`): (feet, the comparison with
+    it, what it is by), or None."""
+    way = 1 - t if turned else t
+    best = None
+    for ft, by in _slants(pl, s):
+        got = compare(t, sec_ft + (ft - had_ft) * way, dem_ft, length_m)
+        if best is None or got["rmse_at_best_offset_ft"] < best[1]["rmse_at_best_offset_ft"]:
+            best = ft, got, by
+    if best and best[1]["rmse_at_best_offset_ft"] <= SLANT_NEARER * metrics["rmse_at_best_offset_ft"] and \
+            best[1]["corr_at_best_offset"] >= metrics["corr_at_best_offset"] - 0.002:
+        return best
     return None
 
 
@@ -1195,13 +1328,13 @@ def _vision_method(ev: dict) -> str:
 
 # What a section's search for a line keeps on it, and its other readings: not for a section looked at afresh
 _WORKING_KEYS = ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "_surface_asked", "_drawn_tried",
-                 "_surfaces_on", "_whole", "_straight", "_bent_over", "window_lines", "_elsewhere", "_second", "_from")
+                 "_surfaces_on", "_whole", "_straight", "_bent_over", "window_lines", "_elsewhere", "_second", "_from", "_moved")
 
 
 def _drop_windows(s: dict) -> None:
     """The window search's working keys, not for a record (its tries are, as `window_lines`)."""
     for k in ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "letter_ratio", "_surface_asked",
-              "_drawn_tried", "_second", "_from", "_other_surface", "_surfaces_on"):
+              "_drawn_tried", "_second", "_from", "_other_surface", "_surfaces_on", "_lean", "_moved"):
         s.pop(k, None)
 
 
@@ -1217,6 +1350,22 @@ def _along_edge(pts: list, face: dict | None) -> bool:
     for a, b in zip(q, q[1:] + q[:1]):
         u = (b - a) / (np.linalg.norm(b - a) or 1.0)
         if np.abs((xy[:, 0] - a[0]) * u[1] - (xy[:, 1] - a[1]) * u[0]).max() <= EDGE_PT:
+            return True
+    return False
+
+
+GRATICULE_MM = 2.5      # of map: a line this near a parallel or meridian that maps rule may lie along it, as well as a map is placed
+
+
+def _on_graticule(lon, lat, scale: int) -> bool:
+    """Whether a line lies along a parallel or meridian of the kind ruled
+    across maps, every 2.5 minutes, on its map's own datum. Sections do lie so
+    (PP 594-M's and PP 855's), but so does the wrong ink: WSP 969's D was laid
+    on the parallel 42°05′, 6 mm from its own line."""
+    m_deg = 111_000.0
+    for v, m in ((np.asarray(lat, float), m_deg), (np.asarray(lon, float), m_deg * math.cos(math.radians(float(np.mean(lat)))))):
+        ruled = round(float(v.mean()) * 24.0) / 24.0
+        if np.abs(v - ruled).max() * m <= GRATICULE_MM / 1000.0 * scale:
             return True
     return False
 
@@ -1354,6 +1503,16 @@ _SURFACE_KEYS = ("surface_pt", "surface_line", "surface_words", "base_y_pt", "fr
 OTHER_NEARER = 0.8        # the other of its two surfaces is taken where it leaves this much of the error, or less
 
 
+def _as_read(s: dict) -> None:
+    """A section's surface as it was read, before what the ground along one
+    line took off it (jumps, labels, end lines): along another line, or none,
+    that says nothing (PP 416's F and O lost their passes to it)."""
+    if "_surface_read" in s:
+        s["surface_pt"] = s.pop("_surface_read")
+        for k in ("surface_bridged", "surface_tidied", "_surface_shown"):
+            s.pop(k, None)
+
+
 def _nearer_surface(s: dict, line: tuple, t, dem_ft: list, length_m: list, elev_ft, metrics: dict, undirected: bool,
                     log) -> bool:
     """Whether the other of a section's two surfaces, the line lettered
@@ -1457,7 +1616,8 @@ JUMP_LEAST_FT = 60.0
 JUMP_WIDE = 0.14          # of the section's length, the most that is taken out at once
 
 
-def _without_jumps(heights_ft: np.ndarray, length_m: float) -> tuple[np.ndarray, list[tuple[float, float]]]:
+def _without_jumps(heights_ft: np.ndarray, length_m: float, high_ft: float | None = None,
+                   steep: float = JUMP_SLOPE) -> tuple[np.ndarray, list[tuple[float, float]]]:
     """A surface with its spikes and pits bridged: (heights, the parts taken
     out, as shares of its length).
 
@@ -1472,11 +1632,11 @@ def _without_jumps(heights_ft: np.ndarray, length_m: float) -> tuple[np.ndarray,
         return h, []
     h = np.interp(np.arange(n), np.nonzero(ok)[0], h[ok])
     run_ft = 3 * length_m / (n - 1) * FT_PER_M
-    least = max(JUMP_LEAST * float(np.percentile(h, 97) - np.percentile(h, 3)), JUMP_LEAST_FT)
+    least = high_ft or max(JUMP_LEAST * float(np.percentile(h, 97) - np.percentile(h, 3)), JUMP_LEAST_FT)
     out: list[tuple[float, float]] = []
     for _ in range(12):
         rise = h[3:] - h[:-3]
-        jumps = np.nonzero((np.abs(rise) / run_ft > JUMP_SLOPE) & (np.abs(rise) > least))[0]
+        jumps = np.nonzero((np.abs(rise) / run_ft > steep) & (np.abs(rise) > least))[0]
         best = None
         for a in jumps:
             for b in jumps[(jumps > a + 1) & (jumps <= a + JUMP_WIDE * n)]:
@@ -1493,6 +1653,71 @@ def _without_jumps(heights_ft: np.ndarray, length_m: float) -> tuple[np.ndarray,
     return h, out
 
 
+TIDY_END = 0.012          # of a surface at each end: where it runs up or down the drawing's end line
+TIDY_HIGH_MM = 0.4        # on paper: a bump lower than this is left
+TIDY_WIDE_MM = 6.0        # of map: a label's width; what stands up over less than this may be one
+TIDY_SLOPE = 0.5          # rise over run on the ground of a jump, where it is higher than TIDY_HIGH_MM
+TIDY_NEARER = 0.95
+TIDY_END_NEARER = 0.9     # of the error where the section lies, for its ends alone
+TIDY_MOST = 0.2           # of the surface: with more of it changed it would be another
+
+
+def _tidied(t, heights_ft: np.ndarray, dem_ft, length_m: float, turned: bool, metrics: dict, scale: int, ve: float) -> tuple | None:
+    """A surface without what is lettered or drawn on it, where the ground is
+    nearer without: (heights, the comparison with them, what was taken off), or
+    None.
+
+    At its ends it can follow the drawing's end line up or down for the last
+    sample or two; between them it climbs a unit's symbol, a name, a well's
+    log or a fault's arrow and comes down again. `_without_jumps` takes out
+    what is steeper and higher than any ground; a symbol 2 mm high over 5 mm of
+    map is neither. Of 390 reviews that missed one limit, 144 had a surface that
+    climbs labels and 30 one that follows an end line (HELD_SECTIONS.md). A
+    hill does the same, so the ground must say it is not there."""
+    h, n = np.array(heights_ft, float), len(heights_ft)
+    ok = np.isfinite(h)
+    if ok.sum() < 50 or length_m <= 0:
+        return None
+    h = np.interp(np.arange(n), np.nonzero(ok)[0], h[ok])
+    high = TIDY_HIGH_MM * scale / 304.8 / max(ve, 0.6)
+    ends, k = h.copy(), max(2, int(TIDY_END * n))
+    for a in (ends, ends[::-1]):
+        if np.abs(a[:k] - a[k]).max() > high:
+            step = np.nonzero(np.abs(np.diff(a[:k + 1])) > high / 2)[0]     # as far in as the end line is followed
+            to = int(step[-1]) + 1 if len(step) else k
+            a[:to] = a[to]
+    wide = max(3, int(round(TIDY_WIDE_MM * scale / 1000.0 / (length_m / (n - 1)))))
+
+    def lowered(a):
+        low = ndimage.grey_opening(a, wide, mode="nearest")
+        return np.where(a - low > high, low, a)
+
+    def bridged(a):
+        return _without_jumps(a, length_m, high, TIDY_SLOPE)[0]
+    best = None
+    for what, a in (("its ends", ends), ("bumps", lowered(h)), ("its ends and bumps", lowered(ends)),
+                    ("jumps", bridged(h)), ("its ends and jumps", bridged(ends))):
+        moved = np.abs(a - h) > high / 4
+        if not moved.any() or moved.mean() > TIDY_MOST:
+            continue
+        got = compare(t, a[::-1] if turned else a, dem_ft, length_m)
+        if best is None or got["rmse_at_best_offset_ft"] < best[1]["rmse_at_best_offset_ft"]:
+            best = a, got, {"what": what, "share": round(float(moved.mean()), 3)}
+    if not best or best[1]["rmse_at_best_offset_ft"] > TIDY_NEARER * metrics["rmse_at_best_offset_ft"] or \
+            not best[1]["corr_at_best_offset"] >= metrics["corr_at_best_offset"]:
+        # One sample that falls to the frame at an end (184 sections, most of them on vector plates: I-2634's C
+        # by 31,000 ft) is off the ground's end once the section is slid along, and so is not in that error; where it lies it is.
+        got = compare(t, ends[::-1] if turned else ends, dem_ft, length_m)
+        if not np.array_equal(ends, h) and got["rmse_ft"] <= TIDY_END_NEARER * metrics["rmse_ft"] and \
+                got["rmse_at_best_offset_ft"] <= 1.02 * metrics["rmse_at_best_offset_ft"]:
+            best = ends, got, {"what": "its ends", "share": round(float((np.abs(ends - h) > high / 4).mean()), 3)}
+        else:
+            return None
+    a = best[0].copy()
+    a[~ok] = np.nan
+    return a, best[1], best[2]
+
+
 STRAIGHT_BETTER_R = 0.01
 
 
@@ -1504,7 +1729,7 @@ def _follows_other_ink(pts: list, tmethod: str, ev: dict | None, length_pt: floa
     followed something else; the ground tells which (PP 349-B's A: r 0.76 as
     followed, 0.89 straight; PP 416's O: 0.96 and 0.49)."""
     labels = ev.get("labels") or [] if isinstance(ev, dict) else []      # (a stroke's evidence is a number)
-    if len(pts) <= 2 or s.get("bends") or len(labels) != 2 or not length_pt or \
+    if len(pts) <= 2 or s.get("bends") or s.get("line_followed") or len(labels) != 2 or not length_pt or \
             not tmethod.startswith(("vision_labels", "vision_same_labels")):
         return False
     return 0.95 <= math.dist(*labels) / length_pt <= 1.08
@@ -1684,6 +1909,179 @@ def _by_the_ground(c: httpx.Client, tpl: Plate, tried: list[dict], face: dict | 
     log(f"{tpl.name}: placed by the ground at 1:{v:,.0f}{turned}{moved}: the surface{'' if alone else 's'} of {letters} "
         f"{'is' if alone else 'are'} explained {hit['nse']:.0%} there, and the next best place leaves {1 / max(hit['gap'], 1e-3):.1f} times as much over")
     return new
+
+
+COURSE_ENDS_IN = 1.5            # a letter further than this from its line's end is not where the line is followed to
+COURSE_NEARER = 0.9             # a line as followed is taken where its error is this share of the one's before
+COURSE_WITHIN = 2.5             # of the places its ends may be, those nearly as likely as the likeliest are tried
+COURSE_LEAST = 1.0
+COURSE_ON_INK = (0.25, 0.6)     # and at least this much on ink: where the model is sure of it, and where it isn't
+COURSE_SURE = 0.5
+COURSE_PASS_INK = 0.5           # a pass's line less on ink than this is followed too
+COURSE_BENT_INK = 0.8           # and one that bends as its dark pixels were traced, less on ink than this: 14 passes had
+                                # such a line, most with a detour or an end that is not the printed one's, at r up to 0.997
+COURSE_CERTAIN = (0.8, 0.95, 0.5, 1.5)  # sure, on ink; the line before on no more ink than this, and its ends' likelihood: then
+                                         # the line followed is the printed one, and is taken though the ground be no nearer
+COURSE_NO_WORSE = 1.25          # (in place of one that strayed from its ink: more of it on ink, and the ground not much further)
+COURSE_BORNE_OUT = (4.0, 5.0)   # its ends' places so likely that the ground need not gain along the line, or only not lose
+
+
+def _on_ink(page: pymupdf.Page, points, method: str) -> tuple[float, float]:
+    """(How much of a line is on its map's ink, how much it should be.)"""
+    traced = len(points) > 2 and not method.startswith(("bent_letters", "stroke")) and "+followed" not in method
+    return float(course.fitted(page, points, shift_in=0.03)[1]), COURSE_BENT_INK if traced else COURSE_PASS_INK
+
+
+def _course_asked(page: pymupdf.Page, letter: str, got: dict, marks: list) -> tuple[list, list[dict]]:
+    """The questions that follow a placed section's printed line on its map
+    (course.py): (where its letters are, or its ends; the questions)."""
+    pts = [np.asarray(p, float) for p in got["points"]]
+    ends = [pts[0], pts[-1]]
+    ev = got["line"]["evidence"]
+    read = ev.get("labels") or [] if isinstance(ev, dict) else []
+    if len(read) == 2:
+        a, b = (np.asarray(p, float) for p in read)
+        if math.dist(a, ends[0]) + math.dist(b, ends[1]) > math.dist(b, ends[0]) + math.dist(a, ends[1]):
+            a, b = b, a
+        ends = [p if math.dist(p, e) <= COURSE_ENDS_IN * IN else e for p, e in zip((a, b), ends)]
+    if math.dist(*ends) < 0.3 * IN:
+        return ends, []
+    s = got["line"]["s"]
+    first, last = letter, s.get("line_to") or letter + "′"
+    if _runs_back(s):
+        first, last = last, first
+    want = LineString(got["points"]).length * got["ratio"]
+    return ends, course.asked(page, ends[0], ends[1], first, last, marks, want / math.dist(*ends))
+
+
+def _course(c: httpx.Client, page: pymupdf.Page, got: dict, ends: list, replies: list[dict], bounds: dict, n_samples: int) -> dict | None:
+    """A section's printed line as the vision model followed it, where the ink
+    and the drawing's length bear it out and the ground agrees with it clearly
+    better than with the line it had: {"points", "said", "record"}, or None.
+
+    The model says where the line bends and about where it ends; which of the
+    likely places each end is at (`course.settled`: where the ink stops, the
+    map's edge, across from its letter) the ground picks."""
+    if not replies:
+        return None
+    face, t = got["face"], np.linspace(0.0, 1.0, n_samples)
+    to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
+    want = LineString(got["points"]).length * got["ratio"]
+    ring = [face["corners_pt"][k] for k in ("tl", "tr", "br", "bl")] if face.get("method") != "graticule_fit" else None
+    _, ink_before, _ = course.fitted(page, got["points"], shift_in=0.03)
+
+    def fit(pts):
+        xy = np.asarray(pts, float)
+        cum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(xy, axis=0).T))])
+        lon, lat, _ = to_nad83(*to_ll(np.interp(t * cum[-1], cum, xy[:, 0]), np.interp(t * cum[-1], cum, xy[:, 1])), got["epsg"])
+        return compare(t, got["feet"], sample_ft(c, lon, lat), float(_cumdist_m(lon, lat)[-1]))
+    options = []
+    for r in replies:
+        pts, ink, _ = course.fitted(page, r["points"], ([ends[0], got["points"][0]], [ends[1], got["points"][-1]]))
+        if ink < COURSE_ON_INK[r["sure"] < COURSE_SURE] or ink < ink_before - 0.1:
+            continue
+        options += [o | {"ink": ink, "reply": r} for o in course.settled(page, pts, want, r["points"], ends, got["points"], ring)]
+    likeliest = max((o["score"] for o in options), default=0.0)
+    options = [o | {"fit": fit(o["points"])} for o in options if o["score"] >= max(likeliest - COURSE_WITHIN, COURSE_LEAST)]
+    if not options:
+        return None
+    new, had, certain = min(options, key=lambda o: o["fit"]["rmse_ft"]), got["metrics"], False
+    m = new["fit"]
+    where, along = (m[k] / max(had[k], 1e-9) for k in ("rmse_ft", "rmse_at_best_offset_ft"))
+    fair, strong = COURSE_BORNE_OUT
+    if m["corr"] < had["corr"] - 0.002 or not (
+            along <= COURSE_NEARER or
+            # the same line with its ends elsewhere: nearer where it lies, no nearer slid along
+            (where <= COURSE_NEARER and along <= (1.15 if new["score"] >= fair else 1.02)) or
+            (new["score"] >= strong and new["ink"] >= 0.9 and where <= 1.0 and along <= 1.1)):
+        # The ground agrees by chance with a line that is not the printed one on level ground (Bulletin 1175's X, straight
+        # where its line bends: r 0.97, and 0.95 along the bent one, all of it on ink)
+        # nor can it tell two lines a few millimeters apart (PP 322's C: r 0.995 along a line with a detour in it).
+        sure, on, off, likely = COURSE_CERTAIN
+        enough = _on_ink(page, got["points"], got["line"]["method"])[1]
+        strayed = len(got["points"]) > 2 and ink_before < enough      # traced, and known not to be the printed line
+        printed = [o for o in options if o["reply"]["sure"] >= sure and o["score"] >= likely and abs(o["length"] - 1) <= 0.03 and
+                   (o["ink"] >= on and ink_before <= off or
+                    strayed and o["ink"] >= ink_before + 0.05 and o["fit"]["rmse_ft"] <= COURSE_NO_WORSE * had["rmse_ft"])]
+        if not printed:
+            return None
+        new, certain = max(printed, key=lambda o: o["score"]), True
+        m = new["fit"]
+    bends = len(new["points"]) - 2
+    record = {"reader": vision_mod.READER, "sure": new["reply"]["sure"], "seen": new["reply"]["seen"], "bends": bends,
+              "on_ink": round(new["ink"], 2), "on_ink_before": round(ink_before, 2), "length_vs_section": round(new["length"], 3),
+              "ends_from": list(new["ends"]), "trace_before_pt": [[round(float(v), 1) for v in p] for p in got["points"]],
+              "rmse_before_ft": round(had["rmse_ft"], 1), "rmse_ft": round(m["rmse_ft"], 1)}
+    said = (f"its printed line followed on the map ({'straight' if not bends else f'{bends} bend(s)'}, {new['ink']:.2f} on ink, the line "
+            f"before {ink_before:.2f}) is {'taken, though no nearer the ground' if certain else 'nearer the ground'}: RMSE {had['rmse_ft']:.0f} ft to {m['rmse_ft']:.0f}, best "
+            f"{had['best_offset_m']:+.0f} m along to {m['best_offset_m']:+.0f}")
+    return {"points": new["points"], "said": said, "record": record, "certain": certain}
+
+
+def _moved_sheet(c: httpx.Client, name: str, reads: list[tuple], face: dict, bounds: dict, epsg: int, datum_note: str,
+                 log) -> dict | None:
+    """A sheet's face moved to where the sections on it agree it lies
+    (`ground.shared_shift`), its corners on NAD83; None where they don't, or
+    it lies there. `reads`: (letter, {"lon", "lat" on NAD83, "feet" along them,
+    "scale"}), as they lie now.
+
+    Where the sheet names no datum and was taken to be on NAD27, that it is on
+    NAD83 is a shift there is a reason for, and further than others at large
+    scales: I-2662 and I-2608 (1:2,000, Grand Canyon) lay 70 m off by it,
+    SIM-3528 (2024) 96 m, and of 159 plates of 1950 to 1995 whose ground tells,
+    3 fit better so and 63 worse (2026-12-25)."""
+    if len(reads) < 2:
+        return None
+    lon0, lat0 = (float(np.mean([g[v].mean() for _, g in reads])) for v in ("lon", "lat"))
+    k = dem.M_PER_DEG * math.cos(math.radians(lat0))
+    map_mm = reads[0][1]["scale"] / 1000.0
+    known = []
+    if epsg == 4267 and datum_note.startswith("not stated"):
+        on83 = to_nad83(np.array([lon0]), np.array([lat0]), 4267)
+        known.append(((lon0 - float(on83[0][0])) * k, (float(on83[1][0]) - lat0) * dem.M_PER_DEG))
+    reach = max([ground.SHIFT_MM * map_mm] + [max(abs(v) for v in q) for q in known]) + 60.0
+    lines = []
+    for letter, g in reads:
+        pick = np.flatnonzero(np.isfinite(g["feet"]))
+        pick = pick[::max(1, len(pick) // 130)]
+        lon, lat = np.asarray(g["lon"])[pick], np.asarray(g["lat"])[pick]
+        if len(pick) < 20:
+            continue
+        w, e = float(lon.min()) - reach / k, float(lon.max()) + reach / k
+        so, no = float(lat.min()) - reach / dem.M_PER_DEG, float(lat.max()) + reach / dem.M_PER_DEG
+        cell = max(10.0, 0.4 * map_mm, max((e - w) * k, (no - so) * dem.M_PER_DEG) / 1500)
+        got = dem.grid_ft(c, w, so, e, no, cell)
+        if not got:
+            return None
+        z, dx, dy = got
+        if not np.isfinite(z).any():
+            continue
+        z = np.where(np.isfinite(z), z, float(np.nanmedian(z)))
+        east, south = (w - lon0) * k, (lat0 - no) * dem.M_PER_DEG
+
+        def at(q, z=z, dx=dx, dy=dy, east=east, south=south):
+            return ndimage.map_coordinates(z, [(q[:, 1] - south) / dy - 0.5, (q[:, 0] - east) / dx - 0.5], order=1, mode="nearest")
+        lines.append((letter, np.c_[(lon - lon0) * k, (lat0 - lat) * dem.M_PER_DEG], np.asarray(g["feet"], float)[pick], at))
+    hit = ground.shared_shift(lines, map_mm, known)
+    if not hit:
+        return None
+    ll = face.get("corners_lonlat") or {"tl": (bounds["west"], bounds["north"]), "tr": (bounds["east"], bounds["north"]),
+                                        "br": (bounds["east"], bounds["south"]), "bl": (bounds["west"], bounds["south"])}
+    corners = {}
+    for n, (lo, la) in ll.items():
+        x, y, _ = to_nad83(np.array([float(lo)]), np.array([float(la)]), epsg)
+        corners[n] = [float(x[0]) + hit["east_m"] / k, float(y[0]) - hit["south_m"] / dem.M_PER_DEG]
+    east, north = hit["east_m"], -hit["south_m"]
+    off = math.hypot(east, north)
+    where = f"{abs(east):.0f} m {'east' if east >= 0 else 'west'} and {abs(north):.0f} m {'north' if north >= 0 else 'south'}"
+    datum = hit["known"] is not None
+    note = ("not stated; taken to be on NAD83, as the ground along its sections says" if datum else
+            f"map moved {where} to where its sections fit the ground, which is on NAD83 (its own datum: {datum_note})")
+    log(f"{name}: its sections {', '.join(sorted(hit['agree']))} agree that it lies {off:.0f} m off ({off / map_mm:.1f} mm): moved {where}"
+        + (", which is what NAD27 was taken to be from NAD83" if datum else ""))
+    return face | {"corners_lonlat": corners, "moved_by_sections": {
+        "east_m": round(east, 1), "north_m": round(north, 1), "map_mm": round(off / map_mm, 1), "sections": sorted(hit["agree"]),
+        "against": sorted(hit["against"]), "of": len(lines), "as_datum": "NAD83" if datum else None, "note": note}}
 
 
 GROUND_LINE_NSE = 0.85      # a place on a map a section's surface fits this well is looked at for its line ...
@@ -1876,6 +2274,7 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
         "ngmdb_id": ngmdb_id, "sheet_sha256": pl.sha, "sheet_member": pl.member,
         "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
         "label": s["label"], "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr, "rotation": pl.rotation},
+        "software": software_version(),
         "section": s, "qa": {"status": "needs_trace"} | ({"reasons": [why]} if why else {}),
     } | ({"unplaced_lines": unplaced} if unplaced else {}), indent=1))
     conn.execute(
@@ -1974,6 +2373,36 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
             return (weight[e[9]] > 0, weight[e[9]] * e[5], e[5], -e[8]["rmse_at_best_offset_ft"])
         if g not in best or key(e) > key(best[g]):
             best[g] = e
+    # The strips as they are kept: what is lettered on their surfaces taken off, and the sheet moved where they agree on it.
+    def tidied(e: tuple) -> tuple:
+        s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = e
+        fix = review.corrections(review.find(fixes or [], ngmdb_id, pl.sha, pl.number,
+                                             review.place(s | {"surface_method": "folio_strip"}), None, pl.member))
+        t = np.linspace(0.0, 1.0, n_samples)
+        got = _tidied(t, sec_ft, dem_ft, length_m, False, metrics, m["scale"], 1.0) \
+            if status != "qa_fail" and not (fix.get("line_lonlat") or fix.get("vertical_scale") or fix.get("shift_ft")) else None
+        if not got:
+            return e
+        log(f"  a strip of {length_m / 1000:.1f} km: {got[2]['what']} taken off the surface read, {got[2]['share']:.0%} of it "
+            f"(RMSE {metrics['rmse_at_best_offset_ft']:.0f} ft to {got[1]['rmse_at_best_offset_ft']:.0f})")
+        s["_profile_shown"] = s["profile_ft"]
+        s["profile_ft"] = (np.array(s["profile_ft"], float) + np.interp(s["profile_t"], t, np.nan_to_num(got[0] - sec_ft))).tolist()
+        s["surface_tidied"] = got[2]
+        return (*e[:7], got[0], got[1], verdict(got[1], m["scale"]))
+    best = {g: tidied(e) for g, e in best.items()}
+    order = [g for g in sorted(best) if not no_strip(best[g][0], best[g][9], best[g][8]["corr_at_best_offset"])]
+    own_lines = [g for g in order if best[g][3] is not None]        # (not one whose line a reviewer drew)
+    moved = _moved_sheet(c, pl.name, [(f"S{sorted(best).index(g) + 1}", {
+        "lon": best[g][1], "lat": best[g][2], "feet": best[g][7], "scale": m["scale"]}) for g in own_lines], face, bounds, 4267, "folio", log)
+    if moved:
+        by = moved["moved_by_sections"]
+        for g in own_lines:
+            s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = best[g]
+            lon = lon + by["east_m"] / (dem.M_PER_DEG * np.cos(np.radians(lat)))
+            lat = lat + by["north_m"] / dem.M_PER_DEG
+            at = sample_ft(c, lon, lat)
+            there = compare(np.linspace(0.0, 1.0, n_samples), sec_ft, at, length_m)
+            best[g] = (s | {"_sheet": moved}, lon, lat, xform, dist_m, length_m, at, sec_ft, there, verdict(there, m["scale"]))
     readings = {g: sum(1 for e in evaluated if e[0]["group"] == g) for g in best}
     for i, g in enumerate(sorted(best), start=1):
         s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = best[g]
@@ -1981,7 +2410,12 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
             log(f"  S{i}: {why}, not a section; dropped")       # the others keep their numbers
             continue
         s["readings"] = readings[g]
-        yield {"pl": pl, "s": s, "label": s.get("letter") or f"S{i}", "face": face, "ruled": bool(ruled), "transform": xform,
+        t = np.linspace(0.0, 1.0, n_samples)
+        allow = allowed(metrics, m["scale"], level=_but_for_a_constant(t, sec_ft, dem_ft, length_m, metrics))
+        if allow:
+            log(f"  S{i}: passes all the same: {allow['note']}")
+            metrics, status = metrics | {"allowed": allow}, "qa_pass"
+        yield {"pl": pl, "s": s, "label": s.get("letter") or f"S{i}", "face": s.pop("_sheet", face), "ruled": bool(ruled), "transform": xform,
                "ends_lonlat": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
                "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft, "metrics": metrics, "status": status,
                "ground": ground_of(c, lon, lat)}
@@ -2080,18 +2514,21 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
         "map": {"title": m["title"], "series": m["series"], "year": m["year"], "scale": m["scale"]},
         "label": label, "page": pl.number, "plate": pl.prof | {"ocr": pl.ocr, "rotation": pl.rotation},
         "bounds": bounds, "bounds_snap_deg": snap,
-        "datum": {"epsg": 4267, "note": "folio; assumed NAD27-equivalent", "transform": p["transform"]},
+        "datum": {"epsg": 4269, "note": face["moved_by_sections"]["note"], "transform": p["transform"]} if face.get("moved_by_sections") else
+        {"epsg": 4267, "note": "folio; assumed NAD27-equivalent", "transform": p["transform"]},
         "map_face": face | {"plate": pl.name},
-        "section": {k: v for k, v in s.items() if k not in ("profile_t", "profile_ft")},
+        "section": {k: v for k, v in s.items() if k not in ("profile_t", "profile_ft", "_profile_shown")},
         "trace": {"plate": pl.name,
-                  "method": ("folio_ruled" if p["ruled"] else "folio_strip") + ("+reviewer" if fix.get("line_lonlat") else ""),
+                  "method": ("folio_ruled" if p["ruled"] else "folio_strip") + ("+reviewer" if fix.get("line_lonlat") else "") +
+                  ("+map_moved_by_dem" if face.get("moved_by_sections") and not fix.get("line_lonlat") else ""),
                   "score": None, "trace_pt": s["trace_pt"],
                   "lonlat_nad83": p["ends_lonlat"],
                   "length_m": length_m} | ({"line_lonlat_nad83": fix["line_lonlat"]} if fix.get("line_lonlat") else {}),
         "scales": {"section_length_vs_trace": 1.0, "vertical_exaggeration": 1.0} |
                   ({"reviewer": {"line": bool(fix.get("line_lonlat")), "vertical_scale": vs, "shift_ft": shift}}
                    if fix else {}),
-        "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
+        "qa": metrics | {"status": status, "reasons": [] if metrics.get("allowed") else
+                         reasons(metrics, metrics.get("limits_scale") or m["scale"])},
         "map_match": map_match,
         "name_check": name_check,
         "polygons": polygons,
@@ -2100,6 +2537,7 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
         "legend": _legend_record(legend),
         "strip_labels": {"reader": su["label_reader"], "labels": su["labels"]},
         "ground": p["ground"],
+        "software": software_version(),
         "profile": {"distance_m": dist_m.round(1).tolist(), "dem_ft": np.round(dem_ft, 1).tolist(),
                     "section_ft": np.round(sec_ft, 1).tolist()},
     }
@@ -3188,8 +3626,28 @@ def _dmu_columns(p, head) -> list[dict]:
     return out
 
 
-def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bounds: dict, snap: float, n_samples: int,
-                only: str | None, fixes: list[dict], placed_map: dict | None, log):
+def _placements(*args):
+    """What `_readings` finds, each section once: as it was last read, when
+    all of its map have been. A section is read again where its sheet is
+    placed or moved by the others (`by_ground`, `moved_together`), and what
+    is named after it goes by what was named before: the legend grows by what
+    each section's labels lack, so one named twice asked its bodies again of a
+    legend that had grown since."""
+    last: dict[tuple, tuple] = {}
+    for what, got in _readings(*args):
+        if what in ("section", "untraced"):
+            key = (got["pl"].sha, got.get("letter") or got["s"]["label"])
+            if not got.get("same_place"):       # (one read again for its line or its sheet alone keeps its turn)
+                last.pop(key, None)
+            last[key] = (what, got)
+        else:
+            if what == "end":
+                yield from last.values()
+            yield what, got
+
+
+def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bounds: dict, snap: float, n_samples: int,
+              only: str | None, fixes: list[dict], placed_map: dict | None, log):
     """A map's sections found on its plates and placed on the ground, one at a
     time as they are, as (what, values):
 
@@ -3467,6 +3925,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         return bool(queue)
 
     def untraced(pl, s: dict, why: str, lines: list | None = None):
+        _as_read(s)
         later = later_of(s)
         if s.get("_second"):        # what was found on the first plate stands
             settled(pl, s, "needs_trace", later)
@@ -3523,6 +3982,70 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                         break
         return bool(queue)
 
+    kept_on: dict[tuple, int] = {}      # (sheet, letter) -> id(the plate its kept reading's line is on)
+    by_sections_done = False
+
+    def moved_together() -> bool:
+        """The sheets whose sections agree that they lie a little off
+        (`_moved_sheet`), their sections back in the queue with the lines they had."""
+        nonlocal by_sections_done
+        if by_sections_done or placed_map:
+            return False
+        by_sections_done = True
+        for tid, t in tried.items():
+            groups: dict[int, list] = {}
+            for key, got in t.get("reads", {}).items():
+                if kept_on.get(key) == tid and not got["face"].get("ground_fit"):
+                    groups.setdefault(id(got["face"]), []).append((key, got))
+            for group in groups.values():
+                face = _moved_sheet(c, t["plate"].name, [(k[1], g) for k, g in group], group[0][1]["face"], bounds,
+                                    *datum_of(t["plate"]), log)
+                for key, _ in group if face else ():
+                    o = t["reads"][key]["line"]
+                    again = {k: v for k, v in o["s"].items() if k not in _WORKING_KEYS}
+                    again |= {"_given": (t["plate"], o["points"], o["method"], o["evidence"], face), "_moved": True}
+                    queue.append((o["pl"], again, frozenset()))
+        return bool(queue)
+
+    followed_on: set[tuple] = set()     # (sheet, letter, id(face)) whose line has been followed on the map
+
+    def followed() -> bool:
+        """The sections that are not a pass by their numbers alone, those whose
+        drawing says that its line bends where ours is straight, and those whose
+        line is hardly on ink: their printed lines followed on the map (course.py), and back in the queue
+        with what was found where the ground agrees with it better."""
+        if placed_map or not vision_mod.available():
+            return False
+        jobs = []
+        for tid, t in tried.items():
+            for key, got in t.get("reads", {}).items():
+                if kept_on.get(key) != tid or (*key, id(got["face"])) in followed_on:
+                    continue
+                marks = got["line"]["s"].get("bends") or got["line"]["s"].get("bends_tried") or []
+                followed_on.add((*key, id(got["face"])))
+                if got["strict"] == "qa_pass" and not (marks and len(got["points"]) == 2):
+                    ink, enough = _on_ink(t["plate"].page, got["points"], got["line"]["method"])
+                    if ink >= enough:
+                        continue
+                jobs.append((t["plate"], key, got, *_course_asked(t["plate"].page, key[1], got, marks)))
+        if not jobs:
+            return False
+        with ThreadPoolExecutor(6) as pool:
+            replies = [[pool.submit(course.answered, q) for q in qs] for *_, qs in jobs]
+            replies = [[r for f in fs if (r := f.result())] for fs in replies]
+        for (plate, key, got, ends, _), said in zip(jobs, replies):
+            new = _course(c, plate.page, got, ends, said, bounds, n_samples)
+            if not new:
+                continue
+            log(f"  {key[1]}: {new['said']}")
+            o = got["line"]
+            again = {k: v for k, v in o["s"].items() if k not in _WORKING_KEYS}
+            method = o["method"] if "+followed" in o["method"] else f"{o['method']}+followed"
+            again |= {"_given": (plate, new["points"], method, o["evidence"], got["face"]), "_moved": "printed" if new["certain"] else True,
+                      "line_followed": new["record"]}
+            queue.append((o["pl"], again, frozenset()))
+        return bool(queue)
+
     unplaced_ones: dict[tuple, tuple] = {}      # (sheet, letter) -> (plate, the section): those not a pass or a review
 
     def still_open(pl, s: dict) -> None:
@@ -3532,7 +4055,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         epsg, note = detect_datum(" ".join(w[4] for w in tpl.words))
         return (epsg, note) if epsg else (4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)")
 
-    while queue or by_ground() or on_other_plates():
+    while queue or followed() or by_ground() or on_other_plates() or moved_together():
         pl, s, barred = queue.pop(0)
         letter = _resolve_letter(s, plates, taken)
         if not letter:
@@ -3572,7 +4095,10 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         placed = fix.get("line_lonlat")
         # A reviewer's height: a factor on elevations about sea level, then feet added.
         lift = (fix.get("vertical_scale", 1.0), fix.get("shift_ft", 0.0))
-        given = s.pop("_given", None)       # its line on a plate the ground has placed since (by_ground)
+        given = s.pop("_given", None)       # its line on a plate the ground has placed since (by_ground), or as followed there
+        same_place = s.pop("_moved", False)
+        _as_read(s)
+        s.pop("slant_by", None)
         # plates on which the line from its one letter read has been turned down
         one_no = s.get("_one_letter", frozenset())
         if placed:
@@ -3583,6 +4109,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         elif given:
             tpl, tpts, tmethod, tscore, face = given
             line_found = (tpl, (list(tpts[0]), list(tpts[-1])))
+            line_as = {"pl": pl, "s": dict(s), "points": [list(q) for q in tpts], "method": tmethod, "evidence": tscore}
             to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
             epsg, datum_note = datum_of(tpl)
             if face.get("ground_fit"):
@@ -3600,6 +4127,9 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                     sec_scale = round(face["ground_fit"]["scale"] * s["letter_ratio"][id(tpl)])
                     s["scale_by_letters"] = sec_scale
                 epsg, datum_note = 4269, "map placed by the heights of the ground, which are on NAD83"
+            elif face.get("moved_by_sections"):
+                tmethod = f"{tmethod}+map_moved_by_dem"
+                epsg, datum_note = 4269, face["moved_by_sections"]["note"]
         else:
             # The section's own plate first, by every method that finds a drawn
             # line, and only then the map's other plates: a paper's second plate
@@ -3816,6 +4346,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                 queue.insert(0, (pl, s, barred | {id(tpl)}))
                 continue
             line_found = (tpl, ends)
+            line_as = {"pl": pl, "s": dict(s), "points": [list(q) for q in tpts], "method": tmethod, "evidence": tscore}
             on = tried.setdefault(id(tpl), {"plate": tpl, "face": None, "lines": {}, "good": {}})
             if s.get("_second"):
                 pass
@@ -3898,6 +4429,8 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             if face.get("method") == "reviewer_placement":
                 tmethod = f"{tmethod}+map_placed"
                 epsg, datum_note = 4269, "map placed by a reviewer on a NAD83 base map"
+            elif face.get("moved_by_sections"):
+                epsg, datum_note = 4269, face["moved_by_sections"]["note"]
             else:
                 epsg, datum_note = datum_of(tpl)
 
@@ -3976,7 +4509,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         along = [(dem_ft, length_m)] + ([whole] if whole else [])
         if _nearer_surface(s, line_key, t, [z for z, _ in along], [far for _, far in along], elev_ft, metrics, undirected, log):
             if given:
-                s["_given"] = given
+                s["_given"], s["_moved"] = given, same_place
             elif tmethod.startswith("line_window"):     # the same line again, not the next
                 s["window_lines"].pop()
                 s["_windows"].insert(0, (tpl, {"ends": tscore["ends"], "score": tscore["score"], "cover": tscore["cover"],
@@ -3999,8 +4532,23 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                     ya, yb = np.interp([xa, xb], pts[order, 0], pts[order, 1])
                     over = (pts[:, 0] > xa) & (pts[:, 0] < xb)
                     pts[over, 1] = np.interp(pts[over, 0], [xa, xb], [ya, yb])
+                s.setdefault("_surface_read", s["surface_pt"])
                 s["surface_pt"] = pts.tolist()
                 s["surface_bridged"] = [[round(a, 3), round(b, 3)] for a, b in sorted(jumps)]
+        lim_scale = limits_scale(face, m["scale"])
+        tidy = _tidied(t, drawn_ft, dem_ft, length_m, turned, metrics, lim_scale, (sec_scale / IN / 12.0) / ax.ft_per_pt) \
+            if not placed and lift == (1.0, 0.0) else None
+        if tidy:
+            log(f"  {letter}: {tidy[2]['what']} taken off the surface read, {tidy[2]['share']:.0%} of it "
+                f"(RMSE {metrics['rmse_at_best_offset_ft']:.0f} ft to {tidy[1]['rmse_at_best_offset_ft']:.0f})")
+            pts = np.array(s["surface_pt"], dtype=float)
+            down = np.interp((pts[:, 0] - sx0) / (sx1 - sx0), t, np.nan_to_num(drawn_ft - tidy[0]))
+            s.setdefault("_surface_read", s["surface_pt"])
+            s["_surface_shown"] = s["surface_pt"]       # what the model's pictures were cut by (bodies.of_section)
+            pts[:, 1] += down / abs(ax.ft_per_pt)
+            s["surface_pt"], s["surface_tidied"] = pts.tolist(), tidy[2]
+            drawn_ft, metrics = tidy[0], tidy[1]
+            sec_ft = drawn_ft[::-1].copy() if turned else drawn_ft
         if undirected:
             tmethod += "+reversed_by_dem" if turned else "+oriented_by_dem"
         if part:
@@ -4012,7 +4560,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         # them taken in: read flatter than any section is drawn, they are
         # misread, and the section fails (verdict).
         metrics["vertical_exaggeration"] = (sec_scale / IN / 12.0) / ax.ft_per_pt / (lift[0] or 1.0)
-        status = verdict(metrics, m["scale"])
+        status = verdict(metrics, lim_scale)
         other = (face.get("graticule_fit") or face.get("ground_fit") or {}).get("scale")
         ratio = ((sx1 - sx0) / IN * sec_scale * 0.0254) / length_m
         if other and not placed and abs(ratio - 1) > OTHER_SCALE_LENGTH:
@@ -4033,7 +4581,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                     f"(its line {1 / at_other:.2f} times its length, exaggerated {ve_other:.2f} times there)")
                 sec_scale, ratio = other, at_other
                 metrics["vertical_exaggeration"] = ve_other / (lift[0] or 1.0)
-                status = verdict(metrics, m["scale"])
+                status = verdict(metrics, lim_scale)
             else:
                 why = (f"its line's plate, placed by its labels at 1:{other:,}, makes the line "
                        f"{1 / ratio:.2f} times the section's length, and the section is not drawn true at that "
@@ -4063,7 +4611,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         # where its heights are misread, under the same rule.
         in_metres = None
         other_unit = None
-        if lift == (1.0, 0.0) and _heights_wrong(metrics, m["scale"]):
+        if lift == (1.0, 0.0) and _heights_wrong(metrics, lim_scale):
             if ax.unit == "ft" and METRES_AS_FEET_VE[0] <= metrics["vertical_exaggeration"] <= METRES_AS_FEET_VE[1]:
                 other_unit = "m"
             elif s.get("scale_read") == "vision":
@@ -4095,19 +4643,20 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
                     e = ax.elev_ft(y) + slant_ft * (np.asarray(x, dtype=float) - sx0) / (sx1 - sx0)
                     return e * lift[0] + lift[1]
                 metrics = as_m | {"vertical_exaggeration": (sec_scale / IN / 12.0) / ax.ft_per_pt}
-                status = verdict(metrics, m["scale"])
-        slanted = _small_slant(t, sec_ft, dem_ft, length_m, s, turned, metrics) \
-            if not slant_ft and not in_metres and lift == (1.0, 0.0) else None
+                status = verdict(metrics, lim_scale)
+        slanted = _slanted(pl, t, sec_ft, dem_ft, length_m, s, slant_ft, turned, metrics) \
+            if not in_metres and lift == (1.0, 0.0) else None
         # (never to a lower grade: PP 495-D's G, 246 ft off with it and 452 without, then fitted best at the search's end)
         grades = ("qa_fail", "qa_review", "qa_pass")
-        if slanted and grades.index(verdict(slanted[1] | {"vertical_exaggeration": metrics["vertical_exaggeration"]}, m["scale"])) \
+        if slanted and grades.index(verdict(slanted[1] | {"vertical_exaggeration": metrics["vertical_exaggeration"]}, lim_scale)) \
                 >= grades.index(status):
-            was, slant_ft = metrics["rmse_at_best_offset_ft"], slanted[0]
-            log(f"  {letter}: its right-hand scale reads {slant_ft:+.0f} ft against its left ({slant_ft / ax.ft_per_pt:+.1f} pt); "
+            was, had_ft, slant_ft = metrics["rmse_at_best_offset_ft"], slant_ft, slanted[0]
+            log(f"  {letter}: it lies {slant_ft:+.0f} ft askew by {slanted[2]} ({slant_ft / abs(ax.ft_per_pt):+.1f} pt); "
                 f"sloped by that it is nearer the ground (RMSE {was:.0f} ft to {slanted[1]['rmse_at_best_offset_ft']:.0f})")
-            sec_ft = sec_ft + slant_ft * (1 - t if turned else t)
+            s["slant_by"] = slanted[2]
+            sec_ft = sec_ft + (slant_ft - had_ft) * (1 - t if turned else t)
             metrics = slanted[1] | {"vertical_exaggeration": metrics["vertical_exaggeration"]}
-            status = verdict(metrics, m["scale"])
+            status = verdict(metrics, lim_scale)
         if status == "qa_fail" and not s.get("surface_line") and not s.get("_surface_asked") and \
                 metrics["bias_at_best_offset_ft"] > 0 and not placed:
             # Above the ground: is the ground a line through its color?
@@ -4115,27 +4664,29 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             lettered = _lettered_surface(pl, s, True, log)
             if lettered:
                 s.update(lettered)
+                s.pop("_surface_read", None)
                 if given:
-                    s["_given"] = given
+                    s["_given"], s["_moved"] = given, same_place
                 queue.insert(0, (pl, s, barred))
                 continue
         weak = WEAK_LINES.get(tmethod.split("+")[0])
         if status != "qa_pass" and not weak and not s.get("surface_line") and not s.get("_drawn_tried") and lift == (1.0, 0.0):
             # Is it another of the lines drawn across it that is the ground?
             s["_drawn_tried"] = True
-            drawn = _drawn_surface(pl, s, t, dem_ft, length_m, metrics, undirected, turned, slant_ft, m["scale"], log) \
+            drawn = _drawn_surface(pl, s, t, dem_ft, length_m, metrics, undirected, turned, slant_ft, lim_scale, log) \
                 if not in_metres else None
             if drawn:
-                s.pop("surface_bridged", None)
+                for k in ("surface_bridged", "surface_tidied", "_surface_shown", "_surface_read"):
+                    s.pop(k, None)
                 s.update(drawn)
                 if given:
-                    s["_given"] = given
+                    s["_given"], s["_moved"] = given, same_place
                 queue.insert(0, (pl, s, barred))
                 continue
         edge = not placed and _along_edge(tpts, face)
         # A weak line is confirmed by how the drawing's shape fits along it;
         # heights read wrong (the drawing's, not the line's fault) don't undo that.
-        shape = verdict(metrics | {"vertical_exaggeration": None, "bias_at_best_offset_ft": None}, m["scale"])
+        shape = verdict(metrics | {"vertical_exaggeration": None, "bias_at_best_offset_ft": None}, lim_scale)
         if tmethod.startswith("bent_letters") and shape == "qa_fail" and s.pop("_bent_over", False):
             # A line bent from both its letters, taken over a line another
             # method found, is no weak line; but where the ground fails it the
@@ -4203,7 +4754,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             log(f"  {letter}: {why}; queued as needs_trace")
             yield from untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
             continue
-        if given and face.get("ground_fit") and _too_level(metrics, m["scale"]):
+        if given and face.get("ground_fit") and _too_level(metrics, lim_scale):
             # a line near level goes with any slope (Bulletin 1010's A of another mine, its base read: r 0.96)
             log(f"  {letter}: what was read as its surface has {metrics['relief_share']:.0%} of the ground's rise and fall there; "
                 f"left as it was")
@@ -4220,16 +4771,53 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
         s.pop("_bent_over", None)
         _drop_windows(s)
         if status == "qa_pass" and (face.get("ground_fit") or {}).get("sections") == [letter]:
-            log(f"  {letter}: it fits, but its map lies where this section's own surface put it, with nothing else to say so: review")
+            metrics["held"] = "its map lies where this section's own surface put it, with nothing else to say so"
+            log(f"  {letter}: it fits, but {metrics['held']}: review")
             status = "qa_review"
+        # Drawn with bends, and laid on a straight line that is hardly on ink: that is not its printed line
+        # (Bulletin 1027-N's B: r 0.915 along the way between two letters; its line turns off to a third). Nor is
+        # one that bends where no ink does (Bulletin 803's H, r 0.98 along a zigzag beside its own straight line).
+        on_ink, enough = (None, 0) if placed else _on_ink(tpl.page, tpts, tmethod)
+        unlike = on_ink is not None and on_ink < enough and not s.get("line_followed") and \
+            (len(tpts) > 2 or bool(s.get("bends") or s.get("bends_tried")))
+        metrics["line_on_ink"] = None if on_ink is None else round(on_ink, 2)
+        if unlike and status == "qa_pass":
+            metrics["held"] = "the line it is laid on bends where the map's ink doesn't" if len(tpts) > 2 else \
+                "its drawing says that its line bends, and the straight one it is laid on is hardly on ink"
+            log(f"  {letter}: it fits, but {metrics['held']}: review")
+            status = "qa_review"
+        strict = status
+        # What is measured decided all the above; the allowances (Blake, 2026-12-25) come last. A map one section's
+        # surface put where it is can't be passed by them either.
+        barred_from = (face.get("ground_fit") or {}).get("sections") == [letter] or unlike or \
+            (not placed and _on_graticule(lon_src, lat_src, lim_scale))
+        # (kept, so that the rules can be put to the record again without a check: tools/rejudge.py)
+        metrics["line_is"] = "doubtful" if barred_from else "sure" if placed or not (weak or edge) else "weak"
+        allow = allowed(metrics, lim_scale, sure_line=metrics["line_is"] == "sure",
+                        level=_but_for_a_constant(t, sec_ft, dem_ft, length_m, metrics)) if not barred_from else None
+        if allow:
+            log(f"  {letter}: passes all the same: {allow['note']}")
+            metrics, status = metrics | {"allowed": allow}, "qa_pass"
         if status == "qa_fail":
             still_open(pl, s)
         else:
             unplaced_ones.pop((pl.sha, letter), None)
+        metrics["limits_scale"] = lim_scale
         later = later_of(s)
+        had = kept_readings.get((pl.sha, letter))
+        if same_place and had and (same_place == "printed" or had[1] not in grades or grades.index(status) >= grades.index(had[1])):
+            # its sheet has been moved, or its line followed: where it lies now stands, if its grade is no lower or the line is certain
+            del kept_readings[(pl.sha, letter)]
         if not keeps(pl, letter, status, metrics["rmse_ft"]):
             settled(pl, s, status, later)
             continue
+        if line_found and id(line_found[0]) in tried:
+            kept_on[(pl.sha, letter)] = id(line_found[0])
+            tried[id(line_found[0])].setdefault("reads", {})[(pl.sha, letter)] = {
+                "lon": lon, "lat": lat, "feet": sec_ft, "face": face, "status": status, "scale": lim_scale, "line": line_as,
+                "strict": strict, "points": tpts, "ratio": ratio, "epsg": epsg, "metrics": metrics}
+            if given and (pl.sha, letter) in tried[id(line_found[0])]["lines"]:     # what is laid by it after goes by this line
+                tried[id(line_found[0])]["lines"][(pl.sha, letter)] |= {k: line_as[k] for k in ("points", "method", "evidence")}
         # Against the section's own scale: the map's, unless one is printed under it.
         scales = {
             "section_length_vs_trace": ratio,
@@ -4243,7 +4831,7 @@ def _placements(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bou
             "ground": ground_of(c, lon, lat),
             "datum": {"epsg": epsg, "note": datum_note, "transform": xform}, "ax": ax, "slant_ft": slant_ft, "lift": lift,
             "ends_lonlat": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
-            "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft}
+            "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft, "same_place": bool(same_place)}
         if line_found and status in ("qa_pass", "qa_review"):
             lines_taken.append((id(line_found[0]), letter, line_found[1], pl.sha, pl.name))
             if id(line_found[0]) in tried:
@@ -4482,7 +5070,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         "bounds_snap_deg": snap,
         "datum": p["datum"],
         "map_face": face | {"plate": tpl.name if tpl else None},
-        "section": {k: v for k, v in s.items() if k not in ("surface_pt",)} | (_axes_in(s, in_metres["unit"]) if in_metres else {}),
+        "section": {k: v for k, v in s.items() if k not in ("surface_pt", "_surface_shown", "_surface_read", "line_followed")} | (_axes_in(s, in_metres["unit"]) if in_metres else {}),
         "trace": {
             "plate": tpl.name if tpl else None,
             "method": tmethod,
@@ -4490,9 +5078,10 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
             "trace_pt": tpts,
             "lonlat_nad83": p["ends_lonlat"],
             "length_m": length_m,
-        } | ({"line_lonlat_nad83": placed} if placed else {}),
+        } | ({"line_lonlat_nad83": placed} if placed else {}) | ({"followed": s["line_followed"]} if s.get("line_followed") else {}),
         "scales": scales,
-        "qa": metrics | {"status": status, "reasons": reasons(metrics, m["scale"])},
+        "qa": metrics | {"status": status, "reasons": [] if metrics.get("allowed") else
+                         reasons(metrics, metrics.get("limits_scale") or m["scale"])},
         "map_match": map_match,
         "name_check": name_check,
         "polygons": polygons,
@@ -4500,6 +5089,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         "units": units_used,
         "legend": _legend_record(legends.get(id(pl)), legend),
         "ground": p["ground"],
+        "software": software_version(),
         "profile": {"distance_m": dist_m.round(1).tolist(),
                     "dem_ft": np.round(dem_ft, 1).tolist(),
                     "section_ft": np.round(sec_ft, 1).tolist()},
