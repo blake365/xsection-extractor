@@ -78,9 +78,9 @@ def draw(rec: dict, ground, path: Path) -> None:
     ve = float(rec.get("PrintedVerticalExaggeration") or 1.0)
 
     def colour(p):
-        """The polygon's color as read off the drawing, so it can be laid beside the print."""
+        """Its unit's color in the map's legend, as QGIS shows it (SPEC §5.6), else its own on the drawing."""
         d = dmu.get(p["MapUnit"]) or {}
-        return _rgb(p.get("FillRGB")) or _rgb(d.get("AreaFillRGB")) or (0.85, 0.85, 0.85)
+        return _rgb(d.get("AreaFillRGB")) or _rgb(p.get("FillRGB")) or (0.85, 0.85, 0.85)
 
     seen: dict[str, list] = {}
     for _, p in polys:
@@ -88,9 +88,9 @@ def draw(rec: dict, ground, path: Path) -> None:
             seen.setdefault(p["MapUnit"], []).append(_rgb(p["FillRGB"]))
 
     def unit_colour(u):
-        """A unit's swatch: the commonest color its polygons were read in."""
+        """A unit's swatch: as its polygons, the commonest of theirs where the legend has none."""
         cs = seen.get(u)
-        return max(set(cs), key=cs.count) if cs else colour({"MapUnit": u})
+        return _rgb((dmu.get(u) or {}).get("AreaFillRGB")) or (max(set(cs), key=cs.count) if cs else colour({"MapUnit": u}))
 
     x0 = min(g.bounds[0] for g, _ in polys)
     x1 = max(g.bounds[2] for g, _ in polys)

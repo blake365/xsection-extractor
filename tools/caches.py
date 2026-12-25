@@ -37,6 +37,7 @@ from bsgx.config import CACHE_DIR, DB_PATH, HOME, OUT_DIR, REPO_ROOT  # noqa: E4
 from bsgx.publish import UNVERIFIED  # noqa: E402
 from bsgx.sources import load_sources  # noqa: E402
 
+HOME_FOLDER = re.compile(rb"/(?:Users|home)/[^/\s\"'`\\]+")      # in a few replies, that name the file they were shown: nobody else's business
 CACHED = re.compile(r"^cache/((?:vision|ocr|ocr_region|classify)(?:/at)?/[0-9a-f]{16,40}(?:\.json)?)$")
 README = """# xsection-extractor: readings of the public-domain maps
 
@@ -81,7 +82,7 @@ def export(out: Path, only: list[int] | None = None) -> None:
     areas = [dict(r) for r in conn.execute(
         f"SELECT * FROM area_maps WHERE ngmdb_id IN ({','.join('?' * len(public))})", public)]
     manifest = {"made": datetime.date.today().isoformat(), "software": f"xsection-extractor ({commit()})",
-                "vision": "claude-cli:sonnet, effort high", "maps": public, "files": len(files),
+                "vision": "claude-cli:sonnet, effort high (bodies traced since 2026-12-25: medium)", "maps": public, "files": len(files),
                 "held_out_unverified_license": len(held)}
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
@@ -89,7 +90,7 @@ def export(out: Path, only: list[int] | None = None) -> None:
         z.writestr("manifest.json", json.dumps(manifest, indent=1))
         z.writestr("inventory.json", json.dumps({"maps": maps, "area_maps": areas}))
         for f in sorted(files):
-            z.write(CACHE_DIR / f, f"cache/{f}")
+            z.writestr(f"cache/{f}", HOME_FOLDER.sub(b"~", (CACHE_DIR / f).read_bytes()))
     kinds: dict[str, int] = {}
     for f in files:
         kinds[f.split("/")[0]] = kinds.get(f.split("/")[0], 0) + 1

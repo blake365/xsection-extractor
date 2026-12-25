@@ -22,6 +22,7 @@ import json
 import os
 import re
 import subprocess
+import threading
 import time
 import unicodedata
 
@@ -213,7 +214,16 @@ def _slot():
         held.close()
 
 
-def _claude_cli(png: bytes, prompt: str, path) -> tuple[str | None, float | None]:
+# What the model says when the picture was gone before it looked: no answer, though some end in an empty list.
+NOT_SEEN = re.compile(r"(?i)(doesn.t|does not|didn.t) exist|no such file|not returning `?\[\]|there( i|.)s no (png|file)|"
+                      r"could(n.t| not) (look at|view|open) the (tile|image|file|picture)|could(n.t| not) read the tile")
+
+
+def _claude_cli(png: bytes, prompt: str, kept) -> tuple[str | None, float | None]:
+    # A file of this question's own: two checks asking about one picture at a time shared one, and the first to
+    # be answered took it from under the other, whose "the file doesn't exist" was kept as "nothing found"
+    # (95 replies, found 2026-12-25).
+    path = kept.with_name(f"{kept.stem}-{os.getpid()}-{threading.get_ident()}.png")
     path.write_bytes(png)
     # Only the Read tool, and none of the account's MCP servers, skills or
     # commands: their descriptions rode along on every call, about 100,000
@@ -227,9 +237,13 @@ def _claude_cli(png: bytes, prompt: str, path) -> tuple[str | None, float | None
         reply = json.loads(out.stdout)
     except (subprocess.TimeoutExpired, json.JSONDecodeError):
         return None, None
+    finally:
+        path.replace(kept)
     text = reply.get("result")
     if reply.get("is_error") and not (isinstance(text, str) and LIMIT_NOTICE.search(text)):
         return None, None    # an error from the service, not the model's answer
+    if isinstance(text, str) and NOT_SEEN.search(text) and not _extract_json(text):
+        return None, None
     return text, reply.get("total_cost_usd")
 
 

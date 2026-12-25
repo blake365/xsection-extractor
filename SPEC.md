@@ -128,7 +128,7 @@ use either.
   (Bulletin 1153 B and D, PP 478 A in 0.2.0). **Not stable: the numbers of
   folio strips.** A strip has no printed letter, and `S1`, `S2`, … count the
   strips found on the sheet in reading order, so finding one more changes the
-  numbers after it: 18 identifiers of 0.3.0 are another strip's in 0.4.0.
+  numbers after it: some 25 identifiers of 0.3.0 are another strip's in 0.4.0.
   Compare `Line` before joining strips across releases. The file name form
   replaces `:` with `-` (`ngmdb-20901-B.p3`).
 - Within a GeoPackage, GeMS IDs (`CSAMapUnitPolys_ID` = `CSAMUP1`, …) are
