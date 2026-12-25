@@ -177,6 +177,14 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
                 other_side = _strip_reading(alt, c, s, dpi, scale)
                 if other_side is not None and abs(other_side["strip"]["angle_deg"]) <= 90:
                     sides.append(other_side | {"group": group, "side_tried": True})
+    # The other side of one strip where another reading has its line already: that is the strip's own side.
+    for o in [o for o in sides if any(q["group"] != o["group"] and _duplicate_of([q], *map(np.array, o["trace_pt"])) is not None for q in out)]:
+        same = {q["group"] for q in out if q["group"] != o["group"] and _duplicate_of([q], *map(np.array, o["trace_pt"])) is not None}
+        sides = [q for q in sides if q is not o]
+        for q in out + sides:
+            if q["group"] in same:
+                q["group"] = min(same)
+        out.append({k: v for k, v in o.items() if k != "side_tried"} | {"group": min(same)})
     for o in out:
         o["on_sheet"] = strip_on_sheet(page, o)
     _apply_sheet_depth(out, scale)
@@ -362,6 +370,23 @@ def _duplicate_of(found: list, p0: np.ndarray, p1: np.ndarray) -> int | None:
         if off < 0.15 * IN and min(a[1], b[1]) - max(a[0], b[0]) > 0.3 * IN:
             return i
     return None
+
+
+BESIDE_IN = 0.4          # no two strips have their lines this near side by side: the drawing of one is wider
+
+
+def beside(a: dict, b: dict) -> bool:
+    """Whether two strips' lines run side by side, nearer than two strips can:
+    the one strip read twice, from its sky and from the paper left under or
+    over its drawing (Folio 217's S4 lay so, 8 in long, 0.16 in from S1)."""
+    a, b = sorted((np.array(s["trace_pt"], dtype=float) for s in (a, b)), key=lambda p: np.hypot(*(p[1] - p[0])))
+    d, e = ((p[1] - p[0]) / np.linalg.norm(p[1] - p[0]) for p in (a, b))
+    if abs(float(d @ e)) < np.cos(np.radians(4)):
+        return False
+    w = a.mean(axis=0) - b[0]
+    along = sorted(float((q - b[0]) @ e) for q in a)
+    both = min(along[1], float(np.linalg.norm(b[1] - b[0]))) - max(along[0], 0.0)
+    return abs(float(e[0] * w[1] - e[1] * w[0])) < BESIDE_IN * IN and both > 0.6 * (along[1] - along[0])
 
 
 _DEBUG = False
