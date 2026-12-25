@@ -1641,6 +1641,7 @@ TIDY_HIGH_MM = 0.4        # on paper: a bump lower than this is left
 TIDY_WIDE_MM = 6.0        # of map: a label's width; what stands up over less than this may be one
 TIDY_SLOPE = 0.5          # rise over run on the ground of a jump, where it is higher than TIDY_HIGH_MM
 TIDY_NEARER = 0.95
+TIDY_END_NEARER = 0.9     # of the error where the section lies, for its ends alone
 TIDY_MOST = 0.2           # of the surface: with more of it changed it would be another
 
 
@@ -1663,10 +1664,11 @@ def _tidied(t, heights_ft: np.ndarray, dem_ft, length_m: float, turned: bool, me
     h = np.interp(np.arange(n), np.nonzero(ok)[0], h[ok])
     high = TIDY_HIGH_MM * scale / 304.8 / max(ve, 0.6)
     ends, k = h.copy(), max(2, int(TIDY_END * n))
-    if np.abs(ends[:k] - ends[k]).max() > high:
-        ends[:k] = ends[k]
-    if np.abs(ends[-k:] - ends[-k - 1]).max() > high:
-        ends[-k:] = ends[-k - 1]
+    for a in (ends, ends[::-1]):
+        if np.abs(a[:k] - a[k]).max() > high:
+            step = np.nonzero(np.abs(np.diff(a[:k + 1])) > high / 2)[0]     # as far in as the end line is followed
+            to = int(step[-1]) + 1 if len(step) else k
+            a[:to] = a[to]
     wide = max(3, int(round(TIDY_WIDE_MM * scale / 1000.0 / (length_m / (n - 1)))))
 
     def lowered(a):
@@ -1686,7 +1688,14 @@ def _tidied(t, heights_ft: np.ndarray, dem_ft, length_m: float, turned: bool, me
             best = a, got, {"what": what, "share": round(float(moved.mean()), 3)}
     if not best or best[1]["rmse_at_best_offset_ft"] > TIDY_NEARER * metrics["rmse_at_best_offset_ft"] or \
             not best[1]["corr_at_best_offset"] >= metrics["corr_at_best_offset"]:
-        return None
+        # One sample that falls to the frame at an end (184 sections, most of them on vector plates: I-2634's C
+        # by 31,000 ft) is off the ground's end once the section is slid along, and so is not in that error; where it lies it is.
+        got = compare(t, ends[::-1] if turned else ends, dem_ft, length_m)
+        if not np.array_equal(ends, h) and got["rmse_ft"] <= TIDY_END_NEARER * metrics["rmse_ft"] and \
+                got["rmse_at_best_offset_ft"] <= 1.02 * metrics["rmse_at_best_offset_ft"]:
+            best = ends, got, {"what": "its ends", "share": round(float((np.abs(ends - h) > high / 4).mean()), 3)}
+        else:
+            return None
     a = best[0].copy()
     a[~ok] = np.nan
     return a, best[1], best[2]
