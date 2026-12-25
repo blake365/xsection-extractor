@@ -1881,3 +1881,12 @@
 - **A profiler can be wrong for a reason already written down here.** cProfile put half of every check on a plot's text again. Sampling
   `sys._current_frames()` from a thread told the truth in a minute.
 
+## Releases (2026-12-25)
+
+- **Check that a release writes what was checked.** A record can keep a place twice (the line on the page, the line on the ground), and what builds a product can read the other one. Folio 48 was written up to 3.2 km from the
+  line its grade is about, and no check of the release looked. Sampling the ground along the *released* line and comparing it with the record's own profile finds it in seconds.
+- **A failure that reads like an answer is kept like one.** "I couldn't read the image, the file doesn't exist" parsed to nothing, and nothing was cached as "nothing found". Search a cache of replies for what a failure sounds like.
+- **Two processes with one cache need more than one cache.** The key was shared rightly, the scratch file named after the key was not.
+- **A dark tint printed as a halftone is dark dots.** Anything that leaves out "ink" by how dark and how narrow it is takes the tint's own dots, and a narrow bed's whole width.
+- **QGIS 3 and 4 count a font's weight on different scales** (0 to 99, and 100 to 900). Name a font the machine has and its "Regular", or labels are hair-thin in one of them.
+- **Look for private paths in anything a model wrote** before it is shipped: replies repeat the path they were given.

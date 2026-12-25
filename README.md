@@ -32,7 +32,7 @@ Backseat Geologist, but can have many more applications.
 
 The data is attached to each
 [release](https://github.com/blake365/xsection-extractor/releases) as a zip.
-v0.4.0 holds 1,728 sections from 580 USGS maps in 31 states. It comes in two parts, the data (146 MB) and the
+v0.4.0 holds 1,730 sections from 580 USGS maps in 31 states. It comes in two parts, the data (146 MB) and the
 images (1.3 GB), which unzip into one folder per source map:
 
 ```
@@ -125,7 +125,7 @@ Ozarks, Leadville), whose 220 printed sections were counted by eye:
 The sets were frozen before their first runs, and those results are kept in
 [`docs/baselines/`](docs/baselines/). They have been worked on since, so these numbers say
 how far the work has come on them, not what to expect of a map it has never seen. Of all
-2,831 sections found on 855 maps so far, 1,240 pass (44%) and 550 are for review.
+2,831 sections found on 855 maps so far, 1,240 pass (44%) and 552 are for review.
 
 A section's placement passes when its surface matches 3DEP closely, and
 needs review when it matches well enough to be worth a person's look. A section passes only
@@ -136,8 +136,8 @@ that every name is right: on 40 sections worked out by eye, 90% of the area was 
 [`FAILED_SECTIONS.md`](FAILED_SECTIONS.md) and [`NO_LINES.md`](NO_LINES.md) why the rest is not here.
 We would rather publish these numbers than a demo that hides them.
 
-The current release holds 1,728 sections from 580 USGS maps (1,213 pass,
-515 review; v0.3.0 held 589, 156 of them passes). Another 33 from state
+The current release holds 1,730 sections from 580 USGS maps (1,213 pass,
+517 review; v0.3.0 held 589, 156 of them passes). Another 33 from state
 survey maps are extracted and held back (see below), and 13 are held out because
 they are known to lie in the wrong place.
 

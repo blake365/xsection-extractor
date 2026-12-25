@@ -2128,3 +2128,29 @@ outside the folios that could gain by it, those with most to gain first, and fiv
   quite**: its bend is put 460 m too far east, and the leg west of it lies up to 160 m off (HELD_SECTIONS.md). Not mended. SIM-3065 A went from a fail to a review.
 - **The collection**: **1,230 pass, 556 review, 414 fail, 631 no line** (1,217, 566, 417 and 631 before). `tools/rejudge.py` lists nothing.
 - **Left**: 126 maps outside the folios that could gain, the likelier ones done. No batch is needed before 0.4.0.
+
+### 2026-12-25 (night, last): release 0.4.0 built and ready; not yet pushed, tagged or published
+
+Blake: "Go ahead with the QGIS colors and let's prepare for 0.4.0 release".
+
+- **1,730 sections from 580 USGS maps, 1,213 pass and 517 review** (0.3.0: 589 from 233, 156 and 433), built at f874ce6 in some three minutes: a release's maps are built side by side now.
+- **QGIS styles** (`qgis.py`, SPEC.md §5.6): each GeoPackage opens in the map's own colors with its symbols. Looked at in QGIS 4.0 itself, without a window; every layer of every map opens with its style, and all 580 files pass GDAL's validator.
+- **Before the build, every placed section was searched for a better place on its map** (`ground.places`, 1,753 sections in under four minutes) and the ink under every line was measured. Of 71 that the ground would
+  put elsewhere, most lie on their printed lines. 21 maps still on older code whose lines were hardly on ink were checked again: ten more passes, nothing worse, three of them lines that had been wrong (OF-97-481 A, I-830 A, I-589 C).
+  **13 sections known to be in the wrong place are held out** by a list (`sources/known_wrong.json`): PP 490's map is 0.4 to 0.6 km too far east, WSP 1358's 4.5 km too far north, and five more.
+- **Found by the way and mended:**
+  - *A release wrote another line than the one checked* for Folio 48's sections, up to 3.2 km off: a ruled section's page line is where it is drawn on its sheet. 0.3.0 has it too.
+  - *95 replies of the vision model were no answer* ("the file doesn't exist") and were read as "nothing found": two checks asking about one picture shared a file, and the first to finish removed it. Each question has a
+    file of its own now, such a reply is no answer, and the 27 maps that had used one were checked again (22 minutes): two fails are reviews, nothing worse.
+  - Names whose letters the PDF doesn't give (I-2660), and shapes that cross themselves when rounded for the JSON.
+  - The readings packs of 0.2.0 and 0.3.0 name this machine's home folder in 13 replies. `tools/caches.py` leaves it out now.
+- **Seen and not mended:** `FillRGB` of thin dark beds is often a neighbor's color (`bodies.regions` leaves out a halftone's dark dots as ink). It feeds the names too, so it wants a check of the maps it changes.
+- **Folio strips' numbers are not stable** across releases, as SPEC.md §4 had said they were: some 25 of 0.3.0's are another strip's now.
+- **The six held-out sets, measured again**: 120 of 220 printed sections pass (38 in 0.2.0), 130 are placed true (63), 205 are found and read (188).
+- **Documents**: README, a new and shorter `DATA_QUALITY.md` with its table as a file (`docs/quality/v0.4.0.csv`; the old one is in `docs/history/`), examples, census, and 0.3.0's log moved to `docs/history/`.
+- **The collection**: 1,240 pass, 552 review, 408 fail, 631 no line.
+- **The assets**, in `~/bsg-cross/dist/`: the data (146 MB, SHA-256 ff231a04…), the images as a download of their own (1.3 GB, 01d7cb5f…), the readings pack (835 maps, 437,317 readings,
+  395 MB, 3a8c4e66…) and `RELEASE_NOTES-v0.4.0.md`. A fresh `BSGX_HOME` with a pack checks I-2653 to the same record as here.
+- **The API** has it loaded on this Mac, and its checks report no problem but one place 3 cm from an upright contact.
+
+Not done, and Blake's: pushing, the tag v0.4.0, publishing it as a pre-release, the API's deployment, and withdrawing the data of the older releases.

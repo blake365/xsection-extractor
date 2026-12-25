@@ -532,10 +532,10 @@ ngmdb:19721:B,Geologic Investigations Series Map I-2670 B,pass,pass,pass,1.000,5
 ngmdb:19721:C,Geologic Investigations Series Map I-2670 C,pass,pass,pass,0.999,5,-10,3,66,99,1,8,vector fills,vector stroke
 ngmdb:19721:D,Geologic Investigations Series Map I-2670 D,pass,pass,pass,0.998,4,-10,-2,74,99,1,12,vector fills,vector stroke
 ngmdb:19721:E,Geologic Investigations Series Map I-2670 E,pass,pass,pass,0.990,4,-10,0,61,99,1,5,vector fills,vector stroke
-ngmdb:19721:F,Geologic Investigations Series Map I-2670 F,pass,pass,pass,0.999,10,10,9,60,99,1,12,vector fills,vector stroke
+ngmdb:19721:F,Geologic Investigations Series Map I-2670 F,pass,pass,pass,1.000,6,0,3,60,99,1,12,vector fills,vector stroke
 ngmdb:19721:G,Geologic Investigations Series Map I-2670 G,pass,pass,pass,1.000,6,-10,4,43,100,0,14,vector fills,vector stroke
 ngmdb:19721:H,Geologic Investigations Series Map I-2670 H,pass,pass,pass,0.996,7,0,5,24,100,0,13,vector fills,vector stroke
-ngmdb:19721:I,Geologic Investigations Series Map I-2670 I,pass,pass,pass,0.999,11,20,3,21,100,0,11,vector fills,"line of section length from an end letter read by a vision model, the other end's letter read close up+clipped+oriented by elevation"
+ngmdb:19721:I,Geologic Investigations Series Map I-2670 I,pass,pass,pass,1.000,8,10,4,21,100,0,11,vector fills,"line of section length from an end letter read by a vision model, the other end's letter read close up+clipped+oriented by elevation"
 ngmdb:19721:K,Geologic Investigations Series Map I-2670 K,pass,pass,pass,1.000,5,0,2,41,100,0,20,vector fills,"line of section length from an end letter read by a vision model, the other end's letter read close up+clipped+oriented by elevation"
 ngmdb:19721:M,Geologic Investigations Series Map I-2670 M,pass,pass,pass,0.999,5,10,0,86,99,1,18,vector fills,line traced between end letters read by a vision model+clipped+oriented by elevation
 ngmdb:19721:O,Geologic Investigations Series Map I-2670 O,pass,pass,pass,0.999,7,20,6,35,99,1,14,vector fills,"line of section length from an end letter read by a vision model, the other end's letter read close up+clipped+oriented by elevation"
@@ -945,9 +945,10 @@ ngmdb:13427:D,OF-84-494 D,pass,pass,pass,0.995,12,0,10,33,100,0,6,traced by a vi
 ngmdb:13427:E,OF-84-494 E,pass,pass,pass,0.989,15,-10,13,20,100,0,5,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+printed line followed by a vision model
 ngmdb:13501:A,OF-84-644 A,pass,pass,pass,0.986,11,-20,-1,36,98,1,0,traced by a vision model,"line traced between end letters read by a vision model, the prime not read+oriented by elevation"
 ngmdb:13501:C,OF-84-644 C,pass,pass,pass,0.993,22,-30,-17,10,97,3,0,traced by a vision model,"line traced between end letters read by a vision model, the prime not read+oriented by elevation"
+ngmdb:13521:A,OF-84-683 A,review,pass,review,0.919,25,70,24,9,100,0,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+printed line followed by a vision model
 ngmdb:13521:B,OF-84-683 B,review,pass,fail,0.995,11,50,-2,11,99,0,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation
 ngmdb:13521:C,OF-84-683 C,review,review,review,0.965,52,-160,-22,51,89,0,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation
-ngmdb:13521:F,OF-84-683 F,review,pass,review,0.998,11,10,-6,19,94,0,0,traced by a vision model,"line of section length from an end letter read by a vision model, the other end's letter read close up+clipped+oriented by elevation"
+ngmdb:13521:F,OF-84-683 F,review,pass,review,0.999,10,10,6,19,94,0,0,traced by a vision model,"line of section length from an end letter read by a vision model, the other end's letter read close up+clipped+oriented by elevation"
 ngmdb:16721:A,OF-85-119 A,review,review,pass,0.980,35,-150,24,21,99,1,0,traced by a vision model,line traced between end letters read by a vision model
 ngmdb:16749:A,OF-85-216 A,review,pass,fail,0.957,123,140,106,83,23,17,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation
 ngmdb:16749:B,OF-85-216 B,review,review,fail,0.947,245,-300,219,103,12,16,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+printed line followed by a vision model
@@ -1000,7 +1001,7 @@ ngmdb:18287:A,OF-92-336 A,pass,pass,pass,0.998,18,-30,11,88,97,3,0,traced by a v
 ngmdb:18287:B,OF-92-336 B,pass,pass,pass,0.999,21,-40,16,55,97,3,0,traced by a vision model,line traced between end letters read by a vision model+clipped
 ngmdb:18287:C,OF-92-336 C,pass,pass,pass,0.995,23,-50,8,119,98,2,0,traced by a vision model,line traced between end letters read by a vision model+clipped+oriented by elevation
 ngmdb:19245:A,OF-92-363 A,pass,pass,pass,0.984,28,-20,-20,26,100,0,5,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+printed line followed by a vision model
-ngmdb:18354:A,OF-92-681 A,review,pass,review,0.998,15,10,7,54,100,0,11,traced by a vision model,"line traced between end letters read by a vision model, the prime not read+clipped+oriented by elevation"
+ngmdb:18354:A,OF-92-681 A,review,pass,review,0.998,14,10,3,54,100,0,11,traced by a vision model,"line traced between end letters read by a vision model, the prime not read+clipped+oriented by elevation"
 ngmdb:18357:A,OF-92-695 A,pass,pass,pass,0.996,15,0,4,9,100,0,3,traced by a vision model,line traced between end letters read by a vision model+clipped+oriented by elevation+part of line by elevation
 ngmdb:18357:B,OF-92-695 B,pass,pass,pass,0.996,24,-10,16,3,100,0,3,traced by a vision model,line traced between end letters read by a vision model+clipped+oriented by elevation+part of line by elevation
 ngmdb:12719:A,OF-93-297 A,pass,pass,pass,0.995,18,-10,8,24,100,0,0,traced by a vision model,line traced between end letters read by a vision model+clipped
@@ -1052,9 +1053,9 @@ ngmdb:17824:B,OF-98-470 B,pass,pass,pass,0.994,28,20,25,86,100,0,6,traced by a v
 ngmdb:16266:A,OF-98-493 A,pass,pass,pass,0.996,15,-30,14,40,100,0,11,traced by a vision model,line bent at the drawing's bend marks between end letters read by a vision model+clipped+oriented by elevation
 ngmdb:18903:A,OF-99-138 A,review,review,pass,0.850,32,-40,-26,46,100,0,21,traced by a vision model,line bent at the drawing's bend marks between end letters read by a vision model+oriented by elevation
 ngmdb:18903:B,OF-99-138 B,review,review,pass,0.981,21,80,17,28,100,0,6,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+letters read again closer
-ngmdb:13262:A,OF-99-141 A,pass,pass,pass,0.981,3,0,2,13,100,0,3,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+part of line by elevation
+ngmdb:13262:A,OF-99-141 A,pass,pass,pass,0.982,3,0,2,13,100,0,3,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+part of line by elevation
 ngmdb:13262:B,OF-99-141 B,pass,pass,pass,0.977,10,10,-6,22,100,0,8,traced by a vision model,line traced between end letters read by a vision model+clipped+oriented by elevation
-ngmdb:13262:C,OF-99-141 C,pass,pass,pass,0.977,6,30,0,84,100,0,0,vector fills,line traced between end letters read by a vision model+oriented by elevation
+ngmdb:13262:C,OF-99-141 C,pass,pass,pass,0.982,5,20,0,84,100,0,0,vector fills,line traced between end letters read by a vision model+oriented by elevation
 ngmdb:19453:A,OF-99-331 A,pass,pass,pass,0.973,11,10,-5,21,100,0,11,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+part of line by elevation
 ngmdb:19453:B,OF-99-331 B,pass,pass,pass,0.999,5,-10,-1,17,100,0,4,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation
 ngmdb:13175:A,OF-99-34 A,pass,pass,pass,0.998,12,-30,3,114,99,1,12,vector fills,straight line between end letters read by a vision model+clipped+oriented by elevation
@@ -1503,6 +1504,7 @@ ngmdb:70025:G,SIM-2863 G,pass,pass,pass,0.990,25,-40,20,31,98,2,0,vector fills,v
 ngmdb:72187:A,SIM-2885 A,pass,pass,pass,0.995,16,-40,-8,109,96,4,1,vector fills,vector stroke
 ngmdb:77831:A,SIM-2892 A,review,review,pass,0.993,29,-90,-22,84,94,6,7,traced by a vision model,dark-pixel line+oriented by elevation+part of line by elevation
 ngmdb:76910:A,SIM-2895 A,pass,pass,pass,0.991,31,70,-26,85,100,0,0,vector fills,vector stroke
+ngmdb:76910:B,SIM-2895 B,review,review,pass,0.759,45,-800,43,37,100,0,0,vector fills,vector stroke
 ngmdb:76910:C,SIM-2895 C,review,review,pass,0.774,22,-40,0,60,100,0,0,vector fills,vector stroke
 ngmdb:78280:A,SIM-2900 A,pass,pass,pass,0.984,94,100,23,270,99,1,0,vector fills,vector stroke
 ngmdb:78280:B,SIM-2900 B,pass,pass,pass,0.982,84,30,63,135,100,0,0,vector fills,vector stroke

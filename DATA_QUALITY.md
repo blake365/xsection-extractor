@@ -5,16 +5,16 @@ before it, with their rows, is [`docs/history/DATA_QUALITY_v0.3.0.md`](docs/hist
 
 ## What the release holds
 
-1,728 sections from 580 USGS maps published from 1894 to 2026, in 31 states: 33,300 km of section line, 59,592 unit polygons, 8,494 faults.
-**1,213 pass and 515 are for review.**
+1,730 sections from 580 USGS maps published from 1894 to 2026, in 31 states: 33,350 km of section line, 59,638 unit polygons, 8,494 faults.
+**1,213 pass and 517 are for review.**
 
 | | Pass | Review | Fail |
 |---|---|---|---|
-| Placement: the line and the heights against 3DEP (`QAPlacementStatus`) | 1,385 | 343 | held out |
-| Geology: legend, names, colors (`QAGeologyStatus`) | 1,502 | 196 | 30 |
-| Both (`QAStatus`) | 1,213 | 515 | held out |
+| Placement: the line and the heights against 3DEP (`QAPlacementStatus`) | 1,386 | 344 | held out |
+| Geology: legend, names, colors (`QAGeologyStatus`) | 1,503 | 197 | 30 |
+| Both (`QAStatus`) | 1,213 | 517 | held out |
 
-By state: Nevada 224, Wyoming 172, Utah 163, Arizona 159, Washington 157, Montana 133, Idaho 117, Oregon 96, Pennsylvania 92, Vermont 49, Colorado 42,
+By state: Nevada 224, Wyoming 172, Utah 164, Arizona 160, Washington 157, Montana 133, Idaho 117, Oregon 96, Pennsylvania 92, Vermont 49, Colorado 42,
 South Dakota 39, Massachusetts 32, Michigan 30, Tennessee 28, New York 25, Maine 24, Missouri 22, North Carolina 20, New Jersey 18, Virginia 16, Nebraska 13,
 Connecticut 12, Indiana 10, Wisconsin 8, California 6, Rhode Island 6, Ohio 5, Minnesota 4, New Hampshire 4, North Dakota 2.
 
@@ -33,7 +33,7 @@ Connecticut 12, Indiana 10, Wisconsin 8, California 6, Rhode Island 6, Ohio 5, M
   printed one (issue 1).
 - **Its units**: enough of it is named with units of the map's legend, and nothing contradicts the names. **Nobody has checked the names one by one.**
   A person has accepted two sections and corrected some others (`ReviewStatus`); every other one was judged by the pipeline alone.
-- 262 sections pass their placement outside a limit by one of three rules, for flat ground, for a drawing a little high or low, or because they fit where
+- 263 sections pass their placement outside a limit by one of three rules, for flat ground, for a drawing a little high or low, or because they fit where
   they lie. `QAPlacementNotes` says which and by how much ([`SPEC.md`](SPEC.md) §10.3).
 
 ## Issues, most serious first
@@ -60,7 +60,7 @@ I-589 C, with seven others found by how little of their line lay on ink), and th
 - Nine reviews are laid on a line that bends where the map's ink doesn't, or straight where their drawing says it bends; `QAPlacementNotes` says so. Bulletin 877 B is another.
 - A fault of the search: it can't tell places apart on flat ground, and a section whose surface was misread fits nowhere.
 
-118 sections would fit the ground best 400 m or more along their line from where they lie. 62 of them pass their placement, nearly all on small-scale maps, because they fit where they lie as well:
+119 sections would fit the ground best 400 m or more along their line from where they lie. 62 of them pass their placement, nearly all on small-scale maps, because they fit where they lie as well:
 the ground varies little over that distance, or `QAPlacementNotes` says what was allowed. 16 reviews have a correlation under 0.5: they are on nearly flat ground, where only the heights are evidence.
 
 **0.3.0's misplaced sections** are listed in its own document. Of the eleven, seven are put right, one fails, two are held out and one (OF-56-38 D) is as it was.
@@ -72,8 +72,8 @@ release took the place where a section is drawn on its sheet for its place on th
 Measured by eye on 40 sections with the names worked out: 90% of the area is under its own unit
 and 5% under a wrong one ([`VECTORIZING.md`](VECTORIZING.md)). Of 16 passes picked at random one had a large area wrongly named.
 
-`UnitAssignment` says how each polygon got its unit. Of 59,592: a label a vision model read on the drawing 35,040; the legend's color (exact, born-digital plates) 10,502;
-the pattern or place in the drawing 2,549; the section's or map's own color 2,154; none 7,626. Trust exact colors most, and patterns and places least.
+`UnitAssignment` says how each polygon got its unit. Of 59,638: a label a vision model read on the drawing 35,049; the legend's color (exact, born-digital plates) 10,537;
+the pattern or place in the drawing 2,549; the section's or map's own color 2,156; none 7,626. Trust exact colors most, and patterns and places least.
 
 - **7,626 polygons have no unit** (`UNID1`, `UNID2`, …, one to each fill color), most of them small: the median section has 99.5% of its area named. 151 sections are under
   75%, 43 under 36%.
@@ -83,13 +83,13 @@ the pattern or place in the drawing 2,549; the section's or map's own color 2,15
 
 ### 3. Shapes on scans are traced, not measured
 
-On scans, line drawings and folio strips (1,520 of the 1,728 sections) a vision model outlines the bodies and their edges are moved to where the tint changes. Edges on plain line
-drawings and patterned rock can be off by a few millimeters of paper, thin beds are sometimes merged, and corners are cut. The 208 born-digital sections have the publisher's own shapes.
+On scans, line drawings and folio strips (1,521 of the 1,730 sections) a vision model outlines the bodies and their edges are moved to where the tint changes. Edges on plain line
+drawings and patterned rock can be off by a few millimeters of paper, thin beds are sometimes merged, and corners are cut. The 209 born-digital sections have the publisher's own shapes.
 The model's replies are cached, so a build is repeatable; asked again it would draw some bodies differently.
 
 ### 4. Contacts and faults are not told apart on scans
 
-53,477 of the lines between units are `contact or fault, not distinguished`, against 26,805 contacts and 8,494 faults. Faults on scans and strips are those a vision model pointed out, and it
+53,488 of the lines between units are `contact or fault, not distinguished`, against 26,881 contacts and 8,494 faults. Faults on scans and strips are those a vision model pointed out, and it
 misses some, dashed ones above all ([`FAULT_DETECTION.md`](FAULT_DETECTION.md)). A section with none listed can have some. On a few born-digital plates other strokes are taken for
 faults: `ngmdb:30333:A` has 540, `ngmdb:82819` A and B 407 and 350, and SIM 3542 A and B 43 and 79, each far too many.
 
@@ -102,7 +102,7 @@ by more than 250 m (`QABiasMeters`), the most Folio 55 S7 at 567 m and PP 663-B 
 ### 6. Ages and links
 
 - Of 9,756 units 5,702 have an age as printed and 8,868 a link to an interval; where no age is printed the link is by the symbol's letter (`Method` says so).
-- Four units have an age that their symbol rules out (27 rows in 0.3.0): `Tbb Tdb` on `ngmdb:30333`, and `Srr` and `Srb` on `ngmdb:99278`, whose descriptions were taken in with another's.
+- Three units have an age that their symbol rules out (27 rows in 0.3.0): `Tbb Tdb` on `ngmdb:30333`, and `Srr` and `Srb` on `ngmdb:99278`, whose descriptions were taken in with another's.
 - Names are linked to Macrostrat (3,270 units) and Geolex (4,316) by place and age. A name shared by several formations can have several links, and all are `close`.
 - `GeoMaterial` is empty and the legend has no heading rows.
 
@@ -114,7 +114,7 @@ can change too: join on `SectionUID`.
 
 ### 8. Records from several versions of the code
 
-A section is checked again only where a change can move it, so a release holds records of several versions: `SoftwareVersion` says which for 1,333 of the 1,728. The other 395 are from the check of every map on 2026-12-24,
+A section is checked again only where a change can move it, so a release holds records of several versions: `SoftwareVersion` says which for 1,358 of the 1,730. The other 372 are from the check of every map on 2026-12-24,
 before records said so. The rules of the grades are the same for all: they were put to every record before the build and changed none.
 
 ### 9. Smaller things
