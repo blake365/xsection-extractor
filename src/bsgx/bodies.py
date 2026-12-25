@@ -46,6 +46,11 @@ SAME = 0.6                   # share of the strip two pictures share that makes 
 SNAP_IN = 0.2                # how far a traced edge is moved to the edge of a tint ...
 SNAP_PRICE, SNAP_CLEAR = 0.3, 4.0    # ... for each pixel it is moved, and how much nearer the other side's tint must be (CIELAB ΔE)
 SNAP_UNLIKE = 8.0            # two bodies' tints nearer than this are one tint (black and white, or a tint's shades): left as traced
+BARE = 4.0                   # the picture blurred (3 px) this near the sheet's color (CIELAB ΔE) has nothing printed on it, no tint and no pattern,
+BARE_IN = 0.1                # ... where so much of it on a side has none (a pattern's marks stand closer);
+BARE_LINE_IN = 0.09          # a line drawn across it, blurred, is no wider than this;
+FILLED = 0.6                 # and only in a drawing with this share of its rock printed over (on a line drawing it is all bare),
+BARE_BODY = 0.5              # and a body more than this bare is a unit left white where a symbol names it
 SURE_LABEL = 0.5             # a traced body's name is taken from this sure where it goes by a printed symbol (right
 SURE_LOOK = 0.8              # on 93% of the area and more), from this where by its look or place (92%; under it, half)
 LOOK_AND_TINT = 0.4          # ... or from this, where the body's tint is also nearest that of rock with that symbol:
@@ -261,7 +266,41 @@ def trace(img: np.ndarray, body: np.ndarray, legend: list[dict]) -> tuple[np.nda
     for b in (b for found in traced for b in found):
         b["key"] = _key(b["unit"], legend)
     got = _painted(traced, [v["x"] / k for v in views], wide, body)
-    return (_snapped(got[0], img, body), got[1]) if got else None
+    return (_drawn(_snapped(got[0], img, body), got[1], img, body), got[1]) if got else None
+
+
+def _drawn(labels: np.ndarray, units: list[dict], img: np.ndarray, body: np.ndarray) -> np.ndarray:
+    """The label image without the blank sheet under a drawing that stops
+    short of its base. The model draws the lowest bodies down to the base, or
+    a little under what is printed (PP 216 H, Bulletin 1151 C), or gives the
+    sheet as a body of no name (Folio 111 S5). Told by nothing being printed
+    there, and not by the tint: a pale one is dots, with the sheet between
+    them. A unit left white and named by its symbol stays (WSP 969 C's Brule
+    formation), and so does what is white up to the land surface."""
+    lab = cv2.cvtColor(img.astype(np.float32) / 255.0, cv2.COLOR_RGB2LAB)
+    top = np.where(body.any(axis=0), body.argmax(axis=0), 0)
+    sky = np.arange(body.shape[0])[:, None] < top[None, :] - 6
+    # the sheet's color, inch by inch: a scan's is not even (OF-99-138's line drawing passed for printed over on one color for all of it)
+    at = [(x + DPI / 2, np.median(lab[:, x:x + DPI][m], axis=0)) for x in range(0, body.shape[1], DPI // 2)
+          if (m := sky[:, x:x + DPI]).sum() >= 500]
+    if not at:
+        return labels
+    sheet = np.stack([np.interp(np.arange(body.shape[1]), [x for x, _ in at], [c[i] for _, c in at]) for i in range(3)], axis=-1)
+    square, line = (max(3, int(v * DPI)) | 1 for v in (BARE_IN, BARE_LINE_IN))
+    bare = (np.linalg.norm(cv2.GaussianBlur(lab, (0, 0), 3) - sheet, axis=-1) < BARE).astype(np.uint8)
+    bare = cv2.morphologyEx(bare, cv2.MORPH_OPEN, np.ones((square, square), np.uint8)).astype(bool)
+    area = np.bincount(labels.ravel(), minlength=len(units) + 1).astype(float)
+    empty = np.bincount(labels[bare], minlength=len(units) + 1)
+    if empty[1:].sum() > (1 - FILLED) * area[1:].sum():
+        return labels
+    white = np.array([False] + [empty[i] > BARE_BODY * area[i] and u["how"] == "label" and is_sure(u) for i, u in enumerate(units, 1)])
+    # from the base up, over lines drawn across it, as far as the first rock
+    under = ((bare & ~white[labels]) | (labels == 0)).astype(np.uint8)
+    under = cv2.morphologyEx(np.pad(under, ((line, line), (0, 0)), mode="edge"), cv2.MORPH_CLOSE, np.ones((line, 1), np.uint8))[line:-line].astype(bool)
+    under = np.cumprod((under | ~body)[::-1], axis=0)[::-1].astype(bool)
+    under[:, under.all(axis=0)] = False
+    under = cv2.morphologyEx(np.pad(under.astype(np.uint8), ((0, square), (0, 0)), mode="edge"), cv2.MORPH_OPEN, np.ones((square, square), np.uint8))[:-square]
+    return np.where(under.astype(bool), 0, labels)
 
 
 def _snapped(labels: np.ndarray, img: np.ndarray, body: np.ndarray) -> np.ndarray:

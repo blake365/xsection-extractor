@@ -643,7 +643,8 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
               "LengthMeters": round(L, 1), "MapScale": int(m["scale"]), "VerticalDatum": "source sea level",
               "PrintedVerticalExaggeration": round(float(rec.get("scales", {}).get("vertical_exaggeration", 1.0)), 2),
               "SheetSHA256": rec["sheet_sha256"], "SheetPage": int(rec["page"]),
-              "ExtractionMethod": "pattern segmentation" if (rec["section"].get("drawing") or {}).get("patterned")
+              "ExtractionMethod": "traced by a vision model" if (rec["section"].get("bodies") or {}).get("traced")
+              else "pattern segmentation" if (rec["section"].get("drawing") or {}).get("patterned")
               else EXTRACTION.get(rec["section"].get("surface_method"), "pixel segmentation"),
               "GeoreferenceMethod": georeference_method(rec["trace"]["method"]),
               "DatumTransformation": rec["datum"].get("transform"), "QAStatus": status,

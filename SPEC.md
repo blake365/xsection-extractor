@@ -654,7 +654,7 @@ released.
 | `vector fills` | Polygons taken from the PDF's own vector fills |
 | `pixel segmentation` | Polygons segmented from the image (scans, line drawings) |
 | `pattern segmentation` | Polygons from a black-and-white drawing whose units are told apart by fill patterns, segmented by the patterns' textures, not by the drawn lines; used where a decision model called the section patterned, and only to the depth its patterns reach |
-| `traced by a vision model` | A vision model shown the drawing (a scan, a line drawing or a folio strip) outlined its bodies of rock; the record's `section.bodies` says which model. Contacts follow the drawn ones to about 0.02 in of paper on most of their length. Where the model can't be asked, or the section's placement fails, the section is read in one of the ways of this table |
+| `traced by a vision model` | A vision model shown the drawing (a scan, a line drawing or a folio strip) outlined its bodies of rock; the record's `section.bodies` says which model. Contacts follow the drawn ones to about 0.02 in of paper on most of their length, and sheet with nothing printed on it under a drawing that stops short of its base is left out. Where the model can't be asked, or the section's placement fails, the section is read in one of the ways of this table |
 | `folio strip` | A Geologic Atlas folio structure section, read from the image: a strip lying along its line on the map, or a section ruled on a sheet of its own |
 
 `GeoreferenceMethod` (how the line was placed on the ground): `vector stroke`,
