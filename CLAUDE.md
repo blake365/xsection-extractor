@@ -278,7 +278,8 @@ other within 0.3 of it, is taken, kept only where the ground confirms it
 like a line found by its length (`clef_line`). And what kind of drawing a scanned section is (`drawing`: colored, patterned, form
 lines or a plain line drawing): a section it calls patterned (0.8 or more)
 is read by its patterns' textures (`regions.texture_regions`), every other
-one as without it. `BSGX_CLASSIFIER` picks `clef` (Cloudflare Workers AI),
+one as without it; one whose bodies the vision model traced is not read
+so. `BSGX_CLASSIFIER` picks `clef` (Cloudflare Workers AI),
 `cache` (cached replies only) or `off`; it is `clef` when
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set and `off`
 otherwise. `BSGX_CLASSIFIER_USES` picks the uses asked (default all but `lines`),
