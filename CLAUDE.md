@@ -434,6 +434,13 @@ numbers. Look at the plot.
    both its ends. Where the ground is not the surface read and is another of
    the lines drawn right across the drawing, that line is the surface
    (`check._drawn_surface`, `raster.lines_across`).
+   Last, a section that is no pass by its numbers alone, or whose line is
+   hardly on ink, or straight where its drawing marks bends, has its printed
+   line followed (`course.py`): the vision model is shown the strip of the map
+   along it and says where the line begins, bends and ends, the points are
+   moved onto the ink, and the line is taken where the ground is nearer it
+   (`check._course`). `line_on_ink` in a record's `qa` is the share of its
+   line on ink.
 4. `georef.py`: NGMDB bounds snapped to the 7.5′ grid for quads; map-face
    corners by a cascade (geology fills → strokes → dark pixel runs →
    `raster.content_face`), all constrained by the size the map *should* be;
@@ -454,11 +461,16 @@ numbers. Look at the plot.
    `+map_by_dem`): three that agree, or two clear of any other place, or one
    alone, which is then held at review (SPEC.md §10.1.1); and three that
    agree place one printed at an angle (`ground.turned_sheet`).
+   A plate that did have a place is moved by up to 12 mm where the ground
+   says so for its sections, each judged by the others' shift
+   (`check._moved_sheet`, `ground.shared_shift`; lines `+map_moved_by_dem`).
 5. `check.py` + `dem.py`: 3DEP's elevations along the trace vs the section's
    top surface. They are read from USGS's 1/3 arc-second files, a degree square
    each, by `rasterio`; its service (`getSamples`) is asked only for points no
    file has (the sea, over the border) and while the files can't be reached.
-   The record says which files, with their dates (`ground`). Verdict at the best along-line offset (≤ 60 m). Sections with
+   The record says which files, with their dates (`ground`). Verdict at the best along-line offset (≤ 60 m), by limits at the scale
+   of the plate its line is on (`limits_scale`); `check.allowed` then passes what fits where it lies, lies on flat ground or is drawn a little high or low,
+   and the record says which (`qa.allowed`; Blake, 2026-12-25; SPEC.md §10.3). Sections with
    no placeable trace are kept as `needs_trace`, with why in the record. A
    line with nothing for it but its length, or two letters OCR read, is kept
    only where the ground confirms it. A sheet that comes in two files is

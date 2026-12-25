@@ -40,6 +40,12 @@ def _nums(v: list) -> np.ndarray:
     return np.array([np.nan if x is None else x for x in v], dtype=float)
 
 
+def placed_by_itself(rec: dict) -> bool:
+    """Whether the section's map lies where its own surface put it, with no
+    other section to say so: no pass then (SPEC.md §10.1.1)."""
+    return ((rec.get("map_face") or {}).get("ground_fit") or {}).get("sections") == [rec["label"]]
+
+
 def line_is(rec: dict) -> str:
     """What the section's line rests on ("sure", "weak", "doubtful": the
     allowances go by it). Kept in a record since 2026-12-25; for one from
@@ -50,7 +56,7 @@ def line_is(rec: dict) -> str:
     if q.get("line_is"):
         return q["line_is"]
     method, s = t.get("method") or "", rec["section"]
-    if (rec.get("map_face") or {}).get("ground_fit", {}).get("sections") == [rec["label"]]:
+    if placed_by_itself(rec):
         return "doubtful"
     if not method.startswith("reviewer") and len(t.get("trace_pt") or ()) == 2:      # (its ends alone are kept in degrees)
         ll = np.array(t["lonlat_nad83"], dtype=float)
@@ -80,7 +86,7 @@ def rejudged(rec: dict) -> dict | None:
     rests = line_is(rec)
     allow = None if q.get("held") or rests == "doubtful" else check.allowed(
         m, scale, sure_line=rests == "sure", level=check._but_for_a_constant(t, sec, dem, length_m, m))
-    if status == "qa_pass" and q.get("held"):
+    if status == "qa_pass" and (q.get("held") or placed_by_itself(rec)):
         status = "qa_review"
     return {"placement": "qa_pass" if allow else status, "allowed": allow, "limits_scale": scale,
             "reasons": [] if allow else check.reasons(m, scale)}
