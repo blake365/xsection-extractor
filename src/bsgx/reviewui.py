@@ -159,7 +159,7 @@ def section_m(rec: dict) -> float | None:
 def attempt(rec: dict, line: list | None, shift_ft: float, vertical_scale: float) -> dict:
     """The 3DEP check on a section with a reviewer's changes: its line (None
     keeps the record's), feet added, and a factor on heights about sea level."""
-    from .check import WEAK_LINES, _cumdist_m, allowed, compare, reasons, verdict
+    from .check import WEAK_LINES, _but_for_a_constant, _cumdist_m, allowed, compare, reasons, verdict
     from .dem import NoAnswer, sample_ft
     from .http import client
     from .publish import _reversed
@@ -193,7 +193,8 @@ def attempt(rec: dict, line: list | None, shift_ft: float, vertical_scale: float
         m["vertical_exaggeration"] = ve / (vertical_scale or 1.0)
     scale = (rec.get("qa") or {}).get("limits_scale") or rec["map"]["scale"]
     allow = allowed(m, scale, sure_line=line is not None or
-                    ((rec.get("trace") or {}).get("method") or "").split("+")[0] not in WEAK_LINES)
+                    ((rec.get("trace") or {}).get("method") or "").split("+")[0] not in WEAK_LINES,
+                    level=_but_for_a_constant(t, sec, dem, length_m, m))
     own = section_m(rec)
     return {
         "status": "qa_pass" if allow else verdict(m, scale), "reasons": [f"passes all the same: {allow['note']}"] if allow else reasons(m, scale),
