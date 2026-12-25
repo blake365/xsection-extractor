@@ -26,13 +26,41 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+import pyproj
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from bsgx import check, db, geology, review  # noqa: E402
 
+np.seterr(invalid="ignore")      # a flat profile has no correlation
+
+TO_NAD27 = pyproj.Transformer.from_crs(4269, 4267, always_xy=True)
+
 
 def _nums(v: list) -> np.ndarray:
     return np.array([np.nan if x is None else x for x in v], dtype=float)
+
+
+def line_is(rec: dict) -> str:
+    """What the section's line rests on ("sure", "weak", "doubtful": the
+    allowances go by it). Kept in a record since 2026-12-25; for one from
+    before, as near as the rest of it tells: a drawing that marks bends and a
+    straight line is taken as doubtful, for whether that line is on ink is
+    seen only on the map (check it to know)."""
+    q, t = rec["qa"], rec["trace"]
+    if q.get("line_is"):
+        return q["line_is"]
+    method, s = t.get("method") or "", rec["section"]
+    if (rec.get("map_face") or {}).get("ground_fit", {}).get("sections") == [rec["label"]]:
+        return "doubtful"
+    if not method.startswith("reviewer") and len(t.get("trace_pt") or ()) == 2:      # (its ends alone are kept in degrees)
+        ll = np.array(t["lonlat_nad83"], dtype=float)
+        lon, lat = ll[:, 0], ll[:, 1]
+        if rec["datum"]["epsg"] == 4267:
+            lon, lat = TO_NAD27.transform(lon, lat)
+        scale = q.get("limits_scale") or check.limits_scale(rec.get("map_face"), rec["map"]["scale"])
+        if check._on_graticule(lon, lat, scale) or s.get("bends") or s.get("bends_tried"):
+            return "doubtful"
+    return "weak" if method.split("+")[0] in check.WEAK_LINES else "sure"
 
 
 def rejudged(rec: dict) -> dict | None:
@@ -49,11 +77,9 @@ def rejudged(rec: dict) -> dict | None:
     if q.get("held"):
         m["held"] = q["held"]
     status = check.verdict(m, scale)
-    # what its line rests on; a record from before that was kept says it by its method, as near as can be
-    method = (rec["trace"].get("method") or "").split("+")[0]
-    line_is = q.get("line_is") or ("doubtful" if q.get("held") else "weak" if method in check.WEAK_LINES else "sure")
-    allow = None if line_is == "doubtful" else check.allowed(
-        m, scale, sure_line=line_is == "sure", level=check._but_for_a_constant(t, sec, dem, length_m, m))
+    rests = line_is(rec)
+    allow = None if q.get("held") or rests == "doubtful" else check.allowed(
+        m, scale, sure_line=rests == "sure", level=check._but_for_a_constant(t, sec, dem, length_m, m))
     if status == "qa_pass" and q.get("held"):
         status = "qa_review"
     return {"placement": "qa_pass" if allow else status, "allowed": allow, "limits_scale": scale,

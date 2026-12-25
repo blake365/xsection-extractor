@@ -5,6 +5,22 @@ have geology that passes and are held by their placement alone; the 390 here, on
 (106). A dated look, not a live count. `sources/held.json` has each section: its cause, what else is off, whether it stands as it is, and a sentence or two of why.
 `FAILED_SECTIONS.md`, `NO_LINES.md` and `UNIT_NAMES.md` are the same for fails, sections with no line, and names.
 
+**Since then** (2026-12-25, the same day): what is proposed below is built, and Blake said yes to the three rules. **Of the 390, @P pass, @R are in review and @F fail** (@G more have
+no record under their letter any more). What follows is how things stood before that.
+
+- **Line** (@LP of 73 pass): a line that isn't the printed one is shown to the vision model on a strip of the map and followed from letter to letter, bends and ends too (`course.py`, SPEC.md §10.1.3). Taken only where
+  the ground is nearer along it. On 48 passes tried as a control it cost none.
+- **Plate** (@PP of 71): a map whose sections agree is moved by up to 12 mm to where they fit, each judged by the others alone (SPEC.md §10.1.2).
+- **Surface, askew drawings**: bumps, the last hundredth at each end and the second scale's slant are put right where the ground is nearer for it, never otherwise.
+- **The three rules** are in SPEC.md §10.3, and a pass by one says so and why (`qa.allowed`; `QAPlacementNotes` in a release). None is given to a line that rests on its length alone on flat ground, lies along a ruled parallel or
+  meridian, or is straight where its drawing marks bends.
+- **Limits are counted at the plate's own scale**, and never finer than the elevations themselves: 10 m along, 10 ft of height.
+- **The 15 on a wrong line**: 10 are on their printed line now and pass. WSP 969 D lies on a ruled parallel still and is held for that; the other four are held or fail (@W).
+- **The nine passes with bends lettered**, looked at: eight lie on their printed line, the bend too slight to matter. Bulletin 1027-N B does not, and is held at review.
+- **Two of the misplaced sections of 0.3.0** (DATA_QUALITY.md) are put right by it: Folio 48 L, with its whole map, and PP 349-B F, which follows its bend now.
+- **24 of the new passes, drawn at random, were looked at**: all lie on their printed lines.
+- **Not done**: the three maps on another datum than taken (moved only where their sections agree), wide sheets placed as rectangles, C-43's bounds.
+
 ## What was found
 
 1. **164 of the 390 (42%) are right as they stand**: the printed line, the drawn land surface, heights within a millimeter or two on paper. The limits hold them, not a mistake. 211 are the right section on the right line
@@ -45,7 +61,7 @@ in full; the numbers overlap, and the last column adds them up in this order.
 - **Line ends and bends are the largest cause and can't be worked out this way.** With each end free to move 6 mm along the line, 45 of the 73 would pass, and 5 of the 88 where nothing is wrong with the line, so the ends are what is wrong.
   The printed line has to be followed to its own end: often the map's edge, with the letter beyond it.
 
-## Three rules for Blake to decide
+## Three rules for Blake to decide (decided 2026-12-25: yes to all three)
 
 They change what a pass means, not what is read. Counted on the 390, against what was seen.
 
