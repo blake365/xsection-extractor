@@ -32,21 +32,25 @@ Backseat Geologist, but can have many more applications.
 
 The data is attached to each
 [release](https://github.com/blake365/xsection-extractor/releases) as a zip.
-v0.3.0 holds 589 sections from 233 USGS maps. Unzipped, it is
-a folder per source map:
+v0.4.0 holds 1,728 sections from 580 USGS maps in 31 states. It comes in two parts, the data (146 MB) and the
+images (1.3 GB), which unzip into one folder per source map:
 
 ```
 catalog.geojson               every section's line on the ground, with its QA status
 manifest.json                 what the release holds and what was held out, and why
 ngmdb-<id>/ngmdb-<id>.gpkg    the map's sections as a GeoPackage (GeMS-aligned)
 ngmdb-<id>/sections/*.json    one JSON record per section, the same content
-ngmdb-<id>/images/*.png       each section as printed, straightened, with a world file
+ngmdb-<id>/images/*.png       each section as printed, straightened, with a world file (the second part)
 ```
+
+To look at a map's sections, drag its GeoPackage into [QGIS](https://qgis.org): the layers `CSAMapUnitPolys` and
+`CSAContactsAndFaults` are section A–A′, and open in the map's own colors with its symbols. Each section has a frame of
+its own (meters along its line, meters up), so use *Zoom to Layer* to find it.
 
 Unit polygons are in meters along the section's line and meters of
 elevation; the line itself is in longitude and latitude. Every section
 carries a `Credit` line for its source map, to be shown wherever the section
-is. The format is a draft (`xsection/1.0-draft`) and section letters within
+is. The format is a draft (`xsection/1.0-draft.2`) and section letters within
 a GeoPackage can change between releases, so join on `SectionUID`. Where
 two sections of one map share a letter (plates each lettered from A), their
 identifiers carry the plate (`ngmdb:20901:B.p2`).
@@ -56,7 +60,7 @@ the data.
 ## Examples
 
 Each pair is the section as printed and the section drawn from its released
-record: each polygon in the color read off the drawing and labeled with the
+record: each polygon in its unit's color in the map's legend and labeled with the
 map's own symbol, faults as heavy lines, the 3DEP ground surface (black line)
 over the top, at the vertical exaggeration printed on the map, and the units'
 names from the map's legend below. Lay the labels beside the print's. The
@@ -77,21 +81,17 @@ of them named, and 13 faults. Fit to 3DEP: RMSE 20 m over 12 km.
 ### A scanned map (1982)
 
 Section A–A′ of the North and South Moccasin Mountains, Fergus County, Montana
-(USGS I-1362, 1:24,000), from the Montana run. The plate is a scan: the
-shapes are taken from the drawn lines and joined by color, and 95% of the
-area is named from the symbols printed on it, read by OCR. The syenite
-porphyry (Ts), the band of intrusive breccia (Tib) that cuts it, and the
-folded beds to the west and tilted beds to the east, Devonian to Cretaceous,
-come through. RMSE 12 m over 10 km.
+(USGS I-1362, 1:24,000), from the Montana run. The plate is a scan: a vision model
+outlined each body of rock and read its symbol, and the outlines were moved to
+where the printed tint changes. The syenite porphyry (Ts), the band of intrusive
+breccia (Tib) that cuts it, and the folded beds to the west and tilted beds to the
+east, Devonian to Cretaceous, all come through under their own names. RMSE 12 m over 10 km.
 
-One block is wrong. At the right end, the large khaki body is the Colorado
-shale (Kcl) in print, but the data names it Qls, landslide deposits: the
-printed "Qls" sits on a thin strip at the surface that was not split from
-the shale below it, so the label named the whole block. The 3DEP check can't
-see this, since the surface is right; only a person comparing the two can.
-That is what review is for: one point on the drawing in `bsgx review` names
-it Kcl, and every later run keeps the correction
-([`CONTRIBUTING.md`](CONTRIBUTING.md)).
+What to look for: the edges of some thin beds are ragged, where the scan's tints are hard
+to tell apart. In the release before, the large khaki body at the right end, the Colorado shale (Kcl), was named landslide
+deposits (Qls) after a label standing over it. The 3DEP check can't see such a
+mistake, since the surface is right; only a person comparing the two can. That is what
+review is for ([`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
 ![Moccasin Mountains A–A′ as printed](examples/moccasin-A-printed.png)
 ![Moccasin Mountains A–A′ as extracted](examples/moccasin-A-extracted.png)
@@ -101,9 +101,9 @@ it Kcl, and every later run keeps the correction
 A structure section of the Pisgah folio, North Carolina and South Carolina
 (Geologic Atlas of the United States, Folio 147, 1:125,000). Folio sections
 are printed as strips lying along their own line on the map, with no frame
-and no scale; the unit labels are read by a vision model. Carolina gneiss,
+and no scale; a vision model outlines the bodies and reads their labels. Carolina gneiss,
 Whiteside granite and Henderson granite where the strip has them. Printed
-at true scale, 61 km long; correlation with 3DEP 0.993.
+at true scale, 61 km long; correlation with 3DEP 0.994.
 
 ![Pisgah folio section as printed](examples/pisgah-S3-printed.png)
 ![Pisgah folio section as extracted](examples/pisgah-S3-extracted.png)
@@ -112,35 +112,34 @@ at true scale, 61 km long; correlation with 3DEP 0.993.
 
 Measured on six sets of maps the pipeline was not built on (Moab, Death
 Valley, New Jersey and New York, the Great Smoky Mountains, the Missouri
-Ozarks, Leadville), each frozen before its first run; these numbers are as
-measured for v0.2.0 (2026-12-13) and were not measured again for v0.3.0. The first four have
-been worked on since; the last two have had their first fixes
-([`OZARKS_LEADVILLE_BASELINE.md`](docs/baselines/OZARKS_LEADVILLE_BASELINE.md)
-keeps the first-run numbers):
+Ozarks, Leadville), whose 220 printed sections were counted by eye:
 
-| | Sections | Share of printed |
-|---|---|---|
-| Printed on the maps, counted by eye | 220 | |
-| Drawing found and read | 188 | 85% |
-| Placed on the ground and checked: pass or review | 131 | 60% |
-| Placed true to the ground (placement passes) | 63 | 29% |
-| Pass: placement and geology | 38 | 17% |
+| | v0.2.0 | v0.4.0 | Share of printed |
+|---|---|---|---|
+| Printed on the maps | 220 | 220 | |
+| Drawing found and read | 188 | 205 | 93% |
+| Placed on the ground and checked: pass or review | 131 | 167 | 76% |
+| Placed true to the ground (placement passes) | 63 | 130 | 59% |
+| Pass: placement and geology | 38 | 120 | 55% |
+
+The sets were frozen before their first runs, and those results are kept in
+[`docs/baselines/`](docs/baselines/). They have been worked on since, so these numbers say
+how far the work has come on them, not what to expect of a map it has never seen. Of all
+2,831 sections found on 855 maps so far, 1,240 pass (44%) and 550 are for review.
 
 A section's placement passes when its surface matches 3DEP closely, and
-needs review when it matches well enough to be worth a person's look. Since
-v0.2.0 a section passes only if its geology passes too: a legend read, at
-least three quarters of the section named with its units, and no colors
-that contradict the names ([`SPEC.md`](SPEC.md) §10.3). Of the 63 placed
-true, 38 pass that way; v0.1.0 counted passes by the surface alone. Born-digital maps do much
-better than these averages and old scans worse. The baseline documents
-([`docs/baselines/`](docs/baselines/)) list every section and why each
-failure failed; [`FAILED_SECTIONS.md`](FAILED_SECTIONS.md) and
-[`DATA_QUALITY.md`](DATA_QUALITY.md) keep the current account.
+needs review when it matches well enough to be worth a person's look. A section passes only
+if its geology passes too: a legend read, at least three quarters of the section named with
+its units, and no colors that contradict the names ([`SPEC.md`](SPEC.md) §10.3). A pass does not say
+that every name is right: on 40 sections worked out by eye, 90% of the area was under its own unit and
+5% under a wrong one. [`DATA_QUALITY.md`](DATA_QUALITY.md) says what else to know, and
+[`FAILED_SECTIONS.md`](FAILED_SECTIONS.md) and [`NO_LINES.md`](NO_LINES.md) why the rest is not here.
 We would rather publish these numbers than a demo that hides them.
 
-The current release holds 589 sections from 233 USGS maps (156 pass,
-433 review; v0.2.0 held 343, 93 of them passes). Another 30 from state
-survey maps are extracted and held back (see below).
+The current release holds 1,728 sections from 580 USGS maps (1,213 pass,
+515 review; v0.3.0 held 589, 156 of them passes). Another 33 from state
+survey maps are extracted and held back (see below), and 13 are held out because
+they are known to lie in the wrong place.
 
 ## What is out there
 
@@ -151,10 +150,11 @@ catalog that carries a cross section, by state, publisher and series:
 per map.
 
 For 1,614 of the USGS maps the USGS Publications Warehouse lists a plate as
-an open file, and the worklists give its address. 402 maps have been run so
-far, among them every such map of Washington (73), Idaho (58), Montana
-(62), Oregon (50) and Wyoming (71), a state at a time and newest first
-([`states/`](states/)). Most of the
+an open file, and the worklists give its address. 855 maps have been run so
+far, among them every such map of 25 states: Washington, Oregon, Idaho, Montana,
+Wyoming, Nevada, Utah, Arizona, the Dakotas, Nebraska, Minnesota, Wisconsin, Michigan,
+Illinois, Indiana, Ohio, Pennsylvania, New York and New England, a state at a time and newest first
+([`states/`](states/)). California and Colorado are next. Most of the
 rest of the USGS maps are quadrangle maps whose full scan is behind a
 download form at NGMDB, which this project does not automate.
 
@@ -268,7 +268,7 @@ Reviewing sections is the most useful help: whether each one is in the
 right place, and whether its rock units are right. You check a map on your
 own machine, decide on its sections on the review page, and send the
 decisions (`reviews/`) as a pull request. [`CONTRIBUTING.md`](CONTRIBUTING.md)
-has the steps. Later releases will carry a pack of what OCR and the vision
+has the steps. Each release carries a pack of what OCR and the vision
 model read on the public-domain maps, so that a map checks on your machine
 as it does here without Tesseract or a Claude account.
 

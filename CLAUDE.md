@@ -25,8 +25,9 @@ topographic maps and NGMDB's MapView, in what order. Nothing in it is built. `SP
 is the output format (GeMS-aligned, open formats); output work follows it,
 and changes to the format go there first. `FAULT_DETECTION.md` lists the known
 weaknesses of fault detection on scans and folio strips, with measurements. `DATA_QUALITY.md`
-lists the known quality issues in the released data
-(`tools/release_quality.py` reproduces its numbers). `VECTORIZING.md` is the
+lists the known quality issues in the released data, with a row for every
+section in `docs/quality/<version>.csv` (`tools/release_quality.py --csv`
+writes it; the document up to 0.3.0 is in `docs/history/`). `VECTORIZING.md` is the
 plan and the benchmark for unit polygons below the surface: score any change
 to `regions.py` with `tools/polygon_benchmark.py` and look at real scans too.
 `LEARNED_MODELS.md` says which steps a trained model could take over, in
@@ -242,6 +243,12 @@ before naming them (`review.edit_shapes`) and puts the lines on after
 (`review.line_ops`), and the record says which changed nothing
 (`reviewer_shapes`).
 
+`bsgx release` (`release.py`, `gpkg.py`) links the units in one process, one
+request at a time, and builds the maps in several (`--workers`). It writes a
+QGIS style for each section into the GeoPackage (`qgis.py`, SPEC.md §5.6):
+QGIS is on this Mac, and its own Python opens a release without a window
+(`/Applications/QGIS*.app/Contents/MacOS/python`), so look at a change there.
+
 `publish/index.html` is a static viewer over the published files (open it from
 disk). Product schema: `bsgx.section/1`, documented in `publish.py`.
 
@@ -369,6 +376,9 @@ numbers. Look at the plot.
   `tools/recheck.py` leaves them out of a run of every map or of an area, but not
   with `--ids` or `--all`; take one off the list when something could be found
   on it again),
+  `sources/known_wrong.json` (sections known to lie in the wrong place, each
+  with why and its line's ends: `release` holds one out while its line is
+  still that one; take it off the list when it is mended),
   `sources/unavailable.json` (maps we looked for and found no usable open
   file of: the list to download by hand), `sources/recheck_core.json` (the
   core set for rechecks; `tools/recheck.py --pick-core` writes it),
