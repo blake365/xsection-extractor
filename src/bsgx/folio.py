@@ -187,6 +187,13 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
         out.append({k: v for k, v in o.items() if k != "side_tried"} | {"group": min(same), "from_other_edge": True})
     for o in out:
         o["on_sheet"] = strip_on_sheet(page, o)
+    # Where the vision model sees every reading of a strip to be upside down, its other side is the strip's own,
+    # and gets what the readings get: what is lettered along it, the sheet's depth.
+    for g in {o["group"] for o in out if all((q.get("on_sheet") or {}).get("upright") is False for q in out if q["group"] == o["group"])}:
+        for o in [o for o in sides if o["group"] == g]:
+            sides = [q for q in sides if q is not o]
+            o = {k: v for k, v in o.items() if k != "side_tried"} | {"from_other_edge": True}
+            out.append(o | {"on_sheet": strip_on_sheet(page, o)})
     _apply_sheet_depth(out, scale)
     return out + _other_readings(page, out, scale) + sides
 
