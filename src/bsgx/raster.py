@@ -1095,6 +1095,42 @@ def lines_across(page: pymupdf.Page, rect: pymupdf.Rect, plain: int = 4, under_s
     return out
 
 
+LEVEL_DPI = 150
+LEVEL_LEAN = 0.026            # rise over run, the most a drawing's level lines are looked for at
+
+
+def level_line(page: pymupdf.Page, rect: pymupdf.Rect) -> tuple[float, float, float] | None:
+    """The straight line ruled right across a drawing nearest level, as a base
+    line, sea level or a height line is: (its y at the left side of `rect`, at
+    the right, the share of the way on ink), or None. How far it is off level
+    is how far askew the drawing lies on its sheet."""
+    z = LEVEL_DPI / 72.0
+    rect = rect & page.rect
+    img = render(page, LEVEL_DPI, clip=rect).astype(np.float32)
+    h, w = img.shape[:2]
+    if h < 12 or w < 150:
+        return None
+    lum = img.mean(axis=2)
+    # darker than what is just above and below: a rule, and not the edge of a tint
+    up, down = np.roll(lum, 4, axis=0), np.roll(lum, -4, axis=0)
+    dark = (np.minimum(up, down) - np.minimum(np.minimum(lum, np.roll(lum, 1, axis=0)), np.roll(lum, -1, axis=0))) > 28
+    dark[:4], dark[-4:] = False, False
+    most = int(LEVEL_LEAN * w) + 1
+    cols = np.linspace(2, w - 3, min(w - 4, 700)).astype(int)
+    on = dark[:, cols]
+    best = None
+    rows = np.arange(h)[:, None]
+    for rise in range(-most, most + 1):
+        at = rows + np.round(rise * (cols / (w - 1.0))).astype(int)[None, :]
+        ok = (at >= 0) & (at < h)
+        share = np.where(ok, on[np.clip(at, 0, h - 1), np.arange(len(cols))[None, :]], False).mean(axis=1)
+        k = int(share.argmax())
+        if best is None or share[k] > best[0] + 1e-9:
+            best = (float(share[k]), k, rise)
+    share, y, rise = best
+    return rect.y0 + (y + 0.5) / z, rect.y0 + (y + rise + 0.5) / z, share
+
+
 def lettered_line(page: pymupdf.Page, frame: pymupdf.Rect, boxes: list, x0: float, x1: float, top_pt: list,
                   dpi: int = 200) -> tuple[np.ndarray, np.ndarray, float] | None:
     """The thin line across a drawing that a word is printed on, from `x0` to

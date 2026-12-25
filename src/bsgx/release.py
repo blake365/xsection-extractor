@@ -152,6 +152,8 @@ def georeference_method(method: str) -> str:
         out += "+map placed by a reviewer"
     if "map_by_dem" in parts:
         out += "+map placed by elevation"
+    if "map_moved_by_dem" in parts:
+        out += "+map moved by elevation"
     return out
 
 

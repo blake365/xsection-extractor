@@ -159,7 +159,7 @@ def section_m(rec: dict) -> float | None:
 def attempt(rec: dict, line: list | None, shift_ft: float, vertical_scale: float) -> dict:
     """The 3DEP check on a section with a reviewer's changes: its line (None
     keeps the record's), feet added, and a factor on heights about sea level."""
-    from .check import _cumdist_m, compare, reasons, verdict
+    from .check import WEAK_LINES, _cumdist_m, allowed, compare, reasons, verdict
     from .dem import NoAnswer, sample_ft
     from .http import client
     from .publish import _reversed
@@ -191,10 +191,12 @@ def attempt(rec: dict, line: list | None, shift_ft: float, vertical_scale: float
     ve = (rec.get("scales") or {}).get("vertical_exaggeration")
     if ve:      # as read, with the reviewer's factor on heights: too flat a reading fails (check.verdict)
         m["vertical_exaggeration"] = ve / (vertical_scale or 1.0)
-    scale = rec["map"]["scale"]
+    scale = (rec.get("qa") or {}).get("limits_scale") or rec["map"]["scale"]
+    allow = allowed(m, scale, sure_line=line is not None or
+                    ((rec.get("trace") or {}).get("method") or "").split("+")[0] not in WEAK_LINES)
     own = section_m(rec)
     return {
-        "status": verdict(m, scale), "reasons": reasons(m, scale), "metrics": m, "length_m": length_m,
+        "status": "qa_pass" if allow else verdict(m, scale), "reasons": [allow["note"]] if allow else reasons(m, scale), "metrics": m, "length_m": length_m,
         "length_ratio": (own / length_m) if own and length_m else None,
         "profile": {"distance_m": dist.round(1).tolist(), "dem_ft": _nums(dem), "section_ft": _nums(sec)},
     }
