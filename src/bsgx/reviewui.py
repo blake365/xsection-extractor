@@ -196,7 +196,8 @@ def attempt(rec: dict, line: list | None, shift_ft: float, vertical_scale: float
                     ((rec.get("trace") or {}).get("method") or "").split("+")[0] not in WEAK_LINES)
     own = section_m(rec)
     return {
-        "status": "qa_pass" if allow else verdict(m, scale), "reasons": [allow["note"]] if allow else reasons(m, scale), "metrics": m, "length_m": length_m,
+        "status": "qa_pass" if allow else verdict(m, scale), "reasons": [f"passes all the same: {allow['note']}"] if allow else reasons(m, scale),
+        "metrics": m, "length_m": length_m,
         "length_ratio": (own / length_m) if own and length_m else None,
         "profile": {"distance_m": dist.round(1).tolist(), "dem_ft": _nums(dem), "section_ft": _nums(sec)},
     }
@@ -737,7 +738,7 @@ def detail(rec: dict, entries: list, areas: dict, recs: dict) -> dict:
     rect = drawing_rect(rec)
     plate = rec.get("plate") or {}
     return summary(rec, entries, areas) | {
-        "reasons": q.get("reasons", []), "method": (rec.get("trace") or {}).get("method"),
+        "reasons": ([f"passes all the same: {q['allowed']['note']}"] if q.get("allowed") else []) + q.get("reasons", []), "method": (rec.get("trace") or {}).get("method"),
         "surface_method": (rec.get("section") or {}).get("surface_method"),
         "vertical_exaggeration": (rec.get("scales") or {}).get("vertical_exaggeration"),
         "line": line, "line_edit": editable(fixes.get("line_lonlat") or line) if (fixes.get("line_lonlat") or line) else None,

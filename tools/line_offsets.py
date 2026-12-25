@@ -92,7 +92,7 @@ def load():
         face = d.get("map_face") or {}
         rows.append(dict(
             key=(d["ngmdb_id"], d["sheet_sha256"][:8], tr.get("plate"), face.get("method")),
-            series=d["map"]["series"], scale=d["map"]["scale"], label=d["label"],
+            series=d["map"]["series"], scale=(d["qa"].get("limits_scale") or d["map"]["scale"]), label=d["label"],
             status=qa["status"], method=tr["method"], u=end / chord, bent=path / chord,
             az=math.degrees(math.atan2(end[0], end[1])) % 360,
             mid=(float(ll[:, 0].mean()), float(ll[:, 1].mean())),
@@ -219,7 +219,7 @@ def bias():
             continue
         t, sec, dem, L = profile(d)
         m = check.compare(t, sec, dem, L)
-        old = check.verdict(m, d["map"]["scale"])
+        old = check.verdict(m, d["qa"].get("limits_scale") or d["map"]["scale"])
         s, _, _ = best(*curve(t, sec, dem, L, True))
         sh = np.interp(t + s / L, t, sec, left=np.nan, right=np.nan)
         ok = ~np.isnan(dem) & ~np.isnan(sh)

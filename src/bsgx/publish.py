@@ -284,7 +284,7 @@ def build_product(conn: sqlite3.Connection, rec: dict, out: Path, links: "UnitLi
         },
         "qa": {"status": q["status"], "corr": round(q["corr_at_best_offset"], 3),
                "rmse_m": round(q["rmse_at_best_offset_ft"] * FT, 1),
-               "offset_m": q["best_offset_m"], "reasons": q.get("reasons", []),
+               "offset_m": q["best_offset_m"], "reasons": ([q["allowed"]["note"]] if q.get("allowed") else []) + q.get("reasons", []),
                "trace_method": rec["trace"]["method"]},
     }
 

@@ -154,6 +154,8 @@ def georeference_method(method: str) -> str:
         out += "+map placed by elevation"
     if "map_moved_by_dem" in parts:
         out += "+map moved by elevation"
+    if "followed" in parts:
+        out += "+printed line followed by a vision model"
     return out
 
 
@@ -422,6 +424,7 @@ XS_FIELDS = [("CrossSections_ID", str), ("CrossSection", str), ("SectionUID", st
              ("ExtractionMethod", str), ("GeoreferenceMethod", str), ("DatumTransformation", str),
              ("QAStatus", str), ("QACorrelation", float), ("QARmseMeters", float), ("QABiasMeters", float),
              ("QAOffsetMeters", float), ("QAReliefMeters", float), ("QAPlacementStatus", str),
+             ("QAPlacementNotes", str),
              ("QAGeologyStatus", str), ("QANamedShare", float), ("QAGeologyNotes", str),
              ("ReviewStatus", str), ("ReviewDate", str),
              ("ReviewNote", str), ("ReviewerHeightShiftMeters", float), ("ReviewerVerticalScale", float),
@@ -656,6 +659,8 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
               # the 3DEP check and the geology's grade, which QAStatus is the two of (SPEC §10.3)
               "QAPlacementStatus": {"qa_pass": "pass", "qa_review": "review"}.get(
                   qa.get("placement", qa["status"]), qa.get("placement", qa["status"])),
+              "QAPlacementNotes": (qa.get("allowed") or {}).get("note") or
+              "; ".join(qa.get("placement_reasons", qa.get("reasons")) or []) or None,
               "QAGeologyStatus": geo.get("status"), "QANamedShare": geo.get("named_share"),
               "QAGeologyNotes": "; ".join(geo.get("reasons") or []) or None,
               # what a person decided and changed (SPEC §10.5); null where nobody has looked
@@ -694,7 +699,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
             "Provenance": {k: xs[k] for k in ("SheetSHA256", "SheetPage", "ExtractionMethod", "GeoreferenceMethod",
                                               "DatumTransformation", "SoftwareVersion")},
             "QA": {k: xs[k] for k in ("QAStatus", "QACorrelation", "QARmseMeters", "QABiasMeters", "QAOffsetMeters",
-                                      "QAReliefMeters", "QAPlacementStatus", "QAGeologyStatus", "QANamedShare",
+                                      "QAReliefMeters", "QAPlacementStatus", "QAPlacementNotes", "QAGeologyStatus", "QANamedShare",
                                       "QAGeologyNotes")} | {"Reference": "DAS3"},
             "Review": {k: xs[k] for k in ("ReviewStatus", "ReviewDate", "ReviewNote", "ReviewerHeightShiftMeters",
                                           "ReviewerVerticalScale")},
