@@ -125,8 +125,12 @@ use either.
   after it for a page past a file's first, e.g. `ngmdb:20901:B.p3`. Stable
   across releases for the same source, label and plate; a section's
   identifier takes the plate when a second section of its label is released
-  (Bulletin 1153 B and D, PP 478 A in 0.2.0). The file name form replaces
-  `:` with `-` (`ngmdb-20901-B.p3`).
+  (Bulletin 1153 B and D, PP 478 A in 0.2.0). **Not stable: the numbers of
+  folio strips.** A strip has no printed letter, and `S1`, `S2`, … count the
+  strips found on the sheet in reading order, so finding one more changes the
+  numbers after it: 18 identifiers of 0.3.0 are another strip's in 0.4.0.
+  Compare `Line` before joining strips across releases. The file name form
+  replaces `:` with `-` (`ngmdb-20901-B.p3`).
 - Within a GeoPackage, GeMS IDs (`CSAMapUnitPolys_ID` = `CSAMUP1`, …) are
   unique within that file only, and section letters (§5.1) are assigned among
   the sections in that release: they can change between releases. Join on
@@ -655,7 +659,9 @@ were skipped for an unverified license, the `SectionUID`s held out for
 having no identified unit (`SkippedUnidentifiedSections`), and those held
 out because the extraction of their source map was stopped before it had
 read the whole map (`SkippedUnfinishedSections`): a release holds every
-section found on a map or none of them. `SkippedLettersGivenTwice` lists
+section found on a map or none of them. `SkippedMisplacedSections` gives those
+held out because they are known to lie somewhere else than their line on the
+map, each with why (`sources/known_wrong.json`). `SkippedLettersGivenTwice` lists
 `SectionUID`s that two sections of one map would share even with their
 plates (§4: the same label on the same plate and page); neither is
 released.

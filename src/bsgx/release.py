@@ -22,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 from pyproj import Geod
+from shapely import make_valid
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
@@ -331,13 +332,19 @@ def section_model(rec: dict) -> dict:
 def _json_rings(g: Polygon) -> list:
     """A polygon's rings for the JSON record, rounded to 0.1 m. Rounding can
     make a thin ring cross itself (22 polygons of 1,600); those are written
-    to the centimeter, or the millimeter, whichever first leaves them valid."""
-    rings = []
+    to the centimeter, or the millimeter, whichever first leaves them valid,
+    and one that is still not (47 in 0.3.0) as its largest valid part to the
+    millimeter, which is all of it but slivers, or in full."""
     for nd in (1, 2, 3):
         rings = [[[round(x, nd), round(y, nd)] for x, y in ring.coords] for ring in (g.exterior, *g.interiors)]
         if Polygon(rings[0], rings[1:]).is_valid:
-            break
-    return rings
+            return rings
+    mended = make_valid(Polygon(rings[0], rings[1:]))
+    parts = [p for p in getattr(mended, "geoms", [mended]) if p.geom_type == "Polygon"]
+    whole = max(parts, key=lambda p: p.area, default=None)
+    if whole is None or abs(whole.area - g.area) > 0.001 * g.area:
+        whole = g
+    return [[[x, y] for x, y in ring.coords] for ring in (whole.exterior, *whole.interiors)]
 
 
 def _plate_order(plate: str) -> tuple:
@@ -447,6 +454,19 @@ def _in_order(recs: list[dict]) -> tuple[dict[str, str], list[dict]]:
     return letters, sorted(recs, key=lambda r: letters[_uid(r)])
 
 
+CONTROLS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ufffd]")
+
+
+def _legible(text: str | None) -> str | None:
+    """A legend's text without the characters no text has, and none where it is
+    mostly those: some of I-2660's names are in a font whose letters the PDF
+    doesn't give."""
+    if not text or not CONTROLS.search(text):
+        return text
+    left = CONTROLS.sub("", text).strip()
+    return left if sum(c.isalpha() for c in left) > len(CONTROLS.findall(text)) else None
+
+
 def _units_of(recs: list[dict]) -> dict[str, dict]:
     """The units of a map's sections (in their order) by symbol, each as the first that has it gives it."""
     units: dict[str, dict] = {}
@@ -454,6 +474,7 @@ def _units_of(recs: list[dict]) -> dict[str, dict]:
         reader = _readers(rec)[1]
         for sym, u in (rec.get("units") or {}).items():
             src = u.get("legend_source") or ""
+            u = u | {k: _legible(u.get(k)) for k in ("name", "age", "description")}
             units.setdefault(sym, u | {"legend_reader": src if src.startswith("vision:") or src == "reviewer" else reader})
     return units
 
@@ -763,6 +784,22 @@ def _built(job: tuple) -> tuple[list, list[str]]:
     return build_map(db.connect(), *job, log=said.append), said
 
 
+KNOWN_WRONG = Path(__file__).resolve().parents[2] / "sources" / "known_wrong.json"
+SAME_LINE_MM = 3.0      # of map: a line whose ends moved further than this since is not the one that was found wrong
+
+
+def known_wrong(rec: dict, listed: list[dict]) -> dict | None:
+    """What is known to be wrong with where a section lies (sources/known_wrong.json),
+    while its line is the one that was looked at."""
+    for e in listed:
+        if (e["ngmdb_id"], e["label"]) == (rec["ngmdb_id"], rec["label"]) and rec["sheet_sha256"].startswith(e["sheet"]):
+            line = _line_lonlat(rec)
+            off = max(GEOD.inv(*a[:2], *b)[2] for a, b in zip((line[0], line[-1]), e["ends_lonlat"]))
+            if off <= SAME_LINE_MM * e["map_scale"] / 1000:
+                return e
+    return None
+
+
 def has_units(rec: dict) -> bool:
     """Whether any of a section's polygons was given a map unit. A section with
     none is shapes without geology: every polygon would be an unidentified
@@ -784,6 +821,8 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
     # let through; every map gets one at the recheck before a release.
     unfinished_maps = {r["ngmdb_id"] for r in conn.execute("SELECT ngmdb_id FROM checks WHERE finished_at IS NULL")}
     unfinished: list[str] = []
+    listed = json.loads(KNOWN_WRONG.read_text())
+    wrong: dict[str, str] = {}
     for r in rows:
         rec = json.loads(Path(r["record_path"]).read_text())
         if rec["ngmdb_id"] in unfinished_maps:
@@ -800,6 +839,9 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         lic = conn.execute("SELECT licence FROM sheets WHERE sha256 = ?", (rec["sheet_sha256"],)).fetchone()
         if not include_unverified and (lic is None or lic["licence"] in UNVERIFIED):
             skipped += 1
+            continue
+        if e := known_wrong(rec, listed):
+            wrong[f"ngmdb:{rec['ngmdb_id']}:{rec['label']} ({e['sheet'][:8]})"] = e["why"]
             continue
         if not include_unidentified and not has_units(rec):
             # Placed on the ground and checked, but no unit was read on it
@@ -828,6 +870,8 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         log(f"held out, two sections of one letter on their map: {', '.join(sorted(twice))}")
     if rejected:
         log(f"left out, rejected by a reviewer: {', '.join(sorted(rejected))}")
+    if wrong:
+        log("held out, known to be in the wrong place: " + "; ".join(f"{k}, {v}" for k, v in sorted(wrong.items())))
     if held:
         log(f"held out, no map unit identified on any polygon: {', '.join(sorted(held))}")
     if unfinished:
@@ -858,6 +902,7 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         "IncludesUnidentifiedSections": include_unidentified,
         "SkippedUnidentifiedSections": sorted(held),
         "SkippedUnfinishedSections": sorted(unfinished),
+        "SkippedMisplacedSections": dict(sorted(wrong.items())),
         "SkippedLettersGivenTwice": sorted(twice),
         "DataLicense": f"{DATA_LICENCE}, with each section's Credit"
                        + ("" if not include_unverified else

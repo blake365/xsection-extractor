@@ -1,0 +1,1517 @@
+# PLAN.md log, to v0.3.0
+
+`PLAN.md`'s dated status log from 2026-12-14, the day after v0.2.0 went
+public, to the build and push of release v0.3.0 on 2026-12-17 (it went public
+on 2026-12-22, unchanged). Moved here unchanged on 2026-12-25 to keep
+`PLAN.md` short; nothing was cut. Before it:
+[PLAN_LOG_v0.2.0.md](PLAN_LOG_v0.2.0.md). After it:
+[`PLAN.md`](../../PLAN.md).
+
+A reference to "PLAN.md" with a date from 2026-12-14 to 2026-12-17, in
+the code or the other documents, is to an entry here.
+
+## Status log
+
+### 2026-12-14: Oregon's first run is done
+
+Blake: Oregon next, the decision model on through Wrangler. Run at
+806ecd0, nothing changed on the way; `states/OR.md` has every map.
+
+- **All 50 USGS maps with a listed plate, eleven batches.** 123 records:
+  **18 pass, 35 review, 30 fail, 40 with no line.** Seven maps gave no
+  section: SIM-2832 (Crater Lake) stopped at the 45-minute limit,
+  OF-80-865 skipped as plans, five with nothing found. 881 MB, 188
+  minutes of checking, 1,913 vision calls, 251 to the decision model, no
+  Wrangler refusals.
+- By age: 2000 on, 5 pass of 20; 1980 to 1999, 9 of 40; 1950 to 1979, 1
+  of 41; before 1950, 3 of 22 (all folio strips).
+- **The first state under both new rules.** By placement alone 29 pass,
+  against 71 of 193 in Washington, 29 of 170 in Idaho, 33 of 206 in
+  Montana; the geology makes reviews of 11 of the 29, four of them with
+  one to three legend units read. The decision model left 25 of 87 plates
+  unboxed and 15 unsearched for lines, and classed two drawings patterned
+  (OF-95-18, OF-95-20, read by texture); it dropped no frame. Vision calls
+  came to 38 a map (Montana 57), on a state with fewer large publications.
+- **Again, from the other states' lists**: damsite and waterpower plans (WSP
+  1610-B and 1610-C, eleven records, none placed right; OF-80-865 skipped
+  under the rule of 2026-12-10); lines not found on map plates of old
+  Water-Supply Papers and Bulletins; one sheet in two files read twice
+  (OF-90-312's plate and its preview, eleven records for five letters);
+  drawings with no letter dropped; folio strips with a sea level read in
+  the wrong place (here 1,700 to 2,800 ft above the ground: Folio 73's
+  four, Folio 89 S2 and S4, Folio 49 S1, Folio 218 S1). A line laid by its
+  length is now taken only where the ground confirms it: once in seven.
+- **New in Oregon**:
+  - *Black-and-white line drawings placed well and failed on their
+    geology*: seven Open-File quadrangles of the 1990s in Malheur and Baker
+    counties, none to four units read.
+  - *Low relief lets a wrong line through as a review*: I-680 A at
+    1:250,000 and Folio 73 S5 at 1:125,000, r −0.26 and −0.27 at the end
+    of the search.
+  - *Sections on a detail map fitted to the publication's bounds*:
+    SIM-3528's four, on its dam-site sheet read at 1:12,000.
+  - *Checks whose time is not accounted for*: SIM-2832's log keeps only
+    the stop line; Folio 218 took 31 minutes for one strip.
+- 940 records on 291 maps: 126 pass, 317 review, 195 fail, 302 untraced.
+  331 maps run. The release is not rebuilt and the core set not picked
+  again; as after Montana, both wait for the fixes.
+
+Next, Blake's to choose: fixes from the four states' lists (plans and
+damsites, the folio strips' sea level, a sheet in two files, the
+low-relief waiver, the black-and-white legends), or Wyoming (71 maps,
+mostly 1950 to 1979) first.
+
+### 2026-12-14 (later): Wyoming's first run is done
+
+Blake: Wyoming now, and the pace of vision calls is fine for his limits
+(there is no cap in code; 400 a batch was never a rule). Run at 806ecd0's
+pipeline with the decision model on through Wrangler, as Oregon was;
+`states/WY.md` has every map.
+
+- **All 71 USGS maps with a listed plate, fifteen batches.** 208 records:
+  **11 pass, 69 review, 41 fail, 87 with no line.** Eleven maps gave no
+  section; no check failed or reached the limit. 1,158 MB, 196 minutes of
+  checking, 3,928 vision calls, 526 to the decision model, no Wrangler
+  refusals.
+- By age: 2000 on, nothing found on either map; 1980 to 1999, 2 pass of
+  24; 1950 to 1979, 8 of 133; before 1950, 1 of 51. Every record is on a
+  scan. By placement alone 28 pass; the geology makes reviews of 17.
+- **Again, from the other states' lists**: lines not found for sections
+  on plates of their own (most of the 87: Bulletin 804's twelve lettered
+  along the map, PP 495-C, Bulletin 1164, PP 855); folio strips placed
+  400 to 800 m along at 1:125,000 (20 of 27 strips are reviews); same
+  letters on several plates (Bulletin 1147-F's A five times); a constant
+  offset that leaves a review 4,600 to 18,000 ft off the ground (OF-85-216
+  C, PP 495-D M, Folio 91 S2); a plate of one quadrangle in a publication
+  of two (Folios 141, 142 and 173: nothing recorded).
+- **New in Wyoming**:
+  - *A label fit at another scale over a good face*: PP 594-M's map, its
+    face found 0.2% off its size at 1:62,500, placed instead by labels
+    at 1:125,000 with its lines 25 km away. A regression of 2026-12-13.
+  - *A label fit off by more than the search*: PP 495-D, thirteen of
+    twenty-one sections at −800 m with their shapes right.
+  - *Coloured coal maps with no legend read*, so their placed sections
+    are reviews (C-120, C-121, OF-80-489, OF-80-52).
+  - *One frame holding two drawings* (WSP 1490 A).
+- 1,148 records on 351 maps: 137 pass, 386 review, 236 fail, 389
+  untraced. 402 maps run. The release is not rebuilt and the core set not
+  picked again; they wait for the fixes.
+
+Next, Blake's to choose: fixes from five states' lists, or another state.
+For fixes, by what they cost: the constant-offset rule that lets sections
+thousands of feet off the ground through as reviews (Oregon and Wyoming),
+the label fit that overrides a good face (PP 594-M), folio strips' sea
+level and their offsets along the line, and lines on map plates for
+sections drawn on plates of their own.
+
+### 2026-12-14 (evening): heights misread fail; a label fit at another scale no longer beats a good face
+
+Blake: work on the fixes. The first two from the list above, each
+rechecked alone (the core set and the maps it aims at).
+
+- **Heights misread fail, whatever the shape** (`check._heights_wrong`,
+  Blake's choice of threshold): a constant offset from the ground larger
+  than the ground's relief along the line (and than 1 mm of map), or
+  heights that read as drawn under 0.6 times exaggerated. Before, any
+  section with r ≥ 0.85 could be a review, and reviews reached 17,950 ft
+  off (OF-85-216 C, feet read as metres by the look of it). Placement
+  passes have offsets under 0.15 of their relief; of 759 placed records,
+  9 read under 0.6 exaggerated, 7 of them fails already. A reviewer's
+  height correction is applied before the test, on the review page too.
+  A weak line (one laid by its length, between OCR letters) is still
+  confirmed by its shape, so OF-85-216 C keeps its line as a fail a
+  reviewer can mend.
+  - Rechecked: 8 reviews to fails, nothing else among 189 sections:
+    OF-85-216 C, PP 495-D M, Folio 91 S2, Folio 196 S1, Folio 49 S1
+    (another of its readings now kept), Folio 89 S4, Folio 56 S8,
+    Folio 116 S6. Folio 89 S2, 0.97 of its relief off, stays a review.
+- **A label fit at another scale is measured against the map's scale**
+  before it can replace a face: PP 594-M's labels, at 1:125,000 and
+  0.996×, put its 1:62,500 page at 0.5× yet beat a face 0.2% off, and its
+  lines were 25 km away (a regression of 2026-12-13).
+  - Rechecked: PP 594-M A and D from no line to **pass** (r 0.994 and
+    0.990), F from no line to a fail; Bulletin 1111-G A back on its face,
+    a fail (r −0.63), as before 2026-12-13. Nothing in the core set moved.
+- SPEC.md §10.3 (the fail rule), LESSONS.md (two), and the states' lists
+  marked.
+- 1,148 records: 139 pass, 378 review, 246 fail, 385 untraced.
+
+Next on the list: folio strips' sea level and their offsets along the
+line, and lines on map plates for sections drawn on plates of their own.
+
+### 2026-12-14 (evening, later): folio strips read again with sea level elsewhere
+
+Blake: continue. The folio strips' heights, from the five states' lists.
+A table of every strip's offset against how its sea level was read showed
+two faults, both in the sea level:
+
+- **High strips** (Port Orford S2 and S4, Roseburg S1, Coos Bay's eight):
+  read to their drawing's end on sheets whose ruled strips go 2,500 ft
+  below sea level. `_apply_sheet_depth` needs two rules agreeing within
+  0.015 in; Coos Bay has one, Port Orford's three are 0.03 in apart.
+- **Low strips** (Philipsburg, Butte, by the look of it Hartville and the
+  Little Belt Mountains): the strip stands on a printed height, "2500 feet
+  above sea level", "5300' above sea level" (sideways), and its rule was
+  read as sea level: 2,300 to 5,500 ft under the ground.
+- **The fix** (`folio._other_readings`): each strip read to its end gets
+  a second reading at its sheet's ruled depth, and each strip whose base
+  has a round height printed beside it (`ruled_datum_ft`, now to the
+  hundred) one standing on that height. Neither is safe as a correction
+  (Sundance draws strips to different depths; a number can be misread), so
+  the check keeps, of a strip's readings, the one that fits the ground, and
+  takes one of these only where it fits clearly better, under half the
+  error of the strip as read: a second reading alone made Folio 24 S5 a
+  pass at 615 ft against 625, and that is turned down.
+- **Rechecked** (core set and all 28 folios with strips, twice): Port
+  Orford S4 and Roseburg S1 fail to **pass** (2,756 and 2,661 ft to 400
+  and 248); Philipsburg S2, Butte S3 and Asheville S6 fail to review;
+  Port Orford S2's placement passes (a review for its geology); Butte S2
+  and S5 have their heights (27 and 190 ft off) and still fail along the
+  line at 1:15,000; Coos Bay's heights are right where the depth helped,
+  its strips still fail on their shape. Nothing else moved.
+- **Along-line offsets of strips** (Wyoming's 20 reviews 400 to 800 m
+  along): within a folio they mostly lie to one side, on faces within 0.3%
+  of their size, so by the look of it the 1890s base maps' own error. They
+  are reviews, which is what they are; left so.
+- 1,148 records: 141 pass, 381 review, 241 fail, 385 untraced.
+
+Next on the list: lines on map plates for sections drawn on plates of their
+own (most of Wyoming's 87 with no line), then the two-quadrangle folios
+(Folios 141, 142, 173: no face on their structure sheets).
+
+### 2026-12-14 (night): why 385 sections have no line, counted
+
+Blake: go on, with lines for sections drawn on plates of their own. Before
+building anything, what blocks each (cached readings only, no change made):
+
+| Why it has no line | Both end letters read | One | Neither |
+|---|---|---|---|
+| No line found on any plate | 29 | 52 | 47 |
+| The one line of its length did not fit the ground | 46 | 24 | 27 |
+| A line between OCR letters did not fit | 14 | 14 | 7 |
+| A line found, on a plate with no map face | 80 | 16 | 16 |
+| Its plate placed at a scale it is not drawn true at | 12 | 1 | 0 |
+
+Letters are the vision model's (`vtrace.section_labels`), away from the
+section's own drawing. What the cases looked at show:
+
+- **Plates with no map face** (112) are the largest group: plans (Bulletin
+  969-F's lines are on plates the decision model calls plans, never
+  searched), detail maps and plates at other scales. Anchors' work
+  (2026-12-13).
+- **Sections lettered by pairs, A–B, C–D** ("Sections along lines A-B to
+  O-P", Bulletin 804): the search pairs A with A′, which is not printed,
+  and the drawings' right-hand letters are taken for sections of their
+  own (804's B, H, L, N, P). Bulletins 803, 804, 806-D and PP 145 print
+  such pairs; about 25 sections, and Idaho's Bulletin 713 by the look of
+  its letters.
+- **Lines run edge to edge, lettered in the margins** (PP 855): the
+  letter prompt rules out "grid or township letters", and the unprimed
+  ones beside "T. 22 N." were not read; the primes were. `margin_letters`
+  (the folio reader) reads B to F on the left; with the primes, D runs
+  edge to edge at its section's length. About 7.
+- **One end read, or none, on dense old scans**: a second ask naming the
+  letters wanted found 5 of Bulletin 804's 24 ends. Not worth its calls
+  as it stands.
+- `straight_lines` finds a neatline of a long section's length but not the
+  thin section lines across a coloured map (PP 855's), so "a line of its
+  length from its one letter" does not work with it.
+
+Next, Blake's to choose: pairs (about 25), margin letters for edge-to-edge
+lines (about 7), or anchors for the 112.
+
+### 2026-12-14 (night, later): sections lettered A–B; lines from one end letter to a margin letter
+
+Blake: pairs, then margins. Each rechecked with the core set.
+
+- **Sections lettered by pairs** (`vtrace.pair_lettered`, `pair_boxes`,
+  `pair_ends`): a map whose plates print "A-B" or "C—D" (two letters in
+  order) has each drawing named by its first letter and its line run to
+  the second, not to an A′; two boxes of one drawing on a row, lettered
+  one after the other, are joined. Bulletin 804's twelve records are its
+  eight drawings, A–B to O–P, at their full length; Bulletin 803's are
+  paired. No line came of it on 803, 806-D or PP 145: their map letters
+  are read at one end or neither, or 10% further apart than the drawing
+  (PP 145 A).
+- **A line from its one letter to a margin letter** (`_margin_trace`,
+  `GeoreferenceMethod` "line from an end letter to a margin letter"):
+  where the vision model read one end of a section's letter on a plate and
+  not the other, the plate's margins are read (`vtrace.margin_letters`, the
+  folio reader) and the line runs from the letter read, on the face's edge,
+  to a margin letter of its name the section's length away (within 10%);
+  the ground must confirm it (`WEAK_LINES`). It comes before the line of
+  its length alone.
+- **Rechecked** (core set and the 62 maps with a section with one end
+  read): PP 855's seven from no line to **six passes** and a review (r 0.95
+  to 0.999, 78 to 93% named); PP 594-M C, E and G and I-680 E to **pass**;
+  Bulletin 804 A to a review; OF-96-537 A's line, its length's alone
+  before, is now from its letter to a margin letter 30 m off it (r 0.996
+  against 0.999, a review either way). Nothing else moved.
+- 1,144 records (804's four duplicates gone): 151 pass, 383 review, 242
+  fail, 368 untraced.
+
+Next on the list: anchors for the 112 with a line on a plate with no map
+face, or the next state.
+
+### 2026-12-14 (night, last): anchors, looked at before building
+
+Blake: anchors next. `tools/faces.py` over every map (its output in
+`cache/states/faces-20261214.txt`): 147 sections have a line found on a
+plate with no map face; for 59 the line found is not theirs (a line to
+find, not a plate to place). The other 88, by their plate: plans 33 (+6),
+graticule labels and no fit 17 (+7), no geographic labels 16 (+5), another
+scale 13, township and range only 1.
+
+What would anchor them, looked at:
+
+- **Named features near the line** (for a gazetteer, GNIS): few and mostly
+  OCR fragments ("Dobbin Ranch range", "Seep Spring Je", "Tray Creek
+  Bull"); creeks and rivers, the commonest, are one point at the mouth in
+  GNIS, not where a line crosses. A label stands 0.2 to 0.5 in off its
+  point, 120 to 800 m at these scales. Ten to twenty sections at best, at
+  review precision.
+- **Plans** (Bulletin 969-F's mine levels at 1:6,000, WSP 1610-B and C's
+  damsites, PP 349-D's 1:2,400 detail): nothing geographic on them. Only a
+  mine's or damsite's location in its report, one point, would do, with
+  the plan's orientation unknown.
+- **Plates that are maps the face search missed** are the cases that can
+  be fixed, each its own: OF-2000-376's map sheet is printed turned 90°
+  (its three sections); SIR 2007-5046's 72 graticule labels lie partly
+  outside NGMDB's bounds (two); OF-81-869 is a faint blue-line print; PP
+  367 and Bulletin 1147-D read four and five labels.
+
+So anchors in the sense of 2026-12-13 have a small, uncertain return on
+what is left, and no change is made. Plans and detail maps are for a
+reviewer's point pairs on the review page (`placement`).
+
+Next, Blake's to choose: the turned sheet (OF-2000-376), then the full
+recheck, the core set picked again and a release with Oregon and Wyoming
+in; or the next state.
+
+### 2026-12-14 (night, last, later): sheets that print their map turned
+
+Blake: turned plates should be handled; no hurry for a release. And by
+anchors he meant wells and boreholes whose locations the text gives, which
+had been counted (2026-12-13) and never tried.
+
+- **A face found on the sheet turned** (`_turned_face`): where no face is
+  found and the one the map's bounds call for lies across the sheet, the
+  plate's turned copy (made for the section search) is searched, the
+  turning whose words read, and the face is put back on the plate as
+  printed with its corners' compass points. Only a face as near its size
+  as a map face is (`POOR_FACE_SIZE_ERROR`): on Bulletins 1126, 1147-F and
+  955-F a turned rectangle of dark pixels 2.8 to 3.9% off was found, and
+  the six lines on it failed; they are turned down.
+- **Rechecked** (core set and the ten maps where it could fire):
+  OF-2000-376's three from no line to a **pass** (A, r 0.984), a review (C,
+  785 ft low) and a fail (B, 600 m along). Nothing else moved.
+- 1,144 records: 152 pass, 384 review, 243 fail, 365 untraced.
+
+### 2026-12-14 (end of day): where things stand, to pick up from
+
+**Done today** (all on `main`, not pushed; v0.2.0 is the last release):
+
+| Commit | What |
+|---|---|
+| 64b16f3 | Oregon's first run: 50 maps, 123 records (`states/OR.md`) |
+| 0c8140c | Wyoming's first run: 71 maps, 208 records (`states/WY.md`) |
+| 8d4ddcc | Heights misread fail whatever the shape (offset beyond the ground's relief, or read under 0.6 times exaggerated); a label fit at another scale weighed at the map's scale (PP 594-M) |
+| b969828 | Folio strips read again at their sheet's ruled depth or on a height printed at their base, kept where clearly better |
+| b392bb1 | Why 385 sections had no line, counted |
+| c8c3349 | Sections lettered A–B; a line from its one letter read to a margin letter (PP 855) |
+| 1fc2b06 | Anchors by gazetteer looked at: a long tail, not built |
+| 9d357e6 | Sheets that print their map turned across it (OF-2000-376) |
+
+Both states were run, and every fix rechecked, with the decision model on
+through Wrangler: `CLOUDFLARE_API_TOKEN=wrangler CLOUDFLARE_ACCOUNT_ID=…`
+(the account's ID: `wrangler whoami`). No refusals all day.
+
+**Numbers:** 1,144 records on 351 maps, 402 maps run: **152 pass, 384
+review, 243 fail, 365 with no line** (after Wyoming: 137, 386, 236, 389).
+States run: Washington, Idaho, Montana, Oregon, Wyoming.
+
+**Outstanding, not urgent** (Blake: no hurry for a release):
+
+- A full recheck (`tools/recheck.py`, about 1.5 hours at 402 maps): six
+  changes that can move a result went in since the last one (b96a37c),
+  checked only on the core set and the maps each aimed at.
+- The core set picked again with Oregon and Wyoming in
+  (`tools/recheck.py --pick-core`), then a release with them (v0.3.0),
+  README and DATA_QUALITY brought up to date.
+
+**Next, agreed in principle: wells and boreholes as anchors** (Blake's
+meaning of "anchors": a well or hole on a section whose location the text
+or its own number gives). Never tried before today. What is known:
+
+- *Well labels are locations.* WSP 1697's section B is drawn through
+  "1N/3W-1K2": Oregon's and Washington's USGS numbering, township 1 N,
+  range 3 W, section 1, 40-acre tract K, well 2 (tracts A to R, I and O
+  left out; as remembered, D C B A across the top row from the east, then
+  E F G H, M L K J, N P Q R; check it against a report's own explanation).
+  Idaho, Montana and Wyoming number "21-89-15ccb": township, range,
+  section, then quarters (a NE, b NW, c SW, d SE), largest first. Wells
+  named otherwise ("Smith 1") need the report's well table: a later step.
+- *They can be read.* The labels stand sideways over the drawing, and the
+  page OCR (upright) misses them; `labels.ocr_region(..., turn=90)` over
+  the band above section B read 1N/3W-1K2, 1N/3W-36R3 and four partly
+  ("W-19A1", "W-24R1", "W-25R1", "N-1A1"): the band must take in the
+  labels' full height. Some are marked "projected" (off the line).
+- *They can be placed.* BLM's PLSS service, public, no key:
+  `https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/2/query`
+  with `where=PLSSID='OR330010N0030W0'` (state, meridian code, township 3
+  digits + fraction + N/S, range 3 digits + fraction + E/W, duplicate
+  flag), `outFields=FRSTDIVNO`, `returnGeometry=true`, `outSR=4326`,
+  `f=pjson` gives the 36 sections; section 01 of T1N R3W (Willamette, 33)
+  is −123.012 to −122.991, 45.5925 to 45.607, at North Plains, where the
+  drawing puts that well. Layer 1 is townships. Other states' meridian
+  codes to look up (Idaho's Boise, Montana's Principal, Wyoming's Sixth
+  and Wind River). Cache the replies like 3DEP's; the honest User-Agent.
+- *Then:* two located wells or more on a section give its line (the
+  drawing's distances between them check the scale); the 3DEP check
+  judges it as any line.
+- *First step:* count, changing nothing: OCR sideways the band over every
+  section with no line or a failing line, parse well numbers, and say how
+  many sections have two or more that can be located. The Water-Supply
+  Papers whose lines were not found (Oregon's WSP 1697, 1793, 1597, 1997;
+  Wyoming's and Montana's) and coal and oil reports with drill holes are
+  where it should tell.
+
+**Seen and not fixed, still open** (details in `states/*.md`):
+
+- Low relief lets a wrong line through as a review (I-680 A, Folio 73 S5,
+  PP 495-C E: r −0.27 to 0.45 at the end of the search).
+- A plate and its preview read as two plates (OF-90-312; SIM-3413 in
+  Montana).
+- A check stopped at the 45-minute limit keeps no log (SIM-2832, Crater
+  Lake, still unrecorded); Folio 218 took 31 minutes for one strip.
+- Folios of two quadrangles find no face on their structure sheets
+  (Folios 141, 142, 173).
+- Legends barely or not read: black-and-white Open-File quadrangles of
+  eastern Oregon, coloured coal maps of Wyoming.
+- Born-digital maps with nothing found (SIM-3053, SIM-2835).
+- PP 495-D's label fit off by more than the search (thirteen sections at
+  −800 m); Wyoming's folio strips 400 to 800 m along (left as reviews:
+  the old base maps' own error, by the look of it).
+- One quadrangle under two numbers (C-120 and OF-81-869, C-121 and
+  OF-80-489), both run.
+
+### 2026-12-15: sections with no line, looked at by eye
+
+Blake: is "no line" sections with no line printed (schematic), or lines
+missed? Looked at by eye, changing nothing: all 121 sections where no line
+was found on any plate (and none on a plate with no face), and 55 of the 85
+whose one straight line of its length did not fit (all on the same 64 maps,
+and one or two on 14 others). Each map's plates and each drawing were
+rendered and the line looked for on the map plates; the plate, ends and
+bends of each line found are in `cache/states/lines-by-eye-20261215.json`.
+Eight of the lines given were checked again at both ends; all eight right.
+
+**The line is printed on a map for 156 of the 176.** One is not printed
+(WSP 1793's "diagrammatic sections", lettered SW and NE; its E read from
+NE). Three are on plans (a Hanford site grid, a mine grid, a prospect
+plan). Fourteen are not sections: PP 152's plate 10 (six topographic
+profiles of erosion surfaces), Bulletin 956's two profiles, the four I-1947
+canyon-wall profiles, a block diagram's face (Bulletin 1055-H) and a frame
+between two drawings. One duplicate (OF-90-312's preview), one not settled
+(Bulletin 713 G, very likely printed).
+
+Of the 156, by the first thing that stops the search as it is:
+
+| Why it was not found | Nothing found | Length rejected | All |
+|---|---|---|---|
+| Straight, right letter and length: only hard to find | 49 | 20 | 69 |
+| Drawn at another scale than the plate its line is on, or on an index map | 17 | 10 | 27 |
+| Bent (and nothing above) | 14 | 11 | 25 |
+| Drawing framed too long or short, or its line goes on to another sheet | 12 | 3 | 15 |
+| The record's letter is not the drawing's | 11 | 2 | 13 |
+| Lettered in pairs or chains not read so | 6 | 1 | 7 |
+
+- **Bent lines, 46 in all**: the drawings mostly print "BEND IN SECTION"
+  where the line turns, often at a well; the legs add to the drawing's
+  width within 1 to 2%. No straight line of the drawing's length exists,
+  which is why the one tried was wrong (PP 444's, Bulletin 1181-B's, WSP
+  1997's, PP 414-F's).
+- **Another scale**: PP 349-D's sections at 1:48,000 have their lines on
+  plate 3 at 1:24,000 (twice the drawing), Bulletin 713's are "twice scale
+  of map", PP 152's plate 9 is 1:125,000 in a 1:62,500 publication, PP
+  663-B's lines are only on a small index map on the sections plate (about
+  1:250,000, with graticule ticks), Bulletin 1164's at about 1:48,000 on a
+  1:62,500 map.
+- **The wrong letter**: a label taken from the axes or a neighbour (PP
+  292's A is B–B′, its two E's A–A′ and F–F′; PP 414-F's F is G–G′;
+  Bulletins 1042-A, 1141-P and 1074-F and OF 52-82 carry E, D, D and F on
+  drawings captioned A–A′). The drawing's own end letters would have
+  given the right one.
+- **Frames**: two drawings side by side framed as one (PP 414-F C, WSP 1697
+  D), one cut short (Bulletin 1164 E, PP 238 M); drawings that run on past
+  this map (I-2540-A C and D, Bulletin 803 H, a line split over two half
+  sheets).
+- **Hard to find**, on scans of the 1920s to 1960s with no text layer: a
+  hairline of the weight of the township grid, contacts and faults, often
+  within a few points of a grid line and parallel to it; small italic
+  letters, rotated along the line or upside down, in the margins or on the
+  neatline, set among place names in the same type (NATIONAL FOREST), or
+  among U/D fault marks and vein letters. Bulletin 804's pairs (read as
+  pairs since 2026-12-14) are here. 20 of these were "length rejected": five
+  look like the very line tried (PP 349-D D, OF-98-494 A, PP 235 B, PP 428
+  C, WSP 1997 E), as does PP 292's F among the wrong letters: a fit to
+  check rather than a line to find.
+
+So almost every section with no line has one printed; what is missing is
+the reading. Not looked at: the 108 with a line on a plate with no face
+(`tools/faces.py`, 2026-12-14), 31 between OCR letters, 7 to a margin
+letter, 13 turned down for their scale.
+
+Next, Blake's to choose, cheapest first: the drawing's own end letters,
+bend marks and printed scale read before the search (the wrong letter, the
+frames, the pairs, and the scale to search at: about 60); lines bent at
+their marks (46); then the hairlines between letters on old scans (69).
+
+### 2026-12-15 (later): each drawing's own letters and printed scale, read before its line is looked for
+
+Blake: the first of the three (the drawing's letters, frames, pairs and
+scale). Nothing new is asked of the vision model for the letters: the
+section letters it reads on each plate (`vtrace.section_labels`) were
+already cached for nearly every section's plate.
+
+- **The letters over each drawing** (`vtrace.own_letters`,
+  `check._own_letters`): for a section whose letter did not come from its
+  own two end labels (`label_source` other than "labels"), the letters
+  read within 0.8 in of its ends. The pair (X, X′) nearest its ends, and
+  standing over its own scale rather than a drawing's below it, is its
+  letter: PP 292's plate-2 "A" is B–B′ and its "E" A–A′, Bulletin 1141-P's
+  "D" A–A′, OF-2000-351's "H" C–C′, Oteen's "E" A–A′ (the E was NE's, from
+  "Skyland 193-NE" beside it). A letter another section on the plate is
+  keeps it as it was; a frame over that one's is a second reading and goes.
+  With no primed partner, a letter at the left end and the next letter half
+  the drawing on or more is a pair (Bulletin 803's H to I). Letters 7% of
+  the surface's width inside its ends cut the section to the part between
+  them (`section.trim_section`): WSP 1697's D (C, C′, D, D′ along one
+  frame), I-2540-A's C and D (C′ and D′ partway, C″ and D″ at the end, on
+  another sheet). Letters 7% beyond them (PP 238's M′ an inch past its
+  end) are the length its line is looked for at (`line_span_pt`), and the
+  drawing may lie along part of that line.
+- **Printed scales**: "TWICE SCALE OF MAP" on a plate (Bulletin 713's
+  sections, at 1:62,500 on a 1:125,000 map), and the one scale a sheet of
+  sections prints (`sheet_section_scale`: PP 349-D's plate 4, "SCALE
+  1:48 000"); with a section's scale printed, its line is looked for on
+  each plate at the one scale that plate prints after the word SCALE
+  (`plate_scale`: PP 349-D's plate 3 at 1:24,000, its lines twice their
+  drawings).
+- **Rechecked** (the core set and the 27 maps aimed at; PP 292 first with
+  cached readings): 31 sections moved, three of them on the core set; the
+  relabels on Oteen, OF-64-108 and PP 292 looked at on the plates.
+  **OF-2000-351 C passes** (it was "H", no line), **PP
+  349-B H passes** (a fail before: the drawing read as H was I–I′, now a
+  section of its own with no line). New reviews: Bulletin 1042-A A,
+  Bulletin 1081-F C, PP 152's plate-11 H (an "A" that failed), PP 292's
+  plate-2 A and plate-1 D and F (drawings with no letter, given E or
+  dropped before). Oteen's A is its E as it was, a review. Placed and
+  failing: I-2540-A C and D, on the lines found by eye but 1,750 and
+  2,870 ft above the ground, as its A and B are; Bulletin 1074-F A and
+  OF 52-82 A on straight lines where theirs bend; PP 414-F F and G, PP
+  292's plate-2 B (2,600 ft high) and OF-64-108 D (630 m along).
+- **What it did not do**: the letters were the only thing wrong for few
+  of the 35. Most of them, now named right or cut right, still have no
+  line: the lines are hairlines whose letters the vision model did not
+  read on the map (PP 238's, Bulletin 803's, WSP 1697's), or they bend.
+  PP 349-D's sections are read at 1:48,000, but only V and W are read on
+  plate 3, where its lines run from neatline to neatline. Bulletin 713's
+  read at 1:62,500 have none found either.
+- 1,151 records: **154 pass, 390 review, 248 fail, 359 with no line**
+  (1,144, 152, 384, 243 and 365 before).
+
+Next, Blake's to choose: lines bent at their marks (46 in the eye pass,
+and Bulletin 1074-F's and OF 52-82's fails here); or letters on a map's
+neatlines and margins read for the hairlines (PP 349-D's plate 3, PP
+238), the third of the three.
+
+### 2026-12-15 (evening): lines bent where their drawings say
+
+Blake: bent lines next. Measured first, on the 44 bent lines of the eye
+pass with their ends: both end letters read on the map for 14 (the
+pipeline's ink-follower, `polyline_between`, kept to the line for about
+five and wandered off within an inch or two on eight), one for 21,
+neither for 9. 35 of the 46 drawings mark their bends, BEND IN SECTION,
+set sideways over the ground at each bend; the page's OCR, upright, read
+one of them on six maps.
+
+- **The marks read** (`check.bend_marks`): the band over each drawing OCR'd
+  turned both ways, 8 in at a time (cached; 1 to 5 s a drawing), BEND read
+  where it is, and SECTION where IN or what is left of BEND stands in its
+  column ("nd in section", "BENQ SECTION IN"), not where another line's
+  letters do ("SECTION E-E′", a crossing). Bulletin 1181-B's A, B and C read
+  four, six and two, as counted by eye; OF-81-717 B three; Bulletin 1141-P
+  A and B at 26% and 30%, as by eye.
+- **The line with those bends** (`vtrace.bent_line`, `bent_trace`): legs of
+  the lengths the marks give (each bend free 3% either way), from a letter
+  the vision model reads on the map, a beam search over the legs'
+  directions on the map's ink at 100 dpi, the best three fitted leg by leg
+  at full resolution (`straight_between`) and the one most on ink kept,
+  0.75 at least. With both letters the last leg ends at the second, and
+  letters up to a quarter further apart than the drawing is wide stretch
+  the legs to them (OF-94-591's B, its surface read 13% short); from one
+  letter the line is also tried a tenth and a fifth longer and a tenth
+  shorter. A line from one letter is weak evidence (`bent_letter`, kept
+  only where the ground confirms it: PP 444's G from one letter was 12 in
+  off at 0.94 on ink).
+- **When**: after the other methods, where they found nothing, or a
+  straight line on a section whose drawing bends, or a bent one less on
+  ink (`vtrace.line_coverage`, each leg scored alike). First tried ahead of
+  them: C-97-A's C, which `polyline_between` follows round its bends, fell
+  from a pass to a review (0.79 on ink against its own 0.95); after them
+  only for straight lines, PP 414-F's G pass went back to a fail (its own
+  bent line 0.54 on ink against 0.87). Set by coverage, both hold. A bent
+  line from one letter the ground turns down goes back to the line found
+  before it (PP 152's W, PP 806's A, fails as they were).
+- **SPEC §10.1**: two `GeoreferenceMethod` values, `line bent at the
+  drawing's bend marks between end letters read by a vision model` and
+  `… from an end letter read by a vision model`.
+- **Two fixes on the way**: a polyline off the page is dropped and
+  `straight_between` gives nothing on an empty clip (WSP 1576-I's check
+  failed on one); and step 1's cut at a first X′ of a chain is not made
+  where the drawing's own letter also reads primed (I-589's B: B′ on its B,
+  and a B′ two-thirds along that is no end; cut there, it took a wrong
+  line on plate 1 and failed).
+- **Rechecked** (the core set and the 28 maps with bent lines, three
+  times): 16 sections now on bent lines. **PP 414-F G passes** (a fail at
+  −530 m), **C-97-A A passes** (a review), C-97-A B passes as before on its
+  bent line. New reviews: OF-94-591 B, GQ-1729 A (r 0.998, the V into
+  Ennis Lake), OF-81-717 B (three bends), I-1450 A (bends at B and C),
+  Bulletin 1181-B C, Bulletin 1081-E A (a fail before), Bulletin 1181-L E
+  (a fail before, core set). Better fits: PP 444 D (−380 to −10 m),
+  Bulletin 1147-F E (430 to 20 m). Bulletin 1147-F's A and D fail on bent
+  lines as they did before. Eight bent lines from one letter were turned
+  down by the ground.
+- **Not reached**: nine of the eye pass's bent lines have neither letter
+  read on the map, and PP 152's chains run across plates (K–K′–K″–K‴ over
+  three quadrangle sheets).
+- 1,151 records: **156 pass, 396 review, 245 fail, 354 with no line**
+  (154, 390, 248 and 359 after the drawings' own letters).
+
+Next, Blake's to choose: letters on a map's neatlines and margins and on
+old scans read for the hairlines (the third of the three: PP 349-D's
+plate 3, PP 238, the nine bent lines with no letter read); or the full
+recheck (six changes that can move a result went in before today since the
+last one, b96a37c, and today's two) and a release.
+
+### 2026-12-16: the older parts of the documents moved to `docs/history/`
+
+Blake: the documents have grown long, `PLAN.md` most (3,927 lines); keep
+everything, but move the older parts out so the working documents are
+clean. Moved unchanged, every line accounted for:
+
+- `PLAN.md`'s log up to each public release, a file to each:
+  `docs/history/PLAN_LOG_v0.1.0.md` (2026-12-06 to 12-11, 2,564 lines)
+  and `PLAN_LOG_v0.2.0.md` (12-12 and 12-13, 673 lines). `PLAN.md` keeps
+  its top sections and the log since v0.2.0, about 770 lines. The "API
+  (proposed, not built)" section, which stood among the 2026-12-06
+  entries, now comes before the log. The follow-up on failed vision calls,
+  closed on 2026-12-07, went with the v0.1.0 log; the one on which vision
+  model to use now says what the 2026-12-09 comparison found. Pipeline row
+  7 names `reviews/<ngmdb_id>.json` and the polygon and line editing that
+  is built.
+- `FAILED_SECTIONS.md`'s counts before 2026-12-13, its "Was:" and "Fixed
+  since" diagnoses and the passes listed among its reviews:
+  `docs/history/FAILED_SECTIONS_EARLIER.md`. 151 lines from 260.
+
+`CLAUDE.md`, `AGENTS.md`, `README.md` and `CONTRIBUTING.md` point to
+`docs/history/`, and `CLAUDE.md` says to move a release's log there when
+the release goes public. Left as they are: `LESSONS.md` (1,217 lines, by
+topic rather than by date), `DATA_QUALITY.md` (remeasured with each
+release), `VECTORIZING.md` (its results are the benchmark's record),
+`SPEC.md` and `states/`. Nothing that can move a result changed, so no
+recheck.
+
+### 2026-12-16 (later): two letters read alike are a pair, the prime missed
+
+Blake: the hairlines next, the same-letter pairs first; and not a softer
+ground gate. Measured first, changing nothing, on the 69 sections of the
+eye pass whose line is straight and only hard to find, with the vision
+model's cached readings: on the map plate at the line's true ends, both
+letters were read for 10, one for 24, neither for 32 (3 not measured: no
+ends, or the plate never asked). All ten with both read came back B and B,
+never B and B′, so `vision_trace`, which pairs X with X′, gave them no line.
+Between the true ends the line is on ink (`straight_between` 0.75 or more)
+for 45 of the 66: the letters, not the line, are what is missing.
+
+On the gate: it already leaves heights out (bias and exaggeration are
+dropped before a weak line is judged); it asks for shape (r 0.9) and
+place. The six lines the gate turned down that the eye pass took for the
+right ones fit at r 0.10 to 0.66, four of them at or near the end of the
+800 m search; the wrong ones it turned down reach 0.89 (PP 152 R), and r
+0.45 would let in about 18 of them for 4. Not changed. What is wanted
+instead is other evidence for a line (its letters confirmed at its ends),
+which takes it past the gate.
+
+- **Two letters read alike are a pair** (`vtrace.vision_trace`): where no
+  X/X′ pair gives a line, two letters of its name, primed alike, the
+  section's length apart within 5% are its ends, traced between as any
+  pair, or the letters themselves where no line can be followed. The
+  ground picks the direction (`+oriented_by_dem`). Methods
+  `vision_same_labels` and `vision_same_letters` (`check._vision_method`);
+  SPEC §10.1 `… read by a vision model, the prime not read`.
+- **Rechecked** (the core set and the nine maps aimed at, 11 min): 13
+  sections moved, all on the new pairs. Twelve from no line: reviews C-23 A
+  (r 0.983), WSP 1697 B (0.993), MF-2171 C (0.969), GQ-273 C (0.999) and PP
+  349-B I (0.944, the drawing split off H on 2026-12-15); fails OF-79-1283
+  B, OF-89-142 A, C-23 B, Bulletin 863 F and H, MF-117 A and PP 1460 A.
+  OF-96-537 A, a review on a line found after the letters before, is on
+  its letters now (r 0.996 to 0.999, 30 to 0 m along).
+- **Against the eye pass**: nine of the ten have a line, and every one is
+  the line found by eye (ends within 0.2 in, or on it where clipped at the
+  map face). PP 1460 A's traced line wanders 0.4 in off it at one vertex.
+  I-2593 B is not paired: its letters as read are more than 5% further
+  apart than its drawing is wide (4.6% at the eye's ends).
+- The seven fails are right lines that fit badly, now fails with a line a
+  reviewer can work from, not "no line": Bulletin 863's are its map's
+  placement (FAILED_SECTIONS.md), PP 1460 A fits best at +800 m.
+- 1,151 records: **156 pass, 401 review, 252 fail, 342 with no line**
+  (156, 396, 245 and 354 before).
+
+Next, Blake's to choose: the full recheck (nine changes that can move a
+result since b96a37c, today's among them) and a release; or the next
+step on the hairlines, a line from one letter read (24) or none (32)
+confirmed by the letters at its ends, read close up, and taken past the
+ground gate when they are.
+
+### 2026-12-16 (evening): one letter read, the other read close up
+
+Blake: step 2 of the hairlines. Measured first, changing nothing, on the
+eye pass's hairlines (the 24 with one letter read on the map, the 32 with
+none):
+
+- **Candidate lines.** Of the ten lines of the section's length leaving the
+  one letter read that lie most on ink, one was the true line for 15 of 24,
+  ranked first to fourth (the first for 6). For the 32 with no letter read,
+  the straight lines of its length the pipeline finds (`straight_lines`, a
+  Hough search over a darkness cut) held the true line for 3 of 57: it does
+  not see hairlines. Line first, as planned, is not open to them yet.
+- **Close-up reads** at the far ends of the first four lines from each
+  letter (96 reads; a square 1 to 3 in across at 200 dpi, the model asked
+  openly which single letters stand there): 12 of 14 true lines confirmed,
+  1 false line of 83 (PP 454-J's B, from the B of "BM 4552", 5% short of
+  the section's length).
+
+Built (`vtrace.letters_close`, `anchored_lines`, `close_letter_line`): where
+no letter pair gave a line, from each letter of its name read on a plate
+(three at most) the four lines of its length most on ink, and the first
+whose far end has a letter of its name (the partner on a pair-lettered
+map) read close up, within 0.35 in of the line and from 0.97 of the
+length to 0.9 in past 5% over it, is its line; two such lines, none. The
+line between the letters is refined as between two letters read on the
+plate (`straight_between`, cut at the letters, run on to the length), or
+the letters are its ends. Method `vision_close_letter` (SPEC §10.1), not a
+weak line: the ground does not gate it; oriented by the ground unless the
+two letters' primes say which end is which.
+
+- **A drawing's own letters taken for a line**, twice on the way: Bulletin
+  944-C A on the first try (the letters 2.5 in above a frame found on C's
+  drawing), and OF-70-333 C by the X/X′ pairing (its C and C′ 0.55 in
+  beside its drawing, just past what `_map_letters` leaves out; it had no
+  line before 2026-12-15, whose `line_span_pt` set the search to exactly
+  their distance). `vtrace._over_a_drawing`: two letters within 0.8 in of
+  a found drawing's two ends, level with it or up to 1 in above, are its
+  own, in both searches. At 3 in it dropped PP 454-J A, a review, whose
+  map letters stand 2.7 in above its drawing printed under its line at
+  the map's scale. 944-C A's frame is wrong, so its letters get through:
+  a fail (r −0.32).
+- **Rechecked** (the core set and the 23 maps of steps 1 and 2, three
+  times, 20 to 27 min each). From no line: **1 pass**, Bulletin 944-C D (r
+  0.999); **7 reviews**, 944-C C (0.997), Bulletin 1162-D A (0.994),
+  Bulletin 877 F (0.917), PP 296 C, D and E (0.929, 0.952, 0.987), PP
+  349-B F (0.948); **6 fails**, Bulletin 863 I, Bulletin 908 A and C,
+  Bulletin 956 A, PP 152 B, 944-C A. And PP 235 B a review (r 0.997) on
+  step 1's pairs, its map not rechecked then.
+- **Against the eye pass**: ten of the new lines are the eye's (ends within
+  0.1 in of it), three of them fails (863 I and 908 C, maps the
+  georeferencing can't place, FAILED_SECTIONS.md; PP 152 B, its heights
+  1,160 ft off). 908 A runs along a township line 0.5 in beside its
+  hairline, its far letter right. 944-C A is a drawing's letters. 956 A is
+  one of Bulletin 956's topographic profiles, not a section. PP 296 E was
+  not in the eye pass; PP 235 B is 0.3 in off the eye's ends.
+- **Not reached** of the 24: OF-80-802 B and Bulletin 877 B, C and D (the
+  far letter not read close up, or the true line not among the first
+  four); WSP 1576-F B found its line on a plate with no map face; PP 238 D
+  and H, PP 152 M, PP 624 B, Bulletin 956 E not found; OF-70-333 C is now
+  looked for at its drawing's letters' distance, 501 pt, where its line
+  is 418.
+- Also moved, from changes made before today on maps not rechecked since
+  2026-12-14: OF-70-333 C (above), and a new record without a line on
+  Bulletin 956 (D, a drawing the drawings' own letters named).
+- About 450 vision calls in the rechecks, 96 in the measurement.
+- 1,152 records: **157 pass, 409 review, 258 fail, 328 with no line** (156,
+  401, 252 and 342 of 1,151 after step 1).
+
+Next, Blake's to choose: the full recheck (ten changes that can move a
+result since b96a37c) and a release; or the 32 hairlines with no letter
+read, which want a finder for hairlines (local contrast, as
+`thin_linework`) before close-up reads can confirm anything, or the
+plate's letters read again closer, plate by plate (about 35 reads a
+plate at 200 dpi).
+
+### 2026-12-16 (night): the 32 with no letter read: the plates read again closer (opt-in)
+
+Blake: the 32 hairlines with no letter read. Measured first:
+
+- **A line finder for hairlines, tried and dropped.** The plate's thin ink
+  (local contrast, as `thin_linework`) turned through every angle and every
+  stretch of the section's length scored by its ink, less the ink running on
+  past its ends (a section line stops at its letters; land lines and
+  contacts run on): the true line was among the best 60 for 3 of 34
+  sections, as with `straight_lines` (3 of 57). Old scans are full of
+  straight linework of every length; ink does not find these lines.
+- **The plate read again closer.** For ten of the 32, the 200 dpi tile of
+  the plate's grid holding each true end (realistic placement, not
+  centred): the plate's own prompt read the letter at 11 of 20 ends; one
+  naming the letters wanted and saying they may be small, italic, turned,
+  in the margin or among place names, 16 of 20: both letters for 7 of the
+  10, one for 2 more. Bulletin 804 C at neither.
+
+Built (`vtrace.section_labels_closer`, `REREAD_PROMPT`): where a section
+still has no line after every other method, each scanned plate of its map
+the decision model does not call no map is read again at 200 dpi, the whole
+plate (the same tiles each run), naming the map's section letters as they
+are before the line search; its letters join the first reading for the
+letter pairs (`vision_trace`) and the close-up search from one letter
+(`close_letter_line`). Lines so found carry `+reread` (SPEC §10.1:
+`+letters read again closer`).
+
+- **Rechecked the 21 maps of the 32 with it on** (45 min; PP 152 passed
+  the 45-minute limit and was run again, 21 min with its readings
+  cached). From no line: **27 reviews and 25 fails**, among them PP 152 I,
+  M, Q, R and V, PP 238 D, H, I and K, Bulletin 804 K, PP 235 F, PP 428 C
+  (r 0.997), WSP 1697 C and D, Bulletin 1162-D B and C, PP 349-D R, T and
+  W, WSP 1997 C and D; some (MF-117 A, I-589 C, PP 296 C and D, PP 444 C,
+  WSP 1697 B) are steps 1 and 2 on maps not rechecked since.
+- **Against the eye pass**: of the lines found by re-reading that the eye
+  pass traced, 30 lie on its lines (within 0.25 in), two near them (PP
+  349-D T and PP 444 G, about 0.3 in: letters taken for the ends, beside
+  the line). PP 444 C (step 2's close-up search) is a wrong line, a fail;
+  PP 152 K lies 4.75 in from the eye's and PP 478 D 71 in (on another of
+  its sheets, or a wrong line), both fails. Many of the fails are
+  right lines on maps placed off (Bulletin 1142-F C fits r 0.970 at 440
+  m, with its A at 800 and B at 500).
+- **Cost: about 4,100 vision calls** for the 21 maps (1.7 a tile: the
+  plate tiles, the close-up reads, and plates never asked before). The 92
+  other maps with a section with no line hold some 8,700 such tiles: about
+  15,000 calls at that rate. So **off by default**: `BSGX_VISION_REREAD=on`
+  (CLAUDE.md). The core set rechecked with it off: nothing moved.
+- **The 21 maps' records were made with it on.** A recheck of them without
+  it puts their 52 sections back to no line; with it, their readings are
+  cached and cost nothing.
+- 1,152 records: **157 pass, 436 review, 283 fail, 276 with no line** (157,
+  409, 258 and 328 after step 2).
+
+For Blake: whether the full recheck runs with `BSGX_VISION_REREAD=on`
+(about 15,000 calls, days of the subscription, big maps past the
+45-minute limit on their first run), on a chosen set of maps, or not at
+all. Before that, the 1.7 calls a tile says some plates are read twice;
+worth finding. Then the full recheck (eleven changes since b96a37c) and a
+release.
+
+### 2026-12-16 (night, later): the closer re-read on by default
+
+Blake: the vision calls are not noticeably using his subscription; don't
+shy away from them on a cost basis for now. Measured first, so the cost is
+on record: a call is 10,000 to 15,000 input tokens (about 8,000 to 9,000 of
+them Claude Code's own context, read twice over the call's two turns, the
+image a few thousand for a 200 dpi tile and a few hundred for a close-up
+crop) and 200 to 650 out, at a reported $0.01 to $0.04; 3,555 calls today
+for about $57 reported, 24,568 before today for about $647. A backend that
+sends the image straight to the API would be about a fifth of that, not
+built.
+
+- `BSGX_VISION_REREAD` on by default (`off` skips it); CLAUDE.md says so,
+  and that a large map's first such check wants `RECHECK_MINUTES` above 45
+  (PP 152 took longer than that, 21 min cached).
+- The core set rechecked with it on (10.9 min, 90-minute limit): nothing
+  moved; its three sections with no line stay so.
+
+Next, Blake's to choose: the full recheck with the re-read on (about 15,000
+calls once; `RECHECK_MINUTES=90`; eleven changes since b96a37c) and a
+release (v0.3.0, with Oregon and Wyoming and the core set picked again).
+
+### 2026-12-16 (night, last): pushed, no release
+
+Blake: push without a release. `main` pushed to
+https://github.com/blake365/xsection-extractor (efa8984..689872d, 19
+commits: Oregon and Wyoming, the fixes of 2026-12-14 and 12-15, the
+documents' history moved out, and today's three steps on the hairlines;
+no credential in them). No tag, no release: v0.2.0 is still the latest.
+The full recheck has not been run since b96a37c.
+
+### 2026-12-16 (night, after the push): the checks' own time, before the full recheck
+
+Blake: look for what can be made faster before the next recheck, the local
+parts, everything on the table. Profiled first, with replies from the cache
+only so that nothing was asked of a model: the core set (51 maps, 2,183 s
+of work, 7.9 min five at a time) and the slowest maps apart from it. With
+caches warm a check is one core of Python and nothing else, no subprocess
+at all. The two groups spend their time differently (LESSONS.md, Speed):
+the core set on reading plates, the slow maps on looking for lines.
+
+What went in, each one leaving every record as it was:
+
+- **Text without its images** (`pdfgeom.text_blocks`). PyMuPDF encodes
+  every image on a page as a PNG each time text is asked for as a dict;
+  5 s a call on a scan laid down in tiles, 200 s of the core set.
+- **The axis fit** (`section._fit_axes_in_column`) bounds each line's
+  count before counting it: the same axes from all 10,222 columns of the
+  core set, 58 s for 261.
+- **A line's letters to its strokes** (`section._trace_for`) picks out the
+  strokes that end near both labels before weighing any: 750 s of
+  I-2683's check.
+- **Words**: OCR words merged by a 50 pt grid (`raster.merge_words`), rows
+  of words tried only against rows at their height (`check._word_lines`).
+  Both were every pair, 1.2 and 1.3 billion comparisons on the core set.
+- **Lines on pixels**: every pair of ends sampled together
+  (`raster.trace_from_pixels`, 8 million calls before); rays from a start
+  sampled a stretch at a time and only those still on ink sampled further
+  (`vtrace._ray_runs`); Hough segments grouped by cells
+  (`labels._straight_lines`), a plate's ink kept between sections, a
+  transform asked for twice given once.
+- **Channels**: brightness, largest and smallest channel as three whole
+  arrays, not a reduction over an axis three long; the paper's brightness
+  from a count of channel sums, not a sort of a gigabyte of floats
+  (`raster.below_paper`); stroke thickness made only where it is used.
+- **Renders kept by bytes**, least recently used out first, clips too
+  (`raster.render`; 800 MB). They were kept seven at a time and all
+  dropped at the eighth.
+- **Classifier answers found by place** (`classify.ask_of`, index under
+  `cache/classify/at/`, packed for reviewers as the vision index is): no
+  plate or frame is drawn again only to look its answer up.
+
+Measured, same machine, replies from the cache:
+
+| | before | after |
+|---|---|---|
+| Core set, work | 2,183 s | about 1,040 s |
+| Core set, five at a time | 7.9 min | 3.2 min |
+| I-589 | 1,909 s | 629 s |
+| PP 152 | 1,683 s | 639 s |
+| SIM-2860 | 1,598 s | 629 s |
+| PP 478 | 1,135 s | 591 s |
+| I-2683 | 840 s | 157 s |
+| PP 349-D | 403 s | 104 s |
+| I-2455 | 164 s | 63 s |
+
+Every file the checks of those 58 maps write was compared with the old
+code's, field by field: all the same. The axis fit was also run beside the
+old one on every column. `tools/recheck.py
+--core` on the real records: 0 of 141 sections changed.
+
+Memory, which is what limits the workers: the core set's median peak 2.9 GB
+to 1.9, its largest 5.9 to 4.1, its five largest together 27 GB to 19. PP
+478 6.3 to 4.2. Not the maps drawn in half a million paths: SIM-2860 still
+peaks near 11 GB (not looked into).
+
+Found and not done:
+
+- **SIM-2832 (Crater Lake) has never been checked because one render does
+  not end.** It is in MuPDF's colour management from the first whole-page
+  render, at 20 MB of memory; with colour management off each of its four
+  sheets draws in seconds. Off for every map changes the pixels of 12 of the
+  core set's 51. A switch for one map (a field in `sources/sheets.json`)
+  would give it its first check, and take 45 minutes of a worker off every
+  full recheck. Blake's to choose.
+- **Workers.** With the memory above, 7 checks fit where 5 did, on 15
+  cores, as long as SIM-2860 is not among them. A limit by memory
+  (each map's last peak, recorded by the recheck) would be the sound way;
+  not built.
+- **Rendering is now the largest share**, a quarter of the core set. Eight
+  vision questions outside the tile reads still draw their picture to find
+  a cached reply (`vision.py`: strip labels, legends, faults); an index by
+  place, as for tiles and now the classifier, would spare those.
+- **The Hough transform**, a third of PP 478's check at 0.8 s a search;
+  searched per section because each excludes its own frame.
+- **Recorded durations mislead**: most of the 25 longest in
+  `durations.json` are first runs waiting on the vision model.
+
+One thing went wrong and was put right. The comparisons ran in scratch
+homes made by copying `bsgx.db`, and a check begins by deleting the record
+files its rows name: 220 records and their plots, on 58 maps, were deleted
+from the real `out/`. All were put back: 56 maps from the unchanged code's
+output, which matches the database's rows to the last digit, and I-2455
+and I-2683, last checked on 2026-12-14, from that day's code, which matches
+likewise. Every one of the 1,152 rows has its file again and the counts
+are as they were (157 pass, 436 review, 283 fail, 276 with no line).
+LESSONS.md says how to make a scratch home that cannot do this.
+
+Next, Blake's: the full recheck (re-read on, `RECHECK_MINUTES=90`), now
+with twelve changes since b96a37c, this one moving nothing.
+
+### 2026-12-16 (night, last, later): the rest of what the profiles found
+
+Blake: go on with the other things found. Four were left; two are built,
+two were measured and left alone.
+
+- **SIM-2832 (Crater Lake) is checked, for the first time.** Its entry in
+  `sources/sheets.json` says `"colour_management": "off"`, and its sheets
+  are drawn without MuPDF's colour management (`sources.colour_managed`,
+  set wherever a map's sheets are opened; its plates' records say so).
+  The check ends in 4 minutes. It finds no section, and that is right:
+  sheet 4, which NGMDB lists as cross sections, is eleven panoramas of the
+  caldera walls drawn from photographs, not sections along lines; the
+  decision model calls the sheet sections and the vision model boxes none.
+  Every other map is drawn as before.
+- **Turned copies' drawings are read when asked for**
+  (`pdfgeom.DrawingsWhenAsked`), not when the copy is made: SIM-2860 629 s
+  to 349, I-2683 157 to 78, the same records. A page with no image in its
+  text reading is read once, not twice (`pdfgeom.text_blocks`).
+- **Rechecks start checks by memory** (`tools/recheck.py`): each map's
+  peak and processor time at its last check are kept
+  (`cache/recheck/usage.json`), a map starts when its peak and a third
+  again fits in `--memory` (three fifths of the machine's, 14 GB here), up
+  to `--workers` at once (8), and a map with no peak on record counts as a
+  fifth of the memory, which is five at a time as before. On this machine
+  that is no faster: the core set's peaks, with their margin, come to 5.3
+  at once. What it buys is that SIM-2860, at 11.7 GB, no longer starts
+  beside four others. The peaks of the core set and of seven slow maps are
+  on record.
+- **Not built: an index by place for the other vision questions.** Their
+  pictures come to about 30 s over 58 maps.
+- **Not built: anything for the Hough transform**, a sixth of the slow
+  maps' time. Its runs cannot share work and give the same segments
+  (LESSONS.md, Speed). One transform a plate would move lines, and is
+  Blake's to weigh against about 450 s over the seven slow maps.
+- **SIM-2860's 11.7 GB** is PyMuPDF's own objects for half a million
+  paths, 7.5 GB for its four plates, and 3 GB inside MuPDF at a render.
+  Left.
+
+Checked in scratch homes whose databases name no real file: the core
+set's 51 maps, every field the same as the real records; SIM-2860 and
+I-2683 the same as before the change. Then `tools/recheck.py --core --ids
+85260` with the models on: 0 of 141 sections changed, 4.2 min, SIM-2832
+251 s of it.
+
+The first run of the new scheduling had a mistake of mine in it: it
+started, for each place in the queue, the map after the one it meant to,
+so SIM-2832 was never started and the run ended on an error with no
+report. The 51 checks it did run wrote the same records as before (all
+compared). Fixed, tried on three small maps and on a time limit, and run
+again.
+
+Next, Blake's: the full recheck, `RECHECK_MINUTES=90 uv run python
+tools/recheck.py` with the decision model's two variables set. Its first
+run has peaks on record for 59 of the 402 maps, so most start five at a
+time; the second starts them by what the first measured.
+
+### 2026-12-17: MuPDF and the Hough transform, asked whether either can be swapped for something faster
+
+Blake: in other work numpy was replaced by numba; is there the like for
+MuPDF, or for the Hough transform? Both are compiled code already, so not
+in that sense. Measured, then in the order proposed: the two changes that
+give the same results, then a trial of another line finder.
+
+- **A page's display list is kept where it was slow to make**
+  (`raster.pixmap`; the last two such lists). `get_pixmap` lists every
+  path on the page before it draws, each time: 1.6 s of the 1.9 a clip of
+  SIM-2860 takes. Tried on 572 renders of 56 maps against fresh ones, with
+  the lists kept even for scans: the same pixels and PNG bytes. Worth
+  little outside such maps (SIM-2860 349 s to 339).
+- **Hough segments are kept on disk** by the pixels searched
+  (`cache/hough/`, `labels._hough`). The first check of a map makes them,
+  later ones read them: PP 478 591 s to 293, PP 152 639 to 332.
+- Not possible with the same pixels: sparing a scan's decoding (0.3 s a
+  clip, all of a clip's time), by keeping the decoded scan or by cutting
+  clips from a whole page. Both give other pixels (LESSONS.md, Speed).
+  Another renderer would too, and would ask every cached reply again.
+- Not worth its change: `get_cdrawings`, the same paths as plain tuples
+  (2.9 s and 1.4 GB for one SIM-2860 sheet, for 5.3 s and 2.2 GB), about
+  fifty places to change.
+
+Checked: the core set and five slow maps twice over in scratch homes, the
+second time off the kept segments, every field the same as the records;
+`tools/recheck.py --core`, 0 of 141 changed, 3.4 min.
+
+**The line segment detector, tried and not built.** It runs once a plate
+(0.6 s) where the Hough search runs for each section, so it was scored on
+the 389 straight lines of passing and reviewed sections, 186 maps: is the
+true line among a finder's first twelve lines of the section's length?
+The Hough search as it is: 129 (a third; 87 of 312 on scans, 42 of 77 on
+vector plates). The detector: 61 at best, among hundreds of candidates,
+and 11 with its scraps joined sensibly. It is no replacement.
+
+The same count shows something about the search itself. It has the true
+line for a third of these sections, and in the records it is the source of
+three lines in 1,152: one by its letters (`line_letters`, a review) and two
+by length alone (`line_length`, a review and a fail). It is asked before
+the vision model and taken only with both end letters read by OCR, or as
+the one line of its length; and where there is one line within 5% of the
+length, 61 times in 101 it is not the section's. Whether a line it has,
+with one letter read or none, could be offered to the ground more often
+is a question for the 276 sections with no line; not looked into here.
+
+Next, Blake's: the full recheck, as before.
+
+### 2026-12-17 (later): inside the Hough search, measured; nothing built
+
+Blake: can the Hough transform itself be made faster? Measured on PP 478's
+largest plate at 100 dpi (4,479 x 3,656 px; 1.6 M dark pixels at the first
+margin, 4.2 M at the last) and scored on the 389 confirmed lines as the
+segment detector was.
+
+- **OpenCV's probabilistic transform, as used**: 0.42 s a search at the
+  first margin and 1.7 s at the last. Its time goes with the dark pixels,
+  the angles (half of them, half the time) and the least length asked for
+  (0.96 s at 50 px, 0.30 at 1,200: short lines are walked and taken out
+  one by one). Every one of those settings changes the segments. Its work
+  is a point at a time across all 720 rows of a 45 MB accumulator, which
+  is why it is slow; a port of it could not go about it another way and
+  give the same segments.
+- **The standard transform does the same voting in 0.11 s** (0.22 s at
+  the last margin), an angle at a time, and what it finds does not depend
+  on the section. A finder made from it for the trial: once a plate and
+  margin, its peaks; for each section, the peaks with votes enough for its
+  length, the inked runs along them, then merged and cut by length as the
+  segments are now. 0.6 s a plate for the three margins and 0.05 s a
+  section, where the search now is 0.4 to 1.7 s a section and margin.
+- **Scored, it finds as many and not the same**: the true line among the
+  first twelve for 130 of 389 (129 now), 96 by both, 33 by the one now
+  only, 34 by the other only. It is the one line of its length less often
+  (25 right and 67 wrong, for 40 and 61), untuned.
+
+Not built. The search's time on a map already checked is gone with the
+kept segments, so this would pay only on first checks, which wait on the
+vision model anyway; and it moves which lines are found, though the search
+gives only three sections their line today. It is the better thing to
+build on if the search is to be used for the 276 sections with no line:
+one transform a plate can be asked many questions. The trial's script is
+not in the repo.
+
+### 2026-12-17 (later still): finding the lines of sections with none, measured on the lines found by eye
+
+Blake: finding lines for the sections with none is a large thing to
+improve, beside speed. 276 have none: 171 "no line found on any plate", 55
+whose one straight line of its length did not fit the ground, 27 between
+OCR letters that did not fit, 10 turned down for scale, 11 bent or to a
+margin letter that did not fit, 2 others. Measured before building, on the
+lines found by eye on 2026-12-15 (`cache/states/lines-by-eye-20261215.json`):
+113 of them straight with both ends given, 104 an inch or more on a plate
+that loads; the sections of 48 still have no line.
+
+- **The search by length as it is does not find them.** Asked for lines of
+  the true line's length, it has the true line among its first twelve for
+  9 of the 104 (6 of the 48), and so does the standard transform put in
+  its place (13; 17 at 150 dpi; 19 on the tracer's thin-line ink).
+- **The ink is not what is missing.** The tracer's ink at 150 dpi
+  (`vtrace.thin_linework` with `lines.linework`) holds a median 96% of
+  each of the 48 lines, 70% or more of 35 of them, with 6% of the plate
+  inked. The lines are lost in the finding: pieces shorter than a fifth of
+  the line are dropped before pieces are joined, and a line of 15 in at
+  150 dpi leaves a quarter-degree angle bin within a few inches.
+- **A finder made for the case does three times better**, untuned: the
+  standard transform at a sixteenth of a degree on that ink, and along
+  each of its strongest lines a window of the wanted length, scored by the
+  share of it on ink, less the ink 6 px either side (a hairline is thin; a
+  pattern is not), less the ink that runs on past its ends (a section line
+  stops; a grid line does not). The true line is first for 21 of the 104,
+  in the first three for 38 and the first twelve for 42; of the 48 with no
+  line, first for 11, first three for 20. About 1 s a plate and 0.6 s a
+  line.
+- **Asked as the pipeline would ask, by the drawing's width**: 26 of the 48
+  lines are within 5% of their drawing's width (11 are drawn at another
+  scale than their line's plate, others are framed long or short). 13 of
+  those are in the finder's first three, 8 first. So on this set about a
+  quarter could come back, the ground choosing among three; the rest want
+  the scale or the frame put right first, or a better finder (12 lines
+  well inked are in no candidate: bowed scans, most likely).
+- Not known: what it does on the 228 sections with no line that the eye
+  pass did not cover, and how often the ground confirms a wrong line when
+  offered three. Both want the step built and run.
+
+Proposed next, Blake's to choose: (1) the scoring kept as a tool
+(`tools/line_finders.py`: any finder against the lines found by eye and
+the 389 the ground has confirmed), so a change to the search is scored as
+polygons are; (2) the finder as a step after the vision model's, off
+unless asked for: its first three lines of the section's length offered
+to the ground under the rule for a line known only by its length, tried in
+a scratch home on the maps with sections with no line, counting lines
+gained and wrong lines passed.
+
+### 2026-12-17 (afternoon): window lines, built and measured; off by default
+
+Blake: go ahead with both proposed steps, the scoring kept as a tool and
+the finder as a step. Both built; the step is off unless asked for
+(`BSGX_WINDOW_LINES=on`).
+
+- **`tools/line_finders.py`** scores ways of finding a straight section
+  line against two sets: the lines found by eye on 2026-12-15, now in the
+  repo as `sources/lines_by_eye.json` (159 with ends, by sheet hash), and
+  the 389 straight lines the ground has confirmed. Asked at the drawing's
+  length, as the pipeline asks:
+
+  | | first | first three | first twelve |
+  |---|---|---|---|
+  | By eye, sections still with no line (48): length search | 1 | 2 | 6 |
+  | ... window lines | 7 | 18 | 22 |
+  | Confirmed by the ground (389): length search | 70 | 110 | 129 |
+  | ... window lines | 156 | 206 | 236 |
+
+- **`linefind.window_lines`**: the tracer's thin ink at 150 dpi, the
+  standard Hough transform once a plate at a sixteenth of a degree, and
+  along its strongest lines a window of the length wanted scored for being
+  on ink, thin and stopping at both ends; each window's ends then moved to
+  where its line's ink starts and stops (on the confirmed lines, ends
+  within 10 mm of the true ones 98 of 206 times before, 139 after).
+- **The step** (`check._window_line`): for a section still with no line,
+  or whose line the ground turned down, the best three window lines over
+  the map plates, one after another. One is taken where the ground takes
+  it as it takes a line known by its length (WEAK_LINES), and the vision
+  model, reading both ends close up, finds the section's letter or its
+  partner at one of them (`_window_lettered`). Not for a section whose
+  drawing marks bends. Records keep every window tried (`window_lines`:
+  plate, ends, score, fit, letters read) and the reasons each was turned
+  down.
+
+Measured, in scratch homes whose databases name no real file:
+
+- A first trial on cached readings over the 107 maps with sections with
+  no line gave 9 lines, 3 of them wrong: two township lines in PP 495-C on
+  flat ground (one a review), and a straight line for I-2683's B, which is
+  bent. The ground alone lets wrong lines in; hence the letter read and the
+  bend rule.
+- The live trial (vision model and classifier asked, the plate re-read
+  off) over the 84 maps where windows were tried: 668 window lines tried
+  for 196 sections; the ground took 8; the letter read turned down 3 (PP
+  495-C's G and M, no letter at either end, and Bulletin 804's E, a true
+  line by the eye pass, no letter read); the bend rule 1 (I-2683's B).
+  **4 lines gained, all right**: PP 292's D (a pass, D and D′ read at its
+  ends) and E (E and E′), Bulletin 803's F and H (pair-lettered, F–G and
+  H–I; both on the eye pass's lines). 869 vision calls in all, most of
+  them other steps' first questions on maps whose records predate them.
+- With the re-read on, as a recheck runs, PP 292's D and E get their lines
+  from their letters before the window step is reached; the step's own
+  gain on these maps is then about 2.
+- Off, nothing moves: `tools/recheck.py --core`, 0 of 141.
+
+**Where the rest are lost.** Of the eye pass's straight lines whose
+sections were in the live trial (78), the true line was among the windows
+tried for 15: 3 gained, 12 turned down. Five of the twelve fit at r 0.87
+to 0.95 (PP 349-A's E 0.945, OF-70-333's C 0.927 and F 0.87, Bulletin
+804's E 0.905, its letters not read, and I 0.887); the rest from 0.11 to
+0.78 (Bulletin 877's B and D, Bulletin 804's G and M, I-680's C, Bulletin
+1081-E's C, OF-98-494's A). For 57 it was not among the three tried. So finding is
+no longer the only loss: a true line found by its length alone must pass
+as a weak line (a pass, or a review at r 0.9), and many fit nearly as
+well and no better. A line whose letter is read at its end is no longer
+known by its length alone, and could be judged as lettered lines are.
+
+Found and not fixed:
+
+- **A check's memory is its footprint, not its resident size.** I-589
+  alone: 10.5 GB resident, 14.3 GB of footprint (it read 6 GB with five
+  checks running, under compression). Before this session's speed work:
+  24.8 GB and 1,426 s; now 14.3 GB and 386 s. The window step adds
+  nothing to it (14.6 GB on, 14.9 off). `tools/recheck.py` records peaks
+  as resident size, which understates what a busy machine needs; reading
+  the child's lifetime peak footprint (`proc_pid_rusage`) would not.
+- **games-1 cannot share rechecks as things are** (LESSONS.md): it draws
+  14 of the core set's 96 plates differently by a level here and there,
+  and cached readings are keyed by the bytes of what the model was shown.
+  Set up and verified for read-only work (the scoring tool). Proposed to
+  Blake: readings found by where a picture was cut, records that say what
+  kind of machine made them, and rechecks that compare like with like;
+  the window lines finished first, at his word.
+
+Next, Blake's to choose: window lines on by default as they are (about 2
+lines more per recheck of these maps, at about 1 s a plate and a few
+vision calls); or first judge a window line with its letter read at an end
+as a lettered line, not a weak one, and run the live trial again; or the
+interoperability work.
+
+### 2026-12-17 (evening): pushed, no release
+
+Blake: push. `main` pushed to https://github.com/blake365/xsection-extractor
+(689872d..03db011, 7 commits: this session's speed work, SIM-2832 drawn
+without colour management, rechecks started by memory, the kept Hough
+segments and display lists, the notes on the Hough search and on finding
+lines, and the window lines, off by default; no credential, local path or
+address in them). No tag, no release: v0.2.0 is still the latest. The full
+recheck has not been run since b96a37c.
+
+### 2026-12-17 (night): a lettered window line judged as a lettered line, measured first; not built
+
+Blake: go ahead with judging a window line whose letter is read at an end
+as a lettered line, and the live trial again. Measured first on the live
+trial's records (every window tried keeps its fit and why it was turned
+down), and the change would gain none of the near misses it was meant for:
+
+- Of the five true lines the ground turned down at r 0.87 to 0.95, four
+  fit best far along the line, past the review limit of 10 mm of map at
+  any r: PP 349-A's E +510 m and OF-70-333's C +700 m and F −800 m at
+  1:24,000 (limit 240 m), Bulletin 804's I −800 m at 1:62,500 (limit
+  625 m). Judged as a lettered line, each is a fail, and a fail reaches no
+  release. The fifth, Bulletin 804's E, passed the ground and was lost to
+  the letter read (none read at either end).
+- The windows themselves are not displaced: their ends are within 2 to
+  24 mm of the eye pass's on lines 150 to 600 mm long. OF-70-333's lettered
+  lines fail the same way (A −800 m, C −700 m, D +800 m): that map's
+  placement is off, not the window step's. PP 349-A's E fits 510 m along
+  where its four sister sections fit within 60 m.
+- What the change would let in: the windows at r 0.85 to 0.9 inside the
+  limits, three after the bend rule (Bulletin 1111-G's A, OF-64-108's E,
+  and PP 238's M, which is not the eye pass's line), each still to have
+  its letter read.
+
+What loses these lines is where along the line the drawing fits, and the
+letter read, not the r a weak line needs.
+
+### 2026-12-17 (night, later): a window line's letters read as printed and turned level
+
+Blake: find why Bulletin 804's E got no letter read, then window lines on
+by default. He saw that its ends are an E and an F: Bulletin 804 is
+lettered in pairs (E to F), and the step already took either letter.
+
+Close up both are there, small and italic, printed along the line at 58°.
+In the trial the model answered `[]` at both window ends; asked again at
+the eye pass's ends, a few points away, it read the F. Measured live, one
+square an end (0.6 in either side, 200 dpi): at the ends of the 102
+straight lines found by eye with their letters printed, at the ends of 47
+window lines the trial tried that are not the eye pass's line, and at PP
+495-C's two township lines the ground took.
+
+| | right letter at an end of a true line | at both ends | wrong windows | PP 495-C's two |
+|---|---|---|---|---|
+| as now (`CLOSE_PROMPT`) | 75 | 50 | 1 | 0 |
+| a prompt that says letters may be small, italic, faint or turned along their line | 84 | 57 | 1 | 0 |
+| the square turned so its line runs level | 87 | 55 | 1 | 0 |
+| both | 87 | 65 | 1 | 0 |
+| the new prompt, read as printed and turned level, either counting | 92 | | 1 | 0 |
+
+The one wrong window is PP 292's E, read E and E′ at its ends: the record
+the eye pass marked with a wrong letter, and most likely its true line. Of
+the 10 true lines no way read, 7 read other letters, and those are
+sections whose record's letter the eye pass marks wrong. Turned level, 3
+lines near north–south read as printed were missed (their letters stand
+upright on the page); hence both reads.
+
+- **Built:** `check._window_lettered` reads each end twice, as printed and
+  turned so that the line runs level (`vtrace.letters_close(level_deg=)`),
+  both with `vtrace.CLOSE_TURNED_PROMPT`; a letter read either way counts.
+  The other close reads keep `CLOSE_PROMPT`, so nothing else asked
+  changes. Two more vision calls a window line the ground takes (8 in the
+  live trial).
+- **The five maps where the ground took a window line in the live trial,
+  again** (live, the re-read off as then): Bulletin 804's E gained, a
+  review (r 0.905, 10 m along, the F read at its northeast end, on the eye
+  pass's line). PP 495-C's G and M still read nothing at either end and
+  stay without a line. PP 292's D and E and Bulletin 803's F and H as
+  before. Bulletin 1081-E's B, which the live trial took, is now skipped
+  by the bend rule: its drawing marks bends. (The afternoon's entry named
+  I-2683's B for the bend rule in the live trial; I-2683 was not in it.
+  Its B was in the trial on cached readings, and Bulletin 1081-E's B is
+  the live trial's.)
+- Off, `tools/recheck.py --core`: 0 of 141.
+
+Next, at Blake's word: window lines on by default.
+
+### 2026-12-17 (night, last): window lines on by default
+
+Blake: on by default, after the letter read. `linefind.ON` is now true
+unless `BSGX_WINDOW_LINES=off`; a release names the method "line of
+section length that stops at both ends, an end letter read close up by a
+vision model".
+
+`tools/recheck.py --core --ids 20460 20461 4266`, live: 6 sections changed
+of 166, none of them in the core set. The window step tried lines for the
+sections with none on PP 806 and SIR-2007-5046, and took none. Of the six,
+one line is the window step's: Bulletin 804's E, a review (r 0.905). The
+other five came from the plate re-read, already on, which these maps'
+records predated: Bulletin 803's F and H (reviews; the window lines had
+taken them in the trial, with the re-read off), and PP 292's D and E
+(reviews) and A (a fail, r 0.66, on the d42f plate). So on the trial's
+maps, as a recheck runs, the window step gains 1 line, not the 2 the trial
+suggested.
+
+The full recheck, not run since b96a37c, is where the window step meets
+every map's sections with no line; it is due before the next release.
+
+### 2026-12-17 (night, after the last): the full recheck
+
+Blake: start the full recheck. `tools/recheck.py`, every map, at 9e8f0f3
+(`RECHECK_MINUTES=90`, the vision model and the decision model live, the
+plate re-read and window lines on): 402 maps in 117.8 min, the largest
+check 9.2 GB; no map hit the vision usage limit, the time limit or failed.
+It is the first since b96a37c, so it carries every change that can move a
+result since then, each checked before only on the core set and the maps
+it was aimed at. Logs and `before.json` in
+`~/bsg-cross/cache/recheck/20261217-145239/`.
+
+153 sections changed of 1,161 (1,152 before):
+
+| | Pass | Review | Fail | No line |
+|---|---|---|---|---|
+| before | 157 | 441 | 284 | 270 |
+| after | 168 | 474 | 301 | 218 |
+
+**Gained:** 53 sections are now a pass or a review that were not (11 of
+them passes), by what found their line: the plate re-read 18, lines bent
+where their drawings say 16 (7 of the passes), other letters read on the
+map 10, the close-up letter read 3, two letters read alike as a pair 3,
+pixels, strokes and a drawing's own letters 3. Three reviews became
+passes (PP 495-D N, PP 855 F, C-77 A). Every plot looked at. Most sit on
+the ground. Doubtful, all reviews by the rules as they stand (a low-relief
+fit, or a fit near the end of the search): Bulletin 713's R (r 0.37) and
+PP 495-C's L and Q (r 0.41, 0.52) on low relief; GMS-13 A (r 0.71, +750 m);
+Bulletin 856 A (r 0.87, −800 m); PP 1424-A's new C (r 0.89, −790 m); and
+I-1311 A, which now fits in shape (r 0.87) with its heights about 2,500 ft
+below the ground.
+
+**The window step** took one line over every map: Bulletin 804's E, as in
+the trial. It offered lines to 144 sections and tried 368; the ground
+turned down 295 and the scale 4, and took 3: Bulletin 804's E, and PP
+495-C's G and M (the township lines), which the letter read turned down
+(nothing read at either end).
+
+**Lost:** 9 sections were a pass or a review and are not; one (OF-99-138's
+E) is now its drawing's letter, B, still a review. The other 8, by cause:
+
+- *A drawing's own letters, with its primed letter read twice*
+  (2026-12-15): the frame is cut to the nearer. I-2201's A (a pass, r
+  0.999) read `A@0.00 B@0.00 A′@0.65 B′@0.73 A′@1.00`, cut at 0.65, and no
+  line of the shorter length fits; I-2660's I (a review, r 0.87) read
+  `I@0.00 I′@0.34 I′@0.65`. I-1882's A (a fail) lost its line the same
+  way, while its B, cut at the nearer of three B′, became a review (r
+  0.98).
+- *A line bent from both its letters in place of one that fitted*
+  (2026-12-15, evening): GQ-438's A (r 0.979 to 0.02) and Bulletin
+  1107-G's A (r 0.975 to 0.94 at +510 m). A bent line from one letter
+  (`bent_letter`) goes back to the line found before it when the ground
+  turns it down; one from both (`bent_letters`) is not weak and does not.
+- *One letter twice on a sheet*: Bulletin 1153 prints two plates of
+  sections, A–F for its 1:24,000 map and A–H drawn at 1:48,000. The
+  printed scale (2026-12-15, later) now finds the second plate's B and D
+  lines on the first map, the same lines as the first plate's B and D;
+  they fail there (r 0.49, 0.43 at +800 m), and the record kept for each
+  letter is the one written last, not the better (the first plate's: r
+  0.996 and 0.993).
+- *Not diagnosed:* PP 1424-A's B and F, at VE 20 with their geology
+  failing, fit best at −800 m now, where before they fit at −230 and +190
+  m.
+
+Of the 9 fails that lost their line, I-2773's four have no map face
+found around their lines now; the rest were turned down by the ground
+after other changes. None was a review.
+
+`FAILED_SECTIONS.md` is as of 2026-12-13 and none of its diagnosed
+sections changed; its counts are brought up to date with the release.
+
+Next, Blake's to choose: fix the three causes of loss (keep the better
+of a section's two readings on one sheet; a bent line from both letters
+goes back to the line before it when the ground turns it down; a primed
+letter read twice cut at the end that fits) and recheck their maps, then
+the release (v0.3.0).
+
+### 2026-12-17 (night, after the full recheck): the three causes of loss fixed
+
+Blake: work on the three causes. One of them was not what the entry
+before says. Bulletin 1153's plates are files of their own, so its two
+B's and two D's each keep a record; nothing was written over. Its plate
+4, sections drawn at 1:48,000 for the 1:48,000 map on plate 3, prints
+its scale (2026-12-15, later), so its lines are looked for on plate 1,
+the 1:24,000 map, at twice their length: there they are plate 2's B and
+D, its 1:24,000 sections', and they failed. Before, at the drawing's
+own length, plate 3 gave them theirs.
+
+What I-2201's A was cut at: the A′ printed at the end of the line on
+the map face just above the drawing, read with the drawing's letters
+(WSP 659's A the same). A rule by the letters' height would not do: PP
+152's L–L′–L″ is a true chain whose L′ stands 0.54 in above L and L″,
+higher than I-2201's stray A′ (0.45 in). So the ground decides.
+
+- **Two readings of one letter on one sheet** (`check_map`, `keeps`):
+  the better kept, not the later, by `_reading_rank` (a pass before a
+  review before a fail before no line, then the smaller RMSE; the order
+  `_one_record_a_sheet` already used for a sheet in two files).
+- **A frame cut at its letters** (`_own_letters`) keeps the whole as it
+  was read; where the cut doesn't place as a pass or a review, the whole
+  is checked next and the better kept.
+- **A line bent from both its letters** that took another line's place
+  and that the ground fails: the line found before is checked too, and
+  the better kept. (The first try went back to the line found before
+  outright; OF-70-128's A and PP 495-D's F, fails both ways, came out
+  worse than bent.)
+- **One line, one section:** a line on a map placed as a pass or a
+  review is that section's; another of its letter, from another sheet,
+  that finds the same line (`_same_line`) looks again without that plate.
+
+`tools/recheck.py --core --ids` the 70 maps they can touch (a bent line
+over another, a frame cut, a letter read twice), live, in two rounds,
+and Bulletin 1153, OF-70-128, PP 495-D, GQ-438 and Bulletin 1107-G
+between them. Nothing in the core set moved. Status moves, every plot
+looked at:
+
+| Section | Was | Now | |
+|---|---|---|---|
+| I-2201 A | no line | pass (r 0.999) | the whole, after the cut placed nothing |
+| OF-2014-1063 A | fail | pass (r 0.999) | a second A on its sheet, a fail, had been kept over it |
+| I-2660 I | fail | review (r 0.874) | the whole |
+| GQ-438 A | fail | review (r 0.979) | the line found before the bent one |
+| Bulletin 1107-G A | fail | review (r 0.975) | the same |
+| Bulletin 1153 B, D (plate 4) | fail | review (r 0.961, 0.971) | on plate 3, plate 1's lines being plate 2's |
+| Bulletin 1153 C (plate 4) | fail | pass (r 0.98) | the same |
+| Bulletin 1153 E (plate 4) | fail | no line | plate 1's E line was plate 2's; plate 3 has no face found round its own |
+| WSP 659 A, I-1882 A | no line | fail | the whole, as before the cut |
+
+Other moves are fails to fails (the better of two readings). The
+database now: 171 pass, 479 review, 295 fail, 216 with no line. PP
+1424-A's B and F, the fourth of the losses, are not looked at.
+
+Next, Blake's to choose: the release (v0.3.0: `--pick-core`, README and
+DATA_QUALITY brought up to date), or PP 1424-A's B and F first.
+
+### 2026-12-17 (night, last of all): release v0.3.0 built
+
+Blake: the next release, without another full recheck ("we just did a
+recheck"). The last full one was at 9e8f0f3; the fixes after it
+(bb5629a) were rechecked on the core set and the 70 maps they can touch.
+Built at 3ba3958 with nothing uncommitted.
+
+- **Version 0.3.0** in `pyproject.toml` and `CITATION.cff`; the release's
+  software version is now read from `pyproject.toml` (it said "0.2" by
+  hand). Versions go on past 0.9 as 0.10.0, 0.11.0 (Blake asked).
+- **The core set picked again** (`--pick-core`): 72 maps, 86 ways of
+  reading a plate (51 before, picked without Oregon, Wyoming and the new
+  ways of finding a line). CLAUDE.md says so.
+- **589 sections from 233 USGS sources, 156 pass and 433 review**; by the
+  geology alone 263 pass, 244 review, 82 fail. Held out: 30 unverified,
+  30 with no unit. Local build with everything: 649 from 262 (171 pass,
+  478 review).
+- **Against v0.2.0**: 337 of its 343 are in, one moved (C-97-A A, review
+  to pass). Two have new identifiers, a second section of their letter
+  now released (`ngmdb:20901:C` is `C.p2`, `ngmdb:4266:A` is `A.p3`);
+  four are out: Philipsburg S1 and Little Belt Mountains S8, heights
+  misread (2026-12-14), and PP 1424-A B and F, not diagnosed. 248 new
+  sections, 61 of them passes: Oregon 62 and Wyoming 106 in all, and
+  among the new, lines from the plates read again closer 46, bends 35,
+  a letter read close up 24, the prime missed 16, margin letters 2, a
+  line that stops at both ends 1.
+- **Brought up to date**: `README.md` (release and run counts; the
+  held-out table kept as measured for v0.2.0 and said so: Smokies has 10
+  records more than were found then, Leadville 5, and which are printed
+  sections and which other drawings is for a look by eye),
+  `DATA_QUALITY.md` (header, per-section table at 3ba3958, the held-out
+  list, identifiers, Oregon's and Wyoming's rows, the reviews to doubt),
+  `FAILED_SECTIONS.md` (counts, every set and state; its Pass is now the
+  placement and the geology both, as the state rows before were not),
+  `examples/` (the software version only).
+- **The assets** in `~/bsg-cross/dist/`: `xsection-extractor-data-v0.3.0.zip`
+  (434 MB, 2,003 files, SHA-256 9a8f5af6…), `xsection-extractor-cache-v0.3.0.zip`
+  (382 public maps, 157,799 readings: Tesseract 93,029, vision 59,198,
+  decision model 5,572; 169 MB, SHA-256 2f361113…; 20 maps left out for
+  an unverified licence), and `RELEASE_NOTES-v0.3.0.md`.
+
+Not done, and Blake's: pushing, tagging v0.3.0, publishing the release
+with the two zips, and then moving this log's entries since v0.2.0 to
+`docs/history/PLAN_LOG_v0.3.0.md`.
+
+### 2026-12-17 (night, pushed): v0.3.0 pushed, not yet tagged or published
+
+Blake: push. `main` pushed to
+https://github.com/blake365/xsection-extractor (03db011..6c8a37b, 10
+commits: the window lines on by default, the full recheck and the three
+causes of loss fixed, version 0.3.0 and the release's documents; no
+credential in them). No tag and no release yet: v0.2.0 is still the
+latest. The assets wait in `~/bsg-cross/dist/`.

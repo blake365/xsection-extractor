@@ -13,10 +13,15 @@ assigned (% of area).
 
     uv run python tools/release_quality.py ~/bsg-cross/release --markdown
 
-prints the per-section table of DATA_QUALITY.md.
+prints a per-section table, and
+
+    uv run python tools/release_quality.py ~/bsg-cross/release --csv docs/quality/v0.4.0.csv
+
+writes it as a file, a row to each section: DATA_QUALITY.md's is there.
 """
 
 import collections
+import csv
 import glob
 import json
 import sys
@@ -97,6 +102,23 @@ def markdown(root: str) -> None:
               f"{x['polygons']} | {n(x['named_pct'])} | {n(x['unidentified_pct'])} ({x['unidentified_units']}) | {x['faults']} |")
 
 
+def table(root: str, out: str) -> None:
+    """The per-section table as a CSV file."""
+    rows = []
+    for f in sorted(glob.glob(f"{root}/*/sections/*.json")):
+        r = json.load(open(f))
+        x, q = section_row(r), r["QA"]
+        rows.append([r["SectionUID"], short_name(r), q["QAStatus"], q["QAPlacementStatus"], q["QAGeologyStatus"], f"{x['r']:.3f}",
+                     *(round(x[k]) for k in ("rmse_m", "offset_m", "bias_m")), x["polygons"], round(x["named_pct"]),
+                     round(x["unidentified_pct"]), x["faults"], x["method"], r["Provenance"]["GeoreferenceMethod"]])
+    with open(out, "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["SectionUID", "Section", "QA", "Placement", "Geology", "Correlation", "RMSE m", "Offset m", "Bias m", "Polygons",
+                    "Named %", "Unidentified %", "Faults", "Extraction", "Line placed by"])
+        w.writerows(sorted(rows, key=lambda r: r[1]))
+    print(f"{len(rows)} sections in {out}")
+
+
 def main(root: str) -> None:
     print(f"{'section':16} {'method':18} {'QA':6} {'r':>5} {'rmse':>5} {'off':>5} {'bias':>5} {'polys':>5} "
           f"{'small':>5} {'named':>5} {'symb':>4} {'unid':>4} {'unidU':>5} {'gap%':>4} {'rag':>5} {'flt':>3} "
@@ -112,4 +134,7 @@ def main(root: str) -> None:
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    (markdown if "--markdown" in sys.argv else main)(args[0] if args else "release")
+    if "--csv" in sys.argv:
+        table(args[0], args[1])
+    else:
+        (markdown if "--markdown" in sys.argv else main)(args[0] if args else "release")
