@@ -2369,8 +2369,11 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
         # beat a full-length reading that only needs review. Fails go last.
         # Readings of one length (a strip with its sea level elsewhere,
         # folio._other_readings) go by how well they fit.
+        # One the vision model sees to be no strip, or upside down, goes behind
+        # every other (Folio 225 lost a strip to its longer reading so).
         def key(e):
-            return (weight[e[9]] > 0, weight[e[9]] * e[5], e[5], -e[8]["rmse_at_best_offset_ft"])
+            return (not no_strip(e[0], e[9], e[8]["corr_at_best_offset"]), weight[e[9]] > 0, weight[e[9]] * e[5], e[5],
+                    -e[8]["rmse_at_best_offset_ft"])
         if g not in best or key(e) > key(best[g]):
             best[g] = e
     # One strip read twice, from its two edges: the better reading.
