@@ -16,7 +16,10 @@ has them one by one; keep it current when failures change), and
 `NO_LINES.md` what stops each section that has no line (616 looked at,
 2026-12-22; `sources/no_lines.json` has them one by one). `UNIT_NAMES.md` says why
 units go unnamed or get a wrong name (356 well-placed reviews and 60 passes looked at,
-2026-12-24; `sources/unit_names.json`): read it before work on polygons, legends or names. `SPEC.md`
+2026-12-24; `sources/unit_names.json`): read it before work on polygons, legends or names. `HELD_SECTIONS.md` says what holds
+sections with good geology at review (390 looked at, 2026-12-25;
+`sources/held.json`): read it before work on surfaces, heights, line ends,
+plate shifts or the limits. `SPEC.md`
 is the output format (GeMS-aligned, open formats); output work follows it,
 and changes to the format go there first. `FAULT_DETECTION.md` lists the known
 weaknesses of fault detection on scans and folio strips, with measurements. `DATA_QUALITY.md`
@@ -333,6 +336,9 @@ numbers. Look at the plot.
   `sources/unit_names.json` (356 sections in the right place and held by
   their geology, and 60 passes, on 2026-12-24: what stops the names, and how
   much is wrongly named; `UNIT_NAMES.md`),
+  `sources/held.json` (390 sections with good geology that miss one limit of
+  placement, on 2026-12-25: the cause, what else is off, and whether each
+  stands as it is; `HELD_SECTIONS.md`),
   `sources/set_aside.json` (maps with nothing to find, each looked at and with
   why: no plate in the file, no section drawn, none to the land, no line printed;
   `tools/recheck.py` leaves them out of a run of every map or of an area, but not

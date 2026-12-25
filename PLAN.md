@@ -3563,3 +3563,16 @@ Blake asked which is most efficient, with the current tracing as the measure. No
   price and wrong too often, and its wrong names pass the grade.
 - **Proposed**: new sections traced at Sonnet medium, those already traced kept as they are. For Blake to decide.
 - **Switched**, at Blake's word: new drawings are traced at medium (`bodies.TRACE_EFFORT`), kept replies at high used first. Eight maps already traced, 33 sections, checked again from the cache alone: the same records. The names of vector plates' shapes are still asked at high; that was not tried.
+
+### 2026-12-25 (later still): what holds sections with good geology at review, 390 sorted by eye
+
+Blake: "lets sort the 390": the reviews whose geology passes and that miss one limit of placement. No code and no record changed. `HELD_SECTIONS.md` has the whole, `sources/held.json` each section.
+
+- **What it is**: the line not quite the printed one 73, the whole map a few mm off 71, the land surface read off a label or a frame 69, ground too flat for shape 54, heights 41 (33 of them a drawing that lies askew), drawn high or low 31, roughly 18, a little along
+  15, mined since 11, ends misread 7.
+- **164 of them are right as they stand**, 211 need something of ours put right, 15 are on a wrong line. Seven of the 15 fit at r 0.97 or more, and 13 are bends missed.
+- **What could be tried on the records**: surfaces, askew drawings and plates moved by the ground come to about 69 new passes, each only where the ground is nearer for it. Line ends and bends are the largest cause and have to be built to be measured.
+- **Three rules for Blake to decide**: a section that meets the limits where it lies, flat ground judged by its heights, a constant of up to 2 mm written down. Together some 170 more.
+- **Tried and dropped**: heights read from the numbers' middles and not the ticks were thought to be why sections sit 1 to 2 mm high. They are not: the two are within 0.25 mm on 95% of 1,261 sections.
+- **Found on the way**: limits counted at the catalog's scale for 59 sections on plates at another (6 passes among them would be reviews); nine passes with bends lettered and a straight line; three maps not on NAD27; wide sheets placed as rectangles.
+- **Proposed order**: the limits' scale and the nine passes first, since they touch passes; then surfaces, askew drawings, plates; then line ends and bends; the rules when Blake has decided.

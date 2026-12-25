@@ -1417,6 +1417,22 @@
   reading anything into an offset, look at how far it moves with the
   constant difference taken out.
 
+- Before mending a shift, look whether the section already meets every limit
+  where it lies: 72 of 120 held on shift alone did (`HELD_SECTIONS.md`,
+  2026-12-25).
+- Move a whole map only where its sections agree, each left out in turn.
+  SIM-3528's four want the same 8 mm, which is NAD27 to NAD83; a shift that one
+  section wants is as often its line's end or its drawing's cut edge.
+
+## What a good fit does not say
+
+- A line can be wrong and fit the ground at r 0.99. OF-83-725 F is straight
+  where the printed line turns a corner, and runs over the same slopes. Of
+  15 wrong lines among 390 reviews, 7 fit at 0.97 or more, and 13 were bends missed.
+- A height that is off by a constant is usually in the drawing. The ticks
+  were blamed first; measured on 1,261 sections they are where we read them
+  (0.25 mm on 95%). Measure the thing blamed before writing its fix.
+
 ## The map against the section
 
 - A folio strip hides the map on one side of its line only. The line is
