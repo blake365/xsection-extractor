@@ -1084,7 +1084,7 @@ def traced_strip(page: pymupdf.Page, s: dict, scale: int, length_m: float, legen
 
 
 def strip_units(page: pymupdf.Page, s: dict, scale: int, length_m: float, known: set[str], canon,
-                legend: list[dict] | None = None) -> dict:
+                legend: list[dict] | None = None, trace: bool = True) -> dict:
     """Regions of a folio strip and the unit each one is, from the strip's labels
     (read by a vision model; see vision.py) and, failing a label, a labeled
     region of the same color. Where a vision model traced its bodies (`traced`:
@@ -1093,7 +1093,7 @@ def strip_units(page: pymupdf.Page, s: dict, scale: int, length_m: float, known:
     from . import vision
     from .regions import borrow_labels
 
-    traced = traced_strip(page, s, scale, length_m, legend or [])
+    traced = traced_strip(page, s, scale, length_m, legend or []) if trace else None
     regs, ctx = (traced[0], {"colour_under": None, "paper": None}) if traced else \
         strip_regions(page, s, s["profile_t"], s["profile_ft"], scale, length_m)
     if not regs:

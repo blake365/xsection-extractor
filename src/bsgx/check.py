@@ -2014,7 +2014,7 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
             ([f"line of {len(fix['line_lonlat'])} points"] if fix.get("line_lonlat") else []) +
             ([f"heights ×{vs:g}, {shift:+.0f} ft"] if (vs, shift) != (1.0, 0.0) else []) +
             ([f"{len(fix['names'])} name(s)"] if fix.get("names") else [])) + ")")
-    su = strip_units(pl.page, s, m["scale"], length_m, known, canon, legend)
+    su = strip_units(pl.page, s, m["scale"], length_m, known, canon, legend, trace=status != "qa_fail")
     s.pop("bodies", None)
     if su.get("traced"):
         su["attribution"], legend = _traced_names(su["regions"], su["traced"], su["attribution"], legend, s, label, log)
@@ -4294,7 +4294,9 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
                       _printed_labels(pl, s, legends), colour_prior),
             [g for g, _ in fills], {e["symbol"]: e for e in reversed(legends[key] or legend)}, -1, unitorder.LEAST_IN * IN,
             lambda said: log(f"  {letter}: {said}"), sure=("legend_colour", "label+colour"))
-        fills, attribution, legend = _names_seen(pl, s, fills, attribution, legends[key] or legend, legend, letter, log)
+        s.pop("bodies", None)
+        if status != "qa_fail":     # a section that isn't where it was put is not asked about: it would be again once it is
+            fills, attribution, legend = _names_seen(pl, s, fills, attribution, legends[key] or legend, legend, letter, log)
     elif s.get("surface_method", "").startswith("pixels"):
         # scans, line drawings, patterned plates: segment the section's pixels
         frame = pymupdf.Rect(s["frame_pt"])
@@ -4348,7 +4350,8 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
                 [r["geom"] for r in regs], entries, -1, unitorder.LEAST_IN * IN, lambda said: log(f"  {letter}: {said}")), done
         y_base = s.get("base_y_pt", ax.y_bottom) + 0.03 * IN
         s.pop("broken_lines", None)
-        traced = bodies.of_section(pl.page, s, y_base, legend)
+        s.pop("bodies", None)
+        traced = bodies.of_section(pl.page, s, y_base, legend) if status != "qa_fail" else None
         if traced:
             regs, units = traced
             if shape_ops:
