@@ -768,7 +768,9 @@ ink; an end is put where the ink stops, at the map's edge, across from its
 letter or where the model saw it, as these and the drawing's length agree. The
 line is taken only where 3DEP is nearer the section's surface along it than
 along the line before (by a tenth of the error or more, or, where ink, letters and length
-all speak for its ends, by no less).
+all speak for its ends, by no less); or where the model is sure of it, all of it
+lies on ink, and the line before lay on little: that line was not the printed one,
+whatever the ground says.
 
 ### 10.2 Unit assignment and legend reading
 
@@ -853,17 +855,24 @@ and in records made before 2026-12-23. `DataSources` says which (DAS3).
 
 - `pass`: r ≥ 0.97 (≥ 0.90 at 1:100,000 and smaller), |offset| ≤ 2.5 mm of
   map, RMSE ≤ max(1 mm of map, 5% of relief). "Of map" is at the scale of the
-  plate the line is on, where that is not the map's (since 2026-12-25).
-- `pass` too, since 2026-12-25, for a section that would be a `review` by one
-  of these alone. `QAPlacementNotes` says which, with what was measured:
+  plate the line is on, where that is not the map's (since 2026-12-25); on mine
+  plans the limits are never under 10 m along the line and 10 ft of height,
+  which is what the elevations are good for.
+- `pass` too, since 2026-12-25, for a section held from it by one of these
+  alone. `QAPlacementNotes` says which, with what was measured:
   - it meets the limits for r and RMSE where it lies, though it would fit
     better further along than the limit for that;
   - relief is under 0.25 in of map, where shape says little, and r ≥ 0.85, with
     its heights the ground's: the mean difference within 1 mm of map, the
     scatter about it within 0.5 mm. Only on a line with a letter to say it is the section's;
   - it is drawn a constant distance above or below the ground, up to 2 mm on the
-    paper, and is within the limits but for that. The heights are left as
-    drawn; `QABiasMeters` is the distance.
+    paper, and is within every limit but for that, the offset too: on a slope a
+    drawing a little high fits best some way uphill, so its offset is taken with
+    the constant off. The heights are left as drawn; `QABiasMeters` is the distance.
+
+  None of them is for a section whose line lies along a parallel or meridian of
+  the kind maps rule, which may be that and not its own, nor for one on a
+  straight line hardly on ink where its drawing says that the line bends.
 - `review`, whatever it measures: a section whose own surface alone placed its
   map (§10.1.1), or one whose drawing says that its line bends and that lies on a
   straight one hardly on ink.
