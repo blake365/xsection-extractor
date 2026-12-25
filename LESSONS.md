@@ -1861,6 +1861,13 @@
 - **Sections of one sheet judge their sheet.** If each, by a shift found from the others alone, is nearer the ground, the sheet is off. One section never is
   evidence of its own map.
 
+## Folio strips that weren't there (2026-12-25)
+
+- **What gives nothing is in no count.** Seven folio sheets full of strips had no record, so no list of failures named them. To find such things, run the finder over everything it is for and look at each zero.
+- **Keep a step's input, and the step can be tried on all of them in a minute.** With each sheet's map face saved once (47 s), four changes to the strip finder were each tried on all 77 sheets; the maps were checked only at the end.
+- **A width measured from end to end is the tabs' width.** Measure the middle nine tenths.
+- **Match by place, not by label.** Strips are numbered in the order they are found, so one more makes every later one look changed.
+
 ## How much to run (2026-12-25)
 
 - **Most reruns told nothing.** 106 runs and some 50 hours in four days checked each of 856 maps six times over; 43% of the checks moved no section. The

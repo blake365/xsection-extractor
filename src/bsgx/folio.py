@@ -184,7 +184,7 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
         for q in out + sides:
             if q["group"] in same:
                 q["group"] = min(same)
-        out.append({k: v for k, v in o.items() if k != "side_tried"} | {"group": min(same)})
+        out.append({k: v for k, v in o.items() if k != "side_tried"} | {"group": min(same), "from_other_edge": True})
     for o in out:
         o["on_sheet"] = strip_on_sheet(page, o)
     _apply_sheet_depth(out, scale)
@@ -334,7 +334,9 @@ def _apply_sheet_depth(strips: list[dict], scale: int) -> None:
     def depth(s):
         p0, q0, b0 = (np.array(s[k][0], dtype=float) for k in ("trace_pt", "sealevel_pt", "base_pt"))
         return np.linalg.norm(b0 - p0) - np.linalg.norm(q0 - p0)
-    marked = np.array([depth(s) for s in strips if s["sea_level_from"] == "mark"])
+    # (a strip read from its other edge has no say: one such rule made Folio 16's two of three into two of four,
+    # and all its strips lay 1,100 ft high)
+    marked = np.array([depth(s) for s in strips if s["sea_level_from"] == "mark" and not s.get("from_other_edge")])
     if len(marked) < 2:
         return
     agree = marked[np.abs(marked - np.median(marked)) <= 0.015 * IN]

@@ -3605,3 +3605,15 @@ and to dropping routine rechecks of every map: "i agree, go ahead".
   random, and runs more at once by the memory they really use. Each record says which code checked it (`software`), so a release may be made of records of several.
 - **Maps not run with this code: 420 of 755**, of which 186 have a section that could gain by it. In batches of about 30, when it suits.
 - **Not built**: keeping the results of line searches between runs. It would only speed up running the same map twice, which is what we now avoid.
+
+### 2026-12-25 (night): folio strips that were missed, @NEW of them
+
+Blake: "Let's do the folio strips". `NO_LINES.md` counted 13 on seven sheets. The finder was run over all 77 structure sheets of the 60 folios (1.5 minutes): seven more had strips printed on them and
+nothing in the records, for a sheet that gives nothing leaves no trace.
+
+- **Four causes, mended** in `folio.py`: strips looked for over a whole folio's bounds and not the sheet's own quadrangle; the paper's color taken from a pale map; wide strips refused for the paper at their ends; and strips read
+  off the margin and legend, or twice from their two edges. `NO_LINES.md` has each, and the eleven still missed.
+- **Checked on the 43 folios it touches**: @CHECK
+- **A sheet's shift by its sections is weighed by their lengths too** (`ground.shared_shift`, SPEC.md §10.1.2): a 3 in scrap had outvoted Folio 219's. Asked of all 513 plates with two sections or more, it moves one more: Folio 196's
+  map, 11 mm south, which was known to lie 12 mm too far north.
+- **The collection**: @ALL
