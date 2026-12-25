@@ -3536,3 +3536,21 @@ Blake, with their own lines over Folio 126 S2, asked for more thought about patt
 - **On the 40 sections of the naming test**: 90% of the area under its own unit, 58% now.
 - **The strip Blake drew**: 14 bodies where we have 39 pieces, a median 1.6 pixels from Blake's lines. The band they were unsure of is Ayh, by the pattern the folio's legend prints for it.
 - **Proposed**: trace scans, mixed plates and strips; keep a vector plate's own shapes and ask only for names. For Blake to decide.
+
+### 2026-12-25: the vision model traces the bodies of rock, built and merged: 576 passes to 833
+
+Blake: "i want to stay with sonnet so this is fine", then, with the whole collection's numbers before them, "Merge this". `src/bsgx/bodies.py`; `VECTORIZING.md`, "The vision model traces the bodies".
+
+- **What changed**: on a scan, a line drawing or a folio strip the vision model outlines each body of rock and says which unit it is, and those are the polygons; on a vector plate, whose shapes are exact, it is asked only for the names.
+  `BSGX_BODIES=off` reads a section as before. A section whose placement fails isn't asked about.
+- **The whole collection** (2,796 records, 634 maps checked in a copy overnight, then taken in): pass 576 to **833**, review 1,127 to 870, fail 460 and no line 633 as they were. 275 gained, 18 lost. Sections in the right place and held only by their geology: 356 to 99.
+- **How right it is**: on the 40 sections with names worked out by eye, 90% of the area under its own unit (58% before), 5% under a wrong one. Of 16 new passes drawn at random from maps no test had used, 15 hold up; OF-81-1213 A does not (Trs
+  named over a large area under a thin Ti).
+- **The 18 lost, all looked at**: nearly all are nearer the drawing than before, and held for a reason that is so: several units' labels in one shape 7, too little named 4, a name against its color 4, symbols missing from the legend 2, one shape over most of
+  the drawing 1. Folio 170's S6 and S9 had passed with one name over nearly the whole strip.
+- **Two grading rules loosened**, with Blake's yes: a color that disagrees no longer counts against a name read from a printed symbol (it is still listed), and a label printed beside its own thin bed no longer makes the bed it stands in undivided. On 107 maps the old
+  rules gave 146 passes and the new about 195; either way 92% of the passes' area is right on the forty, and the old rules held back 11 sections that were 90% right or more.
+- **Found by eye before the merge, and fixed**: traced bodies ran on over the blank sheet under a drawing that stops short of its base. `bodies._drawn` leaves that out, from 201 sections more than 1% of what was traced. Its first form cut into line drawings on dirty scans; seen on
+  its largest cuts, and tightened. Given the publishers' true shapes, 26 sections, it cuts under 0.1% of them.
+- **Left as they are**: 29 fails keep bodies traced before fails were left out; the next full check reads them the old way. No status hangs on it.
+- **Next**: folio strips missed for two known causes, NaN legend colors, a search of passes and reviews for a place that fits better, then a full recheck and 0.4.0.

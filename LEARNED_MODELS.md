@@ -20,6 +20,9 @@ things in `states/WA.md` bear on what is said here:
   calls for a born-digital map and 65 for an old publication, 3,600 for
   Washington's 73 maps.
 
+- **Contacts and textures below the surface, the table's third row, went to the vision model** (2026-12-25): it outlines the bodies of
+  rock on scans, line drawings and strips (`bodies.py`), and 576 passes became 833. Nothing was trained.
+
 ## The question
 
 The pipeline is rules, with a vision model reading labels, legends and

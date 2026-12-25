@@ -4,6 +4,9 @@ Why units go without a name, or get a wrong one. Looked at on 2026-12-24: every 
 and 60 passes picked at random, for whether their names are right. A dated look, not a live count. `sources/unit_names.json` has each section, with its cause and a sentence of why.
 `FAILED_SECTIONS.md` and `NO_LINES.md` are the same for sections that are not in place.
 
+**Since then** (2026-12-25): the vision model traces and names the bodies (`src/bsgx/bodies.py`), and of the sections in the right place **99 are held by their geology, where 356 were**. On the forty sections below, the check now has 90% of the area under its own unit and 5% under a
+wrong one. What follows is how things stood before that.
+
 ## What was found
 
 1. **Half of what is held is held by its polygons, not its names** (177 of 356): units cut in pieces by their own pattern, two units read as one, blank paper taken for rock.

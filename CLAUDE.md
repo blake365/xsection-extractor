@@ -227,8 +227,13 @@ end letters and graticule labels on scans, the section letters in the margins
 of a folio map whose sections are ruled on sheets of their own, the
 description of map units in a map's text, the rock a scanned section names
 in words instead of by a symbol (`wordnames.py`, which divides an uncolored
-region between several such names by the lines in it), and faults on scans and
-strips. `BSGX_VISION` picks the backend: `claude-cli`
+region between several such names by the lines in it), faults on scans and
+strips, and the bodies of rock themselves (`bodies.py`): on scans, line
+drawings and strips it outlines each body and says which unit it is, and on
+vector plates it names the plate's own shapes (`BSGX_BODIES=off` reads both
+as before, by color and label). The pictures and the wording there are part
+of the cache's keys: changing the ruler, a margin, a size or a word asks
+every section again, thousands of calls. `BSGX_VISION` picks the backend: `claude-cli`
 (default, runs `claude -p` with only the Read tool), `openrouter` (needs
 `OPENROUTER_API_KEY`), `cache` (the replies cached for `claude-cli` and no
 calls: a question not in the cache goes unanswered, and `check` says how
@@ -440,6 +445,12 @@ numbers. Look at the plot.
 6. `mapmatch.py`: the map's colors along the line against the colors along
    the section's top, and where along the line they match best. Written to
    the record as `map_match`; a measurement, not a verdict.
+   Before steps 6 to 9, a scan's or strip's polygons are the bodies the vision model
+   traced (`bodies.of_section`, `folio.traced_strip`), their edges moved to
+   where the tint changes (`_snapped`) and blank sheet under the drawing left
+   out (`_drawn`), and named by what it said each is where it is sure
+   (`check._traced_names`); `regions.py` reads them where there is no model.
+   A section whose placement fails isn't asked about.
 7. `namecheck.py`: each named polygon's color against the legend's, and the
    map's color along the line as a vote for the polygon at the surface.
    Written to the record as `name_check`; it renames nothing. Before it, as

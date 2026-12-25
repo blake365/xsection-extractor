@@ -209,7 +209,9 @@ left out, or credited differently, please
    made it.
 
 Some small labels (folio legends, end letters on old scans) are read by a
-vision model. Its answers are cached, and anything it reads is still subject
+vision model. On scans, line drawings and folio strips it also outlines the
+bodies of rock and says which unit each one is; on born-digital plates, whose
+shapes are exact, it only names them. Its answers are cached, and anything it reads is still subject
 to the 3DEP check.
 
 ## Running it
@@ -222,7 +224,7 @@ The vision model is reached through the Claude Code CLI by default
 `OPENROUTER_API_KEY` to use a model on OpenRouter instead
 (`BSGX_VISION_MODEL` picks it), or `BSGX_VISION=off` to run without one, in
 which case what only the model reads (folio strip labels, some legends and
-end letters on scans) is missed. `BSGX_VISION=cache` uses only the replies
+end letters on scans) is missed, and polygons are read by color alone. `BSGX_VISION=cache` uses only the replies
 already cached, such as those in a release's readings pack, and asks nothing.
 
 Optionally, a decision model (Cloudflare's Clef) sorts a publication's

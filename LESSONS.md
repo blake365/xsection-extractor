@@ -1808,3 +1808,16 @@
   dpi tiles read a section letter at 11 of 20 true ends with the plate's
   general prompt and 16 of 20 with one that names the letters and says they
   may be small, italic, turned or in the margin.
+
+## The vision model draws the shapes (2026-12-25)
+
+- **Tell it what the marks mean.** Told that wavy lines are the grain of a schist, dashes an intrusive rock, bricks a limestone, and that a contact is where
+  the pattern differs on its two sides, it outlines the bodies, where our own code follows the folds of a schist (Folio 126 S2). It was not tried untold.
+- **Rule the picture's own pixels.** A ruler that starts at the drawing's corner gets answers in two scales, whole tiles moved by the margin.
+- **A pale tint on an old sheet is dots with the sheet between them.** Take the "ink" away to see the color and the tint goes with it: rock then
+  passes for bare paper. Blur the picture instead, and ask whether anything is printed there at all.
+- **Look at the largest changes a rule makes, not only at the cases it was written for.** The cut of blank sheet looked right on the sections it was
+  made on and was wrong on several of its 18 largest cuts, all line drawings on dirty scans or tints hardly off the sheet's color.
+- **A lost pass is not a loss until it is looked at.** Of 18, two had passed with one name over nearly the whole strip.
+- **Run a big change in a copy with the caches shared.** The answers and placements are kept wherever they were asked from, so the records could be taken
+  in without running anything again, and a fix found late cost half an hour, not a night.

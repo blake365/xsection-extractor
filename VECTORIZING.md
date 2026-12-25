@@ -675,7 +675,7 @@ lowest in a column go with it; a real patterned drawing seldom has one.) On
 any other kind of drawing it is worse than line-first (0.28 to 0.42), which
 is why it waits for the model's word.
 
-### The vision model traces the bodies (2026-12-24, tried, not built)
+### The vision model traces the bodies (tried 2026-12-24, merged 2026-12-25)
 
 Blake, with their own lines drawn over Folio 126 S2: "one thing i'm seeing is the struggles with patterns and artistic designs. it might be helpful to think about the images and rock type patterns more deeply." We cut
 that strip into 39 pieces along the folds of a schist; they drew seven bodies.
@@ -713,4 +713,15 @@ the marks are: wavy lines the grain of a schist, scattered dashes an intrusive r
 - **Tried beside it**: each pixel given to the unit whose tint and pattern it has, learned from the pieces the model had named surely. As good on Folio 126 S2, and worse than naming alone on layered strips (55 to 83%), where thin beds give it no sample.
 - About 3 pictures a section, 13 minutes for the forty; all 2,163 sections with a line would take about 12 hours. The question is new, so a legend or a tile that changes asks again.
 
-Scripts and pictures: `~/bsg-cross/notes/bodies-2026-12-24/` (Blake's machine). Proposed: scans, mixed plates and strips traced, vector plates named; the traced lines then snapped to the drawn ones. For Blake to decide.
+Scripts and pictures: `~/bsg-cross/notes/bodies-2026-12-24/` (Blake's machine). 
+
+**As built** (`bodies.py`, 2026-12-25): scans, mixed plates and strips are traced, vector plates' own shapes named. Three things were added to the trial's outlines:
+
+- **Edges go to the change of tint** (`_snapped`), up to 0.2 in, where the two sides clearly differ. The same ten benchmark cases as above, traced by the built code (recovered, contact F1): colored 0.95 and 0.93, line drawing 0.92 and 0.90, patterned 0.89 and 0.83.
+- **Names**: taken where the model is sure (0.5 for a printed symbol, 0.8 for a look or a place), or where the tint bears a less sure one out; else our own label well inside the body, else none. A symbol is matched however it is written (Ꞓ, €, C; IP, ℙ, PlP; TR, Ŧ).
+  Units the legend lacks are looked for in the lists the plates print.
+- **Blank sheet under a drawing is left out** (`_drawn`): where nothing is printed, no tint and no pattern, from the base up to the first rock. Told by the picture blurred, not by the tint between the marks, since a pale tint on an old sheet is dots with the sheet between them. Only
+  on a drawing whose bodies are mostly printed over, and only from a body that clearly is: on a dirty scan of a line drawing the sheet's own shading passes for print and the cut runs into rock (OF-89-309 A).
+
+In the collection 1,511 records are traced and 227 vector sections named; 87% of the traced area takes its name from a printed symbol, 4% from words, 2% from its look or place, and 6% has none. The questions' wording and the pictures are part of the cache's keys: a change to either asks every section again.
+Still seen wrong: a large area under a thin bed named for the unit over it (OF-81-1213 A), a mass named for the wrong one of two units with one pattern (Bulletin 723 A, held by its color), the paper under a strip where less than 0.1 in of it shows (Folio 111 S5).

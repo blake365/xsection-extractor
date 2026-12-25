@@ -873,6 +873,12 @@ random, 24 have a wrong unit's name on over 5% of their area and 6 on over a qua
 sections in the right place and held at review by their geology it is 168 and 42. A pass says that enough
 is named, not that each name was checked: [`UNIT_NAMES.md`](UNIT_NAMES.md).
 
+**Since 2026-12-25, for the next release**, a vision model traces the bodies on scans, line drawings and strips and names them, and names the
+shapes of vector plates ([`VECTORIZING.md`](VECTORIZING.md)). On 40 sections with names worked out by eye 90% of the area is under
+its own unit and 5% under a wrong one (58% and 18% before); of 16 new passes picked at random one has a large area wrongly
+named. `UnitAssignment` tells its names apart: `printed label (vision model)` and `pattern or place in the drawing (vision model)`. Issues 1 and
+3 are then of the sections still read by their colors: those the model isn't asked about.
+
 ### 5. Vertical position: the folio strips sit high
 
 The folio strips pass or nearly pass the shape test against 3DEP,
