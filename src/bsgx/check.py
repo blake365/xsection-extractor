@@ -41,7 +41,7 @@ from .dem import ground_of, sample_ft  # noqa: E402
 from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, no_strip, rectify, strip_ground,  # noqa: E402
                     strip_units)
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
-from .folio import is_structure_sheet  # noqa: E402
+from .folio import beside, is_structure_sheet, own_quadrangle  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import linefind  # noqa: E402
 from . import bodies, caches, classify, coords, course, geology, mapmatch, namecheck, placed, review, unitorder  # noqa: E402
@@ -2308,7 +2308,7 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
         if not face:
             log(f"{pl.name}: folio structure sheet, but no map face found")
             return
-        strips = find_strips(pl.page, face["corners_pt"], m["scale"])
+        strips = find_strips(pl.page, own_quadrangle(face, bounds, m["scale"]), m["scale"])
         tried = sum(1 for x in strips if x["sea_level_from"] in ("sheet_depth_tried", "datum_label"))
         log(f"{pl.name}: folio structure sheet, {len({x['group'] for x in strips})} strip(s)"
             + (f", {tried} reading(s) with sea level elsewhere tried" if tried else ""))
@@ -2369,10 +2369,20 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
         # beat a full-length reading that only needs review. Fails go last.
         # Readings of one length (a strip with its sea level elsewhere,
         # folio._other_readings) go by how well they fit.
+        # One the vision model sees to be no strip, or upside down, goes behind
+        # every other (Folio 225 lost a strip to its longer reading so).
         def key(e):
-            return (weight[e[9]] > 0, weight[e[9]] * e[5], e[5], -e[8]["rmse_at_best_offset_ft"])
+            return (not no_strip(e[0], e[9], e[8]["corr_at_best_offset"]), weight[e[9]] > 0, weight[e[9]] * e[5], e[5],
+                    -e[8]["rmse_at_best_offset_ft"])
         if g not in best or key(e) > key(best[g]):
             best[g] = e
+    # One strip read twice, from its two edges: the better reading.
+    if not ruled:
+        kept: list[int] = []
+        for g in sorted(best, key=lambda g: key(best[g]), reverse=True):
+            (kept.append(g) if not any(beside(best[g][0], best[h][0]) for h in kept) else
+             log(f"  a strip read again beside its own line ({best[g][5] / 1000:.1f} km of it): dropped"))
+        best = {g: best[g] for g in kept}
     # The strips as they are kept: what is lettered on their surfaces taken off, and the sheet moved where they agree on it.
     def tidied(e: tuple) -> tuple:
         s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = e

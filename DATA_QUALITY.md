@@ -960,8 +960,9 @@ that are in the wrong place"). Only the 284 maps with a fail were searched, so t
 | `ngmdb:4345:F` (PP 349-B) | review | 10 mm, 0.6 km | not looked into |
 
 Put right in the pipeline on 2026-12-23, for the next release: C-23 A and C and Folio 45 S3, whose maps are
-now placed by the coordinates they print, and PP 663-B D, which fails. On 2026-12-25 two more: Folio 48 L, whose map
-is moved to where its six sections agree, and PP 349-B F, whose line follows its printed bend. The other five are as they were.
+now placed by the coordinates they print, and PP 663-B D, which fails. On 2026-12-25 three more: Folio 48 L, whose map
+is moved to where its six sections agree, PP 349-B F, whose line follows its printed bend,
+and Folio 196 S2, whose map is moved 11 mm south. The other four are as they were.
 
 **Nine more are not on their printed line** (0.3.0; found 2026-12-25 by looking at every pass and at 390 reviews): their line is straight where the
 printed one bends, or bends where it doesn't. PP 646-D A (`ngmdb:4969:A`, a **pass**) takes a detour over its last fifth; the reviews are GQ-438 A (`905:A`, 45 mm of map off at

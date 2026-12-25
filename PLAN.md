@@ -3605,3 +3605,18 @@ and to dropping routine rechecks of every map: "i agree, go ahead".
   random, and runs more at once by the memory they really use. Each record says which code checked it (`software`), so a release may be made of records of several.
 - **Maps not run with this code: 420 of 755**, of which 186 have a section that could gain by it. In batches of about 30, when it suits.
 - **Not built**: keeping the results of line searches between runs. It would only speed up running the same map twice, which is what we now avoid.
+
+### 2026-12-25 (night): folio strips that were missed, 64 of them
+
+Blake: "Let's do the folio strips". `NO_LINES.md` counted 13 on seven sheets. The finder was run over all 77 structure sheets of the 60 folios (1.5 minutes): seven more had strips printed on them and
+nothing in the records, for a sheet that gives nothing leaves no trace.
+
+- **Causes, mended** in `folio.py`: strips looked for over a whole folio's bounds and not the sheet's own quadrangle; the paper's color taken from a pale map; wide strips refused for the paper at their ends; and strips read
+  off the margin and legend, or twice from their two edges. `NO_LINES.md` has each, and the eleven still missed.
+- **Checked on the 43 folios it touches**: pass 85 to 117, review 84 to 96, fail 32 to 24. 64 strips are new (34 pass, 21 review, 9 fail); eight fails and four scraps are gone. Seven passes are none now: a 1.7 in scrap of the
+  next strip, five short pieces that are one full strip each now, nearer the ground and with less of it named, and one strip traced again with less named. Six new passes drawn at random were looked at: all follow the ground.
+- **A sheet's shift by its sections is weighed by their lengths too** (`ground.shared_shift`, SPEC.md §10.1.2): a 3 in scrap had outvoted Folio 219's. Asked of all 513 plates with two sections or more, it moves one more: Folio 196's
+  map, 11 mm south, which was known to lie 12 mm too far north.
+- **The collection**: **1,217 pass, 566 review, 417 fail, 631 no line** (1,185, 554, 425 and 631 before).
+- **Two faults of my own on the way, found by the check**: a strip's reading from its other edge was given a say in the sheet's depth below sea level, and all of Folio 16 lay 1,100 ft high; and a longer reading, upside down, was taken over the
+  right one and then dropped for being upside down. Both are mended, and the other side of a strip seen to be upside down is now read in full.

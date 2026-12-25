@@ -37,6 +37,40 @@ def is_structure_sheet(words: list, member: str | None, series: str | None = Non
     return "STRUCTURE" in text and "SECTIONS" in text
 
 
+QUAD_DEG = {62_500: 0.25, 125_000: 0.5, 250_000: 1.0}      # a folio quadrangle's side, by its scale
+QUAD_OVER = 0.02           # as a share of it: a face may miss its edge by this much
+
+
+def own_quadrangle(face: dict, bounds: dict, scale: int) -> dict:
+    """The corners on the page of the map this sheet shows. A folio of several
+    quadrangles prints each on sheets of its own, and a face placed by the
+    coordinates printed on one reaches for the whole folio's bounds, over the
+    sheet's margin and legend to its edge: strips were looked for in all that
+    and none found on 12 sheets of 10 folios (2026-12-25). Where it holds one
+    quadrangle whole and a part of others, it is that one; else as it is."""
+    corners, side = face["corners_pt"], QUAD_DEG.get(scale)
+    at = face.get("corners_lonlat") or {
+        "tl": (bounds["west"], bounds["north"]), "tr": (bounds["east"], bounds["north"]),
+        "br": (bounds["east"], bounds["south"]), "bl": (bounds["west"], bounds["south"])}
+    w, e = (at["tl"][0] + at["bl"][0]) / 2, (at["tr"][0] + at["br"][0]) / 2
+    s, n = (at["bl"][1] + at["br"][1]) / 2, (at["tl"][1] + at["tr"][1]) / 2
+    if not side or max(e - w, n - s) < side * (1 + QUAD_OVER):
+        return corners
+    near = side * QUAD_OVER
+    whole = [(x, y) for x in np.arange(bounds["west"], bounds["east"] - near, side)
+             for y in np.arange(bounds["south"], bounds["north"] - near, side)
+             if x >= w - near and x + side <= e + near and y >= s - near and y + side <= n + near]
+    if len(whole) != 1:
+        return corners
+    x, y = whole[0]
+    c = {k: np.array(v, dtype=float) for k, v in corners.items()}
+
+    def pt(lon, lat):
+        u, v = (lon - w) / (e - w), (n - lat) / (n - s)
+        return [float(q) for q in (1 - v) * ((1 - u) * c["tl"] + u * c["tr"]) + v * ((1 - u) * c["bl"] + u * c["br"])]
+    return {"tl": pt(x, y + side), "tr": pt(x + side, y + side), "br": pt(x + side, y), "bl": pt(x, y)}
+
+
 def _sample(img: np.ndarray, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
     h, w = img.shape[:2]
     xi = np.clip(np.round(xs).astype(int), 0, w - 1)
@@ -59,6 +93,13 @@ def _runs(mask_row: np.ndarray, centre: int) -> tuple[int, int] | None:
     return a, b
 
 
+# The strips' paper is taken from this share of the map's brightest pixels on up, in turn: on a pale map with
+# one strip or two the first is map (Folios 92, 94, 110), and the second cuts others short (Folio 48).
+PAPER_PCT = (92, 97)
+OFF_MAP_IN = 0.1           # a strip's line may lie this far off the map's edge
+PAPER_APART = 8.0          # two papers nearer than this, their three channels added, are one
+
+
 def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200,
                 min_len_in: float = 2.0) -> list[dict]:
     """Every section strip inside the map face, as baseline + heights in feet."""
@@ -68,60 +109,91 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
     lum = img.mean(axis=2)
     quad = np.array([corners_pt[k] for k in ("tl", "tr", "br", "bl")]) * s
     yy, xx = np.mgrid[0:h, 0:w]
-    inside = MplPath(quad).contains_points(np.c_[xx.ravel(), yy.ravel()]).reshape(h, w)
+    on_map = MplPath(quad)
+    inside = on_map.contains_points(np.c_[xx.ravel(), yy.ravel()]).reshape(h, w)
     inside = ndimage.binary_erosion(inside, iterations=3)
     # The strips' paper (often cream) is the brightest thing inside the face; the
     # page margin can be a different white.
     face_px = img[inside]
-    paper = np.median(face_px[face_px.mean(axis=1) >= np.percentile(face_px.mean(axis=1), 92)], axis=0)
-    raw_light = (np.abs(img - paper).sum(axis=2) < 40) & inside
-    light = ndimage.binary_opening(raw_light, iterations=max(1, dpi // 100))
-
-    lab, n = ndimage.label(light)
+    bright = face_px.mean(axis=1)
+    papers = []
+    for pct in PAPER_PCT:
+        paper = np.median(face_px[bright >= np.percentile(bright, pct)], axis=0)
+        if not any(np.abs(paper - p).sum() < PAPER_APART for p in papers):
+            papers.append(paper)
     out = []
     sides = []      # other-side readings of strips read upside down
-    for k, sl in enumerate(ndimage.find_objects(lab), start=1):
-        if sl is None:
-            continue
-        ys, xs = np.nonzero(lab[sl] == k)
-        if len(xs) < (0.4 * dpi) ** 2:
-            continue
-        pts = np.c_[xs + sl[1].start, ys + sl[0].start].astype(float)
-        c = pts.mean(axis=0)
-        evals, evecs = np.linalg.eigh(np.cov((pts - c).T))
-        u = evecs[:, 1]
-        nrm = evecs[:, 0]
-        pu = (pts - c) @ u
-        pn = (pts - c) @ nrm
-        length, width = np.ptp(pu) / dpi, np.ptp(pn) / dpi
-        if length < min_len_in or width > 1.0 or length / max(width, 1e-6) < 5:
-            continue
-        strip = _read_strip(img, lum, light | ~inside, c, u, nrm, pu.min(), pu.max(), dpi,
-                            raw_light=raw_light | ~inside)
-        if strip is None:
-            continue
-        main = _strip_reading(strip, c, s, dpi, scale)
-        if main is None:
-            continue
-        p0, p1 = (np.array(p) for p in main["trace_pt"])
-        # The sky band and the thin margin of one strip can both start a read.
-        # Group readings of the same line; the caller keeps the best of a group.
-        dup = _duplicate_of(out, p0, p1)
-        group = out[dup]["group"] if dup is not None else len({o["group"] for o in out})
-        out.append(main | {"group": group})
-        # A strip read upside down, its sea level above its line on the page,
-        # is mostly read from the wrong side: of 31 so read, 27 failed and
-        # none passed (Bisbee S1, S2 and S9, Clifton S1, Central Black Hills
-        # S12 and S17). Its other side is offered too, as a reading the check
-        # takes only where it fits clearly better: Mount Mitchell's strip is
-        # printed upside down and reads right so.
-        alt = strip.get("_other_side")
-        if abs(main["strip"]["angle_deg"]) > 90 and alt is not None:
-            other_side = _strip_reading(alt, c, s, dpi, scale)
-            if other_side is not None and abs(other_side["strip"]["angle_deg"]) <= 90:
-                sides.append(other_side | {"group": group, "side_tried": True})
+    for paper in papers:
+        raw_light = (np.abs(img - paper).sum(axis=2) < 40) & inside
+        light = ndimage.binary_opening(raw_light, iterations=max(1, dpi // 100))
+        lab, n = ndimage.label(light)
+        for k, sl in enumerate(ndimage.find_objects(lab), start=1):
+            if sl is None:
+                continue
+            ys, xs = np.nonzero(lab[sl] == k)
+            if len(xs) < (0.4 * dpi) ** 2:
+                continue
+            pts = np.c_[xs + sl[1].start, ys + sl[0].start].astype(float)
+            c = pts.mean(axis=0)
+            evals, evecs = np.linalg.eigh(np.cov((pts - c).T))
+            u = evecs[:, 1]
+            nrm = evecs[:, 0]
+            pu = (pts - c) @ u
+            pn = (pts - c) @ nrm
+            # (across, but for its outer twentieths: the paper at a strip's ends stands as high as its drawing, and
+            # six of Folios 141 and 142 were taken for too wide by it)
+            length, width = np.ptp(pu) / dpi, float(np.diff(np.percentile(pn, [5, 95]))[0]) / dpi
+            if length < min_len_in or width > 1.0 or length / max(width, 1e-6) < 5:
+                continue
+            strip = _read_strip(img, lum, light | ~inside, c, u, nrm, pu.min(), pu.max(), dpi,
+                                raw_light=raw_light | ~inside)
+            if strip is None:
+                continue
+            main = _strip_reading(strip, c, s, dpi, scale)
+            if main is None:
+                continue
+            p0, p1 = (np.array(p) for p in main["trace_pt"])
+            if not on_map.contains_point((p0 + p1) / 2 * s, radius=0) and \
+                    not on_map.contains_point((p0 + p1) / 2 * s, radius=OFF_MAP_IN * dpi) and \
+                    not on_map.contains_point((p0 + p1) / 2 * s, radius=-OFF_MAP_IN * dpi):
+                continue            # read off the map's margin or its legend
+            # The sky band and the thin margin of one strip can both start a read.
+            # Group readings of the same line; the caller keeps the best of a group.
+            # One that lies along two groups' lines shows them to be one strip read in pieces.
+            same = {o["group"] for o in out if _duplicate_of([o], p0, p1) is not None}
+            group = min(same) if same else 1 + max((o["group"] for o in out), default=-1)
+            for o in out + sides:
+                if o["group"] in same:
+                    o["group"] = group
+            out.append(main | {"group": group})
+            # A strip read upside down, its sea level above its line on the page,
+            # is mostly read from the wrong side: of 31 so read, 27 failed and
+            # none passed (Bisbee S1, S2 and S9, Clifton S1, Central Black Hills
+            # S12 and S17). Its other side is offered too, as a reading the check
+            # takes only where it fits clearly better: Mount Mitchell's strip is
+            # printed upside down and reads right so.
+            alt = strip.get("_other_side")
+            if abs(main["strip"]["angle_deg"]) > 90 and alt is not None:
+                other_side = _strip_reading(alt, c, s, dpi, scale)
+                if other_side is not None and abs(other_side["strip"]["angle_deg"]) <= 90:
+                    sides.append(other_side | {"group": group, "side_tried": True})
+    # The other side of one strip where another reading has its line already: that is the strip's own side.
+    for o in [o for o in sides if any(q["group"] != o["group"] and _duplicate_of([q], *map(np.array, o["trace_pt"])) is not None for q in out)]:
+        same = {q["group"] for q in out if q["group"] != o["group"] and _duplicate_of([q], *map(np.array, o["trace_pt"])) is not None}
+        sides = [q for q in sides if q is not o]
+        for q in out + sides:
+            if q["group"] in same:
+                q["group"] = min(same)
+        out.append({k: v for k, v in o.items() if k != "side_tried"} | {"group": min(same), "from_other_edge": True})
     for o in out:
         o["on_sheet"] = strip_on_sheet(page, o)
+    # Where the vision model sees every reading of a strip to be upside down, its other side is the strip's own,
+    # and gets what the readings get: what is lettered along it, the sheet's depth.
+    for g in {o["group"] for o in out if all((q.get("on_sheet") or {}).get("upright") is False for q in out if q["group"] == o["group"])}:
+        for o in [o for o in sides if o["group"] == g]:
+            sides = [q for q in sides if q is not o]
+            o = {k: v for k, v in o.items() if k != "side_tried"} | {"from_other_edge": True}
+            out.append(o | {"on_sheet": strip_on_sheet(page, o)})
     _apply_sheet_depth(out, scale)
     return out + _other_readings(page, out, scale) + sides
 
@@ -269,7 +341,9 @@ def _apply_sheet_depth(strips: list[dict], scale: int) -> None:
     def depth(s):
         p0, q0, b0 = (np.array(s[k][0], dtype=float) for k in ("trace_pt", "sealevel_pt", "base_pt"))
         return np.linalg.norm(b0 - p0) - np.linalg.norm(q0 - p0)
-    marked = np.array([depth(s) for s in strips if s["sea_level_from"] == "mark"])
+    # (a strip read from its other edge has no say: one such rule made Folio 16's two of three into two of four,
+    # and all its strips lay 1,100 ft high)
+    marked = np.array([depth(s) for s in strips if s["sea_level_from"] == "mark" and not s.get("from_other_edge")])
     if len(marked) < 2:
         return
     agree = marked[np.abs(marked - np.median(marked)) <= 0.015 * IN]
@@ -305,6 +379,23 @@ def _duplicate_of(found: list, p0: np.ndarray, p1: np.ndarray) -> int | None:
         if off < 0.15 * IN and min(a[1], b[1]) - max(a[0], b[0]) > 0.3 * IN:
             return i
     return None
+
+
+BESIDE_IN = 0.4          # no two strips have their lines this near side by side: the drawing of one is wider
+
+
+def beside(a: dict, b: dict) -> bool:
+    """Whether two strips' lines run side by side, nearer than two strips can:
+    the one strip read twice, from its sky and from the paper left under or
+    over its drawing (Folio 217's S4 lay so, 8 in long, 0.16 in from S1)."""
+    a, b = sorted((np.array(s["trace_pt"], dtype=float) for s in (a, b)), key=lambda p: np.hypot(*(p[1] - p[0])))
+    d, e = ((p[1] - p[0]) / np.linalg.norm(p[1] - p[0]) for p in (a, b))
+    if abs(float(d @ e)) < np.cos(np.radians(4)):
+        return False
+    w = a.mean(axis=0) - b[0]
+    along = sorted(float((q - b[0]) @ e) for q in a)
+    both = min(along[1], float(np.linalg.norm(b[1] - b[0]))) - max(along[0], 0.0)
+    return abs(float(e[0] * w[1] - e[1] * w[0])) < BESIDE_IN * IN and both > 0.6 * (along[1] - along[0])
 
 
 _DEBUG = False

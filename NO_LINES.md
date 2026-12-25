@@ -61,18 +61,21 @@ A recheck of every map leaves them out.
 | How they are printed | Sections | Maps | Why they are missed |
 |---|---|---|---|
 | Sideways, beside the map | 23 | OF-97-33, OF 96-547, OF 96-700, OF-82-493, OF-78-392, Bulletin 1994, Bulletin 704 plate 2 | Each plate is read turned both ways, but by OCR alone; the vision model is asked where the drawings are only on the plate as printed (`check._placements`). These are lettered by hand or on dark scans, and OCR finds no scale. I-1524's four, in type, were found. |
-| Folio strips laid over the map | 13 | Folios 92, 93, 94, 110, 162 | Two causes, below |
+| Folio strips laid over the map | 13 | Folios 92, 93, 94, 110, 162 | **Found since 2026-12-25**, with 51 more; below |
 | Colored, a quarter to a third of an inch high, under the map | 11 | Bulletins 839, 891 | Not boxed, even at twice the size. Not looked into. |
 | Lettered A-B under the map | 1 | Bulletin 704 plate 1 | Read as a pair, but no section made of it. Not looked into. |
 
-**The folio strips**, measured on all seven of their sheets on 2026-12-24 (the strips found, not yet laid on the ground):
+**The folio strips are found** since 2026-12-25. Both causes below were so, and there were more sheets than these: the finder was run over all 77 structure sheets of the 60 folios,
+and seven more had strips printed on them and nothing in the records (the second sheets of Folios 141, 142, 170, 223, 224 and 225, and Folio 83). What it was:
 
-- *The paper's color is taken from the map* (Folios 92 and 110). `folio.find_strips` takes it from the brightest 8% of the map's face, and on a pale
-  map with one or two strips that is map. From the brightest 3% Folio 92 gives strips of 18.8 and 8.2 in and Folio 110 one of 13.6 in (with a
-  stray one of 2.1). Folio 112's second sheet, of an earlier state, gives two of 4 in the same way.
-- *The strips are looked for over the whole map's bounds* (Folios 93, 94 and 162). Where a folio has several quadrangles and a sheet is placed by its printed
-  coordinates, the face reaches half a degree, off the side of the sheet, and takes in its margin. Held to about the sheet's own quadrangle, Folio 93 gives one strip
-  and two, as drawn, Folio 94 one, and Folio 162's two sheets three and four (three are drawn on each).
+- *The strips were looked for over the whole folio's bounds* (12 sheets of 10 folios with several quadrangles): over the sheet's margin and legend. Now on the sheet's own quadrangle
+  (`folio.own_quadrangle`).
+- *The paper's color was taken from the map* (Folios 82, 92, 94, 110, and 223's first sheet), pale, with one strip or two. Two papers are tried now, and the ground picks between the readings.
+- *Wide strips were taken for none* (Folios 141, 142, 173, 225): the paper at a strip's ends stands as high as its drawing, over the inch allowed.
+- Nothing is read off the map's margin or legend any more, and a strip read twice, from its two edges, is kept once.
+
+Still missed: Folio 149's four strips, which have hardly any paper over their drawing; one of Folio 65's; two short ones on Folio 142, one on Folio 227 and three on Folio 219. Folio 62's drawings
+are generalized sections beside the map, and Folio 112's second sheet and Folio 65's third have lettered sections on a sheet of their own, for special maps: not strips.
 
 Everything after this is as it was on 2026-12-22.
 

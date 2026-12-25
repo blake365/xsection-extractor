@@ -282,8 +282,9 @@ def shared_shift(lines: list[tuple], map_mm: float, known: list[tuple] = ()) -> 
     sections then all lie off by one shift, each fitting well a few mm away.
     One alone can fit better elsewhere for its line's end or its drawing's cut
     edge, so each is asked of the shift the *others* want: two at least must
-    be clearly nearer the ground with it and none further, or three and four
-    times as many as are further. On 24 maps it moved, 4 of 37 passes no
+    be clearly nearer the ground with it and none further, or three and
+    four times as many as are further, or four times as long together (by
+    heads alone a 3 in scrap spoke as loud as a 15 in strip, on Folio 219). On 24 maps it moved, 4 of 37 passes no
     longer were, and 21 reviews were passes (2026-12-25).
 
     `lines`: (key, points in meters east and south, feet at them, a function
@@ -294,7 +295,7 @@ def shared_shift(lines: list[tuple], map_mm: float, known: list[tuple] = ()) -> 
     free = np.array([(e, v) for v in steps for e in steps])
     here = len(free) // 2
     moves = np.vstack([free] + [np.array(known, float).reshape(-1, 2)])
-    misfit, keys = [], []
+    misfit, keys, long = [], [], []
     for key, xy, feet, at in lines:
         if len(feet) < 20 or float(np.std(feet)) < 1e-6:
             continue
@@ -302,8 +303,10 @@ def shared_shift(lines: list[tuple], map_mm: float, known: list[tuple] = ()) -> 
         if np.isfinite(u).all() and u.min() <= SHIFT_TELLS:
             misfit.append(u)
             keys.append(key)
+            long.append(float(np.hypot(*np.ptp(xy, axis=0))))
     if len(keys) < 2:
         return None
+    long = np.array(long)
     misfit = np.array(misfit)
     logs = np.log(misfit)
     together = logs.sum(axis=0)
@@ -311,7 +314,8 @@ def shared_shift(lines: list[tuple], map_mm: float, known: list[tuple] = ()) -> 
 
     def agreed(gains: np.ndarray, most: float) -> tuple[bool, list, list]:
         nearer, further = gains >= SHIFT_NEARER, gains <= 1 / SHIFT_NEARER
-        good = (nearer.sum() >= 2 and not further.any()) or (nearer.sum() >= 3 and nearer.sum() >= 4 * further.sum())
+        good = (nearer.sum() >= 2 and not further.any()) or (nearer.sum() >= 3 and (
+            nearer.sum() >= 4 * further.sum() or long[nearer].sum() >= 4 * long[further].sum()))
         return bool(good and gains.max() >= most), [keys[i] for i in np.flatnonzero(nearer)], [keys[i] for i in np.flatnonzero(further)]
 
     # each section by the best shift of the others

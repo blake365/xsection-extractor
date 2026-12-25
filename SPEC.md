@@ -752,7 +752,7 @@ the lines of a plate all agree that the ground's surface is theirs with the
 plate moved by one shift, of 12 mm of map at most, it is moved so. Each
 section is judged by a shift found from the others alone: two at least must
 be clearly nearer the ground with it (their error a fifth less or more) and none further, or three,
-if four times as many are nearer as further. A shift that is that from NAD27
+if those nearer are four times as many as those further, or together four times as long. A shift that is that from NAD27
 to NAD83 needs less, for a known cause explains it. One section never moves
 its map, and as in §10.1.1 the sections confirm each other.
 
