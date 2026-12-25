@@ -49,8 +49,11 @@ SNAP_UNLIKE = 8.0            # two bodies' tints nearer than this are one tint (
 BARE = 4.0                   # the picture blurred (3 px) this near the sheet's color (CIELAB ΔE) has nothing printed on it, no tint and no pattern,
 BARE_IN = 0.1                # ... where so much of it on a side has none (a pattern's marks stand closer);
 BARE_LINE_IN = 0.09          # a line drawn across it, blurred, is no wider than this;
-FILLED = 0.6                 # and only in a drawing with this share of its rock printed over (on a line drawing it is all bare),
-BARE_BODY = 0.5              # and a body more than this bare is a unit left white where a symbol names it
+PRINTED, BARE_BODY = 8.0, 0.6        # only from a body that is this far from the sheet's color on all but this much of it (a line drawing on a
+                             # dirty scan, a tint hardly off the sheet and a granite's few ticks are at 4 to 6: OF-89-309 A, Bulletin 1072-O A,
+                             # Bulletin 1121-E B); one with no name of its own goes whole, where more than this of it is bare
+FILLED = 0.6                 # and only in a drawing with this share of its rock in bodies so printed, and not bare (a line drawing is all bare)
+BARE_WIDE_IN = 0.5           # what is narrower is left: a stain, or the gap in a pattern
 SURE_LABEL = 0.5             # a traced body's name is taken from this sure where it goes by a printed symbol (right
 SURE_LOOK = 0.8              # on 93% of the area and more), from this where by its look or place (92%; under it, half)
 LOOK_AND_TINT = 0.4          # ... or from this, where the body's tint is also nearest that of rock with that symbol:
@@ -287,20 +290,24 @@ def _drawn(labels: np.ndarray, units: list[dict], img: np.ndarray, body: np.ndar
         return labels
     sheet = np.stack([np.interp(np.arange(body.shape[1]), [x for x, _ in at], [c[i] for _, c in at]) for i in range(3)], axis=-1)
     square, line = (max(3, int(v * DPI)) | 1 for v in (BARE_IN, BARE_LINE_IN))
-    bare = (np.linalg.norm(cv2.GaussianBlur(lab, (0, 0), 3) - sheet, axis=-1) < BARE).astype(np.uint8)
-    bare = cv2.morphologyEx(bare, cv2.MORPH_OPEN, np.ones((square, square), np.uint8)).astype(bool)
+    off = np.linalg.norm(cv2.GaussianBlur(lab, (0, 0), 3) - sheet, axis=-1)
+    bare = cv2.morphologyEx((off < BARE).astype(np.uint8), cv2.MORPH_OPEN, np.ones((square, square), np.uint8)).astype(bool)
     area = np.bincount(labels.ravel(), minlength=len(units) + 1).astype(float)
     empty = np.bincount(labels[bare], minlength=len(units) + 1)
-    if empty[1:].sum() > (1 - FILLED) * area[1:].sum():
+    printed = np.bincount(labels[off >= PRINTED], minlength=len(units) + 1) >= (1 - BARE_BODY) * area
+    if min(area[1:][printed[1:]].sum(), area[1:].sum() - empty[1:].sum()) < FILLED * area[1:].sum():
         return labels
-    white = np.array([False] + [empty[i] > BARE_BODY * area[i] and u["how"] == "label" and is_sure(u) for i, u in enumerate(units, 1)])
+    named = np.array([True] + [u["how"] == "label" and is_sure(u) for u in units])
+    nameless = (empty > BARE_BODY * area) & ~named
     # from the base up, over lines drawn across it, as far as the first rock
-    under = ((bare & ~white[labels]) | (labels == 0)).astype(np.uint8)
+    under = ((bare & printed[labels]) | nameless[labels] | (labels == 0)).astype(np.uint8)
     under = cv2.morphologyEx(np.pad(under, ((line, line), (0, 0)), mode="edge"), cv2.MORPH_CLOSE, np.ones((line, 1), np.uint8))[line:-line].astype(bool)
     under = np.cumprod((under | ~body)[::-1], axis=0)[::-1].astype(bool)
     under[:, under.all(axis=0)] = False
     under = cv2.morphologyEx(np.pad(under.astype(np.uint8), ((0, square), (0, 0)), mode="edge"), cv2.MORPH_OPEN, np.ones((square, square), np.uint8))[:-square]
-    return np.where(under.astype(bool), 0, labels)
+    parts, _ = ndimage.label(under.astype(bool) & (labels > 0))
+    wide = np.array([False] + [at[1].stop - at[1].start >= BARE_WIDE_IN * DPI for at in ndimage.find_objects(parts)])
+    return np.where(wide[parts], 0, labels)
 
 
 def _snapped(labels: np.ndarray, img: np.ndarray, body: np.ndarray) -> np.ndarray:
