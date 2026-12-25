@@ -751,3 +751,5 @@ Shape scores are the mean of the three kinds of drawing. Dollars are at the API'
 - More thinking buys Haiku shapes, Sonnet little, Opus nothing that shows.
 
 One answer a picture, on sections that lean to the difficult, with names judged by eye. Changing the effort changes the key of every kept answer, so a switch should keep the 1,511 sections already traced and ask only new ones at the new setting.
+
+**Switched the same day**, at Blake's word: `bodies.TRACE_EFFORT` is medium. A reply kept at high is used where there is one, so no section already traced is asked again; naming a vector plate's shapes stays at high, which is all that was tried for it.

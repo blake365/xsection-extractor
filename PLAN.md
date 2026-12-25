@@ -3562,3 +3562,4 @@ Blake asked which is most efficient, with the current tracing as the measure. No
 - **Sonnet 5.6 at medium** gives the same names and the same 29 passes of 33 as high, at $45 a thousand pictures against $67. **Opus 5.6 at low** costs what Sonnet at high does and draws better contacts (F1 0.93 against 0.89). **Haiku 5.5** is a tenth of the
   price and wrong too often, and its wrong names pass the grade.
 - **Proposed**: new sections traced at Sonnet medium, those already traced kept as they are. For Blake to decide.
+- **Switched**, at Blake's word: new drawings are traced at medium (`bodies.TRACE_EFFORT`), kept replies at high used first. Eight maps already traced, 33 sections, checked again from the cache alone: the same records. The names of vector plates' shapes are still asked at high; that was not tried.

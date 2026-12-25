@@ -241,7 +241,9 @@ many), or `off`. Records name the model whose reply they read
 (`vision.READER`), whichever of those gave it. `BSGX_VISION_MODEL` picks the model (default
 `sonnet`, or an OpenRouter id) and `BSGX_VISION_EFFORT` the effort it is
 asked at (default `high`, pinned so that the account's own settings don't
-decide it). Replies are cached under `~/bsg-cross/cache/vision/` by image +
+decide it). Bodies are traced at medium (`bodies.TRACE_EFFORT`; Blake,
+2026-12-25), but for the 1,511 sections traced at high before that, whose
+kept replies are looked for first. Replies are cached under `~/bsg-cross/cache/vision/` by image +
 prompt + model + effort, so reruns are free; changing the model or the
 effort re-asks. Only the replies are kept, not the images. Tesseract's words
 are cached too (`cache/ocr/`, `cache/ocr_region/`). A whole-map check lists

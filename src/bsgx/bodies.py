@@ -23,6 +23,8 @@ pixels: with one that began at the drawing, some answers came in its scale and
 some in the picture's, and whole pictures' bodies were moved by the margin.
 """
 
+import contextlib
+import hashlib
 import os
 import re
 
@@ -61,6 +63,8 @@ TINT_NEAR, TINT_CLEAR = 8.0, 3.0     # CIELAB ΔE it may be from it, and by how 
 SURE_AREA = 0.85             # a numbered area's name is taken over ours from this
 LEAST_SHARE = 0.004          # of the section: smaller areas are not numbered
 TIMEOUT_S = 900              # a picture of thirty bodies is a long answer
+TRACE_EFFORT = "medium"      # a drawing is traced at this (as right as at high, for a third less: VECTORIZING.md, 2026-12-25), but for
+                             # the 1,511 sections traced at high before that, whose replies are kept and are looked for first
 
 MARKS = (
     "The lines inside a rock are the pattern it is drawn with and not contacts: wavy or folded lines are the grain of a schist or gneiss; short scattered dashes or "
@@ -204,14 +208,46 @@ def _ask(im: Image.Image, prompt: str):
     return [r for r in reply if isinstance(r, dict)] if isinstance(reply, list) else None
 
 
-def _ask_all(asks: list[tuple[Image.Image, str]]) -> list | None:
-    """Every picture's reply, asked together; None if one went without."""
+def _kept(im: Image.Image, prompt: str) -> bool:
+    """Whether a reply to a picture is kept at the pipeline's own effort."""
+    img, _, before = vision._shrink(np.array(im))
+    key = hashlib.sha1(vision._png(img) + prompt.encode() + vision._WHO.encode()).hexdigest()[:24]
+    return (vision.CACHE_DIR / "vision" / f"{key}.json").exists() or \
+        bool(before) and vision.cached_at(before, prompt) is not vision.MISSING
+
+
+@contextlib.contextmanager
+def _at_effort(effort: str):
+    """The model asked at another effort than the rest of the pipeline's, its
+    replies under a key of their own (as `vision._WHO` makes it). Nothing else
+    asks while a section's bodies are asked about."""
+    was = vision.EFFORT, vision._WHO
+    vision.EFFORT, vision._WHO = effort, f"{vision._ASKS}:{vision.MODEL}" + ("" if effort == "high" else f":{effort}")
+    try:
+        yield
+    finally:
+        vision.EFFORT, vision._WHO = was
+
+
+def _ask_all(asks: list[tuple[Image.Image, str]], effort: str | None = None) -> list | None:
+    """Every picture's reply, asked together; None if one went without. With
+    `effort`, a picture whose reply is not kept at the pipeline's own is asked at that."""
     from concurrent.futures import ThreadPoolExecutor
 
+    def ask(which: list[int]) -> None:
+        with ThreadPoolExecutor(max(1, min(6, len(which)))) as pool:
+            for i, reply in zip(which, pool.map(lambda i: _ask(*asks[i]), which)):
+                replies[i] = reply
+
+    replies: list = [None] * len(asks)
+    other = effort if effort != vision.EFFORT and vision._ASKS == "claude-cli" else None
+    new = [i for i, a in enumerate(asks) if other and not _kept(*a)]
     was, vision.TIMEOUT_S = vision.TIMEOUT_S, max(vision.TIMEOUT_S, TIMEOUT_S)
     try:
-        with ThreadPoolExecutor(max(1, min(6, len(asks)))) as pool:
-            replies = list(pool.map(lambda a: _ask(*a), asks))
+        ask([i for i in range(len(asks)) if i not in new])
+        if new:
+            with _at_effort(other):
+                ask(new)
     finally:
         vision.TIMEOUT_S = was
     return None if any(r is None for r in replies) else replies
@@ -253,7 +289,7 @@ def trace(img: np.ndarray, body: np.ndarray, legend: list[dict]) -> tuple[np.nda
     views, k, (y0, _) = _views(img, body, boxes)
     ask = TRACE.format(part="a" if len(views) == 1 else "part of a", whole="" if len(views) == 1 else WHOLE, legend=words,
                        swatches=" Under it are the legend's colors and symbols, as a program read them." if boxes else "")
-    replies = _ask_all([(v["picture"], ask) for v in views])
+    replies = _ask_all([(v["picture"], ask) for v in views], TRACE_EFFORT)
     if replies is None:
         return None
     traced = []             # one list a picture, outlines in the pixels of `img`
