@@ -61,7 +61,7 @@ A recheck of every map leaves them out.
 | How they are printed | Sections | Maps | Why they are missed |
 |---|---|---|---|
 | Sideways, beside the map | 23 | OF-97-33, OF 96-547, OF 96-700, OF-82-493, OF-78-392, Bulletin 1994, Bulletin 704 plate 2 | Each plate is read turned both ways, but by OCR alone; the vision model is asked where the drawings are only on the plate as printed (`check._placements`). These are lettered by hand or on dark scans, and OCR finds no scale. I-1524's four, in type, were found. |
-| Folio strips laid over the map | 13 | Folios 92, 93, 94, 110, 162 | **Found since 2026-12-25**, with about 45 more; below |
+| Folio strips laid over the map | 13 | Folios 92, 93, 94, 110, 162 | **Found since 2026-12-25**, with 51 more; below |
 | Colored, a quarter to a third of an inch high, under the map | 11 | Bulletins 839, 891 | Not boxed, even at twice the size. Not looked into. |
 | Lettered A-B under the map | 1 | Bulletin 704 plate 1 | Read as a pair, but no section made of it. Not looked into. |
 
