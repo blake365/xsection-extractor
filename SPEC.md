@@ -771,7 +771,8 @@ line is taken only where 3DEP is nearer the section's surface along it than
 along the line before (by a tenth of the error or more, or, where ink, letters and length
 all speak for its ends, by no less); or where the model is sure of it, all of it
 lies on ink, and the line before lay on little: that line was not the printed one,
-whatever the ground says.
+whatever the ground says. So too in place of a line traced through bends and off
+its ink, for one with more of it on ink that the ground is not much further from.
 
 ### 10.2 Unit assignment and legend reading
 

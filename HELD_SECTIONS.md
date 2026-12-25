@@ -15,9 +15,10 @@ no record under their letter any more). What follows is how things stood before 
 - **The three rules** are in SPEC.md §10.3, and a pass by one says so and why (`qa.allowed`; `QAPlacementNotes` in a release). None is given to a line that rests on its length alone on flat ground, lies along a ruled parallel or
   meridian, or is straight where its drawing marks bends.
 - **Limits are counted at the plate's own scale**, and never finer than the elevations themselves: 10 m along, 10 ft of height.
-- **The 15 on a wrong line**: 10 are on their printed line now and pass. WSP 969 D lies on a ruled parallel still and is held for that; the other four are held or fail (@W).
+- **The 15 on a wrong line**: 10 are on their printed line now and pass. WSP 969 D lies on a ruled parallel still and is held for that; the other four follow their printed lines too and still don't fit well enough: I-1898-D D, WSP 1836 D and WSP 1358 D at review, PP 216 F a fail.
 - **The nine passes with bends lettered**, looked at: eight lie on their printed line, the bend too slight to matter. Bulletin 1027-N B does not, and is held at review.
 - **Two of the misplaced sections of 0.3.0** (DATA_QUALITY.md) are put right by it: Folio 48 L, with its whole map, and PP 349-B F, which follows its bend now.
+- **Passes that were not on their printed line**, looked for in all of them: @TRACED
 - **24 of the new passes, drawn at random, were looked at**: all lie on their printed lines.
 - **Not done**: the three maps on another datum than taken (moved only where their sections agree), wide sheets placed as rectangles, C-43's bounds.
 

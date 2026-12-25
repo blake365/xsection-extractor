@@ -1847,6 +1847,11 @@
   drawing's length together; the ground picks only among those.
 - **A good fit is no proof of a line.** On level ground a straight line that is not the printed one can fit better than the one that is (Bulletin 1175 X).
   Where the model is sure and the whole line lies on ink, the ink decides.
+- **Ask of every pass whether its line is on ink; the fit won't tell.** 1,137 of 1,172 passes were (1.5 minutes to measure, 2026-12-25). Of the rest one was on a zigzag of its own at r 0.98.
+  Then of the passes on a line traced through dark pixels with bends, less than four fifths of it on ink, most had a detour or a wrong end, at r up to 0.997. Sections of a few miles
+  change little within a few millimeters of map. `qa.line_on_ink` keeps the number now.
+- **A page's size is not its map's.** A plate can be laid out larger than its file (`page_scale`), and a map's corners can lie off a plate that shows a part of it. Measure on the page
+  `check` had, or be wrong about both.
 - **What is put right along one line belongs to that line.** A surface cleaned of labels because the ground along a line said so stayed clean when that
   line was turned down, and cost PP 416 two passes. Keep what was read, and go back to it.
 - **On a slope, height and place are one error.** A drawing pasted up 1.4 mm low fitted best 540 m along its line (Folio 225 S5), and 40 m with its

@@ -1922,6 +1922,7 @@ COURSE_BENT_INK = 0.8           # and one that bends as its dark pixels were tra
                                 # such a line, most with a detour or an end that is not the printed one's, at r up to 0.997
 COURSE_CERTAIN = (0.8, 0.95, 0.5, 1.5)  # sure, on ink; the line before on no more ink than this, and its ends' likelihood: then
                                          # the line followed is the printed one, and is taken though the ground be no nearer
+COURSE_NO_WORSE = 1.25          # (in place of one that strayed from its ink: more of it on ink, and the ground not much further)
 COURSE_BORNE_OUT = (4.0, 5.0)   # its ends' places so likely that the ground need not gain along the line, or only not lose
 
 
@@ -1995,10 +1996,14 @@ def _course(c: httpx.Client, page: pymupdf.Page, got: dict, ends: list, replies:
             (new["score"] >= strong and new["ink"] >= 0.9 and where <= 1.0 and along <= 1.1)):
         # The ground agrees by chance with a line that is not the printed one on level ground (Bulletin 1175's X, straight
         # where its line bends: r 0.97, and 0.95 along the bent one, all of it on ink)
+        # nor can it tell two lines a few millimeters apart (PP 322's C: r 0.995 along a line with a detour in it).
         sure, on, off, likely = COURSE_CERTAIN
-        printed = [o for o in options if o["reply"]["sure"] >= sure and o["ink"] >= on and o["score"] >= likely
-                   and abs(o["length"] - 1) <= 0.03]
-        if not printed or ink_before > off:
+        enough = _on_ink(page, got["points"], got["line"]["method"])[1]
+        strayed = len(got["points"]) > 2 and ink_before < enough      # traced, and known not to be the printed line
+        printed = [o for o in options if o["reply"]["sure"] >= sure and o["score"] >= likely and abs(o["length"] - 1) <= 0.03 and
+                   (o["ink"] >= on and ink_before <= off or
+                    strayed and o["ink"] >= ink_before + 0.05 and o["fit"]["rmse_ft"] <= COURSE_NO_WORSE * had["rmse_ft"])]
+        if not printed:
             return None
         new, certain = max(printed, key=lambda o: o["score"]), True
         m = new["fit"]
