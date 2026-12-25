@@ -5,12 +5,11 @@ have geology that passes and are held by their placement alone; the 390 here, on
 (106). A dated look, not a live count. `sources/held.json` has each section: its cause, what else is off, whether it stands as it is, and a sentence or two of why.
 `FAILED_SECTIONS.md`, `NO_LINES.md` and `UNIT_NAMES.md` are the same for fails, sections with no line, and names.
 
-**Since then** (2026-12-25, the same day): what is proposed below is built, and Blake said yes to the three rules. **Of the 390, @P pass, @R are in review and @F fail** (@G more have
-no record under their letter any more). What follows is how things stood before that.
+**Since then** (2026-12-25, the same day): what is proposed below is built, and Blake said yes to the three rules. **Of the 390, 275 pass, 110 are in review and 5 fail**. What follows is how things stood before that.
 
-- **Line** (@LP of 73 pass): a line that isn't the printed one is shown to the vision model on a strip of the map and followed from letter to letter, bends and ends too (`course.py`, SPEC.md §10.1.3). Taken only where
-  the ground is nearer along it. On 48 passes tried as a control it cost none.
-- **Plate** (@PP of 71): a map whose sections agree is moved by up to 12 mm to where they fit, each judged by the others alone (SPEC.md §10.1.2).
+- **Line** (58 of 73 pass): a line that isn't the printed one is shown to the vision model on a strip of the map and followed from letter to letter, bends and ends too (`course.py`, SPEC.md §10.1.3). Taken where
+  the ground is nearer along it, or where ours is known to have strayed from the ink. On 48 passes tried as a control it cost none.
+- **Plate** (56 of 71): a map whose sections agree is moved by up to 12 mm to where they fit, each judged by the others alone (SPEC.md §10.1.2).
 - **Surface, askew drawings**: bumps, the last hundredth at each end and the second scale's slant are put right where the ground is nearer for it, never otherwise.
 - **The three rules** are in SPEC.md §10.3, and a pass by one says so and why (`qa.allowed`; `QAPlacementNotes` in a release). None is given to a line that rests on its length alone on flat ground, lies along a ruled parallel or
   meridian, or is straight where its drawing marks bends.
@@ -18,7 +17,10 @@ no record under their letter any more). What follows is how things stood before 
 - **The 15 on a wrong line**: 10 are on their printed line now and pass. WSP 969 D lies on a ruled parallel still and is held for that; the other four follow their printed lines too and still don't fit well enough: I-1898-D D, WSP 1836 D and WSP 1358 D at review, PP 216 F a fail.
 - **The nine passes with bends lettered**, looked at: eight lie on their printed line, the bend too slight to matter. Bulletin 1027-N B does not, and is held at review.
 - **Two of the misplaced sections of 0.3.0** (DATA_QUALITY.md) are put right by it: Folio 48 L, with its whole map, and PP 349-B F, which follows its bend now.
-- **Passes that were not on their printed line**, looked for in all of them: @TRACED
+- **Passes that were not on their printed line**, looked for in all of them: 1,137 of 1,172 lay mostly on ink; the other 35 were looked at, and then
+  every one traced through dark pixels with bends and less than four fifths on ink. Two of the first (Bulletin 803 H, WSP 1878 C) and most of the 14 others had a detour or a wrong end, at r up to 0.997. Such a line
+  is followed now though it passes, and held at review if nothing better is found (`qa.line_on_ink`): six of the 14 are on their printed line and pass, eight are at review. **WSP 1878 C still passes on a straight
+  line** where the printed one goes from well to well, within some 3 mm of it.
 - **24 of the new passes, drawn at random, were looked at**: all lie on their printed lines.
 - **Not done**: the three maps on another datum than taken (moved only where their sections agree), wide sheets placed as rectangles, C-43's bounds.
 
