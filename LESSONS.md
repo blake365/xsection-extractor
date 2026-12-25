@@ -1852,6 +1852,8 @@
   change little within a few millimeters of map. `qa.line_on_ink` keeps the number now.
 - **A page's size is not its map's.** A plate can be laid out larger than its file (`page_scale`), and a map's corners can lie off a plate that shows a part of it. Measure on the page
   `check` had, or be wrong about both.
+- **Where ours is known to have strayed, don't ask the ground which line is right.** The model read the printed line surely and rightly, and it was turned down eleven times because the
+  ground fitted a line with a detour as well or a hair better. The ground decides between far places; ink decides within a few millimeters.
 - **What is put right along one line belongs to that line.** A surface cleaned of labels because the ground along a line said so stayed clean when that
   line was turned down, and cost PP 416 two passes. Keep what was read, and go back to it.
 - **On a slope, height and place are one error.** A drawing pasted up 1.4 mm low fitted best 540 m along its line (Folio 225 S5), and 40 m with its

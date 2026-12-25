@@ -963,6 +963,11 @@ Put right in the pipeline on 2026-12-23, for the next release: C-23 A and C and 
 now placed by the coordinates they print, and PP 663-B D, which fails. On 2026-12-25 two more: Folio 48 L, whose map
 is moved to where its six sections agree, and PP 349-B F, whose line follows its printed bend. The other five are as they were.
 
+**Nine more are not on their printed line** (0.3.0; found 2026-12-25 by looking at every pass and at 390 reviews): their line is straight where the
+printed one bends, or bends where it doesn't. PP 646-D A (`ngmdb:4969:A`, a **pass**) takes a detour over its last fifth; the reviews are GQ-438 A (`905:A`, 45 mm of map off at
+its bend), PP 428 A (`4423:A`), PP 495-C Q and U (`4507`), OF-81-717 A (`12123:A`), Bulletin 803 H (`20460:H`), Bulletin 877 B (`21055:B`) and WSP 1997 D (`25500:D`). Put right in the
+pipeline the same day, but for Bulletin 803 H and Bulletin 877 B, which are held at review.
+
 ### 9. Section letters can change between releases
 
 GeMS letters (`CSA`, `CSB`, …) are given to the sections in a release, in
