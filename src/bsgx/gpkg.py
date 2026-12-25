@@ -103,6 +103,18 @@ class GeoPackage:
         self.db.execute("INSERT INTO gpkg_contents (table_name, data_type, identifier, description) "
                         "VALUES (?, 'attributes', ?, ?)", (name, name, description))
 
+    def styles(self, rows: list[tuple[str, str, str, str]]) -> None:
+        """Styles QGIS opens layers with: (table, the style's name, what it is,
+        QML), in the table and columns QGIS itself would keep them in."""
+        self.db.execute('CREATE TABLE layer_styles (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, f_table_catalog TEXT(256), '
+                        'f_table_schema TEXT(256), f_table_name TEXT(256), f_geometry_column TEXT(256), styleName TEXT(30), '
+                        'styleQML TEXT, styleSLD TEXT, useAsDefault BOOLEAN, description TEXT, owner TEXT(30), ui TEXT(30), '
+                        "update_time DATETIME DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))")
+        self.db.execute("INSERT INTO gpkg_contents (table_name, data_type, identifier, description) "
+                        "VALUES ('layer_styles', 'attributes', 'layer_styles', 'Styles the layers open with in QGIS')")
+        self.db.executemany("INSERT INTO layer_styles (f_table_catalog, f_table_schema, f_table_name, f_geometry_column, styleName, "
+                            "description, styleQML, styleSLD, useAsDefault, owner) VALUES ('', '', ?, 'geom', ?, ?, ?, '', 1, '')", rows)
+
     def insert(self, table: str, row: dict, geom=None, srs_id: int | None = None) -> None:
         cols, vals = list(row), list(row.values())
         if geom is not None:

@@ -16,6 +16,7 @@ otherwise; those builds say so in their manifest and catalog.
 import json
 import re
 import unicodedata
+from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -26,7 +27,7 @@ from shapely.ops import unary_union
 
 from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
-from . import ages, geology, names, review
+from . import ages, db, geology, names, qgis, review
 from .software import software_version
 from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image
 
@@ -289,7 +290,7 @@ def _clean_polygons(polys: list[tuple[Polygon, dict]]) -> tuple[list[tuple[Polyg
 def section_model(rec: dict) -> dict:
     """Everything the encodings need from one pipeline record, in the section
     frame (meters along the line from A, meters elevation)."""
-    label_reader, legend_reader = _readers(rec)
+    label_reader = _readers(rec)[0]
     q = rec["qa"]
     rmse_m = round(q["rmse_at_best_offset_ft"] * FT, 1)
     polys = []
@@ -324,7 +325,7 @@ def section_model(rec: dict) -> dict:
     surface, _ = _profiles(rec)
     return {"rec": rec, "polys": polys, "lines": lines, "surface": surface, "line_lonlat": _line_lonlat(rec),
             "length_m": float(rec["trace"]["length_m"]), "rmse_m": rmse_m, "overlap_m2": overlap_m2,
-            "gaps_m2": gaps_m2, "legend_reader": legend_reader}
+            "gaps_m2": gaps_m2}
 
 
 def _json_rings(g: Polygon) -> list:
@@ -393,6 +394,21 @@ def _world_file(png: Path, extent: dict) -> None:
                                                                        extent["z_top"] + e / 2)) + "\n")
 
 
+def _unit_colors(dmu: list[dict], poly_rows: list[tuple]) -> list[tuple[str, str, str]]:
+    """What a section's units are drawn in (SPEC §5.6), in the legend's order:
+    (MapUnit, symbol and name, color). A unit whose legend entry has no color
+    takes the one most of its area has on the section."""
+    own: dict[str, dict[str, float]] = {}
+    for _, row, g in poly_rows:
+        if row["FillRGB"]:
+            area = own.setdefault(row["MapUnit"], {})
+            area[row["FillRGB"]] = area.get(row["FillRGB"], 0.0) + g.area
+    drawn = {row["MapUnit"] for _, row, _ in poly_rows}
+    return [(d["MapUnit"], " – ".join(v for v in (d["Label"], d["Name"]) if v) or d["MapUnit"],
+             d["AreaFillRGB"] or max(own.get(d["MapUnit"]) or {"255,255,255": 0.0}, key=lambda c: own.get(d["MapUnit"], {}).get(c, 0.0)))
+            for d in dmu if d["MapUnit"] in drawn]
+
+
 # ---------------------------------------------------------------- one source map
 
 POLY_FIELDS = [("MapUnit", str), ("IdentityConfidence", str), ("Label", str), ("Symbol", str),
@@ -421,7 +437,37 @@ DMU_FIELDS = [("DescriptionOfMapUnits_ID", str), ("MapUnit", str), ("Name", str)
               ("GeoMaterial", str), ("GeoMaterialConfidence", str), ("LegendReader", str)]
 
 
-def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, version: str, log=print) -> list:
+def _uid(rec: dict) -> str:
+    return f"ngmdb:{rec['ngmdb_id']}:{rec['label']}" + (f".{rec['_plate']}" if rec.get("_plate") else "")
+
+
+def _in_order(recs: list[dict]) -> tuple[dict[str, str], list[dict]]:
+    """A map's section letters, by SectionUID, and its sections in their order."""
+    letters = section_letters([(_uid(r), r["label"], r.get("_plate") or "") for r in recs])
+    return letters, sorted(recs, key=lambda r: letters[_uid(r)])
+
+
+def _units_of(recs: list[dict]) -> dict[str, dict]:
+    """The units of a map's sections (in their order) by symbol, each as the first that has it gives it."""
+    units: dict[str, dict] = {}
+    for rec in recs:
+        reader = _readers(rec)[1]
+        for sym, u in (rec.get("units") or {}).items():
+            src = u.get("legend_source") or ""
+            units.setdefault(sym, u | {"legend_reader": src if src.startswith("vision:") or src == "reviewer" else reader})
+    return units
+
+
+def unit_links(m, recs: list[dict], linker: Linker) -> dict[str, list[dict]]:
+    """The links of a map's units to outside vocabularies, by symbol."""
+    recs = _in_order(recs)[1]
+    means = ages.meanings(list({e["symbol"]: e for r in recs for e in r.get("legend") or []}.values()))
+    return {sym: linker(u.get("name"), u.get("age"), ages.by_letters(sym, means), names.centre(m), m["title"])
+            for sym, u in _units_of(recs).items()}
+
+
+def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str, list[dict]], version: str, log=print) -> list:
+    """One map's directory in the release, and its sections for the catalog. `linked`: its units' links (`unit_links`)."""
     m = conn.execute("SELECT * FROM maps WHERE ngmdb_id = ?", (ngmdb_id,)).fetchone()
     sheet = conn.execute("SELECT url, licence, publisher FROM sheets WHERE sha256 = ?",
                          (recs[0]["sheet_sha256"],)).fetchone()
@@ -436,20 +482,11 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
     licence = sheet["licence"]
     verified = licence not in UNVERIFIED
 
-    def uid_of(r: dict) -> str:
-        return f"ngmdb:{ngmdb_id}:{r['label']}" + (f".{r['_plate']}" if r.get("_plate") else "")
-
-    letters = section_letters([(uid_of(r), r["label"], r.get("_plate") or "") for r in recs])
-    models = sorted((section_model(r) for r in recs), key=lambda s: letters[uid_of(s["rec"])])
+    letters, recs = _in_order(recs)
+    models = [section_model(r) for r in recs]
 
     # units across the map: MapUnit identifiers, unidentified units by fill color
-    units: dict[str, dict] = {}
-    for s in models:
-        for sym, u in (s["rec"].get("units") or {}).items():
-            src = u.get("legend_source") or ""
-            units.setdefault(sym, u | {"legend_reader": src if src.startswith("vision:") or src == "reviewer"
-                                       else s["legend_reader"]})
-    means = ages.meanings(list({e["symbol"]: e for s in models for e in s["rec"].get("legend") or []}.values()))
+    units = _units_of(recs)
     map_unit: dict[str, str] = {}
     used_ids: set[str] = set()
     for sym in units:
@@ -486,7 +523,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
                     "GeoMaterialConfidence": None,
                     "LegendReader": u["legend_reader"] if u.get("name") or u.get("legend_source") == "reviewer"
                     else None})
-        for ln in linker(name, age, ages.by_letters(sym, means), names.centre(m), m["title"]):
+        for ln in linked[sym]:
             sources_used.add(ln["_src"])
             links.append({"MapUnit": map_unit[sym]} | {k: v for k, v in ln.items() if k != "_src"})
     for j, (rgb, mu) in enumerate(unidentified.items(), start=len(dmu) + 1):
@@ -555,9 +592,10 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
             terms[value] = (f"{value} (term used by the source map).", "DAS2")
 
     catalog, records = [], []
+    styles = [("CartographicLines", "section lines", "Section lines with their letters", qgis.section_lines())]
     for idx, s in enumerate(models, start=1):
         rec = s["rec"]
-        uid = uid_of(rec)
+        uid = _uid(rec)
         letter = letters[uid]
         fid = uid.replace(":", "-")
         srs = SRS_BASE + idx
@@ -608,6 +646,10 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
             term(row["IdentityConfidence"])
             gp.insert(l_tab, {f"{l_tab}_ID": f"CS{letter}CAF{k}"} | row, g, srs)
             line_rows.append((f"CS{letter}CAF{k}", row, g))
+
+        styles.append((p_tab, "map colors", "Units in the colors of the map's legend", qgis.units(_unit_colors(dmu, poly_rows))))
+        styles.append((l_tab, "line types", "Faults, contacts and the section's edges",
+                       qgis.lines(list({row["Type"] for _, row, _ in line_rows}), FAULT_TYPES)))
 
         # 3-D: each (x, y) at x meters along the line, elevation y
         def to3d(coords):
@@ -710,8 +752,15 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linker: Linker, 
     for i, (t, (definition, src)) in enumerate(sorted(terms.items()), start=1):
         gp.insert("Glossary", {"Glossary_ID": f"GLO{i}", "Term": t, "Definition": definition,
                                "DefinitionSourceID": src})
+    gp.styles(styles)
     gp.close()
     return catalog
+
+
+def _built(job: tuple) -> tuple[list, list[str]]:
+    """One map of a release, in a process of its own: (its sections for the catalog, what it said)."""
+    said: list[str] = []
+    return build_map(db.connect(), *job, log=said.append), said
 
 
 def has_units(rec: dict) -> bool:
@@ -722,7 +771,7 @@ def has_units(rec: dict) -> bool:
 
 
 def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
-            include_unidentified: bool = False, log=print) -> dict:
+            include_unidentified: bool = False, workers: int = 6, log=print) -> dict:
     rows = conn.execute("SELECT record_path FROM sections WHERE status IN ('qa_pass', 'qa_review')").fetchall()
     by_map: dict[int, list[dict]] = {}
     skipped = 0
@@ -785,11 +834,15 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         log(f"held out, their map's check did not run to its end: {', '.join(sorted(unfinished))}")
     out.mkdir(parents=True, exist_ok=True)
     version = software_version()
-    linker = Linker()
+    linker = Linker()       # other people's services, asked one request at a time; what they said before is kept
+    maps = {nid: conn.execute("SELECT * FROM maps WHERE ngmdb_id = ?", (nid,)).fetchone() for nid in sorted(by_map)}
+    jobs = [(nid, by_map[nid], out, unit_links(m, by_map[nid], linker), version) for nid, m in maps.items()]
+    log(f"units of {len(jobs)} maps linked")
     catalog = []
-    for nid in sorted(by_map):
-        log(f"ngmdb-{nid}: {len(by_map[nid])} section(s)")
-        catalog += build_map(conn, nid, by_map[nid], out, linker, version, log)
+    with ProcessPoolExecutor(workers) as pool:
+        for (nid, *_), (sections, said) in zip(jobs, pool.map(_built, jobs)):
+            log("\n".join([f"ngmdb-{nid}: {len(sections)} section(s)", *said]))
+            catalog += sections
     (out / "catalog.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": catalog},
                                                     ensure_ascii=False))
     props = [f["properties"] for f in catalog]

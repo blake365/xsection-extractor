@@ -206,7 +206,7 @@ of that lies under nothing else drawn.
 | MapUnit | required, DMU key | ASCII unit identifier (§8.1) |
 | IdentityConfidence | required, Glossary term | `questionable` if the printed label carries "?", else `unspecified` (the extraction can't know the geologist's confidence) |
 | Label | GeMS | the unit symbol as printed (Unicode, e.g. `Ꞓsh`), `?` appended when questionable |
-| Symbol | GeMS | null (no style file) |
+| Symbol | GeMS | null (no GeMS style file; §5.6 has the colors) |
 | DataSourceID | required | the source map's DataSources_ID |
 | Notes | GeMS | null |
 | UnitAssignment | extension | how the polygon got its unit (§10.2) |
@@ -362,6 +362,21 @@ The 3-D layers (§3.3) are **MapUnitPolys3D** (PolygonZ) and
 `ContactsAndFaults_ID`), and otherwise mirrors its section-frame table. A
 vertex at x meters along the section is placed on the section line's
 geodesic, x meters from its first end, at height y.
+
+### 5.6 Styles
+
+**layer_styles** (the table QGIS keeps styles in; not GeMS, and nothing refers to it). A style, as QML and the layer's default,
+for each layer in the map's or a section's own frame, so that QGIS opens them as below. Other software can ignore the table. The
+3-D layers have none.
+
+| Layer | Style |
+|---|---|
+| CSAMapUnitPolys | by `MapUnit`, in the unit's `AreaFillRGB`, or where the legend gave none in the `FillRGB` most of its area has on the section; labeled with `Label` |
+| CSAContactsAndFaults | by `Type`: faults heavier than contacts and solid, dashed or dotted by `LineStyle`; the land surface and the section's edges in gray |
+| CartographicLines | the section lines, labeled with `Label` |
+
+The colors are those of the sheet as scanned or printed: a unit's swatch and
+its polygons can differ, and a map printed without color gives none.
 
 ## 6. JSON record
 
@@ -1047,8 +1062,8 @@ that renames something a number after it.
   `Licence` is `License`, `LicenceVerified` is `LicenseVerified`; in the
   manifest `Licences`, `IncludesUnverifiedLicences` and `DataLicence` are
   `Licenses`, `IncludesUnverifiedLicenses` and `DataLicense`; the values of
-  `UnitAssignment` say `color`, and `SectionFrame` says `meters`. Nothing else
-  changed.
+  `UnitAssignment` say `color`, and `SectionFrame` says `meters`. Added
+  2026-12-25, before any release had it: the table `layer_styles` (§5.6).
 - `xsection/1.0-draft`: releases 0.1.0 to 0.3.0.
 
 ## 13. Alignment summary

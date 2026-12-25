@@ -246,6 +246,7 @@ def release(
     include_unidentified: bool = typer.Option(False, "--include-unidentified",
                                               help="Also sections on which no map unit was identified (every "
                                                    "polygon an unidentified unit)."),
+    workers: int = typer.Option(6, help="Maps built at once."),
 ):
     """Build the open data release (SPEC.md): a GeMS-aligned GeoPackage per source
     map, JSON records, images with world files, catalog and manifest."""
@@ -257,7 +258,7 @@ def release(
     target = out or HOME / ("release-local" if include_unverified else "release")
     if target.exists():
         shutil.rmtree(target)
-    manifest = build(db.connect(), target, include_unverified, include_unidentified)
+    manifest = build(db.connect(), target, include_unverified, include_unidentified, workers)
     print(json.dumps(manifest, indent=1))
     print(f"release: {target}")
 

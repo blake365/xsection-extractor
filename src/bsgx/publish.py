@@ -70,6 +70,12 @@ def _line_lonlat(rec: dict) -> list[list[float]]:
     if placed:   # drawn by a reviewer, from the drawing's left end (review.py)
         return [[round(float(a), 6), round(float(b), 6)] for a, b in placed]
     pts = np.array(rec["trace"]["trace_pt"], dtype=float)
+    checked = rec["trace"].get("lonlat_nad83") or []
+    if len(pts) == 2 == len(checked):
+        # the line the ground was asked along. A ruled folio section's page line is where it is drawn on its own
+        # sheet, not its line on the map: Folio 48's eleven were written up to 3.2 km off (found 2026-12-25)
+        line = [[round(float(a), 6), round(float(b), 6)] for a, b in checked]
+        return line[::-1] if _reversed(rec) else line
     lon, lat = PageToLonLat(rec["map_face"]["corners_pt"], rec["bounds"],
                             rec["map_face"].get("corners_lonlat"))(pts[:, 0], pts[:, 1])
     lon, lat, _ = to_nad83(lon, lat, rec["datum"]["epsg"] or 4267)
