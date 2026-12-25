@@ -21,6 +21,8 @@ have geology that passes and are held by their placement alone; the 390 here, on
   every one traced through dark pixels with bends and less than four fifths on ink. Two of the first (Bulletin 803 H, WSP 1878 C) and most of the 14 others had a detour or a wrong end, at r up to 0.997. Such a line
   is followed now though it passes, and held at review if nothing better is found (`qa.line_on_ink`): six of the 14 are on their printed line and pass, eight are at review. **WSP 1878 C still passes on a straight
   line** where the printed one goes from well to well, within some 3 mm of it.
+  **PP 413 B passes too with its bend 460 m too far east**, so that the leg west of it lies up to 160 m off the printed line, at r 0.998 and 0.57 on ink (seen in the batch of 2026-12-25): a line that was
+  followed is not held for its ink.
 - **24 of the new passes, drawn at random, were looked at**: all lie on their printed lines.
 - **Not done**: the three maps on another datum than taken (moved only where their sections agree), wide sheets placed as rectangles, C-43's bounds.
 

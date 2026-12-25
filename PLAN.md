@@ -3620,3 +3620,14 @@ nothing in the records, for a sheet that gives nothing leaves no trace.
 - **The collection**: **1,217 pass, 566 review, 417 fail, 631 no line** (1,185, 554, 425 and 631 before).
 - **Two faults of my own on the way, found by the check**: a strip's reading from its other edge was given a say in the sheet's depth below sea level, and all of Folio 16 lay 1,100 ft high; and a longer reading, upside down, was taken over the
   right one and then dropped for being upside down. Both are mended, and the other side of a strip seen to be upside down is now read in full.
+
+### 2026-12-25 (night): the new placing brought to 50 more maps, 1,217 passes to 1,230
+
+Blake: "then we can do the placement work", and later "Placement can finish but let's target a stopping point for sometime this evening". The first batch of maps not yet run with the code of the held sections: 45 of the 171
+outside the folios that could gain by it, those with most to gain first, and five at random. 16 minutes; every map finished.
+
+- **On the 50 maps**: pass 28 to 41, review 44 to 34, fail 81 to 78, no line 20 to 20. 14 sections are better and none is worse; the five random maps changed no status.
+- **The 13 new passes**, each looked at on its map: 12 lie on their printed lines (PP 413 A; PP 956 C; I-1663 A, B and C; OF-97-697 A; Bulletins 1063-B B, 1161-F B, 1217 B and C; WSP 1468 B; WSP 1779-W C). **PP 413 B does not
+  quite**: its bend is put 460 m too far east, and the leg west of it lies up to 160 m off (HELD_SECTIONS.md). Not mended. SIM-3065 A went from a fail to a review.
+- **The collection**: **1,230 pass, 556 review, 414 fail, 631 no line** (1,217, 566, 417 and 631 before). `tools/rejudge.py` lists nothing.
+- **Left**: 126 maps outside the folios that could gain, the likelier ones done. No batch is needed before 0.4.0.
