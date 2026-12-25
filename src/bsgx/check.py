@@ -41,7 +41,7 @@ from .dem import ground_of, sample_ft  # noqa: E402
 from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, no_strip, rectify, strip_ground,  # noqa: E402
                     strip_units)
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
-from .folio import is_structure_sheet  # noqa: E402
+from .folio import is_structure_sheet, own_quadrangle  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import linefind  # noqa: E402
 from . import bodies, caches, classify, coords, course, geology, mapmatch, namecheck, placed, review, unitorder  # noqa: E402
@@ -2308,7 +2308,7 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
         if not face:
             log(f"{pl.name}: folio structure sheet, but no map face found")
             return
-        strips = find_strips(pl.page, face["corners_pt"], m["scale"])
+        strips = find_strips(pl.page, own_quadrangle(face, bounds, m["scale"]), m["scale"])
         tried = sum(1 for x in strips if x["sea_level_from"] in ("sheet_depth_tried", "datum_label"))
         log(f"{pl.name}: folio structure sheet, {len({x['group'] for x in strips})} strip(s)"
             + (f", {tried} reading(s) with sea level elsewhere tried" if tried else ""))
