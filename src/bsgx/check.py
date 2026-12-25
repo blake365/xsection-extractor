@@ -1353,6 +1353,22 @@ def _along_edge(pts: list, face: dict | None) -> bool:
     return False
 
 
+GRATICULE_MM = 2.5      # of map: a line this near a parallel or meridian that maps rule may lie along it, as well as a map is placed
+
+
+def _on_graticule(lon, lat, scale: int) -> bool:
+    """Whether a line lies along a parallel or meridian of the kind ruled
+    across maps, every 2.5 minutes, on its map's own datum. Sections do lie so
+    (PP 594-M's and PP 855's), but so does the wrong ink: WSP 969's D was laid
+    on the parallel 42°05′, 6 mm from its own line."""
+    m_deg = 111_000.0
+    for v, m in ((np.asarray(lat, float), m_deg), (np.asarray(lon, float), m_deg * math.cos(math.radians(float(np.mean(lat)))))):
+        ruled = round(float(v.mean()) * 24.0) / 24.0
+        if np.abs(v - ruled).max() * m <= GRATICULE_MM / 1000.0 * scale:
+            return True
+    return False
+
+
 SAME_RATIO = 0.04      # sections of one sheet whose letters stand this near one share of their widths apart are at one scale
 OWN_SCALE_LEAST = 3     # this many of them say so without the heights'
 
@@ -1900,7 +1916,9 @@ COURSE_WITHIN = 2.5             # of the places its ends may be, those nearly as
 COURSE_LEAST = 1.0
 COURSE_ON_INK = (0.25, 0.6)     # and at least this much on ink: where the model is sure of it, and where it isn't
 COURSE_SURE = 0.5
-COURSE_PASS_INK = 0.4           # a pass's line less on ink than this is followed too
+COURSE_PASS_INK = 0.5           # a pass's line less on ink than this is followed too
+COURSE_CERTAIN = (0.8, 0.95, 0.5, 1.5)  # sure, on ink; the line before on no more ink than this, and its ends' likelihood: then
+                                         # the line followed is the printed one, and is taken though the ground be no nearer
 COURSE_BORNE_OUT = (4.0, 5.0)   # its ends' places so likely that the ground need not gain along the line, or only not lose
 
 
@@ -1957,7 +1975,7 @@ def _course(c: httpx.Client, page: pymupdf.Page, got: dict, ends: list, replies:
     options = [o | {"fit": fit(o["points"])} for o in options if o["score"] >= max(likeliest - COURSE_WITHIN, COURSE_LEAST)]
     if not options:
         return None
-    new, had = min(options, key=lambda o: o["fit"]["rmse_ft"]), got["metrics"]
+    new, had, certain = min(options, key=lambda o: o["fit"]["rmse_ft"]), got["metrics"], False
     m = new["fit"]
     where, along = (m[k] / max(had[k], 1e-9) for k in ("rmse_ft", "rmse_at_best_offset_ft"))
     fair, strong = COURSE_BORNE_OUT
@@ -1966,16 +1984,24 @@ def _course(c: httpx.Client, page: pymupdf.Page, got: dict, ends: list, replies:
             # the same line with its ends elsewhere: nearer where it lies, no nearer slid along
             (where <= COURSE_NEARER and along <= (1.15 if new["score"] >= fair else 1.02)) or
             (new["score"] >= strong and new["ink"] >= 0.9 and where <= 1.0 and along <= 1.1)):
-        return None
+        # The ground agrees by chance with a line that is not the printed one on level ground (Bulletin 1175's X, straight
+        # where its line bends: r 0.97, and 0.95 along the bent one, all of it on ink)
+        sure, on, off, likely = COURSE_CERTAIN
+        printed = [o for o in options if o["reply"]["sure"] >= sure and o["ink"] >= on and o["score"] >= likely
+                   and abs(o["length"] - 1) <= 0.03]
+        if not printed or ink_before > off:
+            return None
+        new, certain = max(printed, key=lambda o: o["score"]), True
+        m = new["fit"]
     bends = len(new["points"]) - 2
     record = {"reader": vision_mod.READER, "sure": new["reply"]["sure"], "seen": new["reply"]["seen"], "bends": bends,
               "on_ink": round(new["ink"], 2), "on_ink_before": round(ink_before, 2), "length_vs_section": round(new["length"], 3),
               "ends_from": list(new["ends"]), "trace_before_pt": [[round(float(v), 1) for v in p] for p in got["points"]],
               "rmse_before_ft": round(had["rmse_ft"], 1), "rmse_ft": round(m["rmse_ft"], 1)}
     said = (f"its printed line followed on the map ({'straight' if not bends else f'{bends} bend(s)'}, {new['ink']:.2f} on ink, the line "
-            f"before {ink_before:.2f}) is nearer the ground: RMSE {had['rmse_ft']:.0f} ft to {m['rmse_ft']:.0f}, best "
+            f"before {ink_before:.2f}) is {'taken, though no nearer the ground' if certain else 'nearer the ground'}: RMSE {had['rmse_ft']:.0f} ft to {m['rmse_ft']:.0f}, best "
             f"{had['best_offset_m']:+.0f} m along to {m['best_offset_m']:+.0f}")
-    return {"points": new["points"], "said": said, "record": record}
+    return {"points": new["points"], "said": said, "record": record, "certain": certain}
 
 
 def _moved_sheet(c: httpx.Client, name: str, reads: list[tuple], face: dict, bounds: dict, epsg: int, datum_note: str,
@@ -3998,7 +4024,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             o = got["line"]
             again = {k: v for k, v in o["s"].items() if k not in _WORKING_KEYS}
             method = o["method"] if "+followed" in o["method"] else f"{o['method']}+followed"
-            again |= {"_given": (plate, new["points"], method, o["evidence"], got["face"]), "_moved": True,
+            again |= {"_given": (plate, new["points"], method, o["evidence"], got["face"]), "_moved": "printed" if new["certain"] else True,
                       "line_followed": new["record"]}
             queue.append((o["pl"], again, frozenset()))
         return bool(queue)
@@ -4744,7 +4770,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         # surface put where it is can't be passed by them either.
         allow = allowed(metrics, lim_scale, sure_line=bool(placed) or not (weak or edge),
                         level=_but_for_a_constant(t, sec_ft, dem_ft, length_m, metrics)) \
-            if (face.get("ground_fit") or {}).get("sections") != [letter] and not unlike else None
+            if (face.get("ground_fit") or {}).get("sections") != [letter] and not unlike and \
+            (placed or not _on_graticule(lon_src, lat_src, lim_scale)) else None
         if allow:
             log(f"  {letter}: passes all the same: {allow['note']}")
             metrics, status = metrics | {"allowed": allow}, "qa_pass"
@@ -4755,8 +4782,9 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         metrics["limits_scale"] = lim_scale
         later = later_of(s)
         had = kept_readings.get((pl.sha, letter))
-        if same_place and had and (had[1] not in grades or grades.index(status) >= grades.index(had[1])):
-            del kept_readings[(pl.sha, letter)]     # its sheet has been moved: where it lies now stands, if its grade is no lower
+        if same_place and had and (same_place == "printed" or had[1] not in grades or grades.index(status) >= grades.index(had[1])):
+            # its sheet has been moved, or its line followed: where it lies now stands, if its grade is no lower or the line is certain
+            del kept_readings[(pl.sha, letter)]
         if not keeps(pl, letter, status, metrics["rmse_ft"]):
             settled(pl, s, status, later)
             continue
@@ -4780,7 +4808,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             "ground": ground_of(c, lon, lat),
             "datum": {"epsg": epsg, "note": datum_note, "transform": xform}, "ax": ax, "slant_ft": slant_ft, "lift": lift,
             "ends_lonlat": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
-            "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft, "same_place": same_place}
+            "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft, "same_place": bool(same_place)}
         if line_found and status in ("qa_pass", "qa_review"):
             lines_taken.append((id(line_found[0]), letter, line_found[1], pl.sha, pl.name))
             if id(line_found[0]) in tried:
