@@ -872,10 +872,11 @@ and in records made before 2026-12-23. `DataSources` says which (DAS3).
 
   None of them is for a section whose line lies along a parallel or meridian of
   the kind maps rule, which may be that and not its own, nor for one on a
-  straight line hardly on ink where its drawing says that the line bends.
+  straight line hardly on ink where its drawing says that the line bends, or
+  a line that bends where no ink does.
 - `review`, whatever it measures: a section whose own surface alone placed its
   map (§10.1.1), or one whose drawing says that its line bends and that lies on a
-  straight one hardly on ink.
+  straight one hardly on ink, or ours bends where no ink does.
 - `review`: r ≥ 0.85, or relief under 0.25 in of map with RMSE in limits
   (and, since 2026-12-20, under the ground's relief along the line, with r
   not below 0); and |offset| ≤ 10 mm of map and short of the end of the ±800 m search (a

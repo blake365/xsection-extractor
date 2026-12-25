@@ -3584,3 +3584,21 @@ Blake asked whether the maps we have trouble placing are not already placed by t
 - **MapView has placed many**: 469 of the 755 maps checked have a sheet there, and 116 of the 338 sections are on such maps (62 on ones it has in full). Most mine plans are not there. It was down that day, and no way to get its placing was found.
 - **Two open sources work today**: USGS's historical topographic maps, scanned and placed, and BLM's grid of townships and sections, each tried with one request.
 - **Order**: the survey grid first (85 sections print townships or a tied corner), the topographic maps next (51 with only streams and contours, or nothing), MapView when it is up. 137 print latitude and longitude and need reading better.
+
+### 2026-12-25 (evening): the held sections put right, @MP passes; checks made small
+
+Blake: "ok lets do the fixes and i agree with the yes on all three fixes", of the 390 reviews that missed one limit. Later that day, of the runs this took: "I want to be more efficient with how we do this",
+and to dropping routine rechecks of every map: "i agree, go ahead".
+
+- **Built** (HELD_SECTIONS.md, "Since then"; SPEC.md §10.1.2, 10.1.3, 10.3): a section's printed line followed on its map by the vision model (`course.py`); maps moved to where their sections agree; surfaces rid of bumps and of the
+  drawing's end lines; drawings laid askew put level; limits at the plate's own scale; and the three rules, each pass by one saying so.
+- **Checked on @N maps**: pass @A0 to @A1, review @B0 to @B1, fail @C0 to @C1, no line @D0 to @D1. The whole collection: **@MP pass, @MR review, @MF fail, @MN no line** (833, 870, 460 and 633 before).
+  Of the 390, @P pass.
+- **What dropped, each looked at**: @DROPS
+- **Found by the way: @OFF passes that were not on their printed line.** 1,107 of 1,150 passes lie mostly on ink; the rest were looked at on strips of their maps. Most are within a millimeter or two of a faint line, or a folio's map
+  cut along it. @OFFMORE
+- **A mistake of the first run**: a surface smoothed for a line that was then turned down stayed smoothed for the next one, on 30 maps. They were run again; PP 416 F and O came back.
+- **Checks are small now** (CLAUDE.md): `tools/rejudge.py` puts the rules to every saved record in half a minute; `tools/recheck.py` takes the maps that used a function (`--touched`), whose logs show a phrase (`--showing`), and a few at
+  random, and runs more at once by the memory they really use. Each record says which code checked it (`software`), so a release may be made of records of several.
+- **Maps not run with this code: @LEFT**, of which 234 could gain by it. In batches of about 30, when it suits.
+- **Not built**: keeping the results of line searches between runs. It would only speed up running the same map twice, which is what we now avoid.

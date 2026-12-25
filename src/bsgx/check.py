@@ -4761,11 +4761,15 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             log(f"  {letter}: it fits, but {metrics['held']}: review")
             status = "qa_review"
         # Drawn with bends, and laid on a straight line that is hardly on ink: that is not its printed line
-        # (Bulletin 1027-N's B: r 0.915 along the way between two letters; its line turns off to a third).
-        unlike = not placed and len(tpts) == 2 and bool(s.get("bends") or s.get("bends_tried")) and not s.get("line_followed") and \
-            course.fitted(tpl.page, tpts, shift_in=0.03)[1] < COURSE_PASS_INK
+        # (Bulletin 1027-N's B: r 0.915 along the way between two letters; its line turns off to a third). Nor is
+        # one that bends where no ink does (Bulletin 803's H, r 0.98 along a zigzag beside its own straight line).
+        on_ink = None if placed else round(float(course.fitted(tpl.page, tpts, shift_in=0.03)[1]), 2)
+        unlike = on_ink is not None and on_ink < COURSE_PASS_INK and not s.get("line_followed") and \
+            (len(tpts) > 2 or bool(s.get("bends") or s.get("bends_tried")))
+        metrics["line_on_ink"] = on_ink
         if unlike and status == "qa_pass":
-            metrics["held"] = "its drawing says that its line bends, and the straight one it is laid on is hardly on ink"
+            metrics["held"] = "the line it is laid on bends where the map's ink doesn't" if len(tpts) > 2 else \
+                "its drawing says that its line bends, and the straight one it is laid on is hardly on ink"
             log(f"  {letter}: it fits, but {metrics['held']}: review")
             status = "qa_review"
         strict = status
