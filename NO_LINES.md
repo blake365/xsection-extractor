@@ -312,7 +312,7 @@ Steps 1, 3 and 4 and most of 2 were built on 2026-12-23 (PLAN.md has what each c
 1. Take the turn out of turned pages (22 sections, and seven of I-2670's fails). **Built.**
 2. The label fit: which labels it takes, and how far off it lets them be (102 sections
    on 40 plates; the detail maps with townships after). **Built** for latitude and longitude
-   (`coords.py`); townships are not.
+   (`coords.py`); townships are not. `MAP_PLACING.md` is the plan for them.
 3. A drawing's scale from its letters on the map where the two differ (92). **Built** where three
    or more drawings of a sheet agree, or one comes out unexaggerated (`check._letter_scales`).
 4. A section's line only on the map that has its letters, or that its caption or its
