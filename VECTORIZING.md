@@ -725,3 +725,29 @@ Scripts and pictures: `~/bsg-cross/notes/bodies-2026-12-24/` (Blake's machine).
 
 In the collection 1,511 records are traced and 227 vector sections named; 87% of the traced area takes its name from a printed symbol, 4% from words, 2% from its look or place, and 6% has none. The questions' wording and the pictures are part of the cache's keys: a change to either asks every section again.
 Still seen wrong: a large area under a thin bed named for the unit over it (OF-81-1213 A), a mass named for the wrong one of two units with one pattern (Bulletin 723 A, held by its color), the paper under a strip where less than 0.1 in of it shows (Folio 111 S5).
+
+### Which model and effort trace best for the money (2026-12-25)
+
+Blake: "benchmark the tracing step with different models and thinking levels to see what is most efficient". The pipeline's own questions, 235 pictures, asked once of eight settings through `claude -p`: 100 pictures of the 33 traced sections of the naming
+test, their answers then put through the real check, and 135 of the ten benchmark cases above. The current tracing (Sonnet 5.6, high) is the baseline; it was asked again too, and comes back 96% the same.
+
+| | right unit | wrong unit | passes of 33 | recovered | contact F1 | tokens written | seconds | $ per 1,000 pictures |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| current tracing | 88.5% | 6.0% | 29 | | | | | |
+| Haiku 5.5 low | 70.3% | 17.1% | 27 | 0.67 | 0.52 | 5,006 | 24 | 3 |
+| Haiku 5.5 medium | 75.7% | 15.3% | 26 | 0.69 | 0.53 | 8,490 | 40 | 5 |
+| Haiku 5.5 high | 75.8% | 12.3% | 25 | 0.76 | 0.60 | 19,791 | 89 | 11 |
+| Sonnet 5.6 low | 88.1% | 5.9% | 27 | 0.92 | 0.89 | 2,738 | 19 | 38 |
+| Sonnet 5.6 medium | 88.7% | 6.1% | 29 | 0.92 | 0.89 | 3,452 | 24 | 45 |
+| Sonnet 5.6 high, again | 88.6% | 5.6% | 29 | 0.93 | 0.89 | 5,647 | 39 | 67 |
+| Opus 5.6 low | 89.2% | 5.0% | 29 | 0.93 | 0.93 | 2,353 | 20 | 68 |
+| Opus 5.6 medium | 89.5% | 4.3% | 28 | 0.93 | 0.93 | 2,494 | 21 | 71 |
+
+Shape scores are the mean of the three kinds of drawing. Dollars are at the API's list prices of that day ($ a million tokens in and out: Haiku 0.10 and 0.50, Sonnet 2 and 10, Opus 4 and 20), with about 14,000 tokens of input a call, nearly all of it Claude Code's own and read from its cache.
+
+- **Sonnet at medium does what high does for a third less**: names +0.1 points (95% interval -0.5 to +0.8), the same passes, contacts 0.01 lower at most.
+- **Opus at low costs what Sonnet at high does, in half the time, and draws better contacts**: F1 +0.04 (+0.02 to +0.07), better on 9 of 10 sections. Its names are not measurably better (+0.6, -0.7 to +1.7).
+- **Haiku is a tenth of the price and not usable here**: 13 to 18 points fewer right, and the grade does not catch it. 12 of the 25 sections it passes at high have a wrong name on over a tenth of their area (4 of Sonnet's 29).
+- More thinking buys Haiku shapes, Sonnet little, Opus nothing that shows.
+
+One answer a picture, on sections that lean to the difficult, with names judged by eye. Changing the effort changes the key of every kept answer, so a switch should keep the 1,511 sections already traced and ask only new ones at the new setting.

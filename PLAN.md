@@ -3554,3 +3554,11 @@ Blake: "i want to stay with sonnet so this is fine", then, with the whole collec
   its largest cuts, and tightened. Given the publishers' true shapes, 26 sections, it cuts under 0.1% of them.
 - **Left as they are**: 29 fails keep bodies traced before fails were left out; the next full check reads them the old way. No status hangs on it.
 - **Next**: folio strips missed for two known causes, NaN legend colors, a search of passes and reviews for a place that fits better, then a full recheck and 0.4.0.
+
+### 2026-12-25 (later): eight models and efforts tried at tracing; Sonnet at medium matches high for a third less
+
+Blake asked which is most efficient, with the current tracing as the measure. No code and no record changed. `VECTORIZING.md`, "Which model and effort trace best for the money", has the table.
+
+- **Sonnet 5.6 at medium** gives the same names and the same 29 passes of 33 as high, at $45 a thousand pictures against $67. **Opus 5.6 at low** costs what Sonnet at high does and draws better contacts (F1 0.93 against 0.89). **Haiku 5.5** is a tenth of the
+  price and wrong too often, and its wrong names pass the grade.
+- **Proposed**: new sections traced at Sonnet medium, those already traced kept as they are. For Blake to decide.
