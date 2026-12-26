@@ -1908,3 +1908,5 @@
 - **A slant has a pivot.** Heights read from the right-hand scale are right at the right end; a tilt counted from the left puts them wrong at both. It hid because each case was judged against no tilt, and simply was not taken.
 - **Leaving out what is misread can flatter a fit.** What is left out can no longer be wrong. The first version of the rule for ends passed all the numbers and had cut away a real hill: look at what was cut, not only at the fit.
 - **One number printed at the other end is a measurement**, if the ground's error falls by much with it and it was not chosen for that.
+- **Two numbers off by the same factor are one mistake.** A drawing 4.4 times its line and 4.4 times exaggerated is a drawing at another scale. Compare what is wrong before looking for two causes.
+- **`sample_ft` is not safe across threads** (rasterio): a script with a thread pool died with no message at all. Use processes.

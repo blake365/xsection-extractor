@@ -732,7 +732,12 @@ where the land surfaces of the sections drawn along its lines fit 3DEP
 together (§10.1.1), `+map moved by elevation` when that map was moved a
 little by them (§10.1.2), `+printed line followed by a vision model` when
 the line, found by the method named first, was then followed from letter to
-letter as it is printed (§10.1.3), and `+letters read again closer` when the
+letter as it is printed (§10.1.3), `+carried on to the drawing's length by
+elevation` when the drawing is over 1.08 times as long as the line found and the
+line, carried straight on past one of its ends (often past the map's edge, where
+the next map has the rest), fits 3DEP clearly better at the drawing's own length,
+`+past the map edge as read` when the line between its two letters was not cut at
+what was taken for the map's edge, for the same reason, and `+letters read again closer` when the
 end letters were found only when the map was read a second time at higher
 resolution, asked for the section letters by name. That is done where the drawing fits there
 no worse than stretched over the whole line, and the fit reaches the review

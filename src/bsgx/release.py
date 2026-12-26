@@ -144,6 +144,10 @@ def georeference_method(method: str) -> str:
         out += "+map placed by elevation"
     if "map_moved_by_dem" in parts:
         out += "+map moved by elevation"
+    if "uncut" in parts:
+        out += "+past the map edge as read"
+    if "lengthened" in parts:
+        out += "+carried on to the drawing's length by elevation"
     if "followed" in parts:
         out += "+printed line followed by a vision model"
     return out

@@ -190,6 +190,8 @@ def _ink(page, pts, pad_in=0.6, dpi=150):
 
     P = np.asarray(pts, float)
     clip = pymupdf.Rect(*P.min(0) - pad_in * IN, *P.max(0) + pad_in * IN) & page.rect
+    if clip.is_empty or min(clip.width, clip.height) * dpi / IN < 4:     # off the sheet, where a line carried on past it goes
+        return np.zeros((1, 1), dtype=bool), np.array([clip.x0, clip.y0]), dpi / IN
     img = render(page, dpi, clip=clip)
     thin, _ = thin_linework(img, dpi, thick=False)
     heavy, _ = linework(img, thick=False)

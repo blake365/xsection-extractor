@@ -201,3 +201,16 @@ Blake, on the three questions: "lets pass these", "give it a new label", "run th
   line in the review page takes the label off with it; a verdict alone does not.
 - **The eight slow maps** (10 minutes): no section changed its status. With their ink measured, I-514-A A and G pass by the new rule.
 - Tried in a release of two maps: labels, notes and the source are as they should be.
+
+### 2026-12-26 (later still): lines shorter than their drawings
+
+Blake: "go for it on short lines". **1,308 pass, 523 review, 392 fail, 608 no line** (1,301, 521, 401, 608 before).
+
+- **94 sections that don't pass have a drawing 1.08 times as long as their line or more.** They are of four kinds: some 30 cut at a box taken for the map's edge that is not it (the letters are the right distance apart, the map is wrong); some ten whose printed line goes on past where ours stopped; a dozen drawn at a scale of their own; and
+  some 40 with a wrong letter at one end or a map in the wrong place.
+- **A line is carried on to its drawing's length** (`check._lengthened`, SPEC.md §10.1) where the ground bears it out: two ways, on past either end, and no others; or, where it was cut and its letters are the drawing's length apart, uncut. A line on a map laid by the land grid is no longer cut at that grid's box.
+  Nine fails are mended: PP 1471 A, 19652 B, MF-2857 A (error 68 ft, now 11) and 20880 A pass; 112843 A, 13521 D (r 0.40, now 0.99), 20893 A, 22689 C and 2857 B are in review. Each was looked at on its map. Several run on past the edge, where the next quadrangle has the rest.
+- **A section drawn at its own scale is recorded so.** Where a drawing is as many times too long as it reads too much exaggerated, and by its own length is so a round number of times, its scale is that one: PP 478's six at 1:5,460 or so are drawn true, not exaggerated 4.4 times; PP 495-C G, H and N true, not 2.6 and 5.3; 4493 D 20.7 times, not 104 (its sheet's
+  others: 20.5 to 20.8); 42918 B 9.9, not 16. Only the number was wrong, not the place. Some of these are in 0.4.0 (`DATA_QUALITY.md`). PP 478 B and D pass now, and PP 495-C N by the rule for flat ground.
+- **Tried and taken out**: undoing a page's re-laying where the box it was fitted to is not the map (four maps). The page size is wrong, but the drawings are read worse at the right one and nothing placed the maps.
+- 40 maps checked in a copy, 10 at random; nothing went down. The first run took 30 minutes and the last 15.

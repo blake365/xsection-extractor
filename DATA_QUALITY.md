@@ -124,6 +124,8 @@ before records said so. The rules of the grades are the same for all: they were 
 - **`FillRGB` of thin dark beds is often a neighbor's** (found 2026-12-25): on traced drawings the dark dots of a printed tint are left out as ink, and in a narrow bed little else is
   left. By eye it is a different color on 7% of traced polygons, 2% of their area (220 sections measured against their images). `AreaFillRGB` and the QGIS colors are not affected.
 - On scans the land surface can sit a line's width above the rock's top.
+- **Eleven sections of 0.4.0 give the wrong vertical exaggeration**, being drawn at a scale of their own: PP 478 A.p4, B.p5, C.p4, D.p4, E and F say 4.3 to 4.5 and are drawn true, PP 495-C G and H say 2.6 and N 5.3 and are drawn true, PP 486-H D says 104 and is 20.7, OF-73-148 B says 16.2 and is 9.9. Their places and
+  heights are not touched by it. Mended in the records (2026-12-26), not in that release.
 - Polygons can reach a few meters past the line's ends. Vertical sheets in the 3-D layers show as lines in a flat map view.
 - A map printed without color opens without color in QGIS too.
 

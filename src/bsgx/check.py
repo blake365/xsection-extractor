@@ -664,6 +664,10 @@ def _text_scale_hint(words: list) -> float | None:
     return float(np.median(hs)) / 5.8 if len(hs) >= 50 else None
 
 
+OWN_SCALE_VE = 0.04
+ROUND_VE = (1, 2, 3, 4, 5, 10, 20)      # how many times exaggerated sections are drawn
+
+
 def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = None,
                 scale: int | None = None, log=print) -> list[Plate]:
     """Every plate of a map, with words; scans re-laid at real size when shrunk.
@@ -2102,6 +2106,62 @@ def _course_asked(page: pymupdf.Page, letter: str, got: dict, marks: list) -> tu
         first, last = last, first
     want = LineString(got["points"]).length * got["ratio"]
     return ends, course.asked(page, ends[0], ends[1], first, last, marks, want / math.dist(*ends))
+
+
+LONGER_LEAST = 1.08         # a drawing this many times its line's length or more has a line that is too short,
+LONGER_NEARER = 0.7         # ... and one of its own length is taken for it where it leaves this much of the error, or less,
+LONGER_R = 0.9              # ... and the ground has the drawing's shape along it,
+UNCUT_R = 0.85              # ... or this much of it where that line is the one between its own two letters
+
+
+def _lengthened(c: httpx.Client, got: dict, bounds: dict, n_samples: int) -> dict | None:
+    """A line as long as its drawing in place of one that is too short:
+    {"points", "how", "said"}, or None.
+
+    Three are tried and no more, and the ground must bear one out: the line
+    between its letters as found, where it was cut at what was taken for the
+    map's edge and its whole length is the drawing's; and the line carried
+    straight on past one end or the other. A section goes on past its map's
+    edge where the next map has the rest of its line (13521's D, 1.47 times
+    its line: r 0.40, and 0.98 to its own length), and past a letter
+    that stands at a bend or was another's (PP 1471's A). Of 94 such sections
+    on 2026-12-26 some ten fit so; most of the rest lie on maps placed wrong."""
+    if got["ratio"] < LONGER_LEAST:
+        return None
+    face, had, t = got["face"], got["metrics"], np.linspace(0.0, 1.0, n_samples)
+    to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
+    used, found = np.asarray(got["points"], float), np.asarray(got["line"]["points"], float)
+    want, whole = LineString(used).length * got["ratio"], LineString(found).length
+    line, options = used, []
+    if whole > 1.02 * LineString(used).length:      # it was cut (or part of it taken)
+        # (the way the line in use runs)
+        line = found if np.hypot(*(found[0] - used[0])) + np.hypot(*(found[-1] - used[-1])) <= \
+            np.hypot(*(found[0] - used[-1])) + np.hypot(*(found[-1] - used[0])) else found[::-1]
+        if abs(whole / want - 1) <= 0.05:
+            options.append(("uncut", line))
+    more = want - whole
+    if more >= (LONGER_LEAST - 1) * whole:
+        def on(a, b):
+            return b + (b - a) / np.hypot(*(b - a)) * more
+        options += [("lengthened", np.vstack([on(line[1], line[0]), line])), ("lengthened", np.vstack([line, on(line[-2], line[-1])]))]
+    best, grades = None, ("qa_fail", "qa_review", "qa_pass")
+    for how, pts in options:
+        cum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
+        lon, lat, _ = to_nad83(*to_ll(np.interp(t * cum[-1], cum, pts[:, 0]), np.interp(t * cum[-1], cum, pts[:, 1])), got["epsg"])
+        m = compare(t, got["feet"], sample_ft(c, lon, lat), float(_cumdist_m(lon, lat)[-1]))
+        m["vertical_exaggeration"] = had.get("vertical_exaggeration")
+        if m["corr_at_best_offset"] >= (UNCUT_R if how == "uncut" else LONGER_R) and m["rmse_ft"] <= LONGER_NEARER * had["rmse_ft"] and \
+                grades.index(verdict(m, got["scale"])) >= max(1, grades.index(got["strict"])) and \
+                (best is None or m["rmse_ft"] < best[2]["rmse_ft"]):
+            best = how, pts, m
+    if not best:
+        return None
+    how, pts, m = best
+    return {"points": pts.tolist(), "how": how,
+            "said": f"its drawing is {got['ratio']:.2f} times its line's length; " +
+                    ("not cut at the map's edge" if how == "uncut" else "carried straight on to its drawing's length") +
+                    f" the line is nearer the ground: r {had['corr_at_best_offset']:.3f} to {m['corr_at_best_offset']:.3f}, RMSE "
+                    f"{had['rmse_ft']:.0f} ft to {m['rmse_ft']:.0f}, best {had['best_offset_m']:+.0f} m along to {m['best_offset_m']:+.0f}"}
 
 
 def _course(c: httpx.Client, page: pymupdf.Page, got: dict, ends: list, replies: list[dict], bounds: dict, n_samples: int) -> dict | None:
@@ -4208,6 +4268,28 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             queue.append((o["pl"], again, frozenset()))
         return bool(queue)
 
+    lengthened_on: set[tuple] = set()       # (sheet, letter, id(face)) whose line has been tried at its drawing's length
+
+    def longer() -> bool:
+        """The sections that don't pass and whose drawings are longer than their
+        lines, back in the queue where a line of their own length fits (`_lengthened`)."""
+        if placed_map:
+            return False
+        for tid, t in tried.items():
+            for key, got in list(t.get("reads", {}).items()):
+                if kept_on.get(key) != tid or (*key, id(got["face"])) in lengthened_on or got["strict"] == "qa_pass":
+                    continue
+                lengthened_on.add((*key, id(got["face"])))
+                new = _lengthened(c, got, bounds, n_samples)
+                if not new:
+                    continue
+                log(f"  {key[1]}: {new['said']}")
+                o = got["line"]
+                again = {k: v for k, v in o["s"].items() if k not in _WORKING_KEYS}
+                again |= {"_given": (t["plate"], new["points"], f"{o['method']}+{new['how']}", o["evidence"], got["face"]), "_moved": True}
+                queue.append((o["pl"], again, frozenset()))
+        return bool(queue)
+
     unplaced_ones: dict[tuple, tuple] = {}      # (sheet, letter) -> (plate, the section): those not a pass or a review
 
     def still_open(pl, s: dict) -> None:
@@ -4219,7 +4301,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         epsg, note = detect_datum(" ".join(w[4] for w in tpl.words))
         return (epsg, note) if epsg else (4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)")
 
-    while queue or followed() or by_ground() or on_other_plates() or moved_together():
+    while queue or longer() or followed() or by_ground() or on_other_plates() or moved_together():
         pl, s, barred = queue.pop(0)
         letter = _resolve_letter(s, plates, taken)
         if not letter:
@@ -4591,7 +4673,9 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             line = LineString(tpts)
             clipped = line.intersection(quad.buffer(0.5))
             # (a face fitted to labels is a box of latitude and longitude, not the map's edge)
-            if face.get("method") != "graticule_fit" and not clipped.is_empty and \
+            # (nor is one laid by the land grid, whose box is its townships'; nor does a line the ground lengthened stop there)
+            if face.get("method") != "graticule_fit" and not face.get("land_fit") and \
+                    not {"lengthened", "uncut"} & set(tmethod.split("+")) and not clipped.is_empty and \
                     clipped.geom_type == "LineString" and clipped.length < line.length - 1:
                 tpts = [list(xy) for xy in clipped.coords]
                 tmethod = f"{tmethod}+clipped"
@@ -4770,6 +4854,20 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 try_elsewhere(pl, s, tpl, tmethod, tscore, barred)
                 yield from untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
                 continue
+        # Drawn at a scale of its own, that nothing read says: its drawing is as many times longer than its line (or
+        # shorter) as it reads too much exaggerated, and by its own length it is so a round number of times. PP 478's six,
+        # 4.4 times their lines and 4.4 times exaggerated, r 0.99, are drawn true.
+        own_ve = metrics["vertical_exaggeration"] / ratio
+        if not placed and not s.get("printed_scale") and abs(ratio - 1) > OTHER_SCALE_LENGTH and status != "qa_fail" and \
+                tmethod.split("+")[0] in PROVEN_BY and \
+                (_between_letters(tmethod, tscore) or metrics["corr_at_best_offset"] >= 0.95) and \
+                min(abs(own_ve / n - 1) for n in ROUND_VE) <= OWN_SCALE_VE < \
+                min(abs(metrics["vertical_exaggeration"] / n - 1) for n in ROUND_VE):
+            log(f"  {letter}: its drawing is {ratio:.2f} times its line's length and reads {metrics['vertical_exaggeration']:.2f} times "
+                f"exaggerated: drawn at 1:{sec_scale / ratio:,.0f}, {own_ve:.2f} times")
+            sec_scale, ratio = round(sec_scale / ratio), 1.0
+            metrics["vertical_exaggeration"] = own_ve
+            status = verdict(metrics, lim_scale)
         # Its scale in meters, read in feet. The unit is set sideways along
         # the axis (OF-84-494's "Meters"), beside the top value on one of two
         # scales side by side ("3000 m", OF-79-1656), elsewhere on the sheet,
