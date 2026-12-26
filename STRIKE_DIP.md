@@ -179,6 +179,27 @@ It was set up on the build half, where three ways with faults and two grids all 
 **So the modeling is not ready for a repository of its own.** What would most likely move it, in order: the other printed sections of the same map, for thicknesses and fault dips (a new section between two printed ones is the case that
 matters most, and was not tried); faults with their dips; contacts' own dips from their course over the ground. A legend is also read out of order on some maps (86238 has Jurassic below Permian): units are sorted by period first here.
 
+### With the map's other printed sections: the deciding test
+
+2026-12-26. The last idea, and by what was agreed beforehand the one that decides: hide a section, and give the model the others of its map. 38 of the 48 sections have others (19 maps, mostly 1 to 5 km off, some 30).
+Set up on the build half (16 sections), run once on the maps held out (22 sections, 10 maps). Scripts: `~/bsg-cross/notes/other-sections-2026-12-26/`. "Earlier" is the model of step 2, which sees no other section.
+
+| Held out | Straight down | **Earlier** | Nearest section copied over | What lies under the same surface unit, in the nearest other section | LoopStructural in 3D, with the others in it |
+|---|---|---|---|---|---|
+| 150 to 300 m | 0.46 | **0.56** | 0.36 | 0.46 | 0.36 |
+| 300 to 600 m | 0.30 | **0.46** | 0.31 | 0.41 | 0.23 |
+| 600 to 1,000 m | 0.21 | **0.38** | 0.32 | 0.38 | 0.17 |
+| 1,000 to 1,500 m | 0.17 | 0.22 | 0.25 | **0.29** | 0.18 |
+
+- **The other sections don't help.** The best way of using them, chosen on the build half (0.41 there against 0.34), is worse than the earlier model on the maps held out: 0.05 less at 300 to 600 m (90% interval 0.01 to 0.09 less). It was to be clearly better.
+- **The measure is not at fault.** Where two printed sections of one map cross (18 places on 11 maps), they show the same unit at the same depth 78% of the time at 300 to 600 m, 88% within 200 m along the line. That is about the most a prediction could get, and the best here gets 46%.
+- **Where the two ways agree they are right more often**: 65% held out, against 27 to 34% where they differ (53% against 21 to 38% on the build half). They agree on a third of the rock. The nearest thing found to knowing when a prediction holds, and not enough to publish by.
+- Thicknesses measured in the drawings are near those the text prints (200, 74 and 68 m against 198, 75 and 73) but do no better.
+- LoopStructural in three dimensions had no faults, and was set up in a day by someone new to it; a geologist who models with it would do better. What was tested is whether sections come out by themselves, for many maps. They don't.
+
+**So the modeling stops here** (three tests, each on maps held out: 0.47, no gain from a better tool, no gain from other sections). What would reopen it: faults with dips and throws read off the maps, wells, or a person interpreting
+section by section. The dips themselves are worth having, and the reader is good: that is what goes on.
+
 ## What is hard
 
 1. **Scans.** Vector plates are 109 of some 760 maps with sections; nearly all the rest are scans. On six looked at, one had symbols by the line, crossed by contours.

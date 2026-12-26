@@ -235,3 +235,8 @@ is made for it yet; if it goes on, a map's other printed sections come first. No
 
 Blake asked what prior art the model rests on (ideas, no code), and to compare with Loop. Given the same data, LoopStructural gives 26% of the rock 300 to 600 m down the right unit on the maps held out, my layer model 28%, the surface's unit
 straight down 35%. The better tool doesn't help: what is missing is in the data (`STRIKE_DIP.md`). Next, if it goes on: a map's other printed sections, and the whole map around the line in three dimensions.
+
+### 2026-12-26 (noon): the modeling of new sections stops; the dips go on
+
+The deciding test of `STRIKE_DIP.md`: a hidden section predicted with the help of its map's other printed sections. On the maps held out the best way of using them gives 41% of the rock 300 to 600 m down the right unit, the earlier model without
+them 46%. It was to be clearly better, so the modeling stops, and no repository is made for it. Printed sections that cross agree with each other on 78%, so there was room. What goes on is the dips as data: `SPEC.md` first.
