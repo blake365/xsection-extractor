@@ -4,7 +4,7 @@ What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went o
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 and the line below are from later that night.)
 
-**Where the collection stands**: 2,831 sections on 760 maps, 1,260 pass, 556 in review, 407 fail, 608 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands**: 2,831 sections on 760 maps, 1,261 pass, 556 in review, 407 fail, 607 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
 Release 0.4.0 holds 1,730 of them.
 
 ## Which to take first

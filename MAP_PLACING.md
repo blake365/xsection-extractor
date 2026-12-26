@@ -62,7 +62,7 @@ other states were not surveyed so.
 ## What to do, in order
 
 1. **Townships and sections: BUILT** (`landgrid.py`, `check._by_land_grid`, SPEC.md §10.1.4; score a
-   change with `tools/landgrid_benchmark.py --seen`). It has placed 17 maps, whose sections stand at 14 passes, 28
+   change with `tools/landgrid_benchmark.py --seen`). It has placed 18 maps, whose sections stand at 18 passes, 28
    reviews and 23 fails. What it does differs from the plan below in one thing: it
    does not look for crossings of ruled lines, but for each mile of BLM's lines beside where it should be.
    Not placed yet, of the maps this was for:

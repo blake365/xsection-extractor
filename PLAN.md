@@ -163,3 +163,12 @@ Blake: "lets go to placing by townships next. i'm not ready for more states". St
 - Some 50 of the sections meant for this are still without a place or fail; `MAP_PLACING.md` says why, map by map.
 - A trial release of three maps names the method and BLM as a source.
 
+### 2026-12-25 (later that night): the rest of the maps with townships
+
+Blake: "You can run all remaining affected maps". **1,261 pass, 556 review, 407 fail, 607 no line.**
+
+- **The entry above is wrong that all but two maps had been checked**: they were picked by the plate a section's line is on, and a section whose plate has no place has no line on record. Eight more maps have such a plate that prints townships. Those and the two slow ones were
+  checked: 4293, 4400, 4408, 4778, 9372, 19600, 20847, 21212, 24746, 24799.
+- **One more map is placed, Bulletin 955-C**, and its section G passes. A, B and F had been placed there by the heights of the ground alone; the townships put them 20 to 150 m from that, so the two ways bear each other out. Nothing else changed its status.
+- The other plates are plans of a few sections, and the land grid says it does not place them.
+
