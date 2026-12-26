@@ -149,3 +149,17 @@ Blake: "lets do the small and certain fixes firs[t]". Items 1, 4 and 5 of `OPEN_
 - **A dark bed whose core is all printed dots takes its color from the core** (`bodies.regions`). On 33 maps 1,157 polygons changed color and 11 their name (eight had none before, three lost theirs).
 - 66 maps were checked, in copies of the records, 12 of them at random, and each new pass was looked at. Six passes (PP 308 C and F, PP 495-D E, F and S, Folio 161 S1) came from the placing code of that day, which had not been run on their maps.
 - `sources/known_wrong.json` is down to five.
+
+### 2026-12-25 (night): maps placed by the townships and sections they print
+
+Blake: "lets go to placing by townships next. i'm not ready for more states". Step 1 of `MAP_PLACING.md`. **1,260 pass, 556 review, 407 fail, 608 no line** (1,250, 544, 406, 631 before).
+
+- **How** (`landgrid.py`, SPEC.md §10.1.4): a vision model reads the section numbers and the township and range labels; every number says where the plate may lie on BLM's survey grid, and the place most agree on is taken; then the page is fitted to the section lines on
+  its ink. Where a map prints no section numbers, its labels' mean place and the lines settle it. It says itself when it doesn't know.
+- **Tried on plates placed well already**, their own coordinates unused: 29 of 44 taken, all in the right sections, half within 0.9 mm of map, the furthest 3.0 at the middle of its lines. A second draw, most of it not seen before: 22 of 36, all right, the furthest 2.8.
+- **It is asked** of a plate whose words show townships and that has no face, or one that nothing printed bears out; it replaces a face over 5 mm away. 69 maps were checked in a copy, every one it could be asked of but two slow ones (19600, 4778). It placed 17.
+- **Eleven new passes**, each looked at on its map: WSP 1410 C, E, F and G, Bulletin 1142-F B and C, OF-74-98 A, OF-84-792 C, WSP 1468 C, WSP 1598 B, and Bulletin 1107-H B by the placing code of before. WSP 1468 B, on flat ground, went from a pass to a review: its map moved 13 mm, and C fits
+  there at r 0.97. Thirteen more came to review from a fail or no line.
+- Some 50 of the sections meant for this are still without a place or fail; `MAP_PLACING.md` says why, map by map.
+- A trial release of three maps names the method and BLM as a source.
+

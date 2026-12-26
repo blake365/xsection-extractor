@@ -4,15 +4,15 @@ What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went o
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 and the line below are from later that night.)
 
-**Where the collection stands**: 2,831 sections on 760 maps, 1,250 pass, 544 in review, 406 fail, 631 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands**: 2,831 sections on 760 maps, 1,260 pass, 556 in review, 407 fail, 608 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
 Release 0.4.0 holds 1,730 of them.
 
 ## Which to take first
 
 Not agreed with Blake beyond the first line.
 
-1. **California and Colorado** are the next states in the agreed order: 164 and 147 USGS maps with a listed plate still to add (`tools/state.py run CA --batches 3`).
-2. **Most to gain**: the 189 sections in the right place that only their geology holds (3), and the 295 whose geology is right and only their placement holds (2).
+1. **California and Colorado** are the next states in the agreed order, when Blake is ready for more states (not yet, 2026-12-25): 164 and 147 USGS maps with a listed plate still to add (`tools/state.py run CA --batches 3`).
+2. **Most to gain**: the 191 sections in the right place that only their geology holds (3), and the 305 whose geology is right and only their placement holds (2).
 3. **Most to find**: maps that can't be placed (6), and maps whose sections were never read (7).
 
 ## Waiting for a decision (Blake's)
@@ -29,20 +29,20 @@ Not agreed with Blake beyond the first line.
 1. **5 sections are known to lie in the wrong place** and are held out by `sources/known_wrong.json`, each on a wrong line: PP 292 C and F, PP 162 I, OF-81-658 A, GQ-1801 H. Take each off the list as it is mended.
    PP 490 and WSP 1358, which 0.4.0 held out too, are placed right now. PP 490 G fails on its new place (one letter misread) and H, C and I have no line; WSP 1358 E fails.
    Still released, and off by less: OF-56-38, PP 382-A B, PP 413 B, WSP 1878 C (`DATA_QUALITY.md`, 1).
-2. **295 reviews on 179 maps have good geology and are held by their placement**, 146 of them for one reason. Reasons, often two together: low relief (113), shape (103), a shift along the line (126), height (117).
+2. **305 reviews on 185 maps have good geology and are held by their placement**, 152 of them for one reason. Reasons, often two together: low relief (113), shape (103), a shift along the line (126), height (117).
    `HELD_SECTIONS.md` sorted 390 of these before the fixes of that day.
    - 126 maps outside the folios have not been checked with the new placing yet and could gain; the likelier ones are done (50 maps gave 13 passes).
    - Not done: three maps on another datum than taken (SIM-3528, I-2662, I-2608), wide sheets whose parallels bow, C-43's rounded bounds.
    - **1,334 of the 1,794 passes and reviews don't say how much of their line is on ink** (`qa.line_on_ink`): they are from before that rule, so it has not held any of them. The ink under each was measured apart
      from the records before 0.4.0, and the 21 worst maps were checked again. Five passes that do say are under half on ink: OF 67-170 A (0.36) and B (0.47), I-2552 D (0.48), WSP 1878 C (0.47) and 4987 B (0.48). Look at them on their maps.
-3. **189 reviews on 124 maps are in the right place and held by their geology alone.** 63 have 75% or more of their area named, and are held for something else: a body under too
+3. **191 reviews on 125 maps are in the right place and held by their geology alone.** 65 have 75% or more of their area named, and are held for something else: a body under too
    little of the line (18), polygons with two or more labels of other units (16), colors that are another unit's (11), one blank region (7). 44 are 60 to 75% named, 39 are 36 to 60%, 43 under that. `UNIT_NAMES.md` has the causes, sorted before the vision model traced the bodies: sort these again first.
 4. **Six maps' records still hold a NaN**, in the fit of a section that has none (a flat drawing; `qa.corr`, `window_lines`' `fit_r`): 4394, 5490, 8050, 24824, 26883, 85260. All are fails or have no line, and none is released, but it isn't
    valid JSON. (The legend colors that were no number are mended.)
 5. **`FillRGB` of dark beds is mended in part.** Where a bed's core is all printed dots, its color is now the core's own; 27 maps and six others have been checked so, the rest get it when they are next checked. Of 336 such beds measured, 168 came
    clearly nearer their legend's color, 78 further from it. Beds with a little quiet in them gain nothing by it and are as they were.
-6. **325 sections on 119 maps fail or have no line because their map isn't placed**, or is read at the wrong scale. By what the map prints: latitude and longitude 124, townships and section corners 85, a mine's grid 55,
-   streams and roads 38, nothing 13, the rest 10. `MAP_PLACING.md` is the plan (the federal survey grid first); nothing in it is built.
+6. **304 sections on 118 maps fail or have no line because their map isn't placed**, or is read at the wrong scale, or were counted so and fail now for another reason. By what the map prints: latitude and longitude 121, a mine's grid 55,
+   townships 51, streams and roads 38, a section corner 16, nothing 13, the rest 10. `MAP_PLACING.md` is the plan. Its first way, the federal survey grid, is built (`landgrid.py`) and says what it left; old topographic maps are next.
 7. **Sections that were never read**, which leave no record and are in no count: 45 maps with a sheet have no record and are not set aside. `NO_LINES.md`, "Sections that were never read", names them all, and why for most.
    Sections printed sideways beside the map (23 on seven maps) are the largest kind understood. Eleven folio strips are still missed (Folios 65, 142, 149, 219, 227).
 8. **Fails and sections with no line that are not in the sorted lists** (`sources/fails.json`, `sources/no_lines.json`): some 88 fails on 50 maps and 117 without a line on 37, from after 2026-12-22. Those of

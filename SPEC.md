@@ -318,7 +318,7 @@ only elsewhere whose age or the unit's isn't known.
 | DAS1 | this report (the release, with this spec's version) |
 | DAS2 | the source map (authors, year, title, publisher, series; NGMDB link) |
 | DAS3 | USGS 3D Elevation Program, as used for QA: the elevation files and the date of each, or the service, in `Notes` |
-| further | Macrostrat, Geolex, ICS, when links use them |
+| further | Macrostrat, Geolex, ICS, when links use them; the BLM National PLSS CadNSDI, when a section's map was placed by it (§10.1.4) |
 
 **Glossary.** GeMS table: `Term`, `Definition`, `DefinitionSourceID`,
 `Glossary_ID`. Every value used in a `Type`, confidence or `ParagraphStyle`
@@ -725,7 +725,9 @@ line found on the map and was laid at its own length along the part of it
 where it fits 3DEP best, at an end or between the ends (the section line in
 the release is then that part), and `+map placed by a reviewer` when the map
 the line was found on was georeferenced by a person's points (§10.5) and
-not by its neatline or labels, `+map placed by elevation` when it was laid
+not by its neatline or labels, `+map placed by townships and sections` when
+it was laid on BLM's land grid by the townships and sections it prints
+(§10.1.4), `+map placed by elevation` when it was laid
 where the land surfaces of the sections drawn along its lines fit 3DEP
 together (§10.1.1), `+map moved by elevation` when that map was moved a
 little by them (§10.1.2), `+printed line followed by a vision model` when
@@ -794,6 +796,26 @@ all speak for its ends, by no less); or where the model is sure of it, all of it
 lies on ink, and the line before lay on little: that line was not the printed one,
 whatever the ground says. So too in place of a line traced through bends and off
 its ink, for one with more of it on ink that the ground is not much further from.
+
+#### 10.1.4 Maps placed by townships and sections
+
+A map that prints no latitude and longitude to place it by, or whose edges
+were found where nothing printed bears them out, is placed by the federal
+land survey where it prints that: `T. 12 N.` and `R. 20 W.` in its margins,
+the sections' numbers, the section lines ruled across it. The Bureau of Land
+Management publishes where these lie (National PLSS CadNSDI, NAD83). The page
+is first laid where most of the section numbers a vision model read fall in
+sections of their numbers, the townships' labels in their townships, and the
+map in the catalog's bounds; where it prints no section numbers, where its
+labels stand at the middles of their townships. It is then fitted to the
+section lines found on its ink. A place is taken only where it stands clear of the next
+best, and enough miles of line lie on ink both ways. The record's `map_face.land_fit` says how many of each agree.
+
+Of 44 plates that are placed well by other means and were placed so without
+them (2026-12-25), 29 were taken, all in the right sections: half within
+0.9 mm of map at the middle of their lines, the furthest 3.0. The printed grid is the base map's, and may
+itself be off the survey's by some meters. 3DEP has no part in it, so a pass on
+such a map is worth what any other is.
 
 ### 10.2 Unit assignment and legend reading
 

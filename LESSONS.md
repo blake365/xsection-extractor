@@ -1899,3 +1899,6 @@
   standard parallel: the ranges jump there.
 - **A sheet's index map repeats its map's labels.** A meridian's label that stands an inch past the map's end is the index's.
 - **A line that passes on a map in the wrong place is a wrong line.** PP 490 G and H had passed so, by windows slid to where the ground fits.
+- **Many weak readings that must agree beat a few good ones.** OCR read 2 to 10 of a map's section numbers among hundreds of dips and could not say which mile the map was at; a vision model read 40 to 700, nine in ten of them right, and it was settled.
+- **A grid that repeats needs something that doesn't.** Section lines fit a mile off as well as in place. What says which mile is the numbers, or where the townships' labels stand on average.
+- **Test a way of placing on maps that are placed already, their own evidence struck out.** It showed three faults in an hour that no candidate map would have: names of townships in the explanation, rock samples called R 13, a grid fetched too small.

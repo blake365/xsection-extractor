@@ -43,7 +43,7 @@ from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, no_strip
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
 from .folio import beside, is_structure_sheet, own_quadrangle  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
-from . import linefind  # noqa: E402
+from . import landgrid, linefind  # noqa: E402
 from . import bodies, caches, classify, coords, course, geology, mapmatch, namecheck, placed, review, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
@@ -255,12 +255,18 @@ def allowed(m: dict, scale: int = 24_000, sure_line: bool = True, level: dict | 
     return best
 
 
+def own_scale(face: dict | None) -> int | None:
+    """The scale a plate's face says it is at, where what placed it showed one."""
+    f = face or {}
+    return (f.get("graticule_fit") or f.get("ground_fit") or f.get("land_fit") or {}).get("scale")
+
+
 def limits_scale(face: dict | None, map_scale: int) -> int:
     """The scale a section's limits are counted at, in mm of map: its line's
     plate's own, where that is not the map's. A publication's plates are at
     several (PP 107's plate 4 is 1:9,600, its map 1:62,500 in the catalog), and
     59 sections had limits several times too wide or too narrow (2026-12-25)."""
-    own = ((face or {}).get("graticule_fit") or (face or {}).get("ground_fit") or {}).get("scale")
+    own = own_scale(face)
     return int(own) if own and abs(own / map_scale - 1) > OTHER_SCALE_LENGTH else map_scale
 
 
@@ -1243,6 +1249,63 @@ def _by_coordinates(pl: Plate, face: dict | None, line: list, bounds: dict, scal
     ll = put["corners_lonlat"]
     box = {"west": ll["tl"][0], "east": ll["tr"][0], "north": ll["tl"][1], "south": ll["bl"][1]}
     return _with_size_check(put, box, int(fit["scale"]))
+
+
+LAND_SCALES = [v for v in coords.GUESSED_SCALES if 4_800 <= v <= 250_000]
+
+
+def _by_land_grid(c: httpx.Client, pl: Plate, face: dict | None, line: list, bounds: dict, scale: int, log) -> dict | None:
+    """A plate's face judged by the townships and sections printed on it
+    (`landgrid.py`): the place they give, where they place it and it had none
+    or one with nothing printed to bear it out, and the two are apart. Asked
+    only of a plate whose words show townships, and whose face is the edge of
+    its content or of the wrong size with no latitude and longitude read on
+    its side."""
+    if pl.rotation or not landgrid.shows_townships(pl.words):
+        return face
+    if face:
+        borne = min(coords.support(face, coords.readings(pl.words, bounds), bounds, scale))
+        size = (face.get("size_check") or {}).get("max_size_error")
+        if borne >= 1 or face.get("method") in ("graticule_fit", "reviewer_placement") or face.get("graticule") or face.get("graticule_points") or (
+                face.get("method") != "content_edges" and size is not None and size <= POOR_FACE_SIZE_ERROR):
+            return face
+    from .vtrace import land_words
+    f = 1.0 / pl.scale
+    seen = [(x * f, y * f, what, text) for x, y, what, text in land_words(pl.orig_page or pl.page)]
+    m_per_pt = scale * 0.0254 / IN
+    try:
+        grid = landgrid.Grid(c, bounds, (pl.page.rect.width * m_per_pt, pl.page.rect.height * m_per_pt))
+    except (httpx.HTTPError, RuntimeError) as e:
+        log(f"  {pl.name}: BLM's land grid could not be had ({type(e).__name__}); not placed by it")
+        return face
+    known = [float(scale)] + [float(v) for v in printed_scales(pl) if 4_800 <= v <= 500_000 and v != scale]
+    got = None
+    for scales in (known, [float(v) for v in LAND_SCALES if v not in known]):
+        got = landgrid.fit(pl.page, pl.words, grid, scales, seen, bounds)
+        if got and landgrid.trusted(got):
+            break
+    if not got or not landgrid.trusted(got):
+        if got:
+            log(f"  {pl.name}: the land grid does not place it ({got['numbers']} section numbers, {got['labels']} township labels "
+                f"and {got['lines']} miles of line agree)")
+        return face
+    if abs(got["scale"] / scale - 1) < 0.03:
+        got["scale"] = scale        # 1:125,000 for a map at 1:126,720: the page is fitted, and that is its shrinkage
+    put = landgrid.as_face(got, pl.page, grid, pl.words, seen)
+    if got["scale"] == scale:
+        del put["land_fit"]["scale"]        # (said only of a plate at another than the map's: `own_scale`)
+    what = f"{put['source']} (RMS {got['rms_mm']} mm" + ("" if got["scale"] == scale else f", the plate at 1:{int(got['scale']):,}") + ")"
+    if face:
+        pts = np.array(line, float)
+        a = to_nad83(*PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))(pts[:, 0], pts[:, 1]), 4267)
+        b = PageToLonLat(put["corners_pt"], bounds, put["corners_lonlat"])(pts[:, 0], pts[:, 1])
+        apart = max(GEOD_NAD83.inv(*q)[2] for q in zip(a[0], a[1], b[0], b[1])) / scale * 1000
+        if apart <= coords.APART_MM:
+            return face
+        log(f"  {pl.name}: the townships printed put it {apart:.0f} mm from its map face ({face['method']}); placed by {what}")
+    else:
+        log(f"  {pl.name}: placed by {what}")
+    return put
 
 
 def _with_size_check(face: dict, bounds: dict, scale: int) -> dict:
@@ -3982,8 +4045,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 for t in tried.values():
                     if not t["good"] or not t["face"] or any(o[0] == id(t["plate"]) and o[1] == letter for o in lines_taken):
                         continue
-                    own = (t["face"].get("graticule_fit") or {}).get("scale") or m["scale"]
-                    hit = _line_by_the_ground(c, t["plate"], t["face"], datum_of(t["plate"])[0], bounds, s, letter,
+                    own = own_scale(t["face"]) or m["scale"]
+                    hit = _line_by_the_ground(c, t["plate"], t["face"], datum_of(t["plate"], t["face"])[0], bounds, s, letter,
                                               (fix.get("vertical_scale", 1.0), fix.get("shift_ft", 0.0)),
                                               s.get("printed_scale") or own,
                                               printed_frames(found, t["plate"]), [o[2] for o in lines_taken if o[0] == id(t["plate"])], log)
@@ -4009,7 +4072,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                     groups.setdefault(id(got["face"]), []).append((key, got))
             for group in groups.values():
                 face = _moved_sheet(c, t["plate"].name, [(k[1], g) for k, g in group], group[0][1]["face"], bounds,
-                                    *datum_of(t["plate"]), log)
+                                    *datum_of(t["plate"], group[0][1]["face"]), log)
                 for key, _ in group if face else ():
                     o = t["reads"][key]["line"]
                     again = {k: v for k, v in o["s"].items() if k not in _WORKING_KEYS}
@@ -4061,7 +4124,9 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
     def still_open(pl, s: dict) -> None:
         unplaced_ones[(pl.sha, s["label"])] = (pl, {k: v for k, v in s.items() if k not in _WORKING_KEYS})
 
-    def datum_of(tpl) -> tuple:
+    def datum_of(tpl, face: dict | None = None) -> tuple:
+        if face and face.get("land_fit"):
+            return 4269, "placed by BLM's land grid, on NAD83"
         epsg, note = detect_datum(" ".join(w[4] for w in tpl.words))
         return (epsg, note) if epsg else (4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)")
 
@@ -4121,7 +4186,9 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             line_found = (tpl, (list(tpts[0]), list(tpts[-1])))
             line_as = {"pl": pl, "s": dict(s), "points": [list(q) for q in tpts], "method": tmethod, "evidence": tscore}
             to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
-            epsg, datum_note = datum_of(tpl)
+            epsg, datum_note = datum_of(tpl, face)
+            if face.get("land_fit") and "map_by_land_grid" not in tmethod:
+                tmethod = f"{tmethod}+map_by_land_grid"
             if face.get("ground_fit"):
                 tmethod = f"{tmethod}+map_by_dem"
                 line_m = LineString(tpts).length / IN * 0.0254 * face["ground_fit"]["scale"]
@@ -4391,6 +4458,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 log(f"  {tpl.name}: {faces[key]['source']}")
             if key not in faces:
                 faces[key] = _place_plate(tpl, tpts, mid, bounds, m["scale"], printed_frames(found, tpl), turned_copies, log)
+                faces[key] = _by_land_grid(c, tpl, faces[key], tpts, bounds, m["scale"], log)
             face = faces[key]
             on["face"] = on["face"] or face
             if not face and not placed:
@@ -4424,7 +4492,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             k = s.get("letter_ratio", {}).get(id(tpl))
             if k:
                 # its own scale, by its letters on the plate its line is on (_letter_scales)
-                sec_scale = round(((face.get("graticule_fit") or {}).get("scale") or m["scale"]) * k)
+                sec_scale = round((own_scale(face) or m["scale"]) * k)
                 s["scale_by_letters"] = sec_scale
             # A line found from its labels can run on past the neatline to a label in
             # the margin; the section only covers the part on the map.
@@ -4442,7 +4510,9 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             elif face.get("moved_by_sections"):
                 epsg, datum_note = 4269, face["moved_by_sections"]["note"]
             else:
-                epsg, datum_note = datum_of(tpl)
+                epsg, datum_note = datum_of(tpl, face)
+            if face.get("land_fit"):
+                tmethod = f"{tmethod}+map_by_land_grid"
 
         ax = axis_from_dict(s["axis"])
         surf = np.array(s["surface_pt"], dtype=float)
@@ -4571,7 +4641,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         # misread, and the section fails (verdict).
         metrics["vertical_exaggeration"] = (sec_scale / IN / 12.0) / ax.ft_per_pt / (lift[0] or 1.0)
         status = verdict(metrics, lim_scale)
-        other = (face.get("graticule_fit") or face.get("ground_fit") or {}).get("scale")
+        other = own_scale(face)
         ratio = ((sx1 - sx0) / IN * sec_scale * 0.0254) / length_m
         if other and not placed and abs(ratio - 1) > OTHER_SCALE_LENGTH:
             # A plate placed by its labels at another scale than the map's (its

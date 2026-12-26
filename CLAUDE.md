@@ -22,8 +22,8 @@ units go unnamed or get a wrong name (356 well-placed reviews and 60 passes look
 sections with good geology at review (390 looked at, 2026-12-25;
 `sources/held.json`): read it before work on surfaces, heights, line ends,
 plate shifts or the limits. `MAP_PLACING.md` is the plan for the maps we can't
-place (338 sections; `sources/unplaced.json`): the federal survey grid, old
-topographic maps and NGMDB's MapView, in what order. Nothing in it is built. `SPEC.md`
+place (338 sections; `sources/unplaced.json`): the federal survey grid (built:
+`landgrid.py`), old topographic maps and NGMDB's MapView, in what order. `SPEC.md`
 is the output format (GeMS-aligned, open formats); output work follows it,
 and changes to the format go there first. `FAULT_DETECTION.md` lists the known
 weaknesses of fault detection on scans and folio strips, with measurements. `DATA_QUALITY.md`
@@ -111,6 +111,7 @@ uv run python tools/polygon_benchmark.py     # score the scan path's polygons ag
 uv run python tools/line_finders.py          # score the ways of finding a straight section line against lines whose place is known
 uv run python tools/known_lines.py           # the records' lines against 844 printed ones seen by eye (--save F, --against F): after a change to placing
 uv run python tools/line_offsets.py          # where the along-line offsets come from: one shift per map, line length, bias
+uv run python tools/landgrid_benchmark.py --seen  # place well-placed plates by their townships alone and say how far off: after a change to landgrid.py
 uv run python tools/map_match.py             # what the map says about where each section lies along its line
 uv run python tools/name_check.py            # unit names against the legend's colors and the map: names to look at
 uv run python tools/decisions.py [sections]  # each use of the decision model on cases of known answer (sources/decisions/)
@@ -463,7 +464,11 @@ numbers. Look at the plot.
    them instead; so is one with no face (a map of an irregular area): at the
    map's scale or at another the plate prints or a standard one (a
    publication's plates are not all at its scale), and with a fit of its own
-   for each section's line on a plate of two maps (method `graticule_fit`). A section
+   for each section's line on a plate of two maps (method `graticule_fit`). A plate
+   with no face after that, or one that nothing printed bears out, is laid by the
+   townships and sections it prints on BLM's survey grid (`landgrid.py`, kept in
+   `cache/plss/`; a vision model reads the section numbers; method `land_grid`,
+   lines `+map_by_land_grid`). A section
    on a plate placed at another scale is taken only where its line there runs
    between its two letters or, read at that scale, it is drawn true (its line
    its length, its heights unexaggerated), and then takes the plate's scale.

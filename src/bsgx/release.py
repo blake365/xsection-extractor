@@ -28,7 +28,7 @@ from shapely.ops import unary_union
 
 from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
-from . import ages, db, geology, names, qgis, review
+from . import ages, db, geology, landgrid, names, qgis, review
 from .software import software_version
 from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image
 
@@ -136,6 +136,8 @@ def georeference_method(method: str) -> str:
         out += "+straight between its ends by elevation"
     if "map_placed" in parts:
         out += "+map placed by a reviewer"
+    if "map_by_land_grid" in parts:
+        out += "+map placed by townships and sections"
     if "map_by_dem" in parts:
         out += "+map placed by elevation"
     if "map_moved_by_dem" in parts:
@@ -573,6 +575,10 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
             src_id[key] = f"DAS{len(das) + 1}"
             name, notes, url = vocab_sources[key]
             das.append({"DataSources_ID": src_id[key], "Source": name, "Notes": notes, "URL": url})
+    if any((r.get("map_face") or {}).get("land_fit") for r in recs):
+        das.append({"DataSources_ID": f"DAS{len(das) + 1}", "Source": "Bureau of Land Management, National PLSS CadNSDI",
+                    "Notes": "Townships and sections of the Public Land Survey System, by which the map was placed (SPEC §10.1.4).",
+                    "URL": landgrid.URL})
     for ln in links:
         scheme = ln["Scheme"].split(":")[0]
         ln["DataSourceID"] = src_id.get({"macrostrat": "macrostrat", "geolex": "geolex", "ics": "ics"}[scheme])

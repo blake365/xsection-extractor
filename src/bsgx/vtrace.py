@@ -403,6 +403,38 @@ def graticule_words(page: pymupdf.Page) -> list[tuple]:
     return [w for tile in _ask_tiles(page, _tiles(page), k, GRATICULE_PROMPT, "graticule labels") for w in read(tile)]
 
 
+LAND_PROMPT = (
+    "It is a tile of a scanned geologic map. The map may show the public land survey: a grid of square-mile "
+    "sections, each with its number (1 to 36) printed alone near the middle of its square, and townships and "
+    "ranges labeled like T. 12 N. and R. 20 W., usually in the margins. List every section number and every "
+    "township or range label in this tile. Do not list other numbers: elevations, contour labels, dips beside "
+    "strike symbols, well, mine or sample numbers, road numbers, latitudes and longitudes. Reply with ONLY a JSON "
+    "array of {\"kind\": \"section\" or \"town\", \"text\": str, \"x\": int, \"y\": int} giving each one's "
+    "center in pixels of this tile, or [] if there are none.")
+
+
+def land_words(page: pymupdf.Page) -> list[tuple]:
+    """The section numbers and township and range labels a vision model reads
+    on a plate, for landgrid.py: (x, y, "section" or "town", text) in page
+    points. Tesseract reads a tenth of the section numbers of a colored map,
+    among hundreds of dips. Replies are cached on disk by image."""
+    if not vision.available():
+        return []
+    k = TILE_DPI / 72.0
+    out: list[tuple] = []
+    for clip, got in _ask_tiles(page, _tiles(page), k, LAND_PROMPT, "land survey labels"):
+        for g in got if isinstance(got, list) else []:
+            try:
+                x, y = clip.x0 + float(g["x"]) / k, clip.y0 + float(g["y"]) / k
+                what, text = str(g["kind"]), str(g["text"]).strip()
+            except (KeyError, TypeError, ValueError):
+                continue
+            # tiles overlap: one reading to a label
+            if what in ("section", "town") and not any(o[2:] == (what, text) and math.hypot(o[0] - x, o[1] - y) < 20 for o in out):
+                out.append((x, y, what, text))
+    return out
+
+
 def thin_linework(img: np.ndarray, dpi: int, thick: bool = True) -> tuple[np.ndarray, np.ndarray | None]:
     """Thin dark lines by local contrast: darker than their neighborhood's
     median by 30 gray levels and unsaturated (brown contours and red lines drop

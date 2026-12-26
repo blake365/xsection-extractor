@@ -4,7 +4,8 @@ A section is only as good as the place of the map its line is drawn on. Where
 a plate prints no neatline or coordinates we can use, or is read at the wrong
 scale, its sections fail or get no line. This file is the plan for those maps:
 what others have already placed, what is open to work from, in what order to
-try it, and how to tell that it worked. Nothing in it is built yet (2026-12-25).
+try it, and how to tell that it worked. The first way, townships and sections, is
+built (2026-12-25); the others are not.
 It began with Blake's question whether the national map system had not placed
 these maps already.
 
@@ -60,7 +61,19 @@ other states were not surveyed so.
 
 ## What to do, in order
 
-1. **Townships and sections.** 85 sections with those tied to a corner, and the
+1. **Townships and sections: BUILT** (`landgrid.py`, `check._by_land_grid`, SPEC.md §10.1.4; score a
+   change with `tools/landgrid_benchmark.py --seen`). It has placed 17 maps, whose sections stand at 14 passes, 28
+   reviews and 23 fails. What it does differs from the plan below in one thing: it
+   does not look for crossings of ruled lines, but for each mile of BLM's lines beside where it should be.
+   Not placed yet, of the maps this was for:
+   - **PP 216's detail maps** (plates 11 and 12; eight labels each and no section numbers: too few to say which mile), and its plate 1 (1:250,000).
+   - **PP 407** (1:7,200, sections cut into lots), **PP 1166** and **PP 526-A** (plans of a few sections), **WSP 1610-C** (damsites, their section
+     only in the title), **Bulletin 1021-I** (Devils Tower, 1:4,800). They need the few sections they show read as a drawing, or by hand.
+   - **Bulletin 1133-B**: all 76 section numbers agree, and its lines are not where BLM's are. Not looked into.
+   - **WSP 1298** and **OF-75-625**: labels of several maps on one plate, or misread.
+   - Fails on maps placed right are drawings misread, most: WSP 1410's L to R read some 1,000 ft off in height.
+
+   As planned: 85 sections with those tied to a corner, and the
    surest of the new ways, for the grid is numbers: it says where it is.
    - Read the townships and ranges in the map's margins, and the section numbers,
      as latitudes are read (OCR, then the vision model). The meridian is the one the catalog's bounds
