@@ -131,6 +131,36 @@ What to know about the score:
 **The shifts check our placing too.** On most maps the symbols lie within 1 mm of the published places. The Washington maps 67708 and 76688 are some 95 m off because their files are on NAD27 and don't say so.
 Off by more, and not explained: 71661 (Las Vegas, 263 m at 1:100,000), 76910 (Valle, 172 m), 83734 (Camas, 126 m at 1:24,000), 97960 (Funeral Mountains, 114 m).
 
+## Step 2: hidden sections predicted from their maps alone
+
+2026-12-26, the night. Everything the model is given comes from the map: units, faults and dips from the author's data files, heights from 3DEP, the order of the units from the legend, and their thicknesses from the
+map's text (read by Claude, one call a map). The drawing is only the answer. 48 of 88 passing sections could be used (six dips or more within 1.5 km, and bedrock that agrees with the map's on half the line).
+The maps were halved by a hash of their number. The model was made on one half (21 sections, 14 maps) and run once on the other (27 sections, 15 maps). Scripts and data: `~/bsg-cross/notes/hidden-sections-2026-12-26/`.
+
+**The model**: where the median dip is 15° or less and the text gives most units a thickness, one field of layers is fitted to the surface, the dips and the thicknesses, and cut at the faults. Elsewhere the dips are projected, as in the first trial.
+
+Share of points given the unit the author drew, on the maps held out, each map counting once:
+
+| Depth | Straight down | **The model** | The model, all dips made flat | Dips projected, shuffled |
+|---|---|---|---|---|
+| 0 to 150 m | 0.70 | **0.66** | 0.69 | 0.64 |
+| 150 to 300 m | 0.50 | **0.55** | 0.54 | 0.48 |
+| 300 to 600 m | 0.35 | **0.47** | 0.40 | 0.39 |
+| 600 to 1,000 m | 0.27 | **0.38** | 0.34 | 0.30 |
+| 1,000 to 1,500 m | 0.18 | **0.21** | 0.22 | 0.18 |
+
+The test set beforehand was to beat straight down at 300 to 600 m: **it does, by 0.12 (90% interval 0.03 to 0.22)**, better on 9 of 15 maps and worse on 4. What it is worth:
+
+- **More than half the rock at that depth is still given the wrong unit.** That is no product.
+- **On gentle ground the gain is the thicknesses', not the dips'**: 0.34 against 0.12 straight down, and 0.36 with the dips made flat (5 sections). The build half says the same: 0.46, 0.07, 0.46.
+- **On steep ground the dips help a little, and not surely**: 0.50 against 0.41 held out, but 0.33 against 0.36 on the build half. Shuffled among themselves they still give 0.46: which way a whole section tilts matters, each dip hardly.
+- **It can't say beforehand where it will fail.** Of the five held-out sections taken for gentle layers, two (30333 A, 62285 A) got 0.17 and 0.15.
+- The layer model is bad on steep or faulted ground (0.27 there). Faults are taken as vertical, thrusts are not understood, and thicknesses are missing on 7 of 29 maps.
+- Only units that the map itself shows are scored: a quarter to all of the bedrock drawn, by section.
+
+**So the modeling is not ready for a repository of its own.** What would most likely move it, in order: the other printed sections of the same map, for thicknesses and fault dips (a new section between two printed ones is the case that
+matters most, and was not tried); faults with their dips; contacts' own dips from their course over the ground. A legend is also read out of order on some maps (86238 has Jurassic below Permian): units are sorted by period first here.
+
 ## What is hard
 
 1. **Scans.** Vector plates are 109 of some 760 maps with sections; nearly all the rest are scans. On six looked at, one had symbols by the line, crossed by contours.
@@ -155,8 +185,8 @@ Agreed with Blake, 2026-12-26. **What a map prints is read here; what is inferre
 
 1. **Read the symbols on vector plates.** Built 2026-12-26: directions 97% right, dips 94.5%, the goal being 95% of each. Glyphs and outlined numbers are left. The dips are worth releasing by themselves,
    whatever comes after; `SPEC.md` first.
-2. **Draw a section on any line** of a placed map: units by the map's color (or from its published files, where it has them), dips, the ground. Score again on the hidden sections. This is the honest version of the table above.
-3. **Better geometry**: faults as edges, units in order with thicknesses, dips from contacts and 3DEP. Go on if it is well ahead of straight down on layered maps, and if it can say beforehand which sections it will get wrong.
+2. **Draw a section on any line** of a placed map. Tried 2026-12-26 from published files (above): better than nothing, not good enough. As planned: units by the map's color (or from its published files, where it has them), dips, the ground. Score again on the hidden sections. This is the honest version of the table above.
+3. **Better geometry**, next if this goes on, and first of all with a map's other printed sections: faults as edges, units in order with thicknesses, dips from contacts and 3DEP. Go on if it is well ahead of straight down on layered maps, and if it can say beforehand which sections it will get wrong.
 4. **One map in 3D** with LoopStructural, its sections hidden, then given.
 5. **Scans**, with a detector trained on step 1's symbols. Only when 2 and 3 have shown that the dips are worth it.
 

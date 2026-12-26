@@ -224,3 +224,9 @@ Blake's idea: read the strike and dip symbols, to draw sections where no author 
 - **Agreed**: what a map prints is read here; sections inferred from it are to be a project of their own, begun when step 2 shows it is worth it.
 - **The reader is built** (`dips.py`, scored by `tools/dips.py`): 31 of 48 plates, 7,376 symbols matched with published ones, directions 97.4% right, dips 94.5%, and bedding told from foliation nearly always.
 - **50 of our maps have their dips published as data**, most with units, contacts and faults. That was not known, and is an easier start for step 2 than the plates. They are in `~/bsg-cross/gis/` (3.7 GB).
+
+### 2026-12-26 (night): hidden sections predicted from their maps
+
+Step 2 of `STRIKE_DIP.md`. 48 printed sections were predicted from their maps' published data alone, the model made on one half of the maps and run once on the other. **At 300 to 600 m down it gives 47% of the rock the unit the author drew,
+against 35% for the surface's unit straight down.** That is a real gain (90% interval 3 to 22 points) and not a usable section. On gentle ground it comes from the thicknesses printed in the text, not from the dips. No repository
+is made for it yet; if it goes on, a map's other printed sections come first. No record is changed.

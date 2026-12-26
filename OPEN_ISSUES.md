@@ -65,6 +65,7 @@ Not agreed with Blake beyond the first line.
 
 ## Never tried or looked at
 
+- **Legends read out of order**: on 86238 the Jurassic Navajo stands below Permian units in the record's `legend`. How many maps have this isn't known; the order of units (`unitorder.py`) and ages may lean on it.
 - **The authors' own data files as a check on placing.** 64 of 103 maps with a born-digital plate have them. Their dips lie 114 to 263 m from ours on 71661, 76910, 83734 and 97960, all with passing sections, and
   nobody has looked at why (`STRIKE_DIP.md`).
 - **The files in ArcGIS**, GeoPackages and geodatabases both. QGIS 4.0 opens them.
