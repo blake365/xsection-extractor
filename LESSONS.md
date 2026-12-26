@@ -1921,3 +1921,10 @@
 - **Matching whole maps takes gigabytes.** Several at once filled Blake's Mac. Work in tiles, keep the features and not the scans, one plate to a process with a limit on it, and measure one before starting two.
 - **Two files of one sheet count twice** if nothing compares them. Two scans have no words to compare: as pictures at 20 dpi the same sheet correlates at 0.96, and different sheets of a map at 0.65 or less.
 - **"Can't be placed" is a claim to check like any other.** 26 sections were called too small to place from the look of their drawings and the map's scale. Nobody had looked at a line or at the sheet's scale bar; one example undid it. Look at the thing itself before it goes on a list of what is left out.
+
+## Line ends read by eye (2026-12-26)
+
+- **A list kept only to score with can be the best input there is.** The printed ends of 470 lines had been on file for four days, used to say how good the line finders were. Given to the check as lines, they made more passes than any finder built since.
+- **A letter can have several readings, and the last one tried need not be the best.** A drawing is read again when it fails, and the failed reading was the one kept at hand. PP 152 U was r 0.67 on it and 0.99 on another. Try them all once the line is known.
+- **The ground can take a straight line for a bent one.** PP 414-F C came out a review on the chord of a line that bends twice. What is known of the printed line (that it bends) has to count against a line that lacks it.
+- **A smooth section can fit a wrong line.** WSP 1410 A runs down a creek's valley; the straight chord between its letters, 84 km over the plains, passed placement at r 0.92 because both slope one way. "Straight" on file was a guess about a line nobody had followed. The share of the line on ink (0.36) pointed at it, and one look at the map settled it.

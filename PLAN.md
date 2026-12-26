@@ -278,3 +278,16 @@ Blake: "i want to stick on the no lines and fails. i'd like to start removing un
 
 Blake: "ok we can remove the 114". **1,311 pass, 522 review, 320 fail, 401 no line**: 2,554 sections on 727 maps; 268 sections are set aside in all. The 114: plans of mines, quarries and damsites with no coordinates to use 57, no cross section down from the ground 40 (trench walls,
 mine workings, outcrops, river profiles, logs), under the sea 11, ground changed since 5, its map not in the file 1. No pass or review was touched. Next: the printed line ends read by eye, WSP 1695's double scale, I-514-B's aslant sheets and its sheet 6.
+
+### 2026-12-26 (late): the printed line ends read by eye are used
+
+Blake: "ok go for it. see what we can get from those". **1,364 pass, 565 review, 331 fail, 294 no line** (1,311, 522, 320, 401 before): 53 more passes, 43 more reviews, 107 fewer with no line. No pass or review was lost.
+
+- **The ends of 426 printed lines on 194 maps are an input now** (`sources/line_ends.json`, `lineends.py`): read by eye off the plates on 2026-12-22 and only used to score with until today. A section that nothing else placed is tried on the line between
+  them, on its plate's own place, and kept where the ground takes it (`by_eye` in `check._placements`; SPEC.md §10.1). A release calls it "line between ends read by an AI assistant"; a trial release of two maps shows it so.
+- **Every reading of a drawing is tried on it**, not only the last: PP 152 U was r 0.67 on one and 0.99 on another. The 13 maps of the last batch with new fails were checked again so; none gained.
+- **A line known to bend isn't held at review on a straight one**: PP 414-F C had been, and is a fail again.
+- **Checked in copies, 104 maps in five batches**. The new passes and reviews were looked at on their maps, and those with little ink under them (`qa.line_on_ink` under 0.6) once more. One was wrong: WSP 1410 A follows a creek's valley, and the 84 km chord across
+  the plains passed placement because both slope one way. It is off the list and its map's records are as they were.
+- Known lines: 319 of 844 right at both ends (213). Some of the gain is the list itself, since many of the 844 are its own lines.
+- Next, to be put to Blake: WSP 1695's 15 sections at twice their map's scale, then I-514-B's 31.

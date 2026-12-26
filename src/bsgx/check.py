@@ -43,7 +43,7 @@ from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, no_strip
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
 from .folio import beside, is_structure_sheet, own_quadrangle  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
-from . import landgrid, linefind, topomap  # noqa: E402
+from . import landgrid, lineends, linefind, topomap  # noqa: E402
 from . import bodies, caches, classify, coords, course, geology, mapmatch, namecheck, placed, review, setaside, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
@@ -195,6 +195,9 @@ def _but_for_a_constant(t, sec_ft, dem_ft, length_m: float, m: dict) -> dict:
     along, and without that constant 40 m. How far along a section belongs is
     not known till its constant is off."""
     return compare(t, np.asarray(sec_ft) - m["bias_ft"], dem_ft, length_m)
+
+
+STRAIGHT_FOR_BENT = "its printed line bends, and the line it is laid on is the straight one between its ends"
 
 
 def proven_line(m: dict, method: str) -> bool:
@@ -1964,7 +1967,7 @@ def _usual_ve(ve: float) -> bool:
 
 def _undirected(s: dict, tmethod: str, ev: dict | None) -> bool:
     """Whether a line's first end isn't known to be its drawing's left one."""
-    return tmethod.startswith(("line_length", "line_window", "clef_line", "one_letter", "vision_same")) or \
+    return tmethod.startswith(("line_length", "line_window", "clef_line", "one_letter", "vision_same", "by_eye")) or \
         (tmethod.startswith("vision_close") and not (ev or {}).get("directed")) or s.get("label_source") != "labels"
 
 
@@ -4401,10 +4404,52 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 queue.append((o["pl"], again, frozenset()))
         return bool(queue)
 
+    by_eye_done = False
+
+    def by_eye() -> bool:
+        """The sections still not placed whose printed line's ends were read off
+        the plate by eye (`lineends.py`), back in the queue with the line between them."""
+        nonlocal by_eye_done
+        if by_eye_done or placed_map:
+            return False
+        by_eye_done = True
+        for (sha, letter), e in lineends.of_map(ngmdb_id).items():
+            key = next((k for k in unplaced_ones if k[0].startswith(sha) and k[1] == letter), None)
+            tpl = next((o for o in plates if not o.rotation and lineends.stem(o.name) == lineends.stem(e["plate"]) and o.name.endswith(" p1")), None)
+            if not key or not tpl:
+                continue
+            open_now = [(pl, s) for pl, s in readings.get(key, {}).values() if s.get("axis") and not review.corrections(
+                review.find(fixes, ngmdb_id, pl.sha, pl.number, review.place(s), letter, pl.member)).get("line_lonlat")]
+            if not open_now:
+                continue
+            pts = [[x / tpl.scale, y / tpl.scale] for x, y in e["ends_pt"]]
+            t = tried.setdefault(id(tpl), {"plate": tpl, "face": None, "lines": {}, "good": {}})
+            face = t["face"]
+            if not face or (face.get("method") == "graticule_fit" and not _holds_line(face, _middle(pts))):
+                face = _place_plate(tpl, pts, _middle(pts), bounds, m["scale"], printed_frames(found, tpl), turned_copies, log)
+                face = _by_land_grid(c, tpl, face, pts, bounds, m["scale"], log) or \
+                    _by_topo(c, tpl, [_middle(pts)], bounds, m["year"], m["scale"], log)
+            if not face:
+                log(f"  {letter}: the ends of its line were read by eye on {tpl.name}, which nothing places")
+                continue
+            log(f"  {letter}: the line between its ends as read by eye on {tpl.name} is tried")
+            # what was tried on the line it had is to be tried on this one
+            for done in (followed_on, lengthened_on, laid_by_topo):
+                done -= {k for k in done if k[:2] == key}
+            for pl, s in open_now:
+                again = {k: v for k, v in s.items() if k not in _WORKING_KEYS}
+                again["_given"] = (tpl, pts, "by_eye", {"ends_read": "eye", "bends": e["bends"]}, face)
+                queue.append((pl, again, frozenset()))
+        return bool(queue)
+
+    readings: dict[tuple, dict] = {}            # (sheet, letter) -> each reading of it that was not placed: (plate, section)
     unplaced_ones: dict[tuple, tuple] = {}      # (sheet, letter) -> (plate, the section): those not a pass or a review
 
     def still_open(pl, s: dict) -> None:
         unplaced_ones[(pl.sha, s["label"])] = (pl, {k: v for k, v in s.items() if k not in _WORKING_KEYS})
+        # (a sheet can give two readings of one letter: each is kept, by where its drawing is)
+        readings.setdefault((pl.sha, s["label"]), {})[tuple(round(v / 20) for v in s.get("extent_x_pt") or s["frame_pt"])] = \
+            unplaced_ones[(pl.sha, s["label"])]
 
     def datum_of(tpl, face: dict | None = None) -> tuple:
         if face and face.get("land_fit"):
@@ -4414,7 +4459,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         epsg, note = detect_datum(" ".join(w[4] for w in tpl.words))
         return (epsg, note) if epsg else (4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)")
 
-    while queue or longer() or followed() or by_ground() or with_their_plate() or on_other_plates() or moved_together():
+    while queue or longer() or followed() or by_ground() or with_their_plate() or on_other_plates() or moved_together() or by_eye():
         pl, s, barred = queue.pop(0)
         letter = _resolve_letter(s, plates, taken)
         if not letter:
@@ -5185,6 +5230,10 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 "its drawing says that its line bends, and the straight one it is laid on is hardly on ink"
             log(f"  {letter}: it fits, but {metrics['held']}: review")
             status = "qa_review"
+        if tmethod.startswith("by_eye") and status == "qa_review" and len(tpts) == 2 and (tscore or {}).get("bends"):
+            # Seen to bend on its map, and not followed yet: a straight line between its ends that half fits is no
+            # reading of it (PP 414-F's C: r 0.78, 100 ft off, on level ground). A pass can bend so little that it is one.
+            metrics["held"], unlike, status = STRAIGHT_FOR_BENT, True, "qa_fail"
         strict = status
         # What is measured decided all the above; the allowances (Blake, 2026-12-25) come last. A map one section's
         # surface put where it is can't be passed by them either.

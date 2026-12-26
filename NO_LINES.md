@@ -123,7 +123,8 @@ letters, had been found, on a plate that was then not placed
   none seen are OF-98-581's, whose map is a poor scan.
 - The line's ends (470 sections) have not been given to `sources/lines_by_eye.json`,
   which `tools/line_finders.py` scores finders on. 338 were read by eye; 132 are the
-  record's own (`ends_from`).
+  record's own (`ends_from`). Those of sections still without a line are in
+  `sources/line_ends.json` since 2026-12-26, and `check` tries them as lines.
 
 ## The classes, and what is behind them
 

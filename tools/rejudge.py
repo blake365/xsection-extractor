@@ -89,6 +89,8 @@ def rejudged(rec: dict) -> dict | None:
         proven=check.proven_line(q | {"line_is": rests}, rec["trace"].get("method")))
     if status == "qa_pass" and (q.get("held") or placed_by_itself(rec)):
         status = "qa_review"
+    if status == "qa_review" and q.get("held") == check.STRAIGHT_FOR_BENT:
+        status = "qa_fail"
     return {"placement": "qa_pass" if allow else status, "allowed": allow, "limits_scale": scale,
             "reasons": [] if allow else check.reasons(m, scale)}
 

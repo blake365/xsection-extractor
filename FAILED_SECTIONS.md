@@ -310,7 +310,8 @@ line is on; `right_plate` and `right_ends_pt`, the printed line's ends in points
 displayed (the letter's end first; bends are in the note); `fits_at`, where the elevation data picks
 one place: ends in NAD83, `r`, `heights_off_ft`, and how far and how much turned it is from our
 line; `confidence`, `by`, `note`. A null is not known or not needed. The places are left out for
-GMS-13, whose license is not verified.
+GMS-13, whose license is not verified. The right ends of sections that still failed on 2026-12-26 are
+in `sources/line_ends.json`, and `check` tries them as lines.
 
 ## Counts by area
 

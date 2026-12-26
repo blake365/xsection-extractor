@@ -83,6 +83,7 @@ GEOREF = {"stroke": "vector stroke", "pixels": "dark-pixel line", "line_length":
           "margin_letters": "line from an end letter to a margin letter",
           "bent_letters": "line bent at the drawing's bend marks between end letters read by a vision model",
           "bent_letter": "line bent at the drawing's bend marks from an end letter read by a vision model",
+          "by_eye": "line between ends read by an AI assistant",
           "reviewer": "line drawn by a reviewer"}
 
 

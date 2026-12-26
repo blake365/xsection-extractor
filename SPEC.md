@@ -748,6 +748,10 @@ by a vision model` is a straight line found by its ink, or by where the
 ground fits the section's surface with a line drawn along it; the first
 kept only with the section's letter at an end, the second only with it at
 both, and either only where the ground confirms it.
+`line between ends read by an AI assistant` (since 2026-12-26) is the straight line between the two
+ends of the printed line, read off the plate by eye by an AI assistant working on the
+project, for a section on which every other method had failed. It is kept as any other line is, by
+the ground's word, and followed on the map after (`+printed line followed by a vision model`).
 `line drawn by a reviewer` is a line a person placed on a map in place of
 any of these (§10.5). `line placed by an AI assistant` and `+map placed by an
 AI assistant` are the same two things done by an AI assistant working on the

@@ -386,6 +386,8 @@ numbers. Look at the plot.
   `sources/set_aside_sections.json` (sections that can't be placed or are none, each
   with why: `check` doesn't look for their lines and keeps no record of them; Blake,
   2026-12-26; take one off the list to have it checked again; `setaside.py`),
+  `sources/line_ends.json` (426 printed line ends on 194 maps, read by eye off the plates
+  on 2026-12-22 for sections that failed or had no line: `check` uses them; `lineends.py`),
   `sources/sorted_since.json` (200 fails and sections with no line that the two lists of
   2026-12-22 lack, each with its cause; 2026-12-26),
   `sources/known_wrong.json` (sections known to lie in the wrong place, each
@@ -463,6 +465,12 @@ numbers. Look at the plot.
    moved onto the ink, and the line is taken where the ground is nearer it
    (`check._course`). `line_on_ink` in a record's `qa` is the share of its
    line on ink.
+   When none of this has placed it, a section is tried on the line
+   between its printed ends where those were read by eye (`sources/line_ends.json`,
+   `lineends.py`, `by_eye` in `check._placements`; method `by_eye`): every reading
+   of the letter is tried on it, and it is kept where the ground takes it. One
+   whose printed line bends is not held at review on a straight one
+   (`check.STRAIGHT_FOR_BENT`). A release calls it a line read by an AI assistant.
 4. `georef.py`: NGMDB bounds snapped to the 7.5′ grid for quads; map-face
    corners by a cascade (geology fills → strokes → dark pixel runs →
    `raster.content_face`), all constrained by the size the map *should* be;
