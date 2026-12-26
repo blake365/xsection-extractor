@@ -26,6 +26,8 @@ maintainer's and not yours: committing to `main` without asking, the
   [`docs/history/`](docs/history/), a file to each release. Search both for
   the step or the map you are working on; a fix you have in mind may have
   been tried.
+- [`OPEN_ISSUES.md`](OPEN_ISSUES.md): what is known to be wrong or unfinished, and
+  where to begin on each.
 - [`SPEC.md`](SPEC.md): the output format. A change to the format goes here
   first.
 - [`FAILED_SECTIONS.md`](FAILED_SECTIONS.md),

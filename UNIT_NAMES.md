@@ -85,7 +85,7 @@ On the 24 passes: one polygon over two units (13), a neighbor's or a thin bed's 
 
 ## Seen on the way
 
-- **23 maps have a legend color that is not a number** (NaN, where a swatch had no pixels to read), some of them for every unit. A comparison with it is never true and a sort with it has no
+- **23 maps have a legend color that is not a number** (NaN; found since: a swatch of one plain color, `OPEN_ISSUES.md`, 4), some of them for every unit. A comparison with it is never true and a sort with it has no
   order, so it can stop color from naming anything on the map. It is not valid JSON either.
 - **One symbol written two ways**: Tr in the legend and TR on the drawing (PP 322), pꞒS for pꞒs; the Cambrian C lost from a vector plate's text (SIM-2814).
 - **A label whose ink touches the ground**: the polygon goes round it, or the letters are cut out as a scrap that takes the name.

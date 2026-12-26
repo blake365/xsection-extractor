@@ -89,47 +89,10 @@ open PDFs. Asheville next as the hard case (metamorphic, 25 maps). Measures:
 share of sections passing QA unattended; polygon accuracy against a few
 hand-traced sections; review minutes per section.
 
-### Open questions
+### Open issues
 
-- CGS license terms for derived data (sources marked `unverified`).
-- How sections are attributed to units: label text inside polygons vs legend
-  swatch colors. CGS's `aaaGeology` font encodes Pennsylvanian `IP` as `&`
-  and Cambrian `Ꞓ` as `_` in the text layer (LESSONS.md).
-- Bent sections (multi-vertex traces), multiple sections per plate, sections
-  with vertical exaggeration, sections that extend past the map edge.
-
-### Follow-ups
-
-- **Which vision model, and what checks its answers** (raised 2026-12-07).
-  Every vision read is Claude Sonnet 5.5 through `claude -p`
-  (`BSGX_VISION_MODEL` unset). Opus hasn't been tried; the only comparison
-  on record is Haiku against Sonnet on one folio strip. The 3DEP check
-  catches a wrong read where it moves a section (end letters, corner
-  labels), but nothing checks what a section holds: unit names, legend
-  names and ages, faults found or missed. To do:
-  1. A hand-checked answer set of 20-30 images where the plate settles the
-     answer (M-171's legend, where the IPp box was missed; section labels on
-     I-2088 and M-171; the NCGS symbols; the fault candidates checked by eye
-     on OF-97-04), and score Sonnet and Opus on it. Replies are cached per
-     model, so nothing already read is disturbed. Expect a gain where the
-     task is judgment (fault or contact, which unit a label on a leader
-     points at) and little where the model sees a shrunken image (small
-     symbols, ligatures).
-  2. Try reading twice with Sonnet and sending only disagreements to Opus:
-     a stronger model on the uncertain cases, at a fraction of the usage.
-     Untried.
-  3. The same answer set then stands as the missing check on unit naming
-     and faults (DATA_QUALITY.md issues 4 and 6, FAULT_DETECTION.md
-     weakness 8).
-
-  Since then (log, 2026-12-09, "Sonnet against Opus, and against
-  itself", in `docs/history/PLAN_LOG_v0.1.0.md`): twenty maps were run
-  on both. Opus is not better but different, and asking Opus where Sonnet
-  does not pass, keeping the line the ground fits better, gave three more
-  passes and two more reviews of 39 sections. Not built, and the answer
-  set in step 1 is not made.
-- Closed: usage limits and failed vision calls (2026-12-07, d5db2d2;
-  moved to `docs/history/PLAN_LOG_v0.1.0.md`, "Follow-ups closed").
+In [`OPEN_ISSUES.md`](OPEN_ISSUES.md). The open questions and follow-ups that stood here, of the project's first week, are at the end of
+[PLAN_LOG_v0.4.0.md](docs/history/PLAN_LOG_v0.4.0.md).
 
 ## API
 

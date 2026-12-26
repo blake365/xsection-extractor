@@ -10,6 +10,8 @@ and the data holds for everyone.
 
 ## Read these first
 
+`OPEN_ISSUES.md` is the one list of what is wrong or unfinished and where to
+begin on each; start there to pick work, and take items off as they are done.
 `PLAN.md` and `LESSONS.md` are authoritative; `FAILED_SECTIONS.md` says why
 each failing section fails (648 looked at, 2026-12-22; `sources/fails.json`
 has them one by one; keep it current when failures change), and
