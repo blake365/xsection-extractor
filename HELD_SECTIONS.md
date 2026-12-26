@@ -43,8 +43,8 @@ have geology that passes and are held by their placement alone; the 390 here, on
 | Other mixtures | 12 |
 | The line itself (a bend, its ink, placed by the ground alone) | 11 |
 
-- **Most of these are held because the ground can't tell, not because something is wrong.** On 28 of the 104 with low relief the line lies on ink (0.9 or more of it) between both its letters, the drawing is little exaggerated, and the heights are within a millimeter. Blake to decide
-  whether the printed line is proof enough there; now r must be 0.85.
+- **Most of these are held because the ground can't tell, not because something is wrong.** On 28 of the 104 with low relief the line lies on ink (0.9 or more of it) between both its letters, the drawing is little exaggerated, and the heights are within a millimeter. Blake, the same day: pass them.
+  21 sections do (SPEC.md §10.3, `on_line`), those whose heights are right where they lie and whose shape doesn't point elsewhere. 272 are held now; the table is from before that.
 - **Rightly held**: water-supply sections 15 to 50 times exaggerated, where a foot of error shows (WSP 1410, 1468, 1625); drawings really a little high or low (20481 B and D, 4226 D and I, 5039 I, 21035 H).
 - **Read wrongly still**, each a case of its own: 18247 A (numbers printed above their ticks, some 140 ft; and its line lies beside the printed one), 21055 F (11,000 read as 14,000, so 0.68 times exaggerated), 20915 C (its surface climbs a row of labels, over more of
   it than the tidying may change). 87554 A, 15426 A and 24746 E end at the letter and not at the line's end.

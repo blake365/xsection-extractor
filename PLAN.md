@@ -189,3 +189,15 @@ Blake: "Ok let's work on the 305 with good geology and bad placement". **1,280 p
   PP 465 C of plate 2-1, a wrong line that was plate 1's C. Two checks were not kept: Folio 143, whose strip S5 is read 5 mm too long now and falls from pass to review, and Folio 212.
 - Known lines (`tools/known_lines.py`): as many right at both ends as before, 212 of 844.
 - The first batch took 37 minutes, over the 30 agreed; its estimate was short.
+
+### 2026-12-26 (later): the printed line as proof on flat ground, a label for what an AI assistant placed, the last slow maps
+
+Blake, on the three questions: "lets pass these", "give it a new label", "run these now". **1,301 pass, 521 review, 401 fail, 608 no line.**
+
+- **A fourth allowance, `on_line`** (`check.allowed`, SPEC.md §10.3): with under a quarter inch of relief on the map, a line found between both its letters and 0.9 on ink needs only its heights to be the ground's where it lies (RMSE within 1 mm of map). **21 pass by it, not the 28 put to
+  Blake.** Those had been counted by the fit at the best place along the line. Three or four miss the heights where they lie, one rests on one letter only, and five are left out by a guard added after looking at each on its map: a shape that reaches its limit elsewhere along the
+  line, or fits best at the end of the search, does say something. That guard found I-1898-D B, whose line starts some 9 km short of the printed one (`OPEN_ISSUES.md`, 2).
+- **What an AI assistant placed says so**: `made_by` and `line_made_by` in `reviews/`; a release writes `line placed by an AI assistant` and `+map placed by an AI assistant`, and lists BLM's survey where the points are from it. WSP 1358 is the only such map. A person who saves their own placement or
+  line in the review page takes the label off with it; a verdict alone does not.
+- **The eight slow maps** (10 minutes): no section changed its status. With their ink measured, I-514-A A and G pass by the new rule.
+- Tried in a release of two maps: labels, notes and the source are as they should be.

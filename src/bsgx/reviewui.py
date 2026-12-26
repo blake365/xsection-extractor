@@ -159,7 +159,7 @@ def section_m(rec: dict) -> float | None:
 def attempt(rec: dict, line: list | None, shift_ft: float, vertical_scale: float) -> dict:
     """The 3DEP check on a section with a reviewer's changes: its line (None
     keeps the record's), feet added, and a factor on heights about sea level."""
-    from .check import WEAK_LINES, _but_for_a_constant, _cumdist_m, allowed, compare, reasons, verdict
+    from .check import WEAK_LINES, _but_for_a_constant, _cumdist_m, allowed, compare, proven_line, reasons, verdict
     from .dem import NoAnswer, sample_ft
     from .http import client
     from .publish import _reversed
@@ -194,7 +194,8 @@ def attempt(rec: dict, line: list | None, shift_ft: float, vertical_scale: float
     scale = (rec.get("qa") or {}).get("limits_scale") or rec["map"]["scale"]
     allow = allowed(m, scale, sure_line=line is not None or
                     ((rec.get("trace") or {}).get("method") or "").split("+")[0] not in WEAK_LINES,
-                    level=_but_for_a_constant(t, sec, dem, length_m, m))
+                    level=_but_for_a_constant(t, sec, dem, length_m, m),
+                    proven=line is None and proven_line(rec.get("qa") or {}, (rec.get("trace") or {}).get("method")))
     own = section_m(rec)
     return {
         "status": "qa_pass" if allow else verdict(m, scale), "reasons": [f"passes all the same: {allow['note']}"] if allow else reasons(m, scale),
@@ -1005,6 +1006,9 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/decide":
                 fixes = {"line_lonlat": line, "shift_ft": shift, "vertical_scale": vs}
                 had = review.find_for(entries, rec)
+                was = review.corrections(had)
+                if was.get("line_made_by") and line and [[float(a), float(b)] for a, b in line] == was.get("line_lonlat"):
+                    fixes["line_made_by"] = was["line_made_by"]     # the line as it was: a verdict on it doesn't make it a person's
                 # the page sends its names; a page that sends none (no polygons shown) leaves what is saved
                 fixes["names"] = names_given(rec, body["names"]) if "names" in body else \
                     review.corrections(had).get("names")

@@ -86,6 +86,10 @@ PASS_MAX_RMSE_RELIEF = 0.05
 FLAT_MIN_CORR = 0.85           # on ground too flat for its shape to say more (LOW_RELIEF_IN), with
 FLAT_SCATTER_MM = 0.5          # ... the heights this near the ground's once their constant is taken out,
 FLAT_BIAS_MM = 1.0             # ... and the constant no more than this
+# A fourth (Blake, 2026-12-26): on such ground the printed line is proof enough by itself.
+PROVEN_ON_INK = 0.9            # its line is on ink this much of the way,
+PROVEN_BY = {"stroke", "pixels", "vision_labels", "vision_letters", "vision_close_letter", "bent_letters"}     # ... from one of its letters to the other,
+PROVEN_MOST_VE = 2.05          # ... and it is drawn no more than twice exaggerated: past that a millimeter of map is centimeters of drawing
 DRAWN_OFF_MM = 2.0             # drawn this far up or down against its own scale, on paper, all along
 REVIEW_MIN_CORR = 0.85
 REVIEW_MAX_OFFSET_MM = 10.0    # review sections fit within 8.8 mm (I-2088 C, r 0.995); the two beyond
@@ -193,7 +197,14 @@ def _but_for_a_constant(t, sec_ft, dem_ft, length_m: float, m: dict) -> dict:
     return compare(t, np.asarray(sec_ft) - m["bias_ft"], dem_ft, length_m)
 
 
-def allowed(m: dict, scale: int = 24_000, sure_line: bool = True, level: dict | None = None) -> dict | None:
+def proven_line(m: dict, method: str) -> bool:
+    """Whether a section's line is its printed one by the map alone, whatever
+    the ground says: found between both its letters and on ink nearly all the way."""
+    return m.get("line_is") == "sure" and (m.get("line_on_ink") or 0) >= PROVEN_ON_INK and (method or "").split("+")[0] in PROVEN_BY
+
+
+def allowed(m: dict, scale: int = 24_000, sure_line: bool = True, level: dict | None = None,
+            proven: bool = False) -> dict | None:
     """Why a section that misses a limit passes all the same, or None:
     {"by": [...], "note": ...}. (Blake, 2026-12-25.)
 
@@ -209,6 +220,12 @@ def allowed(m: dict, scale: int = 24_000, sure_line: bool = True, level: dict | 
       the constant is written down. `level` is its fit without the constant
       (`_but_for_a_constant`): within every limit then, it passes, though
       with it it would have been a fail for its place along a slope.
+    - `on_line`: where relief is that small and `flat` doesn't do, a line that
+      is `proven` (`proven_line`) needs only its heights to be the ground's
+      where it lies, within the limit; neither shape nor the shift that would
+      fit better says anything there (Blake, 2026-12-26). But where the shape
+      does say something it is heard: one that reaches the limit for shape
+      elsewhere along the line, or fits best at the end of the search, stays.
 
     A fit is looked at where it is best along the line, within the limit for
     that, and where the section lies."""
@@ -252,6 +269,11 @@ def allowed(m: dict, scale: int = 24_000, sure_line: bool = True, level: dict | 
         best = {"by": ["drawn_off"], "note": f"it is drawn {abs(m['bias_ft']):.0f} ft {'above' if m['bias_ft'] > 0 else 'below'} the ground all "
                 f"along; without that it lies within {abs(level['best_offset_m']):.0f} m of where it fits best "
                 f"({level['rmse_at_best_offset_ft']:.0f} ft off)"}
+    if best is None and proven and flat and status == "qa_review" and m["rmse_ft"] <= floor_ft and \
+            m["corr_at_best_offset"] < corr_min and abs(m["best_offset_m"]) < OFFSET_SEARCH_M - 5 and \
+            (m.get("vertical_exaggeration") or 1.0) <= PROVEN_MOST_VE:
+        best = {"by": ["on_line"], "note": f"{m['dem_relief_ft']:.0f} ft of relief say little by their shape (r {m['corr']:.3f}); its line is the "
+                f"printed one, between both its letters, and its heights there are the ground's to within {m['rmse_ft']:.0f} ft"}
     return best
 
 
@@ -4244,10 +4266,12 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         # plates on which the line from its one letter read has been turned down
         one_no = s.get("_one_letter", frozenset())
         if placed:
-            log(f"  {letter}: line placed by a reviewer ({len(placed)} points)")
-            tpl, tpts, tmethod, tscore = None, None, "reviewer", None
-            face = {"method": "reviewer", "source": "line placed by a reviewer", "size_check": {"max_size_error": 0.0}}
-            epsg, datum_note = 4269, "line placed by a reviewer on a NAD83 map"
+            by_ai = fix.get("line_made_by") == "ai"
+            who = "an AI assistant" if by_ai else "a reviewer"
+            log(f"  {letter}: line placed by {who} ({len(placed)} points)")
+            tpl, tpts, tmethod, tscore = None, None, "reviewer+by_ai" if by_ai else "reviewer", None
+            face = {"method": "reviewer", "source": f"line placed by {who}", "size_check": {"max_size_error": 0.0}}
+            epsg, datum_note = 4269, f"line placed by {who} on a NAD83 map"
         elif given:
             tpl, tpts, tmethod, tscore, face = given
             line_found = (tpl, (list(tpts[0]), list(tpts[-1])))
@@ -4572,8 +4596,9 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 tpts = [list(xy) for xy in clipped.coords]
                 tmethod = f"{tmethod}+clipped"
             if face.get("method") == "reviewer_placement":
-                tmethod = f"{tmethod}+map_placed"
-                epsg, datum_note = 4269, "map placed by a reviewer on a NAD83 base map"
+                by_ai = (face.get("placement") or {}).get("made_by") == "ai"
+                tmethod = f"{tmethod}+map_placed" + ("_by_ai" if by_ai else "")
+                epsg, datum_note = 4269, f"map placed by {'an AI assistant' if by_ai else 'a reviewer'} on a NAD83 base map"
             elif face.get("moved_by_sections"):
                 epsg, datum_note = 4269, face["moved_by_sections"]["note"]
             else:
@@ -4946,7 +4971,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         # (kept, so that the rules can be put to the record again without a check: tools/rejudge.py)
         metrics["line_is"] = "doubtful" if barred_from else "sure" if placed or not (weak or edge) else "weak"
         allow = allowed(metrics, lim_scale, sure_line=metrics["line_is"] == "sure",
-                        level=_but_for_a_constant(t, sec_ft, dem_ft, length_m, metrics)) if not barred_from else None
+                        level=_but_for_a_constant(t, sec_ft, dem_ft, length_m, metrics),
+                        proven=proven_line(metrics, tmethod)) if not barred_from else None
         if allow:
             log(f"  {letter}: passes all the same: {allow['note']}")
             metrics, status = metrics | {"allowed": allow}, "qa_pass"
@@ -5309,7 +5335,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     legend_fix = review.legend_corrections(map_fix)
     placed_map = review.map_placement(map_fix)      # a plate georeferenced by a reviewer's points
     if placed_map:
-        log(f"{placed_map['plate']}: placed by a reviewer ({len(placed_map['points'])} points)")
+        log(f"{placed_map['plate']}: placed by {'an AI assistant' if placed_map.get('made_by') == 'ai' else 'a reviewer'} ({len(placed_map['points'])} points)")
     if legend_fix:
         log("legend corrected by a reviewer: " + "; ".join(
             f"{f['was']} dropped" if f.get("drop") else

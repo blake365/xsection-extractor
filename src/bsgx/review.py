@@ -50,6 +50,8 @@ corrections it is an input: `check` applies it wherever it reads the map's
 legend (`legend_with`). And a map can be placed on the ground by hand
 (`placement`): points on one of its plates, each with where it is on a base
 map; `check` georeferences that plate by them (`placement_face`).
+A placement or a line that an AI assistant made says so (`made_by`,
+`line_made_by`: "ai"), and a release with it.
 
 Every decision says who saved it last and when (`by`, `date`): `by` is
 BSGX_REVIEWER, else the repository's git user.name. The files are curated
@@ -242,12 +244,17 @@ def decide_legend(maps: list[dict], ngmdb_id: int, series: str | None, fixes: li
 
 def map_placement(entry: dict | None) -> dict | None:
     """A map placed by hand: {"plate", "points": [{"pt": page [x, y], "lonlat":
-    NAD83 [lon, lat]}]}, three points at least; None without."""
+    NAD83 [lon, lat]}]}, three points at least; None without. `made_by`: "ai"
+    says that an AI assistant and not a person placed the points (SPEC.md §10.1),
+    `points_from`: "blm" that they are township corners of BLM's survey. The
+    page saves neither, so a person's own placement never says so."""
     pl = (entry or {}).get("placement") or {}
     pts = [{"pt": [round(float(p["pt"][0]), 2), round(float(p["pt"][1]), 2)],
             "lonlat": [round(float(p["lonlat"][0]), 6), round(float(p["lonlat"][1]), 6)]}
            for p in pl.get("points") or [] if len(p.get("pt") or []) == 2 and len(p.get("lonlat") or []) == 2]
-    return {"plate": pl["plate"], "points": pts} if pl.get("plate") and len(pts) >= 3 else None
+    if not pl.get("plate") or len(pts) < 3:
+        return None
+    return {"plate": pl["plate"], "points": pts} | {k: pl[k] for k in ("made_by", "points_from") if pl.get(k)}
 
 
 def decide_placement(maps: list[dict], ngmdb_id: int, series: str | None, placement: dict | None,
@@ -275,11 +282,14 @@ def placement_face(placement: dict, rect) -> dict:
     corners = {"tl": [x0, y0], "tr": [x1, y0], "br": [x1, y1], "bl": [x0, y1]}
     off = [_metres(at(*p["pt"]), p["lonlat"]) for p in pts]
     rms = float(np.sqrt(np.mean(np.square(off))))
+    who = "an AI assistant" if placement.get("made_by") == "ai" else "a reviewer"
     return {"method": "reviewer_placement", "corners_pt": corners,
             "corners_lonlat": {k: at(*c) for k, c in corners.items()},
-            "source": f"map placed by a reviewer from {len(pts)} points (RMS {rms:.0f} m)",
+            "source": f"map placed by {who} from {len(pts)} points" +
+            (" of BLM's survey" if placement.get("points_from") == "blm" else "") + f" (RMS {rms:.0f} m)",
             "size_check": {"max_size_error": 0.0},
-            "placement": {"points": len(pts), "rms_m": round(rms, 1), "off_m": [round(v, 1) for v in off]}}
+            "placement": {"points": len(pts), "rms_m": round(rms, 1), "off_m": [round(v, 1) for v in off]} |
+            {k: placement[k] for k in ("made_by", "points_from") if placement.get(k)}}
 
 
 def place(section: dict) -> dict:
@@ -335,6 +345,8 @@ def corrections(entry: dict | None) -> dict:
     out = {}
     if c.get("line_lonlat") and len(c["line_lonlat"]) >= 2:
         out["line_lonlat"] = [[float(a), float(b)] for a, b in c["line_lonlat"]]
+        if c.get("line_made_by"):       # "ai": an AI assistant placed it, not a person
+            out["line_made_by"] = c["line_made_by"]
     if c.get("shift_ft"):
         out["shift_ft"] = float(c["shift_ft"])
     if c.get("vertical_scale") and abs(float(c["vertical_scale"]) - 1.0) > 1e-6:

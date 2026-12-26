@@ -318,7 +318,7 @@ only elsewhere whose age or the unit's isn't known.
 | DAS1 | this report (the release, with this spec's version) |
 | DAS2 | the source map (authors, year, title, publisher, series; NGMDB link) |
 | DAS3 | USGS 3D Elevation Program, as used for QA: the elevation files and the date of each, or the service, in `Notes` |
-| further | Macrostrat, Geolex, ICS, when links use them; the BLM National PLSS CadNSDI, when a section's map was placed by it (§10.1.4) |
+| further | Macrostrat, Geolex, ICS, when links use them; the BLM National PLSS CadNSDI, when a section's map was placed by it (§10.1.4) or by points taken from it |
 
 **Glossary.** GeMS table: `Term`, `Definition`, `DefinitionSourceID`,
 `Glossary_ID`. Every value used in a `Type`, confidence or `ParagraphStyle`
@@ -743,7 +743,11 @@ ground fits the section's surface with a line drawn along it; the first
 kept only with the section's letter at an end, the second only with it at
 both, and either only where the ground confirms it.
 `line drawn by a reviewer` is a line a person placed on a map in place of
-any of these (§10.5).
+any of these (§10.5). `line placed by an AI assistant` and `+map placed by an
+AI assistant` are the same two things done by an AI assistant working on the
+project, by hand as a person would, and not by the pipeline or a person (since
+2026-12-26); where the map's points are corners of BLM's survey, `DataSources`
+lists it.
 
 #### 10.1.1 Maps placed by elevation
 
@@ -913,7 +917,13 @@ and in records made before 2026-12-23. `DataSources` says which (DAS3).
   - it is drawn a constant distance above or below the ground, up to 2 mm on the
     paper, and is within every limit but for that, the offset too: on a slope a
     drawing a little high fits best some way uphill, so its offset is taken with
-    the constant off. The heights are left as drawn; `QABiasMeters` is the distance.
+    the constant off. The heights are left as drawn; `QABiasMeters` is the distance;
+  - (since 2026-12-26) relief is under 0.25 in of map and the line is the printed one by
+    the map alone: found between both its letters, 0.9 or more of it on ink. Then its
+    heights need only be the ground's where it lies, RMSE within 1 mm of map, whatever
+    shape and offset say. Only for a section drawn no more than twice exaggerated, and
+    not for one that reaches the limit for r elsewhere along its line or fits best at
+    the end of the search: there the shape does say something.
 
   None of them is for a section whose line lies along a parallel or meridian of
   the kind maps rule, which may be that and not its own, nor for one on a
