@@ -4,7 +4,7 @@ What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went o
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands**: 2,668 sections on 734 maps, 1,311 pass, 522 in review, 339 fail, 496 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands**: 2,554 sections on 727 maps, 1,311 pass, 522 in review, 320 fail, 401 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
 Release 0.4.0 holds 1,730 of them.
 
 ## Which to take first
@@ -53,8 +53,8 @@ Not agreed with Blake beyond the first line.
    **33 plates with failing sections and no pass were found to lie right**, so those fail by their lines or drawings and not their maps. Folio strips don't ask the topographic maps yet (Folios 164 and 161 are off by them).
 7. **Sections that were never read**, which leave no record and are in no count: 45 maps with a sheet have no record and are not set aside. `NO_LINES.md`, "Sections that were never read", names them all, and why for most.
    Sections printed sideways beside the map (23 on seven maps) are the largest kind understood. Eleven folio strips are still missed (Folios 65, 142, 149, 219, 227).
-8. **Fails and sections with no line**: 835. Every one has a cause on file: `sources/fails.json` and `sources/no_lines.json` (2026-12-22) and `sources/sorted_since.json` (200 more, 2026-12-26).
-   Match them by sheet as well as letter: some maps use a letter on several sheets. 154 that can't be placed are set aside (`sources/set_aside_sections.json`); 114 more are proposed, waiting for Blake. Begin with:
+8. **Fails and sections with no line**: 721. Every one has a cause on file: `sources/fails.json` and `sources/no_lines.json` (2026-12-22) and `sources/sorted_since.json` (200 more, 2026-12-26).
+   Match them by sheet as well as letter: some maps use a letter on several sheets. 268 that can't be placed are set aside (`sources/set_aside_sections.json`). Begin with:
    - **The lines read by eye**: 66 sections would leave these lists if the printed ends on file were used as their lines, said to be placed by an AI assistant.
    - **WSP 1695 (24901), 15 sections** drawn at twice their map's scale: the line comes out 0.46 to 0.53 of the drawing on every one, and that is refused. The maps are placed right.
    - **I-514-B (1257) A, B, C, E, F**: sheets printed aslant; `topomap.py` should place them as it did I-514-A's.

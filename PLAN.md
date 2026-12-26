@@ -273,3 +273,8 @@ Blake: "i want to stick on the no lines and fails. i'd like to start removing un
 - **Two finds**: WSP 1695's 15 sections are drawn at just twice their map's scale and refused for it, their maps being placed right. I-514-B's A, B, C, E and F are on sheets printed aslant like I-514-A's, which old topographic maps placed.
 - **Not built yet, and the best thing untried**: the ends of the printed lines read by eye on 2026-12-22 were only ever used to score with. Laid straight on plates that another section shows to lie right, 66 of 211 fit the ground and are as long as their drawings (29 pass, 37 review).
 - Seven maps were checked in a copy: what is set aside stays out and nothing else fell. PP 471 D passes by the code as it is now.
+
+### 2026-12-26 (night, after): 114 more set aside
+
+Blake: "ok we can remove the 114". **1,311 pass, 522 review, 320 fail, 401 no line**: 2,554 sections on 727 maps; 268 sections are set aside in all. The 114: plans of mines, quarries and damsites with no coordinates to use 57, no cross section down from the ground 40 (trench walls,
+mine workings, outcrops, river profiles, logs), under the sea 11, ground changed since 5, its map not in the file 1. No pass or review was touched. Next: the printed line ends read by eye, WSP 1695's double scale, I-514-B's aslant sheets and its sheet 6.
