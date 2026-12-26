@@ -30,9 +30,9 @@ Backseat Geologist, but can have many more applications.
 
 ## Get the data
 
-The data is attached to each
-[release](https://github.com/blake365/xsection-extractor/releases) as a zip.
-v0.4.0 holds 1,730 sections from 580 USGS maps in 31 states. It comes in two parts, the data (146 MB) and the
+The data is attached to the newest
+[release](https://github.com/blake365/xsection-extractor/releases) as zips; the files of those before v0.4.0 had known
+errors and were withdrawn. v0.4.0 holds 1,730 sections from 580 USGS maps in 31 states. It comes in two parts, the data (146 MB) and the
 images (1.3 GB), which unzip into one folder per source map:
 
 ```

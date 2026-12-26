@@ -47,7 +47,7 @@ status log in the same dated style rather than editing history.
 unchanged so the documents stay short. `PLAN.md`'s log keeps the entries
 since the last public release; the entries up to each release are in
 `docs/history/PLAN_LOG_<version>.md` (v0.1.0: 2026-12-06 to 12-11; v0.2.0:
-12-12 and 12-13; v0.3.0: 12-14 to 12-17), and a reference to "PLAN.md" with an
+12-12 and 12-13; v0.3.0: 12-14 to 12-17; v0.4.0: 12-17 to 12-25), and a reference to "PLAN.md" with an
 earlier date is to one of them. When a release goes public, move its entries there the same
 way. `FAILED_SECTIONS_EARLIER.md` has the failure counts before 2026-12-13,
 the diagnoses made before every fail was looked at (2026-12-22),
@@ -284,8 +284,8 @@ effort re-asks. Only the replies are kept, not the images. Tesseract's words
 are cached too (`cache/ocr/`, `cache/ocr_region/`). A whole-map check lists
 every such reading it used in `out/<ngmdb_id>/caches.json` (`caches.py`);
 `tools/caches.py export` packs those of the public-domain maps, with their
-inventory rows, as a release asset (the first in v0.2.0, 261 maps; none in
-v0.1.0), and with it taken in and
+inventory rows, as a release asset (v0.4.0's has 835 maps; those before it
+were withdrawn), and with it taken in and
 `BSGX_VISION=cache` a fresh `BSGX_HOME` checks a map to the same record,
 field for field (two maps tried, 2026-12-11). Where a section still has no
 line after every other method, a map's scanned map plates are read again at

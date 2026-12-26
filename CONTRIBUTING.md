@@ -29,8 +29,8 @@ come out with a slightly different line or fit. Your corrections apply
 wherever they are run; a verdict you give such a section may not count on
 the maintainer's run until it is looked at again (see below).
 
-From a release that carries a **readings pack**
-(`xsection-extractor-cache-<version>.zip`; v0.1.0 does not), you can do
+With the newest release's **readings pack**
+(`xsection-extractor-cache-<version>.zip`), you can do
 without Tesseract and Claude and get the maintainer's results: the pack holds
 what Tesseract and the model read on every public-domain map, as the
 maintainer's machine read them. (Tried field for field on two maps in a fresh
