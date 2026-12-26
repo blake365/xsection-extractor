@@ -338,7 +338,9 @@
       40.786225
      ]
     }
-   ]
+   ],
+   "made_by": "ai",
+   "points_from": "blm"
   },
   "date": "2026-12-25",
   "by": "claude, from BLM's township corners"
@@ -411,7 +413,8 @@
       -98.947195,
       41.042186
      ]
-    ]
+    ],
+    "line_made_by": "ai"
    },
    "seen": {
     "status": "qa_pass",
