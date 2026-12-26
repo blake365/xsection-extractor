@@ -197,7 +197,8 @@ Set up on the build half (16 sections), run once on the maps held out (22 sectio
 - Thicknesses measured in the drawings are near those the text prints (200, 74 and 68 m against 198, 75 and 73) but do no better.
 - LoopStructural in three dimensions had no faults, and was set up in a day by someone new to it; a geologist who models with it would do better. What was tested is whether sections come out by themselves, for many maps. They don't.
 
-**So the modeling stops here** (three tests, each on maps held out: 0.47, no gain from a better tool, no gain from other sections). What would reopen it: faults with dips and throws read off the maps, wells, or a person interpreting
+**The modeling is a stretch goal from here** (Blake, 2026-12-26: "i think we can make headway here if we push at it"); it isn't dropped. Better faults in the printed sections come first, and are wanted for themselves.
+What the tests say of it as it is (three tests, each on maps held out: 0.47, no gain from a better tool, no gain from other sections). What would reopen it: faults with dips and throws read off the maps, wells, or a person interpreting
 section by section. The dips themselves are worth having, and the reader is good: that is what goes on.
 
 ## What is hard

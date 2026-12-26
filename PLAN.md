@@ -240,3 +240,8 @@ straight down 35%. The better tool doesn't help: what is missing is in the data 
 
 The deciding test of `STRIKE_DIP.md`: a hidden section predicted with the help of its map's other printed sections. On the maps held out the best way of using them gives 41% of the rock 300 to 600 m down the right unit, the earlier model without
 them 46%. It was to be clearly better, so the modeling stops, and no repository is made for it. Printed sections that cross agree with each other on 78%, so there was room. What goes on is the dips as data: `SPEC.md` first.
+
+### 2026-12-26 (afternoon): modeling kept as a stretch goal; faults missed on passing sections
+
+Blake keeps the modeling of new sections as a stretch goal, and wants the extractor's faults taken up again at some point, having seen misses on passes. Counted against the authors' map data: our sections show 46% of the mapped faults that cross their
+lines, on born-digital plates, the easy ones. Three passes looked at have a dozen or so plain faults each, all recorded as contacts (`OPEN_ISSUES.md`, 9). Nothing is changed yet.

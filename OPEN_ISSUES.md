@@ -57,6 +57,9 @@ Not agreed with Blake beyond the first line.
    At least 131 of the 631 have nothing to find: no section to the land, or no line printed.
 9. **Contacts and faults are not told apart on scans**, and some faults are missed, dashed ones most (`FAULT_DETECTION.md`, "Ranked fixes"). Too many are found on 30333 A (540), 82819 A and B, and SIM 3542 A and B. There is
    no hand-marked set of faults to score a change by; that comes first.
+   **Born-digital plates miss them too, on passing sections** (2026-12-26; Blake wants fault quality taken up again). The authors' own map data can be the set to score by: 766 of their faults cross the lines of 88 passing sections, and **our sections
+   have a fault at the surface at 46% of them** (11% by chance), and nothing at all on 16 sections. The other way, 56% of ours have one mapped there. Not all are misses: an author can leave a mapped fault out of the drawing. But 78280 A, 76910 C and 62285 B
+   were looked at, and each has a dozen or so plain faults, thick lines with arrows, all recorded as contacts. **Begin with those three**; then 78280 B and C, 76910 A, 93280. `~/bsg-cross/notes/faults-2026-12-26/faults.py` counts it again.
 10. **Folio strips' numbers change** when another strip is found on a sheet (`check.py`, where strips are labeled `S1`, `S2`, …; SPEC.md §4), so some 25 of 0.3.0's identifiers are another strip's now. Settle a number that
     stays, by the strip's place, before the next release that finds strips. A change to the format: SPEC.md first.
 11. **Smaller**: three units with an age their symbol rules out (30333, 99278); 302 units with a symbol and no name, and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
