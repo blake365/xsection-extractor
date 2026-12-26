@@ -230,3 +230,8 @@ Blake's idea: read the strike and dip symbols, to draw sections where no author 
 Step 2 of `STRIKE_DIP.md`. 48 printed sections were predicted from their maps' published data alone, the model made on one half of the maps and run once on the other. **At 300 to 600 m down it gives 47% of the rock the unit the author drew,
 against 35% for the surface's unit straight down.** That is a real gain (90% interval 3 to 22 points) and not a usable section. On gentle ground it comes from the thicknesses printed in the text, not from the dips. No repository
 is made for it yet; if it goes on, a map's other printed sections come first. No record is changed.
+
+### 2026-12-26 (after): the same test with LoopStructural
+
+Blake asked what prior art the model rests on (ideas, no code), and to compare with Loop. Given the same data, LoopStructural gives 26% of the rock 300 to 600 m down the right unit on the maps held out, my layer model 28%, the surface's unit
+straight down 35%. The better tool doesn't help: what is missing is in the data (`STRIKE_DIP.md`). Next, if it goes on: a map's other printed sections, and the whole map around the line in three dimensions.

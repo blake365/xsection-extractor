@@ -158,6 +158,24 @@ The test set beforehand was to beat straight down at 300 to 600 m: **it does, by
 - The layer model is bad on steep or faulted ground (0.27 there). Faults are taken as vertical, thrusts are not understood, and thicknesses are missing on 7 of 29 maps.
 - Only units that the map itself shows are scored: a quarter to all of the bedrock drawn, by section.
 
+### The same test with LoopStructural
+
+2026-12-26. My solver above is a small one of its own; the ideas are LoopStructural's and GemPy's, none of the code is. So LoopStructural itself (1.6.27) was given what my layer model was given, and scored on the same sections.
+Its faults need a displacement, which these maps' data don't give: each fault block was fitted alone, the displacement taken from the step between blocks, and the whole fitted again with real faults (the eight largest).
+It was set up on the build half, where three ways with faults and two grids all came within 0.03 of each other, and run once on the maps held out. Scripts: `~/bsg-cross/notes/loop-2026-12-26/`.
+
+| Held out, 300 to 600 m, each map once | Share right |
+|---|---|
+| The surface unit straight down | 0.35 |
+| My layer model, on every section | 0.28 |
+| LoopStructural, on every section | 0.26 (0.02 less; 90% interval 0.06 less to 0.01 more) |
+| The choice of models above, with mine or with LoopStructural | 0.47 and 0.47 |
+
+- **The tool is not what limits this; what it is given is.** The last row says little by itself: a layer model is used on only 5 of the 27 sections there. The two rows before it are the comparison.
+- It was tried on made-up sections first, where it finds tilted and faulted layers to within some 10 m. Fed the contacts alone it did worse on real ones (0.20 to 0.22 on the build half): it has to be told the unit mapped between contacts too.
+- **Not tried**: its real strength, a model in three dimensions from the whole map around the line (contacts off the line, faults' courses, folds). It was given only what lies on or near the line.
+- 1.13.0, the newest installed, fails on any fault (`_has_uniform_lookup`); 1.6.27 is the version its documentation describes. Both say MIT in their package data or README.
+
 **So the modeling is not ready for a repository of its own.** What would most likely move it, in order: the other printed sections of the same map, for thicknesses and fault dips (a new section between two printed ones is the case that
 matters most, and was not tried); faults with their dips; contacts' own dips from their course over the ground. A legend is also read out of order on some maps (86238 has Jurassic below Permian): units are sorted by period first here.
 
