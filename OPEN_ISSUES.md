@@ -65,6 +65,8 @@ Not agreed with Blake beyond the first line.
 
 ## Never tried or looked at
 
+- **The authors' own data files as a check on placing.** 64 of 103 maps with a born-digital plate have them. Their dips lie 114 to 263 m from ours on 71661, 76910, 83734 and 97960, all with passing sections, and
+  nobody has looked at why (`STRIKE_DIP.md`).
 - **The files in ArcGIS**, GeoPackages and geodatabases both. QGIS 4.0 opens them.
 - **A reviewer's check on Linux or Windows** with the readings pack (`CONTRIBUTING.md`); tried on macOS only.
 - **Wells as anchors**: wells on a section whose own number or the text says where they are. Two would give a line with no map face. A count of such sections comes first (`docs/history/PLAN_LOG_v0.3.0.md`, 2026-12-14).

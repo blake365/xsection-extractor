@@ -32,7 +32,9 @@ section in `docs/quality/<version>.csv` (`tools/release_quality.py --csv`
 writes it; the document up to 0.3.0 is in `docs/history/`). `VECTORIZING.md` is the
 plan and the benchmark for unit polygons below the surface: score any change
 to `regions.py` with `tools/polygon_benchmark.py` and look at real scans too.
-`LEARNED_MODELS.md` says which steps a trained model could take over, in
+`STRIKE_DIP.md` is the plan for reading strike and dip off the maps, and what became
+of each step: read it before work on `dips.py`; drawing new sections from them is to be a
+project of its own. `LEARNED_MODELS.md` says which steps a trained model could take over, in
 what order to try, and what stays code; nothing in it is built. `CENSUS.md` counts the
 maps with cross sections in every state and `census/` holds a worklist per
 state (`tools/census.py` writes both; don't edit them by hand). New maps are
@@ -114,6 +116,7 @@ uv run python tools/line_offsets.py          # where the along-line offsets come
 uv run python tools/landgrid_benchmark.py --seen  # place well-placed plates by their townships alone and say how far off: after a change to landgrid.py
 uv run python tools/map_match.py             # what the map says about where each section lies along its line
 uv run python tools/name_check.py            # unit names against the legend's colors and the map: names to look at
+uv run python tools/dips.py score            # the strike and dip symbols read off plates against the dips authors published (STRIKE_DIP.md)
 uv run python tools/decisions.py [sections]  # each use of the decision model on cases of known answer (sources/decisions/)
 uv run python tools/caches.py export         # the public maps' OCR and vision readings, for others to check them the same way
 uv run python tools/caches.py import F.zip   # take such a pack in (CONTRIBUTING.md)

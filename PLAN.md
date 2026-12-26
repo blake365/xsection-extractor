@@ -214,3 +214,13 @@ Blake: "go for it on short lines". **1,308 pass, 523 review, 392 fail, 608 no li
   others: 20.5 to 20.8); 42918 B 9.9, not 16. Only the number was wrong, not the place. Some of these are in 0.4.0 (`DATA_QUALITY.md`). PP 478 B and D pass now, and PP 495-C N by the rule for flat ground.
 - **Tried and taken out**: undoing a page's re-laying where the box it was fitted to is not the map (four maps). The page size is wrong, but the drawings are read worse at the right one and nothing placed the maps.
 - 40 maps checked in a copy, 10 at random; nothing went down. The first run took 30 minutes and the last 15.
+
+### 2026-12-26 (evening): strike and dip off the maps
+
+Blake's idea: read the strike and dip symbols, to draw sections where no author did. `STRIKE_DIP.md` has the trial, the prior art and the plan. **No record or status is changed.**
+
+- **Tried first on 45 printed sections, hidden and predicted** from the units at the surface and the dips alone: 48% of points 300 to 600 m down get the unit the author drew, against 39% taking the surface's unit straight down
+  and 32% with the dips shuffled. Good on tilted layers, bad over thrusts.
+- **Agreed**: what a map prints is read here; sections inferred from it are to be a project of their own, begun when step 2 shows it is worth it.
+- **The reader is built** (`dips.py`, scored by `tools/dips.py`): 31 of 48 plates, 7,376 symbols matched with published ones, directions 97.4% right, dips 94.5%, and bedding told from foliation nearly always.
+- **50 of our maps have their dips published as data**, most with units, contacts and faults. That was not known, and is an easier start for step 2 than the plates. They are in `~/bsg-cross/gis/` (3.7 GB).
