@@ -54,10 +54,11 @@ Not agreed with Blake beyond the first line.
 7. **Sections that were never read**, which leave no record and are in no count: 45 maps with a sheet have no record and are not set aside. `NO_LINES.md`, "Sections that were never read", names them all, and why for most.
    Sections printed sideways beside the map (23 on seven maps) are the largest kind understood. Eleven folio strips are still missed (Folios 65, 142, 149, 219, 227).
 8. **Fails and sections with no line**: 835. Every one has a cause on file: `sources/fails.json` and `sources/no_lines.json` (2026-12-22) and `sources/sorted_since.json` (200 more, 2026-12-26).
-   Match them by sheet as well as letter: some maps use a letter on several sheets. 154 that can't be placed are set aside (`sources/set_aside_sections.json`); 140 more are proposed, waiting for Blake. Begin with:
+   Match them by sheet as well as letter: some maps use a letter on several sheets. 154 that can't be placed are set aside (`sources/set_aside_sections.json`); 114 more are proposed, waiting for Blake. Begin with:
    - **The lines read by eye**: 66 sections would leave these lists if the printed ends on file were used as their lines, said to be placed by an AI assistant.
    - **WSP 1695 (24901), 15 sections** drawn at twice their map's scale: the line comes out 0.46 to 0.53 of the drawing on every one, and that is refused. The maps are placed right.
    - **I-514-B (1257) A, B, C, E, F**: sheets printed aslant; `topomap.py` should place them as it did I-514-A's.
+     And the 26 on its sheet 6 (G to Z, AA to FF), drawn at 1:6,000 and 1:24,000 by two scale bars that are not read, their lines printed on the same aslant sheets.
    - **Folio strips with the base at a wrong height**: 11.
 9. **Contacts and faults are not told apart on scans**, and some faults are missed, dashed ones most (`FAULT_DETECTION.md`, "Ranked fixes"). Too many are found on 30333 A (540), 82819 A and B, and SIM 3542 A and B. There is
    no hand-marked set of faults to score a change by; that comes first.

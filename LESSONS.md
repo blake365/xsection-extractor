@@ -1920,3 +1920,4 @@
 - **A match of letters is not a match of maps.** The credits in the margin are set in the same type on both. Ask that what agrees covers more than a strip.
 - **Matching whole maps takes gigabytes.** Several at once filled Blake's Mac. Work in tiles, keep the features and not the scans, one plate to a process with a limit on it, and measure one before starting two.
 - **Two files of one sheet count twice** if nothing compares them. Two scans have no words to compare: as pictures at 20 dpi the same sheet correlates at 0.96, and different sheets of a map at 0.65 or less.
+- **"Can't be placed" is a claim to check like any other.** 26 sections were called too small to place from the look of their drawings and the map's scale. Nobody had looked at a line or at the sheet's scale bar; one example undid it. Look at the thing itself before it goes on a list of what is left out.
