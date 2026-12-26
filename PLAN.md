@@ -135,3 +135,17 @@ Blake: "Go ahead with the push and publish. Two downloads is fine. Then deploy t
 - The log up to the build is in `docs/history/PLAN_LOG_v0.4.0.md`.
 
 Not looked at: the files in ArcGIS.
+
+### 2026-12-25 (later that night): the small and certain fixes
+
+Blake: "lets do the small and certain fixes firs[t]". Items 1, 4 and 5 of `OPEN_ISSUES.md`. **1,250 pass, 544 review, 406 fail, 631 no line** (1,240, 552, 408, 631 before).
+
+- **PP 490 is placed right.** `georef.graticule_fit` took 109°00′ from the index map under the plate, 46 points west of the one at the map's corner: either fits with four other labels. Of two fits with as many labels, the one with fewer that stand over
+  an inch past the end of their line is taken now. Replayed on 476 sections placed so, it changes this map and one other (52173, a fail before and after). D has its line and passes, F, J and K pass, E goes to r 0.999; A is a review by a hair (r 0.967,
+  0.97 asked). G and H had passed on wrong lines and don't any more.
+- **WSP 1358 is placed right**, by 33 township corners from BLM's survey grid (RMS 152 m, 0.6 mm), entered as points in `reviews/24334.json`: its map prints townships and nothing else. A and D pass. D's line is entered as printed, from well to well.
+  Both entries are signed as made by Claude, not by a person; the method in a record and a release still reads "placed by a reviewer".
+- **Legend colors are numbers** (`raster.swatch_boxes`): a swatch of one plain color had no pixel lighter than the rest. 24 maps, none with a NaN color left; no section lost its status and Bulletin 1132 B passes.
+- **A dark bed whose core is all printed dots takes its color from the core** (`bodies.regions`). On 33 maps 1,157 polygons changed color and 11 their name (eight had none before, three lost theirs).
+- 66 maps were checked, in copies of the records, 12 of them at random, and each new pass was looked at. Six passes (PP 308 C and F, PP 495-D E, F and S, Folio 161 S1) came from the placing code of that day, which had not been run on their maps.
+- `sources/known_wrong.json` is down to five.

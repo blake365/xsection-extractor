@@ -823,6 +823,17 @@ def _graticule_fit(words: list, scale: int, bounds: dict, cover: bool, minutes: 
         return bool(((lon >= lons.min() - dlon) & (lon <= lons.max() + dlon) &
                      (lat >= lats.min() - dlat) & (lat <= lats.max() + dlat)).all())
 
+    def strays(sol, inl):
+        """Labels over an inch past the end of the line they name, by the
+        catalog's bounds: a meridian's far south of the map is its index map's.
+        PP 490's plate 1 prints 109°00′ at its map's corner and on the index
+        3 inches below, 46 points west: five labels fit with either."""
+        cE_, cN_, p_, q_ = sol
+        lon, lat = (cE_ + p_ * X + q_ * Y) / P_lon, (cN_ + q_ * X - p_ * Y) / P_lat
+        past = np.where(is_lat, np.maximum(bounds["west"] - lon, lon - bounds["east"]) * P_lon,
+                        np.maximum(bounds["south"] - lat, lat - bounds["north"]) * P_lat)
+        return int((past[inl] > IN).sum())
+
     best = None
     combos = list(itertools.combinations(range(len(obs)), 4))
     if len(combos) > 20_000:
@@ -838,7 +849,7 @@ def _graticule_fit(words: list, scale: int, bounds: dict, cover: bool, minutes: 
             continue
         r = resid_pt(sol)
         inl = r < 12.0
-        key = (holding(sol, inl), int(inl.sum()), -float(r[inl].sum()))
+        key = (holding(sol, inl), int(inl.sum()), -strays(sol, inl), -float(r[inl].sum()))
         if best is None or key > best[0]:
             best = (key, inl)
     if best is None:

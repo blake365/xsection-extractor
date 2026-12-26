@@ -566,7 +566,9 @@ def swatch_boxes(page: pymupdf.Page, dpi: int = 150) -> list[tuple]:
         y0, x0 = sl[0].start, sl[1].start
         inner = img[y0 + m:y0 + h - m, x0 + m:x0 + w - m].reshape(-1, 3)
         lum = inner.mean(axis=1)
-        fill = np.median(inner[lum > np.percentile(lum, 35)], axis=0) / 255.0
+        light = lum > np.percentile(lum, 35)
+        # (in a swatch of one plain color none is lighter than the rest: it is all of them)
+        fill = np.median(inner[light] if light.any() else inner, axis=0) / 255.0
         out.append((pymupdf.Rect(x0 * k, y0 * k, (x0 + w) * k, (y0 + h) * k), tuple(round(float(c), 4) for c in fill)))
     return out
 

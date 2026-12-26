@@ -1890,3 +1890,12 @@
 - **A dark tint printed as a halftone is dark dots.** Anything that leaves out "ink" by how dark and how narrow it is takes the tint's own dots, and a narrow bed's whole width.
 - **QGIS 3 and 4 count a font's weight on different scales** (0 to 99, and 100 to 900). Name a font the machine has and its "Regular", or labels are hair-thin in one of them.
 - **Look for private paths in anything a model wrote** before it is shipped: replies repeat the path they were given.
+
+## Placing and colors (2026-12-25, night)
+
+- **Replay the function that did the work, and see that it gives what is on record.** A rule was put in `coords.py`, and a replay there showed PP 490 mended; the check changed nothing, for `georef.graticule_fit` had placed it. The replay's own
+  "same as kept" column said so: not for those sections.
+- **A map that prints only townships can be placed by hand in minutes.** 33 corners from BLM's township layer fit WSP 1358's page to 0.6 mm, and two sections at r 0.80 and 0.76 went to 0.93 and 0.94. Take corners from the township south of a
+  standard parallel: the ranges jump there.
+- **A sheet's index map repeats its map's labels.** A meridian's label that stands an inch past the map's end is the index's.
+- **A line that passes on a map in the wrong place is a wrong line.** PP 490 G and H had passed so, by windows slid to where the ground fits.

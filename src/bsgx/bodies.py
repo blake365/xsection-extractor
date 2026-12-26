@@ -750,10 +750,18 @@ def listed_units(pages: list) -> dict[str, dict]:
 
 # ---------------------------------------------------------------- for the check
 
+CORE_PX = 8.0           # a body's core is further than this from its edge, or than half its depth
+QUIET_CORE = 0.02       # ... of which this much at least must be free of ink for its color to be read from what is
+
+
 def regions(img: np.ndarray, body: np.ndarray, labels: np.ndarray, to_xy, px_per_unit2: float) -> list[dict]:
     """The regions of a label image (`trace`'s) as regions.segment gives
     them: shapely polygon by `to_xy(col, row)`, median color of what is not
-    ink, and the label it is (`mask_id`)."""
+    ink (of its core, where all of that is), and the label it is (`mask_id`).
+
+    Measured on 2,291 bodies with their unit's symbol printed on them, against
+    the legend's swatches (2026-12-25): of the 336 with next to no quiet core,
+    168 are clearly nearer theirs so and 78 further; with more of it, nothing is gained."""
     from shapely.geometry import Polygon
 
     from .regions import MIN_REGION_IN2
@@ -769,7 +777,13 @@ def regions(img: np.ndarray, body: np.ndarray, labels: np.ndarray, to_xy, px_per
         if mask.sum() < least:
             continue
         quiet = mask & ~ink[at]
-        rgb = np.median(img[at][quiet if quiet.any() else mask], axis=0) / 255.0
+        # The dots of a dark tint are ink too. Where they leave next to
+        # nothing of a bed's core, what is quiet is its edge, the neighbor's color.
+        inside = ndimage.distance_transform_edt(np.pad(mask, 1))[1:-1, 1:-1]
+        core = mask & (inside > min(CORE_PX, 0.5 * inside.max()))
+        if (core & quiet).sum() < QUIET_CORE * core.sum() or not quiet.any():
+            quiet = core
+        rgb = np.median(img[at][quiet], axis=0) / 255.0
         contours, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         for c in contours:
             line = (cv2.approxPolyDP(c, 1.0, True)[:, 0, :] + (at[1].start, at[0].start)).astype(float)
