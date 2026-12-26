@@ -2,9 +2,9 @@
 
 What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went out. Start here to pick work; each item says how much there is, where to
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
-before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 and the line below are from later that night.)
+before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands**: 2,831 sections on 760 maps, 1,261 pass, 556 in review, 407 fail, 607 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands**: 2,831 sections on 760 maps, 1,280 pass, 542 in review, 401 fail, 608 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
 Release 0.4.0 holds 1,730 of them.
 
 ## Which to take first
@@ -12,11 +12,12 @@ Release 0.4.0 holds 1,730 of them.
 Not agreed with Blake beyond the first line.
 
 1. **California and Colorado** are the next states in the agreed order, when Blake is ready for more states (not yet, 2026-12-25): 164 and 147 USGS maps with a listed plate still to add (`tools/state.py run CA --batches 3`).
-2. **Most to gain**: the 191 sections in the right place that only their geology holds (3), and the 305 whose geology is right and only their placement holds (2).
+2. **Most to gain**: the 191 sections in the right place that only their geology holds (3), and the 293 whose geology is right and only their placement holds (2; worked through on 2026-12-26, most need a decision or a look one by one).
 3. **Most to find**: maps that can't be placed (6), and maps whose sections were never read (7).
 
 ## Waiting for a decision (Blake's)
 
+- **On flat ground, is the printed line proof enough?** 28 sections held for low relief lie on ink between both their letters with heights within a millimeter of map, and miss r 0.85 (`HELD_SECTIONS.md`, "The 305"). A rule would pass them.
 - **A check on names before a pass** (`UNIT_NAMES.md`, last paragraph of "What to do"). A pass says how much is named, not that the names are right: one of 16 passes picked at random after the tracing had a large area wrongly
   named. A body whose printed label says otherwise would hold its section at review. It would take passes away; how many is to be measured first.
 - **The 33 sections of state surveys** (Utah 15, North Carolina 11, Colorado 7; 24 are passes) are held out of every release until each survey's terms are confirmed. The project is public with examples now, which was the
@@ -29,9 +30,10 @@ Not agreed with Blake beyond the first line.
 1. **5 sections are known to lie in the wrong place** and are held out by `sources/known_wrong.json`, each on a wrong line: PP 292 C and F, PP 162 I, OF-81-658 A, GQ-1801 H. Take each off the list as it is mended.
    PP 490 and WSP 1358, which 0.4.0 held out too, are placed right now. PP 490 G fails on its new place (one letter misread) and H, C and I have no line; WSP 1358 E fails.
    Still released, and off by less: OF-56-38, PP 382-A B, PP 413 B, WSP 1878 C (`DATA_QUALITY.md`, 1).
-2. **305 reviews on 185 maps have good geology and are held by their placement**, 152 of them for one reason. Reasons, often two together: low relief (113), shape (103), a shift along the line (126), height (117).
-   `HELD_SECTIONS.md` sorted 390 of these before the fixes of that day.
-   - 126 maps outside the folios have not been checked with the new placing yet and could gain; the likelier ones are done (50 maps gave 13 passes).
+2. **293 reviews on 179 maps have good geology and are held by their placement.** Reasons, often two together: low relief (112), shape (102), a shift along the line (122), height (109).
+   `HELD_SECTIONS.md`, "The 305 of 2026-12-26", has them by reason, the cases still misread, and what was tried.
+   - Eight slow maps with 16 of them have not been checked with the new placing (2433, 2431, 20859, 74151, 20535, 24852, 1256, 2430; two hours one after another, some 30 minutes together); of 153 others so checked, six passed.
+   - Folio 143's strip S5 is read 5 mm too long by the code as it is, and its map keeps its earlier records.
    - Not done: three maps on another datum than taken (SIM-3528, I-2662, I-2608), wide sheets whose parallels bow, C-43's rounded bounds.
    - **1,334 of the 1,794 passes and reviews don't say how much of their line is on ink** (`qa.line_on_ink`): they are from before that rule, so it has not held any of them. The ink under each was measured apart
      from the records before 0.4.0, and the 21 worst maps were checked again. Five passes that do say are under half on ink: OF 67-170 A (0.36) and B (0.47), I-2552 D (0.48), WSP 1878 C (0.47) and 4987 B (0.48). Look at them on their maps.

@@ -95,7 +95,7 @@ def _profiles(rec: dict) -> tuple[list, list]:
     if _reversed(rec):
         d, sec, dem = d[-1] - d[::-1], sec[::-1], dem[::-1]
     idx = np.unique(np.linspace(0, len(d) - 1, PROFILE_POINTS).round().astype(int))
-    surf = [[round(float(d[i]), 1), round(float(sec[i]), 1)] for i in idx]
+    surf = [[round(float(d[i]), 1), round(float(sec[i]), 1)] for i in idx if not np.isnan(sec[i])]     # (an end not read)
     ground = [[round(float(d[i]), 1), round(float(dem[i]), 1)] for i in idx if not np.isnan(dem[i])]
     return surf, ground
 

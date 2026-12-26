@@ -17,7 +17,7 @@ from collections import Counter
 import math
 import re
 import sqlite3
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -68,7 +68,7 @@ from .pdfgeom import drawings as page_drawings  # noqa: E402
 from .pdfgeom import DrawingsWhenAsked, text_blocks  # noqa: E402
 from .raster import (LINE_ON_INK, TooLarge, colour_ends_below, content_face, lettered_line, level_line, lines_across,  # noqa: E402
                      merge_words, ocr_words, render)
-from .section import (FT_PER_M, _overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
+from .section import (FT_PER_M, _numeric_words, _overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
                       trace_label_pairs, trim_section)
 from .software import software_version  # noqa: E402
 from .sources import colour_managed, sheet_files, text_files  # noqa: E402
@@ -971,15 +971,46 @@ SLANT_SIZES = 0.10          # two scales this far apart in feet to a point are n
 SLANT_NEARER = 0.9          # a slant not taken before the ground is asked is taken where it leaves this much of the error, or less
 LEVEL_ON_INK = 0.8          # a line ruled across the drawing is on ink this much of the way
 LEVEL_LEAST_PT = 1.0
+END_NUMBERS_PT = (75.0, 12.0)   # a scale's numbers stand this near a drawing's end, outside it and inside
+END_NUMBERS_AGREE_PT = 2.0
+END_NUMBER_NEARER = 0.6     # by one number alone at an end: this much of the error left, or less
 
 
-def _slants(pl: "Plate", s: dict) -> list[tuple[float, str]]:
+def _end_numbers(words: list, ax, x0: float, x1: float) -> list[tuple[float, int] | None]:
+    """How far below the height the scale read (`ax`) gives them the numbers
+    of a scale stand at a drawing's left end and at its right, in points, and
+    how many different numbers say so: too few or too ill read, at one of
+    them, to be read as a scale. None where there are none."""
+    most, out = SLANT_MOST * (x1 - x0) + END_NUMBERS_AGREE_PT, []
+    b = ax.b
+    for x, lo, hi in ((x0, -END_NUMBERS_PT[0], END_NUMBERS_PT[1]), (x1, -END_NUMBERS_PT[1], END_NUMBERS_PT[0])):
+        off = []
+        for w, v in _numeric_words(words):
+            y = (w[1] + w[3]) / 2
+            if lo < (w[0] + w[2]) / 2 - x < hi and abs(y - (v - ax.a) / b) <= most and \
+                    ax.y_top - most <= y <= ax.y_bottom + most:
+                off.append((y - (v - ax.a) / b, v))
+        best = max(([(o, v) for o, v in off if abs(o - c) <= END_NUMBERS_AGREE_PT] for c, _ in off),
+                   key=lambda g: len({v for _, v in g}), default=[])
+        out.append((float(np.median([o for o, _ in best])), len({v for _, v in best})) if best else None)
+    return out
+
+
+def _slants(pl: "Plate", s: dict) -> list[tuple[float, str, float, float]]:
     """How far off level a drawing may lie on its sheet, by what is printed
     on it, as feet its heights gain from its left end to its right:
     by its two scales, though they stand under a tenth of an inch apart or are
-    not quite of a size (a tick read 2 points off makes them differ by 3%), and
-    by a line ruled right across it (`raster.level_line`). The ground picks
-    (`_slanted`).
+    not quite of a size (a tick read 2 points off makes them differ by 3%),
+    by a line ruled right across it (`raster.level_line`), and where one scale
+    was read by the numbers at its other end (`_end_numbers`). With each, how
+    much higher its left end lies than the scale read has it (not 0 where that
+    scale is the right-hand one), and how much of the error it may leave to be
+    taken. The ground picks (`_slanted`).
+
+    Of 476 drawings with one scale read, 61 have numbers at both ends that lie
+    off level; the ground takes 7 by two numbers or more, 9 by one
+    (4470's A: 5,000 at its left end stands 37 points off the right-hand
+    scale; RMSE 758 ft, and 92 with it; 2026-12-26).
 
     On 1,220 drawings the ruled line's slant is the two scales' (r 0.95, a
     median 1 point apart), and of 142 with one scale read 70 are nearer the
@@ -994,30 +1025,36 @@ def _slants(pl: "Plate", s: dict) -> list[tuple[float, str]]:
         for y in ((ax.y_top + ax.y_bottom) / 2, float(np.median(np.array(s["surface_pt"], dtype=float)[:, 1]))):
             diff = float(rax.elev_ft(y)) - float(ax.elev_ft(y))
             if abs(rax.ft_per_pt / ax.ft_per_pt - 1) <= SLANT_SIZES and SLANT_LEAST_PT <= abs(diff / ax.ft_per_pt) <= most:
-                out.append((diff, "its right-hand scale"))
+                out.append((diff, "its right-hand scale", 0.0, SLANT_NEARER))
+    ends = _end_numbers(pl.words, ax, x0, x1) if not s.get("axis_right") else [None, None]
+    if None not in ends and SLANT_LEAST_PT <= abs(ends[1][0] - ends[0][0]) <= most:
+        out.append(((ends[1][0] - ends[0][0]) * ax.ft_per_pt, "the numbers at both its ends", ends[0][0] * ax.ft_per_pt,
+                    SLANT_NEARER if min(ends[0][1], ends[1][1]) >= 2 else END_NUMBER_NEARER))
     if "_lean" not in s:
         frame = pymupdf.Rect(s["frame_pt"])
         s["_lean"] = level_line(pl.page, pymupdf.Rect(x0 + 2, min(frame.y0, ax.y_top), x1 - 2, max(frame.y1, ax.y_bottom) + 8))
     if s["_lean"] and s["_lean"][2] >= LEVEL_ON_INK and LEVEL_LEAST_PT <= abs(s["_lean"][1] - s["_lean"][0]) <= most:
-        out.append(((s["_lean"][1] - s["_lean"][0]) * abs(ax.ft_per_pt), "a line ruled across it"))
+        ft = (s["_lean"][1] - s["_lean"][0]) * abs(ax.ft_per_pt)
+        out.append((ft, "a line ruled across it", 0.0, SLANT_NEARER))
+        if not s.get("axis_right") and (ax.x0 + ax.x1) / 2 > (x0 + x1) / 2:
+            out.append((ft, "a line ruled across it", -ft, SLANT_NEARER))     # the scale read is its right-hand one
     return out
 
 
 def _slanted(pl: "Plate", t, sec_ft, dem_ft, length_m: float, s: dict, had_ft: float, turned: bool,
-             metrics: dict) -> tuple[float, dict, str] | None:
+             metrics: dict) -> tuple[float, dict, str, float] | None:
     """The slant of `_slants` with which a section is clearly nearer the
     ground than with the one it has (`had_ft`): (feet, the comparison with
-    it, what it is by), or None."""
+    it, what it is by, how much higher its left end lies), or None."""
     way = 1 - t if turned else t
     best = None
-    for ft, by in _slants(pl, s):
-        got = compare(t, sec_ft + (ft - had_ft) * way, dem_ft, length_m)
-        if best is None or got["rmse_at_best_offset_ft"] < best[1]["rmse_at_best_offset_ft"]:
-            best = ft, got, by
-    if best and best[1]["rmse_at_best_offset_ft"] <= SLANT_NEARER * metrics["rmse_at_best_offset_ft"] and \
-            best[1]["corr_at_best_offset"] >= metrics["corr_at_best_offset"] - 0.002:
-        return best
-    return None
+    for ft, by, left_ft, nearer in _slants(pl, s):
+        got = compare(t, sec_ft + left_ft + (ft - had_ft) * way, dem_ft, length_m)
+        if got["rmse_at_best_offset_ft"] <= nearer * metrics["rmse_at_best_offset_ft"] and \
+                got["corr_at_best_offset"] >= metrics["corr_at_best_offset"] - 0.002 and \
+                (best is None or got["rmse_at_best_offset_ft"] < best[1]["rmse_at_best_offset_ft"]):
+            best = ft, got, by, left_ft
+    return best
 
 
 PART_OF_LINE = (0.85, 0.99)    # a drawing this share of its line's length may cover part of it
@@ -1721,7 +1758,9 @@ TIDY_HIGH_MM = 0.4        # on paper: a bump lower than this is left
 TIDY_WIDE_MM = 6.0        # of map: a label's width; what stands up over less than this may be one
 TIDY_SLOPE = 0.5          # rise over run on the ground of a jump, where it is higher than TIDY_HIGH_MM
 TIDY_NEARER = 0.95
+TIDY_CLIMB_NEARER = 0.85   # of the error, for an end left out
 TIDY_END_NEARER = 0.9     # of the error where the section lies, for its ends alone
+TIDY_CLIMB = 0.1          # of a surface at an end: as far in as it may have climbed a label or the end line, and stayed up
 TIDY_MOST = 0.2           # of the surface: with more of it changed it would be another
 
 
@@ -1749,6 +1788,25 @@ def _tidied(t, heights_ft: np.ndarray, dem_ft, length_m: float, turned: bool, me
             step = np.nonzero(np.abs(np.diff(a[:k + 1])) > high / 2)[0]     # as far in as the end line is followed
             to = int(step[-1]) + 1 if len(step) else k
             a[:to] = a[to]
+    # Or it climbs a label by the end, or the end line, and does not come down before the drawing stops (PP 152's P,
+    # 670 ft up for its first 4%): what is beyond the step is not read. Only a climb: where it falls below the
+    # ground at an end, the drawing does (OF-88-699's E, by a mine; PP 495-D's L).
+    # Where it is at the ground's height again further out, the stretch between alone is left out (PP 349-A's D climbs
+    # the words over a fault zone 5% from its end, and comes back to a hill).
+    climbed, run_ft = h.copy(), 3 * length_m / (n - 1) * FT_PER_M
+    over = h - (dem_ft[::-1] if turned else dem_ft)
+    over = over - np.nanmedian(over)
+    for a, out, off in ((h, climbed, over), (h[::-1], climbed[::-1], over[::-1])):
+        k = int(TIDY_CLIMB * n)
+        drop = a[:k] - a[3:k + 3]
+        at = np.nonzero((drop > 2 * high) & (drop / run_ft > TIDY_SLOPE))[0]
+        if len(at) and np.median(a[:at[-1] + 1]) > a[at[-1] + 3] + high:
+            to = at[-1] + 3
+            near = np.cumsum(np.abs(off[:to]) <= high) / np.arange(1, to + 1)      # of what is further out than each sample
+            back = np.nonzero(near[2:] >= 0.6)[0]
+            left = slice(int(back[-1]) + 3 if len(back) else 0, to)
+            if left.start < to and np.nanmean(off[left] > high) >= 0.8:     # (a hill by the end, at the ground's height, is a hill)
+                out[left] = np.nan
     wide = max(3, int(round(TIDY_WIDE_MM * scale / 1000.0 / (length_m / (n - 1)))))
 
     def lowered(a):
@@ -1766,6 +1824,13 @@ def _tidied(t, heights_ft: np.ndarray, dem_ft, length_m: float, turned: bool, me
         got = compare(t, a[::-1] if turned else a, dem_ft, length_m)
         if best is None or got["rmse_at_best_offset_ft"] < best[1]["rmse_at_best_offset_ft"]:
             best = a, got, {"what": what, "share": round(float(moved.mean()), 3)}
+    if np.isnan(climbed).any() and np.isnan(climbed).mean() <= TIDY_MOST and verdict(metrics | {"vertical_exaggeration": ve}, scale) != "qa_pass":
+        # what is left out can't be wrong any more: so it must be much of the error, and more so than any other mend
+        got = compare(t, climbed[::-1] if turned else climbed, dem_ft, length_m)
+        if got["rmse_ft"] <= TIDY_CLIMB_NEARER * metrics["rmse_ft"] and got["corr"] >= metrics["corr"] and \
+                got["rmse_at_best_offset_ft"] <= TIDY_CLIMB_NEARER * min(metrics["rmse_at_best_offset_ft"],
+                                                                        best[1]["rmse_at_best_offset_ft"] if best else math.inf):
+            best = climbed, got, {"what": "a climb at its end", "share": round(float(np.isnan(climbed).mean()), 3)}
     if not best or best[1]["rmse_at_best_offset_ft"] > TIDY_NEARER * metrics["rmse_at_best_offset_ft"] or \
             not best[1]["corr_at_best_offset"] >= metrics["corr_at_best_offset"]:
         # One sample that falls to the frame at an end (184 sections, most of them on vector plates: I-2634's C
@@ -2459,7 +2524,9 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
         log(f"  a strip of {length_m / 1000:.1f} km: {got[2]['what']} taken off the surface read, {got[2]['share']:.0%} of it "
             f"(RMSE {metrics['rmse_at_best_offset_ft']:.0f} ft to {got[1]['rmse_at_best_offset_ft']:.0f})")
         s["_profile_shown"] = s["profile_ft"]
-        s["profile_ft"] = (np.array(s["profile_ft"], float) + np.interp(s["profile_t"], t, np.nan_to_num(got[0] - sec_ft))).tolist()
+        s["profile_ft"] = (np.array(s["profile_ft"], float) + np.interp(
+            s["profile_t"], t, np.interp(t, t[np.isfinite(got[0])], got[0][np.isfinite(got[0])]) - np.nan_to_num(sec_ft)
+            if np.isnan(got[0]).any() and not np.isnan(sec_ft).any() else np.nan_to_num(got[0] - sec_ft))).tolist()
         s["surface_tidied"] = got[2]
         return (*e[:7], got[0], got[1], verdict(got[1], m["scale"]))
     best = {g: tidied(e) for g, e in best.items()}
@@ -2612,7 +2679,7 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
         "ground": p["ground"],
         "software": software_version(),
         "profile": {"distance_m": dist_m.round(1).tolist(), "dem_ft": np.round(dem_ft, 1).tolist(),
-                    "section_ft": np.round(sec_ft, 1).tolist()},
+                    "section_ft": [None if v != v else round(float(v), 1) for v in sec_ft]},
     }
     if names_applied:
         record["reviewer_names"] = names_applied
@@ -4622,7 +4689,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             log(f"  {letter}: {tidy[2]['what']} taken off the surface read, {tidy[2]['share']:.0%} of it "
                 f"(RMSE {metrics['rmse_at_best_offset_ft']:.0f} ft to {tidy[1]['rmse_at_best_offset_ft']:.0f})")
             pts = np.array(s["surface_pt"], dtype=float)
-            down = np.interp((pts[:, 0] - sx0) / (sx1 - sx0), t, np.nan_to_num(drawn_ft - tidy[0]))
+            read = np.isfinite(tidy[0])     # (level from there where an end is left out: nothing says what it does)
+            down = np.interp((pts[:, 0] - sx0) / (sx1 - sx0), t, np.nan_to_num(drawn_ft - np.interp(t, t[read], tidy[0][read])))
             s.setdefault("_surface_read", s["surface_pt"])
             s["_surface_shown"] = s["surface_pt"]       # what the model's pictures were cut by (bodies.of_section)
             pts[:, 1] += down / abs(ax.ft_per_pt)
@@ -4734,7 +4802,11 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             log(f"  {letter}: it lies {slant_ft:+.0f} ft askew by {slanted[2]} ({slant_ft / abs(ax.ft_per_pt):+.1f} pt); "
                 f"sloped by that it is nearer the ground (RMSE {was:.0f} ft to {slanted[1]['rmse_at_best_offset_ft']:.0f})")
             s["slant_by"] = slanted[2]
-            sec_ft = sec_ft + (slant_ft - had_ft) * (1 - t if turned else t)
+            sec_ft = sec_ft + slanted[3] + (slant_ft - had_ft) * (1 - t if turned else t)
+            if slanted[3]:
+                log(f"  {letter}: the scale read is not its left end's, where its heights lie {slanted[3]:+.0f} ft from it")
+                ax = replace(ax, a=ax.a + slanted[3] / (1.0 if ax.unit == "ft" else FT_PER_M))
+                s["axis"] = asdict(ax)
             metrics = slanted[1] | {"vertical_exaggeration": metrics["vertical_exaggeration"]}
             status = verdict(metrics, lim_scale)
         if status == "qa_fail" and not s.get("surface_line") and not s.get("_surface_asked") and \
@@ -5172,7 +5244,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         "software": software_version(),
         "profile": {"distance_m": dist_m.round(1).tolist(),
                     "dem_ft": np.round(dem_ft, 1).tolist(),
-                    "section_ft": np.round(sec_ft, 1).tolist()},
+                    "section_ft": [None if v != v else round(float(v), 1) for v in sec_ft]},
     }
     if names_applied:
         record["reviewer_names"] = names_applied

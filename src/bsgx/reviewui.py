@@ -498,7 +498,8 @@ def to_drawing(rec: dict):
 
         ax = axis_from_dict(s["axis"])
         sx0, sx1 = s["extent_x_pt"]
-        slant = _datum_slant_ft(s, sx1 - sx0)
+        slant = (rec.get("scales") or {}).get("datum_slant_ft")       # as checked, whatever it was taken by
+        slant = _datum_slant_ft(s, sx1 - sx0) if slant is None else slant
         per = 1.0 if ax.unit == "ft" else FT_PER_M
 
         def page(d, z):

@@ -26,6 +26,30 @@ have geology that passes and are held by their placement alone; the 390 here, on
 - **24 of the new passes, drawn at random, were looked at**: all lie on their printed lines.
 - **Not done**: the three maps on another datum than taken (moved only where their sections agree), wide sheets placed as rectangles, C-43's bounds.
 
+## The 305 of 2026-12-26
+
+305 sections on 185 maps had good geology and were held by their placement alone. After that day's fixes (`PLAN.md`) 293 are; most of the gain was among reviews and fails nearby. What holds the 293, by the reasons their records give:
+
+| Reasons | Sections |
+| --- | ---: |
+| Low relief alone | 52 |
+| Low relief and a shift | 52 |
+| Shape alone | 39 |
+| Shift alone | 27 |
+| Heights and shape | 23 |
+| Heights, shape and shift | 19 |
+| Heights alone | 18 |
+| A constant height, alone or with others | 40 |
+| Other mixtures | 12 |
+| The line itself (a bend, its ink, placed by the ground alone) | 11 |
+
+- **Most of these are held because the ground can't tell, not because something is wrong.** On 28 of the 104 with low relief the line lies on ink (0.9 or more of it) between both its letters, the drawing is little exaggerated, and the heights are within a millimeter. Blake to decide
+  whether the printed line is proof enough there; now r must be 0.85.
+- **Rightly held**: water-supply sections 15 to 50 times exaggerated, where a foot of error shows (WSP 1410, 1468, 1625); drawings really a little high or low (20481 B and D, 4226 D and I, 5039 I, 21035 H).
+- **Read wrongly still**, each a case of its own: 18247 A (numbers printed above their ticks, some 140 ft; and its line lies beside the printed one), 21055 F (11,000 read as 14,000, so 0.68 times exaggerated), 20915 C (its surface climbs a row of labels, over more of
+  it than the tidying may change). 87554 A, 15426 A and 24746 E end at the letter and not at the line's end.
+- **Tried on the records and not built**: leaving out an end that falls *below* the ground (real, at OF-88-699 E and PP 495-D L), taking off wider bumps, and tilting a drawing freely; the last two would smooth what is roughly drawn. The map's own colors say the same shift as the ground on some six of the sections held by shift.
+
 ## What was found
 
 1. **164 of the 390 (42%) are right as they stand**: the printed line, the drawn land surface, heights within a millimeter or two on paper. The limits hold them, not a mistake. 211 are the right section on the right line

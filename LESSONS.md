@@ -1902,3 +1902,9 @@
 - **Many weak readings that must agree beat a few good ones.** OCR read 2 to 10 of a map's section numbers among hundreds of dips and could not say which mile the map was at; a vision model read 40 to 700, nine in ten of them right, and it was settled.
 - **A grid that repeats needs something that doesn't.** Section lines fit a mile off as well as in place. What says which mile is the numbers, or where the townships' labels stand on average.
 - **Test a way of placing on maps that are placed already, their own evidence struck out.** It showed three faults in an hour that no candidate map would have: names of townships in the explanation, rock samples called R 13, a grid fetched too small.
+
+## Held sections (2026-12-26)
+
+- **A slant has a pivot.** Heights read from the right-hand scale are right at the right end; a tilt counted from the left puts them wrong at both. It hid because each case was judged against no tilt, and simply was not taken.
+- **Leaving out what is misread can flatter a fit.** What is left out can no longer be wrong. The first version of the rule for ends passed all the numbers and had cut away a real hill: look at what was cut, not only at the fit.
+- **One number printed at the other end is a measurement**, if the ground's error falls by much with it and it was not chosen for that.

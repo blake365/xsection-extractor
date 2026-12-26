@@ -172,3 +172,20 @@ Blake: "You can run all remaining affected maps". **1,261 pass, 556 review, 407 
 - **One more map is placed, Bulletin 955-C**, and its section G passes. A, B and F had been placed there by the heights of the ground alone; the townships put them 20 to 150 m from that, so the two ways bear each other out. Nothing else changed its status.
 - The other plates are plans of a few sections, and the land grid says it does not place them.
 
+
+### 2026-12-26: the 305 with good geology and bad placement
+
+Blake: "Ok let's work on the 305 with good geology and bad placement". **1,280 pass, 542 review, 401 fail, 608 no line** (1,261, 556, 407, 607 before). 293 sections on 179 maps are in that state now, some of them new to it from the fails.
+
+- **The placing code of 2026-12-25, run on 86 more maps that had not had it**, gave little: six of their sections pass that did not. What it could do had been done on the likelier maps first. Eight slow maps with 16 such sections are left.
+- **Askew drawings were tilted about the wrong end** where only the right-hand scale was read (`check._slants`): the slant of a line ruled across the drawing was counted from the left. The record keeps the left end's heights now. On the 19 sections where it
+  changes something, the old way was further from the ground than no slant at all, every time, and the new way nearer.
+- **A slant from the numbers at both ends** (`check._end_numbers`): where one scale was read, the numbers of the other that were read too few or too ill to make a scale. Two that agree are taken as any slant is, where the ground is nearer; one alone only
+  where 60% of the error or less is left. PP 465 A, D and C (its error 1,149 ft, and 98 with it and the next), OF-99-138 A.
+- **A climb at an end is not read** (`check._tidied`): where the surface steps up onto a label or the scale's line within a tenth of an end and stays up, that stretch is left out of the profile (`section_ft` is null there) and drawn level. The first version cut
+  too much, a good hill with the label before it (PP 349-A D) and half a real one (OF-73-28 E); it cuts only what stands above the ground now.
+- The review page draws a slanted section with the slant it was checked with.
+- 138 maps were checked in copies, 10 at random, and each new pass from the new code was looked at. **Drops**: PP 769 K (its numbers put it nearer the ground, and its shape is worse there), SIM-3528 B (its limits are counted at its plate's 1:2,000 now), PP 651 C (r 0.59, a review by old limits), and
+  PP 465 C of plate 2-1, a wrong line that was plate 1's C. Two checks were not kept: Folio 143, whose strip S5 is read 5 mm too long now and falls from pass to review, and Folio 212.
+- Known lines (`tools/known_lines.py`): as many right at both ends as before, 212 of 844.
+- The first batch took 37 minutes, over the 30 agreed; its estimate was short.
