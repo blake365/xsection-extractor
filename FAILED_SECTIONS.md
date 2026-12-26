@@ -12,6 +12,8 @@ of why. The table at the end of this file has a row for each map. Diagnoses made
 this look are in
 [docs/history/FAILED_SECTIONS_EARLIER.md](docs/history/FAILED_SECTIONS_EARLIER.md).
 
+**Since 2026-12-26** sections that can't be placed are set aside, out of every count (`sources/set_aside_sections.json`), and 200 that this list lacks are sorted in `sources/sorted_since.json`.
+
 ## Where they stand on 2026-12-24
 
 Every map was checked again that night on the fixes of 2026-12-22 and 12-23: 2,570 records on 779 maps, 553 pass, 1,037 in review,

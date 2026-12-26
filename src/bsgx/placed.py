@@ -47,7 +47,7 @@ import time
 from functools import cached_property
 from pathlib import Path
 
-from . import caches
+from . import caches, setaside
 from .config import CACHE_DIR
 from .review import corrections
 
@@ -288,6 +288,7 @@ def inputs(m, files: list, bounds: dict, snap: float, n_samples: int, managed: b
                      for e in decisions if e["ngmdb_id"] == m["ngmdb_id"]
                      and (fix := {k: v for k, v in corrections(e).items() if k not in NOT_PLACING})],
         "reviewer_map": placed_map,
+        **({"set_aside": aside} if (aside := setaside.of_map(m["ngmdb_id"])) else {}),
         "settings": {k: v for k, v in sorted(os.environ.items()) if k.startswith("BSGX_") and k not in NOT_SETTINGS},
         # (one package's name is written two ways on two machines)
         "packages": sorted({(name, d.version) for d in importlib.metadata.distributions()

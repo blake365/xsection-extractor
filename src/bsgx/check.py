@@ -44,7 +44,7 @@ from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_d
 from .folio import beside, is_structure_sheet, own_quadrangle  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import landgrid, linefind, topomap  # noqa: E402
-from . import bodies, caches, classify, coords, course, geology, mapmatch, namecheck, placed, review, unitorder  # noqa: E402
+from . import bodies, caches, classify, coords, course, geology, mapmatch, namecheck, placed, review, setaside, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
                      close_letter_line, far_letter, letter_pairs, vision_trace, REREAD)
@@ -4107,6 +4107,10 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                     continue
                 set_ruled_datum(ruled[id(pl)][0], max(set(datums), key=datums.count), m["scale"])
             for strip in _folio_strips(c, ngmdb_id, m, pl, bounds, n_samples, log, fixes, ruled[id(pl)]):
+                # (strips are numbered as they are found: only one that still fails is the one looked at)
+                if strip["status"] == "qa_fail" and (why := setaside.of_map(ngmdb_id).get((pl.sha[:16], strip["label"]))):
+                    log(f"  {strip['label']}: set aside ({why}; sources/set_aside_sections.json)")
+                    continue
                 yield "strip", strip
 
     faces: dict[int, dict | None] = {}
@@ -4118,7 +4122,13 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
     # Each section, and with it the plates its line is not to be looked for on
     # again: a line found on another plate with no map face around it sends the
     # section back here to look elsewhere.
-    queue = [(pl, s, frozenset()) for pl, s in found]
+    aside = setaside.of_map(ngmdb_id)
+    queue = []
+    for pl, s in found:
+        if why := aside.get((pl.sha[:16], s["label"])):
+            log(f"  {s['label']}: set aside ({why}; sources/set_aside_sections.json)")
+        else:
+            queue.append((pl, s, frozenset()))
     # the map's section letters, for a plate read again closer (named in its prompt)
     map_letters = sorted({t["label"] for _, t in found if t.get("label")} |
                          {t["line_to"] for _, t in found if t.get("line_to")})
@@ -4409,6 +4419,9 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         letter = _resolve_letter(s, plates, taken)
         if not letter:
             log(f"  section on {pl.name} has no letter and no unclaimed trace; skipped")
+            continue
+        if why := aside.get((pl.sha[:16], letter)):      # (one whose letter was not known until now)
+            log(f"  {letter}: set aside ({why}; sources/set_aside_sections.json)")
             continue
         s["label"] = letter
         trace = fallback = None

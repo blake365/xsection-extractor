@@ -259,3 +259,16 @@ Blake: "yep lets go on to misplaced maps using old topo maps". **1,310 pass, 522
 - **Down**: PP 495-D U, a pass, fails. Its map was 5 mm off, which hid that the line read is 1.3 km longer than its drawing. I-514-A E is a review on a piece of section L's line, and is held out by `sources/known_wrong.json`.
 - **Two scans of one sheet were counted twice**: I-2108 (four passes, twice in 0.4.0 as well) and OF-90-312. Scans are compared as pictures now (`check._same_sheet`), and nine records are gone. That is why there are 2,822 sections and not 2,831.
 - Known lines: 214 of 844 right at both ends (212). Checked in copies, 24 minutes the longest run, within 10 GB of memory (Blake's limit). A trial release of six maps names the topographic maps it used.
+
+### 2026-12-26 (night): sections that can't be placed set aside; the unsorted fails and no-lines sorted
+
+Blake: "i want to stick on the no lines and fails. i'd like to start removing unplaceable maps/sections from the dataset", then "remove the 154 then sort the 325". 0.4.0 is not to be revised. **1,311 pass, 522 review, 339 fail, 496 no line**
+(1,310, 522, 384, 606 before): 2,668 sections on 734 maps.
+
+- **154 sections are set aside** (`sources/set_aside_sections.json`, `setaside.py`), each with why: no section to the land 62, ground dug or flooded since 41, a plan with nothing to place it by 38, no line printed 11, generalized 2. A check doesn't look for their lines and keeps no record of them; taken off the list, one is
+  checked again. 26 maps have nothing left and are on `sources/set_aside.json`. Six of the 41 lie right and are good sections across what is an open pit now (`placed_right`).
+- **The unsorted were 200, not 325**: 125 had a cause on file, under a letter that two sheets of one map both use. The 200, on 76 maps, were each looked at: `sources/sorted_since.json`. **116 can still be placed**: surface misread 30, drawn at another scale than their map 16, line not found 15, map misplaced 12, line wrong 12, a folio strip's
+  heights 11, cut over several sheets 8, no line but "across the southern part" 6, the rest 6. 84 can't.
+- **Two finds**: WSP 1695's 15 sections are drawn at just twice their map's scale and refused for it, their maps being placed right. I-514-B's A, B, C, E and F are on sheets printed aslant like I-514-A's, which old topographic maps placed.
+- **Not built yet, and the best thing untried**: the ends of the printed lines read by eye on 2026-12-22 were only ever used to score with. Laid straight on plates that another section shows to lie right, 66 of 211 fit the ground and are as long as their drawings (29 pass, 37 review).
+- Seven maps were checked in a copy: what is set aside stays out and nothing else fell. PP 471 D passes by the code as it is now.

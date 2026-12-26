@@ -10,6 +10,8 @@ Every section is in `sources/no_lines.json`, with its class, the plate and ends
 of its line where they were seen, and a sentence of why. The table at the end
 of this file has a row for each map.
 
+**Since 2026-12-26** sections that can't be placed are set aside, out of every count (`sources/set_aside_sections.json`), and 200 that this list lacks are sorted in `sources/sorted_since.json`.
+
 ## Where they stand on 2026-12-24
 
 Every map was checked again that night on the fixes of 2026-12-22 and 12-23. 572 of 2,570 records have no line. Of the 616 sections

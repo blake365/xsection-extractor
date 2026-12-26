@@ -383,6 +383,11 @@ numbers. Look at the plot.
   `tools/recheck.py` leaves them out of a run of every map or of an area, but not
   with `--ids` or `--all`; take one off the list when something could be found
   on it again),
+  `sources/set_aside_sections.json` (sections that can't be placed or are none, each
+  with why: `check` doesn't look for their lines and keeps no record of them; Blake,
+  2026-12-26; take one off the list to have it checked again; `setaside.py`),
+  `sources/sorted_since.json` (200 fails and sections with no line that the two lists of
+  2026-12-22 lack, each with its cause; 2026-12-26),
   `sources/known_wrong.json` (sections known to lie in the wrong place, each
   with why and its line's ends: `release` holds one out while its line is
   still that one; take it off the list when it is mended),

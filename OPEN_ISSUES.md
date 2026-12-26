@@ -4,7 +4,7 @@ What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went o
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands**: 2,822 sections on 760 maps, 1,310 pass, 522 in review, 384 fail, 606 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands**: 2,668 sections on 734 maps, 1,311 pass, 522 in review, 339 fail, 496 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
 Release 0.4.0 holds 1,730 of them.
 
 ## Which to take first
@@ -53,10 +53,12 @@ Not agreed with Blake beyond the first line.
    **33 plates with failing sections and no pass were found to lie right**, so those fail by their lines or drawings and not their maps. Folio strips don't ask the topographic maps yet (Folios 164 and 161 are off by them).
 7. **Sections that were never read**, which leave no record and are in no count: 45 maps with a sheet have no record and are not set aside. `NO_LINES.md`, "Sections that were never read", names them all, and why for most.
    Sections printed sideways beside the map (23 on seven maps) are the largest kind understood. Eleven folio strips are still missed (Folios 65, 142, 149, 219, 227).
-8. **Fails and sections with no line that are not in the sorted lists** (`sources/fails.json`, `sources/no_lines.json`): some 88 fails on 50 maps and 117 without a line on 37, from after 2026-12-22. Those of
-   Pennsylvania, Massachusetts, Connecticut and Rhode Island had one look each (the tables near the top of `FAILED_SECTIONS.md` and `NO_LINES.md`). Most without a line are on six maps: I-514-B (25), PP 345 and
-   WSP 1695 (14 each), WSP 1550 (10), MF-1923 (8, drawn over the sea floor) and PP 204 (5). Of the then 408 fails 88 were sorted as a map in the wrong place, 76 a wrong line, 57 a wrong surface, 29 a misread drawing, 19 heights.
-   At least 131 of the 631 have nothing to find: no section to the land, or no line printed.
+8. **Fails and sections with no line**: 835. Every one has a cause on file: `sources/fails.json` and `sources/no_lines.json` (2026-12-22) and `sources/sorted_since.json` (200 more, 2026-12-26).
+   Match them by sheet as well as letter: some maps use a letter on several sheets. 154 that can't be placed are set aside (`sources/set_aside_sections.json`); 140 more are proposed, waiting for Blake. Begin with:
+   - **The lines read by eye**: 66 sections would leave these lists if the printed ends on file were used as their lines, said to be placed by an AI assistant.
+   - **WSP 1695 (24901), 15 sections** drawn at twice their map's scale: the line comes out 0.46 to 0.53 of the drawing on every one, and that is refused. The maps are placed right.
+   - **I-514-B (1257) A, B, C, E, F**: sheets printed aslant; `topomap.py` should place them as it did I-514-A's.
+   - **Folio strips with the base at a wrong height**: 11.
 9. **Contacts and faults are not told apart on scans**, and some faults are missed, dashed ones most (`FAULT_DETECTION.md`, "Ranked fixes"). Too many are found on 30333 A (540), 82819 A and B, and SIM 3542 A and B. There is
    no hand-marked set of faults to score a change by; that comes first.
    **Born-digital plates miss them too, on passing sections** (2026-12-26; Blake wants fault quality taken up again). The authors' own map data can be the set to score by: 766 of their faults cross the lines of 88 passing sections, and **our sections
