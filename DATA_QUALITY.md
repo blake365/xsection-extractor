@@ -52,6 +52,10 @@ I-589 C, with seven others found by how little of their line lay on ink), and th
 | PP 162 I (`ngmdb:4160`) | the line is the map's own edge |
 | OF-81-658 A (`ngmdb:12108`), GQ-1801 H (`ngmdb:13137`) | the line strays from the printed one |
 
+**Found since (2026-12-26): four reviews of I-514-A (`ngmdb:1256`), A, D, F and G, are 63 to 86 km from where they lie. Don't use them.** Its sheets are printed 32° aslant, and
+were laid by the coordinates of the small index map in their corner. The ground there is nearly flat, so the search above could not see it. Mended in the records, not in that release. Found with them, by old topographic maps:
+I-1898-D C, D and E (`ngmdb:9989`), SIM-3354 D, E and F (`ngmdb:104156`) and PP 495-D M, N, O, R, T and U (`ngmdb:4508`) are on maps 5 to 8 mm off (up to 2 km on the ground at 1:250,000).
+
 **Still in, and off by less:**
 
 - OF-56-38 (`ngmdb:7905`) and PP 382-A B (`ngmdb:4381`) lie on maps placed 8 to 12 mm off: 0.2 km and 60 m on the ground.
@@ -126,6 +130,7 @@ before records said so. The rules of the grades are the same for all: they were 
 - On scans the land surface can sit a line's width above the rock's top.
 - **Eleven sections of 0.4.0 give the wrong vertical exaggeration**, being drawn at a scale of their own: PP 478 A.p4, B.p5, C.p4, D.p4, E and F say 4.3 to 4.5 and are drawn true, PP 495-C G and H say 2.6 and N 5.3 and are drawn true, PP 486-H D says 104 and is 20.7, OF-73-148 B says 16.2 and is 9.9. Their places and
   heights are not touched by it. Mended in the records (2026-12-26), not in that release.
+- **I-2108's four sections are in 0.4.0 twice** (`ngmdb:10136`, A to D as `.p1` and `.p1-preview`): two files of one sheet. Take either. Mended in the records (2026-12-26).
 - Polygons can reach a few meters past the line's ends. Vertical sheets in the 3-D layers show as lines in a flat map view.
 - A map printed without color opens without color in QGIS too.
 

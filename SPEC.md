@@ -318,7 +318,7 @@ only elsewhere whose age or the unit's isn't known.
 | DAS1 | this report (the release, with this spec's version) |
 | DAS2 | the source map (authors, year, title, publisher, series; NGMDB link) |
 | DAS3 | USGS 3D Elevation Program, as used for QA: the elevation files and the date of each, or the service, in `Notes` |
-| further | Macrostrat, Geolex, ICS, when links use them; the BLM National PLSS CadNSDI, when a section's map was placed by it (§10.1.4) or by points taken from it |
+| further | Macrostrat, Geolex, ICS, when links use them; the USGS topographic maps a section's map was placed by (§10.1.5); the BLM National PLSS CadNSDI, when a section's map was placed by it (§10.1.4) or by points taken from it |
 
 **Glossary.** GeMS table: `Term`, `Definition`, `DefinitionSourceID`,
 `Glossary_ID`. Every value used in a `Type`, confidence or `ParagraphStyle`
@@ -727,7 +727,8 @@ the release is then that part), and `+map placed by a reviewer` when the map
 the line was found on was georeferenced by a person's points (§10.5) and
 not by its neatline or labels, `+map placed by townships and sections` when
 it was laid on BLM's land grid by the townships and sections it prints
-(§10.1.4), `+map placed by elevation` when it was laid
+(§10.1.4), `+map placed by a topographic map` when it was
+laid on the old USGS topographic map it was drawn on (§10.1.5), `+map placed by elevation` when it was laid
 where the land surfaces of the sections drawn along its lines fit 3DEP
 together (§10.1.1), `+map moved by elevation` when that map was moved a
 little by them (§10.1.2), `+printed line followed by a vision model` when
@@ -825,6 +826,33 @@ them (2026-12-25), 29 were taken, all in the right sections: half within
 0.9 mm of map at the middle of their lines, the furthest 3.0. The printed grid is the base map's, and may
 itself be off the survey's by some meters. 3DEP has no part in it, so a pass on
 such a map is worth what any other is.
+
+#### 10.1.5 Maps placed by old topographic maps
+
+Most geologic maps were drawn on the topographic map in print at the time. USGS
+has scanned every edition of its own and placed each scan on the ground (the
+Historical Topographic Map Collection, public domain, each in its own datum). A plate with no
+map edge or coordinates to place it by, or one whose sections all fail the
+ground where it lies, is compared with those over the catalog's bounds, of each quadrangle the last
+edition before the map: small marks that look alike on both (contours, streams,
+letters; SIFT features) are paired, and the plate is laid where most pairs agree, by one affine fit
+to them. Its scale and turn are found with its place, and not taken from the
+catalog. A place is taken only where 20 pairs or more agree, two in five of
+those near it, with the page stretched no more than 1.5% one way over the other,
+over more than a strip of the page. It says something only of the part of the sheet its pairs
+surround, by an inch: some sheets have two maps of one quadrangle side by side. A line outside that
+is not laid by it. `map_face.topo_fit` has the number of pairs and the
+sheets, and `DataSources` names those.
+
+A plate that has a place already is laid anew only where the topographic map puts it more than 2.5 mm of map away.
+Where a section would pass by one of the rules for flat ground (§10.3), which leave it to the map to say where
+the line is, the topographic maps are asked too, and what they put more than 5 mm away is laid there, with
+the other sections of its plate.
+
+Tried on plates placed well by other means, their coordinates unused (2026-12-26):
+all it took were right, half within some 0.5 mm of map, nearly all within 2.5. The furthest, 4.0 (`ngmdb:4344`),
+may be the other placing's error: 181 of 183 pairs agree there.
+3DEP has no part in it.
 
 ### 10.2 Unit assignment and legend reading
 
@@ -929,6 +957,9 @@ and in records made before 2026-12-23. `DataSources` says which (DAS3).
     shape and offset say. Only for a section drawn no more than twice exaggerated, and
     not for one that reaches the limit for r elsewhere along its line or fits best at
     the end of the search: there the shape does say something.
+
+  The two for flat ground rest on the map's place, so that is held against old
+  topographic maps first (§10.1.5).
 
   None of them is for a section whose line lies along a parallel or meridian of
   the kind maps rule, which may be that and not its own, nor for one on a

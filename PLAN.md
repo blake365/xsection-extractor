@@ -245,3 +245,17 @@ them 46%. It was to be clearly better, so the modeling stops, and no repository 
 
 Blake keeps the modeling of new sections as a stretch goal, and wants the extractor's faults taken up again at some point, having seen misses on passes. Counted against the authors' map data: our sections show 46% of the mapped faults that cross their
 lines, on born-digital plates, the easy ones. Three passes looked at have a dozen or so plain faults each, all recorded as contacts (`OPEN_ISSUES.md`, 9). Nothing is changed yet.
+
+### 2026-12-26 (evening): maps placed by old topographic maps
+
+Blake: "yep lets go on to misplaced maps using old topo maps". **1,310 pass, 522 review, 384 fail, 606 no line** (1,308, 523, 392, 608 before). Nine records fewer: sheets that had been read twice.
+
+- **Step 2 of `MAP_PLACING.md` is built** (`topomap.py`, SPEC.md §10.1.5, `tools/topomap_benchmark.py`): a plate is matched with the old USGS topographic maps of its place, all 186,058 of which are listed in one file. On plates placed well by other means it is right to
+  about half a millimeter of map. It is asked where a plate has no place, where none of its sections fits, and where a pass would rest on flat ground.
+- **It gained less than hoped: most failing plates turn out to lie right.** Of the 131 with failing sections and no pass it could judge 50, and 33 of those lie within 2.5 mm. Their lines or drawings are what is wrong. From fail to pass: I-514-A J, 45786 X, 4886 A, I-1157 A.
+  From fail to review: 11768 C. From review to pass: I-514-A F, PP 152 E, I-1898-D E.
+- **A mistake of the same morning is mended.** I-514-A A and G had been passed by the new rule for flat ground, 82 and 63 km from where they lie. The sheets are printed 32° aslant and had been laid by their small index maps. A, D, F and G are in 0.4.0 as reviews there (`DATA_QUALITY.md`, 1).
+  A pass that rests on flat ground now has its map held against the topographic maps, and every section of a plate goes where its plate goes. Of the others passed so, 104 sections could be judged: a median of 0.8 mm off.
+- **Down**: PP 495-D U, a pass, fails. Its map was 5 mm off, which hid that the line read is 1.3 km longer than its drawing. I-514-A E is a review on a piece of section L's line, and is held out by `sources/known_wrong.json`.
+- **Two scans of one sheet were counted twice**: I-2108 (four passes, twice in 0.4.0 as well) and OF-90-312. Scans are compared as pictures now (`check._same_sheet`), and nine records are gone. That is why there are 2,822 sections and not 2,831.
+- Known lines: 214 of 844 right at both ends (212). Checked in copies, 24 minutes the longest run, within 10 GB of memory (Blake's limit). A trial release of six maps names the topographic maps it used.

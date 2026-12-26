@@ -4,8 +4,8 @@ A section is only as good as the place of the map its line is drawn on. Where
 a plate prints no neatline or coordinates we can use, or is read at the wrong
 scale, its sections fail or get no line. This file is the plan for those maps:
 what others have already placed, what is open to work from, in what order to
-try it, and how to tell that it worked. The first way, townships and sections, is
-built (2026-12-25); the others are not.
+try it, and how to tell that it worked. The first two ways are built: townships and
+sections (2026-12-25) and old topographic maps (2026-12-26). MapView is not.
 It began with Blake's question whether the national map system had not placed
 these maps already.
 
@@ -87,7 +87,18 @@ other states were not surveyed so.
      be used as BLM has them, not as a regular grid.
    - Start with WSP 1410 (14 sections), PP 407 (6), OF-84-792 (4) and WSP 1589 (4).
      Bulletin 1044's (6) is a magnetic map at 1:7,200 taken for the quadrangle.
-2. **Old topographic maps.** For the 51 with streams and contours alone or
+2. **Old topographic maps: BUILT** (`topomap.py`, `check._by_topo`, SPEC.md §10.1.5; score a change with
+   `tools/topomap_benchmark.py`). The catalog is one file of all 186,058 scans, with the bounds, scale, date and address of each. It
+   differs from the plan below in that nothing coarse comes first: small marks (SIFT) are matched outright, and scale and turn come out of
+   that. What was learned from asking it of many plates (2026-12-26):
+   - **Most failing plates it can speak for are in the right place.** Of 131 plates with failing sections and no pass, it could judge 50: 33 lie right, 12 were 2.5 to 7 mm
+     off, and 5 far off. What fails on the 33 is the line or the drawing, not the map.
+   - **67 it could not tell**: geology printed too heavily over the base, plans with a base of their own, or no edition at a scale near theirs. 14 were too large for the memory allowed (3 GB a plate).
+   - **The passes on flat ground hold up**: 104 sections on 78 plates lie a median of 0.8 mm from where it puts them.
+   - Folio strips are laid by a way of their own (`check._folio_strips`) and don't ask it yet. Three are off by it: Folio 164 S2 and S3 (14 mm) and Folio 161 S5 (6 mm), all reviews.
+   - Not tried: asking it of the passes and reviews that rest on nothing doubtful, to place them more exactly.
+
+   As planned: for the 51 with streams and contours alone or
    nothing, and a check on everything else.
    - Take the editions in print when the map was made, nearest its scale, over the
      catalog's bounds.

@@ -43,7 +43,7 @@ from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, no_strip
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
 from .folio import beside, is_structure_sheet, own_quadrangle  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
-from . import landgrid, linefind  # noqa: E402
+from . import landgrid, linefind, topomap  # noqa: E402
 from . import bodies, caches, classify, coords, course, geology, mapmatch, namecheck, placed, review, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
@@ -280,7 +280,7 @@ def allowed(m: dict, scale: int = 24_000, sure_line: bool = True, level: dict | 
 def own_scale(face: dict | None) -> int | None:
     """The scale a plate's face says it is at, where what placed it showed one."""
     f = face or {}
-    return (f.get("graticule_fit") or f.get("ground_fit") or f.get("land_fit") or {}).get("scale")
+    return (f.get("graticule_fit") or f.get("ground_fit") or f.get("land_fit") or f.get("topo_fit") or {}).get("scale")
 
 
 def limits_scale(face: dict | None, map_scale: int) -> int:
@@ -467,6 +467,7 @@ class Plate:
     graticule: dict | None = None      # page scale and extent from its own lat/lon labels
     located: list | None = None        # section drawings a vision model boxed on it (vtrace.section_frames)
     sorted: dict | None = None         # what the decision model says the plate is (classify.plate_kind)
+    topo_face: list | str = "not asked"      # where an old topographic map puts it (_by_topo)
 
     def to_printed(self, x: float, y: float) -> tuple[float, float]:
         """A point on this (rotated) copy, on the plate as printed. Measured:
@@ -765,18 +766,29 @@ def load_plates(conn: sqlite3.Connection, ngmdb_id: int, bounds: dict | None = N
     return plates
 
 
+SAME_PICTURE = 0.85      # how alike two scans of one sheet are at 20 dpi; see _same_sheet
+
+
 def _same_sheet(a: Plate, b: Plate) -> bool:
     """Whether two plates are one sheet in two files: pages of one size with
     the same words in their text layers. Over every map so far, files of one
     sheet share 99% of their words or more (print and screen copies, a copy
     with georeferencing in it), and the nearest two different sheets of one
     size share 84% (SIR 2007-5046's plates 1 and 2). A scan has no words of
-    its own to compare, and no publication has come with two scans of a
-    sheet."""
-    if a.ocr or b.ocr or a.drawings is None or b.drawings is None:
+    its own to compare, so two scans are compared as pictures: I-2108's and
+    OF-90-312's plates and the previews published beside them correlate at 0.96,
+    and the nearest two different sheets of one size on any map at 0.65 (2026-12-26)."""
+    if a.sha == b.sha:
         return False
     ra, rb = a.page.rect, b.page.rect
     if abs(ra.width / rb.width - 1) > 0.01 or abs(ra.height / rb.height - 1) > 0.01:
+        return False
+    if a.ocr and b.ocr:
+        x, y = (render(q.page, 20).astype(float).mean(axis=2) for q in (a, b))
+        h, w = min(x.shape[0], y.shape[0]), min(x.shape[1], y.shape[1])
+        x, y = x[:h, :w].ravel(), y[:h, :w].ravel()
+        return x.std() > 0 and y.std() > 0 and float(np.corrcoef(x, y)[0, 1]) >= SAME_PICTURE
+    if a.ocr or b.ocr or a.drawings is None or b.drawings is None:
         return False
     wa, wb = Counter(w[4] for w in a.words), Counter(w[4] for w in b.words)
     na, nb = sum(wa.values()), sum(wb.values())
@@ -1369,6 +1381,52 @@ def _by_land_grid(c: httpx.Client, pl: Plate, face: dict | None, line: list, bou
     else:
         log(f"  {pl.name}: placed by {what}")
     return put
+
+
+TOPO_APART_MM = 2.5     # nearer than this a topographic map only bears a plate's face out: as much as a pass may be off
+
+
+def _by_topo(c: httpx.Client, pl: Plate, points: list, bounds: dict, year: int | None, scale: int, log) -> dict | None:
+    """The place an old topographic map gives the map of a plate that holds
+    most of these points, the middles of lines (`topomap.py`), as a face, or None. Asked once a plate."""
+    if pl.topo_face == "not asked":
+        put, scales = [], [float(scale)] + [float(v) for v in printed_scales(pl) if 4_800 <= v <= 500_000 and v != scale]
+        try:
+            got = topomap.fit(c, pl.page, bounds, year, scales)
+        except (httpx.HTTPError, OSError) as e:
+            got = []
+            log(f"  {pl.name}: the old topographic maps could not be had ({type(e).__name__}); not placed by them")
+        for g in got:
+            if not topomap.trusted(g):
+                continue
+            put.append(topomap.as_face(g, pl.page))
+            f = put[-1]["topo_fit"]
+            if abs(f["scale"] / scale - 1) < 0.03:      # the page is fitted: that is its shrinkage
+                del f["scale"]                          # (said only of a plate at another than the map's: `own_scale`)
+            else:
+                f["scale"] = next((v for v in STANDARD_SCALES if abs(f["scale"] / v - 1) < 0.015), f["scale"])
+        pl.topo_face = put
+    held = [(sum(topomap.holds({"box": f["box_px"]}, *q) for q in points), f) for f in pl.topo_face]
+    most = max((n for n, _ in held), default=0)
+    return next((f for n, f in held if n == most), None) if most else None
+
+
+def _middle(points: list) -> list[float]:
+    q = LineString(points).interpolate(0.5, normalized=True)
+    return [q.x, q.y]
+
+
+def _apart_mm(face: dict, epsg: int, other: dict, points: list, bounds: dict, scale: int) -> float:
+    """How far apart two faces of a plate (the second on NAD83) put points of it, at most, in mm of map."""
+    pts = np.array(points, float)
+    a = to_nad83(*PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))(pts[:, 0], pts[:, 1]), epsg)
+    b = PageToLonLat(other["corners_pt"], bounds, other["corners_lonlat"])(pts[:, 0], pts[:, 1])
+    return max(GEOD_NAD83.inv(*q)[2] for q in zip(a[0], a[1], b[0], b[1])) / (own_scale(other) or scale) * 1000
+
+
+def _topo_said(face: dict) -> str:
+    f = face["topo_fit"]
+    return f"{face['source']} (RMS {f['rms_mm']} mm" + (f", the plate at 1:{f['scale']:,}" if f.get("scale") else "") + ")"
 
 
 def _with_size_check(face: dict, bounds: dict, scale: int) -> dict:
@@ -4176,11 +4234,27 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             good = len(t["good"])
             if not t["lines"] or (good and len(t["lines"]) - good < max(2, good + 1)):
                 continue
-            face = _by_the_ground(c, t["plate"], [o | {"good": t["good"].get(k)} for k, o in t["lines"].items()], t["face"],
+            # Where it is told by the topographic map it was drawn on, that is its place, whatever the ground makes of its sections.
+            topo = None
+            if not good:
+                topo = t["face"] if (t["face"] or {}).get("topo_fit") else _by_topo(
+                    c, t["plate"], [_middle(o["points"]) for o in t["lines"].values()], bounds, m["year"], m["scale"], log)
+                if topo and topo is not t["face"] and t["face"]:
+                    apart = _apart_mm(t["face"], datum_of(t["plate"], t["face"])[0], topo, [
+                        p for o in t["lines"].values() if topomap.holds({"box": topo["box_px"]}, *_middle(o["points"])) for p in o["points"]],
+                                      bounds, m["scale"])
+                    log(f"  {t['plate'].name}: by {_topo_said(topo)} it lies {apart:.0f} mm from its map face ({t['face']['method']})")
+                    if apart <= TOPO_APART_MM:
+                        continue        # it lies right: its sections fail for another reason
+                if topo is t["face"] and topo:
+                    continue
+            face = topo or _by_the_ground(c, t["plate"], [o | {"good": t["good"].get(k)} for k, o in t["lines"].items()], t["face"],
                                   bounds, m["scale"], log)
             if face:
                 faces[(id(t["plate"]), "ground")] = face
                 for o in t["lines"].values():
+                    if topo and not topomap.holds({"box": topo["box_px"]}, *_middle(o["points"])):
+                        continue        # on another map of the sheet
                     again = {k: v for k, v in o["s"].items() if k not in _WORKING_KEYS}
                     again["_given"] = (t["plate"], o["points"], o["method"], o["evidence"], face)
                     queue.append((o["pl"], again, frozenset()))
@@ -4205,6 +4279,33 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         return bool(queue)
 
     kept_on: dict[tuple, int] = {}      # (sheet, letter) -> id(the plate its kept reading's line is on)
+    laid_by_topo: set[tuple] = set()     # (sheet, letter) laid where another section's question put its plate
+
+    def with_their_plate() -> bool:
+        """The sections left on a plate as it was taken to lie, where an old
+        topographic map, asked for another of its sections, puts it elsewhere: back in
+        the queue with their lines, there. I-514-A's G was laid right by one, and F, on
+        the same sheet, stayed 60 km off as a review (2026-12-26)."""
+        if placed_map:
+            return False
+        for tid, t in tried.items():
+            if not t["plate"].topo_face or t["plate"].topo_face == "not asked":
+                continue
+            for key, got in t.get("reads", {}).items():
+                if kept_on.get(key) != tid or key in laid_by_topo or {"topo_fit", "land_fit"} & set(got["face"]):
+                    continue
+                laid_by_topo.add(key)
+                o = got["line"]
+                topo = _by_topo(c, t["plate"], [_middle(o["points"])], bounds, m["year"], m["scale"], log)
+                apart = _apart_mm(got["face"], got["epsg"], topo, got["points"], bounds, m["scale"]) if topo else 0.0
+                if apart <= 2 * TOPO_APART_MM:
+                    continue
+                log(f"  {key[1]}: by {_topo_said(topo)} its map lies {apart:.0f} mm from where it is taken to; laid there")
+                again = {k: v for k, v in o["s"].items() if k not in _WORKING_KEYS}
+                again |= {"_given": (t["plate"], o["points"], o["method"], o["evidence"], topo), "_moved": "printed"}
+                queue.append((o["pl"], again, frozenset()))
+        return bool(queue)
+
     by_sections_done = False
 
     def moved_together() -> bool:
@@ -4298,10 +4399,12 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
     def datum_of(tpl, face: dict | None = None) -> tuple:
         if face and face.get("land_fit"):
             return 4269, "placed by BLM's land grid, on NAD83"
+        if face and face.get("topo_fit"):
+            return 4269, "placed by USGS topographic maps, on NAD83"
         epsg, note = detect_datum(" ".join(w[4] for w in tpl.words))
         return (epsg, note) if epsg else (4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)")
 
-    while queue or longer() or followed() or by_ground() or on_other_plates() or moved_together():
+    while queue or longer() or followed() or by_ground() or with_their_plate() or on_other_plates() or moved_together():
         pl, s, barred = queue.pop(0)
         letter = _resolve_letter(s, plates, taken)
         if not letter:
@@ -4362,6 +4465,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             epsg, datum_note = datum_of(tpl, face)
             if face.get("land_fit") and "map_by_land_grid" not in tmethod:
                 tmethod = f"{tmethod}+map_by_land_grid"
+            if face.get("topo_fit") and "map_by_topo" not in tmethod:
+                tmethod = f"{tmethod}+map_by_topo"
             if face.get("ground_fit"):
                 tmethod = f"{tmethod}+map_by_dem"
                 line_m = LineString(tpts).length / IN * 0.0254 * face["ground_fit"]["scale"]
@@ -4632,6 +4737,10 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             if key not in faces:
                 faces[key] = _place_plate(tpl, tpts, mid, bounds, m["scale"], printed_frames(found, tpl), turned_copies, log)
                 faces[key] = _by_land_grid(c, tpl, faces[key], tpts, bounds, m["scale"], log)
+                if not faces[key]:
+                    faces[key] = _by_topo(c, tpl, [_middle(tpts)], bounds, m["year"], m["scale"], log)
+                    if faces[key]:
+                        log(f"  {tpl.name}: placed by {_topo_said(faces[key])}")
             face = faces[key]
             on["face"] = on["face"] or face
             if not face and not placed:
@@ -4674,7 +4783,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             clipped = line.intersection(quad.buffer(0.5))
             # (a face fitted to labels is a box of latitude and longitude, not the map's edge)
             # (nor is one laid by the land grid, whose box is its townships'; nor does a line the ground lengthened stop there)
-            if face.get("method") != "graticule_fit" and not face.get("land_fit") and \
+            if face.get("method") != "graticule_fit" and not face.get("land_fit") and not face.get("topo_fit") and \
                     not {"lengthened", "uncut"} & set(tmethod.split("+")) and not clipped.is_empty and \
                     clipped.geom_type == "LineString" and clipped.length < line.length - 1:
                 tpts = [list(xy) for xy in clipped.coords]
@@ -4689,6 +4798,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 epsg, datum_note = datum_of(tpl, face)
             if face.get("land_fit"):
                 tmethod = f"{tmethod}+map_by_land_grid"
+            if face.get("topo_fit"):
+                tmethod = f"{tmethod}+map_by_topo"
 
         ax = axis_from_dict(s["axis"])
         surf = np.array(s["surface_pt"], dtype=float)
@@ -5071,6 +5182,17 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         allow = allowed(metrics, lim_scale, sure_line=metrics["line_is"] == "sure",
                         level=_but_for_a_constant(t, sec_ft, dem_ft, length_m, metrics),
                         proven=proven_line(metrics, tmethod)) if not barred_from else None
+        if allow and {"flat", "on_line"} & set(allow["by"]) and line_found and not {"topo_fit", "land_fit"} & set(face):
+            # Nothing but the map says where it is then: so the map must be where it is taken to be. I-514-A's five sheets are
+            # printed 32° aslant and were laid upright, 18 to 33 cm off, by the coordinates of their index maps; two sections
+            # passed there (2026-12-26).
+            topo = _by_topo(c, tpl, [_middle(tpts)], bounds, m["year"], m["scale"], log)
+            apart = _apart_mm(face, epsg, topo, tpts, bounds, m["scale"]) if topo else 0.0
+            if apart > 2 * TOPO_APART_MM:
+                log(f"  {letter}: by {_topo_said(topo)} its map lies {apart:.0f} mm from where it is taken to; laid there")
+                s["_given"], s["_moved"] = (tpl, line_as["points"], line_as["method"], tscore, topo), "printed"
+                queue.insert(0, (pl, s, barred))
+                continue
         if allow:
             log(f"  {letter}: passes all the same: {allow['note']}")
             metrics, status = metrics | {"allowed": allow}, "qa_pass"

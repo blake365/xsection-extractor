@@ -28,7 +28,7 @@ from shapely.ops import unary_union
 
 from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
-from . import ages, db, geology, landgrid, names, qgis, review
+from . import ages, db, geology, landgrid, names, qgis, review, topomap
 from .software import software_version
 from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image
 
@@ -140,6 +140,8 @@ def georeference_method(method: str) -> str:
         out += "+map placed by an AI assistant"
     if "map_by_land_grid" in parts:
         out += "+map placed by townships and sections"
+    if "map_by_topo" in parts:
+        out += "+map placed by a topographic map"
     if "map_by_dem" in parts:
         out += "+map placed by elevation"
     if "map_moved_by_dem" in parts:
@@ -586,6 +588,12 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
         das.append({"DataSources_ID": f"DAS{len(das) + 1}", "Source": "Bureau of Land Management, National PLSS CadNSDI",
                     "Notes": "Townships and sections of the Public Land Survey System, by which the map was placed (SPEC §10.1.4).",
                     "URL": landgrid.URL})
+    topo = {q["id"]: q for r in recs for q in ((r.get("map_face") or {}).get("topo_fit") or {}).get("sheets", [])}
+    if topo:
+        das.append({"DataSources_ID": f"DAS{len(das) + 1}", "Source": f"U.S. Geological Survey, {topomap.SOURCE[5:]}",
+                    "Notes": "Topographic maps by which the map was placed (SPEC §10.1.5): " + "; ".join(
+                        f"{q['name']}, {q['year'] or q['imprint']}, 1:{q['scale']:,} (scan {q['id']})" for q in topo.values()) + ".",
+                    "URL": "https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past"})
     for ln in links:
         scheme = ln["Scheme"].split(":")[0]
         ln["DataSourceID"] = src_id.get({"macrostrat": "macrostrat", "geolex": "geolex", "ics": "ics"}[scheme])

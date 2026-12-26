@@ -23,7 +23,7 @@ sections with good geology at review (390 looked at, 2026-12-25;
 `sources/held.json`): read it before work on surfaces, heights, line ends,
 plate shifts or the limits. `MAP_PLACING.md` is the plan for the maps we can't
 place (338 sections; `sources/unplaced.json`): the federal survey grid (built:
-`landgrid.py`), old topographic maps and NGMDB's MapView, in what order. `SPEC.md`
+`landgrid.py`), old topographic maps (built: `topomap.py`) and NGMDB's MapView, in what order. `SPEC.md`
 is the output format (GeMS-aligned, open formats); output work follows it,
 and changes to the format go there first. `FAULT_DETECTION.md` lists the known
 weaknesses of fault detection on scans and folio strips, with measurements. `DATA_QUALITY.md`
@@ -114,6 +114,7 @@ uv run python tools/line_finders.py          # score the ways of finding a strai
 uv run python tools/known_lines.py           # the records' lines against 844 printed ones seen by eye (--save F, --against F): after a change to placing
 uv run python tools/line_offsets.py          # where the along-line offsets come from: one shift per map, line length, bias
 uv run python tools/landgrid_benchmark.py --seen  # place well-placed plates by their townships alone and say how far off: after a change to landgrid.py
+uv run python tools/topomap_benchmark.py      # the same by old topographic maps: after a change to topomap.py
 uv run python tools/map_match.py             # what the map says about where each section lies along its line
 uv run python tools/name_check.py            # unit names against the legend's colors and the map: names to look at
 uv run python tools/dips.py score            # the strike and dip symbols read off plates against the dips authors published (STRIKE_DIP.md)
@@ -471,7 +472,10 @@ numbers. Look at the plot.
    with no face after that, or one that nothing printed bears out, is laid by the
    townships and sections it prints on BLM's survey grid (`landgrid.py`, kept in
    `cache/plss/`; a vision model reads the section numbers; method `land_grid`,
-   lines `+map_by_land_grid`). A section
+   lines `+map_by_land_grid`). Failing that, and for a plate none of whose sections fits, it is
+   laid on the old USGS topographic map it was drawn on (`topomap.py`: SIFT features of both,
+   matched; the maps' features kept in `cache/topo/`; method `topo_map`, lines `+map_by_topo`),
+   and a pass that rests on flat ground alone has its map held against those first. It takes 1 to 3 GB. A section
    on a plate placed at another scale is taken only where its line there runs
    between its two letters or, read at that scale, it is drawn true (its line
    its length, its heights unexaggerated), and then takes the plate's scale.

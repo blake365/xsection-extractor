@@ -1910,3 +1910,13 @@
 - **One number printed at the other end is a measurement**, if the ground's error falls by much with it and it was not chosen for that.
 - **Two numbers off by the same factor are one mistake.** A drawing 4.4 times its line and 4.4 times exaggerated is a drawing at another scale. Compare what is wrong before looking for two causes.
 - **`sample_ft` is not safe across threads** (rasterio): a script with a thread pool died with no message at all. Use processes.
+
+## Old topographic maps (2026-12-26)
+
+- **On flat ground a pass is only as good as its map's place.** A rule that lets the printed line stand as proof passed two sections 60 to 80 km from where they lie: the sheets are printed 32° aslant, and the coordinates read were those of
+  the small index map in the corner. The ground could not say so. Whatever stops asking the ground has to ask something else.
+- **What puts one section of a sheet right puts them all right.** The first version moved the section that asked and left its neighbor on the same sheet where it was.
+- **A match says something only of what its marks surround.** Two maps of one quadrangle side by side on a sheet, the same streams on both: the match is with one of them, and the other's sections would have been moved onto it.
+- **A match of letters is not a match of maps.** The credits in the margin are set in the same type on both. Ask that what agrees covers more than a strip.
+- **Matching whole maps takes gigabytes.** Several at once filled Blake's Mac. Work in tiles, keep the features and not the scans, one plate to a process with a limit on it, and measure one before starting two.
+- **Two files of one sheet count twice** if nothing compares them. Two scans have no words to compare: as pictures at 20 dpi the same sheet correlates at 0.96, and different sheets of a map at 0.65 or less.
