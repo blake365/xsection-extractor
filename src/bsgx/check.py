@@ -15,6 +15,7 @@ import difflib
 import json
 from collections import Counter
 import math
+import os
 import re
 import sqlite3
 from dataclasses import asdict, dataclass, field, replace
@@ -44,7 +45,8 @@ from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_d
 from .folio import beside, is_structure_sheet, own_quadrangle  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import landgrid, lineends, linefind, scalebar, topomap  # noqa: E402
-from . import bodies, caches, classify, coords, course, geology, mapmatch, namecheck, placed, review, setaside, unitorder  # noqa: E402
+from .section import _vector_fills  # noqa: E402
+from . import bodies, caches, classify, coords, course, drawing, geology, mapmatch, namecheck, placed, review, setaside, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
                      close_letter_line, far_letter, letter_pairs, vision_trace, REREAD)
@@ -975,6 +977,9 @@ def _axes_in(sec: dict, unit: str) -> dict:
     return out
 
 
+SLANT_SEEN = 0.06         # the slant believed of a drawing whose scales were read each at its own end of it (drawing.py): OF-64-108's E, 2.7%
+
+
 def _datum_slant_ft(sec: dict, length_pt: float) -> float:
     """How much higher the section's right-hand scale reads than its left one
     at the same height on the page, in feet: 0 with one scale, or two that
@@ -1002,7 +1007,8 @@ def _scales_apart_ft(sec: dict, y: float, length_pt: float) -> float:
         return 0.0
     ax, rax = axis_from_dict(sec["axis"]), axis_from_dict(sec["axis_right"])
     diff = float(rax.elev_ft(y)) - float(ax.elev_ft(y))
-    if abs(rax.ft_per_pt / ax.ft_per_pt - 1) > 0.02 or abs(diff) / ax.ft_per_pt > 0.025 * length_pt:
+    if abs(rax.ft_per_pt / ax.ft_per_pt - 1) > 0.02 or abs(diff) / ax.ft_per_pt > \
+            (SLANT_SEEN if (sec.get("seen_again") or {}).get("heights") == "vision model" else 0.025) * length_pt:
         return 0.0
     return diff
 
@@ -1517,6 +1523,30 @@ def _vision_method(ev: dict) -> str:
 # What a section's search for a line keeps on it, and its other readings: not for a section looked at afresh
 _WORKING_KEYS = ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "_surface_asked", "_drawn_tried",
                  "_surfaces_on", "_whole", "_straight", "_bent_over", "window_lines", "_elsewhere", "_second", "_from", "_moved")
+
+
+SEE_AGAIN = os.environ.get("BSGX_SEE_AGAIN") != "off"
+SEEN_AGAIN_MOST = 24    # drawings of one map read again: a sheet of thirty wrongly framed ones is another trouble
+# What was read of a drawing and goes with that reading
+_NOT_SEEN_AGAIN = ("_surface_read", "surface_bridged", "surface_tidied", "_surface_shown", "surface_drawn", "surface_words", "line_span_pt",
+                   "letter_ratio", "drawing_letters", "drawing_reversed", "slant_by", "end_label_boxes", "line_to", "scale_read")
+
+
+def _heights_seen(s: dict, new: dict) -> list[dict]:
+    """The scales of heights to try with a drawing read again: the one it had, where that stands by the drawing and
+    the model reads the same; both, the model's first, where they differ."""
+    had = {"axis": s["axis"], "axis_right": s.get("axis_right"), "from": "as read"}
+    if not new["axis"]:
+        return [had]
+    a, b = axis_from_dict(s["axis"]), axis_from_dict(new["axis"])
+    seen = {"axis": new["axis"], "axis_right": new["axis_right"], "from": "vision model"}
+    mid = (new["frame_pt"][1] + new["frame_pt"][3]) / 2
+    ft = lambda ax: float(ax.elev_ft(mid))      # noqa: E731
+    per = abs(float(b.elev_ft(mid + 1)) - ft(b))
+    if per and abs(ft(a) - ft(b)) / per < 0.04 * IN and abs(abs(float(a.elev_ft(mid + 1)) - ft(a)) / per - 1) < 0.02 and \
+            (not new["axis_right"] or abs(ft(axis_from_dict(new["axis_right"])) - ft(b)) / per < 0.1 * IN):
+        return [had]
+    return [seen, had]
 
 
 BARS_TRIED = 2      # the nearest bar scales a section not placed is tried at
@@ -3922,7 +3952,9 @@ def _placements(*args):
     legend that had grown since."""
     last: dict[tuple, tuple] = {}
     for what, got in _readings(*args):
-        if what in ("section", "untraced"):
+        if what == "mislettered":
+            last.pop((got["pl"].sha, got["letter"]), None)
+        elif what in ("section", "untraced"):
             key = (got["pl"].sha, got.get("letter") or got["s"]["label"])
             if not got.get("same_place"):       # (one read again for its line or its sheet alone keeps its turn)
                 last.pop(key, None)
@@ -4408,21 +4440,28 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 queue.append((o["pl"], again, frozenset()))
         return bool(queue)
 
-    by_eye_done = False
+    by_eye_round = 0
 
     def by_eye() -> bool:
         """The sections still not placed whose printed line's ends were read off
-        the plate by eye (`lineends.py`), back in the queue with the line between them."""
-        nonlocal by_eye_done
-        if by_eye_done or placed_map:
-            return False
-        by_eye_done = True
+        the plate by eye (`lineends.py`), back in the queue with the line between them:
+        with their drawings as first read, and those that leaves with them as read
+        again (`seen_again`). One after the other: of two that both fail on the line
+        as it is only the nearer is carried on to its length (PP 152's T)."""
+        nonlocal by_eye_round
+        while by_eye_round < 2 and not placed_map:
+            by_eye_round += 1
+            if by_eye_on(by_eye_round == 2):
+                return True
+        return False
+
+    def by_eye_on(seen: bool) -> bool:
         for (sha, letter), e in lineends.of_map(ngmdb_id).items():
             key = next((k for k in unplaced_ones if k[0].startswith(sha) and k[1] == letter), None)
             tpl = next((o for o in plates if not o.rotation and lineends.stem(o.name) == lineends.stem(e["plate"]) and o.name.endswith(" p1")), None)
             if not key or not tpl:
                 continue
-            open_now = [(pl, s) for pl, s in readings.get(key, {}).values() if s.get("axis") and not review.corrections(
+            open_now = [(pl, s) for pl, s in readings.get(key, {}).values() if s.get("axis") and bool(s.get("seen_again")) == seen and not review.corrections(
                 review.find(fixes, ngmdb_id, pl.sha, pl.number, review.place(s), letter, pl.member)).get("line_lonlat")]
             if not open_now:
                 continue
@@ -4444,6 +4483,67 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 again = {k: v for k, v in s.items() if k not in _WORKING_KEYS}
                 again["_given"] = (tpl, pts, "by_eye", {"ends_read": "eye", "bends": e["bends"]}, face)
                 queue.append((pl, again, frozenset()))
+        return bool(queue)
+
+    seen_again_done = False
+    mislettered: dict[tuple, str] = {}      # (sheet, the letter its drawing has) -> the letter it had been read with
+
+    def seen_again() -> bool:
+        """The sections still not placed, their drawings read again by the vision model
+        (`drawing.py`: where they begin and end, their letters, land surface and heights),
+        back in the queue: on the line each had, and with its line looked for afresh. The
+        ground says which reading is kept."""
+        nonlocal seen_again_done
+        if seen_again_done or not SEE_AGAIN or not drawing.available():
+            return False
+        seen_again_done = True
+        jobs = []
+        for key in list(unplaced_ones):
+            if kept_readings.get(key, (0, ""))[1] in ("qa_pass", "qa_review"):
+                continue        # (a second drawing read as a letter that has been placed)
+            for pl, s in list(readings.get(key, {}).values()):
+                if s.get("axis") and s.get("frame_pt") and not s.get("printed_scale") and not review.corrections(
+                        review.find(fixes, ngmdb_id, pl.sha, pl.number, review.place(s), key[1], pl.member)):
+                    jobs.append((key, pl, s))
+        jobs = jobs[:SEEN_AGAIN_MOST]
+        if not jobs:
+            return False
+        with ThreadPoolExecutor(3) as pool:
+            got = list(pool.map(lambda j: drawing.read(j[1].page, j[2]["frame_pt"], j[0][1]), jobs))
+        for (key, pl, s), new in zip(jobs, got):
+            if not new:
+                continue
+            letter = new["letter"] or key[1]
+            if letter != key[1]:
+                if (pl.sha, letter) in kept_readings and kept_readings[(pl.sha, letter)][1] in ("qa_pass", "qa_review") or \
+                        (pl.sha[:16], letter) in aside:
+                    continue
+                mislettered[(pl.sha, letter)] = key[1]
+            log(f"  {key[1]}: its drawing read again by the vision model: {new['said']}")
+            for k, axes in enumerate(_heights_seen(s, new)):
+                again = {k: v for k, v in s.items() if k not in _WORKING_KEYS and k not in _NOT_SEEN_AGAIN}
+                again |= {"label": letter, "frame_pt": new["frame_pt"], "extent_x_pt": new["extent_x_pt"],
+                          "surface_pt": new["surface_pt"], "surface_method": "vector" if s.get("_fills") else "pixels/vision", "surface_line": True, "base_y_pt": new["base_y_pt"],
+                          "seen_again": {k: new[k] for k in ("letters", "ink", "sure")} | {"heights": axes["from"]},
+                          "axis": axes["axis"], "axis_right": axes["axis_right"]}
+                if new.get("line_to"):
+                    again["line_to"] = new["line_to"]
+                if s.get("_fills"):     # its shapes: all in the drawing as it is now, and none beside it or under its foot (GMS-13's E, F under it)
+                    f = pymupdf.Rect(new["frame_pt"])
+                    here = Polygon([(f.x0 - 2, f.y0 - IN), (f.x1 + 2, f.y0 - IN), (f.x1 + 2, f.y1 + 3), (f.x0 - 2, f.y1 + 3)])
+                    shapes = _vector_fills(pl.drawings, f) if pl.drawings else s["_fills"]
+                    cut = [(g.intersection(here), col) for g, col in shapes]
+                    again["_fills"] = [(g, col) for g, col in cut if not g.is_empty and g.area > 0.5]
+                    again |= _fills_under(again, new["surface_pt"])
+                if letter == key[1]:
+                    for t in tried.values():
+                        o = t.get("reads", {}).get(key)
+                        if o and kept_on.get(key) == id(t["plate"]):
+                            queue.append((pl, again | {"_given": (t["plate"], o["line"]["points"], o["line"]["method"], o["line"]["evidence"],
+                                                                  o["face"]), "_if_open": True}, frozenset()))
+                queue.append((pl, again | {"_if_open": True}, frozenset()))
+            for done in (followed_on, lengthened_on, laid_by_topo):
+                done -= {k for k in done if k[:2] == key}
         return bool(queue)
 
     by_bar_done = False
@@ -4484,7 +4584,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         unplaced_ones[(pl.sha, s["label"])] = (pl, {k: v for k, v in s.items() if k not in _WORKING_KEYS})
         # (a sheet can give two readings of one letter: each is kept, by where its drawing is)
         readings.setdefault((pl.sha, s["label"]), {})[
-            (s.get("printed_scale"), *(round(v / 20) for v in s.get("extent_x_pt") or s["frame_pt"]))] = \
+            (s.get("printed_scale"), (s.get("seen_again") or {}).get("heights"), *(round(v / 20) for v in s.get("extent_x_pt") or s["frame_pt"]))] = \
             unplaced_ones[(pl.sha, s["label"])]
 
     def datum_of(tpl, face: dict | None = None) -> tuple:
@@ -4495,7 +4595,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         epsg, note = detect_datum(" ".join(w[4] for w in tpl.words))
         return (epsg, note) if epsg else (4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)")
 
-    while queue or longer() or followed() or by_ground() or with_their_plate() or on_other_plates() or moved_together() or by_bar() or by_eye():
+    while queue or longer() or followed() or by_ground() or with_their_plate() or on_other_plates() or moved_together() or seen_again() or by_bar() or by_eye():
         pl, s, barred = queue.pop(0)
         letter = _resolve_letter(s, plates, taken)
         if not letter:
@@ -4505,6 +4605,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             log(f"  {letter}: set aside ({why}; sources/set_aside_sections.json)")
             continue
         s["label"] = letter
+        if s.pop("_if_open", False) and kept_readings.get((pl.sha, letter), (0, ""))[1] in ("qa_pass", "qa_review"):
+            continue        # (another of the readings it was given has been placed)
         trace = fallback = None
         line_found = None      # (plate, its ends) as found, before any part of it is taken
         # The section's length on the map, in points: its paper length, unless
@@ -5071,7 +5173,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         # by it or the map's: PP 486-H's H, ten times its line's length, had read 210 times exaggerated and is 20.
         ends_known = found_by in LETTERED_ENDS and s.get("scale_by") == "bar" or \
             found_by == "by_eye" and (not (tscore or {}).get("bends") or "+followed" in tmethod or not 0.8 <= ratio <= 1.5)
-        if not placed and ends_known and abs(ratio - 1) > OTHER_SCALE_LENGTH and status != "qa_fail" and "_part_by_dem" not in tmethod:
+        printed_so = bool(s.get("printed_scale")) and s.get("scale_by") != "bar"       # a scale printed for the drawing stands
+        if not placed and ends_known and not printed_so and abs(ratio - 1) > OTHER_SCALE_LENGTH and status != "qa_fail" and "_part_by_dem" not in tmethod:
             metrics["vertical_exaggeration"] /= ratio
             log(f"  {letter}: its drawing is {ratio:.2f} times the length of the line between its letters: drawn at "
                 f"1:{sec_scale / ratio:,.0f}, {metrics['vertical_exaggeration']:.1f} times exaggerated")
@@ -5346,6 +5449,12 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             "datum": {"epsg": epsg, "note": datum_note, "transform": xform}, "ax": ax, "slant_ft": slant_ft, "lift": lift,
             "ends_lonlat": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
             "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft, "same_place": bool(same_place)}
+        if status in ("qa_pass", "qa_review") and (old := mislettered.pop((pl.sha, letter), None)):
+            if kept_readings.get((pl.sha, old), (0, ""))[1] not in ("qa_pass", "qa_review"):
+                log(f"  {old}: the drawing read as {old} is {letter}'s; no record of {old} is kept")
+                unplaced_ones.pop((pl.sha, old), None)
+                readings.pop((pl.sha, old), None)
+                yield "mislettered", {"pl": pl, "letter": old}
         if line_found and status in ("qa_pass", "qa_review"):
             lines_taken.append((id(line_found[0]), letter, line_found[1], pl.sha, pl.name))
             if id(line_found[0]) in tried:

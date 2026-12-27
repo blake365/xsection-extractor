@@ -386,7 +386,7 @@ numbers. Look at the plot.
   `sources/set_aside_sections.json` (sections that can't be placed or are none, each
   with why: `check` doesn't look for their lines and keeps no record of them; Blake,
   2026-12-26; take one off the list to have it checked again; `setaside.py`),
-  `sources/line_ends.json` (426 printed line ends on 194 maps, read by eye off the plates
+  `sources/line_ends.json` (432 printed line ends on 195 maps, read by eye off the plates
   on 2026-12-22 for sections that failed or had no line: `check` uses them; `lineends.py`),
   `sources/sorted_since.json` (200 fails and sections with no line that the two lists of
   2026-12-22 lack, each with its cause; 2026-12-26),
@@ -465,6 +465,14 @@ numbers. Look at the plot.
    moved onto the ink, and the line is taken where the ground is nearer it
    (`check._course`). `line_on_ink` in a record's `qa` is the share of its
    line on ink.
+   A section still not placed has its drawing read again (`drawing.py`, `seen_again` in
+   `check._placements`; `BSGX_SEE_AGAIN=off` skips it): the vision model is shown the page about
+   the frame and says which drawings are there, where they begin and end and what letters
+   they have, then the drawing by itself, in pieces, and gives its land surface, which is moved
+   onto the ink, and the ticks at each end. That reading is tried on the line the section had and
+   with its line looked for afresh, and the ground picks; one whose drawing has another's letter
+   goes under its own. The rulers count the whole picture's pixels: their wording and the
+   pictures are part of the replies' keys. A record says so in `section.seen_again`.
    A section still not placed that has a graphic scale by its drawing which is
    not its map's ("1000 0 1000 2000 FEET") is looked for again as drawn at it
    (`scalebar.py`, `by_bar` in `check._placements`), kept only on a line between

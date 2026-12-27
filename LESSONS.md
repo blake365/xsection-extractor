@@ -1937,3 +1937,12 @@
 - **On smooth ground a chord fits as well as the bent line.** WSP 1695 C was r 0.95 on a line hundreds of meters from the printed one.
 - **Check the picture's own coordinates.** I-514-B's lines looked wrong on every sheet because the drawing tool scaled the page the wrong way.
 - **An estimate from the last check's times is no limit.** 16 maps "in 15 to 20 minutes" ran 50: each retry of a section searches every plate again. Set the timeout at what was promised.
+
+## Drawings read again (2026-12-26)
+
+- **Causes sorted one by one can be one cause.** 175 sections were on file under some forty descriptions: base line, frame rule, label, fold, the next drawing's heights, a neighbor's letter. A person sees all of them at once by looking at the drawing, and so does the vision model when asked for just that.
+- **Rulers on a picture must count the picture's own pixels.** With rulers that began at the drawing the answers were right in shape and moved by the margin, 46 px right and 24 down. `bodies.py` had said so in its first paragraph.
+- **A long drawing shown in pieces is answered piece by piece.** Beside rock colored above the ground one piece followed the thin ground line and the next the top of the color. Where two pieces part company the one that reads higher is asked again, told where the line comes in.
+- **A new reading must not take the old one's place in a list of readings.** Two of nearly one width had one key, and the step that knew the line then tried only the new one: three reviews fell.
+- **A slant limit guards against two different scales, not against a leaning sheet.** With each scale read at its own end of one drawing 6% can be believed (OF-64-108 E, 2.7%, had failed at 2.5%).
+- **`cat > file` in a script waits for input for good.** Look for it when a command that should take a minute doesn't end.

@@ -287,5 +287,6 @@
  {"ngmdb_id": 24879, "label": "C", "sheet": "5e15ac00e44cfea6", "series": "Water-Supply Paper 1669-Y", "why": "wells_only", "note": "A few boreholes joined by queried contacts, the deposits named in words; the line bends from well to well.", "looked_at": "2026-12-26"},
  {"ngmdb_id": 24879, "label": "D", "sheet": "5e15ac00e44cfea6", "series": "Water-Supply Paper 1669-Y", "why": "wells_only", "note": "A few boreholes joined by queried contacts, the deposits named in words; the line bends from well to well.", "looked_at": "2026-12-26"},
  {"ngmdb_id": 24744, "label": "A", "sheet": "13ba0cc1bc929268", "series": "Water-Supply Paper 1539-X", "why": "wells_only", "note": "A few boreholes joined by dashed contacts, no unit colored or patterned, names in words.", "looked_at": "2026-12-26"},
- {"ngmdb_id": 24744, "label": "B", "sheet": "13ba0cc1bc929268", "series": "Water-Supply Paper 1539-X", "why": "wells_only", "note": "A few boreholes joined by dashed contacts, no unit colored or patterned, names in words.", "looked_at": "2026-12-26"}
+ {"ngmdb_id": 24744, "label": "B", "sheet": "13ba0cc1bc929268", "series": "Water-Supply Paper 1539-X", "why": "wells_only", "note": "A few boreholes joined by dashed contacts, no unit colored or patterned, names in words.", "looked_at": "2026-12-26"},
+ {"ngmdb_id": 17045, "label": "E", "sheet": "71c931f87013e9b1", "series": "Open-File Report OF-86-438", "why": "not_a_section", "note": "A second reading of the drawing A-A', which has a record of its own.", "looked_at": "2026-12-27"}
 ]

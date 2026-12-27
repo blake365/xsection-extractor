@@ -4,7 +4,7 @@ What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went o
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands**: 2,533 sections on 724 maps, 1,364 pass, 581 in review, 331 fail, 257 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands**: 2,549 sections on 724 maps, 1,454 pass, 642 in review, 239 fail, 214 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
 Release 0.4.0 holds 1,730 of them.
 
 ## Which to take first
@@ -53,11 +53,15 @@ Not agreed with Blake beyond the first line.
    **33 plates with failing sections and no pass were found to lie right**, so those fail by their lines or drawings and not their maps. Folio strips don't ask the topographic maps yet (Folios 164 and 161 are off by them).
 7. **Sections that were never read**, which leave no record and are in no count: 45 maps with a sheet have no record and are not set aside. `NO_LINES.md`, "Sections that were never read", names them all, and why for most.
    Sections printed sideways beside the map (23 on seven maps) are the largest kind understood. Eleven folio strips are still missed (Folios 65, 142, 149, 219, 227).
-8. **Fails and sections with no line**: 588. Every one has a cause on file: `sources/fails.json` and `sources/no_lines.json` (2026-12-22) and `sources/sorted_since.json` (200 more, 2026-12-26).
-   Match them by sheet as well as letter: some maps use a letter on several sheets. 289 that can't be placed or show nothing between their boreholes are set aside (`sources/set_aside_sections.json`). Begin with:
+8. **Fails and sections with no line**: 453. Every one has a cause on file: `sources/fails.json` and `sources/no_lines.json` (2026-12-22) and `sources/sorted_since.json` (200 more, 2026-12-26).
+   Match them by sheet as well as letter: some maps use a letter on several sheets. 290 that can't be placed or show nothing between their boreholes are set aside (`sources/set_aside_sections.json`). Begin with:
    - **I-514-B (1257)**: B, E and F are reviews by old topographic maps (2026-12-26). Left: A, on its printed line with its surface misread; C; and the small ones on sheet 6
      (G to Z, AA to FF), at 1:6,000 and 1:24,000 by two bars that are read now. BB is placed so (r 0.96; its record is lettered B); the rest have one letter or none read on the aslant sheets.
-   - **Two maps with bars not checked since they are read** (2026-12-26): Bulletin 1027-F (20579) and Bulletin 1073 (20729).
+   - **The causes on file are older than the drawings' second reading** (`drawing.py`, 2026-12-26): sort again what is left before working on it by them.
+   - **Read again and put on a wrong line; their maps keep their earlier records** (2026-12-27): 20949 A (on a chart), 4905 A (on a drawing), 16507 A, 24926 A (to an A in the legend), 45788 E (half its line), 4507 M, 24364 A and 24983 A (chords of lines that bend
+     from well to well, on smooth ground drawn 26 to 94 times exaggerated), 20691 T. A pass on a straight line hardly on ink should be held where the drawing is much exaggerated: no rule does it yet.
+   - **PP 349-C (4346)**: eight sections drawn some 30 degrees off level. The second reading follows their ground; nothing turns the drawing.
+   - **PP 281 (4257)** has some thirty sections numbered I to XXX, of which five are placed; most of the others now have their numbers and no line.
    - **Wrong scale and exaggeration on record, in the right place**: 24764 A and C (1.95 times their line), 24376 A (1.84), 24803 X (1.51), 15220 A (1.61), 24334 D (1.93), 4507 L (5.75).
      `check` corrects those by bars and by ends read by eye, not yet lines found from letters alone. PP 486-H G reads 26 times exaggerated where its neighbors are 20.
    - **Folio strips with the base at a wrong height**: 11.

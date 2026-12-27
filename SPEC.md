@@ -754,6 +754,11 @@ project, for a section on which every other method had failed. It is kept as any
 the ground's word, and followed on the map after (`+printed line followed by a vision model`).
 Where the drawing is not as long as such a line at the map's scale, its scale is taken from the line's length,
 and its vertical exaggeration with it.
+
+The ends, the land surface and the scale of heights of some drawings (since 2026-12-26) were read by a vision
+model, where what was read by rule didn't fit the ground: a section's JSON record then has `seen_again` in its
+`section`, with the letters read, the share of the land surface that is on ink and whose heights were
+used. The model isn't told the ground's heights, and its reading is kept only where 3DEP fits it better.
 `line drawn by a reviewer` is a line a person placed on a map in place of
 any of these (§10.5). `line placed by an AI assistant` and `+map placed by an
 AI assistant` are the same two things done by an AI assistant working on the

@@ -305,3 +305,18 @@ Blake: "go ahead with WSP 1695", then, of its drawings, "the geology is not fill
   (`OPEN_ISSUES.md`, 8).
 - **Down**: PP 486-H G and H, pass to review: read at their own scale, 71 and 72% of their area is named, and a pass needs 75%.
 - One run of 16 maps took 50 minutes and was cut off, where 15 to 20 had been said; two of its maps are not checked yet.
+
+### 2026-12-27 (overnight): misread drawings read again
+
+Blake, on the 175 fails and sections with no line whose drawings were misread: "ok so looking like an overnight project. we don't need 30 minute batches overnight, just work the most efficient way". **1,454 pass, 642 review, 239 fail, 214 no line** (1,364, 581, 331, 257 before):
+2,549 sections on 724 maps.
+
+- **Most of the 175 were one trouble**: the ground line taken from the base line, a frame rule, a label or rock drawn above the ground (some 80), the drawing cut short or two read as one (45), heights from the next drawing (17). The rest: folio strips (21) and one map's slanted drawings (8).
+- **A drawing that nothing has placed is read again by the vision model** (`drawing.py`, `seen_again` in `check._placements`): which drawings are there, their ends and letters, the land surface, a piece at a time and moved onto the ink, and the ticks at each end. The ground picks between the readings.
+  Tried alone first: of 124 with a line to test on, all failing, 63 fitted at r 0.85 or more and 36 at 0.95 or more.
+- **Run on every map with a section unplaced** and not only the 175's: 250 maps, some six hours in copies. Looked at on their maps: nearly all the new passes and reviews. Left out for wrong lines: nine maps (`OPEN_ISSUES.md`, 8).
+- **Drawings go under their own letters now**: some had been read with a neighbor's. Numbers and Roman numerals count as letters (PP 281's V to XV, PP 465's 10).
+- **Mended on the way**: the slant limit where each scale is read at its own end; a second drawing under the first taken in with its colors; a scale printed on the sheet stands before the one a line's length gives.
+- **Down**: 4467 G, pass to review, its place unchanged: its units' colors now speak against their names.
+- Known lines: right at both ends 378 of 844 before the last map (330 the evening before).
+- Next, as Blake said: new states.
