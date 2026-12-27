@@ -10998,5 +10998,45 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Rhode Island, newest first (2026-12-24). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 118060,
+  "label": "USGS Scientific Investigations Map SIM 3514, Geospatial database and geologic map and structure sections along the southern p (2024)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3514/sim3514_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3514/sim3514_sheet2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/3514/sim3514_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (sim3514_sheet1.pdf 46 x 79 in; sim3514_sheet2.pdf 58 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 115708,
+  "label": "USGS OF-2023-1076, Preliminary geologic map of the southern Santa Rosa Mountains and Borrego Badlan (2023)",
+  "urls": [
+   "https://pubs.usgs.gov/of/2023/1076/ofr20231076_sheet1.pdf",
+   "https://pubs.usgs.gov/of/2023/1076/ofr20231076_sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (ofr20231076_sheet1.pdf 71 x 32 in; ofr20231076_sheet2.pdf 51 x 33 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 114341,
+  "label": "USGS SIM-3490, Geologic map and hydrogeologic investigations of the upper Santa Cruz River basi (2023)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3490/sim3490_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3490/sim3490_sheet1_georeferenced.pdf",
+   "https://pubs.usgs.gov/sim/3490/sim3490_sheet2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/3490/sim3490_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (sim3490_sheet1.pdf 58 x 47 in; sim3490_sheet1_georeferenced.pdf 58 x 47 in; sim3490_sheet2.pdf 41 x 36 in). 1:50,000."
  }
 ]

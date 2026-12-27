@@ -15,7 +15,8 @@ census already has what `bsgx inventory` would ask NGMDB for.
 `next` reads `census/<ST>.csv`: USGS maps for which the Publications
 Warehouse lists a plate file or an index page with files (`tools/census.py
 files`), that are the newest edition of their quadrangle and are not yet in
-`sources/sheets.json` or `sources/unavailable.json`. The newest map comes
+`sources/sheets.json`, `sources/unavailable.json` or
+`sources/set_aside.json`. The newest map comes
 first (Blake, 2026-12-09); maps of one year come in the worklist's order.
 
 `add` writes a `sources/sheets.json` entry for each of them with every PDF
@@ -129,6 +130,7 @@ def _natural(url: str) -> list:
 def candidates(st: str) -> list[dict]:
     have = {s["ngmdb_id"] for s in json.loads(SHEET_SOURCES.read_text())}
     have |= {u["ngmdb_id"] for u in json.loads((REPO_ROOT / "sources" / "unavailable.json").read_text())}
+    have |= {u["ngmdb_id"] for u in json.loads((REPO_ROOT / "sources" / "set_aside.json").read_text())}
     cen = sqlite3.connect(CENSUS_DB)
     cen.row_factory = sqlite3.Row
     out = []
