@@ -291,3 +291,17 @@ Blake: "ok go for it. see what we can get from those". **1,364 pass, 565 review,
   the plains passed placement because both slope one way. It is off the list and its map's records are as they were.
 - Known lines: 319 of 844 right at both ends (213). Some of the gain is the list itself, since many of the 844 are its own lines.
 - Next, to be put to Blake: WSP 1695's 15 sections at twice their map's scale, then I-514-B's 31.
+
+### 2026-12-26 (night, last): scale bars read; three maps of borehole columns set aside
+
+Blake: "go ahead with WSP 1695", then, of its drawings, "the geology is not filled in between boreholes", and "set those aside". **1,364 pass, 581 review, 331 fail, 257 no line** (1,364, 565, 331, 294 before): 2,533 sections on 724 maps.
+
+- **WSP 1695, WSP 1669-Y and WSP 1539-X are set aside** (21 sections, `wells_only`): borehole columns with nothing drawn between them. 289 sections are set aside in all.
+- **What was on file of WSP 1695 was wrong**: its sections are drawn at 1:12,000 by the bar beside them, under maps at 1:31,680, not at twice the map's scale.
+- **Graphic scales are read** (`scalebar.py`). On scans where one is found, 566 of 712 passing sections have a bar within 5% of the scale their lines show. A section nothing has placed that has a bar by it at another scale than its map's is looked for again at that (`by_bar`), and kept only on a line
+  between both its letters. New: Bulletin 1111-G A and PP 486-H I pass; reviews on WSP 1576-I (seven), PP 788 (two), PP 486-H F and I-514-B BB, all looked at on their maps.
+- **I-514-B's B, E and F are reviews**, by the old topographic maps of this evening's first milestone.
+- **Mended: wrong scales from the line ends merged earlier the same day.** Seven sections in the right place had the map's scale for the drawing's own and an exaggeration up to ten times too large (PP 486-H H, 210 for 20). The scale is now taken from a line whose ends are its letters. Seven older ones have the same fault still
+  (`OPEN_ISSUES.md`, 8).
+- **Down**: PP 486-H G and H, pass to review: read at their own scale, 71 and 72% of their area is named, and a pass needs 75%.
+- One run of 16 maps took 50 minutes and was cut off, where 15 to 20 had been said; two of its maps are not checked yet.

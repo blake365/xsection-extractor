@@ -4,7 +4,8 @@ Each was looked at, and the list says why it is on it: no section to the land
 (`not_a_section`), the ground dug or flooded since (`ground_changed`), a plan
 with nothing to place it by (`plan_no_coordinates`), no line printed
 (`no_line_printed`), a generalized drawing (`generalized`), the sea floor, which
-3DEP lacks (`sea_floor`), a map that is not in the file (`line_elsewhere`). A check does not look for their lines and
+3DEP lacks (`sea_floor`), a map that is not in the file (`line_elsewhere`), boreholes with
+nothing drawn between them (`wells_only`; Blake, 2026-12-26). A check does not look for their lines and
 keeps no record of them, so they are in no count and no release. Take one off
 the list to have it checked again. Whole maps with nothing to find are in
 sources/set_aside.json, which `tools/recheck.py` goes by."""

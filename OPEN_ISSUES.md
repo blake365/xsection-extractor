@@ -4,7 +4,7 @@ What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went o
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands**: 2,554 sections on 727 maps, 1,364 pass, 565 in review, 331 fail, 294 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands**: 2,533 sections on 724 maps, 1,364 pass, 581 in review, 331 fail, 257 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
 Release 0.4.0 holds 1,730 of them.
 
 ## Which to take first
@@ -53,11 +53,13 @@ Not agreed with Blake beyond the first line.
    **33 plates with failing sections and no pass were found to lie right**, so those fail by their lines or drawings and not their maps. Folio strips don't ask the topographic maps yet (Folios 164 and 161 are off by them).
 7. **Sections that were never read**, which leave no record and are in no count: 45 maps with a sheet have no record and are not set aside. `NO_LINES.md`, "Sections that were never read", names them all, and why for most.
    Sections printed sideways beside the map (23 on seven maps) are the largest kind understood. Eleven folio strips are still missed (Folios 65, 142, 149, 219, 227).
-8. **Fails and sections with no line**: 625. Every one has a cause on file: `sources/fails.json` and `sources/no_lines.json` (2026-12-22) and `sources/sorted_since.json` (200 more, 2026-12-26).
-   Match them by sheet as well as letter: some maps use a letter on several sheets. 268 that can't be placed are set aside (`sources/set_aside_sections.json`). Begin with:
-   - **WSP 1695 (24901), 15 sections** drawn at twice their map's scale: the line comes out 0.46 to 0.53 of the drawing on every one, and that is refused. The maps are placed right.
-   - **I-514-B (1257) A, B, C, E, F**: sheets printed aslant; `topomap.py` should place them as it did I-514-A's.
-     And the 26 on its sheet 6 (G to Z, AA to FF), drawn at 1:6,000 and 1:24,000 by two scale bars that are not read, their lines printed on the same aslant sheets.
+8. **Fails and sections with no line**: 588. Every one has a cause on file: `sources/fails.json` and `sources/no_lines.json` (2026-12-22) and `sources/sorted_since.json` (200 more, 2026-12-26).
+   Match them by sheet as well as letter: some maps use a letter on several sheets. 289 that can't be placed or show nothing between their boreholes are set aside (`sources/set_aside_sections.json`). Begin with:
+   - **I-514-B (1257)**: B, E and F are reviews by old topographic maps (2026-12-26). Left: A, on its printed line with its surface misread; C; and the small ones on sheet 6
+     (G to Z, AA to FF), at 1:6,000 and 1:24,000 by two bars that are read now. BB is placed so (r 0.96; its record is lettered B); the rest have one letter or none read on the aslant sheets.
+   - **Two maps with bars not checked since they are read** (2026-12-26): Bulletin 1027-F (20579) and Bulletin 1073 (20729).
+   - **Wrong scale and exaggeration on record, in the right place**: 24764 A and C (1.95 times their line), 24376 A (1.84), 24803 X (1.51), 15220 A (1.61), 24334 D (1.93), 4507 L (5.75).
+     `check` corrects those by bars and by ends read by eye, not yet lines found from letters alone. PP 486-H G reads 26 times exaggerated where its neighbors are 20.
    - **Folio strips with the base at a wrong height**: 11.
    - **What is left of the lines read by eye** (`sources/line_ends.json`; used since 2026-12-26): most of those not taken are on plates that can't be placed (6), or have bends or a surface that is misread.
    - **PP 238 (4226)**: its lines are right now, but every drawing lies 250 to 450 ft under the ground, one mistake in reading its heights. PP 349-D S (4347) has its surface misread.

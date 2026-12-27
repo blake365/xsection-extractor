@@ -465,6 +465,11 @@ numbers. Look at the plot.
    moved onto the ink, and the line is taken where the ground is nearer it
    (`check._course`). `line_on_ink` in a record's `qa` is the share of its
    line on ink.
+   A section still not placed that has a graphic scale by its drawing which is
+   not its map's ("1000 0 1000 2000 FEET") is looked for again as drawn at it
+   (`scalebar.py`, `by_bar` in `check._placements`), kept only on a line between
+   both its letters. A line between two letters says what scale the drawing is
+   at better than the bar does, and the record takes it from there.
    When none of this has placed it, a section is tried on the line
    between its printed ends where those were read by eye (`sources/line_ends.json`,
    `lineends.py`, `by_eye` in `check._placements`; method `by_eye`): every reading

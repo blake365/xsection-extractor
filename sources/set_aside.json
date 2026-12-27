@@ -89,5 +89,8 @@
  {"ngmdb_id": 111493, "series": "Scientific Investigations Map SIM-3474", "why": "not_a_section", "note": "Transects of electrical resistivity.", "looked_at": "2026-12-24"},
  {"ngmdb_id": 112084, "series": "Scientific Investigations Map SIM-2869", "why": "not_a_section", "note": "A schematic section, its top ruled level at sea level.", "looked_at": "2026-12-24"},
  {"ngmdb_id": 113400, "series": "Scientific Investigations Report SIR-2022-5069", "why": "none_drawn", "note": "A map with the section lines; the sections are on no file listed.", "looked_at": "2026-12-24"},
- {"ngmdb_id": 118303, "series": "Scientific Investigations Map SIM-3508", "why": "none_drawn", "note": "A map.", "looked_at": "2026-12-24"}
+ {"ngmdb_id": 118303, "series": "Scientific Investigations Map SIM-3508", "why": "none_drawn", "note": "A map.", "looked_at": "2026-12-24"},
+ {"ngmdb_id": 24901, "series": "Water-Supply Paper 1695", "why": "wells_only", "note": "Borehole columns with nothing drawn between them but queried contacts and a few names in words. The drawings are at 1:12,000 by the bar beside them, under maps at 1:31,680; the lines bend from well to well.", "looked_at": "2026-12-26"},
+ {"ngmdb_id": 24879, "series": "Water-Supply Paper 1669-Y", "why": "wells_only", "note": "A few boreholes joined by queried contacts, the deposits named in words; the line bends from well to well.", "looked_at": "2026-12-26"},
+ {"ngmdb_id": 24744, "series": "Water-Supply Paper 1539-X", "why": "wells_only", "note": "A few boreholes joined by dashed contacts, no unit colored or patterned, names in words.", "looked_at": "2026-12-26"}
 ]

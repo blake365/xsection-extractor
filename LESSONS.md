@@ -1928,3 +1928,12 @@
 - **A letter can have several readings, and the last one tried need not be the best.** A drawing is read again when it fails, and the failed reading was the one kept at hand. PP 152 U was r 0.67 on it and 0.99 on another. Try them all once the line is known.
 - **The ground can take a straight line for a bent one.** PP 414-F C came out a review on the chord of a line that bends twice. What is known of the printed line (that it bends) has to count against a line that lacks it.
 - **A smooth section can fit a wrong line.** WSP 1410 A runs down a creek's valley; the straight chord between its letters, 84 km over the plains, passed placement at r 0.92 because both slope one way. "Straight" on file was a guess about a line nobody had followed. The share of the line on ink (0.36) pointed at it, and one look at the map settled it.
+
+## Scale bars (2026-12-26)
+
+- **Look at the sheet before naming a cause.** WSP 1695's sections were on file as "twice the map's scale, by the scale bar". The bar says 1:12,000 under maps at 1:31,680. "Twice" came from our own search, which had used the paper's 1:62,500.
+- **OCR drops the lone 0 of a scale bar** nearly always. The other numbers say where zero stands.
+- **A fit that normalizes length can't see a wrong scale.** Sections placed by their printed ends were in the right place with 210 for a vertical exaggeration of 20. After a change to placing, look at `section_length_vs_trace` too: past 0.8 to 1.25 something is wrong.
+- **On smooth ground a chord fits as well as the bent line.** WSP 1695 C was r 0.95 on a line hundreds of meters from the printed one.
+- **Check the picture's own coordinates.** I-514-B's lines looked wrong on every sheet because the drawing tool scaled the page the wrong way.
+- **An estimate from the last check's times is no limit.** 16 maps "in 15 to 20 minutes" ran 50: each retry of a section searches every plate again. Set the timeout at what was promised.

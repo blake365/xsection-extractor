@@ -752,6 +752,8 @@ both, and either only where the ground confirms it.
 ends of the printed line, read off the plate by eye by an AI assistant working on the
 project, for a section on which every other method had failed. It is kept as any other line is, by
 the ground's word, and followed on the map after (`+printed line followed by a vision model`).
+Where the drawing is not as long as such a line at the map's scale, its scale is taken from the line's length,
+and its vertical exaggeration with it.
 `line drawn by a reviewer` is a line a person placed on a map in place of
 any of these (§10.5). `line placed by an AI assistant` and `+map placed by an
 AI assistant` are the same two things done by an AI assistant working on the

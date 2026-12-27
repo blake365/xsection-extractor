@@ -43,7 +43,7 @@ from .folio import (_sea_row, find_strips, is_mirrored, legend_columns, no_strip
 from .folio import find_ruled_sections, place_ruled, ruled_datum_ft, set_ruled_datum  # noqa: E402
 from .folio import beside, is_structure_sheet, own_quadrangle  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
-from . import landgrid, lineends, linefind, topomap  # noqa: E402
+from . import landgrid, lineends, linefind, scalebar, topomap  # noqa: E402
 from . import bodies, caches, classify, coords, course, geology, mapmatch, namecheck, placed, review, setaside, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
@@ -86,6 +86,7 @@ PASS_MAX_RMSE_RELIEF = 0.05
 FLAT_MIN_CORR = 0.85           # on ground too flat for its shape to say more (LOW_RELIEF_IN), with
 FLAT_SCATTER_MM = 0.5          # ... the heights this near the ground's once their constant is taken out,
 FLAT_BIAS_MM = 1.0             # ... and the constant no more than this
+LETTERED_ENDS = {"vision_labels", "vision_letters", "vision_close_letter", "bent_letters"}     # lines from a letter read to a letter read
 # A fourth (Blake, 2026-12-26): on such ground the printed line is proof enough by itself.
 PROVEN_ON_INK = 0.9            # its line is on ink this much of the way,
 PROVEN_BY = {"stroke", "pixels", "vision_labels", "vision_letters", "vision_close_letter", "bent_letters"}     # ... from one of its letters to the other,
@@ -1516,6 +1517,9 @@ def _vision_method(ev: dict) -> str:
 # What a section's search for a line keeps on it, and its other readings: not for a section looked at afresh
 _WORKING_KEYS = ("_windows", "_windows_only", "_whys", "_one_letter", "_neat_line", "_surface_asked", "_drawn_tried",
                  "_surfaces_on", "_whole", "_straight", "_bent_over", "window_lines", "_elsewhere", "_second", "_from", "_moved")
+
+
+BARS_TRIED = 2      # the nearest bar scales a section not placed is tried at
 
 
 def _drop_windows(s: dict) -> None:
@@ -4442,13 +4446,45 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 queue.append((pl, again, frozenset()))
         return bool(queue)
 
+    by_bar_done = False
+
+    def by_bar() -> bool:
+        """The sections still not placed that have a graphic scale by them that is
+        not their map's (`scalebar.py`), back in the queue as drawn at it:
+        WSP 1695's, at 1:12,000 by the bar beside them, under maps at 1:31,680."""
+        nonlocal by_bar_done
+        if by_bar_done:
+            return False
+        by_bar_done = True
+        bars: dict[int, list] = {}
+        for key in list(unplaced_ones):
+            for pl, s in list(readings.get(key, {}).values()):
+                if s.get("printed_scale") or not s.get("axis") or not s.get("frame_pt") or review.corrections(
+                        review.find(fixes, ngmdb_id, pl.sha, pl.number, review.place(s), key[1], pl.member)).get("line_lonlat"):
+                    continue
+                if id(pl) not in bars:
+                    bars[id(pl)] = scalebar.page_bars(pl.page, pl.words, pl.prof["kind"] != "vector")
+                scales = scalebar.for_drawing(bars[id(pl)], s["frame_pt"], m["scale"], STANDARD_SCALES)
+                if len(scales) > 1:     # one of them can be the bar of the map on the same sheet
+                    its_map = _scale_by_coordinates(pl.parent if pl.rotation else pl, bounds, m["scale"])
+                    scales = [v for v in scales if not its_map or abs(v / its_map - 1) > SAME_RATIO]
+                for scale in scales[:BARS_TRIED]:
+                    log(f"  {key[1]}: a bar scale by its drawing makes it 1:{scale:,}, not the map's 1:{m['scale']:,}; tried so")
+                    again = {k: v for k, v in s.items() if k not in _WORKING_KEYS and k != "letter_ratio"}
+                    queue.append((pl, again | {"printed_scale": scale, "scale_by": "bar"}, frozenset()))
+            if queue:
+                for done in (followed_on, lengthened_on, laid_by_topo):
+                    done -= {k for k in done if k[:2] == key}
+        return bool(queue)
+
     readings: dict[tuple, dict] = {}            # (sheet, letter) -> each reading of it that was not placed: (plate, section)
     unplaced_ones: dict[tuple, tuple] = {}      # (sheet, letter) -> (plate, the section): those not a pass or a review
 
     def still_open(pl, s: dict) -> None:
         unplaced_ones[(pl.sha, s["label"])] = (pl, {k: v for k, v in s.items() if k not in _WORKING_KEYS})
         # (a sheet can give two readings of one letter: each is kept, by where its drawing is)
-        readings.setdefault((pl.sha, s["label"]), {})[tuple(round(v / 20) for v in s.get("extent_x_pt") or s["frame_pt"])] = \
+        readings.setdefault((pl.sha, s["label"]), {})[
+            (s.get("printed_scale"), *(round(v / 20) for v in s.get("extent_x_pt") or s["frame_pt"]))] = \
             unplaced_ones[(pl.sha, s["label"])]
 
     def datum_of(tpl, face: dict | None = None) -> tuple:
@@ -4459,7 +4495,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         epsg, note = detect_datum(" ".join(w[4] for w in tpl.words))
         return (epsg, note) if epsg else (4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)")
 
-    while queue or longer() or followed() or by_ground() or with_their_plate() or on_other_plates() or moved_together() or by_eye():
+    while queue or longer() or followed() or by_ground() or with_their_plate() or on_other_plates() or moved_together() or by_bar() or by_eye():
         pl, s, barred = queue.pop(0)
         letter = _resolve_letter(s, plates, taken)
         if not letter:
@@ -4479,7 +4515,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         width = s.get("line_span_pt") or (s["extent_x_pt"][1] - s["extent_x_pt"][0])
         Lp = width * sec_scale / m["scale"]
         if sec_scale != m["scale"]:
-            log(f"  {letter}: drawn at 1:{sec_scale:,} (printed with it), not the map's 1:{m['scale']:,}")
+            log(f"  {letter}: drawn at 1:{sec_scale:,} ({'by a bar scale' if s.get('scale_by') == 'bar' else 'printed with it'}), not the map's 1:{m['scale']:,}")
         plate_scales: dict[int, int] = {}
 
         def Lp_of(cand, s=s, width=width, sec_scale=sec_scale, Lp=Lp, plate_scales=plate_scales):
@@ -5023,6 +5059,24 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 try_elsewhere(pl, s, tpl, tmethod, tscore, barred)
                 yield from untraced(pl, s, "; then ".join(s.get("_whys") or [why]), unplaced.get(id(s)))
                 continue
+        found_by = tmethod.split("+")[0]
+        if s.get("scale_by") == "bar" and found_by not in PROVEN_BY | {"by_eye"}:
+            # A bar by a drawing can be another's: a line of the length it gives is kept only from one of its letters to
+            # the other (I-514-B's small B, laid from one letter, 0.59 times its length).
+            why = "a line at the scale of a bar by its drawing that doesn't run between both its letters; not taken"
+            log(f"  {letter}: {why}; queued as needs_trace")
+            yield from untraced(pl, s, why, unplaced.get(id(s)))
+            continue
+        # A line whose two ends are its letters says itself what scale the drawing is at, better than the bar
+        # by it or the map's: PP 486-H's H, ten times its line's length, had read 210 times exaggerated and is 20.
+        ends_known = found_by in LETTERED_ENDS and s.get("scale_by") == "bar" or \
+            found_by == "by_eye" and (not (tscore or {}).get("bends") or "+followed" in tmethod or not 0.8 <= ratio <= 1.5)
+        if not placed and ends_known and abs(ratio - 1) > OTHER_SCALE_LENGTH and status != "qa_fail" and "_part_by_dem" not in tmethod:
+            metrics["vertical_exaggeration"] /= ratio
+            log(f"  {letter}: its drawing is {ratio:.2f} times the length of the line between its letters: drawn at "
+                f"1:{sec_scale / ratio:,.0f}, {metrics['vertical_exaggeration']:.1f} times exaggerated")
+            sec_scale, ratio = round(sec_scale / ratio), 1.0
+            status = verdict(metrics, lim_scale)
         # Drawn at a scale of its own, that nothing read says: its drawing is as many times longer than its line (or
         # shorter) as it reads too much exaggerated, and by its own length it is so a round number of times. PP 478's six,
         # 4.4 times their lines and 4.4 times exaggerated, r 0.99, are drawn true.
