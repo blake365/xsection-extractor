@@ -11038,5 +11038,1990 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (sim3490_sheet1.pdf 58 x 47 in; sim3490_sheet1_georeferenced.pdf 58 x 47 in; sim3490_sheet2.pdf 41 x 36 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 107702,
+  "label": "USGS SIM-3395, Framework geologic map and structure sections along the Bartlett Springs fault z (2018)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3395/sim3395_sheet1_v1.1.pdf",
+   "https://pubs.usgs.gov/sim/3395/sim3395_sheet2_v1.1.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/3395/sim3395_v1.1_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (sim3395_sheet1_v1.1.pdf 39 x 46 in; sim3395_sheet2_v1.1.pdf 42 x 55 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 105551,
+  "label": "USGS SIM-3376, Geologic map of the Providence Mountains in parts of the Fountain Peak and adjac (2017)",
+  "url": "https://pubs.usgs.gov/sim/3376/sim3376.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3376/sim3376_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (sim3376.pdf 40 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 100304,
+  "label": "USGS SIM-3298, Geologic map and Upper Paleozoic stratigraphy of the Marble Canyon area, Cottonw (2014)",
+  "url": "https://pubs.usgs.gov/sim/3298/pdf/sim3298_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3298/pdf/sim3298_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (sim3298_map.pdf 36 x 48 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 98797,
+  "label": "USGS GQ-1766, Geologic map of the Lead Mountain 15' quadrangle, San Bernardino County, Califor (2013)",
+  "url": "https://pubs.usgs.gov/gq/1766/pdf/gq1766_sheet.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/1766/pdf/gq1766_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (gq1766_sheet.pdf 31 x 33 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 98762,
+  "label": "USGS GQ-1767, Geologic map of the Valley Mountain 15' quadrangle, San Bernardino and Riverside (2013)",
+  "url": "https://pubs.usgs.gov/gq/1767/gq1767_sheet.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/1767/gq1767_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (gq1767_sheet.pdf 34 x 35 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 98124,
+  "label": "USGS SIM-3236, Geologic map of the Topock 7.5' quadrangle, Arizona and California (2013)",
+  "url": "https://pubs.usgs.gov/sim/3236/sim3236_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3236/sim3236_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (sim3236_map.pdf 40 x 38 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 94805,
+  "label": "USGS OF-2010-1301, Geologic map of the Bartlett Springs fault zone in the vicinity of Lake Pillsbur (2011)",
+  "url": "https://pubs.usgs.gov/of/2010/1301/of2010-1301_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2010/1301/of2010-1301_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (of2010-1301_map.pdf 31 x 57 in); left out as text: of2010-1301_pamphlet.pdf, 35 page(s) of 8 x 11 in. 1:30,000."
+ },
+ {
+  "ngmdb_id": 88754,
+  "label": "USGS SIM-3094, Geologic map of the southern Inyo Mountains and vicinity, Inyo County, Californi (2009)",
+  "url": "https://pubs.usgs.gov/sim/3094/pdf/sim3094_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3094/pdf/sim3094_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (sim3094_map.pdf 60 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 87555,
+  "label": "USGS SIM-3095, Geologic map of the Weaverville 15' quadrangle, Trinity County, California (2009)",
+  "url": "https://pubs.usgs.gov/sim/3095/sim3095-map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (sim3095-map.pdf 41 x 30 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 83374,
+  "label": "USGS OF-2008-1009, Geologic and geophysical framework of the Santa Rosa 7.5' quadrangle, Sonoma Cou (2008)",
+  "urls": [
+   "https://pubs.usgs.gov/of/2008/1009/of2008-1009_sheet1.pdf",
+   "https://pubs.usgs.gov/of/2008/1009/of2008-1009_sheet2.pdf",
+   "https://pubs.usgs.gov/of/2008/1009/of2008-1009_sheet3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/2008/1009/of2008-1009_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 3 with a sheet in them (of2008-1009_sheet1.pdf 54 x 36 in; of2008-1009_sheet2.pdf 54 x 36 in; of2008-1009_sheet3.pdf 54 x 36 in); left out as text: of2008-1009_pamphlet.pdf, 55 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 84253,
+  "label": "USGS SIM-3002, Geologic map of the eastern three-quarters of the Cuyama 30' x 60' quadrangle, C (2008)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3002/downloads/pdf/SIM3002_Sheet1_508.pdf",
+   "https://pubs.usgs.gov/sim/3002/downloads/pdf/SIM3002_Sheet2_508.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/3002/downloads/pdf/SIM-3002_pamphlet_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (SIM3002_Sheet1_508.pdf 39 x 29 in; SIM3002_Sheet2_508.pdf 39 x 33 in); left out as text: SIM-3002_pamphlet_508.pdf, 28 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 81179,
+  "label": "USGS SIM-2956, Geologic map and map database of eastern Sonoma and western Napa Counties, Calif (2007)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/2007/2956/sim2956f.pdf",
+   "https://pubs.usgs.gov/sim/2007/2956/sim2956i.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/2007/2956/sim2956j.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (sim2956f.pdf 34 x 50 in; sim2956i.pdf 36 x 52 in); left out as text: sim2956j.pdf, 30 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 82946,
+  "label": "USGS SIM-2974, Geologic map of the Warm Spring Canyon area, Death Valley National Park, Inyo Co (2007)",
+  "url": "https://pubs.usgs.gov/sim/2007/2974/SIM2974_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2007/2974/SIM2974_pamphlet_v1.1.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM2974_map.pdf 27 x 33 in); left out as text: SIM2974_pamphlet_v1.1.pdf, 44 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 78792,
+  "label": "USGS OF-2006-1347, Preliminary geologic map of the Black Mountain area northeast of Victorville, Sa (2006)",
+  "url": "https://pubs.usgs.gov/of/2006/1347/of2006-1347.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (of2006-1347.pdf 34 x 33 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 70342,
+  "label": "USGS OF-2004-1420, Geologic map of the Reyes Peak quadrangle, Ventura County, California (2004)",
+  "url": "https://pubs.usgs.gov/of/2004/1420/reyespk.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2004/1420/MapText.pdf",
+   "https://pubs.usgs.gov/of/2004/1420/reyespk_unitdesc.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (reyespk.pdf 60 x 36 in); left out as text: MapText.pdf, 2 page(s) of 8 x 11 in; reyespk_unitdesc.pdf, 16 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 68889,
+  "label": "USGS PP 1550-E, Geologic map of the Loma Prieta region, California (2004)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/pp1550/pp1550e/pp1550e_plate1.pdf",
+   "https://pubs.usgs.gov/pp/pp1550/pp1550e/pp1550e_plate2.pdf",
+   "https://pubs.usgs.gov/pp/pp1550/pp1550e/pp1550e_plate3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (pp1550e_plate1.pdf 38 x 41 in; pp1550e_plate2.pdf 17 x 15 in; pp1550e_plate3.pdf 40 x 31 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 68833,
+  "label": "USGS SIM-2851, Geologic map of the Cerro Gordo Peak 7.5' quadrangle, Inyo County, California (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2851/SIM2851_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2851/SIM2851_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM2851_map.pdf 35 x 46 in); left out as text: SIM2851_pamphlet.pdf, 17 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 70004,
+  "label": "USGS SIM-2858, Geology, tephrochronology, radiometric ages, and cross sections of the Mark West (2004)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/2004/2858/SIM2858-sheet1.pdf",
+   "https://pubs.usgs.gov/sim/2004/2858/SIM2858-sheet2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2858/SIM2858-pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (SIM2858-sheet1.pdf 45 x 31 in; SIM2858-sheet2.pdf 37 x 33 in); left out as text: SIM2858-pamphlet.pdf, 16 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 54951,
+  "label": "USGS OF-2003-153, Geologic map of the Cuddy Valley quadrangle, Kern and Ventura Counties, Californ (2003)",
+  "url": "https://pubs.usgs.gov/of/2003/ofr-03-153/OFR-03-153.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2003/ofr-03-153/OFR-03-153_508.pdf",
+   "https://pubs.usgs.gov/of/2003/ofr-03-153/OFR-03-153_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (OFR-03-153.pdf 35 x 36 in); left out as text: OFR-03-153_508.pdf, 4 page(s) of 8 x 11 in; OFR-03-153_pamphlet.pdf, 17 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 54167,
+  "label": "USGS OF-2002-406, Geologic map of the Sawmill Mountain quadrangle, Kern and Ventura Counties, Cali (2002)",
+  "url": "https://pubs.usgs.gov/of/2002/ofr-02-406/ofr-02-406.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2002/ofr-02-406/ofr-02-406_508.pdf",
+   "https://pubs.usgs.gov/of/2002/ofr-02-406/ofr-02-406_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (ofr-02-406.pdf 37 x 43 in); left out as text: ofr-02-406_508.pdf, 3 page(s) of 8 x 11 in; ofr-02-406_pamphlet.pdf, 17 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 54567,
+  "label": "USGS OF-2003-96, Geologic map of the Valjean Hills 7.5' quadrangle, San Bernardino County, Califo (2002)",
+  "url": "https://pubs.usgs.gov/of/2003/0096/pdf/valjean_geomap.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (valjean_geomap.pdf 46 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 46653,
+  "label": "USGS MF-2373, Geologic maps and structure sections of the southwestern Santa Clara Valley and  (2001)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/2002/2373/lgmap.pdf",
+   "https://pubs.usgs.gov/mf/2002/2373/lpmap.pdf",
+   "https://pubs.usgs.gov/mf/2002/2373/lrmap.pdf",
+   "https://pubs.usgs.gov/mf/2002/2373/mm-glmap.pdf",
+   "https://pubs.usgs.gov/mf/2002/2373/scvexpl.pdf",
+   "https://pubs.usgs.gov/mf/2002/2373/scvxsec1.pdf",
+   "https://pubs.usgs.gov/mf/2002/2373/scvxsec2.pdf",
+   "https://pubs.usgs.gov/mf/2002/2373/sth-mhmap.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/mf/2002/2373/scvmf.pdf",
+   "https://pubs.usgs.gov/mf/2002/2373/scvmfdb.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 8 with a sheet in them (lgmap.pdf 22 x 34 in; lpmap.pdf 22 x 34 in; lrmap.pdf 22 x 34 in; mm-glmap.pdf 31 x 29 in; scvexpl.pdf 51 x 36 in; scvxsec1.pdf 36 x 48 in; scvxsec2.pdf 34 x 36 in; sth-mhmap.pdf 38 x 25 in); left out as text: scvmf.pdf, 14 page(s) of 8 x 11 in; scvmfdb.pdf, 17 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 43747,
+  "label": "USGS OF-2001-290, Geologic map and digital database of the San Rafael Mtn. 7.5-minute quadrangle,  (2001)",
+  "url": "https://pubs.usgs.gov/of/2001/0290/pdf/srm.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2001/0290/pdf/srm_expl.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (srm.pdf 48 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 43331,
+  "label": "USGS OF-2001-293, Geologic map of the Telegraph Peak 7.5' quadrangle, San Bernardino County, Calif (2001)",
+  "url": "https://pubs.usgs.gov/of/2001/0293/pdf/tel_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2001/0293/pdf/TelReadme.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (tel_map.pdf 41 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 34849,
+  "label": "USGS OF-99-130, Geologic map of the Lockwood Valley quadrangle, Ventura County, California (2001)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1999/ofr-99-0130/ofr-99-0130po.pdf",
+   "https://pubs.usgs.gov/of/1999/ofr-99-0130/ofr-99-0130so.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1999/ofr-99-0130/ofr-99-0130-p.pdf",
+   "https://pubs.usgs.gov/of/1999/ofr-99-0130/ofr-99-0130textonly.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (ofr-99-0130po.pdf 38 x 29 in; ofr-99-0130so.pdf 38 x 29 in); left out as text: ofr-99-0130-p.pdf, 8 page(s) of 8 x 11 in; ofr-99-0130textonly.pdf, 3 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 34850,
+  "label": "USGS I-2617, Geologic map of the Lone Pine 15' quadrangle, Inyo County, California (2000)",
+  "url": "https://pubs.usgs.gov/imap/2617/pdf/i2617.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (i2617.pdf 50 x 35 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 33762,
+  "label": "USGS OF-2000-359, Geologic map and digital database of the Apache Canyon 7.5' quadrangle, Ventura  (2000)",
+  "urls": [
+   "https://pubs.usgs.gov/of/2000/0359/pdf/of00-359.pdf",
+   "https://pubs.usgs.gov/of/2000/0359/pdf/xsect00-359.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/2000/0359/pdf/apache_expl.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (of00-359.pdf 30 x 33 in; xsect00-359.pdf 27 x 21 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 34267,
+  "label": "USGS OF-2000-412, Geologic map of the Kingston Range, southern Death Valley, California (2000)",
+  "urls": [
+   "https://pubs.usgs.gov/of/2000/0412/plate-1.pdf",
+   "https://pubs.usgs.gov/of/2000/0412/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 57 x 40 in; plate-2.pdf 40 x 27 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 22573,
+  "label": "USGS OF-99-32, Preliminary geologic map of the San Guillermo Mountain quadrangle, Ventura Count (1999)",
+  "url": "https://pubs.usgs.gov/of/1999/ofr-99-0032/sgm24k.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1999/ofr-99-0032/sgmexpl.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (sgm24k.pdf 47 x 35 in); left out as text: 000readme.pdf, 2 page(s) of 8 x 11 in; sgmexpl.pdf, 16 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 19434,
+  "label": "USGS OF-97-693, Preliminary geologic map of the Little Piute Mountains, California: a digital da (1997)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1997/of97-693/lp_xs.pdf",
+   "https://pubs.usgs.gov/of/1997/of97-693/lpiute.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1997/0693/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, all 2 PDFs as listed (lp_xs.pdf 14 x 25 in; lpiute.pdf 35 x 32 in). 1:8,000."
+ },
+ {
+  "ngmdb_id": 10238,
+  "label": "USGS I-2341, Geologic map of the Duncan Peak and southern part of the Cisco Grove 7.5' quadra (1995)",
+  "url": "https://pubs.usgs.gov/imap/2341/pdf/i2341_plate1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2341/pdf/i2341_report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (i2341_plate1.pdf 39 x 45 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 10247,
+  "label": "USGS I-2362, Geologic map and structure sections of the Clear Lake volcanics, northern Califo (1995)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2362/i2362_sheet1.pdf",
+   "https://pubs.usgs.gov/imap/2362/i2362_sheet2.pdf",
+   "https://pubs.usgs.gov/imap/2362/i2362_sheet3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse files from the map's index page, all 6 PDFs as listed (i2362_sheet1.pdf 54 x 40 in; i2362_sheet1_400.pdf 54 x 40 in; i2362_sheet2.pdf 56 x 40 in; i2362_sheet2_400.pdf 56 x 40 in; i2362_sheet3.pdf 55 x 40 in; i2362_sheet3_400.pdf 55 x 40 in). 1:24,000. Left out 2026-12-27: the same three sheets as 400-dpi copies (1.2 GB), with which the check ran out of time."
+ },
+ {
+  "ngmdb_id": 10264,
+  "label": "USGS I-2390, Geologic map of the Montara Mountain and San Mateo 7.5' quadrangles, San Mateo C (1994)",
+  "url": "https://pubs.usgs.gov/imap/2390/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2390/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 54 x 39 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 285,
+  "label": "USGS OF-94-132, Preliminary geologic map of the Niles 7.5-minute quadrangle, Alameda County, Cal (1994)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1994/0132/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1994/0132/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1994/0132/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 22 x 29 in; plate-2.pdf 25 x 30 in; plate-3.pdf 24 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 424,
+  "label": "USGS I-2371, Geologic map of the Palo Alto and part of the Redwood Point 7.5-minute quadrangl (1993)",
+  "url": "https://pubs.usgs.gov/imap/2371/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2371/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 12802,
+  "label": "USGS OF-93-703, Preliminary geologic map of the Squaw Lakes quadrangle, Oregon and California (1993)",
+  "url": "https://pubs.usgs.gov/of/1993/0703/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 35 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18177,
+  "label": "USGS OF-91-593, Geologic map and structure sections of the Los Gatos 7 1/2' quadrangle, Santa Cl (1991)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1991/0593/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1991/0593/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1991/0593/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1991/0593/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 20 x 29 in; plate-2.pdf 26 x 24 in; plate-3.pdf 26 x 23 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17741,
+  "label": "USGS OF-89-676, Geologic maps and structure sections of the Laurel 7 1/2' quadrangle, Santa Clar (1989)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1989/0676/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1989/0676/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1989/0676/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 21 x 31 in; plate-2.pdf 28 x 21 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17463,
+  "label": "USGS OF-88-516, Geologic map of the Livermore gravels, Alameda County, California (1988)",
+  "url": "https://pubs.usgs.gov/of/1988/0516/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 28 x 39 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17531,
+  "label": "USGS OF-88-691, Geologic map of the northwestern Caliente Range, San Luis Obispo County, Califor (1988)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1988/0691/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1988/0691/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1988/0691/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 47 x 26 in; plate-2.pdf 42 x 24 in). 1:36,000."
+ },
+ {
+  "ngmdb_id": 17545,
+  "label": "USGS OF-88-752, Geologic map and structure sections of the Loma Prieta 71/2' quadrangle, Santa C (1988)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1988/0752/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1988/0752/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1988/0752/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 21 x 30 in; plate-2.pdf 27 x 19 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 74263,
+  "label": "USGS PP 1339, Quaternary geology and seismic hazards of the Sierra Madre and associated faults (1987)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1339/plate-02_1.pdf",
+   "https://pubs.usgs.gov/pp/1339/plate-02_2.pdf",
+   "https://pubs.usgs.gov/pp/1339/plate-02_3.pdf",
+   "https://pubs.usgs.gov/pp/1339/plate-02_4.pdf",
+   "https://pubs.usgs.gov/pp/1339/plate-02_5.pdf",
+   "https://pubs.usgs.gov/pp/1339/plate-02_6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/1339/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, 6 of the PDFs listed. 1:24,000. PP 1339's other plates are its other chapters' (2026-12-27)."
+ },
+ {
+  "ngmdb_id": 74273,
+  "label": "USGS PP 1339, Geology and Quaternary deformation of the Ventura area (1987)",
+  "url": "https://pubs.usgs.gov/pp/1339/plate-11_1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/1339/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, 1 of the PDFs listed. 1:24,000. PP 1339's other plates are its other chapters' (2026-12-27)."
+ },
+ {
+  "ngmdb_id": 14218,
+  "label": "USGS OF-83-781, Geologic map of the El Cajon Mountain quadrangle, San Diego County, California (1983)",
+  "url": "https://pubs.usgs.gov/of/1983/0781/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1983/0781/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 35 x 37 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 13678,
+  "label": "USGS OF-82-194, Preliminary geologic map of the Pacific Palisades area, City of Los Angeles, Cal (1982)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1982/0194/plate-1-preview.pdf",
+   "https://pubs.usgs.gov/of/1982/0194/plate-1.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1982/0194/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1-preview.pdf 54 x 34 in; plate-1.pdf 54 x 34 in). 1:4,800."
+ },
+ {
+  "ngmdb_id": 13684,
+  "label": "USGS OF-82-221, Geologic map of the Tule Springs quadrangle, San Diego County, California (1982)",
+  "url": "https://pubs.usgs.gov/of/1982/0221/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1982/0221/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 28 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 25,
+  "label": "USGS OF-81-297, Geology of the Tejon Hills area - Arvin and Tejon Hills quadrangles, Kern County (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1981/0297/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1981/0297/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1981/0297/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 24 x 29 in; plate-2.pdf 24 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 467,
+  "label": "USGS PP 420-D, Geology of the northern Santa Ana Mountains, California (1981)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0420d/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0420d/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0420d/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0420d/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0420d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 48 x 38 in; plate-2.pdf 54 x 32 in; plate-3.pdf 54 x 26 in; plate-4.pdf 46 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11786,
+  "label": "USGS OF-80-82, Geologic map of the Alpine quadrangle, San Diego County, California (1980)",
+  "url": "https://pubs.usgs.gov/of/1980/0082/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1980/0082/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 28 x 37 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 290,
+  "label": "USGS I-1097, Geologic map of the San Luis Obispo-San Simeon region, California (1979)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/1097/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/1097/plate-2.pdf",
+   "https://pubs.usgs.gov/imap/1097/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 31 x 38 in; plate-2.pdf 42 x 39 in; plate-3.pdf 33 x 43 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 11365,
+  "label": "USGS OF-79-754, Geologic map of Sweeney Pass quadrangle, San Diego County, California (1979)",
+  "url": "https://pubs.usgs.gov/of/1979/0754/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1979/0754/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 31 x 38 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11409,
+  "label": "USGS OF-79-862, Geologic map of Mount Laguna 7 1/2' quadrangle, San Diego County, California (1979)",
+  "url": "https://pubs.usgs.gov/of/1979/0862/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1979/0862/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 31 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4714,
+  "label": "USGS PP 1082, Thermal effects of large bodies of intrusive serpentinite on overlying Monterey  (1979)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1082/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/1082/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/1082/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/1082/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/1082/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 17 x 22 in; plate-2.pdf 17 x 22 in; plate-3.pdf 17 x 22 in; plate-4.pdf 17 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 14605,
+  "label": "USGS OF-78-113, Geologic map of the Viejas Mountain quadrangle, San Diego County, California (1978)",
+  "url": "https://pubs.usgs.gov/of/1978/0113/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1978/0113/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 30 x 37 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 14706,
+  "label": "USGS OF-78-389, Preliminary geologic map and structural sections of the central Mayacmas Mountai (1978)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1978/0389/plate-1_a.pdf",
+   "https://pubs.usgs.gov/of/1978/0389/plate-1_b.pdf",
+   "https://pubs.usgs.gov/of/1978/0389/plate-2_a.pdf",
+   "https://pubs.usgs.gov/of/1978/0389/plate-2_b.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 4 PDFs as listed (plate-1_a.pdf 30 x 49 in; plate-1_b.pdf 30 x 49 in; plate-2_a.pdf 45 x 10 in; plate-2_b.pdf 45 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 14837,
+  "label": "USGS OF-78-697, Geologic map of the Monument Peak quadrangle, San Diego County, California (1978)",
+  "url": "https://pubs.usgs.gov/of/1978/0697/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1978/0697/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 29 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4059,
+  "label": "USGS MF-866, Geologic aspects of tunneling in the Los Angeles area, California (1977)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/1977/0866/plate-1.pdf",
+   "https://pubs.usgs.gov/mf/1977/0866/plate-2.pdf",
+   "https://pubs.usgs.gov/mf/1977/0866/plate-3.pdf",
+   "https://pubs.usgs.gov/mf/1977/0866/plate-4.pdf",
+   "https://pubs.usgs.gov/mf/1977/0866/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/mf/1977/0866/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 55 x 37 in; plate-2.pdf 55 x 37 in; plate-3.pdf 54 x 36 in; plate-4.pdf 51 x 35 in; plate-5.pdf 54 x 35 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 14421,
+  "label": "USGS OF-77-405, Geologic map of the Cuyamaca Peak 7.5' quadrangle, San Diego County, California (1977)",
+  "url": "https://pubs.usgs.gov/of/1977/0405/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1977/0405/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 29 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 14422,
+  "label": "USGS OF-77-406, Geologic map of the Descanso quadrangle, San Diego County, California (1977)",
+  "url": "https://pubs.usgs.gov/of/1977/0406/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1977/0406/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 29 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3955,
+  "label": "USGS MF-784, Geologic map of the San Simeon-Piedras Blancas region, San Luis Obispo County, C (1976)",
+  "url": "https://pubs.usgs.gov/mf/0784/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 56 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 291,
+  "label": "USGS MF-686, Geologic map of the Cayucos-San Luis Obispo region, San Luis Obispo County, Cali (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/0686/plate-1.pdf",
+   "https://pubs.usgs.gov/mf/0686/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 56 x 27 in; plate-2.pdf 44 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 15116,
+  "label": "USGS OF-75-198, Preliminary field compilation of in-progress geologic mapping in the Geyser geot (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1975/0198/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1975/0198/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 50 x 38 in; plate-2.pdf 30 x 22 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 15205,
+  "label": "USGS OF-75-552, Revised geologic map of the San Joaquin Hills - San Juan Capistrano area, Orange (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1975/0552/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1975/0552/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1975/0552/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1975/0552/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1975/0552/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1975/0552/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 48 x 34 in; plate-2.pdf 18 x 29 in; plate-3.pdf 46 x 34 in; plate-4.pdf 60 x 40 in; plate-5.pdf 54 x 44 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5106,
+  "label": "USGS PP 912, Petroleum geology of Naval Petroleum Reserve No. 1, Elk Hills, Kern County, Cali (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0912/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-15.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-16.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-17.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-18.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-19.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-20.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-21.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-22.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-23.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-24.pdf",
+   "https://pubs.usgs.gov/pp/0912/plate-25.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0912/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 25 PDFs as listed (plate-01.pdf 27 x 19 in; plate-02.pdf 54 x 35 in; plate-03.pdf 26 x 18 in; plate-04.pdf 27 x 53 in; plate-05.pdf 24 x 18 in; plate-06.pdf 10 x 18 in; plate-07.pdf 24 x 32 in; plate-08.pdf 24 x 27 in; plate-09.pdf 24 x 27 in; plate-10.pdf 24 x 27 in; plate-11.pdf 24 x 27 in; plate-12.pdf 24 x 28 in; plate-13.pdf 24 x 27 in; plate-14.pdf 21 x 39 in; plate-15.pdf 25 x 29 in; plate-16.pdf 24 x 34 in; plate-17.pdf 13 x 28 in; plate-18.pdf 25 x 23 in; plate-19.pdf 25 x 23 in; plate-20.pdf 25 x 23 in; plate-21.pdf 25 x 22 in; plate-22.pdf 25 x 23 in; plate-23.pdf 25 x 23 in; plate-24.pdf 25 x 23 in; plate-25.pdf 25 x 23 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 3715,
+  "label": "USGS MF-599, Geologic map of the Cambria region, San Luis Obispo County, California (1974)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/0599/plate-1.pdf",
+   "https://pubs.usgs.gov/mf/0599/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 52 x 35 in; plate-2.pdf 24 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 15075,
+  "label": "USGS OF-74-1007, Preliminary geologic map and cross-sections of the Casa Diablo geothermal area,  (1974)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1974/1007/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1974/1007/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 48 x 38 in; plate-2.pdf 36 x 40 in). 1:20,000."
+ },
+ {
+  "ngmdb_id": 15036,
+  "label": "USGS OF-74-238, Preliminary geologic map of the Geysers steam field and vicinity, Sonoma County, (1974)",
+  "url": "https://pubs.usgs.gov/of/1974/0238/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 42 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 259,
+  "label": "USGS PP 819, Geology of the southern Salinas Valley area, California (1974)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0819/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0819/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0819/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0819/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0819/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 34 x 36 in; plate-2.pdf 23 x 49 in; plate-3.pdf 34 x 36 in; plate-4.pdf 39 x 36 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 3603,
+  "label": "USGS MF-511, Geologic map of the Morro Bay South and Port San Luis quadrangles, San Luis Obis (1973)",
+  "url": "https://pubs.usgs.gov/mf/0511/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 52 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 304,
+  "label": "USGS PP 731, Geology of the Pulga and Bucks Lake quadrangles, Butte and Plumas Counties, Cali (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0731/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0731/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0731/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0731/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 30 x 34 in; plate-2.pdf 36 x 34 in; plate-3.pdf 20 x 21 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 5044,
+  "label": "USGS PP 783, Oligocene stratigraphy, tectonics, and paleogeography southwest of the San Andre (1973)",
+  "url": "https://pubs.usgs.gov/pp/0783/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0783/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 35 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 540,
+  "label": "USGS PP 420-C, Geology and oil resources of the western Puente Hills area, Southern California (1972)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0420c/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0420c/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0420c/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0420c/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0420c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 47 x 37 in; plate-2.pdf 56 x 34 in; plate-3.pdf 10 x 19 in; plate-4.pdf 43 x 27 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 258,
+  "label": "USGS Bulletin 1285, Geology of the Sycamore Flat and Paraiso Springs quadrangles, Monterey County, C (1970)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1285/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1285/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1285/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1285/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1285/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 24 x 27 in; plate-2.pdf 24 x 27 in; plate-3.pdf 24 x 28 in; plate-4.pdf 10 x 19 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 53766,
+  "label": "USGS OF-69-328, Geology, hydrology, and water quality in the Fresno area, California (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1969/0328/plate-01.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-02.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-03.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-04.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-05.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-06.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-07.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-08.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-09.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-10.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-11.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-12.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-13.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-14.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-15.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-16.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-17.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-18.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-19.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-20.pdf",
+   "https://pubs.usgs.gov/of/1969/0328/plate-21.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1969/0328/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 21 PDFs as listed (plate-01.pdf 32 x 21 in; plate-02.pdf 22 x 17 in; plate-03.pdf 35 x 22 in; plate-04.pdf 32 x 20 in; plate-05.pdf 23 x 16 in; plate-06.pdf 27 x 21 in; plate-07.pdf 12 x 12 in; plate-08.pdf 35 x 23 in; plate-09.pdf 22 x 27 in; plate-10.pdf 35 x 22 in; plate-11.pdf 22 x 17 in; plate-12.pdf 27 x 15 in; plate-13.pdf 22 x 27 in; plate-14.pdf 35 x 22 in; plate-15.pdf 32 x 21 in; plate-16.pdf 32 x 21 in; plate-17.pdf 23 x 16 in; plate-18.pdf 22 x 17 in; plate-19.pdf 22 x 17 in; plate-20.pdf 22 x 17 in; plate-21.pdf 22 x 17 in). 1:126,720."
+ },
+ {
+  "ngmdb_id": 257,
+  "label": "USGS Bulletin 1255, Geology of the Tierra Redonda Mountain and Bradley quadrangles, Monterey and San (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1255/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1255/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1255/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1255/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 25 x 28 in; plate-2.pdf 25 x 28 in; plate-3.pdf 30 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 108,
+  "label": "USGS I-516, Geologic map of the Joshua Tree quadrangle, San Bernardino and Riverside Countie (1967)",
+  "url": "https://pubs.usgs.gov/imap/0516/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 23 x 33 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 255,
+  "label": "USGS Bulletin 1221-B, Geology of the Hames Valley, Wunpost, and Valleton quadrangles, Monterey County, (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1221b/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1221b/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1221b/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1221b/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1221b/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1221b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 24 x 34 in; plate-2.pdf 24 x 33 in; plate-3.pdf 27 x 32 in; plate-4.pdf 9 x 11 in; plate-5.pdf 15 x 12 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 177,
+  "label": "USGS I-467, Geologic map of the Cady Mountains quadrangle, San Bernardino County, California (1966)",
+  "url": "https://pubs.usgs.gov/imap/0467/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 26 x 31 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 52793,
+  "label": "USGS OF-66-21, Ground-water geology and hydrology of the Kern River alluvial-fan area, Californ (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1966/0021/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1966/0021/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1966/0021/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1966/0021/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1966/0021/plate-5.pdf",
+   "https://pubs.usgs.gov/of/1966/0021/plate-6.pdf",
+   "https://pubs.usgs.gov/of/1966/0021/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1966/0021/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 23 x 31 in; plate-2.pdf 30 x 26 in; plate-3.pdf 37 x 38 in; plate-4.pdf 22 x 16 in; plate-5.pdf 30 x 27 in; plate-6.pdf 22 x 16 in; plate-7.pdf 29 x 26 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 25020,
+  "label": "USGS WSP 1819-A, Utilization of ground water in the Santa Maria Valley area, California (1966)",
+  "url": "https://pubs.usgs.gov/wsp/1819a/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/wsp/1819a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 26 x 24 in). 1:96,700."
+ },
+ {
+  "ngmdb_id": 20955,
+  "label": "USGS Bulletin 1181-O, Geology of the Independence quadrangle, Inyo County, California (1965)",
+  "url": "https://pubs.usgs.gov/bul/1181o/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1181o/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 28 x 25 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 254,
+  "label": "USGS Bulletin 1181-Q, Geology of the Jolon and Williams Hill quadrangles, Monterey County, California (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1181q/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1181q/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1181q/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1181q/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 28 x 34 in; plate-2.pdf 29 x 32 in; plate-3.pdf 10 x 18 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4474,
+  "label": "USGS PP 470, Geology and tungsten mineralization of the Bishop district, California, with a s (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0470/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0470/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0470/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0470/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0470/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0470/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0470/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0470/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0470/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0470/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0470/plate-11.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 11 PDFs as listed (plate-01.pdf 24 x 21 in; plate-02.pdf 25 x 22 in; plate-03.pdf 25 x 22 in; plate-04.pdf 24 x 21 in; plate-05.pdf 42 x 19 in; plate-06.pdf 23 x 21 in; plate-07.pdf 30 x 39 in; plate-08.pdf 20 x 24 in; plate-09.pdf 12 x 17 in; plate-10.pdf 24 x 7 in; plate-11.pdf 11 x 20 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4519,
+  "label": "USGS PP 504-A, Glacial reconnaissance of Sequoia National Park, California (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0504a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0504a/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0504a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 20 x 22 in; plate-2.pdf 24 x 10 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20868,
+  "label": "USGS Bulletin 1141-J, Geology of the French Gulch quadrangle, Shasta and Trinity Counties, California (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1141j/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1141j/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1141j/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 23 x 23 in; plate-2.pdf 10 x 12 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 253,
+  "label": "USGS Bulletin 1161-H, Geology of Cosio Knob and Espinosa Canyon quadrangles, Monterey County, Californ (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1161h/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1161h/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1161h/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1161h/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1161h/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 26 x 27 in; plate-2.pdf 26 x 28 in; plate-3.pdf 45 x 19 in; plate-4.pdf 8 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 8057,
+  "label": "USGS OF-64-166, Preliminary geologic map and sections of southwest part of the Topanga quadrangl (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1964/0166/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1964/0166/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 29 x 43 in; plate-2.pdf 24 x 38 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 52769,
+  "label": "USGS OF-64-59, A reconnaissance of the geology and water resources of the Mission Creek Indian  (1964)",
+  "url": "https://pubs.usgs.gov/of/1964/0059/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1964/0059/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 25 x 23 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 447,
+  "label": "USGS PP 385, Geology and mineral deposits of the Mount Morrison quadrangle, Sierra Nevada, Ca (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0385/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0385/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0385/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0385/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0385/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0385/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0385/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0385/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 28 x 29 in; plate-2.pdf 8 x 23 in; plate-3.pdf 15 x 13 in; plate-4.pdf 27 x 24 in; plate-5.pdf 11 x 16 in; plate-6.pdf 12 x 11 in; plate-7.pdf 11 x 18 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 260,
+  "label": "USGS PP 420-B, Geology and oil resources of the eastern Puente Hills area, southern California (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0420b/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0420b/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0420b/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0420b/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0420b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 47 x 26 in; plate-2.pdf 13 x 23 in; plate-3.pdf 43 x 31 in; plate-4.pdf 27 x 25 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24848,
+  "label": "USGS WSP 1656, Geology and ground-water features of the Edison - Maricopa area, Kern County, Ca (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1656/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/1656/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/1656/plate-03.pdf",
+   "https://pubs.usgs.gov/wsp/1656/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/1656/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/1656/plate-06.pdf",
+   "https://pubs.usgs.gov/wsp/1656/plate-07.pdf",
+   "https://pubs.usgs.gov/wsp/1656/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/1656/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/1656/plate-10.pdf",
+   "https://pubs.usgs.gov/wsp/1656/plate-11.pdf",
+   "https://pubs.usgs.gov/wsp/1656/plate-12.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1656/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 12 PDFs as listed (plate-01.pdf 17 x 13 in; plate-02.pdf 24 x 22 in; plate-03.pdf 40 x 26 in; plate-04.pdf 17 x 13 in; plate-05.pdf 24 x 22 in; plate-06.pdf 13 x 11 in; plate-07.pdf 17 x 13 in; plate-08.pdf 16 x 13 in; plate-09.pdf 24 x 22 in; plate-10.pdf 24 x 22 in; plate-11.pdf 14 x 14 in; plate-12.pdf 10 x 13 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24855,
+  "label": "USGS WSP 1664, Geology and ground water of San Antonio Creek Valley, Santa Barbara County, Cali (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1664/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1664/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1664/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1664/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1664/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 49 x 20 in; plate-2.pdf 20 x 27 in; plate-3.pdf 50 x 21 in; plate-4.pdf 12 x 10 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20845,
+  "label": "USGS Bulletin 1130, Geology of the Mount Pinchot quadrangle, southern Sierra Nevada, California (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1130/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1130/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1130/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 24 x 32 in; plate-2.pdf 10 x 12 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 252,
+  "label": "USGS Bulletin 1141-Q, Geology of the Reliz Canyon, Thompson Canyon and San Lucas quadrangles, Monterey (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1141q/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1141q/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1141q/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1141q/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1141q/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1141q/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 24 x 27 in; plate-2.pdf 24 x 27 in; plate-3.pdf 23 x 27 in; plate-4.pdf 39 x 21 in; plate-5.pdf 10 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4329,
+  "label": "USGS PP 334-H, Geology of southeastern Ventura Basin, Los Angeles County, California (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0334h/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0334h/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0334h/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0334h/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0334h/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0334h/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0334h/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 44 x 31 in; plate-2.pdf 56 x 33 in; plate-3.pdf 22 x 22 in; plate-4.pdf 18 x 22 in; plate-5.pdf 50 x 33 in; plate-6.pdf 53 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4363,
+  "label": "USGS PP 368, Geology and ore deposits of the Darwin quadrangle, Inyo County, California (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0368/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0368/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0368/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0368/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0368/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0368/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0368/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0368/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0368/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0368/plate-10.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0368/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 10 PDFs as listed (plate-01.pdf 31 x 31 in; plate-02.pdf 21 x 10 in; plate-03.pdf 37 x 32 in; plate-04.pdf 12 x 7 in; plate-05.pdf 8 x 9 in; plate-06.pdf 15 x 18 in; plate-07.pdf 15 x 18 in; plate-08.pdf 9 x 9 in; plate-09.pdf 10 x 7 in; plate-10.pdf 12 x 17 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4332,
+  "label": "USGS PP 338, Geology and ore deposits of East Shasta copper-zinc district, Shasta County, Cal (1961)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0338/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-15.pdf",
+   "https://pubs.usgs.gov/pp/0338/plate-16.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0338/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 16 PDFs as listed (plate-01.pdf 60 x 27 in; plate-02.pdf 24 x 12 in; plate-03.pdf 24 x 13 in; plate-04.pdf 14 x 10 in; plate-05.pdf 18 x 22 in; plate-06.pdf 18 x 20 in; plate-07.pdf 22 x 20 in; plate-08.pdf 25 x 42 in; plate-09.pdf 24 x 34 in; plate-10.pdf 19 x 23 in; plate-11.pdf 42 x 31 in; plate-12.pdf 34 x 40 in; plate-13.pdf 20 x 15 in; plate-14.pdf 12 x 12 in; plate-15.pdf 12 x 14 in; plate-16.pdf 24 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24436,
+  "label": "USGS WSP 1497, Geologic features and ground-water storage capacity of the Sacramento Valley, Ca (1961)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1497/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1497/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1497/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1497/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1497/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1497/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 12 x 22 in; plate-2.pdf 31 x 42 in; plate-3.pdf 18 x 13 in; plate-4.pdf 34 x 20 in; plate-5.pdf 12 x 22 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 20763,
+  "label": "USGS Bulletin 1087-F, Geology and ore deposits of the Kern River uranium area, California (1960)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1087f/plate-21.pdf",
+   "https://pubs.usgs.gov/bul/1087f/plate-22.pdf",
+   "https://pubs.usgs.gov/bul/1087f/plate-23.pdf",
+   "https://pubs.usgs.gov/bul/1087f/plate-24.pdf",
+   "https://pubs.usgs.gov/bul/1087f/plate-25.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1087f/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 5 PDFs as listed (plate-21.pdf 19 x 20 in; plate-22.pdf 24 x 11 in; plate-23.pdf 16 x 14 in; plate-24.pdf 19 x 17 in; plate-25.pdf 20 x 13 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24398,
+  "label": "USGS WSP 1464, Geology, water resources and usable ground-water storage capacity of part of Sol (1960)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1464/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-11.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-12.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-13.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-14.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-15.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-16.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-17.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-18.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-19.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-20.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-21.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-22.pdf",
+   "https://pubs.usgs.gov/wsp/1464/plate-23.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1464/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 19 PDFs as listed (plate-01.pdf 44 x 38 in; plate-02.pdf 17 x 19 in; plate-04.pdf 31 x 27 in; plate-05.pdf 28 x 21 in; plate-08.pdf 27 x 23 in; plate-09.pdf 29 x 22 in; plate-11.pdf 28 x 24 in; plate-12.pdf 15 x 12 in; plate-13.pdf 28 x 24 in; plate-14.pdf 14 x 23 in; plate-15.pdf 34 x 13 in; plate-16.pdf 17 x 32 in; plate-17.pdf 22 x 18 in; plate-18.pdf 22 x 18 in; plate-19.pdf 29 x 24 in; plate-20.pdf 29 x 24 in; plate-21.pdf 18 x 11 in; plate-22.pdf 14 x 18 in; plate-23.pdf 16 x 8 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24432,
+  "label": "USGS WSP 1491, Geology and ground-water features of the Butte Valley region, Siskiyou County, C (1960)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1491/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1491/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1491/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1491/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 42 x 30 in; plate-2.pdf 29 x 30 in; plate-3.pdf 23 x 14 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24395,
+  "label": "USGS WSP 1461, Geology, hydrology, and chemical character of ground waters in the Torrance - Sa (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1461/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-03.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-06.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-07.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-10.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-11.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-12.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-13.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-14.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-15.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-16.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-17.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-18.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-19.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-20.pdf",
+   "https://pubs.usgs.gov/wsp/1461/plate-21.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1461/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 21 PDFs as listed (plate-01.pdf 12 x 9 in; plate-02.pdf 38 x 36 in; plate-03.pdf 38 x 28 in; plate-04.pdf 29 x 25 in; plate-05.pdf 15 x 15 in; plate-06.pdf 15 x 16 in; plate-07.pdf 18 x 7 in; plate-08.pdf 13 x 7 in; plate-09.pdf 15 x 17 in; plate-10.pdf 15 x 17 in; plate-11.pdf 13 x 16 in; plate-12.pdf 15 x 17 in; plate-13.pdf 15 x 17 in; plate-14.pdf 14 x 16 in; plate-15.pdf 15 x 14 in; plate-16.pdf 14 x 11 in; plate-17.pdf 15 x 22 in; plate-18.pdf 20 x 29 in; plate-19.pdf 15 x 17 in; plate-20.pdf 15 x 17 in; plate-21.pdf 11 x 14 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 25595,
+  "label": "USGS WSP 1470, Geology and ground-water features of the Eureka area, Humboldt County, Californi (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1470/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1470/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1470/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 27 x 38 in; plate-2.pdf 16 x 17 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24381,
+  "label": "USGS WSP 1427, Geology and ground water in the Santa Rosa and Petaluma Valley areas, Sonoma Cou (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1427/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1427/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1427/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1427/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1427/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1427/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 28 x 40 in; plate-2.pdf 28 x 40 in; plate-3.pdf 18 x 13 in; plate-4.pdf 12 x 13 in; plate-5.pdf 9 x 14 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 24396,
+  "label": "USGS WSP 1462, Geology and ground-water features of Scott Valley, Siskiyou County, California (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1462/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1462/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1462/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1462/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 21 x 28 in; plate-2.pdf 24 x 10 in; plate-3.pdf 8 x 15 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24288,
+  "label": "USGS WSP 1254, Geology and ground-water features of the Smith River plain, Del Norte County, Ca (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1254/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1254/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1254/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1254/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 16 x 23 in; plate-2.pdf 15 x 24 in; plate-3.pdf 14 x 22 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 446,
+  "label": "USGS GQ-99, Geology of the Casa Diablo Mountain quadrangle, California (1956)",
+  "url": "https://pubs.usgs.gov/gq/0099/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/0099/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 27 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 25580,
+  "label": "USGS WSP 1109, Ground-water geology of the coastal zone, Long Beach - Santa Ana area, Californi (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1109/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1109/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1109/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1109/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1109/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1109/plate-6.pdf",
+   "https://pubs.usgs.gov/wsp/1109/plate-7.pdf",
+   "https://pubs.usgs.gov/wsp/1109/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1109/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 19 x 15 in; plate-2.pdf 18 x 8 in; plate-3.pdf 53 x 39 in; plate-4.pdf 61 x 16 in; plate-5.pdf 12 x 15 in; plate-6.pdf 13 x 10 in; plate-7.pdf 36 x 33 in; plate-8.pdf 10 x 10 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 24193,
+  "label": "USGS WSP 1000, Geology and ground-water resources of the Santa Maria Valley area, California (1951)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1000/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1000/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1000/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1000/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1000/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1000/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1000/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 30 x 18 in; plate-2.pdf 33 x 30 in; plate-3.pdf 34 x 56 in; plate-4.pdf 14 x 8 in; plate-5.pdf 23 x 16 in; plate-6.pdf 15 x 7 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 24217,
+  "label": "USGS WSP 1107, Geology and water resources of the Santa Ynez River Basin, Santa Barbara County, (1951)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1107/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1107/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1107/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1107/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1107/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1107/plate-6.pdf",
+   "https://pubs.usgs.gov/wsp/1107/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1107/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 20 x 11 in; plate-2.pdf 34 x 22 in; plate-3.pdf 26 x 17 in; plate-4.pdf 12 x 10 in; plate-5.pdf 27 x 33 in; plate-6.pdf 17 x 10 in; plate-7.pdf 14 x 9 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 24218,
+  "label": "USGS WSP 1108, Geology and ground-water resources of the south-coast basins of Santa Barbara Co (1951)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1108/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1108/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1108/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1108/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1108/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1108/plate-6.pdf",
+   "https://pubs.usgs.gov/wsp/1108/plate-7.pdf",
+   "https://pubs.usgs.gov/wsp/1108/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1108/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 30 x 18 in; plate-2.pdf 32 x 18 in; plate-3.pdf 13 x 10 in; plate-4.pdf 12 x 10 in; plate-5.pdf 28 x 17 in; plate-6.pdf 10 x 9 in; plate-7.pdf 23 x 14 in; plate-8.pdf 12 x 8 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 7874,
+  "label": "USGS OF-49-38, Geology of the Lippincott lead area, Inyo County, California, a preliminary repo (1949)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1949/0038/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1949/0038/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1949/0038/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1949/0038/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 34 x 30 in; plate-2.pdf 19 x 16 in; plate-3.pdf 16 x 12 in). 1:2,400."
+ },
+ {
+  "ngmdb_id": 21185,
+  "label": "USGS Bulletin 945-A, Geology of the Grey Eagle and some nearby chromite deposits in Glenn County, Cal (1944)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0945a/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/0945a/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/0945a/plate-04.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0945a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, 3 of the PDFs listed. 1:9,600. Plates 7 to 70 are Bulletin 945's other chapters, in other counties and states (2026-12-27)."
+ },
+ {
+  "ngmdb_id": 341,
+  "label": "USGS PP 194, The gold quartz veins of Grass Valley, California (1940)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0194/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0194/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0194/plate-27.pdf",
+   "https://pubs.usgs.gov/pp/0194/plate-32.pdf",
+   "https://pubs.usgs.gov/pp/0194/plate-35.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 5 PDFs as listed (plate-01.pdf 19 x 21 in; plate-02.pdf 21 x 17 in; plate-27.pdf 17 x 20 in; plate-32.pdf 26 x 29 in; plate-35.pdf 42 x 32 in). 1:14,400."
+ },
+ {
+  "ngmdb_id": 24646,
+  "label": "USGS WSP 780, Geology and ground-water hydrology of the Mokelumne area, California (1939)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/0780/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/0780/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/0780/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/0780/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/0780/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/0780/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/0780/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/0780/plate-10.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 8 PDFs as listed (plate-01.pdf 45 x 37 in; plate-02.pdf 25 x 19 in; plate-3.pdf 41 x 34 in; plate-4.pdf 28 x 26 in; plate-5.pdf 42 x 54 in; plate-08.pdf 41 x 34 in; plate-09.pdf 29 x 26 in; plate-10.pdf 52 x 43 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 536,
+  "label": "USGS Bulletin 835, Geology and oil resources of the Elk Hills, California, including Naval Petroleu (1932)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0835/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/0835/plate-12.pdf",
+   "https://pubs.usgs.gov/bul/0835/plate-13.pdf",
+   "https://pubs.usgs.gov/bul/0835/plate-18.pdf",
+   "https://pubs.usgs.gov/bul/0835/plate-19.pdf",
+   "https://pubs.usgs.gov/bul/0835/plate-20.pdf",
+   "https://pubs.usgs.gov/bul/0835/plate-21.pdf",
+   "https://pubs.usgs.gov/bul/0835/plate-22.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0835/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 8 PDFs as listed (plate-01.pdf 35 x 20 in; plate-12.pdf 14 x 15 in; plate-13.pdf 16 x 13 in; plate-18.pdf 17 x 7 in; plate-19.pdf 33 x 8 in; plate-20.pdf 17 x 8 in; plate-21.pdf 34 x 8 in; plate-22.pdf 18 x 10 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 20408,
+  "label": "USGS Bulletin 768, Geology and oil resources of the Puente Hills region, southern California, with  (1926)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0768/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/0768/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/0768/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/0768/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/0768/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/0768/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/0768/plate-12.pdf",
+   "https://pubs.usgs.gov/bul/0768/plate-13.pdf",
+   "https://pubs.usgs.gov/bul/0768/plate-14.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0768/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 9 PDFs as listed (plate-01.pdf 29 x 34 in; plate-03.pdf 16 x 10 in; plate-04.pdf 14 x 11 in; plate-06.pdf 16 x 12 in; plate-08.pdf 29 x 15 in; plate-10.pdf 16 x 14 in; plate-12.pdf 23 x 13 in; plate-13.pdf 27 x 13 in; plate-14.pdf 24 x 12 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20391,
+  "label": "USGS Bulletin 753, Geology and oil resources of a part of Los Angeles and Ventura Counties, Califor (1924)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0753/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0753/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0753/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 56 x 38 in; plate-2.pdf 29 x 18 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4130,
+  "label": "USGS PP 116, The Sunset-Midway oil field, part 1. Geology and oil resources (1920)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0116/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-16.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-17.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-18.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-19.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-20.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-21.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-22.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-23.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-24.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-25.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-26.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-27.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-28.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-29.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-30.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-31.pdf",
+   "https://pubs.usgs.gov/pp/0116/plate-43.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0116/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 20 PDFs as listed (plate-1.pdf 63 x 27 in; plate-2.pdf 29 x 20 in; plate-3.pdf 62 x 27 in; plate-16.pdf 21 x 10 in; plate-17.pdf 21 x 10 in; plate-18.pdf 27 x 13 in; plate-19.pdf 18 x 14 in; plate-20.pdf 13 x 14 in; plate-21.pdf 21 x 14 in; plate-22.pdf 16 x 13 in; plate-23.pdf 43 x 15 in; plate-24.pdf 49 x 15 in; plate-25.pdf 12 x 15 in; plate-26.pdf 20 x 13 in; plate-27.pdf 25 x 10 in; plate-28.pdf 28 x 13 in; plate-29.pdf 20 x 14 in; plate-30.pdf 22 x 13 in; plate-31.pdf 33 x 15 in; plate-43.pdf 12 x 16 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20161,
+  "label": "USGS Bulletin 603, Geology and oil resources of the west border of the San Joaquin Valley north of  (1915)",
+  "url": "https://pubs.usgs.gov/bul/0603/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/0603/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 41 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 357,
+  "label": "USGS Folio 193, San Francisco folio, California, Tamalpais, San Francisco, Concord, San Mateo, a (1914)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/193/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/193/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/193/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/193/quad-2_structure.pdf",
+   "https://pubs.usgs.gov/gf/193/quad-3_area.pdf",
+   "https://pubs.usgs.gov/gf/193/quad-3_structure.pdf",
+   "https://pubs.usgs.gov/gf/193/quad-4_area.pdf",
+   "https://pubs.usgs.gov/gf/193/quad-4_structure.pdf",
+   "https://pubs.usgs.gov/gf/193/quad-5_area.pdf",
+   "https://pubs.usgs.gov/gf/193/quad-5_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/193/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in; quad-3_area.pdf 20 x 23 in; quad-3_structure.pdf 20 x 23 in; quad-4_area.pdf 20 x 23 in; quad-4_structure.pdf 20 x 23 in; quad-5_area.pdf 20 x 23 in; quad-5_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 51,
+  "label": "USGS Folio 163, Santa Cruz folio, California (1909)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/163/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/163/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/163/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 239,
+  "label": "USGS Folio 138, Redding folio, California (1906)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/138/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/138/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/138/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 274,
+  "label": "USGS Folio 101, San Luis folio, California (1904)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/101/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/101/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/101/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2469,
+  "label": "USGS Folio 63, Mother Lode District folio, California (1900)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/063/quad-1_economic.pdf",
+   "https://pubs.usgs.gov/gf/063/quad-1_mining_claims.pdf",
+   "https://pubs.usgs.gov/gf/063/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/063/quad-1_topography.pdf",
+   "https://pubs.usgs.gov/gf/063/quad-2_economic.pdf",
+   "https://pubs.usgs.gov/gf/063/quad-2_mining_claims.pdf",
+   "https://pubs.usgs.gov/gf/063/quad-2_structure.pdf",
+   "https://pubs.usgs.gov/gf/063/quad-2_topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/063/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_economic.pdf 19 x 23 in; quad-1_mining_claims.pdf 19 x 23 in; quad-1_structure.pdf 19 x 23 in; quad-1_topography.pdf 19 x 23 in; quad-2_economic.pdf 19 x 23 in; quad-2_mining_claims.pdf 19 x 23 in; quad-2_structure.pdf 19 x 23 in; quad-2_topography.pdf 19 x 23 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 362,
+  "label": "USGS Folio 66, Colfax folio, California (1900)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/066/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/066/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/066/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/066/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/066/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 19 x 23 in; quad-historical.pdf 19 x 23 in; quad-structure.pdf 19 x 23 in; quad-topography.pdf 19 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 501,
+  "label": "USGS Folio 37, Downieville folio, California (1897)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/037/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/037/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/037/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/037/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/037/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 18 x 22 in; quad-historical.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in; quad-topography.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 361,
+  "label": "USGS Folio 39, Truckee folio, California (1897)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/039/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/039/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/039/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/039/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/039/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 18 x 22 in; quad-historical.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in; quad-topography.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 503,
+  "label": "USGS Folio 41, Sonora folio, California (1897)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/041/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/041/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/041/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/041/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/041/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 18 x 22 in; quad-historical.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in; quad-topography.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 359,
+  "label": "USGS Folio 29, Nevada City special folio, California (1896)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/029/quad-1_economic.pdf",
+   "https://pubs.usgs.gov/gf/029/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/029/quad-1_topography.pdf",
+   "https://pubs.usgs.gov/gf/029/quad-2_economic.pdf",
+   "https://pubs.usgs.gov/gf/029/quad-2_structure.pdf",
+   "https://pubs.usgs.gov/gf/029/quad-2_topography.pdf",
+   "https://pubs.usgs.gov/gf/029/quad-3_economic.pdf",
+   "https://pubs.usgs.gov/gf/029/quad-3_structure.pdf",
+   "https://pubs.usgs.gov/gf/029/quad-3_topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/029/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_economic.pdf 18 x 22 in; quad-1_structure.pdf 18 x 22 in; quad-1_topography.pdf 18 x 22 in; quad-2_economic.pdf 18 x 22 in; quad-2_structure.pdf 18 x 22 in; quad-2_topography.pdf 18 x 22 in; quad-3_economic.pdf 18 x 22 in; quad-3_structure.pdf 18 x 22 in; quad-3_topography.pdf 18 x 22 in). 1:14,400."
+ },
+ {
+  "ngmdb_id": 360,
+  "label": "USGS Folio 31, Pyramid Peak folio, California (1896)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/031/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/031/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/031/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 365,
+  "label": "USGS Folio 17, Marysville folio, California (1895)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/017/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/017/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/017/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 366,
+  "label": "USGS Folio 18, Smartsville folio, California (1895)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/018/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/018/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/018/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 19 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 500,
+  "label": "USGS Folio 11, Jackson Peak folio, California (1894)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/011/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/011/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/011/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 19 x 22 in; quad-structure.pdf 19 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 364,
+  "label": "USGS Folio 3, Placerville folio, California (1894)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/003/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/003/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/003/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 358,
+  "label": "USGS Folio 5, Sacramento folio, California (1894)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/005/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/005/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/005/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 19 x 22 in). 1:125,000."
  }
 ]

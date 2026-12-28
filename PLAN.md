@@ -320,3 +320,16 @@ Blake, on the 175 fails and sections with no line whose drawings were misread: "
 - **Down**: 4467 G, pass to review, its place unchanged: its units' colors now speak against their names.
 - Known lines: right at both ends 378 of 844 before the last map (330 the evening before).
 - Next, as Blake said: new states.
+
+### 2026-12-27 (day and night): California
+
+Blake: "Let's start on California", and in the evening "Run independently into the night to finish up California's run". `states/CA.md` has every map. **1,674 pass, 756 review, 309 fail, 331 no line** (1,454, 642, 239, 214 before):
+3,070 sections on 852 maps.
+
+- **139 maps run, 521 sections on 128 of them: 220 pass, 114 are reviews, 70 fail, 117 have no line.** 42% pass; the folios and the maps since 2000 did best,
+  oil and ground-water reports worst. 25 State Waters maps are set aside unfetched (seismic profiles of the sea floor), and six with no usable section on their plates.
+- **Cost**: 12 hours and 24,200 vision readings for the first run, 2 hours more for 18 maps that passed the 45-minute limit. Batches of five left the slots half idle; batches of 20 kept them full. All but two of the 18 finished on the second try, at a limit of 90 minutes.
+- **Mended**: a check that stopped on a polygon crossing itself (PP 819; `lines.py`); PP 1339's plates, listed under two maps, and Bulletin 945's under one chapter, so that sections were on record twice.
+- **Three passes are on wrong lines**, found by looking at the 29 that rest on an allowance or have little ink under them: `known_wrong.json`. All three are on flat ground.
+- Known: the Nevada City folio at 1:14,400 fails by some 200 m; sections printed sideways are still missed.
+- Next in the agreed order: Colorado, when Blake says so.

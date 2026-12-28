@@ -382,6 +382,9 @@ def contacts_and_faults(polys: list, surface: LineString | None, faults: list[di
                         distinguished: bool) -> list[dict]:
     """GeMS lines for a section from its unit polygons and fault strokes, all in
     one isotropic coordinate system (`tol` in its units)."""
+    # A traced outline can cross itself where it pinches to a point, and such a
+    # polygon can't be merged with its neighbors (PP 819's check stopped on one).
+    polys = [p if p.is_valid else p.buffer(0) for p in polys]
     polys = [p for p in polys if not p.is_empty]
     if not polys:
         return []

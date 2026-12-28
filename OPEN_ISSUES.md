@@ -4,14 +4,14 @@ What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went o
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands**: 2,549 sections on 724 maps, 1,454 pass, 642 in review, 239 fail, 214 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands** (2026-12-27, night, with California): 3,070 sections on 852 maps, 1,674 pass, 756 in review, 309 fail, 331 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
 Release 0.4.0 holds 1,730 of them.
 
 ## Which to take first
 
 Not agreed with Blake beyond the first line.
 
-1. **California and Colorado** are the next states in the agreed order, when Blake is ready for more states (not yet, 2026-12-25): 164 and 147 USGS maps with a listed plate still to add (`tools/state.py run CA --batches 3`).
+1. **Colorado** is the next state in the agreed order: 147 USGS maps with a listed plate to add (`tools/state.py run CO --n 20 --batches 8`; batches of 20 keep the machine busy). California is done (2026-12-27, `states/CA.md`); its 70 fails, 117 with no line and 5 maps with missed sections are not in the counts and lists below.
 2. **Most to gain**: the 191 sections in the right place that only their geology holds (3), and the 272 whose geology is right and only their placement holds (2; worked through on 2026-12-26, most need a look one by one).
 3. **Most to find**: maps that can't be placed (6), and maps whose sections were never read (7).
 
@@ -26,7 +26,7 @@ Not agreed with Blake beyond the first line.
 
 ## The data
 
-1. **6 sections are known to lie in the wrong place** and are held out by `sources/known_wrong.json`, each on a wrong line: PP 292 C and F, PP 162 I, OF-81-658 A, GQ-1801 H, I-514-A E. Take each off the list as it is mended.
+1. **9 sections are known to lie in the wrong place** and are held out by `sources/known_wrong.json`, each on a wrong line: PP 292 C and F, PP 162 I, OF-81-658 A, GQ-1801 H, I-514-A E, and California's WSP 1254 A, WSP 1000 B and OF-69-328 C, which pass because flat ground bears any line out: no allowance for flat ground asks yet that the line be on ink. Take each off the list as it is mended.
    PP 490 and WSP 1358, which 0.4.0 held out too, are placed right now. PP 490 G fails on its new place (one letter misread) and H, C and I have no line; WSP 1358 E fails.
    Still released, and off by less: OF-56-38, PP 382-A B, PP 413 B, WSP 1878 C (`DATA_QUALITY.md`, 1).
 2. **272 reviews on 176 maps have good geology and are held by their placement.**
