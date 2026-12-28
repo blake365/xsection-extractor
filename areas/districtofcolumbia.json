@@ -1,0 +1,12 @@
+{
+  "slug": "districtofcolumbia",
+  "name": "District of Columbia, the whole state",
+  "state": "DC",
+  "bbox": [
+    -78.8,
+    38.5467,
+    -76.75,
+    39.7194
+  ],
+  "notes": "Every map the census files under District of Columbia with a cross section (11 on 2026-12-28), put into the pipeline's database by `tools/state.py area DC` from census.db. Not a held-out set: maps are added in the order of census/DC.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}

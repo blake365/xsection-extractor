@@ -4,14 +4,14 @@ What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went o
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands** (2026-12-28): 3,071 sections on 852 maps, 1,720 pass, 811 in review, 271 fail, 269 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands** (2026-12-28): 3,241 sections on 909 maps, 1,785 pass, 883 in review, 285 fail, 288 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
 Release 0.4.0 holds 1,730 of them.
 
 ## Which to take first
 
 Not agreed with Blake beyond the first line.
 
-1. **Colorado** is the next state in the agreed order: 147 USGS maps with a listed plate to add (`tools/state.py run CO --n 20 --batches 8`; batches of 20 keep the machine busy). California is done (2026-12-27, `states/CA.md`); its 70 fails and 117 with no line were sorted one by one and the four fixes proposed are built (2026-12-28): 49 and 54 are left; they and its 5 maps with missed sections are not in the counts and lists below.
+1. **Smaller states before Colorado** (Blake, 2026-12-28). Virginia, Maryland, West Virginia and DC are done (`states/VA.md`, with what was seen and not fixed; not in the counts and lists below). Left: Arkansas, Oklahoma, Texas, Missouri, Kansas, Louisiana (65 maps); Tennessee, the Carolinas, Kentucky, Alabama, Georgia, Florida, Mississippi (some 83); New Mexico (43); Puerto Rico and the Virgin Islands (43). **Colorado** after them: 147 USGS maps with a listed plate to add (`tools/state.py run CO --n 20 --batches 8`; batches of 20 keep the machine busy). California is done (2026-12-27, `states/CA.md`); its 70 fails and 117 with no line were sorted one by one and the four fixes proposed are built (2026-12-28): 49 and 54 are left; they and its 5 maps with missed sections are not in the counts and lists below.
 2. **Most to gain**: the 191 sections in the right place that only their geology holds (3), and the 272 whose geology is right and only their placement holds (2; worked through on 2026-12-26, most need a look one by one).
 3. **Most to find**: maps that can't be placed (6), and maps whose sections were never read (7).
 
@@ -26,7 +26,7 @@ Not agreed with Blake beyond the first line.
 
 ## The data
 
-1. **9 sections are known to lie in the wrong place** and are held out by `sources/known_wrong.json`, each on a wrong line: PP 292 C and F, PP 162 I, OF-81-658 A, GQ-1801 H, I-514-A E, and California's WSP 1254 A, WSP 1000 B and OF-69-328 C, reviews since 2026-12-28, when the allowances for flat ground began to ask that the map show the line. Take each off the list as it is mended.
+1. **10 sections are known to be wrong** and are held out by `sources/known_wrong.json`: I-2607 D, whose line is right and whose heights were read off the section beside it (115 ft too low), and nine in the wrong place, each on a wrong line: PP 292 C and F, PP 162 I, OF-81-658 A, GQ-1801 H, I-514-A E, and California's WSP 1254 A, WSP 1000 B and OF-69-328 C, reviews since 2026-12-28, when the allowances for flat ground began to ask that the map show the line. Take each off the list as it is mended.
    PP 490 and WSP 1358, which 0.4.0 held out too, are placed right now. PP 490 G fails on its new place (one letter misread) and H, C and I have no line; WSP 1358 E fails.
    Still released, and off by less: OF-56-38, PP 382-A B, PP 413 B, WSP 1878 C (`DATA_QUALITY.md`, 1).
 2. **272 reviews on 176 maps have good geology and are held by their placement.**

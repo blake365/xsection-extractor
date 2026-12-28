@@ -1,0 +1,12 @@
+{
+  "slug": "westvirginia",
+  "name": "West Virginia, the whole state",
+  "state": "WV",
+  "bbox": [
+    -92.125,
+    37.2011,
+    -77.01,
+    44.875
+  ],
+  "notes": "Every map the census files under West Virginia with a cross section (112 on 2026-12-28), put into the pipeline's database by `tools/state.py area WV` from census.db. Not a held-out set: maps are added in the order of census/WV.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}

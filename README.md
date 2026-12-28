@@ -125,7 +125,7 @@ Ozarks, Leadville), whose 220 printed sections were counted by eye:
 The sets were frozen before their first runs, and those results are kept in
 [`docs/baselines/`](docs/baselines/). They have been worked on since, so these numbers say
 how far the work has come on them, not what to expect of a map it has never seen. Of the
-3,071 sections on record from the 994 maps run so far, 1,720 pass (56%) and 811 are for review; 290 more that can't be placed are set aside.
+3,241 sections on record from the 1,056 maps run so far, 1,785 pass (55%) and 883 are for review; 290 more that can't be placed are set aside.
 
 A section's placement passes when its surface matches 3DEP closely, and
 needs review when it matches well enough to be worth a person's look. A section passes only
@@ -150,11 +150,11 @@ catalog that carries a cross section, by state, publisher and series:
 per map.
 
 For 1,614 of the USGS maps the USGS Publications Warehouse lists a plate as
-an open file, and the worklists give its address. 994 maps have been run so
-far, among them every such map of 26 states: California, Washington, Oregon, Idaho, Montana,
+an open file, and the worklists give its address. 1,056 maps have been run so
+far, among them every such map of 29 states and the District of Columbia: California, Washington, Oregon, Idaho, Montana,
 Wyoming, Nevada, Utah, Arizona, the Dakotas, Nebraska, Minnesota, Wisconsin, Michigan,
-Illinois, Indiana, Ohio, Pennsylvania, New York and New England, a state at a time and newest first
-([`states/`](states/)). Colorado is next. Most of the
+Illinois, Indiana, Ohio, Pennsylvania, Virginia, Maryland, West Virginia, New York and New England, a state at a time and newest first
+([`states/`](states/)). The smaller states left come next, then Colorado. Most of the
 rest of the USGS maps are quadrangle maps whose full scan is behind a
 download form at NGMDB, which this project does not automate.
 

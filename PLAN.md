@@ -367,3 +367,15 @@ California's own: 270, 149, 49, 54 (216, 118, 70, 117 before).
 - **Down**: PP 116 C, review to no line: it had stood on a chance straight line.
 - One recheck was cut off by a time limit of mine twice, and run again.
 - Next in the agreed order: Colorado, when Blake says so.
+
+### 2026-12-28 (afternoon): Virginia, Maryland, West Virginia and the District of Columbia
+
+Blake: "i want to do some smaller states first before colorado", then "Let's do mid Atlantic. Let's do 16 gb of memory". **1,785 pass, 883 review, 285 fail, 288 no line** (1,720, 811, 271, 269 before): 3,241 sections on 909 maps.
+`states/VA.md` has what holds for the four, and each has its own table.
+
+- **62 maps, 170 sections: 65 pass, 72 are reviews, 14 fail, 19 have no line.** Five maps gave no section; three of those have nothing to find and are set aside.
+- **Cost**: 3 hours in one batch of all 62, some 7,000 vision readings. No check failed or ran out of time (the limit was 90 minutes; the longest took 77).
+- **The scheduler** (`tools/recheck.py`): `--unknown GB` says what a map never checked counts as, and a rounding no longer keeps the fifth of five maps waiting. Six ran at once where four did.
+- **Looked at**: every pass's check plot, and 22 passes' lines on their maps, all on the printed ones. I-2607 D has its heights from the axis beside it and is held out (`known_wrong.json`).
+- **Two maps came as one sheet in two files** (OF-2005-1331, GQ-1800), so their sections were on record twice; each has one file now.
+- Missed: OF-99-423's two sections, one each on OF-79-528 and OF-2009-1153.

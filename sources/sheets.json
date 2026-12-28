@@ -13023,5 +13023,766 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "California, newest first (2026-12-27). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 19 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 118426,
+  "label": "USGS SIM-3533, Geologic map of the Buckner 7.5-minute quadrangle, Louisa County, Virginia (2025)",
+  "url": "https://pubs.usgs.gov/sim/3533/sim3533_sheet.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3533/sim3533.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (sim3533_sheet.pdf 48 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 109624,
+  "label": "USGS OF-2019-1110, Preliminary bedrock geologic map of the Lahore 7.5-minute quadrangle, Orange, Sp (2020)",
+  "url": "https://pubs.usgs.gov/of/2019/1110/ofr20191110.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (ofr20191110.pdf 37 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 109163,
+  "label": "USGS SIM-3429, Geologic map of the Ferncliff and Louisa quadrangles, Louisa, Fluvanna, and Gooc (2019)",
+  "url": "https://pubs.usgs.gov/sim/3429/sim3429_sheet.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (sim3429_sheet.pdf 42 x 75 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 107653,
+  "label": "USGS SIM-3407, Geologic map of the Hayfield quadrangle, Frederick County, Virginia (2018)",
+  "url": "https://pubs.usgs.gov/sim/3407/sim3407.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (sim3407.pdf 52 x 39 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 97550,
+  "label": "USGS OF-2012-1190, Preliminary geologic map of the Stanardsville 7.5' quadrangle, Greene and Madiso (2012)",
+  "url": "https://pubs.usgs.gov/of/2012/1190/pdf/StanardsvilleGeologicMap.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (StanardsvilleGeologicMap.pdf 41 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 87119,
+  "label": "USGS OF-2009-1153, Geologic map of the Shenandoah National Park region, Virginia (2009)",
+  "url": "https://pubs.usgs.gov/of/2009/1153/pdf/ofr2009-1153.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2009/1153/pdf/ofr2009-1153-pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (ofr2009-1153.pdf 39 x 50 in); left out as text: ofr2009-1153-pamphlet.pdf, 103 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 81090,
+  "label": "USGS I-2553, Geologic map of Loudoun County, Virginia (2007)",
+  "url": "https://pubs.usgs.gov/imap/2553/pdf/LoudounCounty.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2553/pdf/I-2553.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (LoudounCounty.pdf 58 x 54 in); left out as text: I-2553.pdf, 40 page(s) of 8 x 11 in. 1:50,000."
+ },
+ {
+  "ngmdb_id": 83523,
+  "label": "USGS SIM-2889, Geologic map of the Frederick 30' x 60' quadrangle, Maryland, Virginia, and West (2007)",
+  "url": "https://pubs.usgs.gov/sim/2889/FrederickmapToWeb.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2889/SIM2889Pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (FrederickmapToWeb.pdf 57 x 38 in); left out as text: SIM2889Pamphlet.pdf, 48 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 76572,
+  "label": "USGS OF-2005-1025, Geologic map of the Colonial Beach South 7.5-minute quadrangle, Virginia (2006)",
+  "url": "https://pubs.usgs.gov/of/2005/1025/2005-1025.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (2005-1025.pdf 53 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 76690,
+  "label": "USGS OF-2005-1331, Geologic map of the National Parks in the National Capital region, Washington, D (2006)",
+  "url": "https://pubs.usgs.gov/of/2005/1331/plate.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2005/1331/2005-1331_text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (plate-lowres.pdf 48 x 42 in; plate.pdf 48 x 42 in); left out as text: 2005-1331_text.pdf, 32 page(s) of 8 x 11 in. 1:66,700. Plate-lowres.pdf is the same sheet at a lower resolution, left out."
+ },
+ {
+  "ngmdb_id": 75234,
+  "label": "USGS OF-99-423, Geologic map of the Green Bay 7.5-minute quadrangle, Prince Edward County, Virgi (2006)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1999/0423/plate1.pdf",
+   "https://pubs.usgs.gov/of/1999/0423/plate2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1999/0423/of99-423.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (plate1.pdf 21 x 29 in; plate2.pdf 16 x 14 in); left out as text: of99-423.pdf, 27 page(s) of 9 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 55155,
+  "label": "USGS GQ-1800, Geologic map of the Buckeystown quadrangle, Frederick and Montgomery Counties, M (2003)",
+  "url": "https://pubs.usgs.gov/gq/gq-1800/gq1800-screen.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse files from the map's index page, all 2 PDFs as listed (gq1800-screen.pdf 40 x 56 in; gq1800.pdf 40 x 56 in). 1:24,000. Gq1800.pdf is the same sheet for print, left out: its sections were read no better."
+ },
+ {
+  "ngmdb_id": 61989,
+  "label": "USGS OF-2002-437, Digital geologic map and database of the Frederick 30 X 60 minute quadrangle, Ma (2002)",
+  "urls": [
+   "https://pubs.usgs.gov/of/2002/of02-437/of02437p1.pdf",
+   "https://pubs.usgs.gov/of/2002/of02-437/of02437p2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/2002/of02-437/dmupamphlet.pdf",
+   "https://pubs.usgs.gov/of/2002/of02-437/of02437.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (of02437p1.pdf 57 x 36 in; of02437p2.pdf 42 x 36 in); left out as text: dmupamphlet.pdf, 28 page(s) of 8 x 11 in; of02437.pdf, 79 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 32196,
+  "label": "USGS I-2607, Geologic map of the Fredericksburg 30' X 60' quadrangle, Virginia and Maryland (2000)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2607/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/2607/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/2607/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 58 x 41 in; plate-2.pdf 56 x 41 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 19293,
+  "label": "USGS GQ-1803, Geologic map of the Middletown quadrangle, Frederick, Shenandoah, Warren Countie (1999)",
+  "url": "https://pubs.usgs.gov/gq/gq-1803/Data/gq1803.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (gq1803.pdf 53 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19364,
+  "label": "USGS OF-95-577, Piedmont geology of the Stafford, Storck, Salem Church, and Fredericksburg quadr (1995)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1995/0577/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1995/0577/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1995/0577/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1995/0577/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 43 x 36 in; plate-2.pdf 45 x 26 in; plate-3.pdf 44 x 24 in; plate-4.pdf 47 x 38 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19362,
+  "label": "USGS OF-95-629, Geologic map of the Muddy Creek drainage basin within the Singers Glen quadrangl (1995)",
+  "url": "https://pubs.usgs.gov/of/1995/0629/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 36 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5867,
+  "label": "USGS MF-2229, Geologic map of the Robertson River igneous suite, Blue Ridge province, northern (1994)",
+  "url": "https://pubs.usgs.gov/mf/1994/2229/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/mf/1994/2229/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 54 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 5802,
+  "label": "USGS MF-2173, Geologic map of the Loudoun County, Virginia, part of the Harpers Ferry quadrang (1991)",
+  "url": "https://pubs.usgs.gov/mf/1991/2173/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/mf/1991/2173/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 48 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5712,
+  "label": "USGS MF-2112, Hydrogeologic setting of springs on Short Hill Mountain, Loudoun County, norther (1990)",
+  "url": "https://pubs.usgs.gov/mf/2112/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 42 x 51 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4828,
+  "label": "USGS PP 1371, Geology and mineral deposits of the Roseland district of central Virginia (1987)",
+  "url": "https://pubs.usgs.gov/pp/1371/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/1371/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 44 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 92836,
+  "label": "USGS GQ-1601, Geologic map of the Annandale quadrangle, Fairfax and Arlington Counties, and Al (1986)",
+  "url": "https://pubs.usgs.gov/gq/1601/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/1601/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 118686,
+  "label": "USGS I-1423, Folio of geologic and hydrologic maps for land-use planning in the coastal plain (1985)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/1423/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/1423/plate-2.pdf",
+   "https://pubs.usgs.gov/imap/1423/plate-3.pdf",
+   "https://pubs.usgs.gov/imap/1423/plate-4.pdf",
+   "https://pubs.usgs.gov/imap/1423/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/1423/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 35 x 45 in; plate-2.pdf 41 x 37 in; plate-3.pdf 35 x 41 in; plate-4.pdf 34 x 41 in; plate-5.pdf 44 x 34 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 29167,
+  "label": "USGS OF-79-528, Geologic map of the Honaker quadrangle, Virginia [Russell, Tazewell and Buchanan (1979)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1979/0528/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1979/0528/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1979/0528/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1979/0528/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 21 x 28 in; plate-2.pdf 10 x 30 in; plate-3.pdf 26 x 42 in; plate-4.pdf 31 x 15 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 118984,
+  "label": "USGS Open-File Report 75-254, Preliminary geologic map of the Annandale quadrangle, Virginia (1975)",
+  "url": "https://pubs.usgs.gov/of/1975/0254/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 35 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 21359,
+  "label": "USGS Bulletin 1265, Ancient lavas in Shenandoah National Park, near Luray, Virginia (1969)",
+  "url": "https://pubs.usgs.gov/bul/1265/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1265/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 12 x 15 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20829,
+  "label": "USGS Bulletin 1122-G, Geologic setting of the Hamme tungsten district, North Carolina and Virginia (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1122g/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1122g/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1122g/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 36 x 28 in; plate-2.pdf 28 x 25 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20876,
+  "label": "USGS Bulletin 1142-B, Geology of the Ewing quadrangle, Kentucky and Virginia (1963)",
+  "url": "https://pubs.usgs.gov/bul/1142b/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1142b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20528,
+  "label": "USGS Bulletin 1008, Geology and mineral deposits of the James River - Roanoke River manganese distri (1954)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1008/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1008/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/1008/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/1008/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/1008/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/1008/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/1008/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/1008/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/1008/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/1008/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/1008/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/1008/plate-12.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1008/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 12 PDFs as listed (plate-01.pdf 46 x 51 in; plate-02.pdf 31 x 33 in; plate-03.pdf 10 x 10 in; plate-04.pdf 12 x 20 in; plate-05.pdf 8 x 14 in; plate-06.pdf 14 x 16 in; plate-07.pdf 8 x 9 in; plate-08.pdf 48 x 12 in; plate-09.pdf 6 x 11 in; plate-10.pdf 12 x 12 in; plate-11.pdf 19 x 28 in; plate-12.pdf 17 x 12 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 21267,
+  "label": "USGS Bulletin 990, Geology and oil resources of the Jonesville district, Lee County, Virginia (1954)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0990/plate-1_east.pdf",
+   "https://pubs.usgs.gov/bul/0990/plate-1_west.pdf",
+   "https://pubs.usgs.gov/bul/0990/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/0990/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/0990/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/0990/plate-5.pdf",
+   "https://pubs.usgs.gov/bul/0990/plate-6.pdf",
+   "https://pubs.usgs.gov/bul/0990/plate-7.pdf",
+   "https://pubs.usgs.gov/bul/0990/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0990/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 9 PDFs as listed (plate-1_east.pdf 42 x 34 in; plate-1_west.pdf 38 x 45 in; plate-2.pdf 16 x 11 in; plate-3.pdf 12 x 24 in; plate-4.pdf 14 x 7 in; plate-5.pdf 10 x 9 in; plate-6.pdf 11 x 6 in; plate-7.pdf 9 x 15 in; plate-8.pdf 28 x 13 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4221,
+  "label": "USGS PP 230, Geology of the Elkton area, Virginia (1950)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0230/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0230/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0230/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0230/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0230/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0230/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0230/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 34 x 42 in; plate-2.pdf 20 x 18 in; plate-3.pdf 38 x 16 in; plate-4.pdf 27 x 43 in; plate-5.pdf 20 x 30 in; plate-6.pdf 28 x 43 in). 1:31,250."
+ },
+ {
+  "ngmdb_id": 2464,
+  "label": "USGS Folio 59, Bristol folio, Virginia-Tennessee (1899)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/059/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/059/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/059/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/059/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/059/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 19 x 23 in; quad-historical.pdf 19 x 23 in; quad-structure.pdf 19 x 23 in; quad-topography.pdf 19 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2467,
+  "label": "USGS Folio 61, Monterey folio, Virginia-West Virginia (1899)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/061/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/061/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/061/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/061/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/061/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 19 x 23 in; quad-historical.pdf 19 x 23 in; quad-structure.pdf 19 x 23 in; quad-topography.pdf 19 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2450,
+  "label": "USGS Folio 44, Tazewell folio, Virginia-West Virginia (1897)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/044/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/044/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/044/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2437,
+  "label": "USGS Folio 26, Pocahontas folio, Virginia-West Virginia (1896)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/026/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/026/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/026/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 19 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2300,
+  "label": "USGS Folio 10, Harpers Ferry folio, Virginia-Maryland-West Virginia (1894)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/010/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/010/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/010/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 19 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2341,
+  "label": "USGS Folio 14, Staunton folio, Virginia-West Virginia (1894)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/014/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/014/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/014/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Virginia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 23523,
+  "label": "USGS GQ-1768, Geologic map of the Urbana quadrangle, Frederick and Montgomery Counties, Maryla (2000)",
+  "url": "https://pubs.usgs.gov/gq/1768/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/1768/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 44 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19299,
+  "label": "USGS OF-98-520, Geologic map of the Piedmont in the Beltsville, Laurel, and Washington East quad (1998)",
+  "url": "https://pubs.usgs.gov/of/1998/0520/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1998/0520/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 30 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 39559,
+  "label": "USGS OF-98-757, Geologic map of the Piedmont in the Savage and Relay quads, Howard, Baltimore an (1998)",
+  "url": "https://pubs.usgs.gov/of/1998/0757/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1998/0757/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 29 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 22396,
+  "label": "USGS Bulletin 2095, Geology of the Waterford quadrangle, Virginia and Maryland, and the Virginia par (1995)",
+  "url": "https://pubs.usgs.gov/bul/2095/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/2095/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 44 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19119,
+  "label": "USGS OF-90-654, Geologic map of the Coastal Plain and upland deposits, Washington West quadrangl (1990)",
+  "url": "https://pubs.usgs.gov/of/1990/0654/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1990/0654/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19670,
+  "label": "USGS C-101, Coal geology of the Lower Youghiogheny coal field, Garrett County, Maryland (1985)",
+  "url": "https://pubs.usgs.gov/coal/101/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/101/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 45 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19667,
+  "label": "USGS C-98, Coal geology of the Castleman coal field, Garrett County, Maryland (1985)",
+  "url": "https://pubs.usgs.gov/coal/098/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/098/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 51 x 41 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4711,
+  "label": "USGS PP 1067-G, Stratigraphic and geomorphic framework of uppermost Cenozoic deposits in the sou (1985)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1067g/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/1067g/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/1067g/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 29 x 40 in; plate-2.pdf 41 x 29 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 9815,
+  "label": "USGS I-920-A, Surface materials map of Montgomery County, Maryland (1975)",
+  "url": "https://pubs.usgs.gov/imap/0920a/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/0920a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 46 x 37 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 3691,
+  "label": "USGS MF-582, Preliminary geologic map of the Beltsville quadrangle, Prince Georges, Montgomer (1974)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/0582/plate-1.pdf",
+   "https://pubs.usgs.gov/mf/0582/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 22 x 33 in; plate-2.pdf 23 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5078,
+  "label": "USGS PP 816, Geology of the Betterton quadrangle, Kent County, Maryland, and a discussion of  (1974)",
+  "url": "https://pubs.usgs.gov/pp/0816/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0816/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2381,
+  "label": "USGS Folio 179, PawPaw-Hancock folio, Maryland-West Virginia-Pennsylvania (1912)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/179/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/179/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/179/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/179/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/179/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2363,
+  "label": "USGS Folio 160, Accident-Grantsville folio, Maryland-Pennsylvania-West Virginia (1908)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/160/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/160/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/160/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/160/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/160/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2439,
+  "label": "USGS Folio 28, Piedmont folio, Maryland-West Virginia (1896)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/028/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/028/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/028/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Maryland, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 94646,
+  "label": "USGS OF-2010-1265, Geologic map of the White Hall quadrangle, Frederick County, Virginia, and Berke (2010)",
+  "url": "https://pubs.usgs.gov/of/2010/1265/pdf/WhiteHall_Open-File_2010-1265.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "West Virginia, newest first (2026-12-28). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (WhiteHall_Open-File_2010-1265.pdf 46 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19406,
+  "label": "USGS OF-97-143, Geology of the Broadtop synclinorium in the Winchester 30' x 60' quadrangle, Wes (1997)",
+  "url": "https://pubs.usgs.gov/of/1997/0143/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1997/0143/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "West Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 29 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 19363,
+  "label": "USGS OF-95-620, Preliminary geologic map of the Mountain Falls quadrangle, Frederick and Shenand (1995)",
+  "url": "https://pubs.usgs.gov/of/1995/0620/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1995/0620/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "West Virginia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 28 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2483,
+  "label": "USGS Folio 77, Raleigh folio, West Virginia (1902)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/077/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/077/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/077/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/077/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/077/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "West Virginia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 20 x 23 in; quad-historical.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in; quad-topography.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2478,
+  "label": "USGS Folio 72, Charleston folio, West Virginia (1901)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/072/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/072/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/072/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/072/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/072/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "West Virginia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 20 x 23 in; quad-historical.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in; quad-topography.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2474,
+  "label": "USGS Folio 69, Huntington folio, West Virginia-Ohio (1900)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/069/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/069/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/069/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/069/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/069/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "West Virginia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 19 x 23 in; quad-historical.pdf 20 x 23 in; quad-structure.pdf 19 x 23 in; quad-topography.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2441,
+  "label": "USGS Folio 32, Franklin folio, West Virginia-Virginia (1896)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/032/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/032/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/032/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "West Virginia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 19 x 22 in; quad-structure.pdf 19 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2443,
+  "label": "USGS Folio 34, Buckhannon folio, West Virginia (1896)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/034/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/034/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/034/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "West Virginia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 94205,
+  "label": "USGS SIR-2010-5130, Pesticides in groundwater in the Anacostia River and Rock Creek watersheds in Wa (2010)",
+  "url": "https://pubs.usgs.gov/sir/2010/5130/pdf/sir2010-5130.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "District of Columbia, newest first (2026-12-28). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (sir2010-5130.pdf 8 x 11 in, 102 pages). 1:110,000."
+ },
+ {
+  "ngmdb_id": 67773,
+  "label": "USGS OF-2003-318, Lithologic coring in the lower Anacosta tidal watershed, Washington, D.C., July  (2003)",
+  "url": "https://pubs.usgs.gov/of/2003/ofr03-318/pdf/Anacostia_USGS_OFR_03-318.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "District of Columbia, newest first (2026-12-28). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (Anacostia_USGS_OFR_03-318.pdf 8 x 11 in, 67 pages). 1:59,500."
+ },
+ {
+  "ngmdb_id": 2476,
+  "label": "USGS Folio 70, Washington folio, District of Columbia-Maryland-Virginia (1901)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/070/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/070/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/070/quad-physiographic.pdf",
+   "https://pubs.usgs.gov/gf/070/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/070/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/070/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "District of Columbia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 36 x 23 in; quad-historical.pdf 36 x 23 in; quad-physiographic.pdf 19 x 23 in; quad-structure.pdf 19 x 23 in; quad-topography.pdf 36 x 23 in). 1:62,500."
  }
 ]
