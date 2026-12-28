@@ -12,14 +12,14 @@ newest edition of their quadrangle and were not yet in the pipeline.
 Map Series, some ten sheets each. Every sheet NGMDB lists with a cross section was looked at (59): seismic-reflection
 profiles in travel time, a profile of the sea floor's depth, sediment thickness. None is a section of named units.
 
-**The other 139 were all run. 521 records on 128 maps: 220 pass, 114 are reviews, 70 fail and 117 have no line.**
-By placement alone 264 of 404 placed pass. Six of the 11 maps with no record have nothing usable and are set aside; five have sections that were missed.
+**The other 139 were all run. 521 records on 128 maps: 216 pass, 118 are reviews, 70 fail and 117 have no line.**
+By placement alone 258 of 404 placed pass. Six of the 11 maps with no record have nothing usable and are set aside; five have sections that were missed.
 
 | Published | Pass | Review | Fail | No line |
 |---|---|---|---|---|
 | 2000 on | 50 | 17 | 7 | 7 |
 | 1975 to 1999 | 40 | 27 | 16 | 40 |
-| 1915 to 1974 | 91 | 56 | 31 | 70 |
+| 1915 to 1974 | 87 | 60 | 31 | 70 |
 | Folios, 1894 to 1914 | 39 | 14 | 16 | 0 |
 
 Cost: about 12 hours for the first run and 2 for those run again, with 24,200 vision readings in the first. Batches of five left the
@@ -29,8 +29,53 @@ machine half idle, waiting for each batch's slowest map; batches of 20 kept ever
 
 The check plots of 212 passes (those finished before the last maps), and on the plates the lines of the 29 passes that rest on an allowance (flat ground, near enough
 where it lies) or have under 70% of their line on ink. **Three of the 29 are on wrong lines**, all on flat ground: WSP 1254 A, WSP 1000 B
-and OF-69-328 C. They are in `sources/known_wrong.json`, so no release takes them, and are still counted as passes here.
+and OF-69-328 C. They are in `sources/known_wrong.json`, so no release takes them, and are reviews since 2026-12-28, when the allowances for flat ground began to ask that the map show the line (SPEC.md §10.3); the counts here are those since.
 Two more, WSP 1497 D and OF-69-328 E, run straight between the right letters where the printed line bends a little. The other 24 are on their lines.
+
+## The fails and the sections with no line, one by one (2026-12-28)
+
+All 187 were looked at on their plates, with a search of the whole map for where the ground fits each fail's drawing. Each is in
+`sources/sorted_california.json`: its cause, the letters at its drawing's ends, the plate and ends of its printed line where they were seen, and a sentence of why.
+The printed ends given were seen a second time, close up; the few worked out and not printed say so. 154 are sorted with high confidence, 32 medium, 1 low.
+
+**What makes the 70 fail** (causes as in `FAILED_SECTIONS.md`)
+
+| Cause | Sections | Where |
+|---|---|---|
+| The map is in the wrong place | 22 | Nevada City 5, OF-66-21 6 (faces put on the wrong rectangle, some 20 mm off), OF-75-552 4 (an inset's latitudes read with the map's), OF-88-691 3 and Folio 63 (maps printed turned 45 and 35 degrees, laid upright), OF-88-516 A (a latitude misprinted by 30 seconds), PP 194 B, PP 338 A |
+| The line is wrong | 22 | Another set of letters 7 (three of them on the drawing itself), bends missed 5, other ink 4, letters misread 3, laid end for end 2, another map 1 |
+| Heights | 9 | Drawing or strip aslant on its page 5 (WSP 1109 B, C, X; Folio 163 S4; WSP 1464 B), a strip's base or sea level misread 3, the publisher's own axis 1,000 ft off 1 (OF-2000-359 C) |
+| Read right, on ground too flat to tell | 6 | OF-2023-1076 D and E, I-2371 A, WSP 1109 G, WSP 1461 G, Nevada City S3 |
+| Surface | 4 | Folio 193 S2 and S3, Folio 5 S2, Nevada City S5 |
+| Drawn at another scale than its map | 3 | WSP 1497 A and B, WSP 1461 D |
+| Frame 1, drawn roughly 1, no exact line 1, not a section 1 | 4 | WSP 1427 A; SIM-3490 D; PP 470 E; WSP 1109 F |
+
+**Nevada City (GF-29)**: eight of its nine fails ask for the same move, 6 to 11 mm east and 13 to 20 mm north (some 250 m in all), on all three plates, though the faces agree
+with the coordinates printed. The base of the 1890s seems to be on an older datum. Five fail by that, three have their heights or surface wrong too, and S3 is drawn nearly level.
+PP 194, of the same district and age, asks for some 12 mm the same way.
+
+**What stops the 117 with no line** (107 different drawings: some are on record two or three times)
+
+| What stops it | Sections | |
+|---|---|---|
+| The line is there on a placed map and was not found (`line_missed`) | 55 | **It runs between two different letters** (E to L, R to S) 19; **it bends**, and only a straight line was tried 17; other ink or another drawing taken for it 5; letters unread 4, wrong letter 4, too faint 4; other 2 |
+| Drawn at another scale than its map (`other_scale`) | 25 | 19 in four Water-Supply Papers: WSP 1000 (2.6 times its map), 1464 (1.17 mostly), 1461 (half), 1108 (twice) |
+| The line was seen, on a plate that isn't placed (`plate_unplaced`) | 14 | Mine maps with no coordinates 9 (PP 338, PP 385, Bulletin 945-A); two maps that do print them 5 (OF-78-389, whose sections are numbered; PP 1550-E) |
+| Split between sheets, or off the map (`sheets`) | 12 | Bulletins 1141-Q, 1161-H and 1255, PP 470, I-2362, OF-78-389, OF-2008-1009, MF-866 |
+| Not a section | 5 | A stope, a bar chart, a past basin floor, a profile of glaciers, a section down a creek |
+| Only on a small index map | 4 | PP 912 |
+| No line printed | 2 | OF-2000-412 |
+
+**What stands out**: a section named by two different letters (36 of the 187, on ten maps; PP 420-D has 13), and lines that bend, most from well to well (77 of the 117; 121 of 616 on 2026-12-22). Most of the 55 lines not found are on maps that lie right, where
+on 2026-12-22 a map that couldn't be placed was the largest reason. The causes of the fails are the old ones.
+
+**What would mend most, in order**
+
+1. **Use the 55 printed lines of `line_missed`, and 16 of the fails** (those failing by their line, on a map that is or could be placed): the whole line's ends are on file. `check` already tries ends read by eye (`sources/line_ends.json`). 38 of the 55 bend, and need their
+   bends read too: PP 420-B's sections bend at nearly every well.
+2. **Look for a section between any two letters**, not A and A′ alone: the pair read over the drawing's own ends is the one to find.
+3. **Take a map's scale of drawing from one of its sections and try it on all**: 19 of the 25 are on four reports, each with a scale of its own for most of its sections.
+4. **OF-66-21, Nevada City, OF-75-552 and OF-88-691**: four maps, 23 fails.
 
 ## The maps, newest first
 
@@ -112,7 +157,7 @@ Two more, WSP 1497 D and OF-69-328 E, run straight between the right letters whe
 | PP 731 | 1973 | Geology of the Pulga and Bucks Lake quadrangles, Butte and Plumas … | 1:48,000 | 2 |  |  |  |  |
 | PP 420-C | 1972 | Geology and oil resources of the western Puente Hills area, Southern | 1:24,000 | 3 | 1 |  | 3 |  |
 | Bulletin 1285 | 1970 | Geology of the Sycamore Flat and Paraiso Springs quadrangles, … | 1:24,000 | 1 | 1 |  | 1 |  |
-| OF-69-328 | 1969 | Geology, hydrology, and water quality in the Fresno area | 1:126,720 | 5 | 6 |  | 2 | C's line is wrong: held out (`known_wrong.json`). E's is straight where the printed one bends |
+| OF-69-328 | 1969 | Geology, hydrology, and water quality in the Fresno area | 1:126,720 | 3 | 8 |  | 2 | C's line is wrong: held out (`known_wrong.json`). E's is straight where the printed one bends |
 | Bulletin 1255 | 1968 | Geology of the Tierra Redonda Mountain and Bradley quadrangles, … | 1:24,000 | 1 |  | 1 | 1 |  |
 | I-516 | 1967 | Joshua Tree quadrangle, San Bernardino and Riverside Counties | 1:62,500 | 5 |  |  |  |  |
 | OF-66-21 | 1966 | Ground-water geology and hydrology of the Kern River alluvial-fan area | 1:125,000 | 2 | 4 | 6 |  | Sections joining wells on flat ground |
@@ -144,12 +189,12 @@ Two more, WSP 1497 D and OF-69-328 E, run straight between the right letters whe
 | WSP 1461 | 1959 | Geology, hydrology, and chemical character of ground waters in the … | 1:31,680 | 1 |  | 2 | 4 |  |
 | WSP 1462 | 1958 | Geology and ground-water features of Scott Valley, Siskiyou County | 1:62,500 |  | 1 | 1 | 2 |  |
 | WSP 1427 | 1958 | Geology and ground water in the Santa Rosa and Petaluma Valley … | 1:63,360 | 1 |  | 1 |  |  |
-| WSP 1254 | 1957 | Geology and ground-water features of the Smith River plain, Del … | 1:62,500 | 2 |  |  |  | A's line is wrong: held out (`known_wrong.json`) |
+| WSP 1254 | 1957 | Geology and ground-water features of the Smith River plain, Del … | 1:62,500 | 1 | 1 |  |  | A's line is wrong: held out (`known_wrong.json`) |
 | WSP 1109 | 1956 | Ground-water geology of the coastal zone, Long Beach - Santa Ana area | 1:31,680 | 1 | 6 | 6 | 1 |  |
 | GQ-99 | 1956 | Geology of the Casa Diablo Mountain quadrangle | 1:62,500 | 3 |  |  |  |  |
 | WSP 1108 | 1951 | Geology and ground-water resources of the south-coast basins of … | 1:31,680 |  | 1 | 1 | 4 |  |
 | WSP 1107 | 1951 | Geology and water resources of the Santa Ynez River Basin, Santa … | 1:48,000 | 3 | 2 | 2 |  |  |
-| WSP 1000 | 1951 | Geology and ground-water resources of the Santa Maria Valley area | 1:63,360 | 2 | 1 |  | 7 | B's line is wrong: held out (`known_wrong.json`) |
+| WSP 1000 | 1951 | Geology and ground-water resources of the Santa Maria Valley area | 1:63,360 | 1 | 2 |  | 7 | B's line is wrong: held out (`known_wrong.json`) |
 | OF-49-38 | 1949 | Geology of the Lippincott lead area, Inyo County | 1:2,400 |  |  |  |  | One colored section printed sideways beside a map with no coordinates: missed |
 | Bulletin 945-A | 1944 | Geology of the Grey Eagle and some nearby chromite deposits in … | 1:9,600 |  |  |  | 2 | Had all 57 plates of Bulletin 945, New Mexico's, Oregon's and Montana's too; now its own three |
 | PP 194 | 1940 | The gold quartz veins of Grass Valley | 1:14,400 | 2 | 1 | 1 | 1 |  |
@@ -163,7 +208,7 @@ Two more, WSP 1497 D and OF-69-328 E, run straight between the right letters whe
 | Folio 163 | 1909 | Santa Cruz folio | 1:125,000 | 1 | 1 | 1 |  |  |
 | Folio 138 | 1906 | Redding folio | 1:125,000 | 3 | 3 |  |  |  |
 | Folio 101 | 1904 | San Luis folio | 1:125,000 | 6 |  |  |  |  |
-| Folio 63 | 1900 | Mother Lode District folio | 1:63,360 |  |  | 1 |  | The one strip read is not one |
+| Folio 63 | 1900 | Mother Lode District folio | 1:63,360 |  |  | 1 |  | Its two maps are printed turned some 35 degrees and were laid upright |
 | Folio 66 | 1900 | Colfax folio | 1:125,000 | 4 |  |  |  |  |
 | Folio 41 | 1897 | Sonora folio | 1:125,000 | 2 |  |  |  |  |
 | Folio 37 | 1897 | Downieville folio | 1:125,000 | 2 |  |  |  |  |
@@ -186,7 +231,7 @@ Two more, WSP 1497 D and OF-69-328 E, run straight between the right letters whe
 
 ## Seen and not fixed
 
-- **Flat ground lets a wrong line pass** (WSP 1254 A, WSP 1000 B, OF-69-328 C): the allowances for a section that fits where it lies, or lies on flat ground, don't
+- **Mended 2026-12-28**: flat ground let a wrong line pass (WSP 1254 A, WSP 1000 B, OF-69-328 C): the allowances for a section that fits where it lies, or lies on flat ground, don't
   ask that its line be on ink. Two of the three have under half of it on ink; WSP 1000 B follows a road, so ink alone would not show it.
 - **Nevada City special folio** (GF-29, 1:14,400): nine of ten strips fail. Most fit best 170 to 270 m along, which would be little on a folio at
   1:125,000. The survey datum of the 1890s may be why; not worked out.
@@ -195,4 +240,4 @@ Two more, WSP 1497 D and OF-69-328 E, run straight between the right letters whe
 - **Oil and ground-water reports have most of the sections with no line** (PP 420-B, C and D, WSP 1000, WSP 1464, PP 912): many letters on one map, lines that bend from well to well.
 - **A section laid on a small index or figure map** (SIM 3514 C) when its line isn't found on the geologic map.
 - **A section at a constant 170 ft too low** (SIM-3490 D), where the six beside it are right.
-- **OF-75-552's five sections** all fail by 350 to 540 ft: not looked into.
+- **OF-75-552's five sections** all fail because the map is laid some 7 km too far south: an inset with latitudes of its own is on the sheet.

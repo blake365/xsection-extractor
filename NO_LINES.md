@@ -12,6 +12,8 @@ of this file has a row for each map.
 
 **Since 2026-12-26** sections that can't be placed are set aside, out of every count (`sources/set_aside_sections.json`), and 200 that this list lacks are sorted in `sources/sorted_since.json`.
 
+**California's are sorted apart** (2026-12-28): 117 sections, one by one, by the same classes, but that a drawing read under a wrong letter counts as `line_missed`: the line missed 55, another scale 25, the map not placed 14, split between sheets 12, eleven others. 19 run between two different letters, in `sources/sorted_california.json`, with the counts in [states/CA.md](states/CA.md).
+
 ## Where they stand on 2026-12-24
 
 Every map was checked again that night on the fixes of 2026-12-22 and 12-23. 572 of 2,570 records have no line. Of the 616 sections

@@ -14,6 +14,8 @@ this look are in
 
 **Since 2026-12-26** sections that can't be placed are set aside, out of every count (`sources/set_aside_sections.json`), and 200 that this list lacks are sorted in `sources/sorted_since.json`.
 
+**California's are sorted apart** (2026-12-28): 70 fails, one by one, by the same causes: the map 22, the line 22, heights 9, flat ground 6, surface 4, seven others, in `sources/sorted_california.json`, with the counts in [states/CA.md](states/CA.md).
+
 ## Where they stand on 2026-12-24
 
 Every map was checked again that night on the fixes of 2026-12-22 and 12-23: 2,570 records on 779 maps, 553 pass, 1,037 in review,

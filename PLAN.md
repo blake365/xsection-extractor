@@ -342,3 +342,13 @@ Blake: "Tighten the flat ground rule then go through and classify the fails and 
 - **From the evidence**: all 159 passes by an allowance on such ground had their line's ink measured, and 42 were looked at on their maps. Of 12 under 0.7, two were on wrong lines and four a little off; the others are right or printed too faintly to tell. Of those above, one was wrong, traced along a road.
   The 216 passes on such ground that need no allowance were measured too: the 18 with little ink were looked at and none is plainly wrong, so the rule leaves them.
 - **13 passes are reviews now** (WSP 1254 A, WSP 1000 B and OF-69-328 C, the three known wrong, among them), and no other status moved. Some of the 13 are right, on faint lines.
+
+### 2026-12-28: California's fails and sections with no line, sorted one by one
+
+The second half of the same request. All 187 were looked at on their plates (`sources/sorted_california.json`, counts in `states/CA.md`), by the classes of 2026-12-22, with the ground searched for each fail.
+
+- **70 fails**: the map 22, the line 22, heights 9, flat ground 6, surface 4, scale 3, four others.
+- **117 with no line**, 107 drawings: the line is there and was missed 55, drawn at another scale 25, the map not placed 14, split between sheets 12, not a section 5, on an index map 4, none printed 2.
+- **What stands out**: sections named by two different letters (36 of the 187), and lines that bend (77 of the 117). Of the 55 missed, 19 are missed for the first and 17 for the second.
+- **Checked**: every printed end given was looked at again close up. On 11 of the 15 fails whose line is wrong and whose own map is placed, the ground fits a straight line between the new ends at r 0.85 or more, where 13 were under that before.
+- Nothing in the pipeline changed, and the ends are not used by it yet.

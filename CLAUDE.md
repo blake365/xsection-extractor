@@ -390,6 +390,8 @@ numbers. Look at the plot.
   on 2026-12-22 for sections that failed or had no line: `check` uses them; `lineends.py`),
   `sources/sorted_since.json` (200 fails and sections with no line that the two lists of
   2026-12-22 lack, each with its cause; 2026-12-26),
+  `sources/sorted_california.json` (California's 70 fails and 117 with no line, each with its cause, the letters at its
+  drawing's ends and its printed line's ends where seen; 2026-12-28; `states/CA.md`),
   `sources/known_wrong.json` (sections known to lie in the wrong place, each
   with why and its line's ends: `release` holds one out while its line is
   still that one; take it off the list when it is mended),

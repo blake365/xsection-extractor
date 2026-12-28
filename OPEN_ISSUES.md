@@ -4,16 +4,17 @@ What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went o
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands** (2026-12-27, night, with California): 3,070 sections on 852 maps, 1,674 pass, 756 in review, 309 fail, 331 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands** (2026-12-28): 3,070 sections on 852 maps, 1,661 pass, 769 in review, 309 fail, 331 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
 Release 0.4.0 holds 1,730 of them.
 
 ## Which to take first
 
 Not agreed with Blake beyond the first line.
 
-1. **Colorado** is the next state in the agreed order: 147 USGS maps with a listed plate to add (`tools/state.py run CO --n 20 --batches 8`; batches of 20 keep the machine busy). California is done (2026-12-27, `states/CA.md`); its 70 fails, 117 with no line and 5 maps with missed sections are not in the counts and lists below.
+1. **Colorado** is the next state in the agreed order: 147 USGS maps with a listed plate to add (`tools/state.py run CO --n 20 --batches 8`; batches of 20 keep the machine busy). California is done (2026-12-27, `states/CA.md`); its 70 fails and 117 with no line are sorted one by one there and in `sources/sorted_california.json` (2026-12-28), with what would mend most; they and its 5 maps with missed sections are not in the counts and lists below.
 2. **Most to gain**: the 191 sections in the right place that only their geology holds (3), and the 272 whose geology is right and only their placement holds (2; worked through on 2026-12-26, most need a look one by one).
 3. **Most to find**: maps that can't be placed (6), and maps whose sections were never read (7).
+4. **California's printed lines**: 55 sections with no line and 16 fails have the whole printed line's ends on file. Two thirds of the 55 bend, and need their bends read. Then sections named by two different letters (36), and reports whose sections are drawn at a scale of their own (19).
 
 ## Waiting for a decision (Blake's)
 
@@ -53,7 +54,7 @@ Not agreed with Blake beyond the first line.
    **33 plates with failing sections and no pass were found to lie right**, so those fail by their lines or drawings and not their maps. Folio strips don't ask the topographic maps yet (Folios 164 and 161 are off by them).
 7. **Sections that were never read**, which leave no record and are in no count: 45 maps with a sheet have no record and are not set aside. `NO_LINES.md`, "Sections that were never read", names them all, and why for most.
    Sections printed sideways beside the map (23 on seven maps) are the largest kind understood. Eleven folio strips are still missed (Folios 65, 142, 149, 219, 227).
-8. **Fails and sections with no line**: 453. Every one has a cause on file: `sources/fails.json` and `sources/no_lines.json` (2026-12-22) and `sources/sorted_since.json` (200 more, 2026-12-26).
+8. **Fails and sections with no line**: 453. Every one has a cause on file: `sources/fails.json` and `sources/no_lines.json` (2026-12-22) and `sources/sorted_since.json` (200 more, 2026-12-26). California's 187 are in `sources/sorted_california.json`, and not in the 453.
    Match them by sheet as well as letter: some maps use a letter on several sheets. 290 that can't be placed or show nothing between their boreholes are set aside (`sources/set_aside_sections.json`). Begin with:
    - **I-514-B (1257)**: B, E and F are reviews by old topographic maps (2026-12-26). Left: A, on its printed line with its surface misread; C; and the small ones on sheet 6
      (G to Z, AA to FF), at 1:6,000 and 1:24,000 by two bars that are read now. BB is placed so (r 0.96; its record is lettered B); the rest have one letter or none read on the aslant sheets.
