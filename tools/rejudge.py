@@ -82,6 +82,9 @@ def rejudged(rec: dict) -> dict | None:
     m["vertical_exaggeration"] = q.get("vertical_exaggeration", (rec.get("scales") or {}).get("vertical_exaggeration"))
     if q.get("held"):
         m["held"] = q["held"]
+    m["line_on_ink"], s, tr = q.get("line_on_ink"), rec["section"], rec["trace"]
+    m["line_traced"] = q.get("line_traced", check.traced_line(tr.get("method"), len(tr.get("trace_pt") or ()),
+                                                              bool(s.get("bends") or s.get("bends_tried"))))
     status = check.verdict(m, scale)
     rests = line_is(rec)
     allow = None if q.get("held") or rests == "doubtful" else check.allowed(

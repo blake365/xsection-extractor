@@ -333,3 +333,12 @@ Blake: "Let's start on California", and in the evening "Run independently into t
 - **Three passes are on wrong lines**, found by looking at the 29 that rest on an allowance or have little ink under them: `known_wrong.json`. All three are on flat ground.
 - Known: the Nevada City folio at 1:14,400 fails by some 200 m; sections printed sideways are still missed.
 - Next in the agreed order: Colorado, when Blake says so.
+
+### 2026-12-28: the allowances for flat ground ask what the map shows
+
+Blake: "Tighten the flat ground rule then go through and classify the fails and no lines in detail".
+
+- **On relief under a quarter inch of map no allowance is given to a line the map doesn't bear out** (`check._line_unseen`, SPEC.md §10.3): one under 0.7 on ink, or traced through bends its drawing doesn't mark. It is a review.
+- **From the evidence**: all 159 passes by an allowance on such ground had their line's ink measured, and 42 were looked at on their maps. Of 12 under 0.7, two were on wrong lines and four a little off; the others are right or printed too faintly to tell. Of those above, one was wrong, traced along a road.
+  The 216 passes on such ground that need no allowance were measured too: the 18 with little ink were looked at and none is plainly wrong, so the rule leaves them.
+- **13 passes are reviews now** (WSP 1254 A, WSP 1000 B and OF-69-328 C, the three known wrong, among them), and no other status moved. Some of the 13 are right, on faint lines.

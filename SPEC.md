@@ -972,6 +972,10 @@ and in records made before 2026-12-23. `DataSources` says which (DAS3).
   The two for flat ground rest on the map's place, so that is held against old
   topographic maps first (§10.1.5).
 
+  Since 2026-12-28 none of the four is for a section on relief under 0.25 in of map
+  whose line the map doesn't bear out, for nearly any line fits there: one under 0.7 on
+  ink, or one traced through bends that its drawing doesn't mark. It is a `review`.
+
   None of them is for a section whose line lies along a parallel or meridian of
   the kind maps rule, which may be that and not its own, nor for one on a
   straight line hardly on ink where its drawing says that the line bends, or

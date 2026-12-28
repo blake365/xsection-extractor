@@ -192,6 +192,8 @@ def attempt(rec: dict, line: list | None, shift_ft: float, vertical_scale: float
     if ve:      # as read, with the reviewer's factor on heights: too flat a reading fails (check.verdict)
         m["vertical_exaggeration"] = ve / (vertical_scale or 1.0)
     scale = (rec.get("qa") or {}).get("limits_scale") or rec["map"]["scale"]
+    if line is None:        # (what the map says of the line it has; one a reviewer draws needs no ink)
+        m |= {k: v for k in ("line_on_ink", "line_traced") if (v := (rec.get("qa") or {}).get(k)) is not None}
     allow = allowed(m, scale, sure_line=line is not None or
                     ((rec.get("trace") or {}).get("method") or "").split("+")[0] not in WEAK_LINES,
                     level=_but_for_a_constant(t, sec, dem, length_m, m),

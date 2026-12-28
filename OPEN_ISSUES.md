@@ -26,7 +26,7 @@ Not agreed with Blake beyond the first line.
 
 ## The data
 
-1. **9 sections are known to lie in the wrong place** and are held out by `sources/known_wrong.json`, each on a wrong line: PP 292 C and F, PP 162 I, OF-81-658 A, GQ-1801 H, I-514-A E, and California's WSP 1254 A, WSP 1000 B and OF-69-328 C, which pass because flat ground bears any line out: no allowance for flat ground asks yet that the line be on ink. Take each off the list as it is mended.
+1. **9 sections are known to lie in the wrong place** and are held out by `sources/known_wrong.json`, each on a wrong line: PP 292 C and F, PP 162 I, OF-81-658 A, GQ-1801 H, I-514-A E, and California's WSP 1254 A, WSP 1000 B and OF-69-328 C, reviews since 2026-12-28, when the allowances for flat ground began to ask that the map show the line. Take each off the list as it is mended.
    PP 490 and WSP 1358, which 0.4.0 held out too, are placed right now. PP 490 G fails on its new place (one letter misread) and H, C and I have no line; WSP 1358 E fails.
    Still released, and off by less: OF-56-38, PP 382-A B, PP 413 B, WSP 1878 C (`DATA_QUALITY.md`, 1).
 2. **272 reviews on 176 maps have good geology and are held by their placement.**

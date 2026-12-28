@@ -93,6 +93,8 @@ LETTERED_ENDS = {"vision_labels", "vision_letters", "vision_close_letter", "bent
 PROVEN_ON_INK = 0.9            # its line is on ink this much of the way,
 PROVEN_BY = {"stroke", "pixels", "vision_labels", "vision_letters", "vision_close_letter", "bent_letters"}     # ... from one of its letters to the other,
 PROVEN_MOST_VE = 2.05          # ... and it is drawn no more than twice exaggerated: past that a millimeter of map is centimeters of drawing
+# None of them where nearly any line would fit and the one the section is laid on isn't seen to be its own (2026-12-28).
+FLAT_ON_INK = 0.7              # on that ground its line is on ink this much of the way at least
 DRAWN_OFF_MM = 2.0             # drawn this far up or down against its own scale, on paper, all along
 REVIEW_MIN_CORR = 0.85
 REVIEW_MAX_OFFSET_MM = 10.0    # review sections fit within 8.8 mm (I-2088 C, r 0.995); the two beyond
@@ -209,6 +211,30 @@ def proven_line(m: dict, method: str) -> bool:
     return m.get("line_is") == "sure" and (m.get("line_on_ink") or 0) >= PROVEN_ON_INK and (method or "").split("+")[0] in PROVEN_BY
 
 
+def traced_line(method: str | None, n_points: int, marked: bool) -> bool:
+    """Whether a line's bends are only those of the dark pixels it was traced
+    through: nothing drawn, read or followed says that it bends there."""
+    how, *more = (method or "").split("+")
+    return n_points > 2 and not marked and not {"followed", "lengthened"} & set(more) and \
+        how.startswith(("vision_", "margin_letters", "pixels", "line_"))
+
+
+def _line_unseen(m: dict, scale: int) -> str | None:
+    """Why the map doesn't bear out the line of a section on ground too flat to
+    do so, or None. Of 159 passes by an allowance on such ground (2026-12-28),
+    12 were under 0.7 on ink: two on wrong lines, four a little off, the rest
+    printed too faintly to tell or right. Of those with more, one was wrong:
+    traced along a road (WSP 1000's B, 0.88 on ink)."""
+    if not _low_relief(m, scale):
+        return None
+    if m.get("line_traced"):
+        return "on ground this flat nearly any line fits, and this one was traced round bends its drawing doesn't mark"
+    ink = m.get("line_on_ink")
+    if ink is not None and ink < FLAT_ON_INK:
+        return f"on ground this flat nearly any line fits, and only {100 * ink:.0f}% of this one is on the map's ink"
+    return None
+
+
 def allowed(m: dict, scale: int = 24_000, sure_line: bool = True, level: dict | None = None,
             proven: bool = False) -> dict | None:
     """Why a section that misses a limit passes all the same, or None:
@@ -233,6 +259,9 @@ def allowed(m: dict, scale: int = 24_000, sure_line: bool = True, level: dict | 
       does say something it is heard: one that reaches the limit for shape
       elsewhere along the line, or fits best at the end of the search, stays.
 
+    None is given on such flat ground to a line the map doesn't bear out
+    (`_line_unseen`).
+
     A fit is looked at where it is best along the line, within the limit for
     that, and where the section lies."""
     status = verdict(m, scale)
@@ -244,7 +273,7 @@ def allowed(m: dict, scale: int = 24_000, sure_line: bool = True, level: dict | 
     constant = level is not None and abs(m["bias_ft"]) <= off_ft and m["bias_ft"] ** 2 >= 0.5 * m["rmse_ft"] ** 2 and \
         verdict(level | {"vertical_exaggeration": m.get("vertical_exaggeration")}, scale) == "qa_pass"
     if status == "qa_pass" or (status == "qa_fail" and not (constant and sure_line and not _heights_wrong(m, scale)
-                                                            and not _too_level(m, scale))):
+                                                            and not _too_level(m, scale))) or _line_unseen(m, scale):
         return None
     fits = [("in_place", m["corr"], m["rmse_ft"], m["bias_ft"])]
     if abs(m["best_offset_m"]) <= off_max:
@@ -325,6 +354,8 @@ def reasons(m: dict, scale: int = 24_000) -> list[str]:
             why += (f", mostly a constant offset: {abs(bias):.0f} ft {'above' if bias > 0 else 'below'} the ground "
                     f"({m['rmse_unbiased_at_best_offset_ft']:.0f} ft without it)")
         out.append(why)
+    if out and _line_unseen(m, scale):
+        out.append(_line_unseen(m, scale))
     return out
 
 
@@ -5382,6 +5413,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         unlike = on_ink is not None and on_ink < enough and not s.get("line_followed") and \
             (len(tpts) > 2 or bool(s.get("bends") or s.get("bends_tried")))
         metrics["line_on_ink"] = None if on_ink is None else round(on_ink, 2)
+        if not placed and traced_line(tmethod, len(tpts), bool(s.get("bends") or s.get("bends_tried"))):
+            metrics["line_traced"] = True
         if unlike and status == "qa_pass":
             metrics["held"] = "the line it is laid on bends where the map's ink doesn't" if len(tpts) > 2 else \
                 "its drawing says that its line bends, and the straight one it is laid on is hardly on ink"
