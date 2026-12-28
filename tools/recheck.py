@@ -298,7 +298,7 @@ def next_to_start(waiting: list[int], running: list[tuple[int, float]], now: flo
     if not running:
         return 0
     free = memory - sum(needs(i) for i, _ in running)
-    if needs(waiting[0]) <= free:
+    if needs(waiting[0]) <= free + 1e-6:     # (five fifths of the memory are all of it)
         return 0
     room, when = free, now
     for ends, i in sorted((max(now, began + takes(i)), i) for i, began in running):
@@ -319,6 +319,9 @@ def main() -> None:
     ap.add_argument("--memory", type=float, default=round(0.6 * MACHINE_GB, 1),
                     help="GB the checks running at once may use between them, by each map's peak at its last "
                          "check (default: three fifths of the machine's)")
+    ap.add_argument("--unknown", type=float, metavar="GB",
+                    help="GB a map never checked before counts as (default: a fifth of --memory; the 139 of California "
+                         "peaked at 2.7 on average, half of them under 2.6)")
     ap.add_argument("--core", action="store_true", help="the core set (sources/recheck_core.json), with --ids added to it")
     ap.add_argument("--saved", action="store_true",
                     help="start each map from its sections as last placed, where nothing that placed them has changed")
@@ -387,7 +390,7 @@ def main() -> None:
 
     def needs(i: int) -> float:
         known = (short.get(str(i)) or usage.get(str(i), {})).get("peak_gb")
-        return min(args.memory, MEMORY_SHARE * known) if known else args.memory / 5
+        return min(args.memory, MEMORY_SHARE * known) if known else args.unknown or args.memory / 5
 
     before = snapshot(conn, ids)
     log_dir = CACHE_DIR / "recheck" / time.strftime("%Y%m%d-%H%M%S")
