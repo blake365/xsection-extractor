@@ -1193,6 +1193,30 @@ OWN_PAIR_MIN = 0.4      # a drawing's two letters are at least this share of its
 OWN_CHAIN_MIN = 0.5     # a first X′ along a chain (X, X′, X″) is its end only this far along
 
 
+OVER_ENDS_IN = 1.9      # two different letters over a drawing's ends stand at most this far above it,
+OVER_ENDS_X = 0.04      # ... this share of its width, at most, from the ends themselves,
+OVER_ENDS_LEVEL = (0.12, 0.01)  # ... and level with each other within this: inches, or this share of its width (a scan a little askew)
+
+
+def _over_ends(labs: list[dict], frame: pymupdf.Rect, extent: tuple[float, float], label: str | None) -> tuple | None:
+    """Two different letters over a drawing's two ends, (left, right): a section
+    named by them, whichever they are (PP 420-D's E to L and M to F; Bulletin
+    1255's D to F, with E where it bends). Not where one of them has its primed
+    partner near, or the record's own letter has: then A′ is there to be read,
+    and the other letter is a neighbor's (20845's A)."""
+    e0, e1 = extent
+    tol = max(0.15 * IN, OVER_ENDS_X * (e1 - e0))
+    near = [lb for lb in labs if frame.y0 - OVER_ENDS_IN * IN <= lb["y"] <= frame.y1 and e0 - tol <= lb["x"] <= e1 + tol]
+    primed = {lb["letter"] for lb in near if lb["prime"]}
+    if label in primed:
+        return None
+    near = [lb for lb in near if not lb["prime"] and lb["letter"] not in primed]
+    got = [(u, v) for u in near for v in near if u["letter"] != v["letter"] and abs(u["x"] - e0) <= tol and abs(v["x"] - e1) <= tol
+           and abs(u["y"] - v["y"]) <= max(OVER_ENDS_LEVEL[0] * IN, OVER_ENDS_LEVEL[1] * (e1 - e0))]
+    # (of two such pairs the one nearest the ground: PP 420-D's M to F has T to X's T under it)
+    return min(got, key=lambda q: abs(q[0]["y"] - (frame.y0 - 0.3 * IN))) if got else None
+
+
 def own_letters(labs: list[dict], frame: pymupdf.Rect, extent: tuple[float, float],
                 label: str | None, top_y: float | None = None) -> dict | None:
     """What the section letters a vision model read over a drawing
@@ -1219,8 +1243,13 @@ def own_letters(labs: list[dict], frame: pymupdf.Rect, extent: tuple[float, floa
     W = max(e1 - e0, 1.0)
     band = sorted((lb for lb in labs if frame.x0 - 0.8 * IN <= lb["x"] <= frame.x1 + 0.8 * IN
                    and frame.y0 - 0.7 * IN <= lb["y"] <= frame.y1 + 0.2 * IN), key=lambda lb: lb["x"])
-    if not band:
+    # Two different letters level with each other, right over the drawing's two ends, can stand
+    # higher than that (PP 420-D's E to L, 1.7 in over the ground they name).
+    over = _over_ends(labs, frame, extent, label)
+    if not band and not over:
         return None
+    if over and not band:
+        band = list(over)
     read = " ".join(f"{lb['letter']}{'′' if lb['prime'] else ''}@{(lb['x'] - e0) / W:.2f}" for lb in band)
     pairs = []
     for u in (lb for lb in band if not lb["prime"]):
@@ -1258,6 +1287,9 @@ def own_letters(labs: list[dict], frame: pymupdf.Rect, extent: tuple[float, floa
             v = max(nxt, key=lambda v: v["x"])
             return {"letter": u["letter"], "to": v["letter"], "span": [u["x"], v["x"]], "read": read,
                     "reversed": False}
+    if over:
+        u, v = over
+        return {"letter": u["letter"], "to": v["letter"], "span": [u["x"], v["x"]], "read": read, "reversed": False}
     return {"letter": None, "to": None, "span": None, "read": read, "reversed": False}
 
 

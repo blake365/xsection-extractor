@@ -20,6 +20,7 @@ together, which on a map a degree wide is 20 points.
 
 import itertools
 import math
+import re
 
 import numpy as np
 import pymupdf
@@ -46,6 +47,9 @@ GUESSED_SCALES = (2_000, 2_400, 3_600, 4_800, 6_000, 7_200, 9_600, 10_000, 12_00
                   100_000, 125_000, 126_720, 190_080, 200_000, 250_000, 300_000, 350_000, 500_000)
 
 
+MINUTES_RE = re.compile(r"^(\d{1,2})['′’](?:(\d{2})[\"″”])?$")
+
+
 def readings(words: list, bounds: dict, seen: list = (), anywhere: bool = False) -> list[tuple]:
     """(x, y, value, is_lat) for each coordinate label on a plate: its center
     in page points and its signed value. A label is given once however many
@@ -67,10 +71,53 @@ def readings(words: list, bounds: dict, seen: list = (), anywhere: bool = False)
             if not any(o[3] == is_lat and abs(o[2] - v) < 1e-6 and math.hypot(o[0] - x, o[1] - y) < 0.75 * IN
                        for o in out):
                 out.append((x, y, v, is_lat))
+    # Between its corners a map often prints only the minutes ("50′", "47′30″"): with the degrees that put
+    # them in or near the catalog's bounds, where only one does (`14′` is a latitude and a longitude of
+    # PP 116's turned map). Those the vision model read, for OCR's minutes are dips and feet.
+    def lon_box(v):
+        return bounds["west"] - 0.002 <= v <= bounds["east"] + 0.002
+
+    def lat_box(v):
+        return bounds["south"] - 0.002 <= v <= bounds["north"] + 0.002
+
+    for w in seen:
+        got = MINUTES_RE.match(w[4])
+        if not got or int(got[1]) > 59 or int(got[2] or 0) > 59 or int(got[2] or 0) % 15:
+            continue
+        x, y, part = (w[0] + w[2]) / 2, (w[1] + w[3]) / 2, int(got[1]) / 60 + int(got[2] or 0) / 3600
+        fits = [(s * (d + part), is_lat) for is_lat, s, lo, hi in ((False, lon_sign, bounds["west"], bounds["east"]),
+                                                                  (True, lat_sign, bounds["south"], bounds["north"]))
+                for d in range(180) if lo - 0.12 <= s * (d + part) <= hi + 0.12]
+        if len(fits) == 1 and (lon_box if not fits[0][1] else lat_box)(fits[0][0]) and not any(math.hypot(o[0] - x, o[1] - y) < 0.75 * IN for o in out):
+            out.append((x, y, *fits[0], "minutes"))
     if len(out) > 80:
         # OCR of a dense plate reads dips and bearings as whole degrees
         out = [o for o in out if abs(o[2] - round(o[2])) > 1e-6][:80]
     return out
+
+
+def minutes(seen: list) -> list[tuple]:
+    """(x, y, part of a degree) for each label of minutes alone the vision
+    model read (`readings` takes those only one degree fits)."""
+    out = []
+    for w in seen:
+        if (got := MINUTES_RE.match(w[4])) and int(got[1]) < 60 and int(got[2] or 0) < 60:
+            out.append(((w[0] + w[2]) / 2, (w[1] + w[3]) / 2, int(got[1]) / 60 + int(got[2] or 0) / 3600))
+    return out
+
+
+def _minutes_borne(at: "Placement", parts: list[tuple]) -> float:
+    """The share of the labels of minutes that a placement puts by a line of those minutes, less what chance
+    gives: which degree a map's one labeled meridian is at (WSP 1497's 122° at the head of its map, and
+    121° a step down its side)."""
+    if len(parts) < 3:
+        return 0.0
+    xy = np.array([p[:2] for p in parts], float)
+    part = np.array([p[2] for p in parts])
+    lon, lat = at.lonlat(xy[:, 0], xy[:, 1])
+    pt = RAD * at.per_rad * at.k        # points to a degree of latitude
+    gap = [np.abs((np.abs(v) - part + 0.5) % 1.0 - 0.5) * k for v, k in ((lon, pt * np.cos(np.radians(lat))), (lat, pt))]
+    return float((np.minimum(*gap) <= TOLERANCE_PT).mean())
 
 
 def _weight(o: tuple, bounds: dict, scale: float) -> float:
@@ -119,7 +166,15 @@ class Placement:
 
     @property
     def turn_deg(self) -> float:
-        return math.degrees((self.sol[3] + self.sol[5]) / 2)
+        _, _, p, q, u, v = self.sol
+        turn = math.degrees((q + v) / 2)
+        return turn if abs(turn) < 5 and p + u > 0 else math.degrees(math.atan2(q + v, p + u))
+
+    def turned(self, deg: float) -> "Placement":
+        """This placement of a page that had been turned by `deg` about its corner (`_turn`), for the page as it is."""
+        a, b, p, q, u, v = self.sol
+        c, s = math.cos(deg * RAD), math.sin(deg * RAD)
+        return Placement([a, b, p * c + q * s, q * c - p * s, u * c + v * s, v * c - u * s], self.lon0, self.lat0, self.scale)
 
     def off_pt(self, obs: np.ndarray) -> np.ndarray:
         """How far each label (rows of x, y, value, is_lat) is from its line, in page points."""
@@ -154,7 +209,7 @@ def _solve(obs: np.ndarray, start: Placement, sigma: np.ndarray | None = None) -
     return at
 
 
-def _fit(obs: list[tuple], weights: list[float], scale: float, hold, scale_most: float) -> dict | None:
+def _fit(obs: list[tuple], weights: list[float], scale: float, hold, scale_most: float, inside=None) -> dict | None:
     """The set of labels worth most that one placement at this scale explains,
     each within `TOLERANCE_PT` of its line. Every pair of a meridian's label
     and a parallel's, on a page true and upright, says where the sheet lies to
@@ -209,11 +264,32 @@ def _fit(obs: list[tuple], weights: list[float], scale: float, hold, scale_most:
         outside = _outside(at, lons, lats, hold)
         score = float((w[use] * (1 - (off[use] / TOLERANCE_PT) ** 2)).sum()) + 0.8 * (len(lons) + len(lats) - 2) \
             - ((at.k - 1) / 0.02) ** 2 / 2 - at.turn_deg ** 2 / 2 - (0 if outside <= 0.3 else 4 if outside < 1 else 15)
+        if inside and min(len(lons), len(lats)) < 2:
+            score += MINUTES_WORTH * _minutes_borne(at, inside[2]) - OFF_PAGE * max(0.0, _off_page(at, *inside[:2]) - 0.1)
         if best is None or score > best["score"]:
             best = {"at": at, "use": use, "off": off, "obs": arr, "worth": float(w[use].sum()), "lons": lons, "lats": lats,
                     "n": int(use.sum()), "worth_lon": float(w[use & ~is_lat].sum()),
                     "worth_lat": float(w[use & is_lat].sum()), "score": score, "outside": outside}
     return best
+
+
+OFF_PAGE = 3.0      # labels: what a placement loses that puts all of the catalog's bounds off the page (a tenth is let go)
+MINUTES_WORTH = 3.0         # ... and gains whose lines have all the labels of minutes by them
+
+
+def _off_page(at: Placement, bounds: dict, size: tuple[float, float]) -> float:
+    """How much of the catalog's bounds a placement puts off the page, as a
+    share of their width or height; none for bounds the page can't hold. Of two
+    parallels labeled once each, one can be an inset's (OF-75-552: 33°30′ on
+    the inset of Dana Point, which would lay the map 7 km south and a third
+    of it off its sheet)."""
+    corners = [at.page(lon, lat) for lon in (bounds["west"], bounds["east"]) for lat in (bounds["south"], bounds["north"])]
+    far = 0.0
+    for v, most in zip(zip(*corners), size):
+        lo, hi = min(v), max(v)
+        if hi - lo <= 1.05 * most:
+            far = max(far, (max(0.0, -lo) + max(0.0, hi - most)) / max(hi - lo, 1.0))
+    return min(far, 1.0)
 
 
 def _outside(at: Placement, lons: list, lats: list, hold) -> float:
@@ -277,23 +353,30 @@ def _index_maps(f: dict) -> bool:
 
 
 def fit(obs: list[tuple], bounds: dict, scale: int, printed: list | tuple = (), relaid: float = 1.0,
-        hold=None) -> dict | None:
+        hold=None, size=None, parts=()) -> dict | None:
     """The best placement the labels give, at the publication's scale, one the
     plate prints or one maps are drawn at. `relaid` is what the page was
     resized by to the publication's scale: that is worked out from a face or
     from labels, and where it is wrong the page as printed is the one at the
-    map's scale (PP 478's plate 4, resized to 0.23)."""
+    map's scale (PP 478's plate 4, resized to 0.23). `size`: the page's width and
+    height, for `_off_page`; `parts`: the labels of minutes alone (`minutes`)."""
     own = [float(scale)] + ([scale * relaid] if abs(relaid - 1) > 0.02 else [])
     known = own + [float(p) for p in printed if 1_000 <= p <= 1_000_000]
     total = sum(_weight(o, bounds, scale) for o in obs)
+    whole = [o for o in obs if len(o) == 4]         # (a scale that is guessed is not to be borne out by degrees that are)
     found: list[tuple] = []
     for s in dict.fromkeys(known + [float(v) for v in GUESSED_SCALES]):
         guessed = s not in known
         if guessed and any(f["worth"] >= 0.6 * total and shows_scale(f) for _, f in found):
             break       # most of the labels are explained and show the scale: no other is looked at
-        f = _fit(obs, [_weight(o, bounds, s) for o in obs], s, hold, SCALE_MOST_GUESSED if guessed else SCALE_MOST)
+        use = whole if guessed else obs
+        f = _fit(use, [_weight(o, bounds, s) for o in use], s, hold, SCALE_MOST_GUESSED if guessed else SCALE_MOST,
+                 (bounds, size, parts) if size and not guessed else None)
         if f and _trusted(f, guessed, bounds, hold) and not _index_maps(f):
             found.append((f["score"] - (1 if guessed else 0), f | {"scale": s, "own": s in own}))
+    if (not found or max(f["worth"] for _, f in found) < 0.5 * total) and len(obs) >= TURNED_LEAST:
+        if turned := _turned_fit(obs, bounds, {s: s in own for s in known}):
+            return turned
     if not found:
         return None
     best = max(found, key=lambda t: t[0])[1]
@@ -305,6 +388,59 @@ def fit(obs: list[tuple], bounds: dict, scale: int, printed: list | tuple = (), 
                 if shows_scale(f) and f["use"][best["use"]].all() and f["worth"] >= best["worth"] + 1.5]
         best = max(more, key=lambda t: t[0])[1] if more else best
     return best
+
+
+TURNED_LEAST = 6        # labels that agree on a sheet printed at an angle, two longitudes and two latitudes among them
+
+
+def _turn(x, y, deg: float):
+    c, s = math.cos(deg * RAD), math.sin(deg * RAD)
+    return c * x - s * y, s * x + c * y
+
+
+def _turned_fit(obs: list[tuple], bounds: dict, known: dict) -> dict | None:
+    """The placement of a map printed at an angle on its sheet, north not up
+    (OF-88-691's Caliente Range, 45 degrees; PP 116's oil field, 48): the
+    turn and the scale that any four of its labels in full give and most of
+    the others bear out, at a scale the plate can be at (`known`: whether
+    each is its own) or a standard one. Six labels or more and three quarters
+    of them all, or None: one not upright has more ways to agree by chance."""
+    whole = [o for o in obs if len(o) == 4]
+    arr = np.array([[o[0], o[1], o[2], float(o[3])] for o in whole])
+    if len(whole) < TURNED_LEAST or not 2 <= arr[:, 3].sum() <= len(whole) - 2:
+        return None
+    lat = arr[:, 3] > 0
+    lon0, lat0 = float(np.median(arr[~lat, 2])), float(np.median(arr[lat, 2]))
+    x, y = arr[:, 0], arr[:, 1]
+    # inches of ground east (p·x + q·y + a) or north (q·x − p·y + b) of the middle
+    rows = np.where(lat[:, None], np.c_[-y, x, np.zeros(len(x)), np.ones(len(x))], np.c_[x, y, np.ones(len(x)), np.zeros(len(x))])
+    there = np.where(lat, arr[:, 2] - lat0, (arr[:, 2] - lon0) * math.cos(lat0 * RAD)) * RAD * EARTH_R_M / M_PER_IN
+    best = None
+    for pick in itertools.islice(itertools.combinations(range(len(whole)), 4), 3000):
+        pick = list(pick)
+        if not 1 <= lat[pick].sum() <= 3 or abs(np.linalg.det(rows[pick])) < 1e-3:
+            continue
+        got = np.linalg.solve(rows[pick], there[pick])
+        size = math.hypot(got[0], got[1])       # inches of ground to a point
+        if not 1_000 <= size * IN <= 1_000_000:
+            continue
+        off = np.abs(rows @ got - there) / size
+        n = int((off <= 3 * TOLERANCE_PT).sum())
+        if best is None or (n, -float(np.sort(off)[:n].sum())) > best[:2]:
+            best = (n, -float(np.sort(off)[:n].sum()), size * IN, math.degrees(math.atan2(got[1], got[0])))
+    if not best or best[0] < max(TURNED_LEAST, 0.75 * len(whole)) or abs(best[3]) < 3:
+        return None
+    s = min([*known, *map(float, GUESSED_SCALES)], key=lambda v: abs(best[2] / v - 1))
+    if abs(best[2] / s - 1) > SCALE_MOST:
+        return None
+    use = obs if s in known else whole
+    out = None
+    for deg in np.arange(best[3] - 1.0, best[3] + 1.01, 0.5):       # (the page turned back by its turn)
+        f = _fit([(*_turn(o[0], o[1], -deg), o[2], o[3]) for o in use], [_weight(o, bounds, s) for o in use], s, None, SCALE_MOST)
+        if f and f["n"] >= TURNED_LEAST and min(len(f["lons"]), len(f["lats"])) > 1 and (out is None or f["score"] > out["score"]):
+            out = f | {"at": f["at"].turned(-deg), "obs": np.array([[o[0], o[1], o[2], float(o[3])] for o in use]), "scale": s,
+                       "own": known.get(s, False)}
+    return out
 
 
 def shows_scale(f: dict) -> bool:
@@ -427,7 +563,7 @@ def on_lines(page: pymupdf.Page, f: dict) -> tuple[Placement, int]:
     leaves the labels where they were."""
     at, lons, lats = f["at"], f["lons"], f["lats"]
     obs = f["obs"][f["use"]]
-    if len(lons) < 2 or len(lats) < 2:
+    if len(lons) < 2 or len(lats) < 2 or abs(at.turn_deg) > TURN_MOST:
         return at, 0
     w, e, s, n = lons[0], lons[-1], lats[0], lats[-1]
     edges = []
@@ -476,15 +612,20 @@ def as_face(f: dict, page: pymupdf.Page, bounds: dict) -> dict:
         if len(f["lats"]) > 1:
             south, north = f["lats"][0], f["lats"][-1]
     corners = {"tl": [west, north], "tr": [east, north], "br": [east, south], "bl": [west, south]}
+    page_corners = {c: at.page(*ll) for c, ll in corners.items()}
+    turned = abs(at.turn_deg) > TURN_MOST + 1
+    if turned:      # by the page's corners: what lies between is worked out along the page's sides (`PageToLonLat`)
+        page_corners = {"tl": (r.x0, r.y0), "tr": (r.x1, r.y0), "br": (r.x1, r.y1), "bl": (r.x0, r.y1)}
+        corners = {c: [float(v) for v in at.lonlat(*q)] for c, q in page_corners.items()}
     labels = [{"pt": [round(float(o[0]), 1), round(float(o[1]), 1)], "lat" if o[3] else "lon": round(float(o[2]), 5),
                "used": bool(u), "off_pt": round(float(d), 1)}
               for o, u, d in zip(f["obs"], f["use"], at.off_pt(f["obs"]))]
     used = at.off_pt(f["obs"])[f["use"]]
     return {"method": "graticule_fit",
             "source": f"{f['n']} latitude and longitude labels" + (f", {lines} of their lines" if lines else ""),
-            "corners_pt": {c: [round(float(v), 2) for v in at.page(*ll)] for c, ll in corners.items()},
+            "corners_pt": {c: [round(float(v), 2) for v in q] for c, q in page_corners.items()},
             "corners_lonlat": {c: [round(v, 6) for v in ll] for c, ll in corners.items()},
             "graticule_fit": {"k": round(at.k, 4), "turn_deg": round(at.turn_deg, 3), "holds": bool(f["outside"] <= 0.3),
                               "reach": 0.3, "rms_pt": round(float(np.sqrt((used ** 2).mean())), 2),
                               "max_pt": round(float(used.max()), 2), "lines": lines, "labels": labels}
-            | ({} if f["own"] else {"scale": int(f["scale"])})}
+            | ({} if f["own"] else {"scale": int(f["scale"])})} | ({"size_check": {"max_size_error": 0.0}} if turned else {})

@@ -256,6 +256,8 @@ def turned_sheet(z: np.ndarray, east_m: float, south_m: float, lines: list[Line]
 
 
 SHIFT_MM = 12.0             # the most a sheet is moved by its sections together (`shared_shift`), on the map each way,
+SHIFT_FAR_MM = 25.0         # ... or this much, where SHIFT_FAR_LEAST of its letters are nearer by it and none is further
+SHIFT_FAR_LEAST = 3
 SHIFT_STEP_MM = 0.75
 SHIFT_LEAST_MM = 1.0        # ... and the least worth it
 SHIFT_TELLS = 0.25          # a surface with more of its variance than this unexplained wherever it is moved says nothing
@@ -290,8 +292,17 @@ def shared_shift(lines: list[tuple], map_mm: float, known: list[tuple] = ()) -> 
     `lines`: (key, points in meters east and south, feet at them, a function
     of points giving the ground's height). `known`: shifts there is another
     reason for (east, south), as from one datum to another, which can be
-    further than SHIFT_MM; one that serves as well is taken before a free one."""
-    steps = np.arange(-SHIFT_MM, SHIFT_MM + 1e-6, SHIFT_STEP_MM) * map_mm
+    further than SHIFT_MM; one that serves as well is taken before a free one.
+
+    Where none within SHIFT_MM serves, one up to SHIFT_FAR_MM: the error of an old
+    survey is in meters and not in mm of paper (the Nevada City folio of 1896, at
+    1:14,400, lies 250 m off), and a frame can be put a township line off (OF-66-21)."""
+    return _shift_within(lines, map_mm, known, SHIFT_MM, 2) or _shift_within(lines, map_mm, (), SHIFT_FAR_MM, SHIFT_FAR_LEAST)
+
+
+def _shift_within(lines: list[tuple], map_mm: float, known, most_mm: float, least: int) -> dict | None:
+    """`shared_shift` within `most_mm`; `least`: how many different letters must be nearer by it, and beyond two none further."""
+    steps = np.arange(-most_mm, most_mm + 1e-6, SHIFT_STEP_MM) * map_mm
     free = np.array([(e, v) for v in steps for e in steps])
     here = len(free) // 2
     moves = np.vstack([free] + [np.array(known, float).reshape(-1, 2)])
@@ -323,7 +334,9 @@ def shared_shift(lines: list[tuple], map_mm: float, known: list[tuple] = ()) -> 
     ok, agree, against = agreed(misfit[:, here] / misfit[np.arange(len(keys)), others], SHIFT_NEARER)
     best = int(np.argmin(together[:n]))
     out = None
-    if ok and max(abs(free[best])) < SHIFT_MM * map_mm - 1e-6 and math.hypot(*free[best]) >= SHIFT_LEAST_MM * map_mm:
+    if least > 2:
+        ok = ok and len(set(agree)) >= least and not against
+    if ok and max(abs(free[best])) < most_mm * map_mm - 1e-6 and math.hypot(*free[best]) >= SHIFT_LEAST_MM * map_mm:
         out = {"east_m": float(free[best][0]), "south_m": float(free[best][1]), "agree": agree, "against": against, "known": None}
     for i in range(len(known)):
         ok, agree, against = agreed(misfit[:, here] / misfit[:, n + i], 2 * SHIFT_NEARER)

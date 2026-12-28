@@ -748,8 +748,8 @@ by a vision model` is a straight line found by its ink, or by where the
 ground fits the section's surface with a line drawn along it; the first
 kept only with the section's letter at an end, the second only with it at
 both, and either only where the ground confirms it.
-`line between ends read by an AI assistant` (since 2026-12-26) is the straight line between the two
-ends of the printed line, read off the plate by eye by an AI assistant working on the
+`line between ends read by an AI assistant` (since 2026-12-26) is the line between the two
+ends of the printed line, straight or through the bends read with them (since 2026-12-28), read off the plate by eye by an AI assistant working on the
 project, for a section on which every other method had failed. It is kept as any other line is, by
 the ground's word, and followed on the map after (`+printed line followed by a vision model`).
 Where the drawing is not as long as such a line at the map's scale, its scale is taken from the line's length,
@@ -793,7 +793,9 @@ A map placed by its neatline or its labels can still lie off by a few
 millimeters: a face read a line too far out, a datum the sheet doesn't state.
 Then every section on it is off the ground by the same way and distance. Where
 the lines of a plate all agree that the ground's surface is theirs with the
-plate moved by one shift, of 12 mm of map at most, it is moved so. Each
+plate moved by one shift, of 12 mm of map at most, it is moved so; of up to 25 mm
+(since 2026-12-28) where three sections of different letters agree and none is further off.
+The sheets of one folio, drawn on one base, may be judged together. Each
 section is judged by a shift found from the others alone: two at least must
 be clearly nearer the ground with it (their error a fifth less or more) and none further, or three,
 if those nearer are four times as many as those further, or together four times as long. A shift that is that from NAD27
@@ -828,7 +830,8 @@ Management publishes where these lie (National PLSS CadNSDI, NAD83). The page
 is first laid where most of the section numbers a vision model read fall in
 sections of their numbers, the townships' labels in their townships, and the
 map in the catalog's bounds; where it prints no section numbers, where its
-labels stand at the middles of their townships. It is then fitted to the
+labels stand at the middles of their townships, or, where they are printed in pairs on either side of
+a township line (`T. 28 S.` over `T. 29 S.`), where five pairs or more stand on those lines (since 2026-12-28). It is then fitted to the
 section lines found on its ink. A place is taken only where it stands clear of the next
 best, and enough miles of line lie on ink both ways. The record's `map_face.land_fit` says how many of each agree.
 

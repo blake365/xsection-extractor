@@ -386,8 +386,9 @@ numbers. Look at the plot.
   `sources/set_aside_sections.json` (sections that can't be placed or are none, each
   with why: `check` doesn't look for their lines and keeps no record of them; Blake,
   2026-12-26; take one off the list to have it checked again; `setaside.py`),
-  `sources/line_ends.json` (432 printed line ends on 195 maps, read by eye off the plates
-  on 2026-12-22 for sections that failed or had no line: `check` uses them; `lineends.py`),
+  `sources/line_ends.json` (528 printed lines, read by eye off the plates on 2026-12-22 and 12-28
+  for sections that failed or had no line; `course_pt` has every bend, where it bends, and `letters` the letters at its two ends,
+  where they differ: `check` uses them; `lineends.py`),
   `sources/sorted_since.json` (200 fails and sections with no line that the two lists of
   2026-12-22 lack, each with its cause; 2026-12-26),
   `sources/sorted_california.json` (California's 70 fails and 117 with no line, each with its cause, the letters at its
@@ -431,7 +432,8 @@ numbers. Look at the plot.
    read the other is asked for close up, and a line of the section's length
    from that one letter is kept only where the ground confirms it
    (`one_letter`). Where both letters stand on the map of the drawing's own
-   sheet, no other plate's map is searched, placed or not. Where the sections
+   sheet, no other plate's map is searched, placed or not. Two different letters level
+   with each other over a drawing's two ends name it, E to L (`vtrace._over_ends`). Where the sections
    of a sheet all have their letters at one share of their drawings' widths,
    that share is their scale (`_letter_scales`). A line followed through bends
    the drawing doesn't mark is tried straight too, and the ground picks. Where
@@ -482,7 +484,7 @@ numbers. Look at the plot.
    at better than the bar does, and the record takes it from there.
    When none of this has placed it, a section is tried on the line
    between its printed ends where those were read by eye (`sources/line_ends.json`,
-   `lineends.py`, `by_eye` in `check._placements`; method `by_eye`): every reading
+   `lineends.py`, `by_eye` in `check._placements`; method `by_eye`), through its bends where they are on file (`course_pt`): every reading
    of the letter is tried on it, and it is kept where the ground takes it. One
    whose printed line bends is not held at review on a straight one
    (`check.STRAIGHT_FOR_BENT`). A release calls it a line read by an AI assistant.
@@ -496,7 +498,8 @@ numbers. Look at the plot.
    them instead; so is one with no face (a map of an irregular area): at the
    map's scale or at another the plate prints or a standard one (a
    publication's plates are not all at its scale), and with a fit of its own
-   for each section's line on a plate of two maps (method `graticule_fit`). A plate
+   for each section's line on a plate of two maps (method `graticule_fit`); a map printed at an angle is laid turned (`coords._turned_fit`), and labels
+   of minutes alone count where one degree fits them. A plate
    with no face after that, or one that nothing printed bears out, is laid by the
    townships and sections it prints on BLM's survey grid (`landgrid.py`, kept in
    `cache/plss/`; a vision model reads the section numbers; method `land_grid`,
@@ -513,8 +516,8 @@ numbers. Look at the plot.
    `+map_by_dem`): three that agree, or two clear of any other place, or one
    alone, which is then held at review (SPEC.md §10.1.1); and three that
    agree place one printed at an angle (`ground.turned_sheet`).
-   A plate that did have a place is moved by up to 12 mm where the ground
-   says so for its sections, each judged by the others' shift
+   A plate that did have a place is moved by up to 12 mm (25 where three sections of different letters agree and none is against it) where the ground
+   says so for its sections, a folio's sheets together (`check._folio_together`), each judged by the others' shift
    (`check._moved_sheet`, `ground.shared_shift`; lines `+map_moved_by_dem`).
 5. `check.py` + `dem.py`: 3DEP's elevations along the trace vs the section's
    top surface. They are read from USGS's 1/3 arc-second files, a degree square

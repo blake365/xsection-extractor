@@ -1946,3 +1946,11 @@
 - **A new reading must not take the old one's place in a list of readings.** Two of nearly one width had one key, and the step that knew the line then tried only the new one: three reviews fell.
 - **A slant limit guards against two different scales, not against a leaning sheet.** With each scale read at its own end of one drawing 6% can be believed (OF-64-108 E, 2.7%, had failed at 2.5%).
 - **`cat > file` in a script waits for input for good.** Look for it when a command that should take a minute doesn't end.
+
+## Turned maps and bent lines (2026-12-28)
+
+- **A bilinear fit from an upright box fails on a map printed at an angle.** OF-88-691 and PP 116 are printed at 45 degrees. Corners of a box around such a map are not its corners, and its sections came out 15 to 25% too long. Use the page's own corners, laid by the fit.
+- **Labels that agree at a guessed scale prove little.** Labels of minutes alone can be of any degree; at a scale nobody printed they laid PP 116 wrong. They count only where the scale is known and one degree fits.
+- **One label can decide a near tie the wrong way.** WSP 1497's map broke on a new reading of one longitude, and the minutes along its edges settled it. Try a change to the reading of labels on maps that lie right before.
+- **Sort by cause, then fix by cause.** California's 187 took a day to look at; the four fixes that came out of it mended 84 sections in one more. The bends had to be read by eye: most run from well to well, with nothing in the drawing to say so.
+- **A sheet's sections vote on where it lies, and a folio's sheets can vote together.** Nevada City's ten strips are on three sheets, few enough on each that one misread height spoils the vote.

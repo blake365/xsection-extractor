@@ -1328,7 +1328,8 @@ def _by_coordinates(pl: Plate, face: dict | None, line: list, bounds: dict, scal
     mid = list(LineString(line).interpolate(0.5, normalized=True).coords[0]) if hold else None
     printed = printed_scales(pl)
     obs = coords.readings(pl.words, bounds)
-    fit = coords.fit(obs, bounds, scale, printed, pl.scale, mid)
+    size = (pl.page.rect.width, pl.page.rect.height)
+    fit = coords.fit(obs, bounds, scale, printed, pl.scale, mid, size)
     lon, lat = coords.support(face, obs, bounds, scale) if face else (0.0, 0.0)
     doubted = not face or min(lon, lat) < 1 or (fit and coords.outweighs(face, fit, obs, bounds, line, scale))
     seen: list = []
@@ -1338,7 +1339,7 @@ def _by_coordinates(pl: Plate, face: dict | None, line: list, bounds: dict, scal
         seen = [(w[0] * f, w[1] * f, w[2] * f, w[3] * f, w[4]) for w in graticule_words(pl.orig_page or pl.page)]
         if seen:
             obs = coords.readings(pl.words, bounds, seen)
-            fit = coords.fit(obs, bounds, scale, printed, pl.scale, mid)
+            fit = coords.fit(obs, bounds, scale, printed, pl.scale, mid, size, coords.minutes(seen))
             lon, lat = coords.support(face, obs, bounds, scale) if face else (0.0, 0.0)
     if not fit and lon + lat < 1:
         # The catalog's bounds can be another map's: map 20751's are two
@@ -1362,6 +1363,8 @@ def _by_coordinates(pl: Plate, face: dict | None, line: list, bounds: dict, scal
             f"({face['method']}), which {agree}; georeferenced from {what}")
     else:
         log(f"  {pl.name}: georeferenced from {what}")
+    if "size_check" in put:         # (a map printed at an angle)
+        return put
     ll = put["corners_lonlat"]
     box = {"west": ll["tl"][0], "east": ll["tr"][0], "north": ll["tl"][1], "south": ll["bl"][1]}
     return _with_size_check(put, box, int(fit["scale"]))
@@ -1395,8 +1398,8 @@ def _by_land_grid(c: httpx.Client, pl: Plate, face: dict | None, line: list, bou
         log(f"  {pl.name}: BLM's land grid could not be had ({type(e).__name__}); not placed by it")
         return face
     known = [float(scale)] + [float(v) for v in printed_scales(pl) if 4_800 <= v <= 500_000 and v != scale]
-    got = None
-    for scales in (known, [float(v) for v in LAND_SCALES if v not in known]):
+    got = landgrid.by_pairs(grid, pl.words, seen, known, tuple(_middle(line)))
+    for scales in (known, [float(v) for v in LAND_SCALES if v not in known]) if not got else ():
         got = landgrid.fit(pl.page, pl.words, grid, scales, seen, bounds)
         if got and landgrid.trusted(got):
             break
@@ -2355,7 +2358,7 @@ def _course(c: httpx.Client, page: pymupdf.Page, got: dict, ends: list, replies:
 
 
 def _moved_sheet(c: httpx.Client, name: str, reads: list[tuple], face: dict, bounds: dict, epsg: int, datum_note: str,
-                 log) -> dict | None:
+                 log, hit: dict | None = None) -> dict | None:
     """A sheet's face moved to where the sections on it agree it lies
     (`ground.shared_shift`), its corners on NAD83; None where they don't, or
     it lies there. `reads`: (letter, {"lon", "lat" on NAD83, "feet" along them,
@@ -2365,8 +2368,10 @@ def _moved_sheet(c: httpx.Client, name: str, reads: list[tuple], face: dict, bou
     NAD83 is a shift there is a reason for, and further than others at large
     scales: I-2662 and I-2608 (1:2,000, Grand Canyon) lay 70 m off by it,
     SIM-3528 (2024) 96 m, and of 159 plates of 1950 to 1995 whose ground tells,
-    3 fit better so and 63 worse (2026-12-25)."""
-    if len(reads) < 2:
+    3 fit better so and 63 worse (2026-12-25).
+
+    `hit`: the shift, where it is known (a folio's from all its sheets, `_folio_together`)."""
+    if len(reads) < 2 and not hit:
         return None
     lon0, lat0 = (float(np.mean([g[v].mean() for _, g in reads])) for v in ("lon", "lat"))
     k = dem.M_PER_DEG * math.cos(math.radians(lat0))
@@ -2375,9 +2380,9 @@ def _moved_sheet(c: httpx.Client, name: str, reads: list[tuple], face: dict, bou
     if epsg == 4267 and datum_note.startswith("not stated"):
         on83 = to_nad83(np.array([lon0]), np.array([lat0]), 4267)
         known.append(((lon0 - float(on83[0][0])) * k, (float(on83[1][0]) - lat0) * dem.M_PER_DEG))
-    reach = max([ground.SHIFT_MM * map_mm] + [max(abs(v) for v in q) for q in known]) + 60.0
+    reach = max([ground.SHIFT_FAR_MM * map_mm] + [max(abs(v) for v in q) for q in known]) + 60.0
     lines = []
-    for letter, g in reads:
+    for letter, g in reads if not hit else ():
         pick = np.flatnonzero(np.isfinite(g["feet"]))
         pick = pick[::max(1, len(pick) // 130)]
         lon, lat = np.asarray(g["lon"])[pick], np.asarray(g["lat"])[pick]
@@ -2398,7 +2403,7 @@ def _moved_sheet(c: httpx.Client, name: str, reads: list[tuple], face: dict, bou
         def at(q, z=z, dx=dx, dy=dy, east=east, south=south):
             return ndimage.map_coordinates(z, [(q[:, 1] - south) / dy - 0.5, (q[:, 0] - east) / dx - 0.5], order=1, mode="nearest")
         lines.append((letter, np.c_[(lon - lon0) * k, (lat0 - lat) * dem.M_PER_DEG], np.asarray(g["feet"], float)[pick], at))
-    hit = ground.shared_shift(lines, map_mm, known)
+    hit = hit or ground.shared_shift(lines, map_mm, known)
     if not hit:
         return None
     ll = face.get("corners_lonlat") or {"tl": (bounds["west"], bounds["north"]), "tr": (bounds["east"], bounds["north"]),
@@ -2417,7 +2422,7 @@ def _moved_sheet(c: httpx.Client, name: str, reads: list[tuple], face: dict, bou
         + (", which is what NAD27 was taken to be from NAD83" if datum else ""))
     return face | {"corners_lonlat": corners, "moved_by_sections": {
         "east_m": round(east, 1), "north_m": round(north, 1), "map_mm": round(off / map_mm, 1), "sections": sorted(hit["agree"]),
-        "against": sorted(hit["against"]), "of": len(lines), "as_datum": "NAD83" if datum else None, "note": note}}
+        "against": sorted(hit["against"]), "of": hit.get("of") or len(lines), "as_datum": "NAD83" if datum else None, "note": note}}
 
 
 GROUND_LINE_NSE = 0.85      # a place on a map a section's surface fits this well is looked at for its line ...
@@ -2483,6 +2488,8 @@ def _line_by_the_ground(c: httpx.Client, tpl: Plate, face: dict, epsg: int, boun
 
 def _between_letters(tmethod: str, ev: dict | None) -> bool:
     """Whether a line runs between both the section's letters, as far apart as the section is long."""
+    if tmethod.startswith("by_eye"):        # read off the plate from the one to the other (lineends.py)
+        return not (ev or {}).get("bends")
     if tmethod.split("+")[0] not in ("vision_labels", "vision_letters", "vision_close_letter", "bent_letters"):
         return False
     r = ev.get("length_vs_section") if isinstance(ev, dict) else None
@@ -2623,12 +2630,14 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
 
 
 def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int, log,
-                  fixes: list | None = None, ruled: tuple | None = None):
+                  fixes: list | None = None, ruled: tuple | None = None, pool: list | None = None, shift: dict | None = None):
     """A folio structure-section sheet: every strip is a section with its own
     line. Each as it is placed, for `_named_strip`.
 
     `ruled`: the sheet's sections and frame where they are ruled drawings in
-    the map's frame and not strips on a map (`folio.find_ruled_sections`)."""
+    the map's frame and not strips on a map (`folio.find_ruled_sections`).
+    `pool`: where its strips as they lie are put, if they don't say themselves
+    that it lies off; `shift`: that it does, by all the folio's sheets (`_folio_together`)."""
     if ruled:
         strips, corners = ruled
         face = _with_size_check({"method": "ruled_frame", "source": "the section sheet's own neatline",
@@ -2741,7 +2750,9 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
     order = [g for g in sorted(best) if not no_strip(best[g][0], best[g][9], best[g][8]["corr_at_best_offset"])]
     own_lines = [g for g in order if best[g][3] is not None]        # (not one whose line a reviewer drew)
     moved = _moved_sheet(c, pl.name, [(f"S{sorted(best).index(g) + 1}", {
-        "lon": best[g][1], "lat": best[g][2], "feet": best[g][7], "scale": m["scale"]}) for g in own_lines], face, bounds, 4267, "folio", log)
+        "lon": best[g][1], "lat": best[g][2], "feet": best[g][7], "scale": m["scale"]}) for g in own_lines], face, bounds, 4267, "folio", log, shift)
+    if not moved and pool is not None:
+        pool += [(pl, f"S{sorted(best).index(g) + 1}", {"lon": best[g][1], "lat": best[g][2], "feet": best[g][7], "scale": m["scale"]}) for g in own_lines]
     if moved:
         by = moved["moved_by_sections"]
         for g in own_lines:
@@ -2767,6 +2778,20 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
                "ends_lonlat": [[round(float(a), 6), round(float(b), 6)] for a, b in zip(lon[[0, -1]], lat[[0, -1]])],
                "length_m": length_m, "dist_m": dist_m, "dem_ft": dem_ft, "sec_ft": sec_ft, "metrics": metrics, "status": status,
                "ground": ground_of(c, lon, lat)}
+
+
+def _folio_together(c: httpx.Client, pool: list[tuple], bounds: dict, log) -> dict | None:
+    """The shift the strips of a folio's sheets agree on together, where no sheet's own said it
+    (`ground.shared_shift`), or None: maps of one survey, on one base. The Nevada City folio's three
+    sheets, two to five strips each, lie 240 m off: five of the seven strips that tell say so and none against."""
+    if len({id(pl) for pl, *_ in pool}) < 2:
+        return None
+    face = {"corners_lonlat": {"tl": (bounds["west"], bounds["north"])}}
+    got = _moved_sheet(c, "the folio's sheets together", [(f"{pl.name.split('_')[0]} {k}", g) for pl, k, g in pool], face, bounds, 4267, "folio", log)
+    if not got:
+        return None
+    by = got["moved_by_sections"]
+    return {"east_m": by["east_m"], "south_m": -by["north_m"], "agree": by["sections"], "against": by["against"], "known": None, "of": by["of"]}
 
 
 def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap: float, p: dict, legend: list[dict],
@@ -4166,6 +4191,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 marks = margin_letters(mp.page, map_face["corners_pt"])
                 if any(marks.values()):
                     break
+        strips: dict[int, tuple] = {}
         for pl in folio_sheets:
             if ruled[id(pl)] and not datums:
                 log(f"{pl.name}: {len(ruled[id(pl)][0])} ruled section(s), but no base height read; not checked")
@@ -4176,7 +4202,16 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                         f"don't number them; not checked")
                     continue
                 set_ruled_datum(ruled[id(pl)][0], max(set(datums), key=datums.count), m["scale"])
-            for strip in _folio_strips(c, ngmdb_id, m, pl, bounds, n_samples, log, fixes, ruled[id(pl)]):
+            pool: list[tuple] = []
+            strips[id(pl)] = (list(_folio_strips(c, ngmdb_id, m, pl, bounds, n_samples, log, fixes, ruled[id(pl)], None if ruled[id(pl)] else pool)), pool)
+        shift = _folio_together(c, [q for _, pool in strips.values() for q in pool], bounds, log)
+        for pl in folio_sheets:
+            if id(pl) not in strips:
+                continue
+            got, pool = strips[id(pl)]
+            if shift and pool:
+                got = _folio_strips(c, ngmdb_id, m, pl, bounds, n_samples, log, fixes, ruled[id(pl)], None, shift)
+            for strip in got:
                 # (strips are numbered as they are found: only one that still fails is the one looked at)
                 if strip["status"] == "qa_fail" and (why := setaside.of_map(ngmdb_id).get((pl.sha[:16], strip["label"]))):
                     log(f"  {strip['label']}: set aside ({why}; sources/set_aside_sections.json)")
@@ -4488,15 +4523,18 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
 
     def by_eye_on(seen: bool) -> bool:
         for (sha, letter), e in lineends.of_map(ngmdb_id).items():
-            key = next((k for k in unplaced_ones if k[0].startswith(sha) and k[1] == letter), None)
+            named = e["letters"] or [letter, None]      # (the letters its drawing has, where it was read under another's)
+            key = next((k for k in unplaced_ones if k[0].startswith(sha) and k[1] in (letter, named[0])), None)
+            if key and named[0] != key[1] and kept_readings.get((key[0], named[0]), (0, ""))[1] in ("qa_pass", "qa_review"):
+                continue
             tpl = next((o for o in plates if not o.rotation and lineends.stem(o.name) == lineends.stem(e["plate"]) and o.name.endswith(" p1")), None)
             if not key or not tpl:
                 continue
             open_now = [(pl, s) for pl, s in readings.get(key, {}).values() if s.get("axis") and bool(s.get("seen_again")) == seen and not review.corrections(
-                review.find(fixes, ngmdb_id, pl.sha, pl.number, review.place(s), letter, pl.member)).get("line_lonlat")]
+                review.find(fixes, ngmdb_id, pl.sha, pl.number, review.place(s), key[1], pl.member)).get("line_lonlat")]
             if not open_now:
                 continue
-            pts = [[x / tpl.scale, y / tpl.scale] for x, y in e["ends_pt"]]
+            pts = [[x / tpl.scale, y / tpl.scale] for x, y in e["course_pt"] or e["ends_pt"]]
             t = tried.setdefault(id(tpl), {"plate": tpl, "face": None, "lines": {}, "good": {}})
             face = t["face"]
             if not face or (face.get("method") == "graticule_fit" and not _holds_line(face, _middle(pts))):
@@ -4504,15 +4542,20 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 face = _by_land_grid(c, tpl, face, pts, bounds, m["scale"], log) or \
                     _by_topo(c, tpl, [_middle(pts)], bounds, m["year"], m["scale"], log)
             if not face:
-                log(f"  {letter}: the ends of its line were read by eye on {tpl.name}, which nothing places")
+                log(f"  {key[1]}: the ends of its line were read by eye on {tpl.name}, which nothing places")
                 continue
-            log(f"  {letter}: the line between its ends as read by eye on {tpl.name} is tried")
+            log(f"  {key[1]}: the line {'as followed' if e['course_pt'] else 'between its ends as read'} by eye on {tpl.name} is tried"
+                + (f"; its drawing is {named[0]} to {named[1]}" if e["letters"] else ""))
+            if named[0] != key[1]:
+                mislettered[(key[0], named[0])] = key[1]
             # what was tried on the line it had is to be tried on this one
             for done in (followed_on, lengthened_on, laid_by_topo):
                 done -= {k for k in done if k[:2] == key}
             for pl, s in open_now:
                 again = {k: v for k, v in s.items() if k not in _WORKING_KEYS}
-                again["_given"] = (tpl, pts, "by_eye", {"ends_read": "eye", "bends": e["bends"]}, face)
+                again["_given"] = (tpl, pts, "by_eye", {"ends_read": "eye", "bends": bool(e["bends"]) and not e["course_pt"]}, face)
+                if e["letters"]:
+                    again["label"], again["line_to"] = named
                 queue.append((pl, again, frozenset()))
         return bool(queue)
 

@@ -11,7 +11,10 @@ release calls it "line between ends read by an AI assistant".
 
 An entry: `ngmdb_id`, `label`, `sheet` (first 16 of the hash of the sheet the drawing is on), `plate`
 (the line's), `ends_pt` (points of the PDF page as displayed), `bends`, `read` (`eye`,
-or `letters`: the record's own letters, found right). Drawings read under another's letter are left out."""
+or `letters`: the record's own letters, found right). Drawings read under another's letter are left out,
+unless `letters` says which they have at their two ends, first the one their line begins at (`["E", "L"]`: E to L).
+`course_pt`: the line from end to end with every bend, where it was followed on the plate (`course.py`) and looked at
+(2026-12-28); it is then the line itself, and not the straight one between its ends."""
 
 import json
 from functools import lru_cache
@@ -28,10 +31,11 @@ def stem(plate: str) -> str:
 def _all() -> dict[int, dict[tuple[str, str], dict]]:
     out: dict[int, dict] = {}
     for e in json.loads(LIST.read_text()) if LIST.exists() else ():
-        out.setdefault(e["ngmdb_id"], {})[e["sheet"], e["label"]] = {k: e[k] for k in ("plate", "ends_pt", "bends")}
+        out.setdefault(e["ngmdb_id"], {})[e["sheet"], e["label"]] = {k: e.get(k) for k in ("plate", "ends_pt", "bends", "course_pt", "letters")}
     return out
 
 
 def of_map(ngmdb_id: int) -> dict[tuple[str, str], dict]:
-    """A map's known lines: (the first 16 of their section's sheet's hash, letter) -> {"plate", "ends_pt", "bends"}."""
+    """A map's known lines: (the first 16 of their section's sheet's hash, letter) ->
+    {"plate", "ends_pt", "bends", "course_pt", "letters"}."""
     return _all().get(ngmdb_id, {})

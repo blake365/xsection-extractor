@@ -352,3 +352,18 @@ The second half of the same request. All 187 were looked at on their plates (`so
 - **What stands out**: sections named by two different letters (36 of the 187), and lines that bend (77 of the 117). Of the 55 missed, 19 are missed for the first and 17 for the second.
 - **Checked**: every printed end given was looked at again close up. On 11 of the 15 fails whose line is wrong and whose own map is placed, the ground fits a straight line between the new ends at r 0.85 or more, where 13 were under that before.
 - Nothing in the pipeline changed, and the ends are not used by it yet.
+
+### 2026-12-28 (evening): California's four fixes
+
+Blake: "We can do the fixes first", then "Run it all the way through". **1,720 pass, 811 review, 271 fail, 269 no line** (1,661, 769, 309, 331 before): 3,071 sections on 852 maps.
+California's own: 270, 149, 49, 54 (216, 118, 70, 117 before).
+
+- **Printed lines with their bends** (`sources/line_ends.json`, 528 in all, 96 of them new; `course_pt`): the whole bent line was read by eye and looked at on its map, and `check` tries it as it is. 210 passes and reviews now stand on lines read by eye.
+- **Sections named by any two letters** (`vtrace._over_ends`): the two level with each other right over a drawing's ends.
+- **Drawings at their own scale**: a line read by eye counts as one between its letters, and gives the scale.
+- **Maps in the wrong place**: maps printed at an angle (`coords._turned_fit`; OF-88-691, and PP 116's plates 1 and 3); labels of minutes alone; the township labels in pairs astride their lines (`landgrid.by_pairs`; OF-66-21); a shift of up to 25 mm where three sections agree (`ground.shared_shift`),
+  a folio's sheets together (Nevada City).
+- **Checked in a copy on 108 maps**: those with new lines, those the changed steps touch, and 35 at random, on none of which a status changed. 105 were merged; three keep their earlier records, since a pass on each would have become a review (4405, 4507, 20893; `OPEN_ISSUES.md`, 8). `tools/rejudge.py` lists nothing.
+- **Down**: PP 116 C, review to no line: it had stood on a chance straight line.
+- One recheck was cut off by a time limit of mine twice, and run again.
+- Next in the agreed order: Colorado, when Blake says so.

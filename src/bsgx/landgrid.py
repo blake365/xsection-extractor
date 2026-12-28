@@ -332,7 +332,7 @@ def _dark(page) -> np.ndarray:
     """How much darker each pixel is than what is about it, in any color: land lines are often red or brown."""
     import cv2
 
-    from .raster import render
+    from bsgx.raster import render
     img = render(page, DPI).min(axis=2)
     back = cv2.medianBlur(img, 15).astype(np.float32)
     return np.clip(back - img, 0, 80)
@@ -463,6 +463,110 @@ def _best_mile(page, grid: Grid, edges: np.ndarray, labels: list, M: np.ndarray,
     return M, info | {"share": round(info["lines"] / info["of"], 2)}
 
 
+PAIRS_LEAST = 5             # township lines named by the two labels astride them that agree, two or more each way
+PAIRS_RMS_MM = 1.5          # ... within this of where BLM has them, on the map,
+PAIRS_OFF_MM = 3.0          # ... and none further than this
+PAIRS_SCALE = 0.04          # ... at a scale this near one the plate can be at
+
+
+def _pairs(labels: list) -> list[tuple]:
+    """The township lines a map names by a label on either side of them, `R. 22 E. | R. 23 E.` over a line
+    or `T. 28 S.` above and `T. 29 S.` under it: (x, y, "T" or "R", the lower number, direction).
+    Such a pair says where the line is, and a label by itself only which township it is in."""
+    out = []
+    for i, a in enumerate(labels):
+        for b in labels[i + 1:]:
+            if a[2] != b[2] or a[4] != b[4] or a[4] is None or abs(a[3] - b[3]) != 1:
+                continue
+            dx, dy = abs(a[0] - b[0]), abs(a[1] - b[1])
+            if (dx < 80 and dy < 8) if a[2] == "R" else (dy < 32 and dx < 40):
+                out.append(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2], min(a[3], b[3]), a[4]))
+    return out
+
+
+def by_pairs(grid: Grid, words: list, seen: list | tuple, scales: list[float], hold: tuple | None = None) -> dict | None:
+    """The place the pairs of labels astride township lines give a page (`_pairs`), as `fit` gives its own, or
+    None. `hold`: a point that must lie among them, on a plate of two maps. OF-66-21's maps of the Kern
+    River fan print nothing else, and were laid 21 mm off on the edge of their content."""
+    labels = [o for o in readings(words)[1] if o[4]]        # (with those the model read all kept: readings has one to a place)
+    for x, y, what, text in seen:
+        m = _LABEL.match(re.sub(r"[\s,]", "", text.upper())) if what == "town" else None
+        if m and m[3] and (m[3] in "NS") == (m[1] == "T"):
+            labels = [o for o in labels if o[2:4] != (m[1], int(m[2])) or math.hypot(o[0] - x, o[1] - y) > 25]
+            labels.append((x, y, m[1], int(m[2]), m[3]))
+    pairs = _pairs(labels)
+    if len(pairs) < PAIRS_LEAST:
+        return None
+    lines = {}      # each pair's line: the townships' edges it can be, as (middle along it, where it is)
+    for x, y, k, n, d in pairs:
+        axis, no, way = (1, "t", "td") if k == "T" else (0, "r", "rd")
+        # the side of township n that n + 1 lies on
+        side = 1 if d in ("E", "N") else -1
+        lines[k, n, d] = np.array([(t["mid"][1 - axis], t["xy"][:, axis].max() if side > 0 else t["xy"][:, axis].min())
+                                   for t in grid.townships if t[no] == n and t[way] == d]).reshape(-1, 2)
+    pairs = [p for p in pairs if len(lines[p[2:]])]
+
+    def rows(use, M):
+        A, b = [], []
+        for x, y, k, n, d in use:
+            at = lines[k, n, d]
+            v = float(np.median(at[:, 1]))
+            if M is not None:       # the edge of the township nearest along the line
+                g = M @ (x, y, 1.0)
+                v = float(at[np.argmin(np.abs(at[:, 0] - g[1 if k == "R" else 0])), 1])
+            A.append([x, y, 1, 0] if k == "R" else [-y, x, 0, 1])
+            b.append(v)
+        return np.array(A, float), np.array(b)
+
+    def solved(use, M):
+        A, b = rows(use, M)
+        p, q, tx, ty = np.linalg.lstsq(A, b, rcond=None)[0]
+        return np.array([[p, q, tx], [q, -p, ty]])
+
+    def off(M):
+        A, b = rows(pairs, M)
+        return np.abs(A @ (M[0, 0], M[0, 1], M[0, 2], M[1, 2]) - b)
+
+    best = None
+    R, T = [p for p in pairs if p[2] == "R"], [p for p in pairs if p[2] == "T"]
+    for r1 in R:
+        for r2 in R:
+            if r2[2:] == r1[2:]:
+                continue
+            for t1 in T:
+                # to begin with, upright
+                (_, e), (_, w), (_, nn) = [(p, float(np.median(lines[p[2:]][:, 1]))) for p in (r2, r1, t1)]
+                k = (e - w) / (r2[0] - r1[0]) if abs(r2[0] - r1[0]) > 1 else 0.0
+                if k <= 0:
+                    continue
+                M = np.array([[k, 0.0, w - k * r1[0]], [0.0, -k, nn + k * t1[1]]])
+                scale = math.hypot(M[0, 0], M[0, 1]) * 72 / 0.0254
+                near = min(scales, key=lambda s: abs(scale / s - 1))
+                if abs(scale / near - 1) > 2 * PAIRS_SCALE or abs(math.degrees(math.atan2(M[0, 1], M[0, 0]))) > 6:
+                    continue
+                mm = near / 1000.0
+                for _ in range(3):
+                    use = [p for p, o in zip(pairs, off(M)) if o <= PAIRS_OFF_MM * mm * (1.5 if _ == 0 else 1)]
+                    if min(len({p[3] for p in use if p[2] == k}) for k in "RT") < 2 or len({p[2:] for p in use}) < PAIRS_LEAST:
+                        break
+                    M = solved(use, M)
+                else:
+                    o = np.array([v for p, v in zip(pairs, off(M)) if p in use])
+                    scale = math.hypot(M[0, 0], M[0, 1]) * 72 / 0.0254
+                    rms = float(np.sqrt((o ** 2).mean())) / mm
+                    if rms > PAIRS_RMS_MM or o.max() > PAIRS_OFF_MM * mm or abs(scale / near - 1) > PAIRS_SCALE:
+                        continue
+                    if hold is not None:
+                        q = np.array([p[:2] for p in use])
+                        lo, hi = q.min(axis=0), q.max(axis=0)
+                        if ((np.array(hold) < lo - 0.25 * (hi - lo)) | (np.array(hold) > hi + 0.25 * (hi - lo))).any():
+                            continue
+                    if best is None or (len(use), -rms) > (best["pairs"], -best["rms_mm"]):
+                        best = {"M": M, "scale": near, "pairs": len(use), "rms_mm": round(rms, 2), "numbers": 0, "of_numbers": 0,
+                                "labels": 2 * len(use), "of_labels": len(labels), "lines": 0, "of": 0}
+    return best
+
+
 def _by_labels(f: dict) -> bool:
     """Whether the labels alone say which mile a placing is at: four or more
     each way, their mean known to a sixth of a mile and within a third of the
@@ -474,6 +578,8 @@ def trusted(f: dict) -> bool:
     """Whether a fit is enough to place a plate by. Of 44 plates placed well
     already and tried without their coordinates (2026-12-25), it takes 29, all in the right
     place: half within 0.9 mm of it at the middle of its lines, the furthest 3.0."""
+    if f.get("pairs"):
+        return True             # (`by_pairs` gives only what is enough)
     on_lines = (f["lines"] >= LINES_LEAST or f["lines"] >= LINES_LEAST / 2 and f["lines"] >= f["of"] / 2) and \
         min(f["upright"], f["level"]) >= EACH_WAY and f["rms_mm"] <= LINES_RMS_MM
     by_numbers = f["numbers"] >= max(NUMBERS_LEAST, 0.4 * f["of_numbers"]) and f["clear_by"] >= CLEAR_BY
@@ -554,9 +660,11 @@ def as_face(f: dict, page, grid: Grid, words: list, seen: list) -> dict:
     by_corner = np.linalg.lstsq(np.c_[(1 - u) * (1 - v), u * (1 - v), u * v, (1 - u) * v], lonlat, rcond=None)[0]
     pts = {"tl": (x0, y0), "tr": (x1, y0), "br": (x1, y1), "bl": (x0, y1)}
     read = f"{f['numbers']} section numbers and " if f["numbers"] >= NUMBERS_LEAST else ""
-    return {"method": "land_grid", "source": f"{read}{f['labels']} township and range labels, {f['lines']} miles of section line",
+    said = f"{f['pairs']} pairs of labels astride township lines" if f.get("pairs") else \
+        f"{read}{f['labels']} township and range labels, {f['lines']} miles of section line"
+    return {"method": "land_grid", "source": said,
             "corners_pt": {k: [round(float(a), 2) for a in p] for k, p in pts.items()},
             "corners_lonlat": {k: [round(float(a), 7) for a in ll] for k, ll in zip(pts, by_corner)},
             "size_check": {"max_size_error": 0.0},
             "land_fit": {"grid": SOURCE, "scale": int(f["scale"]), "k": round(float(1 / (np.sqrt(abs(np.linalg.det(f["M"][:, :2]))) / (f["scale"] * 0.0254 / 72))), 4)}
-            | {k: f[k] for k in ("numbers", "of_numbers", "labels", "of_labels", "lines", "of", "rms_mm")}}
+            | {k: f[k] for k in ("numbers", "of_numbers", "labels", "of_labels", "lines", "of", "rms_mm")} | ({"pairs": f["pairs"]} if f.get("pairs") else {})}

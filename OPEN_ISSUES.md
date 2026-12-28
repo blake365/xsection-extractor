@@ -4,17 +4,16 @@ What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went o
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands** (2026-12-28): 3,070 sections on 852 maps, 1,661 pass, 769 in review, 309 fail, 331 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands** (2026-12-28): 3,071 sections on 852 maps, 1,720 pass, 811 in review, 271 fail, 269 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
 Release 0.4.0 holds 1,730 of them.
 
 ## Which to take first
 
 Not agreed with Blake beyond the first line.
 
-1. **Colorado** is the next state in the agreed order: 147 USGS maps with a listed plate to add (`tools/state.py run CO --n 20 --batches 8`; batches of 20 keep the machine busy). California is done (2026-12-27, `states/CA.md`); its 70 fails and 117 with no line are sorted one by one there and in `sources/sorted_california.json` (2026-12-28), with what would mend most; they and its 5 maps with missed sections are not in the counts and lists below.
+1. **Colorado** is the next state in the agreed order: 147 USGS maps with a listed plate to add (`tools/state.py run CO --n 20 --batches 8`; batches of 20 keep the machine busy). California is done (2026-12-27, `states/CA.md`); its 70 fails and 117 with no line were sorted one by one and the four fixes proposed are built (2026-12-28): 49 and 54 are left; they and its 5 maps with missed sections are not in the counts and lists below.
 2. **Most to gain**: the 191 sections in the right place that only their geology holds (3), and the 272 whose geology is right and only their placement holds (2; worked through on 2026-12-26, most need a look one by one).
 3. **Most to find**: maps that can't be placed (6), and maps whose sections were never read (7).
-4. **California's printed lines**: 55 sections with no line and 16 fails have the whole printed line's ends on file. Two thirds of the 55 bend, and need their bends read. Then sections named by two different letters (36), and reports whose sections are drawn at a scale of their own (19).
 
 ## Waiting for a decision (Blake's)
 
@@ -61,6 +60,8 @@ Not agreed with Blake beyond the first line.
    - **The causes on file are older than the drawings' second reading** (`drawing.py`, 2026-12-26): sort again what is left before working on it by them.
    - **Read again and put on a wrong line; their maps keep their earlier records** (2026-12-27): 20949 A (on a chart), 4905 A (on a drawing), 16507 A, 24926 A (to an A in the legend), 45788 E (half its line), 4507 M, 24364 A and 24983 A (chords of lines that bend
      from well to well, on smooth ground drawn 26 to 94 times exaggerated), 20691 T. A pass on a straight line hardly on ink should be held where the drawing is much exaggerated: no rule does it yet.
+   - **Seen on 2026-12-28 and left**: PP 116 C (4130) lost its line: the one before was a chance straight one, and plate 2 may print C to C′. Folio 63 (2469) has two turned maps on one sheet, not placed.
+     A record is one to a letter a sheet, so PP 420-D's U to W (467) can't stand beside another U. Three maps keep their earlier records, for a pass on each would become a review: 4405 (C would pass), 4507 (M goes on a wrong line) and 20893.
    - **PP 349-C (4346)**: eight sections drawn some 30 degrees off level. The second reading follows their ground; nothing turns the drawing.
    - **PP 281 (4257)** has some thirty sections numbered I to XXX, of which five are placed; most of the others now have their numbers and no line.
    - **Wrong scale and exaggeration on record, in the right place**: 24764 A and C (1.95 times their line), 24376 A (1.84), 24803 X (1.51), 15220 A (1.61), 24334 D (1.93), 4507 L (5.75).
