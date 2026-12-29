@@ -132,3 +132,11 @@ Blake: "Go ahead with the push and all three steps".
   0.4.0, and the first check of positions failed for it: wait before checking.
 - 0.4.0's files stay up, on GitHub and in the API's storage. Whether to withdraw them is Blake's to say.
 - Colorado is Blake's to start.
+
+### 2026-12-29 (afternoon, later): the disk cleared
+
+Blake: "we need to do some cleanup since i'm getting very low on storage". 39 GB free before, 192 after.
+
+- **Claude Code had kept a transcript of every question put to the vision model**, the picture in it: 204,686 files, 141 GB, in `~/.claude/projects/`. They were not the cache of replies (`~/bsg-cross/cache/vision/`, untouched). Deleted, and none is saved from now on
+  (`CLAUDE_CODE_SKIP_PROMPT_HISTORY`, set in `src/bsgx/__init__.py`: a line in `vision.py` would have undone the kept placements of 830 maps).
+- Two maps checked after it from the cache alone.
