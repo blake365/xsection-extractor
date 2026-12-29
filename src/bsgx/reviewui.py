@@ -489,7 +489,7 @@ def to_drawing(rec: dict):
 
         w, h = _strip_shape(s, STRIP_DPI)
         mirror, sea = _strip_mirrored(s), _sea_row(s, h)
-        px_per_ft = 12.0 / rec["map"]["scale"] * STRIP_DPI
+        px_per_ft = 12.0 / (s.get("height_scale") or rec["map"]["scale"]) * STRIP_DPI
 
         def strip(d, z):
             t = np.asarray(d, dtype=float) / length_m

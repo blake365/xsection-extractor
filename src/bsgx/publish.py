@@ -238,7 +238,7 @@ def _strip_image(page: pymupdf.Page, rec: dict, path: Path) -> dict:
     img = rectify(page, s, IMAGE_DPI)
     Image.fromarray(img).save(path)
     h = img.shape[0]
-    m_per_px_v = rec["map"]["scale"] * 0.0254 / IMAGE_DPI
+    m_per_px_v = (s.get("height_scale") or rec["map"]["scale"]) * 0.0254 / IMAGE_DPI
     sea = _sea_row(s, h)
     return {"href": f"img/{path.name}",
             "extent": {"d0": 0.0, "d1": round(rec["trace"]["length_m"], 1),

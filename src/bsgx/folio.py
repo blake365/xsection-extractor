@@ -798,6 +798,84 @@ def strip_on_sheet(page: pymupdf.Page, s: dict) -> dict | None:
                                       "under_base_pt": round(lv["y"] / k - over - deep, 1)} for lv in got["levels"]]}
 
 
+AGAIN_PAST_IN = 0.5         # of the sheet shown past a strip's ends where its drawing is read again
+AGAIN_UNDER_IN = 0.3        # ... and under its base
+HEIGHTS_DRAWN = (1.0, 2.0)  # a folio's strips are drawn true, but for a few late ones with their heights doubled (Folio 194)
+AGAIN_BASE_PT = 5.0         # a level is set at the ruled line this near where it was read
+
+
+def read_again(page: pymupdf.Page, readings: list[dict], strips: list[dict], scale: int) -> list[dict]:
+    """A strip's drawing read by the vision model (`drawing.ground`) on a
+    straightened picture of it: its land surface, with heights from each level
+    lettered along it, or from the one its sheet's others stand on. A strip drawn
+    in black patterns on white, or in tints as pale as its paper, has no edge
+    that the scan of `_read_strip` stops at. A reading for each level; the check
+    keeps one where the ground says so."""
+    import cv2
+
+    from . import drawing
+
+    if not readings:
+        return []
+    s = max(readings, key=lambda r: r["strip"]["length_in"])
+    p0, p1, b0 = (np.array(v, dtype=float) for v in (s["trace_pt"][0], s["trace_pt"][1], s["base_pt"][0]))
+    if is_mirrored(p0, p1, b0):
+        p0, p1, b0 = p1, p0, np.array(s["base_pt"][1], dtype=float)
+    along, down = (p1 - p0) / np.linalg.norm(p1 - p0), (b0 - p0) / np.linalg.norm(b0 - p0)
+    deep = float(np.linalg.norm(b0 - p0))
+    # (feet, how far under the strip's line) of each level lettered on it; else of its sheet's, at the depth they have
+    levels = [(lv["feet"], deep + lv["under_base_pt"]) for lv in (s.get("on_sheet") or {}).get("levels") or []]
+    if not levels:
+        others = [(lv["feet"], float(np.linalg.norm(np.subtract(o["base_pt"][0], o["trace_pt"][0]))) + lv["under_base_pt"])
+                  for o in strips for lv in (o.get("on_sheet") or {}).get("levels") or []]
+        feet = [f for f, _ in others]
+        levels = [(f, deep) for f in sorted(set(feet)) if feet.count(f) >= 2]
+    levels = [(f, d) for f, d in levels if d > 0.05 * IN]
+    if not levels:
+        return []
+    lettered = bool((s.get("on_sheet") or {}).get("levels"))
+    k, past = SHEET_DPI / 72.0, AGAIN_PAST_IN * IN
+    foot = max([deep] + [d for _, d in levels])
+    w, h = int((np.linalg.norm(p1 - p0) + 2 * past) * k), int((foot + AGAIN_UNDER_IN * IN) * k)
+    x, y = np.meshgrid(np.arange(w) / k - past, np.arange(h) / k)
+    at = p0 + x[..., None] * along + y[..., None] * down
+    img = cv2.remap(render(page, SHEET_DPI), (at[..., 0] * k).astype(np.float32), (at[..., 1] * k).astype(np.float32),
+                    cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(255, 255, 255))
+    with pymupdf.open() as doc:
+        own = doc.new_page(width=w / k, height=h / k)
+        own.insert_image(own.rect, stream=cv2.imencode(".png", cv2.cvtColor(img, cv2.COLOR_RGB2BGR))[1].tobytes())
+        got = drawing.ground(own, [past, 0, w / k - past, foot])
+    if not got:
+        return []
+    pts = np.array(got["points"], dtype=float)
+    x0, x1 = pts[0, 0] - past, pts[-1, 0] - past
+    if x1 - x0 < 1.0 * IN:
+        return []
+    # the ruled line nearest where a level was read, by the darkest row over the drawing's length
+    rows = 255.0 - img[:, int(pts[0, 0] * k):int(pts[-1, 0] * k)].mean(axis=(1, 2))
+    rows = rows - ndimage.uniform_filter1d(rows, int(0.1 * SHEET_DPI))
+    under = int(np.percentile(pts[:, 1], 90) * k) + 3
+    out = []
+    for feet, d in levels:
+        # (with no level of its own the strip was read to the wrong depth as like as not: its base is the darkest row under the land)
+        lo, hi = (int(max(0, (d - AGAIN_BASE_PT) * k)), int((d + AGAIN_BASE_PT) * k) + 1) if lettered else (under, h)
+        ruled = {round((lo + int(np.argmax(rows[lo:hi]))) / k, 1)} if len(rows[lo:hi]) else set()
+        for base, ve in [(b, e) for b in {round(d, 1)} | ruled for e in (HEIGHTS_DRAWN if lettered and feet else (1.0,))]:
+            sea = base + feet * 12.0 / scale * IN * ve
+            a, b = p0 + x0 * along, p0 + x1 * along
+            out.append({k2: v for k2, v in s.items() if k2 not in ("profile_t", "profile_ft")} | {
+                "trace_pt": [a.tolist(), b.tolist()],
+                "base_pt": [(a + base * down).tolist(), (b + base * down).tolist()],
+                "sealevel_pt": [(a + sea * down).tolist(), (b + sea * down).tolist()],
+                "sea_level_from": "datum_label", "datum_ft": feet,
+                "profile_t": ((pts[:, 0] - pts[0, 0]) / (pts[-1, 0] - pts[0, 0])).tolist(),
+                "profile_ft": ((sea - pts[:, 1]) / IN * scale / 12.0 / ve).tolist(),
+                **({"height_scale": scale / ve} if ve != 1 else {}),
+                "strip": s["strip"] | {"length_in": float((x1 - x0) / IN)},
+                "seen_again": {"ink": got["ink"], "sure": got["sure"]}})
+    return out
+
+
 def strip_point(s: dict, t, f) -> tuple:
     """Where on the page a place on a strip is: `t` of the way along its line
     from its first end, `f` of the way down from the line to the bottom of

@@ -417,6 +417,14 @@ def _length_penalty(pts: list, expected_len_pt: float | None) -> float:
     return abs(np.log(max(length, 1.0) / expected_len_pt))
 
 
+DOUBLES_BACK = 2.0      # a line this many times as long as its ends are apart is no section's: it goes round something
+
+
+def _doubles_back(pts: list) -> bool:
+    a = np.asarray(pts, dtype=float)
+    return float(np.hypot(*np.diff(a, axis=0).T).sum()) > DOUBLES_BACK * float(np.hypot(*(a[-1] - a[0])))
+
+
 def _trace_for(letter: str, cands: list[Label], strokes: list[list],
                expected_len_pt: float | None = None) -> list | None:
     """Stroked polyline joining a letter's unprimed and primed labels on the map face.
@@ -445,7 +453,8 @@ def _trace_for(letter: str, cands: list[Label], strokes: list[list],
             for seq in (pts, pts[::-1]):
                 da = np.hypot(seq[0][0] - u.xc, seq[0][1] - u.yc)
                 db = np.hypot(seq[-1][0] - p.xc, seq[-1][1] - p.yc)
-                if da < 1.0 * IN and db < 1.0 * IN:
+                # a frame round a figure passes for a line where both letters are its panels' (SIM-3360's A)
+                if da < 1.0 * IN and db < 1.0 * IN and not _doubles_back(seq):
                     score = 10 * _length_penalty(seq, expected_len_pt) + (da + db) / IN
                     if best is None or score < best[0]:
                         best = (score, [list(q) for q in seq])

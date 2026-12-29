@@ -46,7 +46,7 @@ from .folio import beside, is_structure_sheet, own_quadrangle  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import landgrid, lineends, linefind, scalebar, topomap  # noqa: E402
 from .section import _vector_fills  # noqa: E402
-from . import bodies, caches, classify, coords, course, drawing, geology, mapmatch, namecheck, placed, review, setaside, unitorder  # noqa: E402
+from . import bodies, caches, classify, coords, course, drawing, folio, geology, mapmatch, namecheck, placed, review, setaside, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
                      close_letter_line, far_letter, letter_pairs, vision_trace, REREAD)
@@ -484,6 +484,21 @@ def _plot(path: Path, title: str, plate, sec: dict, fills, to_dz, d_km, dem_ft, 
     plt.close(fig)
 
 
+RATIO_WORD = re.compile(r"1\s?:\s?\d")
+
+
+def _whole_ratios(words: list) -> list:
+    """OCR words without the ratios it gives a second time, cut short: "1:2" beside "1:24", read surer than it and
+    so kept in its place, made "1:24 000" the 1:2,000 at which PP 555's sections were looked for."""
+    ratios = [w for w in words if RATIO_WORD.match(w[4])]
+    cut = {id(w) for w in ratios if any(len(v[4]) > len(w[4]) and v[4].startswith(w[4]) and v[5] >= CUT_RATIO_CONF and
+                                        abs(v[0] - w[0]) < 2 and abs(v[1] - w[1]) < 3 for v in ratios)}
+    return [w for w in words if id(w) not in cut] if cut else words
+
+
+CUT_RATIO_CONF = 60.0       # the longer reading is one Tesseract is this sure of
+
+
 @dataclass
 class Plate:
     pdf: Path
@@ -538,7 +553,7 @@ class Plate:
             src = self.orig_page or self.page
             k = self.scale
             dpi = min(700, int(round(300 / k))) if k < 0.9 else 300
-            words = [(w[0] / k, w[1] / k, w[2] / k, w[3] / k, w[4], w[5]) for w in ocr_words(src, self.sha, dpi)]
+            words = [(w[0] / k, w[1] / k, w[2] / k, w[3] / k, w[4], w[5]) for w in _whole_ratios(ocr_words(src, self.sha, dpi))]
             self.words = merge_words(self.words, words,
                                      keep_both=keep_both or self.prof.get("text_layer") == "ocr")
             self.ocr = True
@@ -2641,6 +2656,8 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
     conn.commit()
 
 
+OWN_LINES_LEAST = 3         # sections on lines of their own length that must agree to move a map which those laid along part of theirs do not
+HEIGHTS_DOUBLED_R = 0.9     # a strip is taken for one drawn with its heights doubled where its shape is the ground's by this
 AS_LONG = 0.8       # a strip's own reading that another is held against covers this much of the other's length
 
 
@@ -2673,8 +2690,7 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
         log(f"{pl.name}: folio structure sheet, {len({x['group'] for x in strips})} strip(s)"
             + (f", {tried} reading(s) with sea level elsewhere tried" if tried else ""))
     to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
-    evaluated = []
-    for s in strips:
+    def evaluate(s: dict) -> tuple:
         # a ruled section's line on the map is not the rule it is drawn under
         p0, p1 = (np.array(q) for q in s.get("line_pt") or s["trace_pt"])
         t = np.linspace(0.0, 1.0, n_samples)
@@ -2693,8 +2709,10 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
         sec_ft = np.interp(t, np.array(s["profile_t"]), np.array(s["profile_ft"]))
         sec_ft = sec_ft * fix.get("vertical_scale", 1.0) + fix.get("shift_ft", 0.0)
         metrics = compare(t, sec_ft, dem_ft, length_m)
-        status = verdict(metrics, m["scale"])
-        evaluated.append((s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status))
+        if s.get("height_scale"):
+            metrics["vertical_exaggeration"] = m["scale"] / s["height_scale"]
+        return s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, verdict(metrics, m["scale"])
+    evaluated = [evaluate(s) for s in strips]
 
     # Keep the best reading of each strip (see find_strips: one strip can be read twice).
     weight = {"qa_pass": 1.0, "qa_review": 0.6, "qa_fail": 0.0}
@@ -2739,13 +2757,39 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
                     -e[8]["rmse_at_best_offset_ft"])
         if g not in best or key(e) > key(best[g]):
             best[g] = e
+    # A strip that fails all the same has its land surface read again by the vision model, its heights counted from
+    # each level lettered along it: one drawn in patterns has no body to stop the scan (Folios 194, 199 and 207).
+    # It takes the other's place where the ground says so as it does for a sea level elsewhere, and puts it on the ground.
+    if not ruled and SEE_AGAIN and drawing.available():
+        found: dict[int, list] = {}
+        for g in [g for g in best if best[g][9] == "qa_fail"]:
+            again = [evaluate(s) for s in folio.read_again(pl.page, [e[0] for e in own if e[0]["group"] == g], strips, m["scale"])]
+            found[g] = [e for e in again if e[9] != "qa_fail" and abs(e[8]["bias_at_best_offset_ft"]) <= floor_ft and
+                        e[8]["rmse_at_best_offset_ft"] < 0.5 * best[g][8]["rmse_at_best_offset_ft"] and
+                        e[8]["corr_at_best_offset"] >= (HEIGHTS_DOUBLED_R if e[0].get("height_scale") else folio.NO_STRIP_R)]
+        # heights drawn doubled are the sheet's: two strips at least must say so, and more than say they are true
+        doubled = {g for g, es in found.items() if es and min(es, key=lambda e: e[8]["rmse_at_best_offset_ft"])[0].get("height_scale")}
+        doubled = doubled if len(doubled) >= 2 and len(doubled) > sum(1 for g, es in found.items() if es and g not in doubled) else set()
+        for g, again in found.items():
+            again = [e for e in again if bool(e[0].get("height_scale")) == bool(doubled)]
+            if again:
+                had, best[g] = best[g], min(again, key=lambda e: e[8]["rmse_at_best_offset_ft"])
+                log(f"  a strip of {best[g][5] / 1000:.1f} km: its drawing read again by the vision model, on {best[g][0]['datum_ft']:,.0f} ft"
+                    f"{', its heights drawn doubled' if doubled else ''} "
+                    f"(RMSE {had[8]['rmse_at_best_offset_ft']:.0f} ft to {best[g][8]['rmse_at_best_offset_ft']:.0f})")
     # One strip read twice, from its two edges: the better reading.
     if not ruled:
         kept: list[int] = []
         for g in sorted(best, key=lambda g: key(best[g]), reverse=True):
             (kept.append(g) if not any(beside(best[g][0], best[h][0]) for h in kept) else
              log(f"  a strip read again beside its own line ({best[g][5] / 1000:.1f} km of it): dropped"))
-        best = {g: best[g] for g in kept}
+        # nor is a strip that fails with its line inside the drawing of one that doesn't: a piece of that one, read from under its sky
+        inside = [g for g in kept if best[g][9] == "qa_fail" and any(
+            best[h][9] != "qa_fail" and (at := folio.strip_place(best[h][0], *np.mean(best[g][0]["trace_pt"], axis=0))) and at[1] > 0.1
+            for h in kept if h != g)]
+        if inside:
+            log(f"  {len(inside)} piece(s) of a strip read inside another's drawing: dropped")
+        best = {g: best[g] for g in kept if g not in inside}
     # The strips as they are kept: what is lettered on their surfaces taken off, and the sheet moved where they agree on it.
     def tidied(e: tuple) -> tuple:
         s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = e
@@ -2787,6 +2831,8 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
             log(f"  S{i}: {why}, not a section; dropped")       # the others keep their numbers
             continue
         s["readings"] = readings[g]
+        if s.get("height_scale"):
+            metrics = metrics | {"vertical_exaggeration": m["scale"] / s["height_scale"]}
         t = np.linspace(0.0, 1.0, n_samples)
         allow = allowed(metrics, m["scale"], level=_but_for_a_constant(t, sec_ft, dem_ft, length_m, metrics))
         if allow:
@@ -2839,7 +2885,8 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
             ([f"line of {len(fix['line_lonlat'])} points"] if fix.get("line_lonlat") else []) +
             ([f"heights ×{vs:g}, {shift:+.0f} ft"] if (vs, shift) != (1.0, 0.0) else []) +
             ([f"{len(fix['names'])} name(s)"] if fix.get("names") else [])) + ")")
-    su = strip_units(pl.page, s, m["scale"], length_m, known, canon, legend, trace=status != "qa_fail")
+    heights = s.get("height_scale") or m["scale"]       # what a strip's heights are drawn at: its map's, or twice that
+    su = strip_units(pl.page, s, heights, length_m, known, canon, legend, trace=status != "qa_fail")
     s.pop("bodies", None)
     if su.get("traced"):
         su["attribution"], legend = _traced_names(su["regions"], su["traced"], su["attribution"], legend, s, label, log)
@@ -2850,7 +2897,7 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
     if fix.get("names") and su["regions"]:
         su["attribution"], keep, names_applied = _reviewer_names(
             log, label, fix["names"], [r["geom"] for r in su["regions"]], su["attribution"], known,
-            strip_ground(s, m["scale"], length_m))
+            strip_ground(s, heights, length_m))
         su["regions"] = [su["regions"][k] for k in keep]
         su["attribution"], spread = review.spread_names([r.get("rgb") for r in su["regions"]],
                                                         su["attribution"], exact=False)
@@ -2889,7 +2936,7 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
 
         def to_m(x, y):
             t_ = x / (wv - 1)
-            return ((1 - t_) if mirror else t_) * length_m, ((sea - y) / dpi_v * m["scale"] / 12.0 * vs + shift) * ft
+            return ((1 - t_) if mirror else t_) * length_m, ((sea - y) / dpi_v * heights / 12.0 * vs + shift) * ft
 
         faults = vision_faults(img_v, dpi_v, to_m, vision_mod.READER)
         if faults:
@@ -2915,7 +2962,7 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
                   "score": None, "trace_pt": s["trace_pt"],
                   "lonlat_nad83": p["ends_lonlat"],
                   "length_m": length_m} | ({"line_lonlat_nad83": fix["line_lonlat"]} if fix.get("line_lonlat") else {}),
-        "scales": {"section_length_vs_trace": 1.0, "vertical_exaggeration": 1.0} |
+        "scales": {"section_length_vs_trace": 1.0, "vertical_exaggeration": m["scale"] / heights} |
                   ({"reviewer": {"line": bool(fix.get("line_lonlat")), "vertical_scale": vs, "shift_ft": shift}}
                    if fix else {}),
         "qa": metrics | {"status": status, "reasons": [] if metrics.get("allowed") else
@@ -4454,8 +4501,21 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 if kept_on.get(key) == tid and not got["face"].get("ground_fit"):
                     groups.setdefault(id(got["face"]), []).append((key, got))
             for group in groups.values():
-                face = _moved_sheet(c, t["plate"].name, [(k[1], g) for k, g in group], group[0][1]["face"], bounds,
-                                    *datum_of(t["plate"], group[0][1]["face"]), log)
+                asked = [(k[1], g) for k, g in group]
+                face = _moved_sheet(c, t["plate"].name, asked, group[0][1]["face"], bounds, *datum_of(t["plate"], group[0][1]["face"]), log)
+                # One laid along part of a longer line, where it fits the ground, has made up for the map's error by
+                # that and speaks against moving it: the others are asked without it too, and believed where three
+                # at least agree and none is against (Bulletin 787, 183 m off, but for its F and G. Of 167 plates with
+                # such sections it is the only one; two that agree would have moved eight others, by up to 730 m).
+                own = [(v, g) for v, g in asked if "_part_by_dem" not in g["method"]]
+                if not face and OWN_LINES_LEAST <= len(own) < len(asked):
+                    said: list[str] = []
+                    face = _moved_sheet(c, t["plate"].name, own, group[0][1]["face"], bounds, *datum_of(t["plate"], group[0][1]["face"]), said.append)
+                    by = face["moved_by_sections"] if face else {}
+                    if len(set(by.get("sections", ()))) < OWN_LINES_LEAST or by["against"]:
+                        face = None
+                    for line in said if face else ():
+                        log(line)
                 for key, _ in group if face else ():
                     o = t["reads"][key]["line"]
                     again = {k: v for k, v in o["s"].items() if k not in _WORKING_KEYS}
@@ -5540,7 +5600,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             kept_on[(pl.sha, letter)] = id(line_found[0])
             tried[id(line_found[0])].setdefault("reads", {})[(pl.sha, letter)] = {
                 "lon": lon, "lat": lat, "feet": sec_ft, "face": face, "status": status, "scale": lim_scale, "line": line_as,
-                "strict": strict, "points": tpts, "ratio": ratio, "epsg": epsg, "metrics": metrics}
+                "strict": strict, "points": tpts, "ratio": ratio, "epsg": epsg, "metrics": metrics,
+                "method": tmethod}
             if given and (pl.sha, letter) in tried[id(line_found[0])]["lines"]:     # what is laid by it after goes by this line
                 tried[id(line_found[0])]["lines"][(pl.sha, letter)] |= {k: line_as[k] for k in ("points", "method", "evidence")}
         # Against the section's own scale: the map's, unless one is printed under it.

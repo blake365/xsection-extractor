@@ -208,7 +208,7 @@ def strip(page: pymupdf.Page, s: dict, profile_ft, polygons: list[dict], length_
     and its polygons beside it (`polygons` in the result)."""
     p0, p1 = np.array(s["trace_pt"][0], dtype=float), np.array(s["trace_pt"][-1], dtype=float)
     n = n_samples(float(np.hypot(*(p1 - p0))))
-    outside, top = strip_colours(page, s, profile_ft, scale, n)
+    outside, top = strip_colours(page, s, profile_ft, s.get("height_scale") or scale, n)
     got = slide(top, [outside], length_m, scale)
     if not got:
         return None
