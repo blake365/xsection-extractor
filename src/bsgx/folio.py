@@ -876,6 +876,51 @@ def read_again(page: pymupdf.Page, readings: list[dict], strips: list[dict], sca
     return out
 
 
+ENDS_DEEP_PT = 30.0         # how far under its cut edge a strip between ends read by eye is looked at
+ENDS_NEAR_PT = 45.0         # a strip's line this near such ends' is a reading of theirs: some were read from inside the drawing
+ENDS_TURN_DEG = 6.0
+
+
+def given_ends(s: dict, known: list) -> list | None:
+    """The ends of the whole strip that `s` is a reading of, among those read by eye off
+    its sheet (`lineends.py`), in the order `s` has its own; None where there are none."""
+    p0, p1 = (np.array(p, dtype=float) for p in s["trace_pt"])
+    u, mid = (p1 - p0) / np.linalg.norm(p1 - p0), (p0 + p1) / 2
+    out = []
+    for ends in known:
+        q0, q1 = (np.array(q, dtype=float) for q in (ends[0], ends[-1]))
+        if (q1 - q0) @ u < 0:
+            q0, q1 = q1, q0
+        length = float(np.linalg.norm(q1 - q0))
+        v = (q1 - q0) / length
+        along, across = float((mid - q0) @ v), float((mid - q0) @ np.array([-v[1], v[0]]))
+        if abs(across) <= ENDS_NEAR_PT and 0 <= along <= length and u @ v >= np.cos(np.radians(ENDS_TURN_DEG)):
+            out.append((abs(across), [q0.tolist(), q1.tolist()]))
+    return min(out)[1] if out else None
+
+
+def on_line(s: dict, ends: list) -> bool:
+    """Whether a strip's own line lies along the one between these ends."""
+    q0, q1 = (np.array(q, dtype=float) for q in ends)
+    n = np.array([-(q1 - q0)[1], (q1 - q0)[0]]) / np.linalg.norm(q1 - q0)
+    return all(abs(float((np.array(p, dtype=float) - q0) @ n)) <= 0.1 * IN for p in s["trace_pt"])
+
+
+def between_ends(page: pymupdf.Page, s: dict, ends: list) -> dict:
+    """A strip as it lies between the ends of its cut edge, with what is lettered on it there: its
+    first reading had only a piece of it, or took a line inside the drawing for its edge."""
+    q0, q1 = (np.array(q, dtype=float) for q in ends)
+    n = np.array([-(q1 - q0)[1], (q1 - q0)[0]]) / np.linalg.norm(q1 - q0)
+    mid, base = np.mean(np.array(s["trace_pt"], dtype=float), axis=0), np.mean(np.array(s["base_pt"], dtype=float), axis=0)
+    off = float((mid - q0) @ n)
+    down = n * (np.sign(off) if abs(off) > 4 else np.sign((base - mid) @ n) or 1.0) * ENDS_DEEP_PT
+    out = {k: v for k, v in s.items() if k != "on_sheet"} | {
+        "trace_pt": [q0.tolist(), q1.tolist()], "base_pt": [(q0 + down).tolist(), (q1 + down).tolist()],
+        "sealevel_pt": [(q0 + down).tolist(), (q1 + down).tolist()],
+        "strip": s["strip"] | {"length_in": float(np.linalg.norm(q1 - q0) / IN)}}
+    return out | {"on_sheet": strip_on_sheet(page, out)}
+
+
 def strip_point(s: dict, t, f) -> tuple:
     """Where on the page a place on a strip is: `t` of the way along its line
     from its first end, `f` of the way down from the line to the bottom of

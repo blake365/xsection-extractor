@@ -764,7 +764,10 @@ any of these (§10.5). `line placed by an AI assistant` and `+map placed by an
 AI assistant` are the same two things done by an AI assistant working on the
 project, by hand as a person would, and not by the pipeline or a person (since
 2026-12-26); where the map's points are corners of BLM's survey, `DataSources`
-lists it.
+lists it. Several plates of a map can be placed so. A plan that prints no
+coordinates can be placed where the ground fits all its sections together, at the
+scale and north it prints (Bulletin 987's plates 10 and 17, 2026-12-29): the record's
+`map_face.source` then says so, and as in §10.1.1 the sections confirm each other.
 
 #### 10.1.1 Maps placed by elevation
 

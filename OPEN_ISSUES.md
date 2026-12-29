@@ -4,7 +4,7 @@ What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went o
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands** (2026-12-29): 3,796 sections on 1,069 maps, 1,986 pass, 1,075 in review, 361 fail, 374 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands** (2026-12-29): 3,776 sections on 1,069 maps, 2,004 pass, 1,122 in review, 333 fail, 317 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
 Release 0.4.0 holds 1,730 of them.
 
 ## Which to take first
@@ -54,7 +54,12 @@ Not agreed with Blake beyond the first line.
 7. **Sections that were never read**, which leave no record and are in no count: 45 maps with a sheet have no record and are not set aside. `NO_LINES.md`, "Sections that were never read", names them all, and why for most.
    Sections printed sideways beside the map (23 on seven maps) are the largest kind understood. Eleven folio strips are still missed (Folios 65, 142, 149, 219, 227).
 8. **Fails and sections with no line**: 453. Every one has a cause on file: `sources/fails.json` and `sources/no_lines.json` (2026-12-22) and `sources/sorted_since.json` (200 more, 2026-12-26). California's 187 are in `sources/sorted_california.json`, and not in the 453. The 203 of the 23 states after it (mid-Atlantic, southeast, south-central, New Jersey) are in `sources/sorted_south.json` (2026-12-29).
-   Match them by sheet as well as letter: some maps use a letter on several sheets. 290 that can't be placed or show nothing between their boreholes are set aside (`sources/set_aside_sections.json`). Begin with:
+   Match them by sheet as well as letter: some maps use a letter on several sheets. 310 that can't be placed or show nothing between their boreholes are set aside (`sources/set_aside_sections.json`). Begin with:
+   - **Folio 141 (2343)**: checked again today it loses a pass. Sheet 1's S5 is read with a strip beside it as one, on a sea level 4,163 ft off, and kept as a review for its shape (r 0.99). Not from the fixes of
+     2026-12-29: the code before them does the same, and that of 2026-12-25 did not. Its record is the earlier one. A strip thousands of feet off should not be a review.
+   - **PP 187's plate 21 (4183)**: some twenty strips laid along their lines on a topographic map, each printed turned. L, O, P and S are read upright on the page and fail. Read like a folio's strips they would be placed.
+   - **Folio 25 (2436)**: five strips, their heights drawn about doubled over a sea level of 0. Halved they would fit to within some 200 ft, but the shapes are weak (r 0.2 to 0.8).
+   - **WSP 1614 (24808)**: B to E are on a small index map at 1:250,000 with townships, taken for the drawings beside it. Points on it would place them.
    - **I-514-B (1257)**: B, E and F are reviews by old topographic maps (2026-12-26). Left: A, on its printed line with its surface misread; C; and the small ones on sheet 6
      (G to Z, AA to FF), at 1:6,000 and 1:24,000 by two bars that are read now. BB is placed so (r 0.96; its record is lettered B); the rest have one letter or none read on the aslant sheets.
    - **The causes on file are older than the drawings' second reading** (`drawing.py`, 2026-12-26): sort again what is left before working on it by them.

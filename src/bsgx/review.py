@@ -246,20 +246,33 @@ def map_placement(entry: dict | None) -> dict | None:
     """A map placed by hand: {"plate", "points": [{"pt": page [x, y], "lonlat":
     NAD83 [lon, lat]}]}, three points at least; None without. `made_by`: "ai"
     says that an AI assistant and not a person placed the points (SPEC.md §10.1),
-    `points_from`: "blm" that they are township corners of BLM's survey. The
-    page saves neither, so a person's own placement never says so."""
+    `points_from`: "blm" that they are township corners of BLM's survey, "ground" that
+    they are where the ground fits all the plate's sections together, at the scale it prints. The
+    page saves neither, so a person's own placement never says so. `others`: more
+    of the map's plates placed so, each as the first (`placed_plate` finds a plate's own)."""
     pl = (entry or {}).get("placement") or {}
+    others = [o for q in pl.get("others") or [] if (o := map_placement({"placement": q}))]
     pts = [{"pt": [round(float(p["pt"][0]), 2), round(float(p["pt"][1]), 2)],
             "lonlat": [round(float(p["lonlat"][0]), 6), round(float(p["lonlat"][1]), 6)]}
            for p in pl.get("points") or [] if len(p.get("pt") or []) == 2 and len(p.get("lonlat") or []) == 2]
     if not pl.get("plate") or len(pts) < 3:
         return None
-    return {"plate": pl["plate"], "points": pts} | {k: pl[k] for k in ("made_by", "points_from") if pl.get(k)}
+    return {"plate": pl["plate"], "points": pts} | {k: pl[k] for k in ("made_by", "points_from") if pl.get(k)} | \
+        ({"others": others} if others else {})
+
+
+def placed_plate(placement: dict | None, plate: str) -> dict | None:
+    """The placement of one plate among those of a map (`map_placement`), or None."""
+    return next((p for p in [placement, *(placement.get("others") or [])] if p["plate"] == plate), None) if placement else None
 
 
 def decide_placement(maps: list[dict], ngmdb_id: int, series: str | None, placement: dict | None,
                      by: str | None = None) -> dict | None:
-    """Record a map's placement by hand, replacing any earlier one; None takes it off."""
+    """Record a map's placement by hand, replacing any earlier one; None takes it off.
+    The map's other plates placed so stay, unless the new one names its own."""
+    had = map_placement(map_entry(maps, ngmdb_id))
+    if placement and had and "others" not in placement:
+        placement = placement | {"others": [p for p in had.get("others") or [] if p["plate"] != placement.get("plate")]}
     return _decide_map(maps, ngmdb_id, series, "placement", map_placement({"placement": placement}), by)
 
 
@@ -282,13 +295,17 @@ def placement_face(placement: dict, rect) -> dict:
     corners = {"tl": [x0, y0], "tr": [x1, y0], "br": [x1, y1], "bl": [x0, y1]}
     off = [_metres(at(*p["pt"]), p["lonlat"]) for p in pts]
     rms = float(np.sqrt(np.mean(np.square(off))))
+    # the scale it lays the plate at: the ground's meters to the page's
+    span = math.sqrt(_metres(at(x0, y0), at(x1, y0)) * _metres(at(x0, y0), at(x0, y1)) / ((x1 - x0) * (y1 - y0)))
     who = "an AI assistant" if placement.get("made_by") == "ai" else "a reviewer"
     return {"method": "reviewer_placement", "corners_pt": corners,
             "corners_lonlat": {k: at(*c) for k, c in corners.items()},
             "source": f"map placed by {who} from {len(pts)} points" +
-            (" of BLM's survey" if placement.get("points_from") == "blm" else "") + f" (RMS {rms:.0f} m)",
+            {"blm": " of BLM's survey", "ground": ", where the ground fits its sections together"}.get(
+                placement.get("points_from"), "") + f" (RMS {rms:.0f} m)",
             "size_check": {"max_size_error": 0.0},
-            "placement": {"points": len(pts), "rms_m": round(rms, 1), "off_m": [round(v, 1) for v in off]} |
+            "placement": {"points": len(pts), "rms_m": round(rms, 1), "off_m": [round(v, 1) for v in off],
+                          "scale": round(span / 0.0254 * IN)} |
             {k: placement[k] for k in ("made_by", "points_from") if placement.get(k)}}
 
 

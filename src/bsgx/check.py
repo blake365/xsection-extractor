@@ -315,7 +315,7 @@ def allowed(m: dict, scale: int = 24_000, sure_line: bool = True, level: dict | 
 def own_scale(face: dict | None) -> int | None:
     """The scale a plate's face says it is at, where what placed it showed one."""
     f = face or {}
-    return (f.get("graticule_fit") or f.get("ground_fit") or f.get("land_fit") or f.get("topo_fit") or {}).get("scale")
+    return (f.get("graticule_fit") or f.get("ground_fit") or f.get("land_fit") or f.get("topo_fit") or f.get("placement") or {}).get("scale")
 
 
 def limits_scale(face: dict | None, map_scale: int) -> int:
@@ -1705,7 +1705,7 @@ def _letter_scales(plates: list, found: list, no_maps: set, map_scale: int, log)
 
 def no_maps_of(plates: list, placed_map: dict | None) -> set:
     """The plates the decision model calls no map, but for one a reviewer placed."""
-    return {id(o) for o in plates if _no_map(o) and not (placed_map and placed_map["plate"] == o.name)}
+    return {id(o) for o in plates if _no_map(o) and not (review.placed_plate(placed_map, o.name))}
 
 
 def _found_line(cand: "Plate", hit: tuple, letter: str, partner: str | None, log) -> tuple:
@@ -2777,6 +2777,31 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
                 log(f"  a strip of {best[g][5] / 1000:.1f} km: its drawing read again by the vision model, on {best[g][0]['datum_ft']:,.0f} ft"
                     f"{', its heights drawn doubled' if doubled else ''} "
                     f"(RMSE {had[8]['rmse_at_best_offset_ft']:.0f} ft to {best[g][8]['rmse_at_best_offset_ft']:.0f})")
+    # One that still fails is read once more from its cut edge to a set depth, its levels read there: between the ends of
+    # its whole strip where those were read off the sheet by eye (sources/line_ends.json), for its first reading had a
+    # piece of it, or its lower edge; else along its own line. Where another reading of that whole strip is no fail, the
+    # piece is only a piece, and is not kept. It is taken by the same rule, or where it is much longer and lies nearer.
+    pieces: set[int] = set()
+    known = [e["course_pt"] or e["ends_pt"] for (sha, _), e in lineends.of_map(ngmdb_id).items() if pl.sha.startswith(sha)]
+    if not ruled and SEE_AGAIN and drawing.available():
+        doubled = any(e[0].get("height_scale") for e in best.values())
+        for g in [g for g in best if best[g][9] == "qa_fail"]:
+            ends = folio.given_ends(best[g][0], known)
+            if ends and any(best[h][9] != "qa_fail" and folio.on_line(best[h][0], ends) for h in best if h != g):
+                log(f"  a strip of {best[g][5] / 1000:.1f} km that fails is a piece of one read better: dropped")
+                pieces.add(g)
+                continue
+            again = [evaluate(s) for s in folio.read_again(
+                pl.page, [folio.between_ends(pl.page, best[g][0], ends or best[g][0]["trace_pt"])], strips, m["scale"])]
+            had = best[g][8]["rmse_at_best_offset_ft"]
+            again = [e for e in again if e[9] != "qa_fail" and bool(e[0].get("height_scale")) == doubled and
+                     abs(e[8]["bias_at_best_offset_ft"]) <= floor_ft and e[8]["corr_at_best_offset"] >= folio.NO_STRIP_R and
+                     (e[8]["rmse_at_best_offset_ft"] < 0.5 * had or
+                      e[9] == "qa_pass" and e[8]["corr_at_best_offset"] >= HEIGHTS_DOUBLED_R or e[5] >= 1.5 * best[g][5] and e[8]["rmse_at_best_offset_ft"] < had)]
+            if again:
+                best[g] = min(again, key=lambda e: e[8]["rmse_at_best_offset_ft"])
+                log(f"  a strip of {best[g][5] / 1000:.1f} km: read again {'between its ends as read by eye' if ends else 'to a set depth'}, on {best[g][0]['datum_ft']:,.0f} ft "
+                    f"(RMSE {had:.0f} ft to {best[g][8]['rmse_at_best_offset_ft']:.0f})")
     # One strip read twice, from its two edges: the better reading.
     if not ruled:
         kept: list[int] = []
@@ -2809,7 +2834,7 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
         s["surface_tidied"] = got[2]
         return (*e[:7], got[0], got[1], verdict(got[1], m["scale"]))
     best = {g: tidied(e) for g, e in best.items()}
-    order = [g for g in sorted(best) if not no_strip(best[g][0], best[g][9], best[g][8]["corr_at_best_offset"])]
+    order = [g for g in sorted(best) if g not in pieces and not no_strip(best[g][0], best[g][9], best[g][8]["corr_at_best_offset"])]
     own_lines = [g for g in order if best[g][3] is not None]        # (not one whose line a reviewer drew)
     moved = _moved_sheet(c, pl.name, [(f"S{sorted(best).index(g) + 1}", {
         "lon": best[g][1], "lat": best[g][2], "feet": best[g][7], "scale": m["scale"]}) for g in own_lines], face, bounds, 4267, "folio", log, shift)
@@ -2827,6 +2852,8 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
     readings = {g: sum(1 for e in evaluated if e[0]["group"] == g) for g in best}
     for i, g in enumerate(sorted(best), start=1):
         s, lon, lat, xform, dist_m, length_m, dem_ft, sec_ft, metrics, status = best[g]
+        if g in pieces:
+            continue                                            # (nor do they lose them by this)
         if why := no_strip(s, status, metrics["corr_at_best_offset"]):
             log(f"  S{i}: {why}, not a section; dropped")       # the others keep their numbers
             continue
@@ -4220,9 +4247,12 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             secs = kept
             sheet_scale = sheet_section_scale(pl, m["scale"]) if secs else None
             for s in secs:
-                ps = printed_section_scale(pl.page, pl.words, s, ocr=pl.prof["kind"] != "vector") or sheet_scale
+                by_it = printed_section_scale(pl.page, pl.words, s, ocr=pl.prof["kind"] != "vector")
+                ps = by_it or sheet_scale
                 if ps and abs(ps / m["scale"] - 1) > 0.02:
                     s["printed_scale"] = ps
+                    if not by_it:
+                        s["scale_by"] = "sheet"
                 pl.used_labels.update(tuple(b) for b in s["end_label_boxes"])
                 if pl.rotation:
                     # the section's own letters and frame, where they are on the plate
@@ -4400,6 +4430,10 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
     # Lines tried and what came of them, for the ground to place a plate by when
     # all sections have been checked (_by_the_ground): once, for the plates on
     # which none, or fewer than half, is a pass or a review.
+    def by_points(plate: Plate) -> bool:
+        """Whether a plate was placed by hand, by points on it (`review.placement_face`): it stays where that puts it."""
+        return review.placed_plate(placed_map, plate.name) is not None
+
     tried: dict[int, dict] = {}         # id(plate) -> {"plate", "face", "lines": {(sheet, letter): ...},
                                         #               "good": {(sheet, letter): its error, ft}}
     by_ground_done = False
@@ -4407,10 +4441,12 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
     def by_ground() -> bool:
         """The plates the ground places, their sections back in the queue with the lines found there."""
         nonlocal by_ground_done
-        if by_ground_done or placed_map:
+        if by_ground_done:
             return False
         by_ground_done = True
         for t in tried.values():
+            if by_points(t["plate"]):
+                continue
             good = len(t["good"])
             if not t["lines"] or (good and len(t["lines"]) - good < max(2, good + 1)):
                 continue
@@ -4466,10 +4502,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         topographic map, asked for another of its sections, puts it elsewhere: back in
         the queue with their lines, there. I-514-A's G was laid right by one, and F, on
         the same sheet, stayed 60 km off as a review (2026-12-26)."""
-        if placed_map:
-            return False
         for tid, t in tried.items():
-            if not t["plate"].topo_face or t["plate"].topo_face == "not asked":
+            if by_points(t["plate"]) or not t["plate"].topo_face or t["plate"].topo_face == "not asked":
                 continue
             for key, got in t.get("reads", {}).items():
                 if kept_on.get(key) != tid or key in laid_by_topo or {"topo_fit", "land_fit"} & set(got["face"]):
@@ -4492,10 +4526,12 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         """The sheets whose sections agree that they lie a little off
         (`_moved_sheet`), their sections back in the queue with the lines they had."""
         nonlocal by_sections_done
-        if by_sections_done or placed_map:
+        if by_sections_done:
             return False
         by_sections_done = True
         for tid, t in tried.items():
+            if by_points(t["plate"]):
+                continue
             groups: dict[int, list] = {}
             for key, got in t.get("reads", {}).items():
                 if kept_on.get(key) == tid and not got["face"].get("ground_fit"):
@@ -4530,12 +4566,12 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         drawing says that its line bends where ours is straight, and those whose
         line is hardly on ink: their printed lines followed on the map (course.py), and back in the queue
         with what was found where the ground agrees with it better."""
-        if placed_map or not vision_mod.available():
+        if not vision_mod.available():
             return False
         jobs = []
         for tid, t in tried.items():
             for key, got in t.get("reads", {}).items():
-                if kept_on.get(key) != tid or (*key, id(got["face"])) in followed_on:
+                if by_points(t["plate"]) or kept_on.get(key) != tid or (*key, id(got["face"])) in followed_on:
                     continue
                 marks = got["line"]["s"].get("bends") or got["line"]["s"].get("bends_tried") or []
                 followed_on.add((*key, id(got["face"])))
@@ -4567,11 +4603,9 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
     def longer() -> bool:
         """The sections that don't pass and whose drawings are longer than their
         lines, back in the queue where a line of their own length fits (`_lengthened`)."""
-        if placed_map:
-            return False
         for tid, t in tried.items():
             for key, got in list(t.get("reads", {}).items()):
-                if kept_on.get(key) != tid or (*key, id(got["face"])) in lengthened_on or got["strict"] == "qa_pass":
+                if by_points(t["plate"]) or kept_on.get(key) != tid or (*key, id(got["face"])) in lengthened_on or got["strict"] == "qa_pass":
                     continue
                 lengthened_on.add((*key, id(got["face"])))
                 new = _lengthened(c, got, bounds, n_samples)
@@ -4593,7 +4627,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         again (`seen_again`). One after the other: of two that both fail on the line
         as it is only the nearer is carried on to its length (PP 152's T)."""
         nonlocal by_eye_round
-        while by_eye_round < 2 and not placed_map:
+        while by_eye_round < 2:
             by_eye_round += 1
             if by_eye_on(by_eye_round == 2):
                 return True
@@ -4614,7 +4648,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 continue
             pts = [[x / tpl.scale, y / tpl.scale] for x, y in e["course_pt"] or e["ends_pt"]]
             t = tried.setdefault(id(tpl), {"plate": tpl, "face": None, "lines": {}, "good": {}})
-            face = t["face"]
+            face = review.placement_face(review.placed_plate(placed_map, tpl.name), tpl.page.rect) if by_points(tpl) else t["face"]
             if not face or (face.get("method") == "graticule_fit" and not _holds_line(face, _middle(pts))):
                 face = _place_plate(tpl, pts, _middle(pts), bounds, m["scale"], printed_frames(found, tpl), turned_copies, log)
                 face = _by_land_grid(c, tpl, face, pts, bounds, m["scale"], log) or \
@@ -4744,6 +4778,9 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             return 4269, "placed by BLM's land grid, on NAD83"
         if face and face.get("topo_fit"):
             return 4269, "placed by USGS topographic maps, on NAD83"
+        if face and face.get("method") == "reviewer_placement":
+            by_ai = (face.get("placement") or {}).get("made_by") == "ai"
+            return 4269, f"map placed by {'an AI assistant' if by_ai else 'a reviewer'} on a NAD83 base map"
         epsg, note = detect_datum(" ".join(w[4] for w in tpl.words))
         return (epsg, note) if epsg else (4267, "not stated; assumed NAD27 (USGS topo bases before the 1990s)")
 
@@ -4815,6 +4852,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 tmethod = f"{tmethod}+map_by_land_grid"
             if face.get("topo_fit") and "map_by_topo" not in tmethod:
                 tmethod = f"{tmethod}+map_by_topo"
+            if face.get("method") == "reviewer_placement" and "map_placed" not in tmethod:
+                tmethod = f"{tmethod}+map_placed" + ("_by_ai" if (face.get("placement") or {}).get("made_by") == "ai" else "")
             if face.get("ground_fit"):
                 tmethod = f"{tmethod}+map_by_dem"
                 line_m = LineString(tpts).length / IN * 0.0254 * face["ground_fit"]["scale"]
@@ -5078,9 +5117,9 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                         f = g["graticule_fit"]
                         log(f"  {tpl.name}: georeferenced for {letter}'s line from {g['source']} (RMS {f['rms_pt']} pt, "
                             f"page at {f['k']:.3f}×, turned {f['turn_deg']:+.2f}°)")
-            if key not in faces and placed_map and tpl.name == placed_map["plate"]:
+            if key not in faces and by_points(tpl):
                 # The reviewer's placement in place of the search for a face (SPEC.md §10.5).
-                faces[key] = review.placement_face(placed_map, tpl.page.rect)
+                faces[key] = review.placement_face(review.placed_plate(placed_map, tpl.name), tpl.page.rect)
                 log(f"  {tpl.name}: {faces[key]['source']}")
             if key not in faces:
                 faces[key] = _place_plate(tpl, tpts, mid, bounds, m["scale"], printed_frames(found, tpl), turned_copies, log)
@@ -5137,9 +5176,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 tpts = [list(xy) for xy in clipped.coords]
                 tmethod = f"{tmethod}+clipped"
             if face.get("method") == "reviewer_placement":
-                by_ai = (face.get("placement") or {}).get("made_by") == "ai"
-                tmethod = f"{tmethod}+map_placed" + ("_by_ai" if by_ai else "")
-                epsg, datum_note = 4269, f"map placed by {'an AI assistant' if by_ai else 'a reviewer'} on a NAD83 base map"
+                tmethod = f"{tmethod}+map_placed" + ("_by_ai" if (face.get("placement") or {}).get("made_by") == "ai" else "")
+                epsg, datum_note = datum_of(tpl, face)
             elif face.get("moved_by_sections"):
                 epsg, datum_note = 4269, face["moved_by_sections"]["note"]
             else:
@@ -5305,7 +5343,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             # letters: then the drawing is as long as its line on that plate, and
             # so at its scale (Bulletin 1111-G's A, exaggerated 3.3 times as it says).
             at_other, ve_other = ratio * other / sec_scale, (other / IN / 12.0) / ax.ft_per_pt
-            if not s.get("printed_scale") and abs(at_other - 1) <= OTHER_SCALE_LENGTH and \
+            if (not s.get("printed_scale") or s.get("scale_by") == "sheet") and abs(at_other - 1) <= OTHER_SCALE_LENGTH and \
                     (abs(ve_other - 1) <= OTHER_SCALE_VE or _between_letters(tmethod, tscore)):
                 log(f"  {letter}: drawn at its line's plate's 1:{other:,}, not the map's 1:{m['scale']:,} "
                     f"(its line {1 / at_other:.2f} times its length, exaggerated {ve_other:.2f} times there)")
@@ -5339,7 +5377,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
         # by it or the map's: PP 486-H's H, ten times its line's length, had read 210 times exaggerated and is 20.
         ends_known = found_by in LETTERED_ENDS and s.get("scale_by") == "bar" or \
             found_by == "by_eye" and (not (tscore or {}).get("bends") or "+followed" in tmethod or not 0.8 <= ratio <= 1.5)
-        printed_so = bool(s.get("printed_scale")) and s.get("scale_by") != "bar"       # a scale printed for the drawing stands
+        # A scale printed for the drawing stands; the one a sheet prints can be of a small map on it (OF-95-577's 1:250,000).
+        printed_so = bool(s.get("printed_scale")) and s.get("scale_by") not in ("bar", "sheet")
         if not placed and ends_known and not printed_so and abs(ratio - 1) > OTHER_SCALE_LENGTH and status != "qa_fail" and "_part_by_dem" not in tmethod:
             metrics["vertical_exaggeration"] /= ratio
             log(f"  {letter}: its drawing is {ratio:.2f} times the length of the line between its letters: drawn at "
@@ -5948,8 +5987,8 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
     map_fix = review.map_entry(review.load_maps(), ngmdb_id)
     legend_fix = review.legend_corrections(map_fix)
     placed_map = review.map_placement(map_fix)      # a plate georeferenced by a reviewer's points
-    if placed_map:
-        log(f"{placed_map['plate']}: placed by {'an AI assistant' if placed_map.get('made_by') == 'ai' else 'a reviewer'} ({len(placed_map['points'])} points)")
+    for p in [placed_map, *(placed_map.get("others") or [])] if placed_map else ():
+        log(f"{p['plate']}: placed by {'an AI assistant' if p.get('made_by') == 'ai' else 'a reviewer'} ({len(p['points'])} points)")
     if legend_fix:
         log("legend corrected by a reviewer: " + "; ".join(
             f"{f['was']} dropped" if f.get("drop") else

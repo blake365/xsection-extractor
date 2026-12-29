@@ -440,3 +440,20 @@ Blake: "if we haven't sorted and classified the fails and no lines from the last
 - **The fails**: the line 22, heights 21, the map 17, the surface 14, 24 others. 32 are folio strips.
 - **No line**: missed on a placed map 28 (15 for letters unread), a plate not placed 26, only on an index map 20, drawn at another scale 19, 12 others.
 - Next, not agreed: use the ends (`sources/line_ends.json`), nine fails of which the ground already bears out; set aside the 14 that are no sections; give Bulletin 987's plans their own scale; place the plates that print their coordinates (PP 187, PP 519, PP 555, OF-95-577).
+
+### 2026-12-29 (day): fixes from the sorted fails
+
+Blake: "lets focus on fixes during the day". **2,004 pass, 1,122 review, 333 fail, 317 no line** (1,986, 1,075, 361, 374 before): 3,776 sections on 1,069 maps, 20 fewer for drawings set aside, repeat readings and pieces of strips.
+
+- **131 more lines read by eye** are in `sources/line_ends.json`, 26 of them folio strips' edges; every bent one was looked at on its map. PP 230 gains four passes, Bulletins 828, 1141-B and 2095 one each.
+- **Bulletin 987's detailed plans** print a scale and north but no coordinates. Plate 10's five sections, slid together over the ground at 1:1,200, fit at one place (9 ft; the next best 22 to 29), where the district map draws the plate's outline;
+  plate 17's two at another (r 0.98 and 1.00), some 190 m from its outline as measured off that small map. One pass and six reviews, all fails before: plate 10's sections stand 41 ft low all along, on the mine's own datum.
+- **Placed from what they print**, by an AI assistant: PP 187's plate 16 (one crossing of latitude and longitude), PP 519's plate 8 and PP 555's plate 3 (a section corner of BLM's survey each), OF-95-577's two maps (corners). Five passes and seven reviews more.
+- **A map can have several plates placed by points** (`others` in a placement), and placing one no longer switches off the later steps on the map's other plates (`by_points`). A plate placed so gives its scale to its sections and their limits
+  (`own_scale`), and a line read by eye on it is on NAD83, as its points are.
+- **A scale a sheet prints** gives way to a line between a section's own letters: OF-95-577's 1:250,000 is a small map's beside its sections.
+- **Folio strips that fail are read once more** (`folio.between_ends`): from their cut edge down, their levels read there, between the whole strip's ends where those are on file. Eight are reviews, Folios 194 and 199 have a pass more each, and pieces of strips
+  read better elsewhere are dropped, the others keeping their numbers.
+- **Set aside**: 20 drawings, 15 that are no sections or have no line printed, and Bulletin 987's five of ore bodies 30 to 60 m long.
+- **Checked** in a copy on 91 maps, ten of them at random, whose statuses all stayed. One map got worse, Folio 141, and does so with the code before these fixes too: it was not taken (`OPEN_ISSUES.md`, 8). The 18 new passes were looked at on their maps, all on the printed lines.
+- Next, not agreed: PP 187's plate 21, Folio 141, Folio 25. Tonight: Colorado, 140 maps ready.

@@ -30,6 +30,8 @@ Looked at after that morning's fixes, with a search of the whole map for where t
 32 of the 98 are folio strips. For nine others (I-2502 A, B and C, PP 224 A, OF-94-419 A, OF-98-520 A, B 2095 D, WSP 1763 B, B 1141-B A) the true line is on file, on a map that lies right,
 and the ground fits there at r 0.90 to 0.99, against -0.29 to 0.80 on the line they have. 83 are sorted with high confidence, 15 with medium.
 
+**Fixed the same day** (`PLAN.md`): of these and the 105 with no line, on 48 maps, there are 18 passes and 47 reviews more.
+
 ## Where they stand on 2026-12-24
 
 Every map was checked again that night on the fixes of 2026-12-22 and 12-23: 2,570 records on 779 maps, 553 pass, 1,037 in review,
