@@ -456,4 +456,17 @@ Blake: "lets focus on fixes during the day". **2,004 pass, 1,122 review, 333 fai
   read better elsewhere are dropped, the others keeping their numbers.
 - **Set aside**: 20 drawings, 15 that are no sections or have no line printed, and Bulletin 987's five of ore bodies 30 to 60 m long.
 - **Checked** in a copy on 91 maps, ten of them at random, whose statuses all stayed. One map got worse, Folio 141, and does so with the code before these fixes too: it was not taken (`OPEN_ISSUES.md`, 8). The 18 new passes were looked at on their maps, all on the printed lines.
-- Next, not agreed: PP 187's plate 21, Folio 141, Folio 25. Tonight: Colorado, 140 maps ready.
+- Next, not agreed: PP 187's plate 21, Folio 141, Folio 25. Colorado, 140 maps ready.
+
+### 2026-12-29 (noon): 0.5.0 is built
+
+Blake: "Cancel Colorado I'll do it myself. Let's get ready for a push and release". Built and checked; not pushed, tagged or published.
+
+- **3,037 sections from 957 USGS maps in 45 states and DC** (1,975 pass, 1,062 reviews; 0.4.0 held 1,730 from 580). `DATA_QUALITY.md` is new for it; the one for 0.4.0 is in `docs/history/`.
+- **On the six held-out sets** 137 of 220 printed sections pass (120 in 0.4.0) and 183 are placed (167).
+- **Searched for a better place**: the 2,530 passes and reviews that are new or changed since 0.4.0. 274 had one; the 48 strongest were looked at on their maps, and three are on wrong lines: PP 1339 F, PP 495-C E, OF-74-92 A.
+- **Rock of another drawing.** OF-70-333 A passed with a right line and surface and mostly the rock of the section printed below it: the surface check can't see it. Every section was then searched for a wide empty band in its rock: WSP 1550 D and I-2626 A, both in 0.4.0 too, have the same fault.
+  All six are held out, 17 in all (`sources/known_wrong.json`). The tracing should ask whether what it takes in is one drawing: not built.
+- **The readings pack** has 1,210 maps. Its importer would have refused it whole, for the survey grid's files that landgrid.py's maps list: mended. Tried in an empty home, Bulletin 1147-F's twelve sections: eleven are the same field for field, and C fails where it passes on record, because
+  today's code asks five questions that of 2026-12-26 did not.
+- **The images are two files** now, by map number: 2.2 GB together, and GitHub takes under 2 GiB each.

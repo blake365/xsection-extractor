@@ -32,15 +32,15 @@ Backseat Geologist, but can have many more applications.
 
 The data is attached to the newest
 [release](https://github.com/blake365/xsection-extractor/releases) as zips; the files of those before v0.4.0 had known
-errors and were withdrawn. v0.4.0 holds 1,730 sections from 580 USGS maps in 31 states. It comes in two parts, the data (146 MB) and the
-images (1.3 GB), which unzip into one folder per source map:
+errors and were withdrawn. v0.5.0 holds 3,037 sections from 957 USGS maps in 45 states. It comes as the data (236 MB) and the
+images (two files of 1.1 GB each), which unzip into one folder per source map:
 
 ```
 catalog.geojson               every section's line on the ground, with its QA status
 manifest.json                 what the release holds and what was held out, and why
 ngmdb-<id>/ngmdb-<id>.gpkg    the map's sections as a GeoPackage (GeMS-aligned)
 ngmdb-<id>/sections/*.json    one JSON record per section, the same content
-ngmdb-<id>/images/*.png       each section as printed, straightened, with a world file (the second part)
+ngmdb-<id>/images/*.png       each section as printed, straightened, with a world file (the images' files)
 ```
 
 To look at a map's sections, drag its GeoPackage into [QGIS](https://qgis.org): the layers `CSAMapUnitPolys` and
@@ -114,13 +114,13 @@ Measured on six sets of maps the pipeline was not built on (Moab, Death
 Valley, New Jersey and New York, the Great Smoky Mountains, the Missouri
 Ozarks, Leadville), whose 220 printed sections were counted by eye:
 
-| | v0.2.0 | v0.4.0 | Share of printed |
-|---|---|---|---|
-| Printed on the maps | 220 | 220 | |
-| Drawing found and read | 188 | 205 | 93% |
-| Placed on the ground and checked: pass or review | 131 | 167 | 76% |
-| Placed true to the ground (placement passes) | 63 | 130 | 59% |
-| Pass: placement and geology | 38 | 120 | 55% |
+| | v0.2.0 | v0.4.0 | v0.5.0 | Share of printed |
+|---|---|---|---|---|
+| Printed on the maps | 220 | 220 | 220 | |
+| Drawing found and read | 188 | 205 | 203 | 92% |
+| Placed on the ground and checked: pass or review | 131 | 167 | 183 | 83% |
+| Placed true to the ground (placement passes) | 63 | 130 | 145 | 66% |
+| Pass: placement and geology | 38 | 120 | 137 | 62% |
 
 The sets were frozen before their first runs, and those results are kept in
 [`docs/baselines/`](docs/baselines/). They have been worked on since, so these numbers say
@@ -136,10 +136,10 @@ that every name is right: on 40 sections worked out by eye, 90% of the area was 
 [`FAILED_SECTIONS.md`](FAILED_SECTIONS.md) and [`NO_LINES.md`](NO_LINES.md) why the rest is not here.
 We would rather publish these numbers than a demo that hides them.
 
-The current release holds 1,730 sections from 580 USGS maps (1,213 pass,
-517 review; v0.3.0 held 589, 156 of them passes). Another 33 from state
-survey maps are extracted and held back (see below), and 13 are held out because
-they are known to lie in the wrong place.
+The current release holds 3,037 sections from 957 USGS maps (1,975 pass,
+1,062 review; v0.4.0 held 1,730, 1,213 of them passes). Another 34 from state
+survey maps are extracted and held back (see below), and 17 are held out because
+they are known to be wrong, most of them for lying in the wrong place.
 
 ## What is out there
 
@@ -155,7 +155,7 @@ far, among them every such map of 45 states and the District of Columbia: Califo
 Wyoming, Nevada, Utah, Arizona, the Dakotas, Nebraska, Minnesota, Wisconsin, Michigan,
 Illinois, Indiana, Ohio, Pennsylvania, Virginia, Maryland, West Virginia, Kentucky, Tennessee, the Carolinas, Georgia, Alabama, Florida,
 Mississippi, Texas, Oklahoma, Arkansas, Louisiana, Missouri, Kansas, New Mexico, New Jersey, New York and New England, a state at a time and newest first
-([`states/`](states/)). The smaller states left come next, then Colorado. Most of the
+([`states/`](states/)). Colorado comes next, then Alaska, Hawaii and the territories. Most of the
 rest of the USGS maps are quadrangle maps whose full scan is behind a
 download form at NGMDB, which this project does not automate.
 

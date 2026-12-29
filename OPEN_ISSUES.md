@@ -1,11 +1,11 @@
 # Open issues
 
-What is known to be wrong or unfinished, on 2026-12-25, the evening 0.4.0 went out. Start here to pick work; each item says how much there is, where to
+What is known to be wrong or unfinished, on 2026-12-29, when 0.5.0 was built. Start here to pick work; each item says how much there is, where to
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
 **Where the collection stands** (2026-12-29): 3,776 sections on 1,069 maps, 2,004 pass, 1,122 in review, 333 fail, 317 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
-Release 0.4.0 holds 1,730 of them.
+Release 0.5.0 holds 3,037 of them (1,975 pass, 1,062 review).
 
 ## Which to take first
 
@@ -19,16 +19,18 @@ Not agreed with Blake beyond the first line.
 
 - **A check on names before a pass** (`UNIT_NAMES.md`, last paragraph of "What to do"). A pass says how much is named, not that the names are right: one of 16 passes picked at random after the tracing had a large area wrongly
   named. A body whose printed label says otherwise would hold its section at review. It would take passes away; how many is to be measured first.
-- **The 33 sections of state surveys** (Utah 15, North Carolina 11, Colorado 7; 24 are passes) are held out of every release until each survey's terms are confirmed. The project is public with examples now, which was the
+- **The 34 sections of state surveys** (Utah, North Carolina, Colorado) are held out of every release until each survey's terms are confirmed. The project is public with examples now, which was the
   condition for asking them.
-- **The 16 placed sections with no unit named** are held out too. Their lines and pictures are good; `release --include-unidentified` puts them in.
+- **The 38 placed sections with no unit named** are held out too. Their lines and pictures are good; `release --include-unidentified` puts them in.
 - **A DOI** (Zenodo), so that a release can be cited for good. Proposed, not decided.
 
 ## The data
 
-1. **11 sections are known to be wrong** and are held out by `sources/known_wrong.json`: I-2607 D, whose line is right and whose heights were read off the section beside it (115 ft too low), and ten in the wrong place, each on a wrong line: PP 479 B, PP 292 C and F, PP 162 I, OF-81-658 A, GQ-1801 H, I-514-A E, and California's WSP 1254 A, WSP 1000 B and OF-69-328 C, reviews since 2026-12-28, when the allowances for flat ground began to ask that the map show the line. Take each off the list as it is mended.
+1. **17 sections are known to be wrong** and are held out by `sources/known_wrong.json`: I-2607 D, whose line is right and whose heights were read off the section beside it (115 ft too low), and ten in the wrong place, each on a wrong line: PP 479 B, PP 292 C and F, PP 162 I, OF-81-658 A, GQ-1801 H, I-514-A E, and California's WSP 1254 A, WSP 1000 B and OF-69-328 C, reviews since 2026-12-28, when the allowances for flat ground began to ask that the map show the line. Six more since 2026-12-29: PP 1339 F, PP 495-C E and OF-74-92 A, on wrong lines, and OF-70-333 A, WSP 1550 D and I-2626 A,
+   whose lines are right and which hold rock of the section printed below them. **That last kind is a fault of the tracing**: it takes in every body in the frame, and nothing asks whether they are one drawing. A band of 8 mm or more with no rock across most of the line tells it (that found the three among 3,040).
+   I-2725 A is the other way about: its four top units have no polygon, and it passes. Take each off the list as it is mended.
    PP 490 and WSP 1358, which 0.4.0 held out too, are placed right now. PP 490 G fails on its new place (one letter misread) and H, C and I have no line; WSP 1358 E fails.
-   Still released, and off by less: OF-56-38, PP 382-A B, PP 413 B, WSP 1878 C (`DATA_QUALITY.md`, 1).
+   Still released, and off by less: PP 382-A B, PP 413 B, WSP 1878 C (`DATA_QUALITY.md`, 1).
 2. **272 reviews on 176 maps have good geology and are held by their placement.**
    `HELD_SECTIONS.md`, "The 305 of 2026-12-26", has them by reason, the cases still misread, and what was tried.
    - **Lines shorter than their drawings** were sorted on 2026-12-26 (94 with a drawing 1.08 times their line or more). Ten were carried on to their drawing's length (`check._lengthened`). What is left:

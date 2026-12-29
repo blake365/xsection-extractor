@@ -291,7 +291,7 @@ effort re-asks. Only the replies are kept, not the images. Tesseract's words
 are cached too (`cache/ocr/`, `cache/ocr_region/`). A whole-map check lists
 every such reading it used in `out/<ngmdb_id>/caches.json` (`caches.py`);
 `tools/caches.py export` packs those of the public-domain maps, with their
-inventory rows, as a release asset (v0.4.0's has 835 maps; those before it
+inventory rows, as a release asset (v0.5.0's has 1,210 maps; those before it
 were withdrawn), and with it taken in and
 `BSGX_VISION=cache` a fresh `BSGX_HOME` checks a map to the same record,
 field for field (two maps tried, 2026-12-11). Where a section still has no
