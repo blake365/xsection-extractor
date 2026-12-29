@@ -6,7 +6,7 @@
 What a check finds on a sheet depends on what Tesseract and the vision model
 read on it, and what the drawing classifier said of its sections, all cached
 under ~/bsg-cross/cache by what was read (`ocr/`, `ocr_region/`, `vision/`,
-`classify/`). Another machine with another Tesseract,
+`classify/`), and for some maps on the survey grid BLM's service gave (`plss/`). Another machine with another Tesseract,
 or asking the model again, reads some sheets differently, so a reviewer's
 verdicts made there can stop counting here (review.py, `stale`). A whole-map
 check lists the readings it used in out/<ngmdb_id>/caches.json
@@ -38,7 +38,7 @@ from bsgx.publish import UNVERIFIED  # noqa: E402
 from bsgx.sources import load_sources  # noqa: E402
 
 HOME_FOLDER = re.compile(rb"/(?:Users|home)/[^/\s\"'`\\]+")      # in a few replies, that name the file they were shown: nobody else's business
-CACHED = re.compile(r"^cache/((?:vision|ocr|ocr_region|classify)(?:/at)?/[0-9a-f]{16,40}(?:\.json)?)$")
+CACHED = re.compile(r"^cache/((?:vision|ocr|ocr_region|classify|plss)(?:/at)?/[0-9a-f]{16,40}(?:\.json)?)$")
 README = """# xsection-extractor: readings of the public-domain maps
 
 What Tesseract and the vision model read on the sheets of the maps listed in
@@ -50,7 +50,8 @@ NGMDB inventory row. Take it in with
 then check a map with BSGX_VISION=cache: the model is asked nothing, and the
 map is read as it was here. See CONTRIBUTING.md in the repository.
 
-The replies are readings of USGS publications in the public domain.
+The replies are readings of USGS publications in the public domain; `plss/` is
+the federal survey grid about some of the maps, as BLM's service gave it.
 """
 
 
