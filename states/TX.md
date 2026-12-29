@@ -53,6 +53,8 @@ The other passes on record allowed for the same reason with r under 0.4, Bulleti
 | Folio 76 | 1902 | Austin folio, Texas | 1:125,000 |  | 2 |  |  |  |
 | Folio 64 | 1900 | Uvalde folio, Texas | 1:125,000 |  | 1 |  |  |  |
 
+**Mended on 2026-12-29, after the counts above** (`PLAN.md`): Bulletin 787 has six passes and a review, PP 555 four and two, SIM-3360 A passes, Folio 194 has three passes, Folio 207 one and two more reviews, and Folios 199 and 132 a review more each.
+
 ## Seen and not fixed
 
 - **PP 555, Santa Rita** (New Mexico): twelve clean colored sections on one plate and four on another, and no line found for any. The most to gain on one map here.

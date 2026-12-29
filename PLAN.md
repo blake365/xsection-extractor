@@ -417,3 +417,17 @@ Blake: "Go ahead with the 113 at 18 GB". **1,969 pass, 1,064 review, 381 fail, 3
 - **Looked at**: every pass's check plot, and 46 passes' lines on their maps, all on the printed ones but PP 479 B, which lies on the other map's B–B′ and is held out (`known_wrong.json`).
 - **The time limit** (`tools/recheck.py`) stopped `uv` and not the check: PP 215 and Bulletin 987 ran on past 90 minutes and finished. It starts the check itself now, so that the limit stops it.
 - Next, not agreed: PP 555's lines, the folio strips lettered in feet above sea level, Bulletin 787's map. In the agreed order: Colorado.
+
+### 2026-12-29 (morning): fixes from the south-central states
+
+Blake: "Ok let's do the fixes on this set". **1,986 pass, 1,075 review, 361 fail, 374 no line** (1,969, 1,064, 381, 383 before): 3,796 sections on 1,069 maps. 17 more pass and none fell.
+
+- **Folio strips drawn in black patterns** (`folio.read_again`): the scan for the land surface wants solid ink and fell through them. A strip that fails has its surface read by the vision model on a straightened picture, its heights counted from each level lettered along it, and is taken where the ground says so. Of 81 failing strips on 43 folios, 15 are mended (7 pass, 8 are reviews), and Folio 129 S5 went from review to pass.
+- **Folio 194's heights are drawn doubled** (`height_scale`): its three long strips fit at r 0.99 to 1.00 with that, 85 to 124 ft off over 46 km, where they were 2,500 and more. Taken only where two strips of a sheet say so at r 0.9 or more.
+- **A map its own lines say is off** (`check.OWN_LINES_LEAST`): Bulletin 787 lies 183 m off, and two of its sections had been slid along longer lines to where they fit, and spoke against moving it. Those are left out of a second vote, which needs three that agree and none against. Worked out from the records for the 167 plates it could touch, it moves only this one; with two it would have moved eight more.
+- **A ratio that OCR reads twice, once cut short** (`check._whole_ratios`): "1:2" beside "1:24" made PP 555's sections 1:2,000. Nine of the twelve on its plate 2 have their lines now, each between its letters: 4 pass, 2 are reviews. G crosses the Chino pit, dug some 700 ft since.
+- **A line that doubles back is none** (`section.DOUBLES_BACK`): SIM-3360 A had the frame round a figure; it passes at r 0.999.
+- **PP 479 B stays held out**: its line begins on the southern map and ends on the northern one.
+- **Checked** in a copy on the maps mended, two other folios and ten maps at random, none of which changed status, then on the 15 maps.
+- **A mistake, mended**: a test of the time limit ran a check in a hand-made copy whose database still named the real records' files, and deleted PP 215's twelve. They were made again from its kept placement, the same. Copies are made by `check_in_copy.sh` only.
+- Next, not agreed: sections printed sideways beside their map (HA-279, WSP 639, Bulletin 658, and the 23 on file). In the agreed order: Colorado.

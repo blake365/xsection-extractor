@@ -1954,3 +1954,12 @@
 - **One label can decide a near tie the wrong way.** WSP 1497's map broke on a new reading of one longitude, and the minutes along its edges settled it. Try a change to the reading of labels on maps that lie right before.
 - **Sort by cause, then fix by cause.** California's 187 took a day to look at; the four fixes that came out of it mended 84 sections in one more. The bends had to be read by eye: most run from well to well, with nothing in the drawing to say so.
 - **A sheet's sections vote on where it lies, and a folio's sheets can vote together.** Nevada City's ten strips are on three sheets, few enough on each that one misread height spoils the vote.
+
+## Votes, copies and strips (2026-12-29)
+
+- **A fit that was allowed to slide has used up the evidence.** Two of Bulletin 787's sections were laid along part of their lines where they fit best, which hid that the map is 183 m off; then they voted against moving it. Count only what had no freedom.
+- **Try a rule on every record before running it.** The second vote looked right on one map; worked out for 167 plates it would have moved eight more on the word of two sections.
+- **A drawing in black patterns is mostly paper.** Ask where its line is, not where its ink begins.
+- **Not every folio's strips are drawn true.** With the base known, heights twice the ground's all along are a doubled scale.
+- **A database copied by hand still names the real files, and a check deletes what it finds there.** Use `check_in_copy.sh`, for the smallest test too.
+- **zsh doesn't split `$IDS`.** Use an array, and check that the backup holds what it should before the run.

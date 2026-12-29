@@ -125,7 +125,7 @@ Ozarks, Leadville), whose 220 printed sections were counted by eye:
 The sets were frozen before their first runs, and those results are kept in
 [`docs/baselines/`](docs/baselines/). They have been worked on since, so these numbers say
 how far the work has come on them, not what to expect of a map it has never seen. Of the
-3,797 sections on record from the 1,230 maps run so far, 1,969 pass (52%) and 1,064 are for review; 290 more that can't be placed are set aside.
+3,796 sections on record from the 1,230 maps run so far, 1,986 pass (52%) and 1,075 are for review; 290 more that can't be placed are set aside.
 
 A section's placement passes when its surface matches 3DEP closely, and
 needs review when it matches well enough to be worth a person's look. A section passes only
