@@ -125,7 +125,7 @@ Ozarks, Leadville), whose 220 printed sections were counted by eye:
 The sets were frozen before their first runs, and those results are kept in
 [`docs/baselines/`](docs/baselines/). They have been worked on since, so these numbers say
 how far the work has come on them, not what to expect of a map it has never seen. Of the
-3,469 sections on record from the 1,130 maps run so far, 1,863 pass (54%) and 984 are for review; 290 more that can't be placed are set aside.
+3,797 sections on record from the 1,230 maps run so far, 1,969 pass (52%) and 1,064 are for review; 290 more that can't be placed are set aside.
 
 A section's placement passes when its surface matches 3DEP closely, and
 needs review when it matches well enough to be worth a person's look. A section passes only
@@ -150,11 +150,11 @@ catalog that carries a cross section, by state, publisher and series:
 per map.
 
 For 1,614 of the USGS maps the USGS Publications Warehouse lists a plate as
-an open file, and the worklists give its address. 1,130 maps have been run so
-far, among them every such map of 37 states and the District of Columbia: California, Washington, Oregon, Idaho, Montana,
+an open file, and the worklists give its address. 1,230 maps have been run so
+far, among them every such map of 45 states and the District of Columbia: California, Washington, Oregon, Idaho, Montana,
 Wyoming, Nevada, Utah, Arizona, the Dakotas, Nebraska, Minnesota, Wisconsin, Michigan,
 Illinois, Indiana, Ohio, Pennsylvania, Virginia, Maryland, West Virginia, Kentucky, Tennessee, the Carolinas, Georgia, Alabama, Florida,
-Mississippi, New York and New England, a state at a time and newest first
+Mississippi, Texas, Oklahoma, Arkansas, Louisiana, Missouri, Kansas, New Mexico, New Jersey, New York and New England, a state at a time and newest first
 ([`states/`](states/)). The smaller states left come next, then Colorado. Most of the
 rest of the USGS maps are quadrangle maps whose full scan is behind a
 download form at NGMDB, which this project does not automate.

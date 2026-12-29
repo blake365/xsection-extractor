@@ -9,7 +9,7 @@ the eight together.
 
 | Map | Year | Area | Scale | Pass | Review | Fail | No line | |
 |---|---|---|---|---|---|---|---|---|
-| OF-95-261 | 1995 | Geologic maps of the Sarasota and Arcadia, Florida … | 1:100,000 |  |  |  |  | **Not finished**: the check stops on a line that lies wholly where 3DEP has no ground. 15 or so sections on its plate 4 |
+| OF-95-261 | 1995 | Geologic maps of the Sarasota and Arcadia, Florida … | 1:100,000 |  | 4 | 3 | 2 | Checked to its end on 2026-12-29, after the count above. 15 or so sections on its plate 4 |
 | Bulletin 1207 | 1966 | Economic geology of the Fort Meade quadrangle, Polk and … | 1:48,000 |  | 1 | 2 | 1 |  |
 | Bulletin 1162-G | 1964 | Economic geology of the Lakeland quadrangle, Florida | 1:48,000 |  |  |  |  | Fence diagrams and sketches of a pit's walls; set aside |
 | Bulletin 1128 | 1963 | Economic geology of Keysville quadrangle, Florida | 1:48,000 |  |  |  |  | Fence diagrams and sketches of a mine face; set aside |

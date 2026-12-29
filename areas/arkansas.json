@@ -1,0 +1,12 @@
+{
+  "slug": "arkansas",
+  "name": "Arkansas, the whole state",
+  "state": "AR",
+  "bbox": [
+    -95.0,
+    33.021,
+    -90.0,
+    36.5
+  ],
+  "notes": "Every map the census files under Arkansas with a cross section (51 on 2026-12-28), put into the pipeline's database by `tools/state.py area AR` from census.db. Not a held-out set: maps are added in the order of census/AR.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}

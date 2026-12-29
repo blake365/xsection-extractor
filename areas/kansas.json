@@ -1,0 +1,12 @@
+{
+  "slug": "kansas",
+  "name": "Kansas, the whole state",
+  "state": "KS",
+  "bbox": [
+    -102.047,
+    36.875,
+    -94.6091,
+    40.0027
+  ],
+  "notes": "Every map the census files under Kansas with a cross section (51 on 2026-12-28), put into the pipeline's database by `tools/state.py area KS` from census.db. Not a held-out set: maps are added in the order of census/KS.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}

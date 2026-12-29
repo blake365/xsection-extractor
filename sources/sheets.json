@@ -14975,5 +14975,1693 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "Tennessee, newest first (2026-12-28). The Warehouse lists a dead link (sim/2004/pdf/); this is the file on the map's own index page, sim/2004/2822/. 1:24,000."
+ },
+ {
+  "ngmdb_id": 107959,
+  "label": "USGS SIM-3416, Geologic map of the Osage SW 7.5' quadrangle, Newton, Madison, and Carroll Count (2018)",
+  "url": "https://pubs.usgs.gov/sim/3416/sim3416.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (sim3416.pdf 54 x 37 in; sim3416_georeferenced.pdf 54 x 37 in). 1:24,000. sim3416_georeferenced.pdf left out: the same plate again."
+ },
+ {
+  "ngmdb_id": 104367,
+  "label": "USGS SIM-3360, Geologic map of the Murray quadrangle, Newton County, Arkansas (2016)",
+  "url": "https://pubs.usgs.gov/sim/3360/sim3360.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (sim3360.pdf 51 x 36 in; sim3360_georeferenced.pdf 51 x 36 in). 1:24,000. sim3360_georeferenced.pdf left out: the same plate again."
+ },
+ {
+  "ngmdb_id": 94466,
+  "label": "USGS SIM-3134, Geologic map of the Maumee quadrangle, Searcy and Marion Counties, Arkansas (2010)",
+  "url": "https://pubs.usgs.gov/sim/3134/downloads/SIM3134.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (SIM3134.pdf 53 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 86691,
+  "label": "USGS SIM-3074, Geologic map of the St. Joe quadrangle, Searcy and Marion Counties, Arkansas (2009)",
+  "url": "https://pubs.usgs.gov/sim/3074/downloads/SIM3074.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (SIM3074.pdf 47 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 82884,
+  "label": "USGS SIM-2991, Geologic map of the Boxley quadrangle, Newton and Madison Counties, Arkansas (2007)",
+  "url": "https://pubs.usgs.gov/sim/2991/downloads/pdf/SIM2991_508.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (SIM2991_508.pdf 50 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 76594,
+  "label": "USGS SIM-2921, Geologic map of the Western Grove quadrangle, northwestern Arkansas (2006)",
+  "url": "https://pubs.usgs.gov/sim/2006/2921/downloads/pdf/SIM_2921.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2006/2921/downloads/pdf/sim-2921text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM_2921.pdf 44 x 34 in); left out as text: sim-2921text.pdf, 10 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 69190,
+  "label": "USGS OF-2004-1357, Engineering geologic conditions at the sinkhole entrance to Logan Cave, Benton C (2004)",
+  "url": "https://pubs.usgs.gov/of/2004/1357/Plate_1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2004/1357/ofr041357_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (Plate_1.pdf 28 x 35 in); left out as text: ofr041357_508.pdf, 33 page(s) of 8 x 11 in. 1:150."
+ },
+ {
+  "ngmdb_id": 68344,
+  "label": "USGS SIM-2838, Surficial geologic map of the Northwest Memphis quadrangle, Shelby County, Tenne (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2838/2838.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2838/2838_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (2838.pdf 29 x 34 in); left out as text: 2838_508.pdf, 3 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 68727,
+  "label": "USGS SIM-2847, Geologic map of the Hasty quadrangle, Boone and Newton Counties, Arkansas (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2847/2847.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2847/2847_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (2847.pdf 44 x 34 in); left out as text: 2847_508.pdf, 9 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 4696,
+  "label": "USGS PP 1044-C, The waters of Hot Springs National Park, Arkansas - their nature and origin (1979)",
+  "url": "https://pubs.usgs.gov/pp/1044c/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/1044c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 21 x 22 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4580,
+  "label": "USGS PP 536-C, Geology of the Coal Hill, Hartman, and Clarksville quadrangles, Johnson County a (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0536c/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0536c/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0536c/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0536c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 38 x 15 in; plate-2.pdf 22 x 44 in; plate-3.pdf 34 x 15 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4578,
+  "label": "USGS PP 536-A, Geology of the Greenwood quadrangle, Arkansas-Oklahoma (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0536a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0536a/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0536a/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0536a/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0536a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 26 x 27 in; plate-2.pdf 17 x 42 in; plate-3.pdf 24 x 27 in; plate-4.pdf 27 x 14 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4579,
+  "label": "USGS PP 536-B, Geology of the Scranton and New Blaine quadrangles, Logan and Johnson Counties,  (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0536b/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0536b/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0536b/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0536b/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0536b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 29 x 15 in; plate-2.pdf 14 x 20 in; plate-3.pdf 16 x 33 in; plate-4.pdf 24 x 15 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4276,
+  "label": "USGS PP 299, Geology of the Arkansas bauxite region (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0299/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-15.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-16.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-17.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-18.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-19.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-20.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-21.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-22.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-23.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-24.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-25.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-26.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-27.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-28.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-29.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-30.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-31.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-32.pdf",
+   "https://pubs.usgs.gov/pp/0299/plate-33.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0299/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse plates, all 33 PDFs as listed (plate-01.pdf 52 x 38 in; plate-02.pdf 52 x 37 in; plate-03.pdf 17 x 7 in; plate-04.pdf 36 x 26 in; plate-05.pdf 14 x 11 in; plate-06.pdf 16 x 14 in; plate-07.pdf 28 x 12 in; plate-08.pdf 22 x 16 in; plate-09.pdf 27 x 16 in; plate-10.pdf 16 x 12 in; plate-11.pdf 40 x 28 in; plate-12.pdf 31 x 24 in; plate-13.pdf 23 x 33 in; plate-14.pdf 25 x 22 in; plate-15.pdf 33 x 20 in; plate-16.pdf 24 x 19 in; plate-17.pdf 34 x 20 in; plate-18.pdf 31 x 28 in; plate-19.pdf 33 x 30 in; plate-20.pdf 24 x 20 in; plate-21.pdf 12 x 19 in; plate-22.pdf 28 x 18 in; plate-23.pdf 20 x 28 in; plate-24.pdf 32 x 21 in; plate-25.pdf 14 x 21 in; plate-26.pdf 30 x 20 in; plate-27.pdf 20 x 16 in; plate-28.pdf 30 x 22 in; plate-29.pdf 32 x 20 in; plate-30.pdf 15 x 21 in; plate-31.pdf 26 x 19 in; plate-32.pdf 15 x 13 in; plate-33.pdf 16 x 18 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 21060,
+  "label": "USGS Bulletin 886-C, Geology and ore deposits of the southwestern Arkansas quicksilver district (1938)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0886c/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/0886c/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/0886c/plate-14.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0886c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-02.pdf 61 x 19 in; plate-05.pdf 13 x 32 in; plate-14.pdf 15 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 21025,
+  "label": "USGS Bulletin 853, Zinc and lead deposits of northern Arkansas (1935)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0853/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/0853/plate-03_a.pdf",
+   "https://pubs.usgs.gov/bul/0853/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/0853/plate-04_a.pdf",
+   "https://pubs.usgs.gov/bul/0853/plate-04_b.pdf",
+   "https://pubs.usgs.gov/bul/0853/plate-05.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse plates, all 6 PDFs as listed (plate-03.pdf 18 x 20 in; plate-03_a.pdf 18 x 20 in; plate-04.pdf 15 x 16 in; plate-04_a.pdf 15 x 16 in; plate-04_b.pdf 15 x 16 in; plate-05.pdf 27 x 13 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20468,
+  "label": "USGS Bulletin 808, Geology of the De Queen and Caddo Gap quadrangles, Arkansas (1929)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0808/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/0808/plate-15.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0808/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-03.pdf 35 x 20 in; plate-15.pdf 19 x 12 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2420,
+  "label": "USGS Folio 215, Hot Springs folio, Arkansas (1923)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/215/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/215/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/215/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2323,
+  "label": "USGS Folio 122, Tahlequah folio, Indian Territory-Arkansas (1905)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/122/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/122/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/122/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Arkansas, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 105229,
+  "label": "USGS SIM-3371, Geologic map of the Fittstown 7.5′ quadrangle, Pontotoc and Johnston Counties, O (2017)",
+  "url": "https://pubs.usgs.gov/sim/3371/sim3371__map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3371/sim3371_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oklahoma, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (sim3371__map.pdf 34 x 34 in; sim3371__map_geo.pdf 34 x 34 in). 1:24,000. sim3371__map_geo.pdf left out: the same plate again."
+ },
+ {
+  "ngmdb_id": 99066,
+  "label": "USGS SIM-3258, Geologic map of Chickasaw National Recreation Area, Murray County, Oklahoma (2013)",
+  "url": "https://pubs.usgs.gov/sim/3258/pdf/SIM3258_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3258/pdf/SIM3258_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oklahoma, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (SIM3258_map.pdf 42 x 39 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4981,
+  "label": "USGS PP 657-A, Geology of the Van Buren and Lavaca quadrangles, Arkansas and Oklahoma (1971)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0657a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0657a/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0657a/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0657a/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0657a/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0657a/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0657a/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0657a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oklahoma, newest first (2026-12-28). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 42 x 26 in; plate-2.pdf 32 x 26 in; plate-3.pdf 24 x 20 in; plate-4.pdf 30 x 22 in; plate-5.pdf 42 x 26 in; plate-6.pdf 26 x 32 in; plate-7.pdf 14 x 21 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4630,
+  "label": "USGS PP 588, Geology and ore deposits of the Picher Field, Oklahoma and Kansas (1970)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0588/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0588/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0588/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0588/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0588/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0588/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0588/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0588/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0588/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0588/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0588/plate-11.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0588/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oklahoma, newest first (2026-12-28). Pubs Warehouse plates, all 11 PDFs as listed (plate-01.pdf 23 x 22 in; plate-02.pdf 23 x 22 in; plate-03.pdf 23 x 22 in; plate-04.pdf 22 x 13 in; plate-05.pdf 28 x 27 in; plate-06.pdf 28 x 27 in; plate-07.pdf 28 x 23 in; plate-08.pdf 28 x 23 in; plate-09.pdf 28 x 26 in; plate-10.pdf 28 x 25 in; plate-11.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20548,
+  "label": "USGS Bulletin 1015-F, Geology and coal resources of the Henryetta mining district, Okmulgee County, Ok (1955)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1015f/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1015f/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1015f/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1015f/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1015f/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oklahoma, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 19 x 28 in; plate-2.pdf 20 x 22 in; plate-3.pdf 19 x 25 in; plate-4.pdf 16 x 12 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20233,
+  "label": "USGS Bulletin 658, Geologic structure in the Cushing oil and gas field, Oklahoma and its relation t (1917)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0658/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/0658/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/0658/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/0658/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/0658/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/0658/plate-10.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0658/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oklahoma, newest first (2026-12-28). Pubs Warehouse plates, all 6 PDFs as listed (plate-04.pdf 19 x 45 in; plate-05.pdf 20 x 43 in; plate-07.pdf 18 x 44 in; plate-08.pdf 18 x 44 in; plate-09.pdf 18 x 43 in; plate-10.pdf 18 x 43 in). 1:28,800."
+ },
+ {
+  "ngmdb_id": 2334,
+  "label": "USGS Folio 132, Muskogee folio, Indian Territory (1906)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/132/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/132/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/132/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oklahoma, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2506,
+  "label": "USGS Folio 98, Tishomingo folio, Indian Territory (1903)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/098/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/098/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/098/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oklahoma, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2485,
+  "label": "USGS Folio 79, Atoka folio, Indian Territory (1902)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/079/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/079/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/079/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/079/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/079/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oklahoma, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 20 x 23 in; quad-historical.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in; quad-topography.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2480,
+  "label": "USGS Folio 74, Coalgate folio, Indian Territory (1901)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/074/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/074/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/074/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/074/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/074/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Oklahoma, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 20 x 23 in; quad-historical.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in; quad-topography.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 95791,
+  "label": "USGS SIM-3142, Geologic map of the Big Bend National Park, Texas (2011)",
+  "url": "https://pubs.usgs.gov/sim/3142/downloads/pdf/SIM3142map_hi-res.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3142/downloads/pdf/SIM3142_textonly_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 2 with a sheet in them (SIM3142map_hi-res.pdf 76 x 47 in; SIM3142map_low-res.pdf 76 x 47 in); left out as text: SIM3142_pamphlet.pdf, 84 page(s) of 8 x 11 in; SIM3142_textonly_508.pdf, 3 page(s) of 8 x 11 in. 1:75,000. SIM3142map_low-res.pdf left out: the same plate again."
+ },
+ {
+  "ngmdb_id": 80464,
+  "label": "USGS OF-2006-1372, Geologic map of the Edwards aquifer in northern Medina and northeastern Uvalde C (2006)",
+  "url": "https://pubs.usgs.gov/of/2006/1372/downloads/pdf/OF06-1372map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/2006/1372/downloads/pdf/OF06-1372_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (OF06-1372map.pdf 36 x 43 in); left out as text: OF06-1372_508.pdf, 23 page(s) of 8 x 11 in. 1:75,000."
+ },
+ {
+  "ngmdb_id": 5037,
+  "label": "USGS PP 765, Geology of the oxidized uranium ore deposits of the Tordilla Hill-Deweesville ar (1973)",
+  "url": "https://pubs.usgs.gov/pp/0765/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0765/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 28 in). 1:237,600."
+ },
+ {
+  "ngmdb_id": 21393,
+  "label": "USGS Bulletin 1298, Geology of the northern Franklin Mountains, Texas and New Mexico (1972)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1298/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1298/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1298/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1298/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 46 x 34 in; plate-2.pdf 32 x 24 in; plate-3.pdf 32 x 18 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 8132,
+  "label": "USGS OF-66-156, Geologic map and sections, Study Butte mine, Terlingua quicksilver district, Bre (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1966/0156/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1966/0156/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1966/0156/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 33 x 20 in; plate-2.pdf 40 x 29 in; plate-3.pdf 51 x 41 in). 1:1,200."
+ },
+ {
+  "ngmdb_id": 4484,
+  "label": "USGS PP 479, Geology of the Sierra Blanca area, Hudspeth County, Texas (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0479/plate-1_north.pdf",
+   "https://pubs.usgs.gov/pp/0479/plate-1_south.pdf",
+   "https://pubs.usgs.gov/pp/0479/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0479/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0479/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0479/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0479/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0479/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0479/plate-8.pdf",
+   "https://pubs.usgs.gov/pp/0479/plate-9.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0479/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 10 PDFs as listed (plate-1_north.pdf 33 x 22 in; plate-1_south.pdf 46 x 26 in; plate-2.pdf 30 x 15 in; plate-3.pdf 21 x 22 in; plate-4.pdf 23 x 21 in; plate-5.pdf 26 x 19 in; plate-6.pdf 15 x 13 in; plate-7.pdf 35 x 40 in; plate-8.pdf 24 x 19 in; plate-9.pdf 18 x 14 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 25579,
+  "label": "USGS WSP 1584, Geology and ground-water resources of Uvalde County, Texas (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1584/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/1584/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/1584/plate-03.pdf",
+   "https://pubs.usgs.gov/wsp/1584/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/1584/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/1584/plate-06.pdf",
+   "https://pubs.usgs.gov/wsp/1584/plate-07.pdf",
+   "https://pubs.usgs.gov/wsp/1584/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/1584/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/1584/plate-10.pdf",
+   "https://pubs.usgs.gov/wsp/1584/plate-11.pdf",
+   "https://pubs.usgs.gov/wsp/1584/plate-12.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1584/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 12 PDFs as listed (plate-01.pdf 28 x 22 in; plate-02.pdf 20 x 18 in; plate-03.pdf 25 x 28 in; plate-04.pdf 13 x 26 in; plate-05.pdf 10 x 16 in; plate-06.pdf 8 x 16 in; plate-07.pdf 12 x 10 in; plate-08.pdf 26 x 15 in; plate-09.pdf 16 x 15 in; plate-10.pdf 16 x 15 in; plate-11.pdf 10 x 19 in; plate-12.pdf 16 x 15 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24774,
+  "label": "USGS WSP 1588, Ground-water geology of Bexar County, Texas (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1588/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/1588/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/1588/plate-03.pdf",
+   "https://pubs.usgs.gov/wsp/1588/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/1588/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/1588/plate-06.pdf",
+   "https://pubs.usgs.gov/wsp/1588/plate-07.pdf",
+   "https://pubs.usgs.gov/wsp/1588/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/1588/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/1588/plate-10.pdf",
+   "https://pubs.usgs.gov/wsp/1588/plate-11.pdf",
+   "https://pubs.usgs.gov/wsp/1588/plate-12.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1588/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 12 PDFs as listed (plate-01.pdf 25 x 26 in; plate-02.pdf 28 x 20 in; plate-03.pdf 36 x 19 in; plate-04.pdf 24 x 26 in; plate-05.pdf 10 x 14 in; plate-06.pdf 19 x 16 in; plate-07.pdf 13 x 14 in; plate-08.pdf 13 x 14 in; plate-09.pdf 13 x 14 in; plate-10.pdf 13 x 14 in; plate-11.pdf 13 x 14 in; plate-12.pdf 13 x 14 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24802,
+  "label": "USGS WSP 1612, Geology and ground-water resources of Hays County, Texas (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1612/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1612/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1612/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1612/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1612/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1612/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 23 x 29 in; plate-2.pdf 23 x 28 in; plate-3.pdf 16 x 9 in; plate-4.pdf 10 x 14 in; plate-5.pdf 18 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24826,
+  "label": "USGS WSP 1619-J, Ground-water geology of Edwards County, Texas (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1619j/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1619j/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1619j/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1619j/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1619j/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1619j/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 32 x 28 in; plate-2.pdf 10 x 15 in; plate-3.pdf 15 x 13 in; plate-4.pdf 18 x 16 in; plate-5.pdf 18 x 15 in). 1:127,000."
+ },
+ {
+  "ngmdb_id": 24841,
+  "label": "USGS WSP 1646, Ground-water geology of Grayson County, Texas (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1646/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1646/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1646/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1646/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1646/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1646/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1646/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 22 x 24 in; plate-2.pdf 28 x 55 in; plate-3.pdf 18 x 23 in; plate-4.pdf 18 x 23 in; plate-5.pdf 18 x 23 in; plate-6.pdf 18 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24767,
+  "label": "USGS WSP 1582, Geology and ground-water resources of Winkler County, Texas (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1582/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1582/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1582/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1582/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1582/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1582/plate-6.pdf",
+   "https://pubs.usgs.gov/wsp/1582/plate-7.pdf",
+   "https://pubs.usgs.gov/wsp/1582/plate-8.pdf",
+   "https://pubs.usgs.gov/wsp/1582/plate-9.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1582/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 9 PDFs as listed (plate-1.pdf 36 x 35 in; plate-2.pdf 24 x 43 in; plate-3.pdf 29 x 49 in; plate-4.pdf 29 x 15 in; plate-5.pdf 36 x 36 in; plate-6.pdf 35 x 36 in; plate-7.pdf 18 x 27 in; plate-8.pdf 36 x 36 in; plate-9.pdf 34 x 35 in). 1:62,800."
+ },
+ {
+  "ngmdb_id": 20780,
+  "label": "USGS Bulletin 1096-A, Geology of the Grosvenor quadrangle, Brown and Coleman Counties, Texas (1960)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1096a/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1096a/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1096a/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1096a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 36 x 38 in; plate-2.pdf 9 x 30 in; plate-3.pdf 18 x 8 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 4295,
+  "label": "USGS PP 312, Geology and quicksilver deposits of the Terlingua district, Texas (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0312/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-15.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-16.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-17.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-18.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-19.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-20.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-21.pdf",
+   "https://pubs.usgs.gov/pp/0312/plate-22.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 14 PDFs as listed (plate-1.pdf 51 x 15 in; plate-10.pdf 14 x 14 in; plate-11.pdf 17 x 11 in; plate-12.pdf 24 x 9 in; plate-13.pdf 22 x 13 in; plate-14.pdf 19 x 22 in; plate-15.pdf 30 x 25 in; plate-16.pdf 33 x 21 in; plate-17.pdf 27 x 14 in; plate-18.pdf 23 x 13 in; plate-19.pdf 26 x 14 in; plate-20.pdf 15 x 15 in; plate-21.pdf 15 x 10 in; plate-22.pdf 10 x 13 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 24377,
+  "label": "USGS WSP 1422, Geology and ground-water resources of Medina County, Texas (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1422/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1422/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1422/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1422/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1422/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1422/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1422/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 29 x 30 in; plate-2.pdf 28 x 17 in; plate-3.pdf 29 x 30 in; plate-4.pdf 28 x 31 in; plate-5.pdf 20 x 8 in; plate-6.pdf 9 x 16 in). 1:95,500."
+ },
+ {
+  "ngmdb_id": 24370,
+  "label": "USGS WSP 1416, Geology and ground-water resources of Galveston County, Texas (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1416/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-03.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-06.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-07.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-10.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-11.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-12.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-13.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-14.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-15.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-16.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-17.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-18.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-19.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-20.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-21.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-22.pdf",
+   "https://pubs.usgs.gov/wsp/1416/plate-23.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1416/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 23 PDFs as listed (plate-01.pdf 20 x 12 in; plate-02.pdf 34 x 13 in; plate-03.pdf 15 x 11 in; plate-04.pdf 15 x 11 in; plate-05.pdf 28 x 20 in; plate-06.pdf 11 x 13 in; plate-07.pdf 24 x 14 in; plate-08.pdf 12 x 16 in; plate-09.pdf 12 x 16 in; plate-10.pdf 15 x 22 in; plate-11.pdf 15 x 11 in; plate-12.pdf 15 x 11 in; plate-13.pdf 13 x 16 in; plate-14.pdf 13 x 20 in; plate-15.pdf 14 x 10 in; plate-16.pdf 12 x 16 in; plate-17.pdf 12 x 17 in; plate-18.pdf 12 x 17 in; plate-19.pdf 12 x 17 in; plate-20.pdf 12 x 18 in; plate-21.pdf 12 x 16 in; plate-22.pdf 17 x 15 in; plate-23.pdf 17 x 20 in). 1:244,000."
+ },
+ {
+  "ngmdb_id": 21254,
+  "label": "USGS Bulletin 987, Fluorspar deposits of the Eagle Mountains, Trans-Pecos Texas (1953)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0987/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-12.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-13.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-15.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-16.pdf",
+   "https://pubs.usgs.gov/bul/0987/plate-17.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0987/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 14 PDFs as listed (plate-01.pdf 25 x 28 in; plate-02.pdf 25 x 28 in; plate-03.pdf 10 x 13 in; plate-07.pdf 17 x 11 in; plate-08.pdf 32 x 35 in; plate-09.pdf 10 x 7 in; plate-10.pdf 37 x 27 in; plate-11.pdf 36 x 19 in; plate-12.pdf 25 x 37 in; plate-13.pdf 17 x 15 in; plate-14.pdf 33 x 39 in; plate-15.pdf 10 x 7 in; plate-16.pdf 11 x 8 in; plate-17.pdf 27 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24232,
+  "label": "USGS WSP 1138, Geology and ground-water resources of Comal County, Texas, with sections on surf (1952)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1138/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1138/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1138/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1138/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 27 x 26 in; plate-2.pdf 12 x 10 in; plate-3.pdf 12 x 8 in). 1:96,000."
+ },
+ {
+  "ngmdb_id": 4205,
+  "label": "USGS PP 215, Geology of the southern Guadalupe Mountains, Texas (1948)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0215/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0215/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0215/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0215/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0215/plate-8.pdf",
+   "https://pubs.usgs.gov/pp/0215/plate-9.pdf",
+   "https://pubs.usgs.gov/pp/0215/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0215/plate-15.pdf",
+   "https://pubs.usgs.gov/pp/0215/plate-17.pdf",
+   "https://pubs.usgs.gov/pp/0215/plate-20.pdf",
+   "https://pubs.usgs.gov/pp/0215/plate-21.pdf",
+   "https://pubs.usgs.gov/pp/0215/plate-22.pdf",
+   "https://pubs.usgs.gov/pp/0215/plate-23.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 13 PDFs as listed (plate-2.pdf 37 x 29 in; plate-3.pdf 41 x 38 in; plate-6.pdf 38 x 13 in; plate-7.pdf 27 x 17 in; plate-8.pdf 12 x 14 in; plate-9.pdf 16 x 15 in; plate-13.pdf 30 x 13 in; plate-15.pdf 16 x 14 in; plate-17.pdf 22 x 12 in; plate-20.pdf 36 x 28 in; plate-21.pdf 16 x 20 in; plate-22.pdf 45 x 28 in; plate-23.pdf 15 x 20 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 21124,
+  "label": "USGS Bulletin 928-B, Geology and ore deposits of the Shafter mining district, Presidio County, Texas (1943)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0928b/plate-7.pdf",
+   "https://pubs.usgs.gov/bul/0928b/plate-8.pdf",
+   "https://pubs.usgs.gov/bul/0928b/plate-9.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0928b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-7.pdf 26 x 18 in; plate-8.pdf 33 x 25 in; plate-9.pdf 28 x 32 in). 1:7,200."
+ },
+ {
+  "ngmdb_id": 4183,
+  "label": "USGS PP 187, Geology of the Marathon region, Texas (1937)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0187/plate-16.pdf",
+   "https://pubs.usgs.gov/pp/0187/plate-21.pdf",
+   "https://pubs.usgs.gov/pp/0187/plate-23.pdf",
+   "https://pubs.usgs.gov/pp/0187/plate-24.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0187/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-16.pdf 21 x 22 in; plate-21.pdf 37 x 30 in; plate-23.pdf 30 x 34 in; plate-24.pdf 43 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2396,
+  "label": "USGS Folio 194, Van Horn folio, Texas (1914)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/194/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/194/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/194/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2385,
+  "label": "USGS Folio 183, Llano-Burnet folio, Texas (1912)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/183/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/183/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/183/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/183/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/183/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2482,
+  "label": "USGS Folio 76, Austin folio, Texas (1902)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/076/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/076/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/076/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/076/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-historical.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in; quad-topography.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2470,
+  "label": "USGS Folio 64, Uvalde folio, Texas (1900)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/064/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/064/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/064/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/064/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Texas, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-historical.pdf 19 x 23 in; quad-structure.pdf 19 x 23 in; quad-topography.pdf 19 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 80754,
+  "label": "USGS SIM-2804, Geologic map of the Big Spring quadrangle, Carter County, Missouri (2007)",
+  "url": "https://pubs.usgs.gov/sim/2006/2804/Data/big_spring_geology.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Missouri, newest first (2026-12-28). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (big_spring_geology.pdf 56 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 54511,
+  "label": "USGS I-2744, Geologic map of the Scott City 7.5-minute quadrangle, Scott and Cape Girardeau C (2002)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2744/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/2744/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/2744/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Missouri, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 48 x 32 in; plate-2.pdf 56 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 13024,
+  "label": "USGS I-2533, Bedrock geologic map of the St. Louis 30' X 60' quadrangle, Missouri and Illinoi (1997)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2533/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/2533/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/2533/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Missouri, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 38 x 41 in; plate-2.pdf 44 x 28 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 19367,
+  "label": "USGS OF-96-60, Geology of the Fort Leonard Wood Military Reservation and adjacent areas, south- (1996)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1996/0060/plate-01.pdf",
+   "https://pubs.usgs.gov/of/1996/0060/plate-02.pdf",
+   "https://pubs.usgs.gov/of/1996/0060/plate-03.pdf",
+   "https://pubs.usgs.gov/of/1996/0060/plate-04.pdf",
+   "https://pubs.usgs.gov/of/1996/0060/plate-05.pdf",
+   "https://pubs.usgs.gov/of/1996/0060/plate-06.pdf",
+   "https://pubs.usgs.gov/of/1996/0060/plate-07.pdf",
+   "https://pubs.usgs.gov/of/1996/0060/plate-08.pdf",
+   "https://pubs.usgs.gov/of/1996/0060/plate-09.pdf",
+   "https://pubs.usgs.gov/of/1996/0060/plate-10.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1996/0060/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Missouri, newest first (2026-12-28). Pubs Warehouse plates, all 12 PDFs as listed (plate-01-preview.pdf 43 x 57 in; plate-01.pdf 43 x 57 in; plate-02-preview.pdf 42 x 52 in; plate-02.pdf 42 x 52 in; plate-03.pdf 31 x 25 in; plate-04.pdf 30 x 31 in; plate-05.pdf 22 x 27 in; plate-06.pdf 22 x 27 in; plate-07.pdf 22 x 27 in; plate-08.pdf 22 x 27 in; plate-09.pdf 22 x 27 in; plate-10.pdf 22 x 27 in). 1:24,000. plate-01-preview.pdf, plate-02-preview.pdf left out: the same plate again."
+ },
+ {
+  "ngmdb_id": 12528,
+  "label": "USGS OF-94-419, Geologic map of the Coffman 7.5 min. quadrangle, Ste. Genevieve County, Missouri (1994)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1994/0419/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1994/0419/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1994/0419/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Missouri, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 23 x 30 in; plate-2.pdf 21 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 12529,
+  "label": "USGS OF-94-421, Geologic map of the Minnith 7.5 min. quadrangle, Ste. Genevieve and Perry Counti (1994)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1994/0421/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1994/0421/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1994/0421/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Missouri, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 22 x 30 in; plate-2.pdf 27 x 38 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 15647,
+  "label": "USGS HA-279, Geology and ground water in Labette County, Kansas (1968)",
+  "url": "https://pubs.usgs.gov/ha/279/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kansas, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 38 x 50 in; plate-2.pdf 6 x 8 in). 1:63,360. plate-2.pdf left out: a printer's note on colors."
+ },
+ {
+  "ngmdb_id": 20706,
+  "label": "USGS Bulletin 1068, Geology of Wabaunsee County, Kansas (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1068/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-13.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-16.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-18.pdf",
+   "https://pubs.usgs.gov/bul/1068/plate-table_1.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1068/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kansas, newest first (2026-12-28). Pubs Warehouse plates, all 14 PDFs as listed (plate-01.pdf 16 x 19 in; plate-02.pdf 37 x 35 in; plate-03.pdf 36 x 18 in; plate-04.pdf 31 x 18 in; plate-07.pdf 23 x 13 in; plate-08.pdf 16 x 15 in; plate-09.pdf 19 x 9 in; plate-10.pdf 26 x 12 in; plate-11.pdf 27 x 14 in; plate-13.pdf 24 x 12 in; plate-14.pdf 23 x 14 in; plate-16.pdf 11 x 8 in; plate-18.pdf 33 x 7 in; plate-table_1.pdf 16 x 21 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 2361,
+  "label": "USGS Folio 159, Independence folio, Kansas (1908)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/159/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/159/quad-structure_and_economic.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/159/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kansas, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure_and_economic.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24951,
+  "label": "USGS WSP 1774, Water resources of the De Soto Parish, Louisiana (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1774/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/1774/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/1774/plate-03.pdf",
+   "https://pubs.usgs.gov/wsp/1774/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/1774/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/1774/plate-06.pdf",
+   "https://pubs.usgs.gov/wsp/1774/plate-07.pdf",
+   "https://pubs.usgs.gov/wsp/1774/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/1774/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/1774/plate-10.pdf",
+   "https://pubs.usgs.gov/wsp/1774/plate-11.pdf",
+   "https://pubs.usgs.gov/wsp/1774/plate-12.pdf",
+   "https://pubs.usgs.gov/wsp/1774/plate-13.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1774/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Louisiana, newest first (2026-12-28). Pubs Warehouse plates, all 13 PDFs as listed (plate-01.pdf 22 x 21 in; plate-02.pdf 10 x 13 in; plate-03.pdf 23 x 21 in; plate-04.pdf 23 x 21 in; plate-05.pdf 24 x 32 in; plate-06.pdf 22 x 21 in; plate-07.pdf 22 x 21 in; plate-08.pdf 35 x 20 in; plate-09.pdf 22 x 21 in; plate-10.pdf 22 x 21 in; plate-11.pdf 22 x 21 in; plate-12.pdf 22 x 21 in; plate-13.pdf 22 x 21 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24808,
+  "label": "USGS WSP 1614, Water resources of Red River Parish, Louisiana (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1614/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/1614/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/1614/plate-03.pdf",
+   "https://pubs.usgs.gov/wsp/1614/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/1614/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/1614/plate-06.pdf",
+   "https://pubs.usgs.gov/wsp/1614/plate-07.pdf",
+   "https://pubs.usgs.gov/wsp/1614/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/1614/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/1614/plate-10.pdf",
+   "https://pubs.usgs.gov/wsp/1614/plate-11.pdf",
+   "https://pubs.usgs.gov/wsp/1614/plate-12.pdf",
+   "https://pubs.usgs.gov/wsp/1614/plate-13.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1614/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Louisiana, newest first (2026-12-28). Pubs Warehouse plates, all 13 PDFs as listed (plate-01.pdf 17 x 15 in; plate-02.pdf 14 x 12 in; plate-03.pdf 14 x 13 in; plate-04.pdf 12 x 10 in; plate-05.pdf 27 x 13 in; plate-06.pdf 15 x 8 in; plate-07.pdf 23 x 10 in; plate-08.pdf 18 x 15 in; plate-09.pdf 14 x 15 in; plate-10.pdf 14 x 15 in; plate-11.pdf 14 x 15 in; plate-12.pdf 12 x 16 in; plate-13.pdf 15 x 15 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 84147,
+  "label": "USGS SIM-2998, Geologic map of the Abiquiu Quadrangle, Rio Arriba County, New Mexico (2008)",
+  "url": "https://pubs.usgs.gov/sim/2998/downloads/SIM-2998_map_508.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2998/downloads/SIM2998_Pamphlet_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM-2998_map_508.pdf 49 x 33 in); left out as text: SIM2998_Pamphlet_508.pdf, 21 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 82581,
+  "label": "USGS SIM-2913, Geologic map of the Pueblo of Isleta tribal lands and vicinity, Bernalillo, Torr (2007)",
+  "url": "https://pubs.usgs.gov/sim/2913/downloads/pdf/2913_map.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2913/downloads/pdf/2913_pamphlet_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (2913_map.pdf 55 x 43 in); left out as text: 2913_pamphlet_508.pdf, 39 page(s) of 8 x 11 in. 1:50,000."
+ },
+ {
+  "ngmdb_id": 51842,
+  "label": "USGS PP 1644-A, Geology of the Lake Valley area [Sierra County, New Mexico] (2002)",
+  "url": "https://pubs.usgs.gov/pp/1644/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/1644/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 49 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17891,
+  "label": "USGS OF-90-252, Preliminary geologic map of the Crookson Peak quadrangle, Grant County, New Mexi (1991)",
+  "url": "https://pubs.usgs.gov/of/1990/0252/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 42 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17931,
+  "label": "USGS OF-90-423, Preliminary geologic map and sections of the Walker Canyon quadrangle, Grant and (1991)",
+  "url": "https://pubs.usgs.gov/of/1990/0423/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 38 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19685,
+  "label": "USGS C-118-A, Geologic map of the Grants 30' x 60' quadrangle, west-central New Mexico (1990)",
+  "url": "https://pubs.usgs.gov/coal/118a/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/118a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 39 x 44 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 17887,
+  "label": "USGS OF-90-240, Geologic map and sections of the Steeple Rock quadrangle, Grant and Hidalgo Coun (1990)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1990/0240/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1990/0240/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1990/0240/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 22 x 29 in; plate-2.pdf 21 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 17952,
+  "label": "USGS OF-90-505, Preliminary geologic [map] and sections of part of the Canador Peak 15' quadrang (1990)",
+  "url": "https://pubs.usgs.gov/of/1990/0505/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4883,
+  "label": "USGS PP 1440, Quaternary movement along the La Jencia fault, central New Mexico (1988)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/1440/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/1440/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/1440/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 40 x 36 in; plate-2.pdf 30 x 28 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 9909,
+  "label": "USGS I-1777, Interpretative geology of the Chaco area, northwestern New Mexico (1987)",
+  "url": "https://pubs.usgs.gov/imap/1777/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/1777/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 46 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4703,
+  "label": "USGS PP 1049-E, Geology and description of the thorium and rare-earth veins in the Laughlin Peak (1985)",
+  "url": "https://pubs.usgs.gov/pp/1049e/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/1049e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 33 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 9321,
+  "label": "USGS I-1571, Geologic map of the Chaco Culture National Historic Park, northwestern New Mexic (1984)",
+  "url": "https://pubs.usgs.gov/imap/1571/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 32 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 11477,
+  "label": "USGS OF-80-1099, Regional geology and Cenozoic history of Pecos region, southeastern New Mexico (1980)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1980/1099/plate-01.pdf",
+   "https://pubs.usgs.gov/of/1980/1099/plate-02.pdf",
+   "https://pubs.usgs.gov/of/1980/1099/plate-03.pdf",
+   "https://pubs.usgs.gov/of/1980/1099/plate-04.pdf",
+   "https://pubs.usgs.gov/of/1980/1099/plate-05.pdf",
+   "https://pubs.usgs.gov/of/1980/1099/plate-06.pdf",
+   "https://pubs.usgs.gov/of/1980/1099/plate-07.pdf",
+   "https://pubs.usgs.gov/of/1980/1099/plate-08.pdf",
+   "https://pubs.usgs.gov/of/1980/1099/plate-09.pdf",
+   "https://pubs.usgs.gov/of/1980/1099/plate-10.pdf",
+   "https://pubs.usgs.gov/of/1980/1099/plate-11.pdf",
+   "https://pubs.usgs.gov/of/1980/1099/plate-12.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1980/1099/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 12 PDFs as listed (plate-01.pdf 40 x 31 in; plate-02.pdf 32 x 34 in; plate-03.pdf 26 x 22 in; plate-04.pdf 32 x 33 in; plate-05.pdf 32 x 33 in; plate-06.pdf 19 x 14 in; plate-07.pdf 15 x 10 in; plate-08.pdf 23 x 13 in; plate-09.pdf 20 x 27 in; plate-10.pdf 17 x 14 in; plate-11.pdf 16 x 12 in; plate-12.pdf 15 x 10 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 11560,
+  "label": "USGS OF-80-230, Geologic map of the northern part of Sierra Cuchillo, Socorro and Sierra Countie (1980)",
+  "url": "https://pubs.usgs.gov/of/1980/0230/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 35 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 14366,
+  "label": "USGS OF-77-240, Preliminary geologic map of the Los Pilares quadrangle, Valencia County, New Mex (1977)",
+  "url": "https://pubs.usgs.gov/of/1977/0240/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 36 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 15103,
+  "label": "USGS OF-75-139, Geologic map and sections of the Joyita Hills area, Socorro County, New Mexico ( (1975)",
+  "url": "https://pubs.usgs.gov/of/1975/0139/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 29 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 14994,
+  "label": "USGS OF-74-11, Geologic map of the central Peloncillo Mountains, Hidalgo County, New Mexico (1974)",
+  "url": "https://pubs.usgs.gov/of/1974/0011/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 8757,
+  "label": "USGS OF-73-135, Salt deposits of Los Medanos area, Eddy and Lea Counties, New Mexico with sectio (1973)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1973/0135/plate-01.pdf",
+   "https://pubs.usgs.gov/of/1973/0135/plate-02.pdf",
+   "https://pubs.usgs.gov/of/1973/0135/plate-03.pdf",
+   "https://pubs.usgs.gov/of/1973/0135/plate-04.pdf",
+   "https://pubs.usgs.gov/of/1973/0135/plate-05.pdf",
+   "https://pubs.usgs.gov/of/1973/0135/plate-06.pdf",
+   "https://pubs.usgs.gov/of/1973/0135/plate-07.pdf",
+   "https://pubs.usgs.gov/of/1973/0135/plate-08.pdf",
+   "https://pubs.usgs.gov/of/1973/0135/plate-09.pdf",
+   "https://pubs.usgs.gov/of/1973/0135/plate-10.pdf",
+   "https://pubs.usgs.gov/of/1973/0135/plate-11.pdf",
+   "https://pubs.usgs.gov/of/1973/0135/plate-12.pdf",
+   "https://pubs.usgs.gov/of/1973/0135/plate-13.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1973/0135/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 13 PDFs as listed (plate-01.pdf 20 x 22 in; plate-02.pdf 21 x 16 in; plate-03.pdf 15 x 21 in; plate-04.pdf 17 x 29 in; plate-05.pdf 17 x 11 in; plate-06.pdf 20 x 22 in; plate-07.pdf 20 x 22 in; plate-08.pdf 22 x 26 in; plate-09.pdf 20 x 22 in; plate-10.pdf 25 x 19 in; plate-11.pdf 26 x 22 in; plate-12.pdf 24 x 22 in; plate-13.pdf 25 x 19 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 21362,
+  "label": "USGS Bulletin 1271-C, Geology of the Bear Peak area, Dona Ana County, New Mexico (1969)",
+  "url": "https://pubs.usgs.gov/bul/1271c/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1271c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 17 x 24 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4635,
+  "label": "USGS PP 594-J, Geology of the Mockingbird Gap quadrangle, Lincoln and Socorro Counties, New Mex (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0594j/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0594j/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0594j/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0594j/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 21 x 23 in; plate-2.pdf 21 x 29 in; plate-3.pdf 14 x 16 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4547,
+  "label": "USGS PP 519, Geology and uranium deposits of the Laguna district, New Mexico (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0519/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0519/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0519/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0519/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0519/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0519/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0519/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0519/plate-8.pdf",
+   "https://pubs.usgs.gov/pp/0519/plate-9.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0519/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 9 PDFs as listed (plate-1.pdf 20 x 18 in; plate-2.pdf 18 x 21 in; plate-3.pdf 15 x 24 in; plate-4.pdf 19 x 20 in; plate-5.pdf 21 x 17 in; plate-6.pdf 32 x 24 in; plate-7.pdf 10 x 9 in; plate-8.pdf 29 x 28 in; plate-9.pdf 15 x 17 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4600,
+  "label": "USGS PP 552, Stratigraphy and regional tectonic implications of part of Upper Cretaceous and  (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0552/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0552/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0552/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0552/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0552/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0552/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0552/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0552/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0552/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 39 x 46 in; plate-2.pdf 55 x 34 in; plate-3.pdf 50 x 27 in; plate-4.pdf 32 x 26 in; plate-5.pdf 48 x 26 in; plate-6.pdf 23 x 12 in; plate-7.pdf 17 x 21 in; plate-8.pdf 12 x 18 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 4605,
+  "label": "USGS PP 555, General geology of the Santa Rita quadrangle, Grant County, New Mexico (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0555/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0555/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0555/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 40 x 27 in; plate-2.pdf 26 x 20 in; plate-3.pdf 18 x 16 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24760,
+  "label": "USGS WSP 1576-H, Ground-water resources of the southern part of Jicarilla Apache Indian Reservati (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1576h/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1576h/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1576h/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1576h/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1576h/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1576h/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 38 x 46 in; plate-2.pdf 27 x 50 in; plate-3.pdf 32 x 26 in; plate-4.pdf 26 x 47 in; plate-5.pdf 36 x 46 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 25033,
+  "label": "USGS WSP 1828, Geology and hydrology between Lake McMillan and Carlsbad Springs, Eddy County, N (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1828/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1828/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1828/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1828/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1828/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1828/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1828/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 15 x 23 in; plate-2.pdf 27 x 18 in; plate-3.pdf 26 x 25 in; plate-4.pdf 26 x 22 in; plate-5.pdf 26 x 23 in; plate-6.pdf 23 x 20 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 92902,
+  "label": "USGS PP 524-D, History of nomenclature and stratigraphy of rocks adjacent to the Cretaceous-Ter (1966)",
+  "url": "https://pubs.usgs.gov/pp/0524d/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0524d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 20 x 13 in). 1:173,193."
+ },
+ {
+  "ngmdb_id": 4442,
+  "label": "USGS PP 446, Geology of the Guadalupe Mountains, New Mexico (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0446/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0446/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0446/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 46 x 38 in; plate-2.pdf 9 x 32 in; plate-3.pdf 28 x 17 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24757,
+  "label": "USGS WSP 1576-E, Availability of ground water in parts of the Acoma and Laguna Indian Reservation (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1576e/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1576e/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1576e/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1576e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 42 x 18 in; plate-2.pdf 40 x 19 in; plate-3.pdf 40 x 19 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20861,
+  "label": "USGS Bulletin 1141-B, Surface geology of the Nash Draw quadrangle, Eddy County, New Mexico (1963)",
+  "url": "https://pubs.usgs.gov/bul/1141b/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1141b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 20 x 22 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 8021,
+  "label": "USGS OF-62-148, Geologic map of the southeastern part of the Raton coal field, Colfax County, Ne (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1962/0148/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1962/0148/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1962/0148/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1962/0148/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1962/0148/plate-5.pdf",
+   "https://pubs.usgs.gov/of/1962/0148/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1962/0148/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 50 x 28 in; plate-2.pdf 10 x 27 in; plate-3.pdf 30 x 11 in; plate-4.pdf 47 x 31 in; plate-5.pdf 40 x 28 in; plate-6.pdf 21 x 18 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 5343,
+  "label": "USGS OM-190, Preliminary geologic map of western San Juan basin, San Juan and McKinley Counti (1957)",
+  "url": "https://pubs.usgs.gov/om/190/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 61 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4193,
+  "label": "USGS PP 200, Geology and ore deposits of the Magdalena mining district, New Mexico (1942)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0200/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0200/plate-30.pdf",
+   "https://pubs.usgs.gov/pp/0200/plate-31.pdf",
+   "https://pubs.usgs.gov/pp/0200/plate-36.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-04.pdf 14 x 20 in; plate-30.pdf 18 x 31 in; plate-31.pdf 22 x 21 in; plate-36.pdf 28 x 18 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 93207,
+  "label": "USGS Bulletin 860-C, The La Ventana-Chacra Mesa coal field, Part 3 (1936)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0860c/plate-39.pdf",
+   "https://pubs.usgs.gov/bul/0860c/plate-53.pdf",
+   "https://pubs.usgs.gov/bul/0860c/plate-54.pdf",
+   "https://pubs.usgs.gov/bul/0860c/plate-55.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0860c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-39.pdf 58 x 33 in; plate-53.pdf 12 x 8 in; plate-54.pdf 12 x 9 in; plate-55.pdf 24 x 10 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 21043,
+  "label": "USGS Bulletin 870, Geology and ore deposits of the Bayard area, central mining district, New Mexico (1936)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0870/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/0870/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/0870/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/0870/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/0870/plate-16.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0870/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 5 PDFs as listed (plate-01.pdf 22 x 21 in; plate-02.pdf 22 x 12 in; plate-09.pdf 22 x 21 in; plate-14.pdf 38 x 12 in; plate-16.pdf 26 x 21 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 93205,
+  "label": "USGS Bulletin 860-A, The coal field from Gallup eastward toward Mount Taylor, Part 1 (1934)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0860a/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/0860a/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/0860a/plate-12.pdf",
+   "https://pubs.usgs.gov/bul/0860a/plate-13.pdf",
+   "https://pubs.usgs.gov/bul/0860a/plate-14.pdf",
+   "https://pubs.usgs.gov/bul/0860a/plate-15.pdf",
+   "https://pubs.usgs.gov/bul/0860a/plate-16.pdf",
+   "https://pubs.usgs.gov/bul/0860a/plate-17.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0860a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 8 PDFs as listed (plate-01.pdf 46 x 28 in; plate-11.pdf 23 x 13 in; plate-12.pdf 32 x 10 in; plate-13.pdf 10 x 13 in; plate-14.pdf 19 x 12 in; plate-15.pdf 24 x 12 in; plate-16.pdf 29 x 13 in; plate-17.pdf 16 x 7 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 24617,
+  "label": "USGS WSP 639, Geology and ground-water resources of the Roswell artesian basin, New Mexico (1933)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/0639/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/0639/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/0639/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/0639/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/0639/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/0639/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/0639/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 15 x 20 in; plate-2.pdf 14 x 20 in; plate-3.pdf 24 x 47 in; plate-4.pdf 19 x 48 in; plate-5.pdf 15 x 18 in; plate-6.pdf 19 x 47 in). 1:95,000."
+ },
+ {
+  "ngmdb_id": 20429,
+  "label": "USGS Bulletin 787, Geology and ore deposits of the Mogollon mining district, New Mexico (1927)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0787/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/0787/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/0787/plate-11.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0787/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-01.pdf 22 x 26 in; plate-02.pdf 23 x 22 in; plate-11.pdf 18 x 26 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 2419,
+  "label": "USGS Folio 214, Raton-Brilliant-Koehler folio, New Mexico-Colorado (1922)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/214/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/214/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/214/quad-2_structure.pdf",
+   "https://pubs.usgs.gov/gf/214/quad-3_area.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/214/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in; quad-3_area.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2411,
+  "label": "USGS Folio 207, Deming folio, New Mexico (1917)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/207/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/207/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/207/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 4119,
+  "label": "USGS PP 101, Geology and paleontology of the Raton Mesa and other regions in Colorado and New (1917)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0101/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0101/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 16 x 25 in; plate-2.pdf 33 x 13 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 2401,
+  "label": "USGS Folio 199, Silver City folio, New Mexico (1916)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/199/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/199/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/199/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 24515,
+  "label": "USGS WSP 343, Geology and water resources of Tularosa Basin, New Mexico (1915)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/0343/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/0343/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/0343/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/0343/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/0343/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Mexico, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 12 x 13 in; plate-2.pdf 13 x 29 in; plate-3.pdf 23 x 30 in; plate-4.pdf 13 x 20 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 37331,
+  "label": "USGS I-2540-D, Surficial geologic map of central and southern New Jersey (2000)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2540d/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/2540d/plate-2.pdf",
+   "https://pubs.usgs.gov/imap/2540d/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/2540d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 55 x 39 in; plate-2.pdf 53 x 41 in; plate-3.pdf 54 x 36 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 18973,
+  "label": "USGS OF-90-218, Bedrock geologic map of the Rocky Hill quadrangle, New Jersey (1990)",
+  "url": "https://pubs.usgs.gov/of/1990/0218/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 27 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18966,
+  "label": "USGS OF-90-219, Bedrock geologic map of the Monmouth Junction quadrangle, New Jersey (1990)",
+  "url": "https://pubs.usgs.gov/of/1990/0219/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 25 x 43 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 21250,
+  "label": "USGS Bulletin 982-G, Geology of the Dover magnetite district, Morris County, New Jersey (1953)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0982g/plate-24.pdf",
+   "https://pubs.usgs.gov/bul/0982g/plate-25.pdf",
+   "https://pubs.usgs.gov/bul/0982g/plate-26.pdf",
+   "https://pubs.usgs.gov/bul/0982g/plate-27.pdf",
+   "https://pubs.usgs.gov/bul/0982g/plate-28.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0982g/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey, newest first (2026-12-28). Pubs Warehouse plates, all 5 PDFs as listed (plate-24.pdf 31 x 39 in; plate-25.pdf 34 x 17 in; plate-26.pdf 21 x 12 in; plate-27.pdf 30 x 18 in; plate-28.pdf 30 x 12 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 20493,
+  "label": "USGS Bulletin 828, Geology and mineral resources of the Quakertown - Doylestown district, Pennsylva (1931)",
+  "url": "https://pubs.usgs.gov/bul/0828/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/0828/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 24 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2369,
+  "label": "USGS Folio 167, Trenton folio, New Jersey-Pennsylvania (1909)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/167/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/167/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/167/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "New Jersey, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
  }
 ]

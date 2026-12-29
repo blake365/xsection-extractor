@@ -405,3 +405,15 @@ Blake: "Let's do a round of fixes now". **1,863 pass, 984 review, 310 fail, 312 
 - **A height scale far beside its drawing** isn't its own where the one at the other end is (`check._off_drawing`): I-2175 E, 656 ft low, is 62, and is off `known_wrong.json`. I-2607 D is another case and stays on it.
 - **A line with no ground under it** is turned down and no longer stops the check (OF-95-261).
 - Checked in a copy on eight of the folios and eight other maps, none of which changed status; then on the 20 maps it mends.
+
+### 2026-12-29: Texas, Arkansas, Oklahoma, Missouri, Kansas, Louisiana, New Mexico and the rest of New Jersey
+
+Blake: "Go ahead with the 113 at 18 GB". **1,969 pass, 1,064 review, 381 fail, 383 no line** (1,863, 984, 310, 312 before): 3,797 sections on 1,069 maps.
+`states/TX.md` has what holds for the eight, and each has its own table.
+
+- **100 maps, 319 sections: 106 pass, 76 are reviews, 68 fail, 69 have no line.** Of the 38 on maps since 2000, 26 pass. 48 of the maps are of 1926 to 1974, and give 103 of the 137 that fail or have no line.
+- **OF-95-261** is checked to its end: 9 sections, 4 reviews, 3 fails, 2 with no line. Its lines run partly over the sea.
+- **Cost**: 5 hours 28 minutes in 18 GB, some 15,600 vision readings. Thirteen of 113 maps were taken out before the run, and four that gave nothing are set aside after it.
+- **Looked at**: every pass's check plot, and 46 passes' lines on their maps, all on the printed ones but PP 479 B, which lies on the other map's B–B′ and is held out (`known_wrong.json`).
+- **The time limit** (`tools/recheck.py`) stopped `uv` and not the check: PP 215 and Bulletin 987 ran on past 90 minutes and finished. It starts the check itself now, so that the limit stops it.
+- Next, not agreed: PP 555's lines, the folio strips lettered in feet above sea level, Bulletin 787's map. In the agreed order: Colorado.

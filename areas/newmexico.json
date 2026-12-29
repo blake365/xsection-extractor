@@ -1,0 +1,12 @@
+{
+  "slug": "newmexico",
+  "name": "New Mexico, the whole state",
+  "state": "NM",
+  "bbox": [
+    -112.3,
+    31.33,
+    -103.0417,
+    37.7394
+  ],
+  "notes": "Every map the census files under New Mexico with a cross section (534 on 2026-12-28), put into the pipeline's database by `tools/state.py area NM` from census.db. Not a held-out set: maps are added in the order of census/NM.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}

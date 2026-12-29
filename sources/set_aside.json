@@ -133,5 +133,22 @@
  {"ngmdb_id": 20641, "series": "Bulletin 1042-P", "why": "not_a_section", "note": "A general stratigraphic section of coal beds joined between measured sections; no line on the map.", "looked_at": "2026-12-28"},
  {"ngmdb_id": 20843, "series": "Bulletin 1128", "why": "not_a_section", "note": "Fence diagrams, and two sketches of a mine face some 80 ft long.", "looked_at": "2026-12-28"},
  {"ngmdb_id": 20922, "series": "Bulletin 1162-G", "why": "not_a_section", "note": "Fence diagrams, and sketches of a mine pit's walls a few hundred feet long, by depth.", "looked_at": "2026-12-28"},
- {"ngmdb_id": 4291, "series": "Professional Paper 309", "why": "plan_no_coordinates", "note": "Maps of zinc and lead mines in Wisconsin, each with sections of its workings; the district maps have none.", "looked_at": "2026-12-28"}
+ {"ngmdb_id": 4291, "series": "Professional Paper 309", "why": "plan_no_coordinates", "note": "Maps of zinc and lead mines in Wisconsin, each with sections of its workings; the district maps have none.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 69190, "series": "Open-File Report OF-2004-1357", "why": "plan_no_coordinates", "note": "A sinkhole at a cave's mouth, 1:150.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 21025, "series": "Bulletin 853", "why": "none_drawn", "note": "Geologic and structure maps; no section on the plates listed.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 4276, "series": "Professional Paper 299", "why": "plan_no_coordinates", "note": "Thirty-three plates of bauxite deposits, their sections through drill holes a few hundred meters long on plans with no latitude or longitude.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 4630, "series": "Professional Paper 588", "why": "not_a_section", "note": "Maps of a mining field; its two sections are of mine workings, diagrammatic.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 20780, "series": "Bulletin 1096-A", "why": "not_a_section", "note": "A quadrangle's map, a column, and a sketch of an outcrop.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 5037, "series": "Professional Paper 765", "why": "index_only", "note": "Sections between drill holes, their lines only on small sketches; no map among the plates.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 8132, "series": "Open-File Report OF-66-156", "why": "plan_no_coordinates", "note": "A mine, 1:1,200, on its own grid.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 4193, "series": "Professional Paper 200", "why": "line_elsewhere", "note": "Seven good sections of the Magdalena district; the map with their lines is not among the plates listed, only plans of mines.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 4883, "series": "Professional Paper 1440", "why": "not_a_section", "note": "The walls of trenches across a fault.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 92902, "series": "Professional Paper 524-D", "why": "not_a_section", "note": "Columns.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 93207, "series": "Bulletin 860-C", "why": "none_drawn", "note": "A map and columns of coal.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 24370, "series": "Water-Supply Paper 1416", "why": "index_only", "note": "Well logs joined, their lines only on small sketches; the rest is graphs and contours.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 24515, "series": "Water-Supply Paper 343", "why": "none_drawn", "note": "Four maps.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 4580, "series": "Professional Paper 536-C", "why": "none_drawn", "note": "A map, columns of beds joined, and a structure map; no section to the land.", "looked_at": "2026-12-29"},
+ {"ngmdb_id": 9909, "series": "Miscellaneous Investigations Series Map I-1777", "why": "not_a_section", "note": "Its two drawings are of what is seen in two panorama photographs.", "looked_at": "2026-12-29"},
+ {"ngmdb_id": 24760, "series": "Water-Supply Paper 1576-H", "why": "not_a_section", "note": "Well logs joined along three lines, no land surface.", "looked_at": "2026-12-29"},
+ {"ngmdb_id": 19685, "series": "Coal Investigations Map C-118-A", "why": "not_a_section", "note": "Two small diagrams of how beds change; no section to the land.", "looked_at": "2026-12-29"}
 ]
