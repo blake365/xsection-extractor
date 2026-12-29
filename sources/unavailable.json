@@ -264,5 +264,12 @@
   "found": "pamphlet only",
   "checked": "2026-12-08",
   "note": "The Publications Warehouse has the pamphlet without the plate."
+ },
+ {
+  "ngmdb_id": 1882,
+  "series": "GQ-569",
+  "found": "another map's plates",
+  "checked": "2026-12-28",
+  "note": "The Publications Warehouse's files for GQ-569 (Adairville, Kentucky-Tennessee) are the two sheets of GQ-596, Mount Tyndall, Colorado (NGMDB 1909)."
  }
 ]

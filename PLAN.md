@@ -379,3 +379,16 @@ Blake: "i want to do some smaller states first before colorado", then "Let's do 
 - **Looked at**: every pass's check plot, and 22 passes' lines on their maps, all on the printed ones. I-2607 D has its heights from the axis beside it and is held out (`known_wrong.json`).
 - **Two maps came as one sheet in two files** (OF-2005-1331, GQ-1800), so their sections were on record twice; each has one file now.
 - Missed: OF-99-423's two sections, one each on OF-79-528 and OF-2009-1153.
+
+### 2026-12-28 (evening): Tennessee, the Carolinas, Georgia, Alabama, Florida, Mississippi and Kentucky
+
+Blake: "lets prepare a southeastern states batch to run", then "ok lets get started with 16 gb". **1,856 pass, 986 review, 315 fail, 312 no line** (1,785, 883, 285, 288 before): 3,469 sections on 979 maps.
+`states/TN.md` has what holds for the eight, and each has its own table.
+
+- **74 maps, 228 sections: 71 pass, 103 are reviews, 30 fail, 24 have no line.** Of the 22 sections on maps since 2000, 17 pass and none fails.
+- **More reviews than other groups** (45%), as Blake noticed during the run: 121 of the sections are folio strips, on lower ground than the mid-Atlantic's; 42 are held for nothing but low relief.
+- **Plates looked at before the run**, for the first time: eight of 82 maps taken out, one of them (GQ-569) because the Warehouse has another map's plates under its number.
+- **Cost**: 3 hours 50 minutes, some 10,600 vision readings.
+- **Looked at**: every pass's check plot, and 16 passes' lines on their maps, all on the printed ones. I-2175 E has its heights from the axis beside it, as I-2607 D did, and is held out (`known_wrong.json`); no other section on record has the same fault.
+- **Not finished**: OF-95-261, whose check stops on a line with no ground under it. Left for the next fixes, for it is in the code that places every map.
+- Next, not agreed: the folio strips' sea level (12 of 19 strip fails), PP 311's plate 17.

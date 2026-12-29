@@ -126,5 +126,12 @@
  {"ngmdb_id": 118303, "series": "Scientific Investigations Map SIM-3508", "why": "none_drawn", "note": "A map.", "looked_at": "2026-12-24"},
  {"ngmdb_id": 94205, "series": "Scientific Investigations Report SIR-2010-5130", "why": "not_a_section", "note": "A report on ground water. Its figures of sections are generalized from OF-2005-1331's, which is in the pipeline.", "looked_at": "2026-12-28"},
  {"ngmdb_id": 67773, "series": "Open-File Report OF-2003-318", "why": "wells_only", "note": "A report on two cores; its one drawing shows boreholes, nothing joined between them.", "looked_at": "2026-12-28"},
- {"ngmdb_id": 5712, "series": "Miscellaneous Field Studies Map MF-2112", "why": "not_a_section", "note": "A map of springs with schematic drawings of a mountain, without heights.", "looked_at": "2026-12-28"}
+ {"ngmdb_id": 5712, "series": "Miscellaneous Field Studies Map MF-2112", "why": "not_a_section", "note": "A map of springs with schematic drawings of a mountain, without heights.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 4558, "series": "Professional Paper 524-C", "why": "none_drawn", "note": "One geologic map of part of Doran Cove; no section on the plate.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 117830, "series": "Scientific Investigations Report SIR-2024-5089", "why": "none_drawn", "note": "One map of recharge areas; no section on the plate.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 20738, "series": "Bulletin 1079", "why": "not_a_section", "note": "Well logs and a fence diagram; no section drawn.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 20641, "series": "Bulletin 1042-P", "why": "not_a_section", "note": "A general stratigraphic section of coal beds joined between measured sections; no line on the map.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 20843, "series": "Bulletin 1128", "why": "not_a_section", "note": "Fence diagrams, and two sketches of a mine face some 80 ft long.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 20922, "series": "Bulletin 1162-G", "why": "not_a_section", "note": "Fence diagrams, and sketches of a mine pit's walls a few hundred feet long, by depth.", "looked_at": "2026-12-28"},
+ {"ngmdb_id": 4291, "series": "Professional Paper 309", "why": "plan_no_coordinates", "note": "Maps of zinc and lead mines in Wisconsin, each with sections of its workings; the district maps have none.", "looked_at": "2026-12-28"}
 ]

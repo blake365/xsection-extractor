@@ -1,0 +1,12 @@
+{
+  "slug": "mississippi",
+  "name": "Mississippi, the whole state",
+  "state": "MS",
+  "bbox": [
+    -91.5,
+    30.14,
+    -88.0958,
+    43.2219
+  ],
+  "notes": "Every map the census files under Mississippi with a cross section (137 on 2026-12-28), put into the pipeline's database by `tools/state.py area MS` from census.db. Not a held-out set: maps are added in the order of census/MS.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}

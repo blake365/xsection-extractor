@@ -13784,5 +13784,1196 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "District of Columbia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 36 x 23 in; quad-historical.pdf 36 x 23 in; quad-physiographic.pdf 19 x 23 in; quad-structure.pdf 19 x 23 in; quad-topography.pdf 36 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 117830,
+  "label": "USGS SIR-2024-5089, Mapping karst groundwater flow paths and delineating recharge areas for springs  (2024)",
+  "url": "https://pubs.usgs.gov/sir/2024/5089/sir20245089_plate1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (sir20245089_plate1.pdf 29 x 39 in). 1:42,100."
+ },
+ {
+  "ngmdb_id": 63839,
+  "label": "USGS SIM-2823, Surficial geologic map of the southwest Memphis quadrangle, Shelby County, Tenne (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2823/pdf/2823.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2823/pdf/2823_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (2823.pdf 35 x 34 in); left out as text: 2823_508.pdf, 7 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 68342,
+  "label": "USGS SIM-2836, Surficial geologic map of the Ellendale quadrangle, Shelby County, Tennessee (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2836/2836.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2836/2836_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (2836.pdf 28 x 34 in); left out as text: 2836_508.pdf, 3 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 68343,
+  "label": "USGS SIM-2837, Surficial geologic map of the Germantown quadrangle, Shelby County, Tennessee (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2837/2837.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2837/2837_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (2837.pdf 32 x 35 in); left out as text: 2837_508.pdf, 3 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 68346,
+  "label": "USGS SIM-2839, Surficial geologic map of the Northeast Memphis quadrangle, Shelby County, Tenne (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2839/2839.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2839/2839_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (2839.pdf 33 x 34 in); left out as text: 2839_508.pdf, 3 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 4943,
+  "label": "USGS PP 615, Geology of the Grandfather Mountain window and vicinity, North Carolina and Tenn (1970)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0615/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0615/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0615/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0615/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0615/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0615/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0615/plate-7.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 40 x 46 in; plate-2.pdf 25 x 40 in; plate-3.pdf 24 x 21 in; plate-4.pdf 37 x 19 in; plate-5.pdf 28 x 40 in; plate-6.pdf 21 x 30 in; plate-7.pdf 15 x 22 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 59412,
+  "label": "USGS OF-68-128, Geology of the Ducktown, Isabella, and Persimmon Creek quadrangles, Tennessee an (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1968/0128/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1968/0128/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1968/0128/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1968/0128/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1968/0128/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 13 x 14 in; plate-2.pdf 11 x 13 in; plate-3.pdf 9 x 35 in; plate-4.pdf 13 x 8 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4620,
+  "label": "USGS PP 572, Geology and coal resources of the Elk Valley area, Tennessee and Kentucky (1968)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0572/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0572/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0572/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0572/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0572/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0572/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0572/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0572/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0572/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0572/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0572/plate-11.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0572/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, all 11 PDFs as listed (plate-01.pdf 28 x 29 in; plate-02.pdf 30 x 30 in; plate-03.pdf 26 x 33 in; plate-04.pdf 30 x 30 in; plate-05.pdf 21 x 11 in; plate-06.pdf 28 x 24 in; plate-07.pdf 20 x 9 in; plate-08.pdf 34 x 20 in; plate-09.pdf 23 x 27 in; plate-10.pdf 22 x 26 in; plate-11.pdf 22 x 26 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4558,
+  "label": "USGS PP 524-C, Interpretation of Cumberland escarpment and Highland rim, south-central Tennesse (1966)",
+  "url": "https://pubs.usgs.gov/pp/0524c/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0524c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 14 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 58969,
+  "label": "USGS OF-64-77, Geologic maps and sections of the Ducktown, Isabella, and Persimmon Creek quadra (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1964/0077/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1964/0077/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1964/0077/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1964/0077/plate-4.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 23 x 31 in; plate-2.pdf 22 x 32 in; plate-3.pdf 24 x 31 in; plate-4.pdf 15 x 26 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24941,
+  "label": "USGS WSP 1764, Ground-water geology of the Dickson, Lawrenceburg, and Waverly areas in the west (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1764/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1764/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1764/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1764/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1764/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1764/plate-6.pdf",
+   "https://pubs.usgs.gov/wsp/1764/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1764/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 20 x 39 in; plate-2.pdf 20 x 21 in; plate-3.pdf 34 x 21 in; plate-4.pdf 28 x 23 in; plate-5.pdf 34 x 21 in; plate-6.pdf 20 x 39 in; plate-7.pdf 20 x 22 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 20814,
+  "label": "USGS Bulletin 1121-D, Geology of the Linville quadrangle, North Carolina - Tennessee, a preliminary re (1962)",
+  "url": "https://pubs.usgs.gov/bul/1121d/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 28 x 30 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4294,
+  "label": "USGS PP 311, Geology of northeasternmost Tennessee, with a section on the description of the  (1960)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0311/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0311/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0311/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0311/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0311/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0311/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0311/plate-15.pdf",
+   "https://pubs.usgs.gov/pp/0311/plate-16.pdf",
+   "https://pubs.usgs.gov/pp/0311/plate-17.pdf",
+   "https://pubs.usgs.gov/pp/0311/plate-18.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, all 10 PDFs as listed (plate-01.pdf 57 x 42 in; plate-02.pdf 20 x 26 in; plate-09.pdf 31 x 18 in; plate-12.pdf 13 x 16 in; plate-13.pdf 21 x 11 in; plate-14.pdf 11 x 13 in; plate-15.pdf 24 x 17 in; plate-16.pdf 12 x 10 in; plate-17.pdf 48 x 44 in; plate-18.pdf 16 x 20 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 19597,
+  "label": "USGS C-40, Geology and coal resources of the Ivydell quadrangle, Campbell County, Tennessee (1958)",
+  "url": "https://pubs.usgs.gov/coal/040/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/040/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 43 x 49 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19596,
+  "label": "USGS C-39, Geology and coal resources of the Pioneer quadrangle, Scott and Campbell Countie (1957)",
+  "url": "https://pubs.usgs.gov/coal/039/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/039/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 42 x 56 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4147,
+  "label": "USGS PP 139, Geology and ore deposits of the Ducktown mining district, Tennessee (1926)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0139/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0139/plate-26.pdf",
+   "https://pubs.usgs.gov/pp/0139/plate-28.pdf",
+   "https://pubs.usgs.gov/pp/0139/plate-39.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0139/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-01.pdf 19 x 27 in; plate-26.pdf 17 x 21 in; plate-28.pdf 15 x 14 in; plate-39.pdf 19 x 14 in). 1:36,000."
+ },
+ {
+  "ngmdb_id": 2353,
+  "label": "USGS Folio 151, Roan Mountain folio, Tennessee-North Carolina (1907)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/151/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/151/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/151/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2318,
+  "label": "USGS Folio 118, Greeneville folio, Tennessee-North Carolina (1905)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/118/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/118/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/118/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2481,
+  "label": "USGS Folio 75, Maynardville folio, Tennessee (1901)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/075/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/075/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/075/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/075/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/075/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 20 x 23 in; quad-historical.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in; quad-topography.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2458,
+  "label": "USGS Folio 53, Standingstone folio, Tennessee (1899)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/053/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/053/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/053/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/053/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/053/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 19 x 22 in; quad-historical.pdf 19 x 22 in; quad-structure.pdf 19 x 22 in; quad-topography.pdf 19 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2448,
+  "label": "USGS Folio 40, Wartburg folio, Tennessee (1897)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/040/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/040/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/040/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/040/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/040/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 19 x 22 in; quad-historical.pdf 19 x 22 in; quad-structure.pdf 19 x 22 in; quad-topography.pdf 19 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2436,
+  "label": "USGS Folio 25, Loudon folio, Tennessee (1896)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/025/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/025/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/025/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2438,
+  "label": "USGS Folio 27, Morristown folio, Tennessee (1896)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/027/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/027/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/027/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 19 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2442,
+  "label": "USGS Folio 33, Briceville folio, Tennessee (1896)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/033/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/033/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/033/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 17 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2403,
+  "label": "USGS Folio 20, Cleveland folio, Tennessee (1895)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/020/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/020/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/020/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2414,
+  "label": "USGS Folio 21, Pikeville folio, Tennessee (1895)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/021/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/021/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/021/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 19 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2425,
+  "label": "USGS Folio 22, McMinnville folio, Tennessee (1895)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/022/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/022/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/022/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2447,
+  "label": "USGS Folio 4, Kingston folio, Tennessee (1894)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/004/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/004/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/004/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 19 x 22 in; quad-structure.pdf 19 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2465,
+  "label": "USGS Folio 6, Chattanooga folio, Tennessee (1894)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/006/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/006/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/006/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2486,
+  "label": "USGS Folio 8, Sewanee folio, Tennessee (1894)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/008/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/008/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/008/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 95361,
+  "label": "USGS OF-2011-1121, Surficial geologic map of the Elizabethtown 30' x 60' quadrangle, North Carolina (2011)",
+  "url": "https://pubs.usgs.gov/of/2011/1121/ElizabethtownNCGeologicMap.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Carolina, newest first (2026-12-28). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (ElizabethtownNCGeologicMap.pdf 64 x 42 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 86944,
+  "label": "USGS OF-2009-1149, Surficial geologic map of the Roanoke Rapids 30' x 60' quadrangle, North Carolin (2009)",
+  "url": "https://pubs.usgs.gov/of/2009/1149/pdf/ofr2009-1149-map.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Carolina, newest first (2026-12-28). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (ofr2009-1149-map.pdf 58 x 39 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 83141,
+  "label": "USGS SIM-2887, Bedrock geologic map of the headwaters region of the Cullasaja River, Macon and  (2008)",
+  "url": "https://pubs.usgs.gov/sim/2007/2887/MAP/GeologicMap.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Carolina, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (GeologicMap.pdf 34 x 35 in); left out as text: Readme.pdf, 4 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 86413,
+  "label": "USGS SIM-2981, Geologic map of the Kings Mountain and Grover quadrangles, Cleveland and Gaston  (2008)",
+  "url": "https://pubs.usgs.gov/sim/2981/KingsMountain.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2981/pamphlet2981.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Carolina, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (KingsMountain.pdf 51 x 36 in); left out as text: pamphlet2981.pdf, 19 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 82809,
+  "label": "USGS SIM-2871, Geologic map of the upper Wolf Island Creek watershed, Reidsville area, Rockingh (2007)",
+  "url": "https://pubs.usgs.gov/sim/2006/2871/SIM2006-2871.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Carolina, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM2006-2871.pdf 40 x 30 in); left out as text: readme.pdf, 5 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 22048,
+  "label": "USGS Bulletin 1883, Geology, geochemistry, and mineral resource assessment of the southern Nantahala (1991)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1883/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1883/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1883/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Carolina, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 36 x 26 in; plate-2.pdf 57 x 39 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 74855,
+  "label": "USGS OF-78-293, Preliminary geologic map of South Mountains State Park, Burke County, North Caro (1978)",
+  "url": "https://pubs.usgs.gov/of/1978/0293/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1978/0293/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Carolina, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 15 x 20 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5094,
+  "label": "USGS PP 859, Reconnaissance geology of the submerged and emerged coastal plain province, Cape (1976)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0859/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0859/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0859/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Carolina, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 27 x 28 in; plate-2.pdf 21 x 13 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 2174,
+  "label": "USGS GQ-872, Geologic map of the Denton quadrangle, central North Carolina (1971)",
+  "url": "https://pubs.usgs.gov/gq/0872/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Carolina, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 27 x 27 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20912,
+  "label": "USGS Bulletin 1161-B, Geology of Linville Falls quadrangle, North Carolina (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1161b/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1161b/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1161b/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1161b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Carolina, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 20 x 14 in; plate-2.pdf 42 x 26 in; plate-3.pdf 18 x 12 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4231,
+  "label": "USGS PP 246, Geology of the Deep River coal field, North Carolina (1955)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0246/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0246/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0246/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0246/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0246/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0246/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0246/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0246/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0246/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0246/plate-10.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0246/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Carolina, newest first (2026-12-28). Pubs Warehouse plates, all 10 PDFs as listed (plate-01.pdf 21 x 41 in; plate-02.pdf 28 x 51 in; plate-03.pdf 21 x 35 in; plate-04.pdf 34 x 10 in; plate-05.pdf 18 x 20 in; plate-06.pdf 22 x 36 in; plate-07.pdf 24 x 20 in; plate-08.pdf 22 x 15 in; plate-09.pdf 32 x 20 in; plate-10.pdf 14 x 30 in). 1:30,170."
+ },
+ {
+  "ngmdb_id": 2498,
+  "label": "USGS Folio 90, Cranberry folio, North Carolina-Tennessee (1903)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/090/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/090/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/090/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "North Carolina, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 108478,
+  "label": "USGS SIM-3424, Geology of the Hardeeville NW quadrangle and parts of the Brighton and Pineland  (2019)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3424/sim3424_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3424/sim3424_sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Carolina, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (sim3424_sheet1.pdf 52 x 40 in; sim3424_sheet2.pdf 32 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 100396,
+  "label": "USGS OF-2013-1030, Surficial geologic map of the Charleston region, Berkeley, Charleston, Colleton, (2014)",
+  "url": "https://pubs.usgs.gov/of/2013/1030/pdf/ofr2013-1030.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Carolina, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (ofr2013-1030.pdf 50 x 48 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 13031,
+  "label": "USGS I-2502, Geology of the Pringletown, Ridgeville, Summerville, and Summerville Northwest 7 (1997)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2502/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/2502/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/2502/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Carolina, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1-preview.pdf 42 x 55 in; plate-1.pdf 42 x 54 in; plate-2.pdf 42 x 54 in). 1:24,000. plate-1-preview.pdf left out: the same plate again, reduced."
+ },
+ {
+  "ngmdb_id": 75227,
+  "label": "USGS OF-80-226, Preliminary geologic map and section of the Kershaw quadrangle, Kershaw and Lanc (1980)",
+  "url": "https://pubs.usgs.gov/of/1980/0226/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Carolina, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 25057,
+  "label": "USGS WSP 1841, Geology and ground water of the Savannah River Plant and vicinity, South Carolin (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1841/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1841/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1841/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1841/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1841/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1841/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1841/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Carolina, newest first (2026-12-28). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 33 x 30 in; plate-2.pdf 29 x 22 in; plate-3.pdf 24 x 10 in; plate-4.pdf 16 x 17 in; plate-5.pdf 16 x 17 in; plate-6.pdf 16 x 17 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20738,
+  "label": "USGS Bulletin 1079, Geology of the Charleston phosphate area, South Carolina (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1079/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1079/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1079/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1079/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1079/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1079/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Carolina, newest first (2026-12-28). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 25 x 26 in; plate-2.pdf 10 x 15 in; plate-3.pdf 11 x 15 in; plate-4.pdf 17 x 8 in; plate-5.pdf 20 x 14 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2428,
+  "label": "USGS Folio 222, Gaffney-Kings Mountain folio, South Carolina-North Carolina (1931)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/222/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/222/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/222/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/222/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/222/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "South Carolina, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 13044,
+  "label": "USGS I-2175, Geologic map of the Greenville 1 degree x 2 degrees quadrangle, South Carolina,  (1998)",
+  "urls": [
+   "https://pubs.usgs.gov/imap/2175/plate-1.pdf",
+   "https://pubs.usgs.gov/imap/2175/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/imap/2175/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Georgia, newest first (2026-12-28). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 56 x 41 in; plate-2.pdf 50 x 41 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 39564,
+  "label": "USGS OF-98-245, Geologic map of the Atlanta 30'x60' quadrangle, Georgia (1998)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1998/0245/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1998/0245/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1998/0245/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1998/0245/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1998/0245/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Georgia, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 39 x 27 in; plate-2.pdf 39 x 27 in; plate-3.pdf 38 x 27 in; plate-4.pdf 38 x 31 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 75693,
+  "label": "USGS OF-83-580, Geology and resources of the Andersonville, Georgia, kaolin and bauxite district (1983)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1983/0580/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1983/0580/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1983/0580/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1983/0580/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Georgia, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 47 x 40 in; plate-2.pdf 36 x 33 in; plate-3.pdf 19 x 18 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 1363,
+  "label": "USGS I-348, Geology of the Albany West quadrangle, Georgia (1962)",
+  "url": "https://pubs.usgs.gov/imap/0348/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Georgia, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 42 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4216,
+  "label": "USGS PP 224, Geology and mineral deposits of the Cartersville district, Georgia (1950)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0224/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0224/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0224/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0224/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0224/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0224/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0224/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Georgia, newest first (2026-12-28). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 26 x 38 in; plate-2.pdf 12 x 9 in; plate-3.pdf 13 x 13 in; plate-4.pdf 20 x 16 in; plate-5.pdf 24 x 9 in; plate-6.pdf 10 x 10 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 2389,
+  "label": "USGS Folio 187, Ellijay folio, Georgia-North Carolina-Tennessee (1913)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/187/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/187/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/187/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Georgia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2484,
+  "label": "USGS Folio 78, Rome folio, Georgia-Alabama (1902)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/078/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/078/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/078/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/078/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/078/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Georgia, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 20 x 23 in; quad-historical.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in; quad-topography.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 10167,
+  "label": "USGS I-2174, Geologic map of the Americus 30' X 60' quadrangle, Georgia and Alabama (1994)",
+  "url": "https://pubs.usgs.gov/imap/2174/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2174/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Alabama, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 55 x 37 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 24794,
+  "label": "USGS WSP 1606, Geology and ground-water resources of Montgomery County, Alabama (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1606/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-03.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-06.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-07.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-10.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-11.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-12.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-13.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-14.pdf",
+   "https://pubs.usgs.gov/wsp/1606/plate-15.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1606/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Alabama, newest first (2026-12-28). Pubs Warehouse plates, all 15 PDFs as listed (plate-01.pdf 24 x 25 in; plate-02.pdf 18 x 23 in; plate-03.pdf 36 x 19 in; plate-04.pdf 24 x 22 in; plate-05.pdf 28 x 20 in; plate-06.pdf 46 x 16 in; plate-07.pdf 39 x 13 in; plate-08.pdf 10 x 13 in; plate-09.pdf 20 x 23 in; plate-10.pdf 22 x 10 in; plate-11.pdf 14 x 13 in; plate-12.pdf 10 x 12 in; plate-13.pdf 10 x 12 in; plate-14.pdf 10 x 12 in; plate-15.pdf 10 x 12 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 1374,
+  "label": "USGS I-329, Geology of the Huntsville quadrangle, Alabama (1961)",
+  "url": "https://pubs.usgs.gov/imap/0329/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Alabama, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 46 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2432,
+  "label": "USGS Folio 226, Montevallo-Columbiana folio, Alabama (1940)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/226/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/226/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/226/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/226/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/226/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Alabama, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2427,
+  "label": "USGS Folio 221, Bessemer-Vandiver folio, Alabama (1927)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/221/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/221/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/221/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/221/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/221/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Alabama, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 20 x 23 in; quad-2_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2377,
+  "label": "USGS Folio 175, Birmingham folio, Alabama (1910)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/175/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/175/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/175/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Alabama, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2444,
+  "label": "USGS Folio 35, Gadsden folio, Alabama (1896)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/035/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/035/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/035/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Alabama, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2392,
+  "label": "USGS Folio 19, Stevenson folio, Alabama-Georgia-Tennessee (1895)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/019/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/019/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/019/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Alabama, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 40301,
+  "label": "USGS OF-95-261, Geologic maps of the Sarasota and Arcadia, Florida 30x60-minute quadrangles (1995)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1995/0261/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1995/0261/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1995/0261/plate-3_a.pdf",
+   "https://pubs.usgs.gov/of/1995/0261/plate-3_b.pdf",
+   "https://pubs.usgs.gov/of/1995/0261/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1995/0261/plate-5.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Florida, newest first (2026-12-28). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 44 x 44 in; plate-2-preview.pdf 44 x 44 in; plate-2.pdf 44 x 44 in; plate-3_a.pdf 30 x 27 in; plate-3_b.pdf 31 x 33 in; plate-4.pdf 54 x 42 in; plate-5.pdf 70 x 44 in). 1:100,000. plate-2-preview.pdf left out: the same plate again, reduced."
+ },
+ {
+  "ngmdb_id": 20997,
+  "label": "USGS Bulletin 1207, Economic geology of the Fort Meade quadrangle, Polk and Hardee Counties, Florida (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1207/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1207/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/1207/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/1207/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/1207/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/1207/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/1207/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/1207/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/1207/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/1207/plate-10.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1207/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Florida, newest first (2026-12-28). Pubs Warehouse plates, all 10 PDFs as listed (plate-01.pdf 30 x 37 in; plate-02.pdf 24 x 27 in; plate-03.pdf 24 x 27 in; plate-04.pdf 24 x 27 in; plate-05.pdf 24 x 27 in; plate-06.pdf 24 x 27 in; plate-07.pdf 10 x 15 in; plate-08.pdf 24 x 27 in; plate-09.pdf 24 x 27 in; plate-10.pdf 20 x 13 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20922,
+  "label": "USGS Bulletin 1162-G, Economic geology of the Lakeland quadrangle, Florida (1964)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1162g/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1162g/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/1162g/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/1162g/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/1162g/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/1162g/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/1162g/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/1162g/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/1162g/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/1162g/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/1162g/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/1162g/plate-12.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1162g/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Florida, newest first (2026-12-28). Pubs Warehouse plates, all 12 PDFs as listed (plate-01.pdf 26 x 26 in; plate-02.pdf 13 x 18 in; plate-03.pdf 25 x 26 in; plate-04.pdf 24 x 17 in; plate-05.pdf 23 x 16 in; plate-06.pdf 25 x 26 in; plate-07.pdf 25 x 26 in; plate-08.pdf 25 x 26 in; plate-09.pdf 25 x 26 in; plate-10.pdf 25 x 26 in; plate-11.pdf 25 x 26 in; plate-12.pdf 23 x 14 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20843,
+  "label": "USGS Bulletin 1128, Economic geology of Keysville quadrangle, Florida (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1128/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1128/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/1128/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/1128/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/1128/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/1128/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/1128/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/1128/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/1128/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/1128/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/1128/plate-11.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1128/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Florida, newest first (2026-12-28). Pubs Warehouse plates, all 11 PDFs as listed (plate-01.pdf 25 x 26 in; plate-02.pdf 24 x 27 in; plate-03.pdf 23 x 13 in; plate-04.pdf 29 x 19 in; plate-05.pdf 27 x 19 in; plate-06.pdf 23 x 26 in; plate-07.pdf 24 x 26 in; plate-08.pdf 23 x 27 in; plate-09.pdf 24 x 26 in; plate-10.pdf 23 x 26 in; plate-11.pdf 24 x 26 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 24940,
+  "label": "USGS WSP 1763, Water resources of the Pascagoula area, Mississippi (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1763/plate-01.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-02.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-03.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-04.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-05.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-06.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-07.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-08.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-09.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-10.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-11.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-12.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-13.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-14.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-15.pdf",
+   "https://pubs.usgs.gov/wsp/1763/plate-16.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1763/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Mississippi, newest first (2026-12-28). Pubs Warehouse plates, all 16 PDFs as listed (plate-01.pdf 32 x 56 in; plate-02.pdf 19 x 12 in; plate-03.pdf 15 x 9 in; plate-04.pdf 10 x 9 in; plate-05.pdf 10 x 9 in; plate-06.pdf 32 x 51 in; plate-07.pdf 15 x 6 in; plate-08.pdf 15 x 6 in; plate-09.pdf 28 x 15 in; plate-10.pdf 18 x 14 in; plate-11.pdf 32 x 56 in; plate-12.pdf 14 x 9 in; plate-13.pdf 31 x 38 in; plate-14.pdf 9 x 18 in; plate-15.pdf 15 x 6 in; plate-16.pdf 16 x 10 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4291,
+  "label": "USGS PP 309, The geology of the Upper Mississippi Valley zinc-lead district (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0309/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-15.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-16.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-17.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-18.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-19.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-20.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-21.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-22.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-23.pdf",
+   "https://pubs.usgs.gov/pp/0309/plate-24.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Mississippi, newest first (2026-12-28). Pubs Warehouse plates, all 24 PDFs as listed (plate-01.pdf 62 x 38 in; plate-02.pdf 38 x 18 in; plate-03.pdf 32 x 21 in; plate-04.pdf 13 x 13 in; plate-05.pdf 61 x 33 in; plate-06.pdf 24 x 18 in; plate-07.pdf 30 x 18 in; plate-08.pdf 50 x 38 in; plate-09.pdf 18 x 17 in; plate-10.pdf 39 x 26 in; plate-11.pdf 30 x 20 in; plate-12.pdf 24 x 20 in; plate-13.pdf 18 x 12 in; plate-14.pdf 22 x 18 in; plate-15.pdf 26 x 13 in; plate-16.pdf 24 x 22 in; plate-17.pdf 16 x 20 in; plate-18.pdf 15 x 24 in; plate-19.pdf 10 x 18 in; plate-20.pdf 20 x 38 in; plate-21.pdf 14 x 15 in; plate-22.pdf 22 x 18 in; plate-23.pdf 24 x 18 in; plate-24.pdf 15 x 20 in). 1:126,720."
+ },
+ {
+  "ngmdb_id": 81180,
+  "label": "USGS SIM-2967, Surficial geologic map of the West Franklin quadrangle, Vanderburgh and Posey Co (2007)",
+  "url": "https://pubs.usgs.gov/sim/2007/2967/downloads/pdf/2967.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2007/2967/2967_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kentucky, newest first (2026-12-28). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (2967.pdf 54 x 36 in); left out as text: 2967_508.pdf, 19 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 4735,
+  "label": "USGS PP 1151-B, Surface geology of the Jeptha Knob cryptoexplosion structure, Shelby County, Ken (1981)",
+  "url": "https://pubs.usgs.gov/pp/1151b/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/1151b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kentucky, newest first (2026-12-28). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 25 x 15 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4524,
+  "label": "USGS PP 507, Geology and coal reserves of the Kermit and Varney area, Kentucky (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0507/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-02.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-15.pdf",
+   "https://pubs.usgs.gov/pp/0507/plate-table_4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0507/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kentucky, newest first (2026-12-28). Pubs Warehouse plates, all 16 PDFs as listed (plate-01.pdf 25 x 32 in; plate-02.pdf 25 x 32 in; plate-03.pdf 20 x 20 in; plate-04.pdf 30 x 23 in; plate-05.pdf 28 x 21 in; plate-06.pdf 42 x 17 in; plate-07.pdf 27 x 17 in; plate-08.pdf 27 x 18 in; plate-09.pdf 13 x 26 in; plate-10.pdf 21 x 25 in; plate-11.pdf 36 x 23 in; plate-12.pdf 26 x 28 in; plate-13.pdf 26 x 28 in; plate-14.pdf 23 x 27 in; plate-15.pdf 14 x 14 in; plate-table_4.pdf 23 x 16 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20826,
+  "label": "USGS Bulletin 1122-E, Geology and fluorspar deposits of the Levias - Keystone and Dike - Eaton areas,  (1962)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1122e/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1122e/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1122e/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1122e/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1122e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kentucky, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 22 x 30 in; plate-2.pdf 16 x 16 in; plate-3.pdf 28 x 8 in; plate-4.pdf 10 x 19 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 20641,
+  "label": "USGS Bulletin 1042-P, Geology and coal resources of the Tiptop quadrangle, Kentucky (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1042p/plate-50.pdf",
+   "https://pubs.usgs.gov/bul/1042p/plate-51.pdf",
+   "https://pubs.usgs.gov/bul/1042p/plate-54.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1042p/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kentucky, newest first (2026-12-28). Pubs Warehouse plates, all 3 PDFs as listed (plate-50.pdf 33 x 16 in; plate-51.pdf 28 x 26 in; plate-54.pdf 24 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24371,
+  "label": "USGS WSP 1417, Geology and ground-water resources of the Paducah area, Kentucky (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1417/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1417/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1417/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1417/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1417/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1417/plate-6.pdf",
+   "https://pubs.usgs.gov/wsp/1417/plate-7.pdf",
+   "https://pubs.usgs.gov/wsp/1417/plate-8.pdf",
+   "https://pubs.usgs.gov/wsp/1417/plate-9.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1417/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kentucky, newest first (2026-12-28). Pubs Warehouse plates, all 9 PDFs as listed (plate-1.pdf 21 x 27 in; plate-2.pdf 21 x 34 in; plate-3.pdf 21 x 27 in; plate-4.pdf 13 x 17 in; plate-5.pdf 13 x 17 in; plate-6.pdf 13 x 16 in; plate-7.pdf 14 x 12 in; plate-8.pdf 12 x 16 in; plate-9.pdf 15 x 17 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 24328,
+  "label": "USGS WSP 1328, Ground-water resources of the Hopkinsville quadrangle, Kentucky (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1328/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1328/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1328/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1328/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1328/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kentucky, newest first (2026-12-28). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 18 x 24 in; plate-2.pdf 16 x 15 in; plate-3.pdf 15 x 16 in; plate-4.pdf 16 x 20 in). 1:32,500."
+ },
+ {
+  "ngmdb_id": 2452,
+  "label": "USGS Folio 46, Richmond folio, Kentucky (1898)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/046/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/046/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/046/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/046/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/046/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kentucky, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 19 x 22 in; quad-historical.pdf 19 x 22 in; quad-structure.pdf 19 x 23 in; quad-topography.pdf 19 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2453,
+  "label": "USGS Folio 47, London folio, Kentucky (1898)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/047/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/047/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/047/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/047/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/047/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kentucky, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 18 x 22 in; quad-historical.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in; quad-topography.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2320,
+  "label": "USGS Folio 12, Estillville folio, Kentucky-Virginia-Tennessee (1894)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/012/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/012/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/012/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Kentucky, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 63838,
+  "label": "USGS SIM-2822, Surficial geologic map of the southeast Memphis quadrangle, Shelby County, Tenne (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2822/pdf/2822.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2822/pdf/2822_508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Tennessee, newest first (2026-12-28). The Warehouse lists a dead link (sim/2004/pdf/); this is the file on the map's own index page, sim/2004/2822/. 1:24,000."
  }
 ]

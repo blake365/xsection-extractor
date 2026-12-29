@@ -37,7 +37,7 @@ Warehouse lists a plate file (see "What we can get"). The worklist has one row p
 | State | USGS | State survey | Other | Maps | Quadrangles | In pipeline | By hand | Plate listed |
 |---|---|---|---|---|---|---|---|---|
 | [Utah](census/UT.csv) | 251 | 408 | 1 | 660 | 576 | 107 |  | 2 |
-| [Kentucky](census/KY.csv) | 496 | 68 | 0 | 564 | 560 |  |  | 11 |
+| [Kentucky](census/KY.csv) | 496 | 68 | 0 | 564 | 560 | 10 | 1 |  |
 | [New Mexico](census/NM.csv) | 134 | 400 | 0 | 534 | 524 | 1 |  | 44 |
 | [California](census/CA.csv) | 282 | 124 | 68 | 474 | 467 | 143 | 1 | 30 |
 | [Colorado](census/CO.csv) | 338 | 127 | 2 | 467 | 452 | 21 | 8 | 150 |
@@ -52,13 +52,13 @@ Warehouse lists a plate file (see "What we can get"). The worklist has one row p
 | [Wyoming](census/WY.csv) | 221 | 44 | 1 | 266 | 253 | 72 |  | 3 |
 | [Washington](census/WA.csv) | 121 | 126 | 0 | 247 | 242 | 73 |  | 4 |
 | [Pennsylvania](census/PA.csv) | 101 | 125 | 0 | 226 | 222 | 35 | 2 | 1 |
-| [Tennessee](census/TN.csv) | 58 | 160 | 2 | 220 | 218 | 7 | 5 | 33 |
+| [Tennessee](census/TN.csv) | 58 | 160 | 2 | 220 | 218 | 38 | 5 | 2 |
 | [Illinois](census/IL.csv) | 3 | 202 | 1 | 206 | 196 | 2 |  |  |
 | [New Jersey](census/NJ.csv) | 29 | 173 | 1 | 203 | 180 | 7 | 11 | 6 |
-| [North Carolina](census/NC.csv) | 34 | 131 | 8 | 173 | 167 | 13 | 5 | 13 |
+| [North Carolina](census/NC.csv) | 34 | 131 | 8 | 173 | 167 | 25 | 5 | 1 |
 | [Maryland](census/MD.csv) | 28 | 128 | 0 | 156 | 142 | 15 |  | 6 |
-| [South Carolina](census/SC.csv) | 17 | 133 | 2 | 152 | 151 |  |  | 7 |
-| [Mississippi](census/MS.csv) | 2 | 135 | 0 | 137 | 137 |  |  | 2 |
+| [South Carolina](census/SC.csv) | 17 | 133 | 2 | 152 | 151 | 7 |  |  |
+| [Mississippi](census/MS.csv) | 2 | 135 | 0 | 137 | 137 | 2 |  |  |
 | [Vermont](census/VT.csv) | 41 | 90 | 1 | 132 | 128 | 25 |  | 1 |
 | [Connecticut](census/CT.csv) | 84 | 37 | 2 | 123 | 114 | 19 |  | 1 |
 | [Maine](census/ME.csv) | 26 | 91 | 1 | 118 | 115 | 15 |  | 1 |
@@ -67,7 +67,7 @@ Warehouse lists a plate file (see "What we can get"). The worklist has one row p
 | [Iowa](census/IA.csv) | 1 | 109 | 0 | 110 | 69 |  |  |  |
 | [Texas](census/TX.csv) | 34 | 73 | 0 | 107 | 107 |  |  | 25 |
 | [Oklahoma](census/OK.csv) | 15 | 91 | 1 | 107 | 107 |  |  | 10 |
-| [Alabama](census/AL.csv) | 13 | 86 | 4 | 103 | 103 |  |  | 9 |
+| [Alabama](census/AL.csv) | 13 | 86 | 4 | 103 | 103 | 9 |  |  |
 | [Michigan](census/MI.csv) | 43 | 44 | 8 | 95 | 95 | 19 |  |  |
 | [Massachusetts](census/MA.csv) | 82 | 2 | 0 | 84 | 79 | 19 |  | 2 |
 | [South Dakota](census/SD.csv) | 32 | 52 | 0 | 84 | 80 | 25 |  |  |
@@ -80,8 +80,8 @@ Warehouse lists a plate file (see "What we can get"). The worklist has one row p
 | [Arkansas](census/AR.csv) | 27 | 22 | 2 | 51 | 51 |  |  | 19 |
 | [No state in the listing](census/unplaced.csv) | 13 | 35 | 3 | 51 | 51 |  |  | 8 |
 | [Puerto Rico](census/PR.csv) | 50 | 0 | 0 | 50 | 45 |  |  | 45 |
-| [Florida](census/FL.csv) | 5 | 44 | 0 | 49 | 49 |  |  | 4 |
-| [Georgia](census/GA.csv) | 15 | 22 | 4 | 41 | 41 |  |  | 8 |
+| [Florida](census/FL.csv) | 5 | 44 | 0 | 49 | 49 | 4 |  |  |
+| [Georgia](census/GA.csv) | 15 | 22 | 4 | 41 | 41 | 8 |  |  |
 | [Delaware](census/DE.csv) | 0 | 41 | 0 | 41 | 41 |  |  |  |
 | [Rhode Island](census/RI.csv) | 13 | 23 | 4 | 40 | 39 | 6 |  |  |
 | [Nebraska](census/NE.csv) | 12 | 15 | 0 | 27 | 27 | 10 |  |  |
@@ -170,19 +170,19 @@ Each is a separate license question. Publishers with ten or more maps with secti
 
 | Series | Maps with sections | Years | In pipeline | By hand |
 |---|---|---|---|---|
-| Geologic Quadrangle Map | 1,308 | 1949 to 2013 | 23 | 21 |
-| Open-File Report | 492 | 1949 to 2026 | 236 | 8 |
-| Miscellaneous Investigations Series Map | 340 | 1973 to 2003 | 48 | 4 |
-| Bulletin | 290 | 1896 to 1996 | 188 |  |
-| Professional Paper | 261 | 1904 to 2010 | 152 |  |
-| Miscellaneous Geologic Investigations Map | 218 | 1956 to 1998 | 17 | 3 |
+| Geologic Quadrangle Map | 1,308 | 1949 to 2013 | 24 | 22 |
+| Open-File Report | 492 | 1949 to 2026 | 246 | 8 |
+| Miscellaneous Investigations Series Map | 340 | 1973 to 2003 | 50 | 4 |
+| Bulletin | 290 | 1896 to 1996 | 197 |  |
+| Professional Paper | 261 | 1904 to 2010 | 163 |  |
+| Miscellaneous Geologic Investigations Map | 218 | 1956 to 1998 | 20 | 3 |
 | Miscellaneous Field Studies Map | 163 | 1971 to 2001 | 27 |  |
-| Geologic Atlas of the United States Folio | 148 | 1894 to 1945 | 91 |  |
-| Scientific Investigations Map | 139 | 2004 to 2025 | 88 |  |
+| Geologic Atlas of the United States Folio | 148 | 1894 to 1945 | 117 |  |
+| Scientific Investigations Map | 139 | 2004 to 2025 | 98 |  |
 | Mineral Investigations Field Studies Map | 116 | 1950 to 1973 | 12 |  |
-| Water-Supply Paper | 103 | 1915 to 1989 | 63 |  |
+| Water-Supply Paper | 103 | 1915 to 1989 | 69 |  |
 | Oil and Gas Investigations Map | 82 | 1943 to 1966 |  |  |
-| Coal Investigations Map | 61 | 1951 to 1993 | 50 |  |
+| Coal Investigations Map | 61 | 1951 to 1993 | 52 |  |
 | Geologic Investigations Series Map | 44 | 1998 to 2007 | 35 | 1 |
 
 ## By decade, scale and kind
@@ -220,7 +220,7 @@ Each is a separate license question. Publishers with ten or more maps with secti
 
 ## What we can get
 
-1056 of the 9,454 maps are in the pipeline.
+1137 of the 9,454 maps are in the pipeline.
 
 - **USGS.** Public domain. NGMDB has a full scan of nearly every map behind a download form that
   this project does not automate; a person can fetch them. What can be fetched without a person is
@@ -266,7 +266,7 @@ A listed file has not been opened. It may be a plate without the section, or a s
 | other series | 22 | 8 | 2 | 4 |  | 2 | 6 |
 | **All** | 3,787 | 1,444 | 170 | 77 | 1,219 | 857 | 20 |
 
-580 USGS maps outside the pipeline have a plate file or an index
+498 USGS maps outside the pipeline have a plate file or an index
 page with files. 2 records were matched by series number alone, with a title that differs
 from NGMDB's and no link back to it; the worklists say which.
 
@@ -288,6 +288,7 @@ The list is `sources/unavailable.json`; it grows as states are worked through.
 | CO | I-1909 | 1,989 | Geologic map of the Mount Jackson quadrangle and the eastern part of C | pamphlet or no file | [9998](https://ngmdb.usgs.gov/Prodesc/proddesc_9998.htm) |
 | CO | I-563 | 1,969 | Geologic map and sections of the southwest quarter of the Dillon quadr | pamphlet or no file | [9350](https://ngmdb.usgs.gov/Prodesc/proddesc_9350.htm) |
 | CO | OF-97-738 | 1,997 | Geologic map of the Dillon quadrangle, Summit and Grand Counties, Colo | pamphlet only | [18844](https://ngmdb.usgs.gov/Prodesc/proddesc_18844.htm) |
+| KY | GQ-569 | 1,966 | Geologic map of the Adairville quadrangle, Kentucky-Tennessee | another map's plates | [1882](https://ngmdb.usgs.gov/Prodesc/proddesc_1882.htm) |
 | NC | OF-2000-261 | 2,000 | Geology of the Mount Le Conte 7.5-minute quadrangle, Great Smoky Mount | pamphlet or no file | [34292](https://ngmdb.usgs.gov/Prodesc/proddesc_34292.htm) |
 | NC | OF-2004-1075 | 2,004 | Bedrock geology and mineral resources of the Knoxville 1 degree X 2 de | pamphlet or no file | [63783](https://ngmdb.usgs.gov/Prodesc/proddesc_63783.htm) |
 | NC | OF-95-264 | 1,995 | Preliminary geologic map of the Great Smoky Mountains National Park wi | pamphlet or no file | [19335](https://ngmdb.usgs.gov/Prodesc/proddesc_19335.htm) |

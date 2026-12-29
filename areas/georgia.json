@@ -1,0 +1,12 @@
+{
+  "slug": "georgia",
+  "name": "Georgia, the whole state",
+  "state": "GA",
+  "bbox": [
+    -85.5347,
+    30.6114,
+    -82.0,
+    35.067
+  ],
+  "notes": "Every map the census files under Georgia with a cross section (41 on 2026-12-28), put into the pipeline's database by `tools/state.py area GA` from census.db. Not a held-out set: maps are added in the order of census/GA.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}

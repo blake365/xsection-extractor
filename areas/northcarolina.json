@@ -1,0 +1,12 @@
+{
+  "slug": "northcarolina",
+  "name": "North Carolina, the whole state",
+  "state": "NC",
+  "bbox": [
+    -114.625,
+    33.5,
+    -76.0,
+    36.65
+  ],
+  "notes": "Every map the census files under North Carolina with a cross section (173 on 2026-12-28), put into the pipeline's database by `tools/state.py area NC` from census.db. Not a held-out set: maps are added in the order of census/NC.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}
