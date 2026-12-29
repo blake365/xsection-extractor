@@ -272,7 +272,7 @@ of a folio map whose sections are ruled on sheets of their own, the
 description of map units in a map's text, the rock a scanned section names
 in words instead of by a symbol (`wordnames.py`, which divides an uncolored
 region between several such names by the lines in it), faults on scans and
-strips, and the bodies of rock themselves (`bodies.py`): on scans, line
+strips (a drawing it would see under 150 dpi in pieces), and the bodies of rock themselves (`bodies.py`): on scans, line
 drawings and strips it outlines each body and says which unit it is, and on
 vector plates it names the plate's own shapes (`BSGX_BODIES=off` reads both
 as before, by color and label). The pictures and the wording there are part

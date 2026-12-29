@@ -817,12 +817,13 @@ def _merge_guides(found: list[dict], dpi: int) -> list[dict]:
     return guides
 
 
-def vision_faults(img: np.ndarray, dpi: int, to_xy, model: str) -> list[dict]:
-    """Faults in a section image found by a vision model (vision.find_faults),
-    traced along the printed line, in output coordinates via `to_xy(x, y)`."""
+def vision_faults(img: np.ndarray, dpi: int, to_xy, model: str, rock: tuple | None = None) -> list[dict]:
+    """Faults in a section image found by a vision model (vision.find_faults, which
+    `rock`, the box of the image where rock is drawn, lets read a large one in
+    pieces), traced along the printed line, in output coordinates via `to_xy(x, y)`."""
     from . import vision
 
-    found = vision.find_faults(img) or []
+    found = vision.find_faults(img, dpi, rock) or []
     if not found:
         return []
     dark, thick = linework(img)

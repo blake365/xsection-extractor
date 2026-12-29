@@ -170,3 +170,11 @@ Blake: "Colorado can wait until this is sorted out."
 - **Most of that batch was checked in full** (code since 0.4.0 had changed what placed those maps), and two maps came out worse for reasons that have nothing to do with faults, so their earlier records were put back: 19721 and 30333 (`OPEN_ISSUES.md`, 13).
 - **The scans have a set to score by**: `sources/fault_marks.json`, 111 faults on 21 sections and strips, marked by Claude and checked by no person. As the records have them, 42% are found, 24% where the model saw the drawing under 150 dpi.
 - **Pieces at 200 dpi, tried on the set**: 76% found where only the drawings seen under 150 dpi are cut up, and 95% of lines right. 300 dpi is no better. `FAULT_PLAN.md` has the figures and what a run over all 1,279 such sections would take.
+
+### 2026-12-29 (night, later): scans read in pieces
+
+- **A drawing the model would see under 150 dpi is asked about in pieces** of its drawn rock at 200 (`vision.find_faults`). On the marked set 43% of faults found becomes 77%, and 79% of lines right 92%; drawings seen at 150 dpi or more are asked as before.
+- Five maps checked in a copy: 97702 A 7 fault lines to 24, 42276 A 2 to 22 and B 0 to 13, no grade changed.
+- **Asking again for a missing verdict** was tried and left out: it found no marked fault that wasn't found already.
+- **No record has it yet.** 1,281 sections on 568 maps would gain by it; the run is 6 to 10 hours of asking and about a day of checking, and waits for Blake (`FAULT_PLAN.md`).
+

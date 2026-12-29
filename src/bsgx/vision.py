@@ -25,6 +25,7 @@ import subprocess
 import threading
 import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 
 import cv2
 import httpx
@@ -321,6 +322,11 @@ MAX_PIXELS = 1_150_000
 GAP = 24
 
 
+def _fit(h: int, w: int) -> float:
+    """By what factor a picture `h` by `w` is shown smaller."""
+    return min(1.0, MAX_SIDE / max(h, w), (MAX_PIXELS / (h * w)) ** 0.5)
+
+
 def _shrink(img: np.ndarray) -> tuple[np.ndarray, float, str | None]:
     """`img` made small enough to show the model, by what factor, and a
     fingerprint of it as it was before, with the size it was made (None where
@@ -329,7 +335,7 @@ def _shrink(img: np.ndarray) -> tuple[np.ndarray, float, str | None]:
     on another kind of processor, and games-1 missed the readings of pictures
     that were the Mac's until they were shrunk (LESSONS.md)."""
     h, w = img.shape[:2]
-    f = min(1.0, MAX_SIDE / max(h, w), (MAX_PIXELS / (h * w)) ** 0.5)
+    f = _fit(h, w)
     if f == 1.0:
         return img, f, None
     size = (int(w * f), int(h * f))
@@ -752,10 +758,24 @@ def legend_has_faults(img: np.ndarray) -> bool | None:
     return bool(got.get("faults")) if isinstance(got, dict) else None
 
 
-def find_faults(img: np.ndarray) -> list[dict] | None:
+# A long or large drawing is shown to the model much smaller than it was rendered,
+# and under this many dots an inch of the page it misses most of its faults. Of 78
+# marked by eye on six such drawings (sources/fault_marks.json) the whole picture
+# gave 19, pieces at FAULTS_PIECE_DPI 56; where the model sees 150 or more, the
+# whole picture finds them and pieces gain nothing (FAULT_PLAN.md).
+FAULTS_LEAST_DPI = 150
+FAULTS_PIECE_DPI = 200
+
+
+def find_faults(img: np.ndarray, dpi: int | None = None, rock: tuple | None = None) -> list[dict] | None:
     """Faults in a section image (land surface up): a listing pass, then a
     check of each candidate drawn back onto the image. Returns guide polylines
     in `img` pixels, {"points", "arrows", "why"}; None without a backend.
+
+    `img` was rendered at `dpi`, and `rock` is the box (x0, y0, x1, y1) of it
+    where rock is drawn. Where the whole picture would be shown under
+    FAULTS_LEAST_DPI, the box is asked about in pieces instead. A fault in two
+    pieces then comes back twice (`lines.vision_faults` joins them).
 
     A first pass alone confirms straight contacts and the edges of blank areas
     as faults; the check, against what makes a line a fault, drops most of
@@ -763,9 +783,58 @@ def find_faults(img: np.ndarray) -> list[dict] | None:
     """
     if not available():
         return None
+    if dpi and rock and dpi * _faults_shown(*img.shape[:2]) < FAULTS_LEAST_DPI:
+        unanswered = not_cached
+        found = _faults_in_pieces(img, dpi, rock)
+        # with cached replies only, a drawing read whole before is still read so
+        if found is not None and not (CACHE_ONLY and not_cached > unanswered):
+            return found
+    return _faults_in_one(img)
+
+
+def _faults_shown(h: int, w: int) -> float:
+    """By what factor the whole picture of a drawing `h` by `w` is shown to the model
+    (`_faults_in_one`: cut along its length into pieces stacked one under another)."""
+    piece = min(w, 1400)
+    n = len(_starts(w, piece, min(160, piece // 4)))
+    return _fit(n * (h + GAP) - GAP, piece)
+
+
+def _starts(length: int, piece: int, overlap: int = 160) -> list[int]:
+    """Where pieces `piece` long begin, to cover `length` with `overlap`."""
+    return [0] if piece >= length else list(range(0, length - overlap, piece - overlap))
+
+
+def _faults_in_pieces(img: np.ndarray, dpi: int, rock: tuple) -> list[dict] | None:
+    """`find_faults` of the box `rock`, cut into pieces at FAULTS_PIECE_DPI, none
+    so large that it is shown smaller; None where there is no box to speak of."""
+    h, w = img.shape[:2]
+    # outward to whole 50 px, so that a polygon moved a little asks nothing again
+    x0, y0 = (max(0, int(v // 50) * 50) for v in rock[:2])
+    x1, y1 = (min(n, int(-(-v // 50)) * 50) for v, n in zip(rock[2:], (w, h)))
+    if x1 - x0 < 50 or y1 - y0 < 50:
+        return None
+    f = min(1.0, FAULTS_PIECE_DPI / dpi)
+    crop = cv2.resize(img[y0:y1, x0:x1], None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+    ch, cw = crop.shape[:2]
+    tw, th = (min(1400, MAX_PIXELS // ch), ch) if ch <= 1100 else (1400, 800)
+    # each piece is found again by what it was before it was made smaller, as a shrunk picture is (`_shrink`)
+    whole = hashlib.sha1(np.ascontiguousarray(img[y0:y1, x0:x1]).tobytes()).hexdigest()
+    parts = [(crop[b:b + th, a:a + tw], x0 + a / f, y0 + b / f, f"piece:{whole}:{cw}x{ch}:{a},{b}:{tw}x{th}")
+             for b in _starts(ch, th) for a in _starts(cw, tw)]
+    with ThreadPoolExecutor(6) as pool:
+        replies = list(pool.map(lambda part: _faults_in_one(part[0], part[3]), parts))
+    return [g | {"points": [(x / f + ax, y / f + ay) for x, y in g["points"]]}
+            for (_, ax, ay, _), found in zip(parts, replies) for g in found or []]
+
+
+def _faults_in_one(img: np.ndarray, at: str | None = None) -> list[dict]:
+    """`find_faults` of one picture, however small it must be shown; `at` says
+    what a picture made smaller elsewhere was made of."""
     h, w = img.shape[:2]
     piece = min(w, 1400)
     packed, back, n, before = _pack(img, piece, overlap=min(160, piece // 4), along_x=True)
+    before = before or at
     ph, pw = packed.shape[:2]
     intro = (f"The image ({pw}x{ph} px) shows one long geologic cross section cut into {n} piece(s), stacked top "
              f"to bottom with white gaps; pieces overlap a little. " if n > 1 else

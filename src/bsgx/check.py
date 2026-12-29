@@ -2982,7 +2982,7 @@ def _named_strip(conn: sqlite3.Connection, ngmdb_id: int, m, bounds: dict, snap:
             t_ = x / (wv - 1)
             return ((1 - t_) if mirror else t_) * length_m, ((sea - y) / dpi_v * heights / 12.0 * vs + shift) * ft
 
-        faults = vision_faults(img_v, dpi_v, to_m, vision_mod.READER)
+        faults = vision_faults(img_v, dpi_v, to_m, vision_mod.READER, rock=(0, 0, wv, hv))   # a strip is cut to its drawing
         if faults:
             log(f"  {label}: {len(faults)} fault(s) by vision model")
     cf = contacts_and_faults(polys_m, surface_m, faults, 0.015 * m["scale"] * 0.0254, distinguished=False)
@@ -5881,8 +5881,10 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         dpi_v = 300
         img_v = render(pl.page, dpi_v, clip=frame)
         k_v = dpi_v / 72.0
+        at = np.array([p for g in polys_pt for p in g.exterior.coords])
+        rock = tuple((np.r_[at.min(axis=0), at.max(axis=0)] - [frame.x0, frame.y0] * 2) * k_v + [-60, -60, 60, 60])
         faults = vision_faults(img_v, dpi_v, lambda x, y: (frame.x0 + x / k_v, frame.y0 + y / k_v),
-                               vision_mod.READER)
+                               vision_mod.READER, rock=rock)
     # the surface without any drop at the section's ends, which are boundary
     surf_in = [p for p in s["surface_pt"] if sx0 + 0.5 < p[0] < sx1 - 0.5]
     drawn = []

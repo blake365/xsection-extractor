@@ -71,12 +71,18 @@ Fix: crop to the section body (not the frame) and cut it into roughly square
 tiles so every tile reaches the model at 200 dpi or more; or ask a second time
 on a crop around each candidate to refine its points.
 
+**Done 2026-12-29**: a drawing that would be shown under 150 dpi is asked about in pieces at 200
+([`FAULT_PLAN.md`](FAULT_PLAN.md), step 4). Records made before then still have the whole picture's faults.
+
 ### 2. Missing verdicts are treated as "not a fault"
 
 The checking pass is asked about every numbered candidate, but the model
 doesn't always answer for all of them. OF-14-14: 7 candidates, verdicts for 4
 (all "fault"); the other 3 were dropped silently. A missing verdict should be
 asked again, or kept and marked unverified, not read as a no.
+
+**Tried 2026-12-29 and left out**: asked again, the missing ones were mostly second copies of faults already
+confirmed, and no more marked faults were found ([`FAULT_PLAN.md`](FAULT_PLAN.md)).
 
 ### 3. Dashed faults
 

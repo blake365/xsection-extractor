@@ -90,8 +90,9 @@ half-arrows.
 
 ## Done so far
 
-Steps 1 to 3 are built and step 4 has been tried (2026-12-29). The fixes are in the records of the maps they change, but
-for 71619, which needs more than 10 GB of memory.
+Steps 1 to 4 are built (2026-12-29). The fixes of steps 1 to 3 are in the records of the maps they change, but for 71619,
+which needs more than 10 GB of memory. **Step 4's are in no record yet**: a map gets them when it is next checked, and
+the run over all of them waits for Blake (below).
 
 **Born-digital**, the 87 sections with authors' data (`tools/fault_score.py`; it counts one fault's pieces once, so the
 figures differ a little from those above):
@@ -140,6 +141,26 @@ drawings' 71) and take two and a half times the pictures. **Nearly all the gain 
 should look before the figures are leaned on. `~/bsg-cross/notes/fault-fixes-2026-12-29/tiled.py` is the trial and
 `check/index.html` beside it shows every mark on its drawing.
 
+**Step 4 is built** (`vision.find_faults`). A drawing the model would see under 150 dpi is asked about in pieces of its
+drawn rock at 200 dpi: a scan's rock is the box of its polygons, and a strip is taken whole. Drawings seen at 150 dpi or
+more are asked exactly as before. The model's lines on the marked drawings, scored as they come, before a check writes
+them:
+
+| Scans and strips | Marked faults found | Lines that are faults |
+|---|---|---|
+| Under 150 dpi, whole picture | 19 of 78 (24%) | 22 of 32 (69%) |
+| The same, in pieces | 57 of 78 (73%) | 48 of 52 (92%) |
+| All 21, as built | 86 of 111 (77%) | 76 of 83 (92%) |
+
+Five of the maps were checked in a copy: 97702 A went from 7 fault lines to 24, 42276 A from 2 to 22 and B, which has no
+marks, from 0 to 13, all 13 on printed and named faults. No grade changed. **One drawing's figure moves with how it is
+cut**: 42276 A gave 15 of its marks in the trial and 12 as built, 97702 A 21 and 25, the pieces differing by a few pixels.
+The totals held (84 and 86).
+
+**Asking again for a missing verdict was tried and left out.** The checking question left 10 of 151 candidates without a
+verdict. Asked again by themselves 9 were called faults, but they were second copies of faults already confirmed or
+nearly so: 85 marks found against 86 without, and as many lines right.
+
 ## Plan
 
 In this order. Each step is checked, logged in `PLAN.md` and committed by itself. Steps 1 to 3 are done (above).
@@ -156,20 +177,27 @@ In this order. Each step is checked, logged in `PLAN.md` and committed by itself
    renders and a person corrects them.
 4. **Show the model scans at 200 dpi or more.** Crop to the drawn rock, cut into overlapping pieces that fit the model's
    limit (`bodies.py` does this to trace bodies), ask about each, and join the lines that cross a cut. Ask again for a
-   verdict that didn't come back. Try it on the scoring set first.
+   verdict that didn't come back. Try it on the scoring set first. (Built without the second asking, which gained nothing.)
 5. **Then the rest, by what each would gain.** The unexplained born-digital misses, the sections with too many faults,
    dashed faults on scans, kinds read from a fault's printed name ("... THRUST"), and a note on records that are likely to
    miss faults (a scan under 150 dpi, or a legend with faults and a section with none).
 
 ### What step 4 costs
 
-1,279 scanned sections and strips on 567 maps are seen under 150 dpi (783 of the sections pass). Their pieces come to
-some 5,800 pictures, a median of 4 a section and 96 at most, and each picture with a candidate has its checking question.
-In the trial a picture and its check took about 6 s with five asked at a time, so the asking is about 10 hours, over what
-the subscription's usage limit allows at one go. Checking the maps again adds CPU time: their last full checks add up to
-84 CPU-hours, and `--saved` is shorter. It needs Blake's yes. A map keeps its present faults until it is checked again.
-The pieces are new cache keys, so a `BSGX_VISION=cache` check with 0.5.0's readings pack would leave their fault
-questions unanswered.
+1,281 scanned sections and strips on 568 maps are seen under 150 dpi (784 of them pass). Their pieces come to 5,760 at
+most, a median of 4 a section and 88 at most, and each piece with a candidate has its checking question. 772 of those
+sections, with 3,420 pieces, have a fault now and surely ask; the rest ask only where the map's legend has a fault symbol.
+In the trial a piece and its check took about 6 s with five asked at a time, so the asking is 6 to 10 hours. A run stops
+at the subscription's usage limit and is started again after it.
+
+The checks take longer than the asking. The maps' last checks add up to 67 hours one after another, about a day on this
+Mac in 8 GB, less for those `--saved` can start from where they were placed. A check also brings whatever else has changed
+since a map's last one: 2 of the second batch's 44 maps came out worse for such reasons, so expect some 25 of these to
+need looking at. In batches of about 30, each stands by itself. Maps whose checks pass 45 minutes want `RECHECK_MINUTES`
+raised.
+
+With cached replies only (`BSGX_VISION=cache`, as with 0.5.0's readings pack), a drawing whose pieces aren't cached is
+read whole, as before, and the run counts the pieces unanswered.
 
 ## For Blake to decide
 
