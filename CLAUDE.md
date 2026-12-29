@@ -393,6 +393,8 @@ numbers. Look at the plot.
   2026-12-22 lack, each with its cause; 2026-12-26),
   `sources/sorted_california.json` (California's 70 fails and 117 with no line, each with its cause, the letters at its
   drawing's ends and its printed line's ends where seen; 2026-12-28; `states/CA.md`),
+  `sources/sorted_south.json` (the same for the 98 fails and 105 with no line of the 23 states run after California; 2026-12-29; counts in
+  `FAILED_SECTIONS.md` and `NO_LINES.md`),
   `sources/known_wrong.json` (sections known to lie in the wrong place, each
   with why and its line's ends: `release` holds one out while its line is
   still that one; take it off the list when it is mended),

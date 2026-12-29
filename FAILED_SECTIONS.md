@@ -16,6 +16,20 @@ this look are in
 
 **California's are sorted apart** (2026-12-28): 70 fails, one by one, by the same causes: the map 22, the line 22, heights 9, flat ground 6, surface 4, seven others, in `sources/sorted_california.json`, with the counts in [states/CA.md](states/CA.md).
 
+**So are those of the 23 states run after it** (2026-12-29): 98 fails of the mid-Atlantic, the southeast and the south-central states and New Jersey, in `sources/sorted_south.json`.
+Looked at after that morning's fixes, with a search of the whole map for where the ground fits each drawing.
+
+| Cause | Sections | Where |
+|---|---|---|
+| The line is wrong | 22 | Other ink taken for it 7 (PP 224 A, OF-94-419 A, OF-98-520 A, OF-97-143 A, B 2095 D); the same letters of another map or drawing 5; another plate 5 (B 987, PP 311, B 870); bends missed 4; letters misread 1 (WSP 1763 B) |
+| Heights | 21 | A folio strip's base misread 13, or aslant 1; read upright off a drawing printed turned 3 (PP 187's plate 21); feet for meters, doubled heights, the next drawing's axis, two printed scales that disagree, one each |
+| The map | 17 | **Bulletin 987's detailed plans, laid at 1:24,000, 10**; WSP 1614's index map 4, its face put round the drawings; SIM-3371 A, on a sketch map; PP 101 A, 26 mm north; Folio 122 S2 |
+| Surface | 14 | Folio strips 11, on several the strip's lower edge taken for the land; others 3 |
+| Drawn roughly 7, not a section 7, ground dug or filled since 4, frame 4, another scale 2 | 24 | Three of PP 555's cross the Santa Rita pit or its dumps; I-2502 A and B are drawn at half the scale taken; PP 215's plate 7 is restorations of Permian time |
+
+32 of the 98 are folio strips. For nine others (I-2502 A, B and C, PP 224 A, OF-94-419 A, OF-98-520 A, B 2095 D, WSP 1763 B, B 1141-B A) the true line is on file, on a map that lies right,
+and the ground fits there at r 0.90 to 0.99, against -0.29 to 0.80 on the line they have. 83 are sorted with high confidence, 15 with medium.
+
 ## Where they stand on 2026-12-24
 
 Every map was checked again that night on the fixes of 2026-12-22 and 12-23: 2,570 records on 779 maps, 553 pass, 1,037 in review,

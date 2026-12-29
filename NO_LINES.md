@@ -14,6 +14,18 @@ of this file has a row for each map.
 
 **California's are sorted apart** (2026-12-28): 117 sections, one by one, by the same classes, but that a drawing read under a wrong letter counts as `line_missed`: the line missed 55, another scale 25, the map not placed 14, split between sheets 12, eleven others. 19 run between two different letters, in `sources/sorted_california.json`, with the counts in [states/CA.md](states/CA.md).
 
+**So are those of the 23 states run after it** (2026-12-29): 105 sections of the mid-Atlantic, the southeast and the south-central states and New Jersey, in `sources/sorted_south.json`. Four drawings are in it twice.
+
+| What stops it | Sections | |
+|---|---|---|
+| The line is there on a placed map and was not found (`line_missed`) | 28 | **Its letters weren't read** 15 (PP 230's sheet 6, Bulletins 808 and 828, PP 139, OF-98-520); it bends 8 (PP 555 C, F and L); too faint 2; other 3 |
+| The line was seen, on a plate that isn't placed (`plate_unplaced`) | 26 | PP 187's plate 21 6, PP 519 4, PP 555's second plate 4, PP 312 4, PP 215 3, OF-95-577 3, Bulletin 870 2. 17 of the 26 are on plates that print latitudes and longitudes, or a corner's |
+| Only on a small index map (`index_only`) | 20 | Six ground-water papers (WSP 1582, 1606, 1614, 1619-J, 1646, 1764) and Bulletins 990 and 1068: well to well, mostly bent. On WSP 1582, 1606, 1614, 1619-J, 1646 and 1764 a larger map of the report shows the same wells or ground |
+| Drawn at another scale than its map (`other_scale`) | 19 | 2 to 8 times it 13, half to two thirds of it 6: WSP 1763 4, WSP 1417 3, and eight others |
+| Not a section 7, split between two sheets 3, no line printed 1, a second reading 1 | 12 | PP 519, PP 312, PP 215; OF-95-577 C and D, PP 246 B |
+
+The right line had been found for 53 of the 105 and could not be used. 28 of the lines bend. 91 are sorted with high confidence, 14 with medium.
+
 ## Where they stand on 2026-12-24
 
 Every map was checked again that night on the fixes of 2026-12-22 and 12-23. 572 of 2,570 records have no line. Of the 616 sections

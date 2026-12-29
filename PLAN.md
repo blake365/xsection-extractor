@@ -431,3 +431,12 @@ Blake: "Ok let's do the fixes on this set". **1,986 pass, 1,075 review, 361 fail
 - **Checked** in a copy on the maps mended, two other folios and ten maps at random, none of which changed status, then on the 15 maps.
 - **A mistake, mended**: a test of the time limit ran a check in a hand-made copy whose database still named the real records' files, and deleted PP 215's twelve. They were made again from its kept placement, the same. Copies are made by `check_in_copy.sh` only.
 - Next, not agreed: sections printed sideways beside their map (HA-279, WSP 639, Bulletin 658, and the 23 on file). In the agreed order: Colorado.
+
+### 2026-12-29 (later): the fails and missing lines of the last three runs, sorted
+
+Blake: "if we haven't sorted and classified the fails and no lines from the last couple of runs lets do that". No record changed.
+
+- **All 203**, 98 fails and 105 with no line, are in `sources/sorted_south.json`, each with its cause, its letters, its printed line's ends where seen (170) and why. Every pair of ends was looked at close up, and the fails' were tried against the ground. Counts: `FAILED_SECTIONS.md`, `NO_LINES.md`.
+- **The fails**: the line 22, heights 21, the map 17, the surface 14, 24 others. 32 are folio strips.
+- **No line**: missed on a placed map 28 (15 for letters unread), a plate not placed 26, only on an index map 20, drawn at another scale 19, 12 others.
+- Next, not agreed: use the ends (`sources/line_ends.json`), nine fails of which the ground already bears out; set aside the 14 that are no sections; give Bulletin 987's plans their own scale; place the plates that print their coordinates (PP 187, PP 519, PP 555, OF-95-577).
