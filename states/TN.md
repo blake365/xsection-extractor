@@ -53,7 +53,7 @@ searched for the same, and no other has it.
 | Folio 40 | 1897 | Wartburg folio, Tennessee | 1:125,000 |  | 4 |  |  |  |
 | Folio 33 | 1896 | Briceville folio, Tennessee | 1:125,000 |  | 6 | 1 |  |  |
 | Folio 27 | 1896 | Morristown folio, Tennessee | 1:125,000 | 1 | 5 | 1 |  | S1's heights are 2,570 ft off |
-| Folio 25 | 1896 | Loudon folio, Tennessee | 1:125,000 |  |  | 5 |  | All five strips have their sea level read wrongly, 750 to 1,220 ft off |
+| Folio 25 | 1896 | Loudon folio, Tennessee | 1:125,000 |  |  | 5 |  | Drawn some 1,200 to 1,400 ft too high over the sea level it prints: the folio's own error |
 | Folio 22 | 1895 | McMinnville folio, Tennessee | 1:125,000 | 1 |  |  |  |  |
 | Folio 21 | 1895 | Pikeville folio, Tennessee | 1:125,000 |  | 2 |  |  |  |
 | Folio 20 | 1895 | Cleveland folio, Tennessee | 1:125,000 | 1 | 4 |  |  |  |
@@ -64,9 +64,9 @@ searched for the same, and no other has it.
 ## Seen and not fixed
 
 - **More reviews than in other groups**, 45%: the folios have 121 of the 228 sections, and of their 69 reviews 60 are held by placement, 42 for nothing but low relief (half have under 710 ft; the mid-Atlantic's 1,610). The geology of 49 of the 69 passes.
-- **Folio strips' sea level**: 12 of the 19 strips that fail sit 750 to 6,160 ft off, and in none of the 12 was sea level read at its printed label: it was taken from where the drawing ends, the depth other strips have, or a mark. All five of Folio 25 are so, though the strips looked at print "Sea Level" at their ends.
+- **Folio strips' sea level**: 12 of the 19 strips that fail sit 750 to 6,160 ft off, and in none of the 12 was sea level read at its printed label: it was taken from where the drawing ends, the depth other strips have, or a mark. **Looked at and partly mended that evening** (`PLAN.md`): three were strips without a label, which now take the depth lettered on their sheet's others. Folio 25's five are the folio's own: "Sea Level" is printed at the base of its drawings, which stand 2,200 to 2,300 ft over it where the ground is at some 900 to 1,100. The rest are strips whose drawing is misread (Folios 27 S1, 47 S1, 53 S2, 90 S1).
 - **PP 311's plate 17**: dozens of parallel sections across northeasternmost Tennessee, each numbered at its end, none read. The most to gain on one map here.
-- **An axis taken from the drawing beside it** (I-2175 E): a height axis that stands outside a section's own frame, with another drawing's frame between, is not its own. The allowance `on_line` let it through at 688 ft RMSE, half the relief.
-- **A check that stops** (OF-95-261): `check._readings`' `fit_r` compares a line with the ground where there is none, and `compare` fails on nothing to compare. The map is not finished.
+- **An axis taken from the drawing beside it** (I-2175 E; mended that evening, now 62 ft low): a height axis that stands outside a section's own frame, with another drawing's frame between, is not its own. The allowance `on_line` let it through at 688 ft RMSE, half the relief.
+- **A check that stops** (OF-95-261; mended that evening, but the map takes over 45 minutes): `check._readings`' `fit_r` compares a line with the ground where there is none, and `compare` fails on nothing to compare. The map is not finished.
 - **Plain sections missed**: OF-64-77 and OF-68-128 (Ducktown), I-2175 D, four of I-2502's eight.
 - **Ground-water reports**: 18 of the 24 sections with no line are on four of them (WSP 1417, 1606, 1763, 1764).

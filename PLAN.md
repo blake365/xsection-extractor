@@ -392,3 +392,16 @@ Blake: "lets prepare a southeastern states batch to run", then "ok lets get star
 - **Looked at**: every pass's check plot, and 16 passes' lines on their maps, all on the printed ones. I-2175 E has its heights from the axis beside it, as I-2607 D did, and is held out (`known_wrong.json`); no other section on record has the same fault.
 - **Not finished**: OF-95-261, whose check stops on a line with no ground under it. Left for the next fixes, for it is in the code that places every map.
 - Next, not agreed: the folio strips' sea level (12 of 19 strip fails), PP 311's plate 17.
+
+### 2026-12-28 (night): folio strips' sea level, and two small fixes
+
+Blake: "Let's do a round of fixes now". **1,863 pass, 984 review, 310 fail, 312 no line** (1,856, 986, 315, 312 before).
+
+- **A strip with no "Sea level" of its own takes the depth lettered on its sheet's others** (`folio._lettered_depths`, `sheet_level_tried`), where that puts it on the ground: Folio 118 S3, 1,462 ft low, is a pass; so are Folio 226 S6 (r 0.60 to 0.99) and Folio 26 S5.
+- **A second reading is held against readings of its own length** (`check.AS_LONG`): a sea level rightly lettered was thrown out where a 1.7 in piece of the strip fitted by chance. Folio 219 S6 was 4,580 ft off and is 61; Folio 39 S2 and S3 pass.
+- **Every strip of all 115 folios was placed with both codes** (566 strips, placement alone, 20 minutes): ten better, none worse. In full checks two passes became reviews, for how much of them is named: Folio 219 S3, now read over 30 km of its line and not 21, and a strip of NGMDB 2372. NGMDB 2308's S2 is read over 27 km and not 36.
+- **Tried and dropped**: reading strips from their other edge. None of them fits.
+- **Folio 25 is not misread**: its drawings stand 1,200 to 1,400 ft too high over the sea level it prints.
+- **A height scale far beside its drawing** isn't its own where the one at the other end is (`check._off_drawing`): I-2175 E, 656 ft low, is 62, and is off `known_wrong.json`. I-2607 D is another case and stays on it.
+- **A line with no ground under it** is turned down and no longer stops the check (OF-95-261).
+- Checked in a copy on eight of the folios and eight other maps, none of which changed status; then on the 20 maps it mends.
