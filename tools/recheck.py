@@ -208,7 +208,10 @@ def run_one(ngmdb_id: int, log_dir: Path, *flags: str) -> tuple[int, float, int,
     code, the processor seconds it and its children used, and its peak
     memory in GB (the process is waited for with `os.wait4`, which says)."""
     start = time.time()
-    exe = shutil.which("bsgx")
+    # This environment's own `bsgx`, not `uv run`: stopping `uv` leaves the check
+    # under it running, outside the count of the memory (PP 215 ran on an hour).
+    own = Path(sys.executable).with_name("bsgx")
+    exe = str(own) if own.exists() else shutil.which("bsgx")
     cmd = ([exe] if exe else ["uv", "run", "bsgx"]) + ["check", "--id", str(ngmdb_id), *flags]
     with open(log_dir / f"{ngmdb_id}.log", "w") as log:
         proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
