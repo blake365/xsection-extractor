@@ -1,0 +1,69 @@
+{
+ "version": 2,
+ "ngmdb_id": 4605,
+ "series": "Professional Paper 555",
+ "map": {
+  "ngmdb_id": 4605,
+  "series": "Professional Paper 555",
+  "placement": {
+   "plate": "plate-3.pdf p1",
+   "points": [
+    {
+     "pt": [
+      736.3,
+      295.7
+     ],
+     "lonlat": [
+      -108.11556,
+      32.808258
+     ]
+    },
+    {
+     "pt": [
+      286.3,
+      295.7
+     ],
+     "lonlat": [
+      -108.125716,
+      32.808258
+     ]
+    },
+    {
+     "pt": [
+      736.3,
+      95.7
+     ],
+     "lonlat": [
+      -108.11556,
+      32.81207
+     ]
+    },
+    {
+     "pt": [
+      736.3,
+      595.7
+     ],
+     "lonlat": [
+      -108.11556,
+      32.80254
+     ]
+    },
+    {
+     "pt": [
+      286.3,
+      595.7
+     ],
+     "lonlat": [
+      -108.125716,
+      32.80254
+     ]
+    }
+   ],
+   "made_by": "ai",
+   "points_from": "blm"
+  },
+  "date": "2026-12-29",
+  "by": "claude, from the printed coordinates"
+ },
+ "decisions": []
+}

@@ -1,0 +1,86 @@
+{
+ "version": 2,
+ "ngmdb_id": 19364,
+ "series": "Open-File Report OF-95-577",
+ "map": {
+  "ngmdb_id": 19364,
+  "series": "Open-File Report OF-95-577",
+  "placement": {
+   "plate": "plate-1.pdf p1",
+   "points": [
+    {
+     "pt": [
+      129.9,
+      191.6
+     ],
+     "lonlat": [
+      -77.624696,
+      38.50004
+     ]
+    },
+    {
+     "pt": [
+      2718.2,
+      212.6
+     ],
+     "lonlat": [
+      -77.374689,
+      38.500039
+     ]
+    },
+    {
+     "pt": [
+      115.0,
+      2375.6
+     ],
+     "lonlat": [
+      -77.624697,
+      38.333376
+     ]
+    }
+   ],
+   "made_by": "ai",
+   "others": [
+    {
+     "plate": "plate-3.pdf p1",
+     "points": [
+      {
+       "pt": [
+        127.0,
+        1184.5
+       ],
+       "lonlat": [
+        -77.624698,
+        38.250044
+       ]
+      },
+      {
+       "pt": [
+        1419.0,
+        1188.0
+       ],
+       "lonlat": [
+        -77.499694,
+        38.250044
+       ]
+      },
+      {
+       "pt": [
+        129.4,
+        284.5
+       ],
+       "lonlat": [
+        -77.624697,
+        38.318694
+       ]
+      }
+     ],
+     "made_by": "ai"
+    }
+   ]
+  },
+  "date": "2026-12-29",
+  "by": "claude, from the printed coordinates"
+ },
+ "decisions": []
+}
