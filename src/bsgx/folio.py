@@ -172,6 +172,7 @@ def find_strips(page: pymupdf.Page, corners_pt: dict, scale: int, dpi: int = 200
             # S12 and S17). Its other side is offered too, as a reading the check
             # takes only where it fits clearly better: Mount Mitchell's strip is
             # printed upside down and reads right so.
+            # (Those of strips read upright were tried on 2026-12-28: none fits.)
             alt = strip.get("_other_side")
             if abs(main["strip"]["angle_deg"]) > 90 and alt is not None:
                 other_side = _strip_reading(alt, c, s, dpi, scale)
@@ -310,6 +311,7 @@ def _other_readings(page: pymupdf.Page, strips: list[dict], scale: int) -> list[
     at_base = [lv["feet"] for s in strips for lv in ((s.get("on_sheet") or {}).get("levels") or [])[:1]
                if abs(lv["under_base_pt"]) <= LEVEL_NEAR_PT]
     common = max(set(at_base), key=at_base.count) if at_base else None
+    lettered = _lettered_depths(strips)
     for s in strips:
         datum = ruled_datum_ft(page, s, step=100) or strip_datum_ft(page, s, step=100)
         if datum:
@@ -324,7 +326,31 @@ def _other_readings(page: pymupdf.Page, strips: list[dict], scale: int) -> list[
                 out.append(_with_sea_level(s, under + feet * 12.0 / scale * IN, scale, "datum_label") | {"datum_ft": feet})
         if s["sea_level_from"] == "mark":
             out.append(_with_sea_level(s, 0.0, scale, "base_tried"))
+        if not levels and not datum:
+            out += [_with_sea_level(s, -deep, scale, "sheet_level_tried") for deep in lettered]
     return out
+
+
+def _lettered_depths(strips: list[dict]) -> list[float]:
+    """How far below sea level a sheet's strips are drawn (points), by the
+    "Sea level" lettered along them: each depth once, those within
+    SAME_DEPTH_IN of each other as their median. A strip whose own end is cut
+    by a bend or by another strip has no such words, and its sheet's others
+    say how deep it may go (Folio 12 S1 and S8, Folio 175 S3)."""
+    deep = sorted(-lv["under_base_pt"] for s in strips for lv in ((s.get("on_sheet") or {}).get("levels") or [])
+                  if lv["feet"] == 0 and 0.01 * IN <= -lv["under_base_pt"] < 0.8 * _drawn_pt(s))
+    out: list[list[float]] = []
+    for d in deep:
+        if out and d - out[-1][0] <= SAME_DEPTH_IN * IN:
+            out[-1].append(d)
+        else:
+            out.append([d])
+    return [float(np.median(g)) for g in out]
+
+
+def _drawn_pt(s: dict) -> float:
+    """From a strip's line down to the bottom of its drawing, in points."""
+    return float(np.linalg.norm(np.subtract(s["base_pt"][0], s["trace_pt"][0])))
 
 
 def _apply_sheet_depth(strips: list[dict], scale: int) -> None:
@@ -739,6 +765,7 @@ def rectify(page: pymupdf.Page, s: dict, dpi: int, mirror: bool = False) -> np.n
                      cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
+SAME_DEPTH_IN = 0.03        # two strips of a sheet lettered this near one depth below sea level go to one
 LEVEL_NEAR_PT = 16.0        # a height lettered this near a strip's base may be the base's: it is set beside its line
 SHEET_DPI = 200
 SHEET_PAST_IN = 1.3         # of the sheet shown past a strip's ends, where its base is often lettered

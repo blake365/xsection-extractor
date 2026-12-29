@@ -1566,13 +1566,25 @@ _NOT_SEEN_AGAIN = ("_surface_read", "surface_bridged", "surface_tidied", "_surfa
                    "letter_ratio", "drawing_letters", "drawing_reversed", "slant_by", "end_label_boxes", "line_to", "scale_read")
 
 
+AXIS_BESIDE = (0.12, 60.0)      # a scale of heights stands this near its drawing: a share of its width, points, the larger
+
+
+def _off_drawing(axis: dict, frame_pt) -> bool:
+    """Whether a scale of heights stands too far beside a drawing to be its own."""
+    x0, _, x1, _ = frame_pt
+    return max(x0 - axis["x1"], axis["x0"] - x1) > max(AXIS_BESIDE[0] * (x1 - x0), AXIS_BESIDE[1])
+
+
 def _heights_seen(s: dict, new: dict) -> list[dict]:
     """The scales of heights to try with a drawing read again: the one it had, where that stands by the drawing and
     the model reads the same; both, the model's first, where they differ."""
     had = {"axis": s["axis"], "axis_right": s.get("axis_right"), "from": "as read"}
+    # (a frame that held two drawings has the other one's scale at its far end: I-2175's E, read with D's, 656 ft low)
+    if had["axis_right"] and _off_drawing(had["axis"], new["frame_pt"]) and not _off_drawing(had["axis_right"], new["frame_pt"]):
+        had |= {"axis": had["axis_right"], "axis_right": None}
     if not new["axis"]:
         return [had]
-    a, b = axis_from_dict(s["axis"]), axis_from_dict(new["axis"])
+    a, b = axis_from_dict(had["axis"]), axis_from_dict(new["axis"])
     seen = {"axis": new["axis"], "axis_right": new["axis_right"], "from": "vision model"}
     mid = (new["frame_pt"][1] + new["frame_pt"][3]) / 2
     ft = lambda ax: float(ax.elev_ft(mid))      # noqa: E731
@@ -2629,6 +2641,9 @@ def _record_untraced(conn: sqlite3.Connection, ngmdb_id: int, m, pl: "Plate", s:
     conn.commit()
 
 
+AS_LONG = 0.8       # a strip's own reading that another is held against covers this much of the other's length
+
+
 def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int, log,
                   fixes: list | None = None, ruled: tuple | None = None, pool: list | None = None, shift: dict | None = None):
     """A folio structure-section sheet: every strip is a section with its own
@@ -2654,7 +2669,7 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
             log(f"{pl.name}: folio structure sheet, but no map face found")
             return
         strips = find_strips(pl.page, own_quadrangle(face, bounds, m["scale"]), m["scale"])
-        tried = sum(1 for x in strips if x["sea_level_from"] in ("sheet_depth_tried", "datum_label"))
+        tried = sum(1 for x in strips if x["sea_level_from"] in ("sheet_depth_tried", "sheet_level_tried", "datum_label"))
         log(f"{pl.name}: folio structure sheet, {len({x['group'] for x in strips})} strip(s)"
             + (f", {tried} reading(s) with sea level elsewhere tried" if tried else ""))
     to_ll = PageToLonLat(face["corners_pt"], bounds, face.get("corners_lonlat"))
@@ -2689,12 +2704,14 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
     # its error. Port Orford S4 went from 2,756 ft to 400, Butte S3 from 5,340
     # to 33; a second chance at the search alone made Folio 24 S5 a pass
     # at 615 ft against 625.
-    other = ("sheet_depth_tried", "datum_label", "base_tried")
-    own_rmse: dict[int, float] = {}
-    for e in evaluated:
-        if e[0].get("sea_level_from") not in other and not e[0].get("side_tried"):
-            g = e[0]["group"]
-            own_rmse[g] = min(own_rmse.get(g, np.inf), e[8]["rmse_at_best_offset_ft"])
+    other = ("sheet_depth_tried", "sheet_level_tried", "datum_label", "base_tried")
+    # (As read over as much of its length: a piece of a strip fits by chance
+    # what the whole does not, and Folio 70 S2, 14 in long, kept a sea level
+    # 1,440 ft off its lettered one for a piece of 1.7 in.)
+    own = [e for e in evaluated if e[0].get("sea_level_from") not in other and not e[0].get("side_tried")]
+
+    def own_rmse(e: tuple) -> float:
+        return min((o[8]["rmse_at_best_offset_ft"] for o in own if o[0]["group"] == e[0]["group"] and o[5] >= AS_LONG * e[5]), default=np.inf)
     # Sea level at the drawing's base (folio._other_readings) has nothing
     # printed for it, so it counts only where it also puts the drawing on
     # the ground, its constant offset within 1 mm of map: it put Philipsburg
@@ -2703,10 +2720,11 @@ def _folio_strips(c, ngmdb_id: int, m, pl: "Plate", bounds: dict, n_samples: int
     # off at 1:125,000 and 354 at 1:250,000.
     floor_ft = _limits(m["scale"])[2]
     # So does a strip read from its other side (folio.find_strips, where the
-    # first reading is upside down).
+    # first reading is upside down), and one with its sea level at the depth
+    # lettered on the sheet's others, which must put it on the ground too.
     evaluated = [e for e in evaluated if (e[0].get("sea_level_from") not in other and not e[0].get("side_tried"))
-                 or (e[8]["rmse_at_best_offset_ft"] < 0.5 * own_rmse.get(e[0]["group"], np.inf) and
-                     (e[0]["sea_level_from"] != "base_tried" or abs(e[8]["bias_at_best_offset_ft"]) <= floor_ft))]
+                 or (e[8]["rmse_at_best_offset_ft"] < 0.5 * own_rmse(e) and
+                     (e[0]["sea_level_from"] not in ("base_tried", "sheet_level_tried") or abs(e[8]["bias_at_best_offset_ft"]) <= floor_ft))]
     for e in evaluated:
         g = e[0]["group"]
         # A crossing strip can split one strip's sky band into partial readings.
@@ -5100,6 +5118,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 cum = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(xy, axis=0).T))])
                 at_lon, at_lat, _ = to_nad83(*to_ll(np.interp(t * cum[-1], cum, xy[:, 0]), np.interp(t * cum[-1], cum, xy[:, 1])), epsg)
                 far, z = float(_cumdist_m(at_lon, at_lat)[-1]), sample_ft(c, at_lon, at_lat)
+                if (~np.isnan(z) & ~np.isnan(drawn_ft)).sum() < 2:     # (off the ground 3DEP has: OF-95-261's index map)
+                    return -1.0
                 return max(compare(t, h, z, far)["corr_at_best_offset"] for h in ([drawn_ft, drawn_ft[::-1]] if undirected else [drawn_ft]))
             bent_r, straight_r = fit_r(tpts), fit_r([tpts[0], tpts[-1]])
             if straight_r > bent_r + STRAIGHT_BETTER_R:
@@ -5124,6 +5144,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             dist_m = _cumdist_m(lon, lat)
             length_m = float(dist_m[-1])
             dem_ft = sample_ft(c, lon, lat)
+            if nowhere := (~np.isnan(dem_ft) & ~np.isnan(drawn_ft)).sum() < 2:
+                break
 
             sec_ft = drawn_ft
             metrics = compare(t, sec_ft, dem_ft, length_m)
@@ -5143,6 +5165,16 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                     tpts = [list(q) for q in substring(LineString(tpts), part[1], part[2], normalized=True).coords]
                     continue
             break
+        if nowhere:         # at sea or over the border (OF-95-261's index map, laid off Florida's coast): nothing to hold it against
+            why = "its line lies where 3DEP has no ground; not taken"
+            if given:
+                log(f"  {letter}: {why}")
+                continue
+            log(f"  {letter}: {why}; queued as needs_trace")
+            if not placed:
+                try_elsewhere(pl, s, tpl, tmethod, tscore, barred)
+            yield from untraced(pl, s, why, unplaced.get(id(s)))
+            continue
         along = [(dem_ft, length_m)] + ([whole] if whole else [])
         if _nearer_surface(s, line_key, t, [z for z, _ in along], [far for _, far in along], elev_ft, metrics, undirected, log):
             if given:
