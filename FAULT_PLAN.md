@@ -90,34 +90,59 @@ half-arrows.
 
 ## Done so far
 
-Steps 1 and 2 are built, and so is the born-digital half of step 3 (2026-12-29). On the check of 30 maps that changed most,
-against the authors' maps (`tools/fault_score.py`; the figures count one fault's pieces once, so they differ a little from
-those above):
+Steps 1 to 3 are built and step 4 has been tried (2026-12-29). The fixes are in the records of the maps they change, but
+for 71619, which needs more than 10 GB of memory.
+
+**Born-digital**, the 87 sections with authors' data (`tools/fault_score.py`; it counts one fault's pieces once, so the
+figures differ a little from those above):
 
 | | Before | After |
 |---|---|---|
-| Mapped faults that show | 354 of 764 (46%) | 419 of 762 (55%) |
-| The same, on sections that look well placed | 55% | 71% |
+| Mapped faults that show | 354 of 764 (46%) | 433 of 762 (57%) |
+| The same, on sections that look well placed | 55% | 72% |
 | Ours with a mapped one | 62% | 65% |
 
-No section's grade changed. The check added 370 fault lines on 49 sections, and of 2,026 earlier lines two are gone: a stray
-arrow that was never a fault, and on 53957 D a short dashed branch now taken for a motion arrow.
+No section's grade changed by these fixes. Of 2,026 earlier lines on the first 30 maps two are gone: a stray arrow that
+was never a fault, and on 53957 D a short dashed branch now taken for a motion arrow. Fault lines that carry a kind are
+down from 2,458 to 421, on four maps; 402 of those are 71619's, and the other three maps have a legend that names one kind.
 
-Step 2 came out a little differently from the plan. A stroke read from a shared path is cut to the rock before the ink test,
-because what a drawing carries above the ground, chained to the rest of its fault, got the whole fault thrown out.
-
-Maps not in that check keep their old faults and kinds until they are checked again. 71619 needs more than 10 GB.
+Step 2 came out a little differently from the plan. A stroke read from a shared path is cut to the rock before the ink
+test, because what a drawing carries above the ground, chained to the rest of its fault, got the whole fault thrown out.
 
 **The worst over-counting is mended too.** Where a legend's lightest fault symbol is within 0.15 pt of the contacts, every
 contact passed as a fault (82819: contacts 0.43 pt, "Thrust fault" 0.58). The stroke itself now has to be heavier than a
-contact. Over all born-digital sections the share of our faults that the authors confirm rose from 63% to 68% with no more
-than one mapped fault fewer found; 82819 B went from 197 fault lines to 47, 71619 C from 83 to 11. Every removal looked at
-was a contact or a label's leader line. SIM-3542 is over-counted for other reasons and still is.
+contact: 82819 B went from 355 fault lines to 66, 46653 B from 204 to 69. Every removal looked at was a contact or a
+label's leader line. 30333, 71619 and SIM-3542 are over-counted for other reasons and still are.
+
+**The scans now have a set to score by** (`sources/fault_marks.json`): 111 faults marked on 21 scanned sections and strips
+of the audit's sample. 20846 B is left out, its red dashed lines and dikes' edges being one blur. The marks are Claude's,
+from the drawing without our lines on it, and **no person has checked them**.
+
+| Scans and strips | Marked faults found | Lines that are faults |
+|---|---|---|
+| As the records have them | 47 of 111 (42%) | 49 of 58 (84%) |
+| Drawings the model saw under 150 dpi | 19 of 78 (24%) | |
+| Drawings it saw at 150 dpi or more | 28 of 33 (85%) | |
+
+**Step 4, tried on those 21** with the same questions of the same model, about pieces of the drawn rock at 200 dpi, the
+answers joined and traced as now:
+
+| Pieces asked for | Marked faults found | Lines that are faults |
+|---|---|---|
+| on every drawing | 81 of 111 (73%) | 75 of 82 (91%) |
+| where the whole drawing is seen under 200 dpi | 82 of 111 (74%) | 76 of 81 (94%) |
+| **where it is seen under 150 dpi** | **84 of 111 (76%)** | **78 of 82 (95%)** |
+
+So pieces go only where the drawing is seen under 150 dpi: at more than that today's reading is as good or better, and a
+drawing of 300 dpi was shrunk by them. 300 dpi pieces are no better than 200 (46 against 49 faults of the three largest
+drawings' 71) and take two and a half times the pictures. **Nearly all the gain is from three big, busy drawings**
+(15205 B 8 to 13 of 14, 97702 A 3 to 21 of 33, 42276 A 1 to 15 of 24), and their marks are dense enough that a person
+should look before the figures are leaned on. `~/bsg-cross/notes/fault-fixes-2026-12-29/tiled.py` is the trial and
+`check/index.html` beside it shows every mark on its drawing.
 
 ## Plan
 
-In this order. Each step is checked, logged in `PLAN.md` and committed by itself. Steps 1 and 2 are done (above), and step 3
-for born-digital sections.
+In this order. Each step is checked, logged in `PLAN.md` and committed by itself. Steps 1 to 3 are done (above).
 
 1. **Give a kind only where the legend names one.** A fault gets the legend's kind only when no legend on the map's plates
    names another kind of fault, a plain "Fault" counting as one. Otherwise it is `fault`. `SPEC.md` §10.4 changes first.
@@ -138,21 +163,17 @@ for born-digital sections.
 
 ### What step 4 costs
 
-There are 3,063 scanned sections and strips with polygons. Listing their faults takes about these numbers of pictures, and
-each section also has its checking question.
-
-| Dpi | Pictures | Median a section | 9 in 10 need at most | Largest |
-|---|---|---|---|---|
-| 150 | 6,143 | 2 | 3 | 54 |
-| 200 | 8,533 | 2 | 4 | 96 |
-| 300 | 15,110 | 3 | 8 | 180 |
-
-The last full checks of the 868 maps add up to 118 CPU-hours. A run with `--saved` is shorter but still long, so it needs
-Blake's yes. A map keeps its present faults until it is checked again. The changed pictures are new cache keys, so a
-`BSGX_VISION=cache` check with 0.5.0's readings pack would leave the new fault questions unanswered.
+1,279 scanned sections and strips on 567 maps are seen under 150 dpi (783 of the sections pass). Their pieces come to
+some 5,800 pictures, a median of 4 a section and 96 at most, and each picture with a candidate has its checking question.
+In the trial a picture and its check took about 6 s with five asked at a time, so the asking is about 10 hours, over what
+the subscription's usage limit allows at one go. Checking the maps again adds CPU time: their last full checks add up to
+84 CPU-hours, and `--saved` is shorter. It needs Blake's yes. A map keeps its present faults until it is checked again.
+The pieces are new cache keys, so a `BSGX_VISION=cache` check with 0.5.0's readings pack would leave their fault
+questions unanswered.
 
 ## For Blake to decide
 
 - Patch release 0.5.0 for the kinds, or leave it to the next release. `DATA_QUALITY.md` warns of them either way.
-- Who corrects the hand-marked faults.
-- The long run of step 4, once the score says it is worth it.
+- Who checks the marked faults.
+- The long run of step 4.
+- 71619 alone, at 10.65 GB, over the 10 GB limit.

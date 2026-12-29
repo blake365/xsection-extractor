@@ -77,16 +77,22 @@ Not agreed with Blake beyond the first line.
    - **What is left of the lines read by eye** (`sources/line_ends.json`; used since 2026-12-26): most of those not taken are on plates that can't be placed (6), or have bends or a surface that is misread.
    - **PP 238 (4226)**: its lines are right now, but every drawing lies 250 to 450 ft under the ground, one mistake in reading its heights. PP 349-D S (4347) has its surface misread.
    - **WSP 1410 A (24364)** runs down Lodgepole Creek's valley. Its line needs following; the straight one between its letters fits by chance, and is off the list.
-9. **Faults are not reliably read** (`FAULT_PLAN.md`: audited 2026-12-29, with the plan; kinds mostly wrong, born-digital misses, scans read too small). **Contacts and faults are not told apart on scans**, and some faults are missed, dashed ones most (`FAULT_DETECTION.md`, "Ranked fixes"). Too many are found on 30333 A (540), 82819 A and B, and SIM 3542 A and B. There is
-   no hand-marked set of faults to score a change by; that comes first.
-   **Born-digital plates miss them too, on passing sections** (2026-12-26; Blake wants fault quality taken up again). The authors' own map data can be the set to score by: 766 of their faults cross the lines of 88 passing sections, and **our sections
-   have a fault at the surface at 46% of them** (11% by chance), and nothing at all on 16 sections. The other way, 56% of ours have one mapped there. Not all are misses: an author can leave a mapped fault out of the drawing. But 78280 A, 76910 C and 62285 B
-   were looked at, and each has a dozen or so plain faults, thick lines with arrows, all recorded as contacts. **Begin with those three**; then 78280 B and C, 76910 A, 93280. `~/bsg-cross/notes/faults-2026-12-26/faults.py` counts it again.
+9. **Faults are not reliably read** (`FAULT_PLAN.md`: what the audit of 2026-12-29 found, what is done and what is next).
+   Done: no kind the legend can't tell, strokes of shared paths, contacts no longer passing as faults, and sets to score by
+   (`tools/fault_score.py`). Next: **scans read in pieces** where the model sees them under 150 dpi (tried: 42% of marked
+   faults to 76%; the run needs Blake's yes), and **a person's look at the marks**. Then the unexplained born-digital misses
+   (62285 B), the plates still over-counted (30333 A, 71619 A, SIM 3542), dashed faults (`FAULT_DETECTION.md`, "Ranked
+   fixes") and kinds read from a fault's printed name.
 10. **Folio strips' numbers change** when another strip is found on a sheet (`check.py`, where strips are labeled `S1`, `S2`, …; SPEC.md §4), so some 25 of 0.3.0's identifiers are another strip's now. Settle a number that
     stays, by the strip's place, before the next release that finds strips. A change to the format: SPEC.md first.
 11. **Smaller**: three units with an age their symbol rules out (30333, 99278); 302 units with a symbol and no name, and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
     empty (`DATA_QUALITY.md`, 2, 5 and 6; SPEC.md §15 has the format's own questions).
 12. **What each state's run saw and did not fix**: 217 notes, under "Seen and not fixed" in `states/*.md`. Some have been mended since.
+13. **Two regressions the fault rechecks turned up** (2026-12-29; both maps' records were put back, so the next full check
+    brings them again). **19721 O loses its line**: its plate is now taken as placed by its labels at 1:500,000, 23 times
+    too long, though USGS's topographic map puts it 23 m on paper from there, and M fits worse on that map (19 ft to 52).
+    **30333 A would be kept twice**: `i2628_p2.pdf` is the section plate of `i2628.pdf` on a page of another size, so
+    `_same_sheet` takes them for two sheets, and both pass since A's printed line was read by eye.
 
 ## Never tried or looked at
 

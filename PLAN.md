@@ -163,3 +163,10 @@ Blake: "Colorado can wait until this is sorted out."
 - **A fault by legend style is heavier than a contact itself** (`lines.classify_faults`), not only its legend entry: contacts within 0.15 pt of the lightest fault symbol were all read as faults (30333, 46653, 71619, 82819, 104367, 119158). Ours confirmed by the authors, 63% to 68%.
 - **Of two readings of one sheet that get one verdict, the one whose lines were read is kept** (`check._one_record_a_sheet`). The first batch after the merge took 108200 B from the file with no linework, which fit 35 ft better and had none of its 10 faults. Five two-file maps checked: no other change of status.
 - Batch 1 (30 maps) is in the records and matched its copy exactly.
+
+### 2026-12-29 (night): the rest of the maps brought up, the scans marked, and pieces tried
+
+- **A second batch of 44 maps** carries the fault fixes to the records. Born-digital mapped faults that show: 46% before all of it, 57% now; well placed, 55% to 72%. Kinded lines 2,458 to 421, 402 of them on 71619.
+- **Most of that batch was checked in full** (code since 0.4.0 had changed what placed those maps), and two maps came out worse for reasons that have nothing to do with faults, so their earlier records were put back: 19721 and 30333 (`OPEN_ISSUES.md`, 13).
+- **The scans have a set to score by**: `sources/fault_marks.json`, 111 faults on 21 sections and strips, marked by Claude and checked by no person. As the records have them, 42% are found, 24% where the model saw the drawing under 150 dpi.
+- **Pieces at 200 dpi, tried on the set**: 76% found where only the drawings seen under 150 dpi are cut up, and 95% of lines right. 300 dpi is no better. `FAULT_PLAN.md` has the figures and what a run over all 1,279 such sections would take.
