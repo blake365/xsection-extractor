@@ -140,3 +140,10 @@ Blake: "we need to do some cleanup since i'm getting very low on storage". 39 GB
 - **Claude Code had kept a transcript of every question put to the vision model**, the picture in it: 204,686 files, 141 GB, in `~/.claude/projects/`. They were not the cache of replies (`~/bsg-cross/cache/vision/`, untouched). Deleted, and none is saved from now on
   (`CLAUDE_CODE_SKIP_PROMPT_HISTORY`, set in `src/bsgx/__init__.py`: a line in `vision.py` would have undone the kept placements of 830 maps).
 - Two maps checked after it from the cache alone.
+
+### 2026-12-29 (afternoon, later still): faults audited, and a plan
+
+Blake: "i want to find a way to assess the quality of the geologic fault extraction process. are faults being reliably classified?", then "Write up a fault improvement plan doc. Then we can get started."
+
+- **No.** Born-digital sections show 46% of the faults their authors map across the line; kinds agree on 24 of 122; scans find about 41% of drawn faults by eye, and under 150 dpi at the model 29%.
+- `FAULT_PLAN.md` has the causes and the order of work. A warning on fault kinds is in `DATA_QUALITY.md`, 4: release 0.5.0 has 2,210 lines with one.

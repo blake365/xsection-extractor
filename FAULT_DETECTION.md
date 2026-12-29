@@ -5,6 +5,8 @@ and `src/bsgx/lines.py` / `src/bsgx/vision.py`. This file is about where that
 falls short on raster sections (scanned quads and folio strips). Faults on
 vector plates are read from the PDF's own linework and aren't covered here.
 
+See [`FAULT_PLAN.md`](FAULT_PLAN.md) (2026-12-29) for a later audit of all faults, scans and born-digital, and the order of work.
+
 The method in one paragraph: where the map's legend has a fault symbol, a
 vision model lists the faults it sees as points along each line; shown the
 candidates again, numbered, it classes each as fault, band, contact or blank

@@ -92,6 +92,9 @@ A frame that holds two drawings can bring in the rock of the other. Every sectio
 misses some, dashed ones above all ([`FAULT_DETECTION.md`](FAULT_DETECTION.md)). A section with none listed can have some. On a few born-digital plates other strokes are taken for
 faults, far too many of them: `ngmdb:30333:A` has 540, `ngmdb:82819` A and B 407 and 350, `ngmdb:46653:A` 321, and `ngmdb:71619:A` 197.
 
+**Read every fault kind as `fault`.** 2,210 lines on 37 born-digital maps carry a kind (`thrust fault`, `strike-slip fault` and the like), taken from a legend that draws several kinds in one line style. Against
+the authors' own map data 24 of 122 agree. Born-digital sections miss faults too: on 88 passing ones, 46% of the faults their authors map across the line show on the section ([`FAULT_PLAN.md`](FAULT_PLAN.md)).
+
 ### 5. Heights
 
 Drawings are laid at the sea level they print (`VerticalDatum` is "source sea level"). The 544 folio strips sit high: a median of 23 m above 3DEP, 407 of them above it. 14 sections of any kind are off

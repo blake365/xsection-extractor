@@ -26,7 +26,8 @@ place (338 sections; `sources/unplaced.json`): the federal survey grid (built:
 `landgrid.py`), old topographic maps (built: `topomap.py`) and NGMDB's MapView, in what order. `SPEC.md`
 is the output format (GeMS-aligned, open formats); output work follows it,
 and changes to the format go there first. `FAULT_DETECTION.md` lists the known
-weaknesses of fault detection on scans and folio strips, with measurements. `DATA_QUALITY.md`
+weaknesses of fault detection on scans and folio strips, with measurements; `FAULT_PLAN.md` is
+what an audit of all faults found (2026-12-29) and the plan: read both before work on faults. `DATA_QUALITY.md`
 lists the known quality issues in the released data, with a row for every
 section in `docs/quality/<version>.csv` (`tools/release_quality.py --csv`
 writes it; the document up to 0.3.0 is in `docs/history/`). `VECTORIZING.md` is the
