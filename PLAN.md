@@ -157,3 +157,9 @@ Blake: "Colorado can wait until this is sorted out."
 - **`tools/fault_score.py`** scores faults against the authors' own map data (`sources/fault_truth.json`, 87 sections) and, when they are made, marked scans.
 - Checked on 30 maps in a copy (26 minutes): mapped faults that show 46% to 55%, on well-placed sections 55% to 71%; no grade changed. `FAULT_PLAN.md`, "Done so far".
 - Seen on the way: 82819 A reads its contacts as faults (419 lines), as before. Next.
+
+### 2026-12-29 (evening, later): contacts that passed as faults, and which of two files is kept
+
+- **A fault by legend style is heavier than a contact itself** (`lines.classify_faults`), not only its legend entry: contacts within 0.15 pt of the lightest fault symbol were all read as faults (30333, 46653, 71619, 82819, 104367, 119158). Ours confirmed by the authors, 63% to 68%.
+- **Of two readings of one sheet that get one verdict, the one whose lines were read is kept** (`check._one_record_a_sheet`). The first batch after the merge took 108200 B from the file with no linework, which fit 35 ft better and had none of its 10 faults. Five two-file maps checked: no other change of status.
+- Batch 1 (30 maps) is in the records and matched its copy exactly.

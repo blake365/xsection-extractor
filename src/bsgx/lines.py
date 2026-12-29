@@ -267,7 +267,10 @@ def classify_faults(strokes: list[dict], legend: dict) -> list[dict]:
         alike = [f for f in legend["faults"]
                  if max(abs(a - b) for a, b in zip(s["rgb"], f["rgb"])) < 0.25
                  and abs(s["width"] - f["width"]) <= 0.15 and f["width"] > contact_w + 0.1]
-        if alike:
+        # and the stroke itself heavier than a contact: within the tolerance, a
+        # plate's contacts matched its lightest fault entry (82819: contacts
+        # 0.43 pt, "Thrust fault" 0.58; all 610 read as faults)
+        if alike and s["width"] > contact_w + 0.05:
             entry = next((f for f in alike if f["type"] == kind), None)
             out.append(s | {"Type": kind, "TypeAssignment": "legend style",
                             "legend_text": entry["text"] if entry else None})

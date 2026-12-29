@@ -108,6 +108,12 @@ because what a drawing carries above the ground, chained to the rest of its faul
 
 Maps not in that check keep their old faults and kinds until they are checked again. 71619 needs more than 10 GB.
 
+**The worst over-counting is mended too.** Where a legend's lightest fault symbol is within 0.15 pt of the contacts, every
+contact passed as a fault (82819: contacts 0.43 pt, "Thrust fault" 0.58). The stroke itself now has to be heavier than a
+contact. Over all born-digital sections the share of our faults that the authors confirm rose from 63% to 68% with no more
+than one mapped fault fewer found; 82819 B went from 197 fault lines to 47, 71619 C from 83 to 11. Every removal looked at
+was a contact or a label's leader line. SIM-3542 is over-counted for other reasons and still is.
+
 ## Plan
 
 In this order. Each step is checked, logged in `PLAN.md` and committed by itself. Steps 1 and 2 are done (above), and step 3

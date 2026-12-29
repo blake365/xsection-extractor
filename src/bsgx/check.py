@@ -867,6 +867,16 @@ def _placement(row) -> str:
     return row["status"]
 
 
+def _lines_told_apart(row) -> bool:
+    """Whether a section row's contacts and faults were read from the plate's
+    own lines, and so told apart."""
+    try:
+        lines = json.loads(Path(row["record_path"]).read_text()).get("contacts_and_faults") or []
+    except (OSError, ValueError):
+        return False
+    return any(ln.get("Type") == "contact" for ln in lines)
+
+
 def _one_record_a_sheet(conn: sqlite3.Connection, ngmdb_id: int, plates: list, records: list, log) -> list:
     """A sheet that comes in two files is read from both, and each of its
     sections kept once: the reading the ground likes better.
@@ -877,7 +887,10 @@ def _one_record_a_sheet(conn: sqlite3.Connection, ngmdb_id: int, plates: list, r
     with more linework kept the worse copy of SIM-3413 and lost SIM-3379 its
     three passes, whose lines are found on the other file. So both are read
     and the 3DEP check chooses, a pass before a review before a fail before
-    no line, and the smaller RMSE between two alike."""
+    no line. Between two alike, the one whose contacts and faults were told
+    apart is kept, and then the smaller RMSE: SIM-3413's other copy has no
+    lines at all, and its B fit the ground 35 ft better with none of its ten
+    faults."""
     for k, a in enumerate(plates):
         for b in plates[k + 1:]:
             if not _same_sheet(a, b):
@@ -889,7 +902,11 @@ def _one_record_a_sheet(conn: sqlite3.Connection, ngmdb_id: int, plates: list, r
             for label, rows in by.items():
                 if len({r["sha256"] for r in rows}) < 2:
                     continue
-                rows.sort(key=lambda r: _reading_rank(_placement(r), r["rmse_ft"]))
+                def order(r):
+                    verdict, rmse = _reading_rank(_placement(r), r["rmse_ft"])
+                    return verdict, not _lines_told_apart(r), rmse
+
+                rows.sort(key=order)
                 for r in rows[1:]:
                     for f in (Path(r["record_path"]), Path(r["record_path"]).with_suffix(".png")):
                         f.unlink(missing_ok=True)
