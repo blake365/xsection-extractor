@@ -52,7 +52,7 @@ from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, m
                      close_letter_line, far_letter, letter_pairs, vision_trace, REREAD)
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
                     drop_motion_arrows, faults_in_body, merge_line_legends, read_line_legend,
-                    section_strokes, vision_faults)
+                    section_strokes, seen_faults, vision_faults)
 from . import vision as vision_mod  # noqa: E402
 from .units import (attribute, canonical_symbol, colour_votes, decoded_words, pennsylvanian, read_legend,  # noqa: E402
                     printed_symbol, read_swatch_legend, read_symbol, read_text_legend, typed_symbol, unit_in_words,
@@ -5854,8 +5854,9 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
     # doesn't reproduce the drawing's line weights.
     if pl.drawings is not None and pl.prof["kind"] == "vector":
         strokes = section_strokes(pl.page, frame, tuple(s["extent_x_pt"]), s["surface_pt"],
-                                  s.get("base_y_pt", ax.y_bottom))
-        faults = chain_faults(classify_faults(strokes, _map_line_legend(plates, legends)))
+                                  s.get("base_y_pt", ax.y_bottom), polys_pt)
+        faults = classify_faults(strokes, _map_line_legend(plates, legends))
+        faults = chain_faults(seen_faults(pl.page, faults, polys_pt))
         faults = drop_motion_arrows(faults_in_body(faults, polys_pt, 1.5 if vector_fills else 2.5))
         annotate_faults(pl.page, frame, faults)
     elif s.get("surface_method", "").startswith("pixels") and polys_pt and _faults_on_legend(plates, legends):

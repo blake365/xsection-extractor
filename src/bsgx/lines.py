@@ -23,6 +23,7 @@ import re
 
 import numpy as np
 import pymupdf
+import shapely
 from shapely.geometry import LineString, Point
 from shapely.ops import linemerge, unary_union
 from shapely.strtree import STRtree
@@ -30,7 +31,7 @@ from shapely.strtree import STRtree
 from .pdfgeom import PT_PER_IN as IN
 from .pdfgeom import drawings as page_drawings
 from .pdfgeom import subpaths, text_blocks
-from .raster import below_paper, near_grey
+from .raster import below_paper, near_grey, render
 
 # Legend entries for line symbols that are faults (GeMS Type terms on the right).
 FAULT_ENTRY = re.compile(
@@ -63,7 +64,8 @@ def _gems_type(kind: str) -> str:
 
 
 def read_line_legend(page: pymupdf.Page) -> dict:
-    """Line symbols in a plate's legend: {"faults": [...], "contact": {...} | None}.
+    """Line symbols in a plate's legend: {"faults": [...], "contact": {...} | None,
+    "kinds": the kinds of fault any entry names, its line sample read or not}.
 
     An entry is a text line beginning with a line type ("Fault—…", "Thrust
     fault—…", "Contact—…") with a line sample just left of it on the same
@@ -72,7 +74,7 @@ def read_line_legend(page: pymupdf.Page) -> dict:
     """
     ds = [d for d in page_drawings(page)
           if d.get("color") is not None and d["rect"].height < 14 and d["rect"].width > 3]
-    faults, contacts = [], []
+    faults, contacts, kinds = [], [], set()
     for b in text_blocks(page):
         for ln in b.get("lines", []):
             txt = "".join(s["text"] for s in ln["spans"]).strip()
@@ -81,6 +83,8 @@ def read_line_legend(page: pymupdf.Page) -> dict:
             fm, cm = FAULT_ENTRY.match(txt), CONTACT_ENTRY.match(txt)
             if not (fm or cm):
                 continue
+            if fm:
+                kinds.add(_gems_type(fm.group("kind")))
             r = pymupdf.Rect(ln["bbox"])
             yc = (r.y0 + r.y1) / 2
             cand = [d for d in ds if abs((d["rect"].y0 + d["rect"].y1) / 2 - yc) < 7
@@ -100,14 +104,15 @@ def read_line_legend(page: pymupdf.Page) -> dict:
     if any(e["described"] for e in contacts):
         contacts = [e for e in contacts if e["described"]]
     contact = min(contacts, key=lambda e: e["width"]) if contacts else None
-    return {"faults": faults, "contact": contact}
+    return {"faults": faults, "contact": contact, "kinds": kinds}
 
 
 def merge_line_legends(legends: list[dict]) -> dict:
     """One plate's legend can serve the map's other plates."""
     faults = [f for lg in legends for f in lg["faults"]]
     contacts = [lg["contact"] for lg in legends if lg["contact"]]
-    return {"faults": faults, "contact": min(contacts, key=lambda e: e["width"]) if contacts else None}
+    return {"faults": faults, "contact": min(contacts, key=lambda e: e["width"]) if contacts else None,
+            "kinds": set().union(*(lg["kinds"] for lg in legends))}
 
 
 # ---------------------------------------------------------------- strokes
@@ -124,19 +129,50 @@ def _path_lines(d) -> list[LineString]:
     return out
 
 
+def _duty(d) -> float:
+    """The share of a dash pattern that is drawn; 1 for a solid line."""
+    dashes = (d.get("dashes") or "").strip()
+    nums = [float(x) for x in re.findall(r"[\d.]+", dashes.split("]")[0])] if "[" in dashes else []
+    if len(nums) == 1:
+        nums *= 2
+    return sum(nums[::2]) / sum(nums) if sum(nums) else 1.0
+
+
+def _within(g: LineString, box: tuple) -> list[LineString]:
+    """The parts of a stroke inside a box (x0, y0, x1, y1)."""
+    x0, y0, x1, y1 = g.bounds
+    if x0 >= box[0] and y0 >= box[1] and x1 <= box[2] and y1 <= box[3]:
+        return [g]
+    if x1 < box[0] or x0 > box[2] or y1 < box[1] or y0 > box[3]:
+        return []
+    return [part for part in _lines(g.intersection(shapely.box(*box))) if part.length > 0]
+
+
 def section_strokes(page: pymupdf.Page, frame: pymupdf.Rect, extent_x: tuple, surface_pt: list,
-                    y_base: float) -> list[dict]:
+                    y_base: float, polys: list = ()) -> list[dict]:
     """Strokes inside a section, without its frame, axes, ticks and land-surface
-    profile."""
+    profile.
+
+    One path of a PDF can hold many strokes, all of a sheet's faults among them
+    (78280 and 76910 draw them so), so a path is taken stroke by stroke, each cut
+    to the section: its frame, and what its rock (`polys`) reaches above or below
+    it. A stroke of a path that runs outside the frame is marked "shared"
+    (`seen_faults`)."""
     surface = LineString(surface_pt) if len(surface_pt) >= 2 else None
     x0, x1 = extent_x
+    top = min([frame.y0] + [p.bounds[1] for p in polys])
+    bottom = max([frame.y1] + [p.bounds[3] for p in polys])
+    box = (frame.x0 - 3, top - 3, frame.x1 + 3, bottom + 3)
     out = []
     for d in page_drawings(page):
         if d.get("color") is None:
             continue
-        if not frame.contains(d["rect"]):
+        # by the numbers: a level or upright path's rectangle is empty to PyMuPDF
+        r = d["rect"]
+        if r.x1 < box[0] or r.x0 > box[2] or r.y1 < box[1] or r.y0 > box[3]:
             continue
-        for g in _path_lines(d):
+        shared = not frame.contains(r)
+        for g in [part for line in _path_lines(d) for part in _within(line, box)]:
             (ax, ay), (bx, by) = g.coords[0], g.coords[-1]
             vertical = abs(ax - bx) < 0.5
             horizontal = abs(ay - by) < 0.5
@@ -153,13 +189,70 @@ def section_strokes(page: pymupdf.Page, frame: pymupdf.Rect, extent_x: tuple, su
                            if surface.distance(p) < 2.0)
                 if near >= 7:
                     continue
-            out.append({"geom": g, "width": float(d.get("width") or 0), "rgb": _rgb(d), "pattern": _pattern(d)})
+            out.append({"geom": g, "width": float(d.get("width") or 0), "rgb": _rgb(d), "pattern": _pattern(d),
+                        "shared": shared, "duty": _duty(d)})
     return out
+
+
+SEEN_DPI = 300
+
+
+def seen_faults(page: pymupdf.Page, faults: list[dict], polys: list) -> list[dict]:
+    """The "shared" strokes cut to the rock, and without those the page doesn't
+    show; the others as they are.
+
+    Cut, because what runs on above the ground or below the base, chained to the
+    rest of its fault, leaves the fault mostly outside the rock and
+    `faults_in_body` drops all of it (70004 A). Not shown, because a clip cuts it
+    off or a fill covers it (96384 A): less of it has its color under it than
+    half of what its dashes should draw. Of the strokes read from whole paths on
+    born-digital sections, 99.7% have it under nine tenths or more (2026-12-29)."""
+    if not any(f["shared"] for f in faults):
+        return faults
+    rock = unary_union([p.buffer(2.0) for p in polys])
+    out, doubt = [], []
+    for f in faults:
+        if not f["shared"]:
+            out.append(f)
+            continue
+        for g in _lines(f["geom"].intersection(rock)):
+            # not the stub a line leaves that only runs into the rock
+            if g.length >= min(0.08 * IN, f["geom"].length - 0.01):
+                doubt.append(f | {"geom": g})
+    if not doubt:
+        return out
+    bounds = np.array([f["geom"].bounds for f in doubt])
+    clip = pymupdf.Rect(*bounds[:, :2].min(axis=0), *bounds[:, 2:].max(axis=0)) + (-2, -2, 2, 2)
+    img = render(page, SEEN_DPI, clip=clip)
+    origin = (math.floor(clip.x0 * SEEN_DPI / IN), math.floor(clip.y0 * SEEN_DPI / IN))
+    return out + [f for f in doubt if ink_share(img, origin, f) >= 0.5 * f["duty"]]
+
+
+def ink_share(img: np.ndarray, origin: tuple, stroke: dict) -> float:
+    """The share of a stroke that has its color under it in a render at SEEN_DPI
+    whose first pixel is `origin`."""
+    k = SEEN_DPI / IN
+    g = stroke["geom"]
+    pts = np.array([g.interpolate(u).coords[0] for u in np.arange(0.0, g.length, 1.0 / k)] or [g.coords[0]])
+    at = np.rint(pts * k - origin).astype(int)
+    colour = np.array(stroke["rgb"]) * 255
+    h, w = img.shape[:2]
+    hit = np.zeros(len(at), bool)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            y, x = np.clip(at[:, 1] + dy, 0, h - 1), np.clip(at[:, 0] + dx, 0, w - 1)
+            hit |= np.abs(img[y, x, :3].astype(float) - colour).max(axis=1) <= 90
+    return float(hit.mean())
 
 
 def classify_faults(strokes: list[dict], legend: dict) -> list[dict]:
     """The fault strokes among a section's strokes, each with its Type and how it
-    was identified ("legend style" or "line weight")."""
+    was identified ("legend style" or "line weight").
+
+    A legend's kinds of fault are one line with different teeth, bars and arrows,
+    which a section doesn't carry, so a stroke's style doesn't say its kind: it is
+    the legend's kind only where the legends name no other, a plain "Fault"
+    counting as one, and otherwise `fault`."""
     contact_w = legend["contact"]["width"] if legend["contact"] else None
     if contact_w is None and strokes:
         # the plate's commonest stroke weight, by length, stands in for contacts
@@ -168,17 +261,16 @@ def classify_faults(strokes: list[dict], legend: dict) -> list[dict]:
             by_w[round(s["width"], 2)] = by_w.get(round(s["width"], 2), 0) + s["geom"].length
         contact_w = max(by_w, key=by_w.get)
     contact_w = contact_w or 0.25
+    kind = next(iter(legend["kinds"])) if len(legend["kinds"]) == 1 else "fault"
     out = []
     for s in strokes:
-        match = None
-        for f in legend["faults"]:
-            same_colour = max(abs(a - b) for a, b in zip(s["rgb"], f["rgb"])) < 0.25
-            if same_colour and abs(s["width"] - f["width"]) <= 0.15 and f["width"] > contact_w + 0.1:
-                match = f
-                break
-        if match:
-            out.append(s | {"Type": match["type"], "TypeAssignment": "legend style",
-                            "legend_text": match["text"]})
+        alike = [f for f in legend["faults"]
+                 if max(abs(a - b) for a, b in zip(s["rgb"], f["rgb"])) < 0.25
+                 and abs(s["width"] - f["width"]) <= 0.15 and f["width"] > contact_w + 0.1]
+        if alike:
+            entry = next((f for f in alike if f["type"] == kind), None)
+            out.append(s | {"Type": kind, "TypeAssignment": "legend style",
+                            "legend_text": entry["text"] if entry else None})
         elif _dark(s["rgb"]) and s["width"] >= max(0.9, 1.8 * contact_w) and s["geom"].length >= 0.15 * IN:
             out.append(s | {"Type": "fault", "TypeAssignment": "line weight", "legend_text": None})
     return out

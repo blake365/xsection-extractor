@@ -58,7 +58,7 @@ render.
 
 160 of the misses are on 110667 A and B, where the units agree with the map on only 0.1 and 0.2 of the line. Those two
 pass but look wrongly placed, which is for placing to sort out. On the sections where units agree on half the line or more,
-trimming takes the share found from 56% to 66%.
+55% are found now and trimming takes that to about 70%.
 
 Two well-placed sections are still unexplained. 62285 B has 25 mapped faults and none found, and 110059 C has 9 and none.
 
@@ -88,9 +88,30 @@ On a few born-digital plates other strokes pass for faults: 30333 A (540 lines),
 (321), 71619 A (197) and SIM-3542 A and B. On SIM-3542 they are foliation ticks, the paired lines of a shear zone and
 half-arrows.
 
+## Done so far
+
+Steps 1 and 2 are built, and so is the born-digital half of step 3 (2026-12-29). On the check of 30 maps that changed most,
+against the authors' maps (`tools/fault_score.py`; the figures count one fault's pieces once, so they differ a little from
+those above):
+
+| | Before | After |
+|---|---|---|
+| Mapped faults that show | 354 of 764 (46%) | 419 of 762 (55%) |
+| The same, on sections that look well placed | 55% | 71% |
+| Ours with a mapped one | 62% | 65% |
+
+No section's grade changed. The check added 370 fault lines on 49 sections, and of 2,026 earlier lines two are gone: a stray
+arrow that was never a fault, and on 53957 D a short dashed branch now taken for a motion arrow.
+
+Step 2 came out a little differently from the plan. A stroke read from a shared path is cut to the rock before the ink test,
+because what a drawing carries above the ground, chained to the rest of its fault, got the whole fault thrown out.
+
+Maps not in that check keep their old faults and kinds until they are checked again. 71619 needs more than 10 GB.
+
 ## Plan
 
-In this order. Each step is checked, logged in `PLAN.md` and committed by itself.
+In this order. Each step is checked, logged in `PLAN.md` and committed by itself. Steps 1 and 2 are done (above), and step 3
+for born-digital sections.
 
 1. **Give a kind only where the legend names one.** A fault gets the legend's kind only when no legend on the map's plates
    names another kind of fault, a plain "Fault" counting as one. Otherwise it is `fault`. `SPEC.md` §10.4 changes first.

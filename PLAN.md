@@ -147,3 +147,13 @@ Blake: "i want to find a way to assess the quality of the geologic fault extract
 
 - **No.** Born-digital sections show 46% of the faults their authors map across the line; kinds agree on 24 of 122; scans find about 41% of drawn faults by eye, and under 150 dpi at the model 29%.
 - `FAULT_PLAN.md` has the causes and the order of work. A warning on fault kinds is in `DATA_QUALITY.md`, 4: release 0.5.0 has 2,210 lines with one.
+
+### 2026-12-29 (evening): fault kinds and shared paths
+
+Blake: "Colorado can wait until this is sorted out."
+
+- **A kind only where the legend names one** (`lines.classify_faults`; SPEC.md §10.4). A legend's kinds of fault are one line with different teeth and arrows, so the line's style says nothing about the kind.
+- **A path is read stroke by stroke** (`lines.section_strokes`, `seen_faults`): 78280 and 76910 hold a sheet's faults in one path, which the frame test threw out whole. A stroke from such a path is cut to the rock and must have ink under it in the render.
+- **`tools/fault_score.py`** scores faults against the authors' own map data (`sources/fault_truth.json`, 87 sections) and, when they are made, marked scans.
+- Checked on 30 maps in a copy (26 minutes): mapped faults that show 46% to 55%, on well-placed sections 55% to 71%; no grade changed. `FAULT_PLAN.md`, "Done so far".
+- Seen on the way: 82819 A reads its contacts as faults (419 lines), as before. Next.
