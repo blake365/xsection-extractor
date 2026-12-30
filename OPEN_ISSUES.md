@@ -80,8 +80,9 @@ Not agreed with Blake beyond the first line.
 9. **Faults are not reliably read** (`FAULT_PLAN.md`: what the audit of 2026-12-29 found, what is done and what is next).
    Done: no kind the legend can't tell, strokes of shared paths, contacts no longer passing as faults, sets to score by
    (`tools/fault_score.py`), and scans read in pieces where the model sees them under 150 dpi (43% of marked faults found
-   to 77%). Next: **the run that brings that to the records** (1,281 sections on 568 maps; needs Blake's yes; `FAULT_PLAN.md`,
-   "What step 4 costs"), and **a person's look at the marks**. Then the unexplained born-digital misses
+   to 86% with the joining of the model's answers mended). Under way since 2026-12-29: **the run that brings that to the
+   records** (1,281 sections on 568 maps; `FAULT_PLAN.md`, "What step 4 costs"). Next: the sections with vision faults seen
+   at 150 dpi or more, which have the old joining in their records, and **a person's look at the marks**. Then the unexplained born-digital misses
    (62285 B), the plates still over-counted (30333 A, SIM 3542), dashed faults (`FAULT_DETECTION.md`, "Ranked
    fixes") and kinds read from a fault's printed name.
 10. **Folio strips' numbers change** when another strip is found on a sheet (`check.py`, where strips are labeled `S1`, `S2`, …; SPEC.md §4), so some 25 of 0.3.0's identifiers are another strip's now. Settle a number that

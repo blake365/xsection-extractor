@@ -136,10 +136,13 @@ Vector plates get style, queries and names from the PDF; scans don't.
 - **Color.** Linework is dark, unsaturated pixels. A fault printed in a
   color (red is common on newer maps) wouldn't be traced. All faults in the
   current sample are black, so this is untested.
-- **Joining pieces.** One fault reported in two stacked pieces is joined when
-  their ends are within 0.06 in; the joined points are ordered along their
-  main direction, which can scramble a strongly curved fault, and two faults
-  that meet end to end would be joined into one.
+- **Joining pieces.** Until 2026-12-29 two answers were joined whenever an
+  end of one came within 0.06 in of the other, and all their points were
+  ordered along one main direction. Faults that meet became a zigzag the
+  tracer lost: 10 of the 111 marked faults went that way. Now two answers are
+  one only where one runs alongside the other or carries on past its end
+  (`lines._one_fault`), and what two traced lines share is left to the longer
+  (`lines._once`).
 - **Clipping.** Faults are clipped to the unit polygons. Where segmentation
   left part of a section without polygons, the fault there is lost. A trace
   that ran along the land surface (seen once, on Skyland) was removed only

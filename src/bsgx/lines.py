@@ -788,10 +788,52 @@ def _walk(dark: np.ndarray, thick: np.ndarray, p, d, guide: LineString, dpi: int
     return np.array(out) if out else np.empty((0, 2))
 
 
+def _heading(line: LineString, at: float, half: float) -> np.ndarray:
+    """The direction `line` runs, `at` along it, over `half` pixels either way."""
+    p = line.interpolate(max(0.0, at - half))
+    q = line.interpolate(min(line.length, at + half))
+    v = np.array([q.x - p.x, q.y - p.y])
+    n = np.linalg.norm(v)
+    return v / n if n else v
+
+
+def _one_fault(a: np.ndarray, b: np.ndarray, dpi: int) -> np.ndarray | None:
+    """Two guides as one, or None where they are two faults. One fault answered
+    twice runs alongside itself, or carries on past an end. Faults that only
+    meet (a branch, a steep fault ending on a thrust) leave the other to one
+    side of it."""
+    a, b = sorted((a, b), key=lambda p: -LineString(p).length)
+    la, lb = LineString(a), LineString(b)
+    if not lb.length or la.distance(lb) > 0.08 * dpi:
+        return None
+    step, half = 0.02 * dpi, 0.1 * dpi
+    ends = np.array([a[0], a[-1]])
+    before, after, off, along = [], [], 0, 0
+    for s in np.arange(0.0, lb.length + step, step):
+        s = min(s, lb.length)
+        p = lb.interpolate(s)
+        t = la.project(p)
+        same = abs(float(_heading(la, t, half) @ _heading(lb, s, half))) > 0.82   # within 35 degrees
+        if la.distance(p) <= 0.08 * dpi and same:
+            along += 1
+        elif t <= step or t >= la.length - step:
+            end = 0 if t <= step else 1
+            # past an end it may bend away (a listric fault does), not turn
+            # off at once as another fault does
+            if math.dist((p.x, p.y), ends[end]) < 0.3 * dpi and not same:
+                off += 1
+            (before if end == 0 else after).append((math.dist((p.x, p.y), ends[end]), (p.x, p.y)))
+        else:
+            off += 1
+    if not along or off * step > 0.12 * dpi:
+        return None
+    return np.array([q for _, q in sorted(before, reverse=True)] + list(map(tuple, a))
+                    + [q for _, q in sorted(after)], float)
+
+
 def _merge_guides(found: list[dict], dpi: int) -> list[dict]:
-    """Stacked pieces overlap, so one fault can come back once per piece. Join
-    guides whose ends lie near each other's lines, ordering the joined points
-    along their main direction."""
+    """Stacked pieces overlap, so one fault can come back once per piece: make
+    those one guide (`_one_fault`)."""
     guides = [dict(f, points=np.asarray(f["points"], float)) for f in found]
     merged = True
     while merged:
@@ -799,15 +841,9 @@ def _merge_guides(found: list[dict], dpi: int) -> list[dict]:
         for i in range(len(guides)):
             for j in range(i + 1, len(guides)):
                 a, b = guides[i], guides[j]
-                la, lb = LineString(a["points"]), LineString(b["points"])
-                near = min(la.distance(Point(*b["points"][0])), la.distance(Point(*b["points"][-1])),
-                           lb.distance(Point(*a["points"][0])), lb.distance(Point(*a["points"][-1])))
-                if near > 0.06 * dpi:
+                pts = _one_fault(a["points"], b["points"], dpi)
+                if pts is None:
                     continue
-                pts = np.vstack([a["points"], b["points"]])
-                c = pts.mean(axis=0)
-                axis = np.linalg.svd(pts - c)[2][0]
-                pts = pts[np.argsort((pts - c) @ axis)]
                 guides[i] = {"points": pts, "arrows": a["arrows"] or b["arrows"], "why": a["why"] or b["why"]}
                 del guides[j]
                 merged = True
@@ -815,6 +851,22 @@ def _merge_guides(found: list[dict], dpi: int) -> list[dict]:
             if merged:
                 break
     return guides
+
+
+def _once(lines: list[LineString], dpi: int) -> list[list[LineString]]:
+    """Traced lines with what two of them share left to the longer one, which
+    two answers for one fault are when their guides weren't made one. For each
+    line given, what is left of it."""
+    taken, out = [], [[] for _ in lines]
+    for i in sorted(range(len(lines)), key=lambda i: -lines[i].length):
+        rest = lines[i]
+        if taken:
+            near = unary_union(taken)
+            if rest.intersection(near).length > 0.2 * dpi:   # less is a junction or a crossing
+                rest = rest.difference(near)
+        out[i] = [g for g in getattr(rest, "geoms", [rest]) if g.length >= 0.1 * dpi]
+        taken += [g.buffer(0.04 * dpi) for g in out[i]]
+    return out
 
 
 def vision_faults(img: np.ndarray, dpi: int, to_xy, model: str, rock: tuple | None = None) -> list[dict]:
@@ -827,8 +879,8 @@ def vision_faults(img: np.ndarray, dpi: int, to_xy, model: str, rock: tuple | No
     if not found:
         return []
     dark, thick = linework(img)
-    out = []
-    for k, g in enumerate(_merge_guides(found, dpi)):
+    traced = []
+    for g in _merge_guides(found, dpi):
         # A fault the model can't be matched to a printed line is left out:
         # wrong geometry is worse than a missed fault.
         pts = trace_fault(dark, thick, g["points"], dpi)
@@ -839,9 +891,11 @@ def vision_faults(img: np.ndarray, dpi: int, to_xy, model: str, rock: tuple | No
         # faults too)
         if pts is None or (not g["arrows"] and band_edge(dark, pts, dpi)):
             continue
-        line = LineString(pts).simplify(0.01 * dpi)
-        out.append({"geom": LineString([to_xy(x, y) for x, y in line.coords]), "Type": "fault",
-                    "TypeAssignment": f"vision model ({model})", "legend_text": None, "width": 0.0,
-                    "pattern": "solid", "chain": k, "motion_arrows": 1 if g["arrows"] else 0,
-                    "FaultName": None, "queried": False, "why": g["why"]})
+        traced.append((LineString(pts).simplify(0.01 * dpi), g))
+    out = []
+    for k, (parts, (_, g)) in enumerate(zip(_once([line for line, _ in traced], dpi), traced)):
+        out += [{"geom": LineString([to_xy(x, y) for x, y in line.coords]), "Type": "fault",
+                 "TypeAssignment": f"vision model ({model})", "legend_text": None, "width": 0.0,
+                 "pattern": "solid", "chain": k, "motion_arrows": 1 if g["arrows"] else 0,
+                 "FaultName": None, "queried": False, "why": g["why"]} for line in parts]
     return out

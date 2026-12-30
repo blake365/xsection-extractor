@@ -180,3 +180,9 @@ Blake: "Colorado can wait until this is sorted out."
 - **71619 brought up** once the memory limit was raised to 16 GB (Blake): 402 fault lines, nearly every contact, to 96 on the heavy lines; nothing else changed. Born-digital, ours with a mapped one 65% to 70%.
 - **The run, timed since**: asking is 3 to 5 hours, not 6 to 10, and checking 6 to 16 hours in 14 GB, the longer of the two. Skipping the pieces where the whole picture listed no fault was tried on 37 sections and isn't worth having (`FAULT_PLAN.md`).
 
+### 2026-12-29 (night, later still): faults that meet are kept apart
+
+- **The run of step 4 is going** (Blake: "we might as well do the full run to have lower chance of misses").
+- **4620 B went from 9 fault lines to 2** in it, though the model named all three large faults. Our joining step (`lines._merge_guides`, from the first tracing of faults on scans) joined any two answers that touched and sorted their points along one axis. Two answers are now one only where one runs alongside the other or past its end; what two traced lines share is left to the longer.
+- Marked set, from the same answers: 86 of 111 faults found to 96, lines right 92% to 88% (the new misses are short or beside a marked fault). 4620 B has four clean lines.
+- The run was stopped, given this code and started again; the answers already asked are cached.

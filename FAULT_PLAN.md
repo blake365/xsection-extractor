@@ -162,6 +162,24 @@ The totals held (84 and 86).
 verdict. Asked again by themselves 9 were called faults, but they were second copies of faults already confirmed or
 nearly so: 85 marks found against 86 without, and as many lines right.
 
+**The model's answers were being joined wrongly** (found the same night, from 4620 B in the long run, which went from 9
+fault lines to 2 with the model naming all three of its large faults). Two answers were joined whenever one's end touched
+the other, a steep fault ending on a thrust among them, and their points sorted along one axis. The tracer then lost them.
+Now two answers are one only where one runs alongside the other or past its end. On the marked set, from the same cached
+answers:
+
+| Scans and strips | Marked faults found | Lines that are faults |
+|---|---|---|
+| Under 150 dpi, before | 57 of 78 (73%) | 48 of 52 (92%) |
+| Under 150 dpi, after | 67 of 78 (86%) | 64 of 74 (86%) |
+| All 21, before | 86 of 111 (77%) | 76 of 83 (92%) |
+| All 21, after | 96 of 111 (86%) | 92 of 105 (88%) |
+
+The new lines that miss a mark are short or lie beside a marked fault, and are counted as wrong; a person's look at the
+marks could say which are faults. The long run was stopped, given this code and started again. The fault had been there
+since faults were first traced on scans, so the drawings seen at 150 dpi or more, which the run doesn't take in, have it
+in their records too.
+
 ## Plan
 
 In this order. Each step is checked, logged in `PLAN.md` and committed by itself. Steps 1 to 3 are done (above).
@@ -211,4 +229,3 @@ read whole, as before, and the run counts the pieces unanswered.
 
 - Patch release 0.5.0 for the kinds, or leave it to the next release. `DATA_QUALITY.md` warns of them either way.
 - Who checks the marked faults.
-- The long run of step 4.
