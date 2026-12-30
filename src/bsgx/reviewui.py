@@ -602,7 +602,7 @@ def geology_stats(rec: dict) -> dict:
     return rec["_geology"]
 
 
-def geology(rec: dict) -> dict | None:
+def geology_view(rec: dict) -> dict | None:
     """A section's polygons and lines laid over its drawing: the picture, the
     box of it shown, every polygon's ring in the picture's coordinates with
     its unit and how it got it, and the units with their share of the area.
@@ -707,12 +707,20 @@ def strip_image(rec: dict) -> bytes | None:
     return _strips[key]
 
 
+# how a grade that is a reviewer's begins its reasons (`geology.grade`)
+WORD_ON_RECORD = ("accepted by a reviewer", "rejected by a reviewer")
+
+
 def summary(rec: dict, entries: list, areas: dict) -> dict:
     q, st = rec.get("qa", {}), review.standing(entries, rec)
     entry = review.find_for(entries, rec)
     geo = st["geology"]
     if q.get("corr_at_best_offset") is not None:
-        geology.regrade(rec, geo)       # with the reviewer's word on its geology as it is now
+        # with the reviewer's word on its geology as it is now. A record nobody has given a word on says its grade
+        # already (`check` wrote it), and grading them all again takes minutes
+        graded = q.get("geology")
+        if not graded or geo["verdict"] or any(x.startswith(WORD_ON_RECORD) for x in graded.get("reasons") or []):
+            geology.regrade(rec, geo)
     grade = q.get("geology") or {}
     return {
         "geology": geology_stats(rec) | {"verdict": geo["verdict"], "given": geo["given"], "stale": geo["stale"],
@@ -756,7 +764,7 @@ def detail(rec: dict, entries: list, areas: dict, recs: dict) -> dict:
                     "rot": plate.get("rotation", 0),
                     "rect": [round(v, 1) for v in rect]} if rect else None,
         "has_plot": Path(rec["_path"]).with_suffix(".png").exists(),
-        "view": geology(rec),
+        "view": geology_view(rec),
         "names": names_shown(rec, entry),
         "shapes": shapes_shown(rec, entry),
         # every unit of the map's legend, to name a polygon from (records made before 2026-12-10 lack it)

@@ -17,12 +17,16 @@ Not agreed with Blake beyond the first line.
 
 ## Waiting for a decision (Blake's)
 
-- **A page for people to finish what the reading misses** (Blake, 2026-12-30: "it's seeming more and more like we need to
-  build the review/digitization platform so a person can go in and find the last of the missing data and add or correct
-  it"). `bsgx review` draws, moves and deletes faults and contacts and names polygons already; no line has been edited
-  with it yet. Missing: lines on folio strips (606 of 3,453 sections with polygons), a record that a person has checked a
-  section's faults, and a way in without the data on one's own machine. Proposed first: use the page on the 21 sections
-  with marked faults, which would check the marks too.
+- **A page for people to finish what the reading misses** (Blake, 2026-12-30). Being built as a web page of its own on the
+  API's data, with its own database: a label each for placement, geology and faults, edits to the released shapes, no run
+  of the pipeline on a save, and an approved part locked for later releases. The spec and a version for looking only are
+  done; labels, edits and accounts are not. **What this repo owes it**: the ground along each line, the printed map
+  around it turned level, the printed legend with its place on the plate, and the drawing's place on its sheet, for the
+  API and not the release; `approved/<ngmdb_id>.json` read by `release`; the review fields in `SPEC.md` §10.5 first.
+  Blake to decide: whether a part a person approved counts as a pass whatever the program's check says.
+- **Two released sections seen wrong while drawing that page**: 4668 D (Ely), its land surface read with steps the print
+  doesn't have and its line 11 mm off the printed one; 9292 D (Old Mystic), passed, with a zigzag fault that isn't
+  printed, a tangle of others at its east end and at least one printed fault missed there.
 - **A check on names before a pass** (`UNIT_NAMES.md`, last paragraph of "What to do"). A pass says how much is named, not that the names are right: one of 16 passes picked at random after the tracing had a large area wrongly
   named. A body whose printed label says otherwise would hold its section at review. It would take passes away; how many is to be measured first.
 - **The 34 sections of state surveys** (Utah, North Carolina, Colorado) are held out of every release until each survey's terms are confirmed. The project is public with examples now, which was the

@@ -204,3 +204,8 @@ Blake: "Colorado can wait until this is sorted out."
 - **All 747 maps read again from cached answers**, 14 minutes. Marked scans: 89% found (86%), 96% of lines right (98%). 48.2 m of line new, 2.3 m gone.
 - **Blake, on where this goes next**: a review and digitizing page for people to add and correct what is left (`OPEN_ISSUES.md`, "Waiting for a decision").
 
+### 2026-12-30 (midday): the review page mended, and its successor begun
+
+- **`bsgx review` opened to an error**: a function in `reviewui.py` had the name of the `geology` module and hid it. Its list also graded every section again each time it loaded (165 s, and after every save); a section with no reviewer's word on it now keeps the grade on its record, which was the same for all 3,456. The list takes 4 s, then 0.1 s.
+- **Blake: the page is too heavy.** One save set off a check of 738 s. Reviewing moves to a web page on the API's data, with a label each for placement, geology and faults, edits kept apart until approved, and approved parts locked (`OPEN_ISSUES.md`, "Waiting for a decision").
+- **Section ids from 0.4.0 to 0.5.0**: 1,702 of 1,730 kept, 27 of the other 28 still with sections on their sheet page; 118 of the kept have another number of polygons. So a locked part is to be kept whole and not as edits.
