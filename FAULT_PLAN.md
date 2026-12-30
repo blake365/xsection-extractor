@@ -184,17 +184,24 @@ In this order. Each step is checked, logged in `PLAN.md` and committed by itself
 
 ### What step 4 costs
 
-1,281 scanned sections and strips on 568 maps are seen under 150 dpi (784 of them pass). Their pieces come to 5,760 at
-most, a median of 4 a section and 88 at most, and each piece with a candidate has its checking question. 772 of those
-sections, with 3,420 pieces, have a fault now and surely ask; the rest ask only where the map's legend has a fault symbol.
-In the trial a piece and its check took about 6 s with five asked at a time, so the asking is 6 to 10 hours. A run stops
-at the subscription's usage limit and is started again after it.
+1,281 scanned sections and strips on 568 maps are seen under 150 dpi (784 of them pass). By a random sample of 200, one
+in five is never asked, its map's legend having no fault symbol; the other 1,000 or so come to some 4,700 pieces, and each
+piece with a candidate has its checking question. A call took 9 s where nothing was listed and 14 s where something was,
+so the asking is 3 to 5 hours with six asked at a time. A run stops at the subscription's usage limit and is started again
+after it.
 
-The checks take longer than the asking. The maps' last checks add up to 67 hours one after another, about a day on this
-Mac in 8 GB, less for those `--saved` can start from where they were placed. A check also brings whatever else has changed
-since a map's last one: 2 of the second batch's 44 maps came out worse for such reasons, so expect some 25 of these to
-need looking at. In batches of about 30, each stands by itself. Maps whose checks pass 45 minutes want `RECHECK_MINUTES`
-raised.
+**The checks take longer than the asking.** Simulated from each map's last peak and time (which gives 18.5 minutes for the
+second batch, which took 17.9), they are 10 to 29 hours in 8 GB and 6 to 16 hours in 14 GB (Blake raised the limit to 16 GB
+on 2026-12-29; the model's processes take up to 2). A check also brings whatever else has changed since a map's last one:
+2 of the second batch's 44 maps came out worse for such reasons, so expect some 25 of these to need looking at. Maps whose
+checks pass 45 minutes want `RECHECK_MINUTES` raised.
+
+**A screen for "no faults here" was tried and isn't worth having.** Skip the pieces where the whole picture listed no fault,
+which is known from the cache: that is 37 of the sample's 158 asked sections. Read in pieces all the same, 4 of the 37 gave
+lines: two passing sections gained real faults (20923 A one, 20815 A two), 83141 A's line lay above the ground and was cut
+away, and 4346 F, a failed section whose frame takes in its neighbors, gained 25. The screen would save about a quarter of
+the pieces and a sixth of the calls, none of the run's length, and lose real faults on something like a dozen passing
+sections (from two cases, so rough).
 
 With cached replies only (`BSGX_VISION=cache`, as with 0.5.0's readings pack), a drawing whose pieces aren't cached is
 read whole, as before, and the run counts the pieces unanswered.
