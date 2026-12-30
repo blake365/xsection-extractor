@@ -196,4 +196,5 @@ def main() -> None:
         raise SystemExit(76)     # some questions went unanswered: ask again
 
 
-main()
+if __name__ == "__main__":
+    main()

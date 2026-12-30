@@ -857,13 +857,18 @@ def _faults_in_one(img: np.ndarray, at: str | None = None) -> list[dict]:
         cv2.putText(vis, str(i), (top[0] + 4, top[1] + 12), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 0, 200), 2)
     verdicts = _ask_shrunk(vis, f"The image shows a geologic cross section (in {n} stacked piece(s)). " + FAULTS_VERIFY,
                            before and f"{before}:{json.dumps([c['points'] for c in cands])}")
-    keep = {}
+    said = {}
     for v in verdicts if isinstance(verdicts, list) else []:
         try:
-            if str(v.get("kind", "")).strip().lower() == "fault":
-                keep[int(v["n"])] = str(v.get("why") or "")
-        except (TypeError, ValueError, AttributeError):
+            said[int(v["n"])] = (str(v.get("kind", "")).strip().lower(), str(v.get("why") or ""))
+        except (KeyError, TypeError, ValueError, AttributeError):
             continue
+    # The check now and then leaves a number out of its answer (numbers are
+    # written over one another where lines meet): what the listing said of that
+    # line stands, where the check answered for at least half of them
+    answered = 2 * sum(i in said for i in range(1, len(cands) + 1)) >= len(cands)
+    unsaid = ("fault" if answered else "", "")
+    keep = {i: why for i in range(1, len(cands) + 1) for kind, why in [said.get(i, unsaid)] if kind == "fault"}
     out = []
     for i, c in enumerate(cands, start=1):
         if i in keep:

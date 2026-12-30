@@ -560,7 +560,8 @@ def linework(img: np.ndarray, thick: bool = True) -> tuple[np.ndarray, np.ndarra
     return dark, 2 * ndimage.distance_transform_edt(dark) if thick else None
 
 
-def trace_fault(dark: np.ndarray, thick: np.ndarray, points, dpi: int, half_in: float = 0.08) -> list | None:
+def trace_fault(dark: np.ndarray, thick: np.ndarray, points, dpi: int, half_in: float = 0.08,
+                bridge: float = 0.0) -> list | None:
     """The printed fault line along a model-given guide polyline, as image-pixel
     points; None if no printed line follows the guide.
 
@@ -636,20 +637,41 @@ def trace_fault(dark: np.ndarray, thick: np.ndarray, points, dpi: int, half_in: 
     rows = np.arange(n)
     px, py = X[rows, path], Y[rows, path]
     on = D[rows, path] > 0.5
-    # the longest stretch on ink, allowing breaks of up to 0.03 in
+    # the stretches on ink, a break of up to 0.03 in being a dash or a crossing
     gap_max = max(1, int(0.03 * dpi / step))
-    best_run, start, last_on = (0, -1), None, None
-    for i in range(n):
-        if on[i]:
-            if start is None or i - last_on > gap_max:
-                start = i
-            last_on = i
-            if last_on - start > best_run[1] - best_run[0]:
-                best_run = (start, last_on)
-    a, b = best_run
-    if b < 0 or (b - a) * step < 0.15 * dpi or on[a:b + 1].mean() < 0.75:
+    runs = []
+    for i in np.flatnonzero(on):
+        if runs and i - runs[-1][1] <= gap_max:
+            runs[-1][1] = i
+        else:
+            runs.append([i, i])
+    if not runs:
+        return None
+    # A longer break, up to `bridge` inches, is crossed where it lies within the
+    # guide's own length, where the model says the line goes on: the dashes of
+    # many faults are further apart than 0.03 in, and only one of them was kept
+    wide = max(gap_max, int(bridge * dpi / step))
+    lo, hi = ext / step - gap_max, (cum[-1] - ext) / step + gap_max
+    joined = [[runs[0]]]
+    for run in runs[1:]:
+        at = joined[-1][-1][1]
+        if run[0] - at <= wide and at >= lo and run[0] <= hi:
+            joined[-1].append(run)
+        else:
+            joined.append([run])
+    # the longest with the breaks crossed; where that is too broken to be a line
+    # (dashes of little ink, joined), the longest unbroken one
+    for stretch in (max(joined, key=lambda g: g[-1][1] - g[0][0]), [max(runs, key=lambda r: r[1] - r[0])]):
+        a, b = stretch[0][0], stretch[-1][1]
+        inked = sum(on[u:v + 1].sum() for u, v in stretch) / sum(v - u + 1 for u, v in stretch)
+        if (b - a) * step >= 0.15 * dpi and inked >= 0.75:
+            break
+    else:
         return None
     pts = np.c_[px[a:b + 1], py[a:b + 1]]
+    for (_, v), (u, _) in zip(stretch, stretch[1:]):   # straight across a break
+        f = np.linspace(0.0, 1.0, u - v + 1)[:, None]
+        pts[v - a:u - a + 1] = pts[v - a] + f * (pts[u - a] - pts[v - a])
     # A few guide points can cut a fault's corners (a listric fault turning
     # steep near the surface), leaving part of it outside the corridor, where
     # the path slides along whatever ink is left (a contact). Cut that back,
@@ -697,44 +719,6 @@ def _trim_hooks(pts: np.ndarray, dpi: int) -> np.ndarray:
             if cut is not None:
                 pts = pts[cut + 1:] if not end else pts[:cut]
     return pts
-
-
-def band_edge(dark: np.ndarray, pts, dpi: int) -> bool:
-    """Whether a traced line is one edge of a thin rock band (Roan gneiss in the
-    folios is drawn as two parallel dark lines): along most of its length a
-    second dark line runs beside it at a steady offset, on the same side."""
-    P = np.asarray(pts, float)
-    if len(P) < 6:
-        return False
-    h, w = dark.shape
-    d = np.gradient(P, axis=0)
-    n = np.linalg.norm(d, axis=1)
-    n[n == 0] = 1.0
-    nrm = np.c_[-d[:, 1] / n, d[:, 0] / n]
-    offs = np.arange(1, int(0.08 * dpi) + 1)
-    hits = []
-    for side in (1, -1):
-        found = []
-        for p, v in zip(P[::2], nrm[::2]):
-            q = p[None, :] + side * offs[:, None] * v[None, :]
-            xs = np.clip(q[:, 0].round().astype(int), 0, w - 1)
-            ys = np.clip(q[:, 1].round().astype(int), 0, h - 1)
-            ray = dark[ys, xs]
-            # step off the line's own ink (heavy faults are ~6 px wide), cross a
-            # gap of paper, then look for a second line within 0.06 in
-            off_ink = np.nonzero(~ray)[0]
-            if not len(off_ink):
-                found.append(-1)
-                continue
-            i0 = off_ink[0]
-            nxt = np.nonzero(ray[i0 + 2:])[0]
-            gap = (nxt[0] + 2) if len(nxt) else None
-            found.append(offs[i0] + gap if gap is not None and gap <= 0.06 * dpi else -1)
-        found = np.array(found)
-        ok = found > 0
-        if ok.mean() >= 0.6 and np.std(found[ok]) <= 0.01 * dpi:
-            hits.append(side)
-    return bool(hits)
 
 
 def _walk(dark: np.ndarray, thick: np.ndarray, p, d, guide: LineString, dpi: int) -> np.ndarray:
@@ -872,6 +856,10 @@ def _once(lines: list[LineString], dpi: int) -> list[list[LineString]]:
     return out
 
 
+# the widest break in a dashed fault crossed inside the model's line for it
+FAULT_BREAK_IN = 0.08
+
+
 def vision_faults(img: np.ndarray, dpi: int, to_xy, model: str, rock: tuple | None = None) -> list[dict]:
     """Faults in a section image found by a vision model (vision.find_faults, which
     `rock`, the box of the image where rock is drawn, lets read a large one in
@@ -886,13 +874,10 @@ def vision_faults(img: np.ndarray, dpi: int, to_xy, model: str, rock: tuple | No
     for g in _merge_guides(found, dpi):
         # A fault the model can't be matched to a printed line is left out:
         # wrong geometry is worse than a missed fault.
-        pts = trace_fault(dark, thick, g["points"], dpi)
+        pts = trace_fault(dark, thick, g["points"], dpi, bridge=FAULT_BREAK_IN)
         if pts is None:   # the model's line can sit a little further off
-            pts = trace_fault(dark, thick, g["points"], dpi, half_in=0.14)
-        # a band's edge looks like a fault with a parallel line beside it; a line
-        # the model saw movement arrows on is a fault (dragged beds run beside
-        # faults too)
-        if pts is None or (not g["arrows"] and band_edge(dark, pts, dpi)):
+            pts = trace_fault(dark, thick, g["points"], dpi, half_in=0.14, bridge=FAULT_BREAK_IN)
+        if pts is None:
             continue
         traced.append((LineString(pts).simplify(0.01 * dpi), g))
     out = []
