@@ -30,7 +30,7 @@ from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
 from . import ages, db, geology, landgrid, names, qgis, review, topomap
 from .software import software_version
-from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image
+from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image, along_drawing, offset_m
 
 SPEC_VERSION = "xsection/1.0-draft.2"
 RELEASE_DIR = HOME / "release"
@@ -723,13 +723,13 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
               "GeoreferenceMethod": georeference_method(rec["trace"]["method"]),
               "DatumTransformation": rec["datum"].get("transform"), "QAStatus": status,
               "QACorrelation": round(qa["corr_at_best_offset"], 3), "QARmseMeters": s["rmse_m"],
-              "QABiasMeters": round(qa["bias_ft"] * FT, 1), "QAOffsetMeters": float(qa["best_offset_m"]),
+              "QABiasMeters": round(qa["bias_ft"] * FT, 1), "QAOffsetMeters": offset_m(rec),
               "QAReliefMeters": round(qa["dem_relief_ft"] * FT, 1),
               # the 3DEP check and the geology's grade, which QAStatus is the two of (SPEC §10.3)
               "QAPlacementStatus": {"qa_pass": "pass", "qa_review": "review"}.get(
                   qa.get("placement", qa["status"]), qa.get("placement", qa["status"])),
-              "QAPlacementNotes": (qa.get("allowed") or {}).get("note") or
-              "; ".join(qa.get("placement_reasons", qa.get("reasons")) or []) or None,
+              "QAPlacementNotes": along_drawing((qa.get("allowed") or {}).get("note") or
+              "; ".join(qa.get("placement_reasons", qa.get("reasons")) or []) or None, rec),
               "QAGeologyStatus": geo.get("status"), "QANamedShare": geo.get("named_share"),
               "QAGeologyNotes": "; ".join(geo.get("reasons") or []) or None,
               # what a person decided and changed (SPEC §10.5); null where nobody has looked

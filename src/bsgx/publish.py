@@ -17,6 +17,7 @@ come from sheets whose license is verified; `source.license_verified` says so.
 """
 
 import json
+import re
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -85,6 +86,21 @@ def _line_lonlat(rec: dict) -> list[list[float]]:
 
 def _reversed(rec: dict) -> bool:
     return "reversed_by_dem" in (rec["trace"].get("method") or "")
+
+
+def offset_m(rec: dict) -> float:
+    """How far along the drawing its land surface fits the ground best: what is drawn at x matches the ground at
+    x - offset. A check measures it along the line, and some drawings run against theirs."""
+    off = float(rec["qa"]["best_offset_m"])
+    return -off if _reversed(rec) and off else off
+
+
+def along_drawing(note: str | None, rec: dict) -> str | None:
+    """A check's words with the shift they give along the line ("profile fits best +90 m along the line") along the
+    drawing, as `offset_m` is."""
+    if not note or not _reversed(rec):
+        return note
+    return re.sub(r"(?<=fits best )[+-](?=\d)", lambda s: "-" if s[0] == "+" else "+", note)
 
 
 def _profiles(rec: dict) -> tuple[list, list]:
@@ -213,7 +229,7 @@ class UnitLinks:
 def _axis_image(page: pymupdf.Page, rec: dict, path: Path) -> dict:
     """The printed section, cropped at its frame, placed in (d, z)."""
     s = rec["section"]
-    frame = pymupdf.Rect(s["frame_pt"])
+    frame = pymupdf.Rect(s["frame_pt"]) & page.rect     # a frame can go past the page, and its picture can't
     from .raster import pixmap
 
     pixmap(page, dpi=IMAGE_DPI, clip=frame).save(path)
@@ -290,7 +306,7 @@ def build_product(conn: sqlite3.Connection, rec: dict, out: Path, links: "UnitLi
         },
         "qa": {"status": q["status"], "corr": round(q["corr_at_best_offset"], 3),
                "rmse_m": round(q["rmse_at_best_offset_ft"] * FT, 1),
-               "offset_m": q["best_offset_m"], "reasons": ([q["allowed"]["note"]] if q.get("allowed") else []) + q.get("reasons", []),
+               "offset_m": offset_m(rec), "reasons": [along_drawing(r, rec) for r in ([q["allowed"]["note"]] if q.get("allowed") else []) + q.get("reasons", [])],
                "trace_method": rec["trace"]["method"]},
     }
 

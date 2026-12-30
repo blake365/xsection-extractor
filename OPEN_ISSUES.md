@@ -4,7 +4,7 @@ What is known to be wrong or unfinished, on 2026-12-29, when 0.5.0 was built. St
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands** (2026-12-29): 3,776 sections on 1,069 maps, 2,004 pass, 1,122 in review, 333 fail, 317 with no line. No check is unfinished and `tools/rejudge.py` lists nothing.
+**Where the collection stands** (2026-12-30): 3,769 sections on 1,069 maps, 2,037 pass, 1,089 in review, 330 fail, 313 with no line. 49 sections on 28 maps are still cut at the lowest tick read on their scale (item 14).
 Release 0.5.0 holds 3,037 of them (1,975 pass, 1,062 review).
 
 ## Which to take first
@@ -20,10 +20,12 @@ Not agreed with Blake beyond the first line.
 - **A page for people to finish what the reading misses** (Blake, 2026-12-30). Being built as a web page of its own on the
   API's data, with its own database: a label each for placement, geology and faults, edits to the released shapes, no run
   of the pipeline on a save, and an approved part locked for later releases. The spec and a version for looking only are
-  done; labels, edits and accounts are not. **What this repo owes it**: the ground along each line, the printed map
-  around it turned level, the printed legend with its place on the plate, and the drawing's place on its sheet, for the
-  API and not the release; `approved/<ngmdb_id>.json` read by `release`; the review fields in `SPEC.md` §10.5 first.
-  Blake to decide: whether a part a person approved counts as a pass whatever the program's check says.
+  done, and so are labels, names, bounds, and edits to faults and contacts, as drafts in the browser; accounts and
+  submitting are not. **What this repo owes it**: the printed map around each line turned level, the printed legend with
+  its place on the plate, and the drawing's place on its sheet, for the API and not the release (the ground, the legends'
+  units and wider pictures are made: `tools/beside_release.py`, `tools/pictures_around.py`); `approved/<ngmdb_id>.json`
+  read by `release`, where an approved part counts as a pass whatever the check says (Blake, 2026-12-30); a section read
+  again inside bounds a person set; the review fields in `SPEC.md` §10.5 first.
 - **Two released sections seen wrong while drawing that page**: 4668 D (Ely), its land surface read with steps the print
   doesn't have and its line 11 mm off the printed one; 9292 D (Old Mystic), passed, with a zigzag fault that isn't
   printed, a tangle of others at its east end and at least one printed fault missed there.
@@ -107,6 +109,8 @@ Not agreed with Blake beyond the first line.
     `_same_sheet` takes them for two sheets, and both pass since A's printed line was read by eye. **4507 S drops to
     review**: placed again, its line is no longer followed along its course or moved with the map, and its drawing reads at
     1:41,473 in place of the 1:48,000 printed. The same check gave 4507 D and M lines (a fail and a review), undone with it.
+14. **Sections still cut at the lowest tick read on their scale** (2026-12-30): 49 on 28 maps that `tools/reread_sections.py --below` couldn't try, their kept placement being older than their record (2528, 2724, 2985, 4226, 4344, 4347, 4394, 4405, 4501, 4507, 9885, 10110, 16507, 19564, 19570, 19598, 20527, 20639, 20707, 20815, 20893, 20951, 24691, 33760, 42274, 52173, 70449, 93501), and 9171 A and 14123 A. An ordinary check
+    (`tools/recheck.py --ids`) reads them down to their base; it places them again too, so hold them against their records. The 12 put back that day (`PLAN.md`) are cut too, and were read worse the second time.
 
 ## Never tried or looked at
 

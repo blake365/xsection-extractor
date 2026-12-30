@@ -940,7 +940,7 @@ two together (since 2026-12-12; before, it was the placement alone).
 
 | Field | Meaning |
 |---|---|
-| QAOffsetMeters | Along-line shift (within ±800 m) that best fits the section's land surface to 3DEP |
+| QAOffsetMeters | Along-line shift (within ±800 m) that best fits the section's land surface to 3DEP: what is drawn at x matches the ground at x − offset |
 | QACorrelation | Pearson r between the section's land surface and 3DEP at that offset |
 | QARmseMeters | RMS difference at that offset |
 | QABiasMeters | Mean (section − 3DEP), unshifted |
