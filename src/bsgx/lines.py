@@ -833,18 +833,21 @@ def _one_fault(a: np.ndarray, b: np.ndarray, dpi: int) -> np.ndarray | None:
 
 def _merge_guides(found: list[dict], dpi: int) -> list[dict]:
     """Stacked pieces overlap, so one fault can come back once per piece: make
-    those one guide (`_one_fault`)."""
-    guides = [dict(f, points=np.asarray(f["points"], float)) for f in found]
+    those one guide (`_one_fault`). What one piece lists as two stays two, so
+    that faults running close side by side aren't taken for one."""
+    guides = [dict(f, points=np.asarray(f["points"], float), seen={f["from"]} if "from" in f else set())
+              for f in found]
     merged = True
     while merged:
         merged = False
         for i in range(len(guides)):
             for j in range(i + 1, len(guides)):
                 a, b = guides[i], guides[j]
-                pts = _one_fault(a["points"], b["points"], dpi)
+                pts = None if a["seen"] & b["seen"] else _one_fault(a["points"], b["points"], dpi)
                 if pts is None:
                     continue
-                guides[i] = {"points": pts, "arrows": a["arrows"] or b["arrows"], "why": a["why"] or b["why"]}
+                guides[i] = {"points": pts, "arrows": a["arrows"] or b["arrows"], "why": a["why"] or b["why"],
+                             "seen": a["seen"] | b["seen"]}
                 del guides[j]
                 merged = True
                 break

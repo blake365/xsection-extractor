@@ -165,15 +165,16 @@ nearly so: 85 marks found against 86 without, and as many lines right.
 **The model's answers were being joined wrongly** (found the same night, from 4620 B in the long run, which went from 9
 fault lines to 2 with the model naming all three of its large faults). Two answers were joined whenever one's end touched
 the other, a steep fault ending on a thrust among them, and their points sorted along one axis. The tracer then lost them.
-Now two answers are one only where one runs alongside the other or past its end. On the marked set, from the same cached
+Now two answers are one only where they come from two pieces and one runs alongside the other or past its end (what one
+piece lists as two are two faults: 21027 F has a pair 16 px apart). On the marked set, from the same cached
 answers:
 
 | Scans and strips | Marked faults found | Lines that are faults |
 |---|---|---|
 | Under 150 dpi, before | 57 of 78 (73%) | 48 of 52 (92%) |
-| Under 150 dpi, after | 67 of 78 (86%) | 64 of 74 (86%) |
+| Under 150 dpi, after | 67 of 78 (86%) | 69 of 78 (88%) |
 | All 21, before | 86 of 111 (77%) | 76 of 83 (92%) |
-| All 21, after | 96 of 111 (86%) | 92 of 105 (88%) |
+| All 21, after | 96 of 111 (86%) | 98 of 110 (89%) |
 
 The new lines that miss a mark are short or lie beside a marked fault, and are counted as wrong; a person's look at the
 marks could say which are faults. The long run was stopped, given this code and started again. The fault had been there

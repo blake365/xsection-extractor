@@ -770,7 +770,7 @@ FAULTS_PIECE_DPI = 200
 def find_faults(img: np.ndarray, dpi: int | None = None, rock: tuple | None = None) -> list[dict] | None:
     """Faults in a section image (land surface up): a listing pass, then a
     check of each candidate drawn back onto the image. Returns guide polylines
-    in `img` pixels, {"points", "arrows", "why"}; None without a backend.
+    in `img` pixels, {"points", "arrows", "why", "from"}; None without a backend.
 
     `img` was rendered at `dpi`, and `rock` is the box (x0, y0, x1, y1) of it
     where rock is drawn. Where the whole picture would be shown under
@@ -867,5 +867,8 @@ def _faults_in_one(img: np.ndarray, at: str | None = None) -> list[dict]:
     out = []
     for i, c in enumerate(cands, start=1):
         if i in keep:
-            out.append({"points": [back(x, y) for x, y in c["points"]], "arrows": c["arrows"], "why": keep[i]})
+            # which picture and which row of it: what one row lists as two are two faults (`lines._merge_guides`)
+            row = int(np.median([y for _, y in c["points"]]) // (h + GAP))
+            out.append({"points": [back(x, y) for x, y in c["points"]], "arrows": c["arrows"], "why": keep[i],
+                        "from": (at, row)})
     return out

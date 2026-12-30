@@ -140,7 +140,7 @@ Vector plates get style, queries and names from the PDF; scans don't.
   end of one came within 0.06 in of the other, and all their points were
   ordered along one main direction. Faults that meet became a zigzag the
   tracer lost: 10 of the 111 marked faults went that way. Now two answers are
-  one only where one runs alongside the other or carries on past its end
+  one only where they come from two pieces and one runs alongside the other or carries on past its end
   (`lines._one_fault`), and what two traced lines share is left to the longer
   (`lines._once`).
 - **Clipping.** Faults are clipped to the unit polygons. Where segmentation
