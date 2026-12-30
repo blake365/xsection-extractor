@@ -659,14 +659,10 @@ def trace_fault(dark: np.ndarray, thick: np.ndarray, points, dpi: int, half_in: 
             joined[-1].append(run)
         else:
             joined.append([run])
-    # the longest with the breaks crossed; where that is too broken to be a line
-    # (dashes of little ink, joined), the longest unbroken one
-    for stretch in (max(joined, key=lambda g: g[-1][1] - g[0][0]), [max(runs, key=lambda r: r[1] - r[0])]):
-        a, b = stretch[0][0], stretch[-1][1]
-        inked = sum(on[u:v + 1].sum() for u, v in stretch) / sum(v - u + 1 for u, v in stretch)
-        if (b - a) * step >= 0.15 * dpi and inked >= 0.75:
-            break
-    else:
+    stretch = max(joined, key=lambda g: g[-1][1] - g[0][0])
+    a, b = stretch[0][0], stretch[-1][1]
+    inked = sum(on[u:v + 1].sum() for u, v in stretch) / sum(v - u + 1 for u, v in stretch)
+    if (b - a) * step < 0.15 * dpi or inked < 0.75:
         return None
     pts = np.c_[px[a:b + 1], py[a:b + 1]]
     for (_, v), (u, _) in zip(stretch, stretch[1:]):   # straight across a break
@@ -827,7 +823,9 @@ def _merge_guides(found: list[dict], dpi: int) -> list[dict]:
         for i in range(len(guides)):
             for j in range(i + 1, len(guides)):
                 a, b = guides[i], guides[j]
-                pts = None if a["seen"] & b["seen"] else _one_fault(a["points"], b["points"], dpi)
+                # one the check never answered for is left by itself: joined to another it can spoil that one's line
+                apart = a["seen"] & b["seen"] or a.get("unsure") or b.get("unsure")
+                pts = None if apart else _one_fault(a["points"], b["points"], dpi)
                 if pts is None:
                     continue
                 guides[i] = {"points": pts, "arrows": a["arrows"] or b["arrows"], "why": a["why"] or b["why"],
@@ -860,6 +858,14 @@ def _once(lines: list[LineString], dpi: int) -> list[list[LineString]]:
 FAULT_BREAK_IN = 0.08
 
 
+def _followed(dark: np.ndarray, thick: np.ndarray, points, dpi: int, bridge: float) -> LineString | None:
+    """`trace_fault` along a guide, and where nothing follows it, once more in a
+    wider corridor: the model's line can sit a little further off."""
+    pts = (trace_fault(dark, thick, points, dpi, bridge=bridge)
+           or trace_fault(dark, thick, points, dpi, half_in=0.14, bridge=bridge))
+    return LineString(pts).simplify(0.01 * dpi) if pts else None
+
+
 def vision_faults(img: np.ndarray, dpi: int, to_xy, model: str, rock: tuple | None = None) -> list[dict]:
     """Faults in a section image found by a vision model (vision.find_faults, which
     `rock`, the box of the image where rock is drawn, lets read a large one in
@@ -874,12 +880,14 @@ def vision_faults(img: np.ndarray, dpi: int, to_xy, model: str, rock: tuple | No
     for g in _merge_guides(found, dpi):
         # A fault the model can't be matched to a printed line is left out:
         # wrong geometry is worse than a missed fault.
-        pts = trace_fault(dark, thick, g["points"], dpi, bridge=FAULT_BREAK_IN)
-        if pts is None:   # the model's line can sit a little further off
-            pts = trace_fault(dark, thick, g["points"], dpi, half_in=0.14, bridge=FAULT_BREAK_IN)
-        if pts is None:
-            continue
-        traced.append((LineString(pts).simplify(0.01 * dpi), g))
+        # Traced twice: with breaks crossed, and along unbroken ink alone. Crossing
+        # them can make a longer stretch elsewhere along the guide the longest,
+        # and the line that was there is then lost; so both are kept, unless the
+        # one is mostly the other
+        across, plain = (_followed(dark, thick, g["points"], dpi, bridge) for bridge in (FAULT_BREAK_IN, 0.0))
+        if across and plain and plain.intersection(across.buffer(0.04 * dpi)).length >= 0.5 * plain.length:
+            plain = None
+        traced += [(line, g) for line in (across, plain) if line]
     out = []
     for k, (parts, (_, g)) in enumerate(zip(_once([line for line, _ in traced], dpi), traced)):
         out += [{"geom": LineString([to_xy(x, y) for x, y in line.coords]), "Type": "fault",
