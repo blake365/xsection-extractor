@@ -384,8 +384,10 @@ def fit(obs: list[tuple], bounds: dict, scale: int, printed: list | tuple = (), 
         # A cross fits any scale. A fit that takes in the cross and two labels
         # more says which it is, wherever the line lies (PP 205's plate 2, at
         # 1:62,500 in a paper at 1:250,000).
+        # (by the labels themselves: a guessed scale's fit is of the whole ones only, so the two don't count alike)
+        had = {tuple(o) for o in best["obs"][best["use"]]}
         more = [(score, f) for score, f in found
-                if shows_scale(f) and f["use"][best["use"]].all() and f["worth"] >= best["worth"] + 1.5]
+                if shows_scale(f) and had <= {tuple(o) for o in f["obs"][f["use"]]} and f["worth"] >= best["worth"] + 1.5]
         best = max(more, key=lambda t: t[0])[1] if more else best
     return best
 
