@@ -177,4 +177,5 @@ Blake: "Colorado can wait until this is sorted out."
 - Five maps checked in a copy: 97702 A 7 fault lines to 24, 42276 A 2 to 22 and B 0 to 13, no grade changed.
 - **Asking again for a missing verdict** was tried and left out: it found no marked fault that wasn't found already.
 - **No record has it yet.** 1,281 sections on 568 maps would gain by it; the run is 6 to 10 hours of asking and about a day of checking, and waits for Blake (`FAULT_PLAN.md`).
+- **71619 brought up** once the memory limit was raised to 16 GB (Blake): 402 fault lines, nearly every contact, to 96 on the heavy lines; nothing else changed. Born-digital, ours with a mapped one 65% to 70%.
 

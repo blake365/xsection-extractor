@@ -90,8 +90,8 @@ half-arrows.
 
 ## Done so far
 
-Steps 1 to 4 are built (2026-12-29). The fixes of steps 1 to 3 are in the records of the maps they change, but for 71619,
-which needs more than 10 GB of memory. **Step 4's are in no record yet**: a map gets them when it is next checked, and
+Steps 1 to 4 are built (2026-12-29). The fixes of steps 1 to 3 are in the records of the maps they change. **Step 4's are
+in no record yet**: a map gets them when it is next checked, and
 the run over all of them waits for Blake (below).
 
 **Born-digital**, the 87 sections with authors' data (`tools/fault_score.py`; it counts one fault's pieces once, so the
@@ -101,11 +101,11 @@ figures differ a little from those above):
 |---|---|---|
 | Mapped faults that show | 354 of 764 (46%) | 433 of 762 (57%) |
 | The same, on sections that look well placed | 55% | 72% |
-| Ours with a mapped one | 62% | 65% |
+| Ours with a mapped one | 62% | 70% |
 
 No section's grade changed by these fixes. Of 2,026 earlier lines on the first 30 maps two are gone: a stray arrow that
 was never a fault, and on 53957 D a short dashed branch now taken for a motion arrow. Fault lines that carry a kind are
-down from 2,458 to 421, on four maps; 402 of those are 71619's, and the other three maps have a legend that names one kind.
+down from 2,458 to 19, on three maps whose legends name one kind.
 
 Step 2 came out a little differently from the plan. A stroke read from a shared path is cut to the rock before the ink
 test, because what a drawing carries above the ground, chained to the rest of its fault, got the whole fault thrown out.
@@ -113,7 +113,8 @@ test, because what a drawing carries above the ground, chained to the rest of it
 **The worst over-counting is mended too.** Where a legend's lightest fault symbol is within 0.15 pt of the contacts, every
 contact passed as a fault (82819: contacts 0.43 pt, "Thrust fault" 0.58). The stroke itself now has to be heavier than a
 contact: 82819 B went from 355 fault lines to 66, 46653 B from 204 to 69. Every removal looked at was a contact or a
-label's leader line. 30333, 71619 and SIM-3542 are over-counted for other reasons and still are.
+label's leader line. 30333 and SIM-3542 are over-counted for other reasons and still are. 71619, counted with them, was not:
+it had only not been checked, for its size, and is down from 402 fault lines to 96, on the drawing's heavy lines.
 
 **The scans now have a set to score by** (`sources/fault_marks.json`): 111 faults marked on 21 scanned sections and strips
 of the audit's sample. 20846 B is left out, its red dashed lines and dikes' edges being one blur. The marks are Claude's,
@@ -211,4 +212,3 @@ read whole, as before, and the run counts the pieces unanswered.
 - Patch release 0.5.0 for the kinds, or leave it to the next release. `DATA_QUALITY.md` warns of them either way.
 - Who checks the marked faults.
 - The long run of step 4.
-- 71619 alone, at 10.65 GB, over the 10 GB limit.
