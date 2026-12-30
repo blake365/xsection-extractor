@@ -1963,3 +1963,12 @@
 - **Not every folio's strips are drawn true.** With the base known, heights twice the ground's all along are a doubled scale.
 - **A database copied by hand still names the real files, and a check deletes what it finds there.** Use `check_in_copy.sh`, for the smallest test too.
 - **zsh doesn't split `$IDS`.** Use an array, and check that the backup holds what it should before the run.
+
+## Where a drawing ends (2026-12-30)
+
+- **The lowest height read on a scale is not the drawing's base.** SEA LEVEL is in words, the numbers under it count up again, and the last tick has none. 634 of 2,139 sections were read only so far down, half of them less than three quarters of the way.
+- **Look at the extremes, not only at a sample.** 30 finds picked at random had 2 wrong. Of the 18 deepest, 7 were: paper, or the next drawing down.
+- **Paper is not one color on a sheet.** Folds, stains, a strip pasted on and the light of the scanner all shift it. A color under a drawing is rock only if it is not the paper beside it at that height either.
+- **A tint is told from paper some way into its blurred edge.** Bases found by color were 3 to 5 points too low. Take the row where the color is nearer the one below than the one above.
+- **To read sections again, start from where they lie.** `--saved` places a map again as soon as any code that placed it has changed. Holding the kept placement against the record instead took 35 seconds for four maps in place of four minutes, with the same records (`tools/reread_sections.py`).
+

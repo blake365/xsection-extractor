@@ -120,6 +120,7 @@ uv run python tools/map_match.py             # what the map says about where eac
 uv run python tools/name_check.py            # unit names against the legend's colors and the map: names to look at
 uv run python tools/fault_score.py [--save F] [--against F]   # faults against the authors' maps and marked scans: before and after a change to faults
 uv run python tools/reread_faults.py ID ...  # read scans' faults again into their records, nothing else (--try DIR writes none): after a change to how they are read
+uv run python tools/reread_sections.py ID ID:LETTER ...  # sections' rock, names, faults and grade again from where they lie, whatever has changed since (--below: those whose drawing goes on under what was read; --workers 6)
 uv run python tools/dips.py score            # the strike and dip symbols read off plates against the dips authors published (STRIKE_DIP.md)
 uv run python tools/decisions.py [sections]  # each use of the decision model on cases of known answer (sources/decisions/)
 uv run python tools/caches.py export         # the public maps' OCR and vision readings, for others to check them the same way

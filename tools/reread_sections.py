@@ -13,7 +13,8 @@ still are. Only passes and reviews read from pixels are taken (no born-digital f
 records, plots and statuses change. A record says which code read it again (`read_again`); `software` stays what placed it.
 
 A section is left as it was where a question went unanswered. Exit 75: the vision model's usage limit; 76: some questions
-went unanswered, run it again; 1: something failed."""
+went unanswered, run it again; 1: something failed. With --below a run taken up again leaves out what this code has read
+already."""
 import argparse
 import json
 import os
@@ -105,6 +106,9 @@ def one_map(ngmdb_id: int, letters: set[str], below: bool) -> int:
                 continue
             if plain(p["ends_lonlat"]) != old["trace"]["lonlat_nad83"] or p["status"] != old["qa"]["placement"]:
                 continue        # another reading of this letter than the one on record
+            if below and old.get("read_again") == software_version():
+                seen.add((pl.sha, letter))      # by this code already: a run taken up again
+                continue
             if below:
                 trial = dict(s)
                 check._to_its_base(pl, trial, p["ax"], found, letter, quiet)
@@ -149,9 +153,10 @@ def one_map(ngmdb_id: int, letters: set[str], below: bool) -> int:
                  + (f"\n    {'; '.join(new['qa']['geology']['reasons'])}" if drop else ""))
         check.OUT_DIR = real
     # a section whose kept placement is not its record's is not to go unnoticed
-    for (sha, letter), (path, r) in records.items():
-        if (sha, letter) not in seen and (letter in letters if letters else False):
-            said(f"{letter} {sha[:4]}: not read again: no kept placement of it is the one on record")
+    for (sha, letter), (_, r) in records.items():
+        if (sha, letter) not in seen and (not letters or letter in letters) and r["qa"]["status"] in ("qa_pass", "qa_review") \
+                and str(r["section"].get("surface_method", "")).startswith("pixels") and r.get("polygons"):
+            said(f"{letter} {sha[:4]}: NOT TRIED: its kept placement is not the one on record")
     if done:
         path = check.OUT_DIR / str(ngmdb_id) / "caches.json"
         if path.exists():
