@@ -4,7 +4,7 @@ What is known to be wrong or unfinished, on 2026-12-29, when 0.5.0 was built. St
 begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands** (2026-12-30): 3,769 sections on 1,069 maps, 2,037 pass, 1,089 in review, 330 fail, 313 with no line. 49 sections on 28 maps are still cut at the lowest tick read on their scale (item 14).
+**Where the collection stands** (2026-12-30): 3,769 sections on 1,069 maps, 2,037 pass, 1,089 in review, 330 fail, 313 with no line. 49 sections on 28 maps may still be cut at the lowest tick read on their scale (item 14).
 Release 0.5.0 holds 3,037 of them (1,975 pass, 1,062 review).
 
 ## Which to take first
@@ -109,7 +109,7 @@ Not agreed with Blake beyond the first line.
     `_same_sheet` takes them for two sheets, and both pass since A's printed line was read by eye. **4507 S drops to
     review**: placed again, its line is no longer followed along its course or moved with the map, and its drawing reads at
     1:41,473 in place of the 1:48,000 printed. The same check gave 4507 D and M lines (a fail and a review), undone with it.
-14. **Sections still cut at the lowest tick read on their scale** (2026-12-30): 49 on 28 maps that `tools/reread_sections.py --below` couldn't try, their kept placement being older than their record (2528, 2724, 2985, 4226, 4344, 4347, 4394, 4405, 4501, 4507, 9885, 10110, 16507, 19564, 19570, 19598, 20527, 20639, 20707, 20815, 20893, 20951, 24691, 33760, 42274, 52173, 70449, 93501), and 9171 A and 14123 A. An ordinary check
+14. **Sections that may still be cut at the lowest tick read on their scale** (2026-12-30; about one read section in five was): 49 on 28 maps that `tools/reread_sections.py --below` couldn't try, their kept placement being older than their record (2528, 2724, 2985, 4226, 4344, 4347, 4394, 4405, 4501, 4507, 9885, 10110, 16507, 19564, 19570, 19598, 20527, 20639, 20707, 20815, 20893, 20951, 24691, 33760, 42274, 52173, 70449, 93501), and 9171 A and 14123 A. An ordinary check
     (`tools/recheck.py --ids`) reads them down to their base; it places them again too, so hold them against their records. The 12 put back that day (`PLAN.md`) are cut too, and were read worse the second time.
 
 ## Never tried or looked at
