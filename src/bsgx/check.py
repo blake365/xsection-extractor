@@ -68,7 +68,7 @@ from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, g
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
 from .pdfgeom import DrawingsWhenAsked, text_blocks  # noqa: E402
-from .raster import (LINE_ON_INK, TooLarge, colour_ends_below, content_face, lettered_line, level_line, lines_across,  # noqa: E402
+from .raster import (LINE_ON_INK, TooLarge, colour_ends_below, content_face, drawn_below, lettered_line, level_line, lines_across,  # noqa: E402
                      merge_words, ocr_words, render)
 from .section import (FT_PER_M, _numeric_words, _overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
                       trace_label_pairs, trim_section)
@@ -5690,6 +5690,25 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                   "not_sections": not_sections}
 
 
+def _to_its_base(pl: "Plate", s: dict, ax, found: list, letter: str, log) -> None:
+    """Takes a section's base and frame down to where its drawing ends, where
+    that is under the lowest tick read (`raster.drawn_below`). Only what is
+    read in the section goes by them, and not where it lies. 10011 B (Nephi)
+    was cut at 1,000 m on a drawing that goes to the sea and under it."""
+    base = s.get("base_y_pt", ax.y_bottom)
+    x0, x1 = s["extent_x_pt"]
+    # the land surface of the next drawing down, less room for its letters
+    below = [min(y for _, y in o["surface_pt"]) - 0.1 * IN for p, o in found
+             if p is pl and o is not s and o.get("surface_pt") and min(x1, o["extent_x_pt"][1]) > max(x0, o["extent_x_pt"][0])]
+    got = drawn_below(pl.page, s["surface_pt"], (x0, x1), base, min((y for y in below if y > base), default=None))
+    if not got:
+        return
+    f = s["frame_pt"]
+    s |= {"base_y_pt": got["y"], "frame_pt": [f[0], f[1], f[2], max(f[3], got["y"] + 0.1 * IN)],
+          "base_below_scale": {"in": round((got["y"] - base) / IN, 2), "by": got["by"]}}
+    log(f"  {letter}: its drawing goes on {(got['y'] - base) / IN:.2f} in under the lowest height read, by its {got['by']}; read to there")
+
+
 def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, found: list, bounds: dict, snap: float,
                    p: dict, legends: dict, colour_prior: dict, fixes: list[dict], log) -> dict:
     """The record of a section placed on the ground (`_placements`): its
@@ -5735,6 +5754,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
             fills, attribution, legend = _names_seen(pl, s, fills, attribution, legends[key] or legend, legend, letter, log)
     elif s.get("surface_method", "").startswith("pixels"):
         # scans, line drawings, patterned plates: segment the section's pixels
+        _to_its_base(pl, s, ax, found, letter, log)
         frame = pymupdf.Rect(s["frame_pt"])
         # what kind of drawing it is, where a decision model is set up (classify.py):
         # a patterned black-and-white one is read by its patterns' textures

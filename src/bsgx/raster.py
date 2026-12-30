@@ -1033,6 +1033,113 @@ def colour_ends_below(page: pymupdf.Page, surface: list, most_in: float = 8.0, d
     return float(clip.y0 + np.percentile(end, 98) / s)
 
 
+DEEPER_DPI = 150
+DEEPER_MOST_IN = 6.0        # as far under the lowest tick read as a drawing is followed
+DEEPER_LEAST_IN = 0.07      # color that goes on less is a scan's lean
+DEEPER_SIDE_IN = 0.15       # ... and a frame's side line that does is a tick or a caption's stroke
+DEEPER_SHARE = 0.06         # this much of the width in one color on both sides of the cut, or no rock was cut
+DEEPER_FLOOR = 0.4          # this much of the width on a dark line, and it is the frame's bottom
+DEEPER_STROKES = 2          # or as many contacts and faults drawn across the cut
+
+
+def _side_line_ends(dark: np.ndarray, x: int, cut: int, inch) -> int:
+    """How many rows a line down the drawing's side, near column `x`, goes on
+    under the row `cut`; 0 where there is none that comes down to it."""
+    h, w = dark.shape
+    best = 0
+    for c in range(max(1, x - inch(0.2)), min(w - 2, x + inch(0.2))):
+        on = dark[:, c - 1:c + 2].any(axis=1)
+        up, miss = cut, 0
+        while up > 0 and miss <= 3:
+            miss = 0 if on[up] else miss + 1
+            up -= 1
+        if cut - up < inch(0.25):
+            continue
+        down, miss = cut, 0
+        while down < h - 1 and miss <= 4:
+            miss = 0 if on[down] else miss + 1
+            down += 1
+        best = max(best, down - miss - cut)
+    return best
+
+
+def drawn_below(page: pymupdf.Page, surface: list, extent: tuple, base: float, limit: float | None = None) -> dict | None:
+    """Where a drawing ends that goes on under `base`, the lowest tick read on
+    its scale: {"y": page height, "by": "color" or "frame"}, or None where it
+    ends there. A scale's lowest ticks go unread (SEA LEVEL is in words, and
+    under it the numbers count up again), and many drawings run on past the
+    last one. `limit` is where the next drawing down begins.
+
+    Two things say so. The rock's own color is on both sides of the cut, over
+    a good part of the width: a caption or the next drawing under the base has
+    other colors, or paper between. Or the frame's side lines go on, to a line
+    along the bottom or with contacts and faults drawn across the cut, which
+    is all there is on a drawing in black and white."""
+    s = DEEPER_DPI / 72.0
+
+    def inch(v):
+        return int(round(v * DEEPER_DPI))
+    xs, ys = np.array(sorted(map(tuple, surface)), float).T
+    x0, x1 = extent
+    low = min(base + DEEPER_MOST_IN * 72.0, limit if limit is not None else math.inf)
+    clip = pymupdf.Rect(x0 - 20, ys.min() - 30, x1 + 20, low) & page.rect
+    if clip.width < 40 or clip.y1 < base + 0.12 * 72:
+        return None
+    img = render(page, DEEPER_DPI, clip=clip)
+    h, w = img.shape[:2]
+    cut = min(h - 1, int((base - clip.y0) * s))
+    left, right = int((x0 - clip.x0) * s), int((x1 - clip.x0) * s)
+    top = (np.interp(np.arange(w) / s + clip.x0, xs, ys) - clip.y0) * s
+    inner = np.zeros(w, bool)
+    inner[left + inch(0.05):right - inch(0.05)] = True
+    if cut + inch(0.12) >= h or cut < inch(0.1) or inner.sum() < inch(0.5):
+        return None
+
+    # the tints, with strokes and small type taken out
+    clean = cv2.morphologyEx(img, cv2.MORPH_CLOSE, np.ones((inch(0.05), inch(0.05)), np.uint8))
+    lab = cv2.GaussianBlur(cv2.cvtColor(clean.astype(np.float32) / 255.0, cv2.COLOR_RGB2LAB), (0, 0), 3)
+    rows = np.arange(h)[:, None]
+    sky = (rows < top - inch(0.06)) & (rows > top - inch(0.3)) & inner
+    color = None
+    if sky.sum() >= 300:
+        tint = np.linalg.norm(lab - np.median(lab[sky], axis=0), axis=-1) > 6.5
+        over, under = slice(max(0, cut - inch(0.1)), cut - inch(0.03)), slice(cut + inch(0.03), cut + inch(0.1))
+        deep = cut - top > inch(0.06)
+        alike = np.linalg.norm(lab[over].mean(axis=0) - lab[under].mean(axis=0), axis=-1) < 12
+        goes_on = inner & (tint[under].mean(axis=0) > 0.8)
+        through = goes_on & deep & alike & (tint[over].mean(axis=0) > 0.8)
+        if deep[inner].mean() < 0.5:        # the lowest tick read is at the land surface, or over it
+            through |= goes_on & ~deep & (top < cut + inch(0.5))
+        through = ndimage.binary_opening(through, np.ones(inch(0.12), bool))
+        if through.sum() >= DEEPER_SHARE * inner.sum():
+            gap = inch(0.04)
+            t = np.pad(tint[cut:, through].astype(np.uint8), ((gap, gap), (0, 0)), mode="edge")
+            t = cv2.morphologyEx(t, cv2.MORPH_CLOSE, np.ones((gap, 1), np.uint8))[gap:-gap].astype(bool)
+            end = np.where(t.all(axis=0), len(t), np.argmin(t, axis=0))
+            if (end >= len(t) - 1).mean() <= 0.3:       # else it is the sheet's own color
+                color = int(np.percentile(end, 95))
+
+    dark = cv2.morphologyEx(cv2.cvtColor(img, cv2.COLOR_RGB2GRAY), cv2.MORPH_BLACKHAT, np.ones((inch(0.06), inch(0.06)), np.uint8)) > 22
+    sides = [_side_line_ends(dark, x, cut, inch) for x in (left, right)]
+    long = [v for v in sides if v >= inch(DEEPER_SIDE_IN)]
+    frame, floor = None, 0.0
+    if long and cut + min(long) < h - inch(0.1):
+        side = min(long)
+        flat = cv2.morphologyEx(dark[:, left + inch(0.1):right - inch(0.1)].astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 9), np.uint8))
+        floor = float(flat[max(0, cut + side - inch(0.05)):cut + side + inch(0.05)].mean(axis=1).max())
+        band = dark[cut - inch(0.07):cut + inch(0.07), left + inch(0.12):right - inch(0.12)].astype(np.uint8)
+        band = cv2.dilate(band & ~cv2.morphologyEx(band, cv2.MORPH_OPEN, np.ones((1, inch(0.12)), np.uint8)), np.ones((1, 3), np.uint8))
+        _, parts = cv2.connectedComponents(band)
+        strokes = len((set(np.unique(parts[0])) & set(np.unique(parts[-1]))) - {0})
+        if floor >= DEEPER_FLOOR or strokes >= DEEPER_STROKES:
+            frame = side
+    if color is not None and color >= inch(DEEPER_LEAST_IN):
+        if frame is not None and frame > color and floor >= DEEPER_FLOOR:
+            color = frame
+        return {"y": float(base + color / s), "by": "color"}
+    return {"y": float(base + frame / s), "by": "frame"} if frame is not None else None
+
+
 EDGE_COST = 0.4         # what lying between two colors costs a line against lying off ink
 LINE_ON_INK = 0.6       # this much of the way on a thin line, or no line was followed
 
