@@ -247,6 +247,44 @@ On the 1,419 sections reread that way, fault lines went from 5,056 to 6,779 and 
 contacts, bedding, the edges of intrusions or a tangle. 42274 A loses the middle of its Marenisco fault, and 695 B gains a steep
 fault and loses most of a low thrust.
 
+### The lines the rereading lost (2026-12-30)
+
+Held against the records from before it, 31.5 m of the 221.7 m of fault line on paper was gone (14%), far more than the
+13 sections above showed: those had a net loss. The 2,096 lost pieces were sorted by what a replay of the cached answers
+did with each:
+
+| | Share of the lost length |
+|---|---|
+| The pieces never listed it | 48% |
+| The pieces called it a fault; lost in our joining or tracing | 28% |
+| Not one the model had named (old joining or tracing) | 10% |
+| Listed and called a contact, a band, a blank edge or something else | 8% |
+| Read whole (150 dpi or more), lost in our joining or tracing | 4% |
+| Listed and given no verdict | 3% |
+
+Of 66 pieces judged by eye (Claude's, not a person's), 23 were real faults, 41 were not and 2 couldn't be told. Among
+those the pieces never listed, 1 of 18 was real. Keeping the whole picture's answers beside the pieces' was tried again,
+with and without requiring movement arrows: it brings back real ones and more wrong ones with them.
+
+What was our own fault, and is mended:
+
+- **The tracer kept only the longest stretch of ink**, broken by no more than 0.03 in, so a dashed fault came out as one
+  dash run of itself or as another line. Breaks of up to 0.08 in are now crossed within the model's line, and the unbroken
+  trace is kept beside it unless the one is mostly the other (crossing alone replaced some solid faults by a longer stretch
+  elsewhere).
+- **The band test threw out real faults**: 34 of 36 looked at, and the other 2 couldn't be told. It was there from the first tracing; the checking pass
+  calls a band a band now. Removed.
+- **A line the checking pass left out of its answer was dropped** (406 of some 11,700 candidates in the sections replayed). It is kept where the
+  answer covers at least half, and is not joined to another, which spoiled two confirmed thrusts.
+
+Of the 23 judged real, 14 are drawn again, and 1 of the 41. On the records, by `tools/fault_score.py`, 89% of the marked
+faults are found (86% before this) and 96% of our lines lie on a mark (98%). Fault line on paper went from 409.7 to
+458.4 m: 48.2 m new and 2.3 m gone, which by the twelve largest is mostly land surface and contacts, with a real one or
+two among them (4347 V's dashed thrust). Against the records from before any rereading, 27.0 m is still gone.
+
+Not mended: a trace that follows a parallel line instead of the one pointed at (4344 F's Great Smoky fault), zigzags
+through pattern symbols where breaks are crossed, and lines the model calls contacts.
+
 ## For Blake to decide
 
 - Patch release 0.5.0 for the kinds, or leave it to the next release. `DATA_QUALITY.md` warns of them either way.

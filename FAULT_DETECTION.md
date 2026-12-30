@@ -10,9 +10,10 @@ See [`FAULT_PLAN.md`](FAULT_PLAN.md) (2026-12-29) for a later audit of all fault
 The method in one paragraph: where the map's legend has a fault symbol, a
 vision model lists the faults it sees as points along each line; shown the
 candidates again, numbered, it classes each as fault, band, contact or blank
-edge; each "fault" is then traced along the printed line near the model's
-points, lines with a parallel partner (band edges) are dropped unless the
-model saw movement arrows, and what can't be traced onto ink is dropped.
+edge; each "fault", and each candidate that answer leaves out, is then traced
+along the printed line near the model's points, once along unbroken ink and
+once with breaks of up to 0.08 in crossed, and what can't be traced onto ink
+is dropped.
 
 ## What it finds now
 
@@ -88,6 +89,9 @@ asked again, or kept and marked unverified, not read as a no.
 **Tried 2026-12-29 and left out**: asked again, the missing ones were mostly second copies of faults already
 confirmed, and no more marked faults were found ([`FAULT_PLAN.md`](FAULT_PLAN.md)).
 
+**Since 2026-12-30** a candidate left out of an answer that covers at least half of them is kept: of 12 sampled, about
+10 were faults.
+
 ### 3. Dashed faults
 
 The tracer follows ink and steps over breaks of up to 0.03 in, so a dashed
@@ -101,6 +105,9 @@ costs both recall and geometry.
 Fix: ask the model for the line style with the points, and when it says
 dashed, trace with gap tolerance sized to the dashes and a stronger pull to
 the model's points.
+
+**In part since 2026-12-30**, without asking for the style: breaks of up to 0.08 in are crossed within the model's line.
+It can zigzag through pattern symbols.
 
 ### 4. Results are one sample of a nondeterministic model
 
@@ -134,9 +141,8 @@ Vector plates get style, queries and names from the PDF; scans don't.
   near its end (a ramp to a flat) loses that end.
 - **Traces stop 0.08 in past the model's points.** If the model under-extends
   a fault, the trace is short too.
-- **The band test.** A real fault with a contact or dragged bed running close
-  and parallel to it is dropped as a band edge unless the model reported
-  movement arrows.
+- **The band test** (removed 2026-12-30). A line with another close and parallel to it was dropped as a band edge
+  unless the model saw movement arrows: 34 of 36 lines so dropped and looked at were faults, the other 2 unclear. The checking pass tells bands apart.
 - **Color.** Linework is dark, unsaturated pixels. A fault printed in a
   color (red is common on newer maps) wouldn't be traced. All faults in the
   current sample are black, so this is untested.
@@ -173,8 +179,8 @@ folio strips and the three scans and score against them.
 ## Ranked fixes
 
 1. Tile scans at 200+ dpi (weakness 1). Most of the recall loss on scans.
-2. Re-ask missing verdicts (2). Cheap.
-3. Line style with the points, and dash-aware tracing (3, 5).
+2. ~~Re-ask missing verdicts (2).~~ Kept instead (2026-12-30).
+3. Line style with the points, and dash-aware tracing (3, 5). Breaks are crossed (2026-12-30); the style isn't read.
 4. Majority of 2–3 samples (4).
 5. A hand-marked fault set for the current sections (8), so each change can
    be scored.

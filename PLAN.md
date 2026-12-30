@@ -195,3 +195,12 @@ Blake: "Colorado can wait until this is sorted out."
 - **13 sections that lost lines were looked at.** On 11 the old lines had been wrong: coal beds, dikes, contacts, bedding, the edges of intrusions or a tangle. 42274 A loses the middle of a long fault, 695 B most of a low thrust. Keeping the whole picture's answers beside the pieces' was tried and left out: 1 mark more of 111, lines right 89% to 83%.
 - **Of the full run's maps**, 4507 S went from pass to review by being placed again, which has nothing to do with faults: its records were put back and its faults read (`OPEN_ISSUES.md`, 13). No other grade fell.
 - **An old crash mended** (`coords.fit`, met on 4483): two fits of different sets of labels were compared as if of one set.
+
+### 2026-12-30 (morning): the lost fault lines
+
+- **31.5 m of fault line on paper was gone after the rereading** (14%). Most was rightly gone; of 66 pieces judged by eye 23 were real, and our own code had lost many of those.
+- **Three causes mended**: the tracer kept only the longest unbroken stretch of ink; a band-edge test threw out real faults (34 of 36 looked at); a candidate the checking pass left out of its answer was dropped. `FAULT_PLAN.md`, "The lines the rereading lost".
+- **The first fix took lines away too** (a few solid faults on 13427, two thrusts on 4470), found by holding the records against the morning's. Each guide is now traced both ways, and an unanswered line is joined to no other.
+- **All 747 maps read again from cached answers**, 14 minutes. Marked scans: 89% found (86%), 96% of lines right (98%). 48.2 m of line new, 2.3 m gone.
+- **Blake, on where this goes next**: a review and digitizing page for people to add and correct what is left (`OPEN_ISSUES.md`, "Waiting for a decision").
+

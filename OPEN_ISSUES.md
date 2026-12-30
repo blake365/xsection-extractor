@@ -17,6 +17,12 @@ Not agreed with Blake beyond the first line.
 
 ## Waiting for a decision (Blake's)
 
+- **A page for people to finish what the reading misses** (Blake, 2026-12-30: "it's seeming more and more like we need to
+  build the review/digitization platform so a person can go in and find the last of the missing data and add or correct
+  it"). `bsgx review` draws, moves and deletes faults and contacts and names polygons already; no line has been edited
+  with it yet. Missing: lines on folio strips (606 of 3,453 sections with polygons), a record that a person has checked a
+  section's faults, and a way in without the data on one's own machine. Proposed first: use the page on the 21 sections
+  with marked faults, which would check the marks too.
 - **A check on names before a pass** (`UNIT_NAMES.md`, last paragraph of "What to do"). A pass says how much is named, not that the names are right: one of 16 passes picked at random after the tracing had a large area wrongly
   named. A body whose printed label says otherwise would hold its section at review. It would take passes away; how many is to be measured first.
 - **The 34 sections of state surveys** (Utah, North Carolina, Colorado) are held out of every release until each survey's terms are confirmed. The project is public with examples now, which was the
@@ -80,11 +86,11 @@ Not agreed with Blake beyond the first line.
 9. **Faults are not reliably read** (`FAULT_PLAN.md`: what the audit of 2026-12-29 found, what is done and what is next).
    Done: no kind the legend can't tell, strokes of shared paths, contacts no longer passing as faults, sets to score by
    (`tools/fault_score.py`), scans read in pieces where the model sees them under 150 dpi, the model's answers joined
-   rightly, and **all of it in the records** (2026-12-30): of 111 faults marked on 21 scans, 86% are found (42% before) and
-   98% of our lines lie on a mark. Next: **a person's look at the marks**. Then what the rereading turned up (a long fault
-   the pieces miss on 42274 A, most of a low thrust on 695 B), the unexplained born-digital misses (62285 B), the plates
-   still over-counted (30333 A, SIM 3542), dashed faults (`FAULT_DETECTION.md`, "Ranked fixes") and kinds read from a
-   fault's printed name.
+   rightly, dashed lines traced across their breaks, no band test, and **all of it in the records** (2026-12-30): of 111
+   faults marked on 21 scans, 89% are found (42% before) and 96% of our lines lie on a mark. **No person has checked the
+   marks.** Left, and mostly judgment or a single line at a time: a fault the model calls a contact or never lists, a trace
+   that follows a parallel line (4344 F), zigzags through patterns, the unexplained born-digital misses (62285 B), the
+   plates still over-counted (30333 A, SIM 3542) and kinds read from a fault's printed name.
 10. **Folio strips' numbers change** when another strip is found on a sheet (`check.py`, where strips are labeled `S1`, `S2`, …; SPEC.md §4), so some 25 of 0.3.0's identifiers are another strip's now. Settle a number that
     stays, by the strip's place, before the next release that finds strips. A change to the format: SPEC.md first.
 11. **Smaller**: three units with an age their symbol rules out (30333, 99278); 302 units with a symbol and no name, and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
