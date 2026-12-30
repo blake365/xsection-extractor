@@ -5704,7 +5704,8 @@ def _to_its_base(pl: "Plate", s: dict, ax, found: list, letter: str, log) -> Non
     if not got:
         return
     f = s["frame_pt"]
-    s |= {"base_y_pt": got["y"], "frame_pt": [f[0], f[1], f[2], max(f[3], got["y"] + 0.1 * IN)],
+    # what is read in a section goes 0.03 in past its base, for a tick on a leaning sheet; this base is the drawing's end
+    s |= {"base_y_pt": got["y"] - 0.03 * IN, "frame_pt": [f[0], f[1], f[2], max(f[3], got["y"] + 0.1 * IN)],
           "base_below_scale": {"in": round((got["y"] - base) / IN, 2), "by": got["by"]}}
     log(f"  {letter}: its drawing goes on {(got['y'] - base) / IN:.2f} in under the lowest height read, by its {got['by']}; read to there")
 

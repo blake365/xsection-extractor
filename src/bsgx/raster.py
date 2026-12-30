@@ -1038,6 +1038,9 @@ DEEPER_MOST_IN = 6.0        # as far under the lowest tick read as a drawing is 
 DEEPER_LEAST_IN = 0.07      # color that goes on less is a scan's lean
 DEEPER_SIDE_IN = 0.15       # ... and a frame's side line that does is a tick or a caption's stroke
 DEEPER_SHARE = 0.06         # this much of the width in one color on both sides of the cut, or no rock was cut
+DEEPER_TINT = 6.5           # as far apart in Lab, and two colors are not one paper
+DEEPER_FILM = 62            # a sheet darker than this (L in Lab) was copied from film, and its shades aren't the rock's
+DEEPER_BESIDE_IN = 0.6      # paper is looked for this far beside the drawing
 DEEPER_FLOOR = 0.4          # this much of the width on a dark line, and it is the frame's bottom
 DEEPER_STROKES = 2          # or as many contacts and faults drawn across the cut
 
@@ -1063,6 +1066,25 @@ def _side_line_ends(dark: np.ndarray, x: int, cut: int, inch) -> int:
     return best
 
 
+def _edges(lab: np.ndarray, end: np.ndarray, inch) -> np.ndarray:
+    """The row in each column where the color above `end` turns into the one
+    under it, halfway: a tint is still told from paper some way into the blur
+    at its edge. NaN where the two are one color, or the picture ends."""
+    out = np.full(len(end), np.nan)
+    for c, e in enumerate(end):
+        above, under = lab[max(0, e - inch(0.2)):max(0, e - inch(0.08)), c], lab[e + inch(0.04):e + inch(0.1), c]
+        if len(above) < 3 or len(under) < 3:
+            continue
+        above, under = np.median(above, axis=0), np.median(under, axis=0)
+        if np.linalg.norm(above - under) <= DEEPER_TINT:
+            continue
+        first = max(0, e - inch(0.14))
+        near = lab[first:e + inch(0.04), c]
+        turned = np.linalg.norm(near - under, axis=1) < np.linalg.norm(near - above, axis=1)
+        out[c] = first + (int(np.argmax(turned)) if turned.any() else len(near))
+    return out
+
+
 def drawn_below(page: pymupdf.Page, surface: list, extent: tuple, base: float, limit: float | None = None) -> dict | None:
     """Where a drawing ends that goes on under `base`, the lowest tick read on
     its scale: {"y": page height, "by": "color" or "frame"}, or None where it
@@ -1071,8 +1093,9 @@ def drawn_below(page: pymupdf.Page, surface: list, extent: tuple, base: float, l
     last one. `limit` is where the next drawing down begins.
 
     Two things say so. The rock's own color is on both sides of the cut, over
-    a good part of the width: a caption or the next drawing under the base has
-    other colors, or paper between. Or the frame's side lines go on, to a line
+    a good part of the width, and not the paper's beside the drawing, down to
+    where it stops: a caption or the next drawing under the base has other
+    colors, or paper between. Or the frame's side lines go on, to a line
     along the bottom or with contacts and faults drawn across the cut, which
     is all there is on a drawing in black and white."""
     s = DEEPER_DPI / 72.0
@@ -1082,7 +1105,7 @@ def drawn_below(page: pymupdf.Page, surface: list, extent: tuple, base: float, l
     xs, ys = np.array(sorted(map(tuple, surface)), float).T
     x0, x1 = extent
     low = min(base + DEEPER_MOST_IN * 72.0, limit if limit is not None else math.inf)
-    clip = pymupdf.Rect(x0 - 20, ys.min() - 30, x1 + 20, low) & page.rect
+    clip = pymupdf.Rect(x0 - DEEPER_BESIDE_IN * 72, ys.min() - 30, x1 + DEEPER_BESIDE_IN * 72, low) & page.rect
     if clip.width < 40 or clip.y1 < base + 0.12 * 72:
         return None
     img = render(page, DEEPER_DPI, clip=clip)
@@ -1101,12 +1124,18 @@ def drawn_below(page: pymupdf.Page, surface: list, extent: tuple, base: float, l
     rows = np.arange(h)[:, None]
     sky = (rows < top - inch(0.06)) & (rows > top - inch(0.3)) & inner
     color = None
-    if sky.sum() >= 300:
-        tint = np.linalg.norm(lab - np.median(lab[sky], axis=0), axis=-1) > 6.5
+    if sky.sum() >= 300 and np.median(lab[sky][:, 0]) >= DEEPER_FILM:
+        tint = np.linalg.norm(lab - np.median(lab[sky], axis=0), axis=-1) > DEEPER_TINT
         over, under = slice(max(0, cut - inch(0.1)), cut - inch(0.03)), slice(cut + inch(0.03), cut + inch(0.1))
         deep = cut - top > inch(0.06)
         alike = np.linalg.norm(lab[over].mean(axis=0) - lab[under].mean(axis=0), axis=-1) < 12
         goes_on = inner & (tint[under].mean(axis=0) > 0.8)
+        # nor is it the paper beside the drawing: on a stained sheet, or one laid on another, that is not the paper above it
+        at_cut = slice(over.start, under.stop)
+        for a, b in ((0, left - inch(0.12)), (right + inch(0.12), w)):
+            if b - a >= inch(0.12):
+                beside = np.median(lab[at_cut, a:b].reshape(-1, 3), axis=0)
+                goes_on &= np.linalg.norm(lab[at_cut].mean(axis=0) - beside, axis=-1) > DEEPER_TINT
         through = goes_on & deep & alike & (tint[over].mean(axis=0) > 0.8)
         if deep[inner].mean() < 0.5:        # the lowest tick read is at the land surface, or over it
             through |= goes_on & ~deep & (top < cut + inch(0.5))
@@ -1117,7 +1146,9 @@ def drawn_below(page: pymupdf.Page, surface: list, extent: tuple, base: float, l
             t = cv2.morphologyEx(t, cv2.MORPH_CLOSE, np.ones((gap, 1), np.uint8))[gap:-gap].astype(bool)
             end = np.where(t.all(axis=0), len(t), np.argmin(t, axis=0))
             if (end >= len(t) - 1).mean() <= 0.3:       # else it is the sheet's own color
-                color = int(np.percentile(end, 95))
+                ends = _edges(lab[:, through], cut + end, inch)
+                if np.isfinite(ends).mean() >= 0.5:     # else the color only fades: a stain, or the light it was scanned in
+                    color = int(np.nanpercentile(ends, 95)) - cut
 
     dark = cv2.morphologyEx(cv2.cvtColor(img, cv2.COLOR_RGB2GRAY), cv2.MORPH_BLACKHAT, np.ones((inch(0.06), inch(0.06)), np.uint8)) > 22
     sides = [_side_line_ends(dark, x, cut, inch) for x in (left, right)]
