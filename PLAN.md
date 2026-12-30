@@ -218,3 +218,11 @@ Blake: "Colorado can wait until this is sorted out."
 - **Two mistakes in release 0.5.0, mended in the code**: `QAOffsetMeters` had the wrong sign where a drawing runs against its line (`publish.offset_m`; every one of the 72 that could be told), and the picture's stated edges went past the page where its frame does (9137 A by 4% of its height, 74855 A by 3%). 0.5.0 itself is as it was.
 - **For the review page**, beside a release and not in it: `tools/pictures_around.py` (the drawing with more of its sheet around it) and `tools/beside_release.py` (the ground along each line, and each map's whole legend).
 - **Blake: "Human approval wins"**: a part a person approved as good counts as a pass whatever the program's check says. `release` doesn't read approvals yet.
+
+### 2026-12-30 (evening): the last maps with drawings cut short
+
+- **The 30 maps that `reread_sections.py` couldn't do were checked in full** (Blake: yes), in a copy: 26 min, 162 sections. 145 of the new records were taken and 17 old ones kept, after every section that changed was looked at beside its old reading.
+- **Five up**: 2528 B (4 bodies to 23), 70449 A and 24691 D from review to pass, 4405 C from fail to pass, 16507 A from fail to review. **One down, rightly**: 20893 C had named everything under the Frontier Formation's top as the Frontier. Passes: 2,037 to 2,040.
+- **Kept as they were**: 2985 whole and the 4507 plate, which a check now places worse (`OPEN_ISSUES.md`, 13), 4507 N (blank paper outlined) and 4405 E. 15 sections are still cut short (`OPEN_ISSUES.md`, 14).
+- **The API serves what is beside the release** since that evening: wider pictures, the ground along each line, each map's whole legend.
+- **The new review page** (its own repository) can now draw, move and delete faults and contacts, and outline rock where none was found.

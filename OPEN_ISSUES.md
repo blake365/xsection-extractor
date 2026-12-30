@@ -102,15 +102,18 @@ Not agreed with Blake beyond the first line.
 11. **Smaller**: three units with an age their symbol rules out (30333, 99278); 302 units with a symbol and no name, and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
     empty (`DATA_QUALITY.md`, 2, 5 and 6; SPEC.md §15 has the format's own questions).
 12. **What each state's run saw and did not fix**: 217 notes, under "Seen and not fixed" in `states/*.md`. Some have been mended since.
-13. **Three regressions the fault rechecks turned up** (2026-12-29; the maps' records were put back, so the next full
+13. **Four regressions the rechecks turned up** (2026-12-29 and 12-30; the maps' records were put back, so the next full
     check brings them again). **19721 O loses its line**: its plate is now taken as placed by its labels at 1:500,000, 23 times
     too long, though USGS's topographic map puts it 23 m on paper from there, and M fits worse on that map (19 ft to 52).
     **30333 A would be kept twice**: `i2628_p2.pdf` is the section plate of `i2628.pdf` on a page of another size, so
     `_same_sheet` takes them for two sheets, and both pass since A's printed line was read by eye. **4507 S drops to
     review**: placed again, its line is no longer followed along its course or moved with the map, and its drawing reads at
-    1:41,473 in place of the 1:48,000 printed. The same check gave 4507 D and M lines (a fail and a review), undone with it.
-14. **Sections that may still be cut at the lowest tick read on their scale** (2026-12-30; about one read section in five was): 49 on 28 maps that `tools/reread_sections.py --below` couldn't try, their kept placement being older than their record (2528, 2724, 2985, 4226, 4344, 4347, 4394, 4405, 4501, 4507, 9885, 10110, 16507, 19564, 19570, 19598, 20527, 20639, 20707, 20815, 20893, 20951, 24691, 33760, 42274, 52173, 70449, 93501), and 9171 A and 14123 A. An ordinary check
-    (`tools/recheck.py --ids`) reads them down to their base; it places them again too, so hold them against their records. The 12 put back that day (`PLAN.md`) are cut too, and were read worse the second time.
+    1:41,473 in place of the 1:48,000 printed. The same check gave 4507 D and M lines (a fail and a review), undone with it. All of it came again on
+    2026-12-30, and the records were kept as they were. New that day: **2985 B, C and E** (mine sections of 150 to 210 m). Laid by the ground they fit it
+    within 4 ft, and a check now leaves the plate at its own face, where they miss by 43 to 63 ft.
+14. **15 sections still cut at the lowest tick read on their scale** (2026-12-30; about one read section in five was). 12 were read down to their base and read worse there, so they have their old records:
+    4290 E, 4507 N, 4217 F, 285 C, 11101 B, 14194 B, 19563 A, 19562 B, 19614 A, 20117 B, 21089 A, 67308 B. On 11193 B, 17536 E and 24864 D (black and white, 0.4 to 0.5 in cut) `raster.drawn_below`
+    doesn't see that the drawing goes on. All of them can be mended by hand on the new review page once it can submit.
 
 ## Never tried or looked at
 
