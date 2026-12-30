@@ -178,4 +178,5 @@ Blake: "Colorado can wait until this is sorted out."
 - **Asking again for a missing verdict** was tried and left out: it found no marked fault that wasn't found already.
 - **No record has it yet.** 1,281 sections on 568 maps would gain by it; the run is 6 to 10 hours of asking and about a day of checking, and waits for Blake (`FAULT_PLAN.md`).
 - **71619 brought up** once the memory limit was raised to 16 GB (Blake): 402 fault lines, nearly every contact, to 96 on the heavy lines; nothing else changed. Born-digital, ours with a mapped one 65% to 70%.
+- **The run, timed since**: asking is 3 to 5 hours, not 6 to 10, and checking 6 to 16 hours in 14 GB, the longer of the two. Skipping the pieces where the whole picture listed no fault was tried on 37 sections and isn't worth having (`FAULT_PLAN.md`).
 
