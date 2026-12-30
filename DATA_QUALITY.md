@@ -50,6 +50,8 @@ its letters and is on ink, and the other place is chance or a loose drawing. The
 | I-2607 D (`ngmdb:32196`) | its heights were read off the section beside it |
 | OF-70-333 A (`ngmdb:8519`), WSP 1550 D, plate 4 (`ngmdb:24746`), I-2626 A (`ngmdb:43379`) | the section printed below it is among its rock |
 
+**Five that are in 0.5.0 were found wrong since** (2026-12-30) and will be held out of the next release: OF-95-261 C, D and H (`ngmdb:40301`), PP 726-A A (`ngmdb:5018`) and WSP 1774 D (`ngmdb:24951`). Their lines lie on no map, or run from one small map of the sheet to another.
+
 **Still in, and off by less:**
 
 - PP 382-A B (`ngmdb:4381`), a review, lies on a map placed 8 to 12 mm off: 60 m on the ground.

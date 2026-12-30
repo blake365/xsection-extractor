@@ -114,9 +114,9 @@ Not agreed with Blake beyond the first line.
 14. **15 sections still cut at the lowest tick read on their scale** (2026-12-30; about one read section in five was). 12 were read down to their base and read worse there, so they have their old records:
     4290 E, 4507 N, 4217 F, 285 C, 11101 B, 14194 B, 19563 A, 19562 B, 19614 A, 20117 B, 21089 A, 67308 B. On 11193 B, 17536 E and 24864 D (black and white, 0.4 to 0.5 in cut) `raster.drawn_below`
     doesn't see that the drawing goes on. All of them can be mended by hand on the new review page once it can submit.
-15. **Five released sections have a line that is none** (2026-12-30, seen on the pictures `tools/printed_maps.py` makes; all five at review). On 40301 C, D and H it runs from a letter on one of the sheet's small maps to that letter on the next one:
-    `find_trace` has nothing that keeps a line inside one map of a sheet of several. 5018 A's lies along a gravity curve, laid by the ground, and 24951 D's goes from an index map to a drawing's end, both on the sheet of sections itself. Put them on
-    `sources/known_wrong.json` before the next release, or have a line's two letters be on one map face. 34 lines hardly on ink were looked at for this, not the rest.
+15. **Five released sections have a line that is none** (2026-12-30, in 0.5.0, seen on the pictures `tools/printed_maps.py` makes; all five at review). On 40301 C, D and H it runs from a letter on one of the sheet's small maps to that letter on the next one:
+    `find_trace` has nothing that keeps a line inside one map of a sheet of several. 5018 A's lies along a gravity curve, laid by the ground, and 24951 D's goes from an index map to a drawing's end, both on the sheet of sections itself. They are on
+    `sources/known_wrong.json` (Blake, 2026-12-30), so the next release holds them out. Left: have a line's two letters be on one map face, and none looked for on a sheet of sections with no map. 34 lines hardly on ink were looked at for this, not the rest.
 
 ## Never tried or looked at
 
