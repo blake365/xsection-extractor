@@ -226,6 +226,27 @@ sections (from two cases, so rough).
 With cached replies only (`BSGX_VISION=cache`, as with 0.5.0's readings pack), a drawing whose pieces aren't cached is
 read whole, as before, and the run counts the pieces unanswered.
 
+### Step 4 over the records (2026-12-29 and 30)
+
+747 maps had a vision model's faults to read again. The first 183 were checked in full (3.8 hours, at which rate the rest
+would have taken about a day more). Blake then asked for faults only: `tools/reread_faults.py` renders each section's
+drawing from its record, reads it as `check` does and swaps the fault and contact lines. It did the other 564 maps in
+1 hour 46 minutes, six at a time, in at most 12 GB, with no failures and no usage limit. On maps checked both ways the
+lines came out the same.
+
+On the 1,419 sections reread that way, fault lines went from 5,056 to 6,779 and their length from 4,771 to 7,305 km. By
+`tools/fault_score.py`, the records' own lines against the marks on 21 scans (still checked by no person):
+
+| | Before | Now |
+|---|---|---|
+| Marked faults found | 42% | 86% |
+| The same, seen under 150 dpi | 24% | 86% |
+| Our lines that lie on a mark | 84% | 98% |
+
+13 sections that lost lines were looked at, the largest losses among them. On 11 the old lines had been wrong: coal beds, dikes,
+contacts, bedding, the edges of intrusions or a tangle. 42274 A loses the middle of its Marenisco fault, and 695 B gains a steep
+fault and loses most of a low thrust.
+
 ## For Blake to decide
 
 - Patch release 0.5.0 for the kinds, or leave it to the next release. `DATA_QUALITY.md` warns of them either way.

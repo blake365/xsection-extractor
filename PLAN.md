@@ -186,3 +186,12 @@ Blake: "Colorado can wait until this is sorted out."
 - **4620 B went from 9 fault lines to 2** in it, though the model named all three large faults. Our joining step (`lines._merge_guides`, from the first tracing of faults on scans) joined any two answers that touched and sorted their points along one axis. Two answers are now one only where they come from two pieces and one runs alongside the other or past its end; what two traced lines share is left to the longer. What one piece lists as two stays two (21027 F's pair of parallel faults).
 - Marked set, from the same answers: 86 of 111 faults found to 96, lines right 92% to 89% (the new misses are short or beside a marked fault). 4620 B has its faults as drawn.
 - The run was stopped, given this code and started again; the answers already asked are cached.
+
+### 2026-12-30: the records brought up, faults only
+
+- **The run of step 4 was stopped after 183 maps** and carried on reading faults only (Blake: "Switch to faults only"). As first started it checked each map in full, placement and all, and would have taken about a day more; it had not been said plainly that it did.
+- **`tools/reread_faults.py`** renders a section's drawing from its record, reads its faults as `check` does and swaps the fault and contact lines. On maps checked in full that night it gave the same lines. 564 maps in 1 h 46 min, none failed.
+- **All 747 maps with a vision model's faults are read so.** By `tools/fault_score.py`, against 111 faults marked on 21 scans (marks checked by no person): 42% found before, 86% now; 84% of our lines on a mark before, 98% now.
+- **13 sections that lost lines were looked at.** On 11 the old lines had been wrong: coal beds, dikes, contacts, bedding, the edges of intrusions or a tangle. 42274 A loses the middle of a long fault, 695 B most of a low thrust. Keeping the whole picture's answers beside the pieces' was tried and left out: 1 mark more of 111, lines right 89% to 83%.
+- **Of the full run's maps**, 4507 S went from pass to review by being placed again, which has nothing to do with faults: its records were put back and its faults read (`OPEN_ISSUES.md`, 13). No other grade fell.
+- **An old crash mended** (`coords.fit`, met on 4483): two fits of different sets of labels were compared as if of one set.

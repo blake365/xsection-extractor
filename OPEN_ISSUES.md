@@ -79,22 +79,24 @@ Not agreed with Blake beyond the first line.
    - **WSP 1410 A (24364)** runs down Lodgepole Creek's valley. Its line needs following; the straight one between its letters fits by chance, and is off the list.
 9. **Faults are not reliably read** (`FAULT_PLAN.md`: what the audit of 2026-12-29 found, what is done and what is next).
    Done: no kind the legend can't tell, strokes of shared paths, contacts no longer passing as faults, sets to score by
-   (`tools/fault_score.py`), and scans read in pieces where the model sees them under 150 dpi (43% of marked faults found
-   to 86% with the joining of the model's answers mended). Under way since 2026-12-29: **the run that brings that to the
-   records** (1,281 sections on 568 maps; `FAULT_PLAN.md`, "What step 4 costs"). Next: the sections with vision faults seen
-   at 150 dpi or more, which have the old joining in their records, and **a person's look at the marks**. Then the unexplained born-digital misses
-   (62285 B), the plates still over-counted (30333 A, SIM 3542), dashed faults (`FAULT_DETECTION.md`, "Ranked
-   fixes") and kinds read from a fault's printed name.
+   (`tools/fault_score.py`), scans read in pieces where the model sees them under 150 dpi, the model's answers joined
+   rightly, and **all of it in the records** (2026-12-30): of 111 faults marked on 21 scans, 86% are found (42% before) and
+   98% of our lines lie on a mark. Next: **a person's look at the marks**. Then what the rereading turned up (a long fault
+   the pieces miss on 42274 A, most of a low thrust on 695 B), the unexplained born-digital misses (62285 B), the plates
+   still over-counted (30333 A, SIM 3542), dashed faults (`FAULT_DETECTION.md`, "Ranked fixes") and kinds read from a
+   fault's printed name.
 10. **Folio strips' numbers change** when another strip is found on a sheet (`check.py`, where strips are labeled `S1`, `S2`, …; SPEC.md §4), so some 25 of 0.3.0's identifiers are another strip's now. Settle a number that
     stays, by the strip's place, before the next release that finds strips. A change to the format: SPEC.md first.
 11. **Smaller**: three units with an age their symbol rules out (30333, 99278); 302 units with a symbol and no name, and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
     empty (`DATA_QUALITY.md`, 2, 5 and 6; SPEC.md §15 has the format's own questions).
 12. **What each state's run saw and did not fix**: 217 notes, under "Seen and not fixed" in `states/*.md`. Some have been mended since.
-13. **Two regressions the fault rechecks turned up** (2026-12-29; both maps' records were put back, so the next full check
-    brings them again). **19721 O loses its line**: its plate is now taken as placed by its labels at 1:500,000, 23 times
+13. **Three regressions the fault rechecks turned up** (2026-12-29; the maps' records were put back, so the next full
+    check brings them again). **19721 O loses its line**: its plate is now taken as placed by its labels at 1:500,000, 23 times
     too long, though USGS's topographic map puts it 23 m on paper from there, and M fits worse on that map (19 ft to 52).
     **30333 A would be kept twice**: `i2628_p2.pdf` is the section plate of `i2628.pdf` on a page of another size, so
-    `_same_sheet` takes them for two sheets, and both pass since A's printed line was read by eye.
+    `_same_sheet` takes them for two sheets, and both pass since A's printed line was read by eye. **4507 S drops to
+    review**: placed again, its line is no longer followed along its course or moved with the map, and its drawing reads at
+    1:41,473 in place of the 1:48,000 printed. The same check gave 4507 D and M lines (a fail and a review), undone with it.
 
 ## Never tried or looked at
 

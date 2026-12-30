@@ -72,7 +72,11 @@ tiles so every tile reaches the model at 200 dpi or more; or ask a second time
 on a crop around each candidate to refine its points.
 
 **Done 2026-12-29**: a drawing that would be shown under 150 dpi is asked about in pieces at 200
-([`FAULT_PLAN.md`](FAULT_PLAN.md), step 4). Records made before then still have the whole picture's faults.
+([`FAULT_PLAN.md`](FAULT_PLAN.md), step 4), and the records have been read so since 2026-12-30.
+
+The pieces replace the whole picture's answers, and can miss a long fault the whole picture showed: on
+42274 A the middle two thirds of the Marenisco fault went that way. Keeping both sets of answers was
+tried on the marked set: 97 of 111 marks found in place of 96, lines right 83% in place of 89%. Not done.
 
 ### 2. Missing verdicts are treated as "not a fault"
 
