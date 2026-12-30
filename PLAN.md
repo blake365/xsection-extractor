@@ -224,7 +224,7 @@ Blake: "Colorado can wait until this is sorted out."
 - **The 30 maps that `reread_sections.py` couldn't do were checked in full** (Blake: yes), in a copy: 26 min, 162 sections. 145 of the new records were taken and 17 old ones kept, after every section that changed was looked at beside its old reading.
 - **Five up**: 2528 B (4 bodies to 23), 70449 A and 24691 D from review to pass, 4405 C from fail to pass, 16507 A from fail to review. **One down, rightly**: 20893 C had named everything under the Frontier Formation's top as the Frontier. Passes: 2,037 to 2,040.
 - **Kept as they were**: 2985 whole and the 4507 plate, which a check now places worse (`OPEN_ISSUES.md`, 13), 4507 N (blank paper outlined) and 4405 E. 15 sections are still cut short (`OPEN_ISSUES.md`, 14).
-- **The API serves what is beside the release** since that evening: wider pictures, the ground along each line, each map's whole legend.
+- **The API serves what is beside the release** since that evening: wider pictures, the printed map along each line, the ground there, each map's whole legend.
 - **The new review page** (its own repository) can now draw, move and delete faults and contacts, and outline rock where none was found.
 - **And move a section's line, put its heights right and draw its land surface again** (Blake: "Go ahead with the last editing tool"). For the line it needs to see the printed map, so `tools/printed_maps.py` cuts the plate along each released line,
   level and with its corners on the ground. The page measures the fit as `check.compare` does and reads the ground from the same USGS files: on 3,012 sections half its shape matches are within 0.0006 of the pipeline's. `release` can't read any of these edits yet.
