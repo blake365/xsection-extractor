@@ -133,4 +133,4 @@ Blake: "push both and switch over the live api. then finish the printed map pict
 - **The API serves 0.6.0** since 1:05 PM: 3,352 sections and 30,060 files. Its four checks against the public address, on samples (100 points, 200 columns, 109 maps, 168 sections in full), find no problem.
 - **The printed maps are all made**: 3,341, and 11 sections have none to show. 0.5.0's pictures can't stand in for a section that hasn't moved: 66 of 1,053 compared differ a little, their sheet being laid otherwise since.
 - **The upload stopped three times** on a single 500 from the storage, which it now asks again, and once because parts started together wrote one settings file. Both are mended in the API's repository.
-- 0.4.0 and 0.5.0 are still in the API's storage, where old links to their pictures and records go on working. Whether they stay is Blake's to say.
+- **0.4.0 and 0.5.0 are out of the API too** (Blake: "remove them both"): 4,767 rows and 33,406 files. Links that name those versions answer 404 now. Their builds are kept on Blake's machine.
