@@ -126,6 +126,7 @@ uv run python tools/reread_sections.py ID ID:LETTER ...  # sections' rock, names
 uv run python tools/pictures_around.py       # each released section's drawing with more of its sheet around it, for the review page; the API serves them beside the release
 uv run python tools/beside_release.py        # the ground along each released line and each map's whole legend, for the same
 uv run python tools/printed_maps.py          # the printed map along each released line, turned level, for moving a line there
+uv run python tools/plate_pictures.py        # the whole printed sheets in pieces, and where their legends, drawings and lines are, for the same (~40 min for all, once a sheet)
 uv run python tools/dips.py score            # the strike and dip symbols read off plates against the dips authors published (STRIKE_DIP.md)
 uv run python tools/decisions.py [sections]  # each use of the decision model on cases of known answer (sources/decisions/)
 uv run python tools/caches.py export         # the public maps' OCR and vision readings, for others to check them the same way

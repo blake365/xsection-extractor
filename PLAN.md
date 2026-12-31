@@ -146,3 +146,11 @@ Blake, on SIM 3429 A in the review page: "how do i delete a contact if something
 - **The first way was wrong**: with the shapes left out before the vision model names the bodies, it saw other pictures and was asked again, and about ten sections in 130 had bodies renamed, right names among them. It is asked as before now and the shapes go afterward: no new question.
 - **So was the first rule for ink**: OF 00-376 B's terrace deposits are 0.023 off their swatch, and went. A color is ink only where it is further from every swatch than naming allows.
 - The review page has a button for the same thing by hand ("Part of the rock around it", with all that look the same), in its own repository and not deployed.
+
+### 2026-12-31 (evening): the printed sheets for the review page
+
+Blake: "doesn't look like the review interface has the legend or map viewers for new units or alignment." The printed legend had been agreed on 2026-12-30 and not built, and the printed map could only be seen while moving a line.
+
+- **`tools/plate_pictures.py`** makes pictures of the whole sheets, small and in pieces at 150 dpi, kept once a sheet and not once a release, and says where on them the legend is and each section's drawing and line. The legend is found by its units' names in the sheet's text or in the words OCR read when the map was checked: 43 of 50 random maps, and each of the boxes looked at was on the legend. No model is asked.
+- Made so far for nine maps to try. For all of the release's 1,088: about 3 GB and 40 minutes, not run yet.
+- The API and the review page have their parts in their own repositories; nothing is deployed.
