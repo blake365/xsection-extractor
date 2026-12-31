@@ -1,11 +1,11 @@
 # Open issues
 
-What is known to be wrong or unfinished, on 2026-12-31, when 0.6.0 was built. Start here to pick work; each item says how much there is, where to
+What is known to be wrong or unfinished, on 2026-12-31, when 0.6.1 was built. Start here to pick work; each item says how much there is, where to
 begin, and which document has the rest. The numbers were counted from the records on 2026-12-29. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
 **Where the collection stands** (2026-12-31, with Colorado and its fixes): 4,213 sections on 1,219 maps, 2,266 pass, 1,188 in review, 363 fail, 396 with no line. 49 sections on 28 maps may still be cut at the lowest tick read on their scale (item 14).
-Release 0.6.0 holds 3,352 of them (2,239 pass, 1,113 review).
+Release 0.6.1 holds 3,352 of them (2,240 pass, 1,112 review).
 
 ## Which to take first
 
@@ -118,13 +118,17 @@ Not agreed with Blake beyond the first line.
 15. **Five sections of 0.5.0 have a line that is none** (2026-12-30, seen on the pictures `tools/printed_maps.py` makes; all five at review). On 40301 C, D and H it runs from a letter on one of the sheet's small maps to that letter on the next one:
     `find_trace` has nothing that keeps a line inside one map of a sheet of several. 5018 A's lies along a gravity curve, laid by the ground, and 24951 D's goes from an index map to a drawing's end, both on the sheet of sections itself. They are on
     `sources/known_wrong.json` (Blake, 2026-12-30), and 0.6.0 holds them out. Left: have a line's two letters be on one map face, and none looked for on a sheet of sections with no map. 34 lines hardly on ink were looked at for this, not the rest.
-16. **What is left of strokes and label boxes counted as bodies** (2026-12-31; most are gone, `ink.py`): nine born-digital sections still have 30% or more of their polygons under 0.6 point wide, 106755 A, 100396 B, 93280 A, 67595 C and H and 110667 B among them: thin
+16. **What is left of strokes and label boxes counted as bodies** (2026-12-31; most are gone, `ink.py`): 13 born-digital sections still have 30% or more of their polygons under 0.6 point wide, 106755 A, 100396 B, 93280 A, 67595 C and H and 110667 B among them: thin
     beds drawn true, or strokes in a unit's own color; not looked at one by one. 19721's 14 sections, 34288 D and 97427 A were not read again, their kept placement being other than their record's. Seen on the way: the ticks for the foliation's dip on 100752 A
     ("Apparent dip of dominant foliation" in its key) and the drill cores on 108478 A come out as faults.
 17. **More folio strips have heights that may be misread** (2026-12-31): besides the three held out, 2320 S1 lies 444 m too high, 358 S1 421 m, 2388 S1 368 m and 2461 S7 567 m. All are reviews, and released. `QABiasMeters` says it.
 18. **Very many bodies is a sign of print read as rock** (Blake, 2026-12-31). 191 sections had more than 75 (the median is 22), 39 of them half specks (under 1/2,000 of the area) or a third unnamed, and 38 of those pass the geology's check, which goes by area. 15 were
     looked at. The logs of drill holes (96385 A to E, 87554 A, 74391 A and B) are mended since (`ink._logs`). Left: each dash of a coal bed as a body of its own (15087 A); a pattern's marks (81090 A); slivers too thin to see (106755 A, 100396 B).
     Right, and only finely drawn: 62285 B, 82819 B, 107166 A, 37331 A, 93280 A; right, with many small bodies unnamed: 26881 A (dikes), 9660 E, 86944 A, 110667 B. So the count is no ground for a grade: the review page points such sections out and lists them.
+
+19. **A section can count as changed when only its map's list of units did** (2026-12-31, with 0.6.1: ten of 163). `UNID` numbers and `HierarchyKey` are given across a map, so a unit that comes or goes in one section moves them in the others, and
+    the review page then says of a draft there that the section was read again. It matters only for a draft open while a release comes out. To mend: keep a number once given (`release.py`, `unidentified`), or have `unchanged.since` leave the two
+    out of what it calls a change, with a list of its own for the files to send.
 
 ## Never tried or looked at
 

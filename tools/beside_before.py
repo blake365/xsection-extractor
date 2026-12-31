@@ -5,7 +5,7 @@ every section and map that it still holds for, so that those tools make only the
 
 A section's wider picture and its printed map hold while its drawing, its line, its surface and its frame are the same, whatever was
 read in it. What of a map is on its plates holds while its GeoPackage does (SPEC.md §9.1). The files are clones: they take no
-room of their own. Run it first, then the tools; tools/beside_release.py is quick and makes all of its own."""
+room of their own. Run it first, then the tools (tools/plate_pictures.py with --missing); tools/beside_release.py is quick and makes all of its own."""
 import argparse
 import json
 import re

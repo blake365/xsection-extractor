@@ -31,9 +31,9 @@ Backseat Geologist, but can have many more applications.
 ## Get the data
 
 The data is attached to the newest
-[release](https://github.com/blake365/xsection-extractor/releases) as zips; the files of those before it had known
-errors and were withdrawn. v0.6.0 holds 3,352 sections from 1,088 USGS maps in 45 states. It comes as the data (268 MB) and the
-images (two files of 1.2 GB each), which unzip into one folder per source map:
+[release](https://github.com/blake365/xsection-extractor/releases) as a zip. v0.6.1 holds 3,352 sections from 1,088 USGS maps in 45 states:
+260 MB of data. The images (two files of 1.2 GB each) are attached to v0.6.0, since none has changed, and the README in the data's zip says how
+to put them together. The files of the releases before 0.6.0 had known errors and were withdrawn. There is one folder per source map:
 
 ```
 catalog.geojson               every section's line on the ground, with its QA status
@@ -114,7 +114,7 @@ Measured on six sets of maps the pipeline was not built on (Moab, Death
 Valley, New Jersey and New York, the Great Smoky Mountains, the Missouri
 Ozarks, Leadville), whose 220 printed sections were counted by eye:
 
-| | v0.2.0 | v0.4.0 | v0.5.0 | v0.6.0 | Share of printed |
+| | v0.2.0 | v0.4.0 | v0.5.0 | v0.6.1 | Share of printed |
 |---|---|---|---|---|---|
 | Printed on the maps | 220 | 220 | 220 | 220 | |
 | Drawing found and read | 188 | 205 | 203 | 203 | 92% |
@@ -136,8 +136,8 @@ that every name is right: on 40 sections worked out by eye, 90% of the area was 
 [`FAILED_SECTIONS.md`](FAILED_SECTIONS.md) and [`NO_LINES.md`](NO_LINES.md) why the rest is not here.
 We would rather publish these numbers than a demo that hides them.
 
-The current release holds 3,352 sections from 1,088 USGS maps (2,239 pass,
-1,113 review; v0.5.0 held 3,037, 1,975 of them passes). Another 34 from state
+The current release holds 3,352 sections from 1,088 USGS maps (2,240 pass,
+1,112 review; v0.5.0 held 3,037, 1,975 of them passes). Another 34 from state
 survey maps are extracted and held back (see below), and 27 are held out because
 they are known to be wrong, most of them for lying in the wrong place.
 

@@ -3,6 +3,7 @@ a line by the printed map. The API serves them (`/v1/maps/{id}/plates`), and the
 
     uv run python tools/plate_pictures.py                    every map of ~/bsg-cross/release
     uv run python tools/plate_pictures.py ngmdb-109163 ...   these
+    uv run python tools/plate_pictures.py --missing          the maps with nothing here yet, after tools/beside_before.py
     uv run python tools/plate_pictures.py --boxes            only what is where on them, no pictures
 
 A plate is ~/bsg-cross/beside/plates/<plate id>/: `whole.webp`, small, and `<column>-<row>.webp`, pieces of it PIECE pixels a side
@@ -233,6 +234,7 @@ def main() -> None:
     ap.add_argument("--beside", type=Path, default=HOME / "beside")
     ap.add_argument("--workers", type=int, default=5, help="maps at once, 1 to 3 GB each")
     ap.add_argument("--boxes", action="store_true", help="what is where on the plates, and no pictures")
+    ap.add_argument("--missing", action="store_true", help="only maps that have nothing beside this release yet")
     ap.add_argument("--redo", action="store_true")
     a = ap.parse_args()
     version = re.search(r"\d+\.\d+\.\d+", json.loads((a.release / "manifest.json").read_text())["SoftwareVersion"])[0]
@@ -241,6 +243,8 @@ def main() -> None:
         p = f["properties"]
         map_id = "-".join(p["SectionUID"].split(":")[:2])
         if not p["LicenseVerified"] or (a.maps and map_id not in a.maps):
+            continue
+        if a.missing and (a.beside / version / "plates" / f"{map_id}.json").exists():
             continue
         r = json.loads((a.release / p["Record"]).read_text())
         path = a.records / map_id.split("-")[1] / r["Provenance"]["SheetSHA256"][:16] / f"{r['Label'].split('–')[0]}.json"
