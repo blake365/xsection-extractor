@@ -315,7 +315,7 @@ only elsewhere whose age or the unit's isn't known.
 
 | ID | Source |
 |---|---|
-| DAS1 | this report (the release, with this spec's version) |
+| DAS1 | this report (the release that last changed the file, with this spec's version; §9.1) |
 | DAS2 | the source map (authors, year, title, publisher, series; NGMDB link) |
 | DAS3 | USGS 3D Elevation Program, as used for QA: the elevation files and the date of each, or the service, in `Notes` |
 | further | Macrostrat, Geolex, ICS, when links use them; the USGS topographic maps a section's map was placed by (§10.1.5); the BLM National PLSS CadNSDI, when a section's map was placed by it (§10.1.4) or by points taken from it |
@@ -682,7 +682,8 @@ mapped explicitly when linking (e.g. `Lower X` → Early X; `Algonkian`,
 `catalog.geojson`: a GeoJSON FeatureCollection with one LineString per
 section (map frame), properties: `SectionUID`, `Label`, `Title` (source
 title), `Year`, `MapScale`, `LengthMeters`, `QAStatus`, `QAGeologyStatus`, `License`,
-`LicenseVerified`, `Record` (relative path to the JSON record), `GeoPackage`.
+`LicenseVerified`, `Record` (relative path to the JSON record), `GeoPackage`,
+`LastChanged` (the release that last changed the section, §9.1).
 
 `manifest.json`: spec version, release date, software version, counts by QA
 status and by geology status, the list of licenses, the release's own license, how many sections
@@ -700,6 +701,21 @@ released. What people approved (§10.5) adds four: `KeptSections`, the
 `SectionUID` and released under another; `SkippedByReview`, those held out because
 their placement was found not right or their review and another contradict each
 other, each with why; and `ApprovedParts`, how many parts of each kind are in the release.
+`Since` says what is different from the release before (§9.1).
+
+### 9.1 What a release has in common with the one before
+
+A release is whole: every section and every map is in it. But a file that says what the release before said is
+**that file, to the byte**, so that whoever has the one before needs only what changed. What tells two builds apart
+and nothing else, the software's version and commit in `DAS1` (§5.5) and the times in a GeoPackage's own tables, is
+not looked at. A record or GeoPackage that nothing changed in therefore names, in `DAS1`, the release that last did.
+
+- `LastChanged` of a section in `catalog.geojson` is the release in which its record or its picture last became
+  other than it was: `0.6.0` in release 0.6.1 for a section that is as it was in 0.6.0. A section can be as it was on a
+  map whose GeoPackage isn't, where another section of the map changed.
+- `Since` in `manifest.json` has the release before (`Release`, `ReleaseDate`); the `SectionUID`s of sections that
+  changed, are new, or are gone (`ChangedSections`, `NewSections`, `GoneSections`); and the maps whose GeoPackage is
+  another (`ChangedSources`).
 
 ## 10. Provenance, extraction and QA
 
@@ -1230,6 +1246,7 @@ that renames something a number after it.
   2026-12-25, before any release had it: the table `layer_styles` (§5.6).
   Added 2026-12-31, with release 0.6.0: the table `SectionReviews`
   (§5.5), `KeptFromRelease`, `Review.Parts` (§6) and four lists in the manifest (§9).
+  Added with release 0.6.1: `LastChanged` in the catalog and `Since` in the manifest (§9.1).
 - `xsection/1.0-draft`: releases 0.1.0 to 0.3.0.
 
 ## 13. Alignment summary

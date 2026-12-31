@@ -29,7 +29,7 @@ from shapely.ops import unary_union
 
 from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
-from . import ages, approved, db, geology, landgrid, names, qgis, review, topomap
+from . import ages, approved, db, geology, landgrid, names, qgis, review, topomap, unchanged
 from .software import software_version
 from .publish import (FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image, along_drawing, drawing,
                       offset_m)
@@ -850,10 +850,14 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
     return catalog
 
 
-def _built(job: tuple) -> tuple[list, list[str]]:
-    """One map of a release, in a process of its own: (its sections for the catalog, what it said)."""
+def _built(job: tuple) -> tuple[list, list[str], tuple[set[str], bool] | None]:
+    """One map of a release, in a process of its own: its sections for the catalog, what it said, and what of it is as the
+    release before had it."""
+    *own, before = job
     said: list[str] = []
-    return build_map(db.connect(), *job, log=said.append), said
+    sections = build_map(db.connect(), *own, log=said.append)
+    folder = f"ngmdb-{own[0]}"
+    return sections, said, unchanged.keep_same(own[2] / folder, before / folder) if before else None
 
 
 def _settled(job: tuple) -> dict:
@@ -889,8 +893,8 @@ def has_units(rec: dict) -> bool:
 def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
             include_unidentified: bool = False, workers: int = 6, log=print, before: Path | None = None,
             ids: set[int] | None = None, approvals: Path = approved.APPROVED) -> dict:
-    """`before` is the folder of the release before, from which a section with an approved part is kept where it can't be
-    made from what is read now; `ids` builds those maps alone, to try something; `approvals` is what people approved."""
+    """`before` is the folder of the release before: files that say the same as its own are its own (unchanged.py), and a
+    section with an approved part is kept from it where it can't be made from what is read now; `ids` builds those maps alone, to try something; `approvals` is what people approved."""
     rows = [r for r in conn.execute("SELECT ngmdb_id, record_path FROM sections WHERE status IN ('qa_pass', 'qa_review')")
             if ids is None or r["ngmdb_id"] in ids]
     people = {nid: s for nid, s in approved.load(approvals).items() if ids is None or nid in ids}
@@ -981,13 +985,24 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
     version = software_version()
     linker = Linker()       # other people's services, asked one request at a time; what they said before is kept
     maps = {nid: conn.execute("SELECT * FROM maps WHERE ngmdb_id = ?", (nid,)).fetchone() for nid in sorted(by_map)}
-    jobs = [(nid, by_map[nid], out, unit_links(m, by_map[nid], linker), version) for nid, m in maps.items()]
+    jobs = [(nid, by_map[nid], out, unit_links(m, by_map[nid], linker), version, before) for nid, m in maps.items()]
     log(f"units of {len(jobs)} maps linked")
     catalog = []
+    as_before: dict[str, tuple[set[str], bool]] = {}
     with ProcessPoolExecutor(workers) as pool:
-        for (nid, *_), (sections, said) in zip(jobs, pool.map(_built, jobs)):
+        for (nid, *_), (sections, said, same) in zip(jobs, pool.map(_built, jobs)):
+            if same:
+                as_before[f"ngmdb-{nid}"] = same
             log("\n".join([f"ngmdb-{nid}: {len(sections)} section(s)", *said]))
             catalog += sections
+    number = unchanged.version_of(version)
+    if before:
+        since = unchanged.since(catalog, as_before, before, number, {f"ngmdb-{i}" for i in ids} if ids is not None else None)
+        log(f"since {since['Release']}: {len(since['ChangedSections'])} sections changed, {len(since['NewSections'])} new, {len(since['GoneSections'])} gone; "
+            f"{len(since['ChangedSources'])} of {len(maps)} maps have another GeoPackage")
+    else:
+        for f in catalog:
+            f["properties"]["LastChanged"] = number
     (out / "catalog.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": catalog},
                                                     ensure_ascii=False))
     props = [f["properties"] for f in catalog]
@@ -1006,6 +1021,7 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         "SkippedMisplacedSections": dict(sorted(wrong.items())),
         "SkippedLettersGivenTwice": sorted(twice),
         **from_people,
+        **({"Since": since} if before else {}),
         **({"OnlyTheseMaps": sorted(ids)} if ids is not None else {}),
         "DataLicense": f"{DATA_LICENCE}, with each section's Credit"
                        + ("" if not include_unverified else
