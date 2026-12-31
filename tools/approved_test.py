@@ -1,12 +1,13 @@
 """Hold a release built with approved parts against what the review page shows of them (src/bsgx/approved.py).
 
-    cd ../bsg-cross-review && npm run sample:approvals -- RELEASE OUT 170     made-up approvals of a release's sections
+    cd ../bsg-cross-review && npm run sample:approvals -- RELEASE OUT 170     made-up approvals of a release's sections (--units: and units corrected)
     uv run python tools/approved_test.py OUT --before RELEASE [--same]        a build with them, compared section by section
 
 Two readings of a section with its approved parts must be the same thing: the page's own (TypeScript, `withApproved`), kept by
 the sampler, and the one `bsgx release` makes. `--same` says that RELEASE was built from the records as they are now, so
 that every section must come out as the page shows it; without it the records have moved on, and what is compared is the
-approved parts alone. Differences are areas and lengths on paper, in points."""
+approved parts alone. Differences are areas and lengths on paper, in points. A unit struck for the whole map leaves its place
+open, which `open` then says; where rock was read under it, that shows, and `rock` says it."""
 
 import argparse
 import json

@@ -377,6 +377,18 @@ person looked at and another approved (§10.5). There where any section of the m
 | ReviewedRelease | the release the reviewer looked at, e.g. `0.5.0` |
 | ReviewID | the review's number on the review page |
 
+**UnitReviews** (extension table). One row per unit that a person corrected for the whole map and another
+approved (§10.5), if a section of this release draws it or drew it. There where the map has one.
+
+| Field | Value |
+|---|---|
+| UnitReviews_ID | `UR1`, … |
+| Correction | `named`, `another unit` or `not rock` |
+| MapUnit | the unit it is now; null where it was no rock |
+| SymbolRead, NameRead | its symbol and its name as the program read them; the name is null where it read none |
+| ReviewedBy, ApprovedBy, ApprovedDate, ReviewedRelease | as in `SectionReviews` |
+| CorrectionID | the correction's number on the review page |
+
 The 3-D layers (§3.3) are **MapUnitPolys3D** (PolygonZ) and
 **ContactsAndFaults3D** (LineStringZ), in EPSG:5498. Each has a
 `CrossSection` field and the section-frame feature's ID (`MapUnitPolys_ID`,
@@ -587,6 +599,9 @@ ID and letter:
 ]
 ```
 
+Where units of the map were corrected, `Review.Units` has the rows of `UnitReviews` that bear on this section, without
+their ID. Else it isn't there.
+
 A JSON Schema for this record will ship with the spec once the format
 settles (`spec/xsection.schema.json`).
 
@@ -701,6 +716,7 @@ released. What people approved (§10.5) adds four: `KeptSections`, the
 `SectionUID` and released under another; `SkippedByReview`, those held out because
 their placement was found not right or their review and another contradict each
 other, each with why; and `ApprovedParts`, how many parts of each kind are in the release.
+`CorrectedUnits` has the symbols corrected for whole maps, by map, where there are any.
 `Since` says what is different from the release before (§9.1).
 
 ### 9.1 What a release has in common with the one before
@@ -1219,6 +1235,19 @@ one of `Review.Parts`.
   section is kept as the release before had it. `KeptFromRelease` has that
   release's date, and its `SoftwareVersion` is the one it had there.
 
+**Units corrected for a whole map.** A unit is also corrected on the review page once for all sections of
+its map, and that too is approved. One correction to a unit holds, the newest. It goes by the symbol as the program
+reads it, in every release from then on, and is a row of `UnitReviews`.
+
+- **`named`:** the unit has the name a person gave it, and its symbol and age too where they say so. Its DMU row has `LegendReader`
+  `reviewer`. No polygon changes but for its `Label`.
+- **`another unit`:** the symbol was misread. Its polygons are the other unit's, `named by a reviewer`.
+- **`not rock`:** print was read as a unit. Its polygons are not in the section, and rock that was read under them shows there. Lines that ran
+  around them stay.
+- **The geology is graded again** with them (§10.3): a symbol that a person named is one the legend has.
+- **A section whose geology is approved gets the names, and nothing else,** as which polygon is which unit was settled there (Blake, 2026-12-31).
+  So does one kept from the release before.
+
 ## 11. Licenses and attribution
 
 - Each section carries the source's license (`License`), whether it has been
@@ -1247,6 +1276,7 @@ that renames something a number after it.
   Added 2026-12-31, with release 0.6.0: the table `SectionReviews`
   (§5.5), `KeptFromRelease`, `Review.Parts` (§6) and four lists in the manifest (§9).
   Added with release 0.6.1: `LastChanged` in the catalog and `Since` in the manifest (§9.1).
+  Added after it: the table `UnitReviews` (§5.5), `Review.Units` (§6) and `CorrectedUnits` in the manifest (§9).
 - `xsection/1.0-draft`: releases 0.1.0 to 0.3.0.
 
 ## 13. Alignment summary

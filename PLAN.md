@@ -133,3 +133,15 @@ Blake: "Go ahead. Those decisions are fine."
 - **The review page went up first**, since it works with either API, then the database's new column, the rows and 361 files (169 MB), and the API, about a minute after it. All 42,820 files the release points to are in the bucket, 42,459 of them sent for 0.6.0.
 - **Checked on the public address**: positions at 100 points, 200 columns, 168 sections in full, 109 maps' downloads, no problem. The review page opens eight sections of it in Chrome; the parts approved of 10733 B and 109163 A show as approved. 0.6.0 stays loaded, and has to: 0.6.1 stands on its files.
 - **Next**, as agreed: in Paper, a page to correct a map's units once for all its sections and a home page; then a short page on how to review.
+
+### 2026-12-31 (late night): a unit is named once for its whole map
+
+Blake: "Let's build the unit page now". Built on this machine; nothing of it is live or pushed.
+
+- **Why**: 542 sections on 290 maps of 0.6.1 draw a unit with a symbol and no name, 723 units. Such a name is missing on every section of its map, and was to be given in each section's review.
+- **On the review page** (`bsg-cross-review`, SPEC.md §11): a page for a map's units. A unit gets its name, or is said to be another unit whose symbol was misread, or no rock at all; submitted and approved unit by unit, and shown on every section at once. The home page has the list of maps with such units.
+- **Into a release** (`mapunits.py`; SPEC.md §5.5, §6, §10.5): what is approved comes in `approved/<ngmdb_id>.json` under `units`, and is laid on every section before its geology is graded. New: the table `UnitReviews` and `Review.Units`, only where a map has any. A section whose geology is approved gets the names and nothing else (Blake).
+- **What it would give**: with every one of the 723 named, 79 more sections would pass (2,240 to 2,319), and the geology of 21 that fail would pass.
+- **Tried** with made-up corrections on 96 maps, beside made-up approvals: names, rock and lines as the review page shows them, but for one section where rock that was read under a struck unit shows again, as SPEC.md now says. Eight maps without corrections come out to the byte as in 0.6.1.
+- **The API** (`bsg-cross-api`): `/v1/lines` says which units of a section have no name (`unnamed_units`, a new column). To go live it needs the column and its values for 0.6.1 (`scripts/unnamed.mjs`), then its deploy, then the review page's new table and deploy.
+

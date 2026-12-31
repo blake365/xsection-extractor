@@ -279,6 +279,10 @@ when done; move the release before out of `~/bsg-cross/release/` first. With `--
 release's says is that release's file, to the byte, and the manifest says what changed (`unchanged.py`, SPEC.md §9.1), so
 that only that is sent to the API and the images' downloads can stay with the release they last changed in.
 
+The same files hold units that people corrected once for a whole map, under `units`: named, said to be another unit, or
+no rock (`mapunits.py`, SPEC.md §10.5). `release` lays them on every section of the map before its geology is graded. A
+section whose geology is approved gets the names alone.
+
 `publish/index.html` is a static viewer over the published files (open it from
 disk). Product schema: `bsgx.section/1`, documented in `publish.py`.
 

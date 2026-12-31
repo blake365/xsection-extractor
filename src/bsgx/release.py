@@ -29,7 +29,7 @@ from shapely.ops import unary_union
 
 from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
-from . import ages, approved, db, geology, landgrid, names, qgis, review, topomap, unchanged
+from . import ages, approved, db, geology, landgrid, mapunits, names, qgis, review, topomap, unchanged
 from .software import software_version
 from .publish import (FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image, along_drawing, drawing,
                       offset_m)
@@ -386,6 +386,8 @@ def reading(conn, rec: dict) -> dict:
     if "model" not in rec:
         s = section_model(rec)
         s["lines"] = [(g, a | {"_no": [str(k)]}) for k, (g, a) in enumerate(s["lines"], start=1)]     # as they are numbered in it
+        if "_polygons_read" in rec:     # what an approved part was made on had these too
+            s["bodies_read"] = len(section_model(rec | {"polygons": rec["_polygons_read"]})["polys"])
         rec["model"] = s | drawing(_page(conn, rec), rec) | {"uid": _uid(rec), "units": rec.get("units") or {}}
     return rec["model"]
 
@@ -545,15 +547,16 @@ def _legible(text: str | None) -> str | None:
 
 
 def _units_of(recs: list[dict]) -> dict[str, dict]:
-    """The units of a map's sections (in their order) by symbol, each as the first that has it gives it, or as a person
-    approved it, the last to do so. Their places in the legend are as it is read now: a release's own count is another."""
+    """The units of a map's sections (in their order) by symbol, each as a person corrected it for the whole map, or approved it, the
+    last to do so, or as the first that has it gives it. Their places in the legend are as it is read now: a release's own count is another."""
     units: dict[str, dict] = {}
     places: dict[str, int | None] = {}
+    word = lambda u: (u.get("corrected", False), u.get("approved", ""))        # noqa: E731
     for rec in recs:
         for sym, u in (rec.get("units") or {}).items():
             if "section" in rec:            # read now, and not kept from the release before
                 places.setdefault(sym, u.get("legend_index"))
-            if sym in units and u.get("approved", "") <= units[sym].get("approved", ""):
+            if sym in units and word(u) <= word(units[sym]):
                 continue
             src = u.get("legend_source") or ""
             reader = src if src.startswith("vision:") or src == "reviewer" else u.get("legend_reader") or (_readers(rec)[1] if "section" in rec else None)
@@ -691,6 +694,11 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
         gp.attribute_table("SectionReviews", [("SectionReviews_ID", str), ("CrossSection", str)] + REVIEW_FIELDS,
                            "Parts of the sections that a person looked at and another approved (SPEC 10.5)")
     n_reviews = 0
+    corrected = {c["correction"]: mapunits.row_of(c, map_unit) for r in recs for c in r.get("_corrected") or []}
+    if corrected:
+        gp.attribute_table("UnitReviews", [("UnitReviews_ID", str)] + mapunits.FIELDS, "Units that a person corrected for the whole map and another approved (SPEC 10.5)")
+        for i, (_, row) in enumerate(sorted(corrected.items()), start=1):
+            gp.insert("UnitReviews", {"UnitReviews_ID": f"UR{i}"} | row)
     gp.attribute_table("DescriptionOfMapUnits", DMU_FIELDS, "Units used in the sections (GeMS DMU)")
     gp.attribute_table("MapUnitLinks", [("MapUnitLinks_ID", str), ("MapUnit", str), ("Scheme", str),
                                         ("Identifier", str), ("URI", str), ("Relation", str), ("Method", str),
@@ -823,7 +831,8 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
                                       "QAReliefMeters", "QAPlacementStatus", "QAPlacementNotes", "QAGeologyStatus", "QANamedShare",
                                       "QAGeologyNotes")} | {"Reference": "DAS3"},
             "Review": {k: xs[k] for k in ("ReviewStatus", "ReviewDate", "ReviewNote", "ReviewerHeightShiftMeters",
-                                          "ReviewerVerticalScale", "KeptFromRelease")} | {"Parts": s.get("parts") or []},
+                                          "ReviewerVerticalScale", "KeptFromRelease")} | {"Parts": s.get("parts") or []}
+            | ({"Units": [corrected[c["correction"]] for c in rec["_corrected"]]} if rec.get("_corrected") else {}),
             "License": licence, "LicenseVerified": verified, "Credit": credit,
         }
         (root / "sections" / f"{fid}.json").write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")))
@@ -900,6 +909,7 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
     people = {nid: s for nid, s in approved.load(approvals).items() if ids is None or nid in ids}
     good = {(nid, s["uid"].split(":")[2].partition(".")[0], p["part"]) for nid, sections in people.items()
             for s in sections for p in s["parts"] if p["label"] == "good"}
+    units_said = {nid: u for nid, u in mapunits.load(approvals).items() if ids is None or nid in ids}
     out_for: dict[tuple, str] = {}      # sections held out whatever is approved on them
     by_map: dict[int, list[dict]] = {}
     skipped = 0
@@ -921,6 +931,8 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
             continue
         # A reviewer's verdict, while it still describes the section (review.py).
         rec["_review"] = review.standing(decisions, rec)
+        if rec["ngmdb_id"] in units_said:
+            mapunits.on_record(rec, units_said[rec["ngmdb_id"]])
         # graded again with the reviewer's word on its geology as it stands now
         # (one given since the check counts); its placement is the check's
         geology.regrade(rec, rec["_review"]["geology"])
@@ -981,6 +993,13 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
             by_map[nid] = m["recs"]
         by_map = {nid: recs for nid, recs in by_map.items() if recs}
     from_people = approved.reported(settled, before, log)
+    for nid, said in units_said.items():
+        for r in by_map.get(nid, []):
+            if "model" in r:
+                mapunits.on_model(r, said)
+        used = {c["correction"] for r in by_map.get(nid, []) for c in r.get("_corrected") or []}
+        if left := [c["symbol"] for c in said if c["correction"] not in used]:
+            log(f"ngmdb:{nid}: corrected, and no section draws it now: {', '.join(left)}")
     out.mkdir(parents=True, exist_ok=True)
     version = software_version()
     linker = Linker()       # other people's services, asked one request at a time; what they said before is kept
@@ -1021,6 +1040,7 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         "SkippedMisplacedSections": dict(sorted(wrong.items())),
         "SkippedLettersGivenTwice": sorted(twice),
         **from_people,
+        **({"CorrectedUnits": {f"ngmdb-{nid}": sorted(c["symbol"] for c in said) for nid, said in units_said.items()}} if units_said else {}),
         **({"Since": since} if before else {}),
         **({"OnlyTheseMaps": sorted(ids)} if ids is not None else {}),
         "DataLicense": f"{DATA_LICENCE}, with each section's Credit"

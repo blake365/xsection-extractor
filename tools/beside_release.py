@@ -75,6 +75,7 @@ def legend(recs: list[dict], released: list[dict]) -> list[dict]:
 
 
 def main() -> None:
+    from bsgx import approved, mapunits
     from bsgx.config import HOME
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -89,6 +90,7 @@ def main() -> None:
     for f in json.loads((a.release / "catalog.geojson").read_text())["features"]:
         if f["properties"]["LicenseVerified"]:
             maps[f["properties"]["Record"].split("/")[0]].append(a.release / f["properties"]["Record"])
+    corrected = mapunits.load(approved.APPROVED)        # units that people corrected for whole maps
     lines = units = 0
     for source, paths in maps.items():
         recs, released = [], []
@@ -106,6 +108,8 @@ def main() -> None:
                 continue
             (out / "ground" / f"{path.stem}.json").write_text(json.dumps({"uid": r["SectionUID"]} | g) + "\n")
             lines += 1
+        for r in recs:
+            r["legend"] = mapunits.on_legend(r.get("legend") or [], corrected.get(int(source.split("-", 1)[1]), []))
         rows = legend(recs, released)
         units += len(rows)
         (out / "legend" / f"{source}.json").write_text(json.dumps({"map_id": source, "units": rows}, ensure_ascii=False) + "\n")

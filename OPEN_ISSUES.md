@@ -100,7 +100,7 @@ Not agreed with Blake beyond the first line.
    plates still over-counted (30333 A, SIM 3542) and kinds read from a fault's printed name.
 10. **Folio strips' numbers change** when another strip is found on a sheet (`check.py`, where strips are labeled `S1`, `S2`, …; SPEC.md §4), so some 25 of 0.3.0's identifiers are another strip's now. Settle a number that
     stays, by the strip's place, before the next release that finds strips. A change to the format: SPEC.md first.
-11. **Smaller**: three units with an age their symbol rules out (30333, 99278); 302 units with a symbol and no name, and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
+11. **Smaller**: three units with an age their symbol rules out (30333, 99278); units with a symbol and no name, 723 on 290 maps in 0.6.1, which people name on the review page since 2026-12-31 (`mapunits.py`; if all were named, 79 more of the 542 sections that draw them would pass), and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
     empty (`DATA_QUALITY.md`, 2, 5 and 6; SPEC.md §15 has the format's own questions).
 12. **What each state's run saw and did not fix**: 217 notes, under "Seen and not fixed" in `states/*.md`. Some have been mended since.
 13. **Four regressions the rechecks turned up** (2026-12-29 and 12-30; the maps' records were put back, so the next full

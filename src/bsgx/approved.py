@@ -53,13 +53,14 @@ class NotReleasable(Exception):
 
 
 def load(folder: Path = APPROVED) -> dict[int, list[dict]]:
-    """The approved sections by map."""
+    """The approved sections by map. (The units corrected for whole maps are in the same files: mapunits.py.)"""
     out = {}
     for path in sorted(folder.glob("*.json"), key=lambda p: int(p.stem)):
         said = json.loads(path.read_text())
         if said["ngmdb_id"] != int(path.stem):
             raise NotReleasable(f"{path.name} is of map {said['ngmdb_id']}")
-        out[said["ngmdb_id"]] = said["sections"]
+        if said["sections"]:
+            out[said["ngmdb_id"]] = said["sections"]
     return out
 
 
@@ -367,10 +368,10 @@ def _tolerance(facts: dict) -> float:
 
 def _same_reading(was: dict, reading: dict) -> bool:
     """Whether a reading is the very one a part was approved on: as many bodies and lines, and the lines as long. They then
-    have the same numbers."""
+    have the same numbers. (`bodies_read` counts those too that a person said are no rock on the whole map: mapunits.py.)"""
     r, (mx, mz) = was["rock"], _paper(reading)
     long = sum(_on_paper(g, mx, mz).length for g, _ in reading["lines"])
-    return (r["bodies"], r["lines"]) == (len(reading["polys"]), len(reading["lines"])) and abs(long - r["points"]) <= 0.005 * long + 1
+    return (r["bodies"], r["lines"]) == (reading.get("bodies_read", len(reading["polys"])), len(reading["lines"])) and abs(long - r["points"]) <= 0.005 * long + 1
 
 
 def _not_theirs(lines: list, others: list) -> list:
