@@ -152,8 +152,7 @@ Blake, on SIM 3429 A in the review page: "how do i delete a contact if something
 Blake: "doesn't look like the review interface has the legend or map viewers for new units or alignment." The printed legend had been agreed on 2026-12-30 and not built, and the printed map could only be seen while moving a line.
 
 - **`tools/plate_pictures.py`** makes pictures of the whole sheets, small and in pieces at 150 dpi, kept once a sheet and not once a release, and says where on them the legend is and each section's drawing and line. The legend is found by its units' names in the sheet's text or in the words OCR read when the map was checked: 43 of 50 random maps, and each of the boxes looked at was on the legend. No model is asked.
-- Made so far for nine maps to try. For all of the release's 1,088: about 3 GB and 40 minutes, not run yet.
-- The API and the review page have their parts in their own repositories; nothing is deployed.
+- The API and the review page have their parts in their own repositories.
 
 ### 2026-12-31 (evening): the button and the flag are live
 
@@ -162,3 +161,12 @@ Blake: "yes" to putting both on the live page, and "add this to the queue" on th
 - **The API** says how many bodies each section has in `/v1/lines` (bsg-cross-api dc87a8e), and **the review page** has the button "Part of the rock around it" and points out and lists the 204 sections of more than 75 bodies (bsg-cross-review 9b48f41). Tried on the live page: 120 bodies on SIM 3429 B are 73 with one press, and the draft is kept over a reload.
 - The printed-sheet viewer, committed after those two, is not up: its pictures aren't made and Blake hasn't said yet.
 - **In the queue**: the drill logs read as rock (OPEN_ISSUES.md 18), then a release with them and the cleaned sections.
+
+### 2026-12-31 (evening): drill logs, and all the printed sheets
+
+Blake: "add this to the queue" on the drill logs, and "Ok let's do both" on the comparison and the sheets. Asked first whether the page could load the sheets from USGS: its server lets no other site show or fetch them (`X-Frame-Options: SAMEORIGIN`, no CORS header), and a sheet is 5 MB at the median and 124 for SIM 3429; the link to the file stays.
+
+- **Drill logs drawn over a section are no rock** (`ink._logs`): boxes of one width, stacked upright, mostly in colors the legend lacks. A section's logs are all equally wide, which beds cut by upright faults are not. Of 380 born-digital sections it takes them on eight, on three maps about Seattle, and the boxes behind labels on two in the Mojave (OF 99-34); SIM 3181 A has 34 bodies for 266, and the beds run on under the logs. 13 sections read again, 1,635 bodies are 421, no grade changed, no body renamed.
+- **"Compare with the printed map" is live** on the review page, also where the placement is approved.
+- **The printed sheets are made**: 1,088 maps, 1,588 sheets, 11,671 pictures, 3.4 GB in 33 minutes, none failed. The legend is found on 1,008 maps.
+- Twelve sections' lines run off their sheet, by up to 12 inches. All were lengthened on purpose, their drawings going on past the map's edge, and fit the ground at 0.97 to 1.0.

@@ -1981,3 +1981,4 @@
 - **`ProcessPoolExecutor` with `max_tasks_per_child` can hang when it replaces its workers.** `multiprocessing.Pool(maxtasksperchild=...)` with a timeout on each result did not.
 - **A cleaner question to a model is another question.** Leaving 40 stray shapes out of the picture had it name ten sections' real bodies otherwise, some of them wrong. Where kept answers are good, ask as before and clean what comes back.
 - **A label can stand in a box of its neighbor's color.** One such box gave a whole map's color the wrong unit's name. Votes by color are to be taken after what is no rock is left out.
+- **What is drawn over the rock is drawn alike.** Drill logs and label boxes differ from beds not by color or shape but in being all of one width on a sheet. One stack looks like faulted beds; twenty of 7.2 points don't.

@@ -122,10 +122,9 @@ Not agreed with Blake beyond the first line.
     beds drawn true, or strokes in a unit's own color; not looked at one by one. 19721's 14 sections, 34288 D and 97427 A were not read again, their kept placement being other than their record's. Seen on the way: the ticks for the foliation's dip on 100752 A
     ("Apparent dip of dominant foliation" in its key) and the drill cores on 108478 A come out as faults.
 17. **More folio strips have heights that may be misread** (2026-12-31): besides the three held out, 2320 S1 lies 444 m too high, 358 S1 421 m, 2388 S1 368 m and 2461 S7 567 m. All are reviews, and released. `QABiasMeters` says it.
-18. **Very many bodies is a sign of print read as rock** (Blake, 2026-12-31). 191 sections have more than 75 (the median is 22); 39 of them are half specks (under 1/2,000 of the area) or a third unnamed, and 38 of those pass the geology's check, which goes by area. 15 were
-    looked at. Not rock: the logs of drill holes, drawn in lithology colors down the section (96385 A to E, 222 of A's 266 bodies; 87554 A); each dash of a coal bed as a body of its own (15087 A); a pattern's marks (81090 A); slivers too thin to see (106755 A, 100396 B).
-    Right, and only finely drawn: 62285 B, 82819 B, 107166 A, 37331 A, 93280 A; right, with many small bodies unnamed: 26881 A (dikes), 9660 E, 86944 A, 110667 B. So the count is no ground for a grade: the review page points such sections out and lists them (live since 2026-12-31).
-    **Next in the queue** (Blake, 2026-12-31), before the next release: the drill logs, narrow straight-sided stacks in colors the legend lacks.
+18. **Very many bodies is a sign of print read as rock** (Blake, 2026-12-31). 191 sections had more than 75 (the median is 22), 39 of them half specks (under 1/2,000 of the area) or a third unnamed, and 38 of those pass the geology's check, which goes by area. 15 were
+    looked at. The logs of drill holes (96385 A to E, 87554 A, 74391 A and B) are mended since (`ink._logs`). Left: each dash of a coal bed as a body of its own (15087 A); a pattern's marks (81090 A); slivers too thin to see (106755 A, 100396 B).
+    Right, and only finely drawn: 62285 B, 82819 B, 107166 A, 37331 A, 93280 A; right, with many small bodies unnamed: 26881 A (dikes), 9660 E, 86944 A, 110667 B. So the count is no ground for a grade: the review page points such sections out and lists them.
 
 ## Never tried or looked at
 
