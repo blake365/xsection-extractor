@@ -28,6 +28,12 @@ BOX_SHARE = 0.05    # a label's box is no more than this of the body it stands i
 BOX_CORNERS = 8     # ... and has straight sides: a block in a breccia has the breccia's color and a drawn, round outline
 LETTERED = 0.2      # ... or is this much covered by what is printed in it: boxes of 37% and up, bodies with their label in them 8% and less
 MARK_PT2 = 8.0      # a round one no larger than this is a pattern's pebble
+UPRIGHT = 0.93      # a box fills this much of the upright rectangle about it
+LOG_WIDE_PT = 40.0  # a drill log is no wider than this on paper
+LOG_SIDE_PT = 0.6   # the boxes of one stand so exactly over one another
+LOG_GAP_PT = 1.5    # ... and so close
+LOG_SAME_PT = 0.15  # a section's logs are as wide as each other within this
+LOGS = 8            # places with boxes so alike that they are logs though none shows two colors
 
 
 def thickness(g) -> float:
@@ -60,10 +66,43 @@ def _polygons(geom) -> list:
     return [g for g in getattr(geom, "geoms", [geom]) if g.geom_type == "Polygon" and not g.is_empty]
 
 
+def _logs(parts: list, legend_colours: list) -> set[int]:
+    """The drill logs drawn over a section: boxes of one width stacked
+    upright, each for what a hole went through, in colors of their own. All of a
+    section's logs are drawn equally wide, which beds cut by upright faults are
+    not (I-2766 B, SIM 2900 A), and those have the legend's colors. The boxes behind
+    a section's labels can be as alike (OF 99-34), and go too: they are no rock either."""
+    boxes = {}
+    for n, (_, g, _) in enumerate(parts):
+        x0, y0, x1, y1 = g.bounds
+        if 0.5 < x1 - x0 < LOG_WIDE_PT and y1 - y0 > 0.2 and g.area > UPRIGHT * (x1 - x0) * (y1 - y0):
+            boxes[n] = (x0, y0, x1, y1)
+    foreign = {n for n in boxes if not any(sum(abs(x - y) for x, y in zip(parts[n][2], c)) < LEGEND for c in legend_colours)}
+    stacks: list[list[int]] = []
+    for n in sorted(boxes, key=lambda n: (boxes[n][1], boxes[n][0])):       # from the top down
+        b = boxes[n]
+        on = next((s for s in stacks if abs(boxes[s[0]][0] - b[0]) < LOG_SIDE_PT and abs(boxes[s[0]][2] - b[2]) < LOG_SIDE_PT and
+                   b[1] - max(boxes[m][3] for m in s) < LOG_GAP_PT), None)
+        stacks.append([n]) if on is None else on.append(n)
+    width = {n: b[2] - b[0] for n, b in boxes.items()}
+    gone: set[int] = set()
+    for n in foreign:       # each width the section has boxes of
+        if n in gone:
+            continue
+        same = [m for m in boxes if abs(width[m] - width[n]) < LOG_SAME_PT]
+        of = [s for s in stacks if s[0] in same]
+        tall = [s for s in of if len({parts[m][2] for m in s}) > 1 and max(boxes[m][3] for m in s) - boxes[s[0]][1] > 1.2 * width[n]]
+        if sum(m in foreign for m in same) < ON * len(same) or (len(tall) < 2 and len(of) < LOGS):
+            continue
+        gone |= {m for s in of for m in s if any(k in foreign for k in s)}
+    return gone
+
+
 def cleaned(fills: list, legend_colours: list, page=None, frame=None) -> tuple[list, dict, list[int]]:
     """`fills` (shape in page points, color) without what is no body of rock, how many shapes went as what, and which of
     the fills given each one left is:
 
+    - `logs`: the drill logs drawn over it (`_logs`);
     - `ink`: a color near none of the legend's, with nothing on the section
       wider than a pen line, that is dark or lies mostly on rock. A thin bed in a color of its own lies between others, and stays;
     - `boxes`: a straight-sided shape, or one as small as a pattern's mark, on a body at least twenty times its size and
@@ -104,9 +143,10 @@ def cleaned(fills: list, legend_colours: list, page=None, frame=None) -> tuple[l
             printed = _letters(page, frame)
         return sum(area for pt, area in printed if g.contains(pt)) >= LETTERED * g.area
 
-    gone: dict[int, str] = {}
+    gone: dict[int, str] = {n: "logs" for n in _logs(parts, legend_colours)}
     for i, ns in members.items():
-        if any(sum(abs(x - y) for x, y in zip(colours[i], c)) < LEGEND for c in legend_colours) or max(thick[n] for n in ns) > PEN_PT:
+        ns = [n for n in ns if n not in gone]
+        if not ns or any(sum(abs(x - y) for x, y in zip(colours[i], c)) < LEGEND for c in legend_colours) or max(thick[n] for n in ns) > PEN_PT:
             continue
         if max(colours[i]) < DARK or sum(on(n, False) for n in ns) >= ON * len(ns):
             gone.update((n, "ink") for n in ns)
