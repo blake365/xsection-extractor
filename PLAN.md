@@ -228,3 +228,5 @@ Blake: "Colorado can wait until this is sorted out."
 - **The new review page** (its own repository) can now draw, move and delete faults and contacts, and outline rock where none was found.
 - **And move a section's line, put its heights right and draw its land surface again** (Blake: "Go ahead with the last editing tool"). For the line it needs to see the printed map, so `tools/printed_maps.py` cuts the plate along each released line,
   level and with its corners on the ground. The page measures the fit as `check.compare` does and reads the ground from the same USGS files: on 3,012 sections half its shape matches are within 0.0006 of the pipeline's. `release` can't read any of these edits yet.
+- **And take a review from a draft to an approved, locked part**: accounts by emailed link, submitting, an approver's answers part by part, unlocking. It runs on Blake's machine only: nothing is deployed and no email has been sent. `release` can't read approvals yet; an approved part is kept
+  whole, as that repository's `SPEC.md` §6 says, for when it can.
