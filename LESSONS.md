@@ -1972,3 +1972,11 @@
 - **A tint is told from paper some way into its blurred edge.** Bases found by color were 3 to 5 points too low. Take the row where the color is nearer the one below than the one above.
 - **To read sections again, start from where they lie.** `--saved` places a map again as soon as any code that placed it has changed. Holding the kept placement against the record instead took 35 seconds for four maps in place of four minutes, with the same records (`tools/reread_sections.py`).
 
+## What a filter throws away (2026-12-31)
+
+- **Look at what is dropped before asking for more.** Sections printed sideways were taken for ones the model wasn't shown right. It had boxed every one, and a line of code dropped them for being taller than wide. The kept replies of all 1,368 maps said so in two minutes and no calls.
+- **A sheet's text doesn't say which way up its sections are.** The title and the legend can read one way and the section the other. Try both; heights that rise down the page are refused by themselves.
+- **A gap in a scale is mostly a tick not read.** 66 of 69 scales whose lowest tick stood far off were right. What tells the others is what lies in the gap: bare paper right across, or another section's top tick at that height.
+- **A plan with no coordinates in the corners can still have some.** Section corners stand inside the map as a small cross with four numbers (Bulletin 955-D), and a location map in a corner of the plate can hold the lines (PP 1753). Look at the plate at full size before saying nothing places it.
+- **`ProcessPoolExecutor` with `max_tasks_per_child` can hang when it replaces its workers.** `multiprocessing.Pool(maxtasksperchild=...)` with a timeout on each result did not.
+

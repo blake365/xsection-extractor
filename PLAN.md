@@ -237,3 +237,18 @@ Blake: "Colorado can wait until this is sorted out."
 - **One check stopped**: OM-94, on a scale bar two of whose numbers were read at one place, which divided by nothing (`scalebar.scale_bars`). Mended, and the map run again. It changes no other record: the pair passed over is one that stopped the check before.
 - **All 192 passes' plots were looked at, and 37 of the less sure lines on their plates**: all on the printed lines. One has rock that isn't its own (`OPEN_ISSUES.md`, 16), and so have two from earlier runs.
 - Left with a listed plate: Alaska (105), Puerto Rico and the Virgin Islands (43), Hawaii (1).
+
+### 2026-12-31 (later): Colorado's fixes, and sections printed up the side of the sheet
+
+- **Sections printed sideways are read** (`OPEN_ISSUES.md`, 7; missed since the first states). The vision model had boxed them on the plates as printed all along, and `vtrace.section_frames` dropped every box taller than wide: 183 that no section covered, on 88 maps, in replies already
+  kept. A plate with such boxes now has its turned copies shown to the model too, the one whose text there reads first (`check._way_up`), and the other where drawings are still missing: on OF-2001-226 and OF-49-38 the rest of the sheet reads the other way.
+- **91 new sections on 36 maps**: 27 pass, 26 are reviews, 16 fail, 22 have no line. The 142 drawings boxed on the 73 maps left after the first test were looked at: 33 maps have true ones, and the others are mine workings and pieces of upright sections. Bulletin 1994 has six in place of one, PP 54 five, WSP 639 five, HA-279 four. I-1524 A and Bulletin 1994 A went from fail to pass.
+- **The letters at a drawing's ends are asked for on a turned copy only of drawings boxed there.** Asked of all, I-1524 D's D″ was read as a second D′, the drawing cut at it, and a pass lost.
+- **A drawing's scale no longer takes in the one below it** (`check._without_stray_tick`): SIM-3156 A, I-2626 A, OF-70-333 A and WSP 1550 D read the lower drawing's top tick, or a number under it, as their own lowest. Such a tick stands 2.5 steps or more under the next, as many true ones do whose neighbors weren't read, so it takes either
+  a section found with that very tick at its top, or 0.25 in of bare paper across the drawing and its side lines: 0.47 in or more on three, 0.09 or less on 66 others. All four are off `known_wrong.json`; OF-70-333 A passes.
+- **PP 1753's six sections of the Ouray district have their lines on a small location map** with its corners' coordinates, on the sections' own plate. Taken off the plate's strokes into `sources/line_ends.json`: five are placed, three of them passes. The sixth is read as a second E.
+- **Set aside**: ten sections (nine on mine plans, one generalized figure) and four maps: PP 868, MF-1989 and PP 1505-A, whose drawings are diagrams by their own titles, and SIM-2835, logs of drill holes joined by their coal beds. **What I had said of Bulletin 955-D was wrong**: its plans do print section corners (`states/CO.md`).
+- **Checked in a copy**: 60 maps in all, 82 min for the 33 (Blake: "go ahead") and under 30 for each of the rest, and the plot of every new pass looked at. No section lost its grade. 11 ordinary maps run with them kept theirs, and their records stay as they were. 48 maps merged (`~/bsg-cross/notes/sideways-2026-12-31/`, with a backup).
+  Passes: 2,232 to 2,266.
+- **One new review is on a wrong line** and held out: I-2174 A. Its printed line is on file, but one read by eye is tried only for a section that fails or has none.
+

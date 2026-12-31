@@ -657,5 +657,12 @@
  {"ngmdb_id": 111289, "label": "W", "sheet": "71de0fdea3cb9ca1", "series": "Scientific Investigations Map SIM-3469", "plate": "sim3469_sheet1.pdf", "ends_pt": [[251, 2277], [442, 2411]], "bends": null, "read": "eye"},
  {"ngmdb_id": 111289, "label": "X", "sheet": "71de0fdea3cb9ca1", "series": "Scientific Investigations Map SIM-3469", "plate": "sim3469_sheet1.pdf", "ends_pt": [[219, 2324], [410, 2458]], "bends": null, "read": "eye"},
  {"ngmdb_id": 111289, "label": "Y", "sheet": "71de0fdea3cb9ca1", "series": "Scientific Investigations Map SIM-3469", "plate": "sim3469_sheet1.pdf", "ends_pt": [[182, 2376], [374, 2509]], "bends": null, "read": "eye"},
- {"ngmdb_id": 111289, "label": "Z", "sheet": "71de0fdea3cb9ca1", "series": "Scientific Investigations Map SIM-3469", "plate": "sim3469_sheet1.pdf", "ends_pt": [[147, 2426], [338, 2560]], "bends": null, "read": "eye"}
+ {"ngmdb_id": 111289, "label": "Z", "sheet": "71de0fdea3cb9ca1", "series": "Scientific Investigations Map SIM-3469", "plate": "sim3469_sheet1.pdf", "ends_pt": [[147, 2426], [338, 2560]], "bends": null, "read": "eye"},
+ {"ngmdb_id": 87493, "label": "A", "sheet": "7feb0ec9e420348d", "series": "Professional Paper 1753", "plate": "Plate1.pdf", "ends_pt": [[2025.1, 919.3], [2106.3, 824.9]], "bends": false, "read": "eye"},
+ {"ngmdb_id": 87493, "label": "B", "sheet": "7feb0ec9e420348d", "series": "Professional Paper 1753", "plate": "Plate1.pdf", "ends_pt": [[2000.4, 909.1], [2101.6, 904.5]], "bends": true, "read": "eye", "course_pt": [[2000.4, 909.1], [2054.3, 917.4], [2101.6, 904.5]]},
+ {"ngmdb_id": 87493, "label": "C", "sheet": "7feb0ec9e420348d", "series": "Professional Paper 1753", "plate": "Plate1.pdf", "ends_pt": [[2016.5, 880.2], [2109.3, 760.0]], "bends": false, "read": "eye"},
+ {"ngmdb_id": 87493, "label": "D", "sheet": "7feb0ec9e420348d", "series": "Professional Paper 1753", "plate": "Plate1.pdf", "ends_pt": [[2026.6, 851.9], [2081.8, 919.3]], "bends": false, "read": "eye"},
+ {"ngmdb_id": 87493, "label": "E", "sheet": "7feb0ec9e420348d", "series": "Professional Paper 1753", "plate": "Plate1.pdf", "ends_pt": [[2015.1, 800.6], [2131.0, 778.1]], "bends": true, "read": "eye", "course_pt": [[2015.1, 800.6], [2092.0, 793.1], [2131.0, 778.1]]},
+ {"ngmdb_id": 87493, "label": "F", "sheet": "7feb0ec9e420348d", "series": "Professional Paper 1753", "plate": "Plate1.pdf", "ends_pt": [[2010.6, 727.2], [2105.2, 904.0]], "bends": false, "read": "eye"},
+ {"ngmdb_id": 10167, "label": "A", "sheet": "34b5a391bb76ea75", "series": "Miscellaneous Investigations Series Map I-2174", "plate": "34b5a391bb76ea75.pdf", "ends_pt": [[718.1, 138.6], [707.7, 1707.0]], "bends": false, "read": "eye"}
 ]

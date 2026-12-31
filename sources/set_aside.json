@@ -156,5 +156,9 @@
  {"ngmdb_id": 112084, "series": "Scientific Investigations Map SIM-2869", "why": "not_a_section", "note": "A schematic section, its top ruled level at sea level.", "looked_at": "2026-12-24"},
  {"ngmdb_id": 113400, "series": "Scientific Investigations Report SIR-2022-5069", "why": "none_drawn", "note": "A map with the section lines; the sections are on no file listed.", "looked_at": "2026-12-24"},
  {"ngmdb_id": 117830, "series": "Scientific Investigations Report SIR-2024-5089", "why": "none_drawn", "note": "One map of recharge areas; no section on the plate.", "looked_at": "2026-12-28"},
- {"ngmdb_id": 118303, "series": "Scientific Investigations Map SIM-3508", "why": "none_drawn", "note": "A map.", "looked_at": "2026-12-24"}
+ {"ngmdb_id": 118303, "series": "Scientific Investigations Map SIM-3508", "why": "none_drawn", "note": "A map.", "looked_at": "2026-12-24"},
+ {"ngmdb_id": 4911, "series": "Professional Paper 1505-A", "why": "not_a_section", "note": "A small diagram of the rocks before the Cretaceous.", "looked_at": "2026-12-31"},
+ {"ngmdb_id": 5098, "series": "Professional Paper 868", "why": "not_a_section", "note": "Two small colored drawings under the map, one a \"diagrammatic composite\" and one sketched.", "looked_at": "2026-12-31"},
+ {"ngmdb_id": 5575, "series": "Miscellaneous Field Studies Map MF-1989", "why": "not_a_section", "note": "The drawing under the map is a \"restored stratigraphic diagram\".", "looked_at": "2026-12-31"},
+ {"ngmdb_id": 68345, "series": "Scientific Investigations Map SIM-2835", "why": "not_a_section", "note": "Logs of drill holes joined by the coal beds they share, with no scale along them.", "looked_at": "2026-12-31"}
 ]

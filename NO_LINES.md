@@ -68,15 +68,15 @@ floor); Bulletin 1994 gave a record of something else and its four sections were
 
 **33 maps of the states before them have sections that were missed as well** (every plate of the 79 that gave no record looked at, 2026-12-24; how many
 sections has not been counted): I-332, I-1819, I-2601; Folios 62, 83; PP 62, 78, 80, 376, 633, 655-D, 971, 1691; MF-2161; OF-75-152, OF-80-1174, OF-81-247, OF-88-646, OF-97-527,
-OF-97-783, OF-98-530, OF-2001-226; C-38; Bulletins 356, 732, 786-B, 798, 879, 988-G, 1021-E, 1021-L, 1142-E; WSP 1377. Most are the same kinds as below. Four are not
-settled: PP 177 and PP 508, whole reports in one file, and SIM-2835 and SIM-3053, whose sections may be stratigraphic diagrams.
+OF-97-783, OF-98-530, OF-2001-226; C-38; Bulletins 356, 732, 786-B, 798, 879, 988-G, 1021-E, 1021-L, 1142-E; WSP 1377. Most are the same kinds as below. Three are not
+settled: PP 177 and PP 508, whole reports in one file, and SIM-3053, whose sections may be stratigraphic diagrams (SIM-2835's are; set aside 2026-12-31).
 
 The other maps with no record have nothing to find, and with 26 whose records are all of that kind are set aside: `sources/set_aside.json` lists the 76, each with why.
 A recheck of every map leaves them out.
 
 | How they are printed | Sections | Maps | Why they are missed |
 |---|---|---|---|
-| Sideways, beside the map | 23 | OF-97-33, OF 96-547, OF 96-700, OF-82-493, OF-78-392, Bulletin 1994, Bulletin 704 plate 2 | Each plate is read turned both ways, but by OCR alone; the vision model is asked where the drawings are only on the plate as printed (`check._placements`). These are lettered by hand or on dark scans, and OCR finds no scale. I-1524's four, in type, were found. |
+| Sideways, beside the map | 23 | OF-97-33, OF 96-547, OF 96-700, OF-82-493, OF-78-392, Bulletin 1994, Bulletin 704 plate 2 | **Found since 2026-12-31** but for Bulletin 704's, with 69 more on 30 other maps. Each plate was read turned both ways, but by OCR alone, which finds no scale on lettering by hand or a dark scan. The vision model had boxed them on the plate as printed, and `vtrace.section_frames` dropped every box taller than wide. Now such a plate's turned copies are shown to it too. |
 | Folio strips laid over the map | 13 | Folios 92, 93, 94, 110, 162 | **Found since 2026-12-25**, with 51 more; below |
 | Colored, a quarter to a third of an inch high, under the map | 11 | Bulletins 839, 891 | Not boxed, even at twice the size. Not looked into. |
 | Lettered A-B under the map | 1 | Bulletin 704 plate 1 | Read as a pair, but no section made of it. Not looked into. |

@@ -217,7 +217,7 @@ FRAMES_TILE_PX = 1400
 FRAMES_OVERLAP_PX = 300
 
 
-def section_frames(page: pymupdf.Page, dpi: int = FRAMES_DPI) -> list[dict]:
+def section_frames(page: pymupdf.Page, dpi: int = FRAMES_DPI, sideways: bool = False) -> list[dict]:
     """The cross sections drawn on a plate, boxed by a vision model:
     {"letter": str | None, "rect": [x0, y0, x1, y1]} in page points.
 
@@ -230,9 +230,20 @@ def section_frames(page: pymupdf.Page, dpi: int = FRAMES_DPI) -> list[dict]:
 
     `dpi` above 45 is a closer look, for a map on which nothing was found: a
     section an inch high on a sheet 44 in wide is 45 px of a tile, and the
-    model passed over SIM 3073's (`FRAMES_CLOSER_DPI`)."""
+    model passed over SIM 3073's (`FRAMES_CLOSER_DPI`).
+
+    `sideways`: the drawings that run up the page and not across it. The
+    model boxes those too, asked the same question: 183 that no section
+    covered lay in the replies for 88 maps, dropped here as taller than wide
+    (2026-12-31). They are read on the plate's turned copy (`check._readings`)."""
     if not vision.available():
         return []
+
+    def along(r: pymupdf.Rect) -> pymupdf.Rect:
+        """A rectangle with the way the drawings run as its x."""
+        return pymupdf.Rect(r.y0, r.x0, r.y1, r.x1) if sideways else r
+
+    far = page.rect.height if sideways else page.rect.width
     k = dpi / 72.0
     W, H = page.rect.width * k, page.rect.height * k
     T, step = FRAMES_TILE_PX, FRAMES_TILE_PX - FRAMES_OVERLAP_PX
@@ -254,9 +265,10 @@ def section_frames(page: pymupdf.Page, dpi: int = FRAMES_DPI) -> list[dict]:
                 continue
             letter = str(g.get("letter") or "").strip().upper()[:1]
             if r.width > 4 and r.height > 4:
+                r, tile = along(r), along(clip)
                 # an end the tile didn't cut is a reading of the section's end
-                ends = ([r.x0] if r.x0 > clip.x0 + 0.3 * IN or clip.x0 <= 0 else [],
-                        [r.x1] if r.x1 < clip.x1 - 0.3 * IN or clip.x1 >= page.rect.width - 1 else [])
+                ends = ([r.x0] if r.x0 > tile.x0 + 0.3 * IN or tile.x0 <= 0 else [],
+                        [r.x1] if r.x1 < tile.x1 - 0.3 * IN or tile.x1 >= far - 1 else [])
                 found.append([r, [letter] if letter.isalpha() else [], ends])
     # Join the pieces of one section: boxes on one row that overlap or touch,
     # and don't carry different letters.
@@ -289,7 +301,7 @@ def section_frames(page: pymupdf.Page, dpi: int = FRAMES_DPI) -> list[dict]:
         if r.width < 1.0 * IN or r.width < 1.5 * r.height:
             continue    # a section is wide and low
         letter = max(set(letters), key=lambda c: (letters.count(c), c)) if letters else None
-        out.append({"letter": letter, "rect": [r.x0, r.y0, r.x1, r.y1]})
+        out.append({"letter": letter, "rect": list(along(r))})
     return out
 
 

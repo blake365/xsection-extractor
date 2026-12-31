@@ -170,12 +170,15 @@ The check plots of the run's 192 passes, and on their plates the lines of 37 of 
 | Folio 9 | 1894 | Anthracite-Crested Butte folio, Colorado | 1:62,500 |  | 2 | 1 |  |  |
 | Folio 7 | 1894 | Pikes Peak folio, Colorado | 1:125,000 | 3 | 1 |  |  |  |
 
+**Mended on 2026-12-31, after the counts above** (`PLAN.md`): PP 54's five sections up the side of the sheet are found (three reviews, a fail, one with no line) and MF-836's passes; PP 1753 has five of its six district sections, three of them passes, on the lines of the small location map on their own plate; SIM-3156 A ends at its own base. Colorado's sections are now 196 pass, 77 are reviews, 23 fail and 63 have no line.
+
 ## Seen and not fixed
 
-- **Two drawings read as one.** SIM-3156 A's height scale was put together from its own ticks and those of B, printed under it, so its frame takes in the top of B's drawing, 10,000 ft down. The same holds for I-2626 A (Vermont, a pass) and OF-70-333 A (Montana, a review). Their lines and heights are right. The first two are held out of releases (`known_wrong.json`). A section's base can't lie below where the next one's land surface begins, on the same plate and under it.
-- **Lines found on a map that isn't placed**: PP 551, PP 608-A, Bulletin 1027-O, PP 1753 and SIM-3123, 10 sections. Their maps' coordinates weren't read, or they print none that were found.
-- **Bulletin 955-D**, 17 sections with no line: lines of drill holes on plans of single properties, each on its own grid. Nothing places them.
+- **PP 551** (the Air Force Academy), six sections: their plates print Colorado's state-plane coordinates, in feet, and nothing else. No reader for those. The ground has been built on since.
+- **Bulletin 955-D**, 17 sections with no line: lines of drill holes on plans of two placer grounds. Each plan prints two to four section corners, as a cross with the four sections' numbers, so they could be placed. Too few for `landgrid.py`; gravel over bedrock.
+- **PP 1753 F**: its drawing is read as a second E.
+- **Set aside, having no place**: PP 608-A's plate 4, Bulletin 1027-O's plate 56 and PP 1753's plates 2, 4, 6 and 7 (mines, with no coordinates), and SIM-3123's generalized figure.
 - **WSP 1799 and WSP 1772**, 21 sections with no line: alluvium along lines of test wells, on ground with little relief. On WSP 1799 the lines are drawn on a small map on the sections' own plate.
 - **Folio 171 S1 to S3 and Folio 153 S3**: heights 3,000 to 11,000 ft too low, on strips whose shape fits (r 0.90 to 0.97).
-- **Sections missed whole**: MF-836 and PP 54 (up the side of the sheet), PP 265, PP 868 and MF-1989 (under the map).
+- **PP 265**: two colored sections under the map, with no height scale. PP 868's, MF-1989's and PP 1505-A's drawings are diagrams by their own titles, and those maps are set aside.
 - **Annual Report 21's Rico Mountains** (93152): the Warehouse's file is the plate of another paper in the same volume, the southern Black Hills. The right plate has to be found.

@@ -1085,6 +1085,31 @@ def _edges(lab: np.ndarray, end: np.ndarray, inch) -> np.ndarray:
     return out
 
 
+BARE_DPI = 100
+BARE_IN = 0.25          # a strip of paper this high, right across a drawing and its side lines, and the drawing has ended
+BARE_INK = 45           # this much darker than the paper is ink or a tint
+BARE_BESIDE_IN = 0.08   # taken this far past the drawing's two ends, for its side lines
+
+
+def bare_strip(page: pymupdf.Page, extent: tuple, top: float, bottom: float) -> float | None:
+    """Where the first strip of bare paper begins between two heights of a
+    page, over the whole width of a drawing with its side lines, or None. A
+    drawing's own rock can be bare for as much (one in line, deep down), but
+    its two sides are ruled down to its base."""
+    s = BARE_DPI / 72.0
+    clip = pymupdf.Rect(extent[0] - BARE_BESIDE_IN * 72, top, extent[1] + BARE_BESIDE_IN * 72, bottom) & page.rect
+    if clip.is_empty or clip.height < BARE_IN * 72:
+        return None
+    lum = render(page, BARE_DPI, clip=clip).min(axis=2).astype(np.float32)
+    bare = (lum < np.percentile(lum, 90) - BARE_INK).mean(axis=1) < 0.002
+    run = 0
+    for i, b in enumerate(bare):
+        run = run + 1 if b else 0
+        if run >= BARE_IN * BARE_DPI:
+            return float(clip.y0 + (i + 1 - run) / s)
+    return None
+
+
 def drawn_below(page: pymupdf.Page, surface: list, extent: tuple, base: float, limit: float | None = None) -> dict | None:
     """Where a drawing ends that goes on under `base`, the lowest tick read on
     its scale: {"y": page height, "by": "color" or "frame"}, or None where it

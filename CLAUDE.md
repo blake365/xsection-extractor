@@ -393,7 +393,7 @@ numbers. Look at the plot.
   `sources/set_aside_sections.json` (sections that can't be placed or are none, each
   with why: `check` doesn't look for their lines and keeps no record of them; Blake,
   2026-12-26; take one off the list to have it checked again; `setaside.py`),
-  `sources/line_ends.json` (659 printed lines and folio strips' edges, read by eye off the plates on 2026-12-22, 12-28 and 12-29
+  `sources/line_ends.json` (666 printed lines and folio strips' edges, read by eye off the plates on 2026-12-22, 12-28, 12-29 and 12-31
   for sections that failed or had no line; `course_pt` has every bend, where it bends, and `letters` the letters at its two ends,
   where they differ: `check` uses them; `lineends.py`),
   `sources/sorted_since.json` (200 fails and sections with no line that the two lists of
@@ -423,7 +423,9 @@ numbers. Look at the plot.
    `open_sheet`, which turns a page stored sideways (`/Rotate`) upright.
 3. `section.py`: words come from the text layer and/or `raster.ocr_words`.
    A section is an `A`…`A′` label pair with an elevation axis (`find_axes`,
-   RANSAC), or two axes over the same height range. Land surface from the
+   RANSAC), or two axes over the same height range. Each plate is read turned both ways too, for
+   drawings that run up the page; where the vision model boxes such drawings on the plate as printed
+   (`section_frames(sideways=True)`), it is shown the turned copies as well, the one whose text reads first (`check._way_up`). Land surface from the
    union of vector fills, else `raster.surface_from_pixels`; where the rock
    is colored above the ground and the ground is a line lettered SURFACE,
    from that line (`check._lettered_surface`), unless what was read without it

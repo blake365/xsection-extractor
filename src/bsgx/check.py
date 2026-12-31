@@ -12,6 +12,7 @@ been reviewed by eye.
 """
 
 import difflib
+import itertools
 import json
 from collections import Counter
 import math
@@ -31,6 +32,7 @@ from shapely.affinity import scale as shapely_scale
 from shapely.affinity import translate as shapely_translate
 from shapely.ops import substring
 from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import box as shapely_box
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -47,7 +49,7 @@ from .labels import length_only_trace, line_first_trace, section_end_letters, st
 from . import landgrid, lineends, linefind, scalebar, topomap  # noqa: E402
 from .section import _vector_fills  # noqa: E402
 from . import bodies, caches, classify, coords, course, drawing, folio, geology, mapmatch, namecheck, placed, review, setaside, unitorder  # noqa: E402
-from .vtrace import (FRAMES_CLOSER_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
+from .vtrace import (FRAMES_CLOSER_DPI, FRAMES_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
                      close_letter_line, far_letter, letter_pairs, vision_trace, REREAD)
 from .lines import (annotate_faults, chain_faults, classify_faults, contacts_and_faults,  # noqa: E402
@@ -68,7 +70,7 @@ from .georef import (GEOD_NAD83, PageToLonLat, detect_datum, expected_face_in, g
 from .pdfgeom import PT_PER_IN as IN  # noqa: E402
 from .pdfgeom import drawings as page_drawings  # noqa: E402
 from .pdfgeom import DrawingsWhenAsked, text_blocks  # noqa: E402
-from .raster import (LINE_ON_INK, TooLarge, colour_ends_below, content_face, drawn_below, lettered_line, level_line, lines_across,  # noqa: E402
+from .raster import (LINE_ON_INK, TooLarge, bare_strip, colour_ends_below, content_face, drawn_below, lettered_line, level_line, lines_across,  # noqa: E402
                      merge_words, ocr_words, render)
 from .section import (FT_PER_M, _numeric_words, _overlap, add_located, axis_from_dict, find_sections, find_trace, labels,  # noqa: E402
                       trace_label_pairs, trim_section)
@@ -542,6 +544,12 @@ class Plate:
     def name(self) -> str:
         return f"{self.member or self.pdf.name} p{self.number + 1}" + (f" rotated {self.rotation}°" if self.rotation else "")
 
+    @property
+    def key(self) -> str:
+        """The plate as read here, for what is kept of it while it is checked
+        (`vtrace.section_labels`): a turned copy's letters are not the plate's."""
+        return f"{self.sha}:p{self.number}:k{self.scale:.4f}" + (f":rot{self.rotation}" if self.rotation else "")
+
     def add_ocr(self, keep_both: bool = False) -> None:
         """Merge Tesseract words in. OCR runs on the original page (cached).
 
@@ -696,6 +704,29 @@ def rotated_plate(pl: Plate, deg: int) -> Plate:
         rp.words = merge_words(words, ocr_words(page, key, 300), keep_both=pl.prof.get("text_layer") == "ocr")
         rp.ocr = True
     return rp
+
+
+def _way_up(copies: list["Plate"], boxes: list[dict]) -> "Plate | None":
+    """Of a plate's two turned copies, the one on which the drawings boxed
+    running up the page (`boxes`, as printed) look to be the right way up:
+    the one whose text there reads. On a scan, OCR finds words on that copy
+    and few on the one that holds them upside down; a text layer says which
+    way its lines run. The sheet's other text can read the other way
+    (OF-2001-226, OF-49-38), so this is only which to try first."""
+    def on(tp: "Plate", b: dict) -> pymupdf.Rect:
+        W, H = tp.parent.page.rect.width, tp.parent.page.rect.height
+        x0, y0, x1, y1 = b["rect"]
+        r = pymupdf.Rect(y0, W - x1, y1, W - x0) if tp.rotation == 90 else pymupdf.Rect(H - y1, x0, H - y0, x1)
+        return r + (-0.7 * IN, -0.15 * IN, 0.7 * IN, 0.15 * IN)     # its scales are at its ends
+
+    def reads(tp: "Plate") -> int:
+        rects = [on(tp, b) for b in boxes]
+        if tp.prof["kind"] == "vector":
+            return sum(upright(tp.page, r) for r in rects)
+        return sum(1 for w in tp.words if len(w[4]) >= 3 and w[4].isalnum()
+                   and any(r.contains(pymupdf.Point((w[0] + w[2]) / 2, (w[1] + w[3]) / 2)) for r in rects))
+
+    return max(copies, key=reads, default=None)
 
 
 def upright(page: pymupdf.Page, frame: pymupdf.Rect) -> bool:
@@ -3523,14 +3554,19 @@ def _own_letters(pl: "Plate", secs: list[dict], log) -> list[dict]:
 
     A letter another section on the plate keeps is not taken: where the two
     frames are one drawing this one is a second reading of it, and goes."""
-    if pl.rotation or not vision_mod.available() or all(s["label_source"] == "labels" for s in secs):
+    def asked(s: dict) -> bool:
+        # (on a turned copy, those boxed there: what its words gave alone was read well before any was. I-1524's D, its
+        # D″ read as a second D′, was cut at that letter and lost its line)
+        return s["label_source"] != "labels" and (not pl.rotation or s["label"] == "?" or "located" in s["label_source"])
+
+    if (pl.rotation and not pl.located) or not vision_mod.available() or not any(map(asked, secs)):
         return secs
-    labs = section_labels(pl.page, f"{pl.sha}:p{pl.number}:k{pl.scale:.4f}")
+    labs = section_labels(pl.page, pl.key)
     if not labs:
         return secs
     got = {}
     for s in secs:
-        if s["label_source"] != "labels":
+        if asked(s):
             g = own_letters(labs, pymupdf.Rect(s["frame_pt"]), tuple(s["extent_x_pt"]),
                             None if s["label"] == "?" else s["label"], s["axis"]["y_top"])
             if g:
@@ -4174,19 +4210,38 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
     pairs = not is_folio and any(pair_lettered(pl.words) for pl in plates)
     if pairs:
         log("sections lettered by pairs of letters (A-B), not A-A′")
+    # The plates with drawings that run up the page: how many are still to be found on a turned copy, and which to try first.
+    up_the_page: dict[int, dict] = {}
+
+    def in_turn():
+        """The turned copies, once the plates have been looked at."""
+        yield from sorted(turned, key=lambda p: (next(i for i, o in enumerate(plates) if o is p.parent),
+                                                 id(p.parent) in up_the_page and up_the_page[id(p.parent)]["first"] is not p))
+
     for closer in (False, True):
         if closer:
             log("no section found on any plate; looking again at twice the size")
-        for pl in plates + turned:
+        for pl in itertools.chain(plates, in_turn()):
             if not is_folio and not pl.rotation and _none_drawn(pl):
                 if not closer:
                     log(f"{pl.name}: no section drawn on it, by the decision model; not boxed by the vision model")
-            elif not is_folio and not pl.rotation:
-                # the section drawings a vision model sees on the plate as printed
-                pl.located = section_frames(pl.page, dpi=FRAMES_CLOSER_DPI) if closer else section_frames(pl.page)
+            elif not is_folio:
+                dpi = FRAMES_CLOSER_DPI if closer else FRAMES_DPI
+                if not pl.rotation:
+                    # the section drawings a vision model sees on the plate as printed
+                    pl.located = section_frames(pl.page, dpi)
+                    sideways = section_frames(pl.page, dpi, sideways=True)
+                    if sideways:
+                        up_the_page[id(pl)] = {"left": len(sideways), "first": _way_up([p for p in turned if p.parent is pl], sideways)}
+                        log(f"{pl.name}: {len(sideways)} drawing(s) up the page ({', '.join(b['letter'] or '?' for b in sideways)}); "
+                            f"looked for on it turned, {up_the_page[id(pl)]['first'].rotation}° first")
+                elif up_the_page.get(id(pl.parent), {"left": 0})["left"] > 0:
+                    # and where it saw some that run up the page, on its turned copies: on the second those the first
+                    # didn't give (drawings upside down give none: their heights would rise down the page)
+                    pl.located = section_frames(pl.page, dpi)
                 if pairs and pl.located:
                     was = len(pl.located)
-                    pl.located = pair_boxes(pl.page, f"{pl.sha}:p{pl.number}:k{pl.scale:.4f}", pl.located)
+                    pl.located = pair_boxes(pl.page, pl.key, pl.located)
                     named = [f"{b['letter']}-{b['to']}" for b in pl.located if b.get("to")]
                     if named or len(pl.located) != was:
                         log(f"  {pl.name}: drawings read as {', '.join(named) or 'none paired'}"
@@ -4206,6 +4261,8 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
             if pl.located:
                 # after every reading of the plate's own words, so those stand
                 secs = add_located(pl.page, pl.words, pl.drawings, secs, pl.located)
+            if pl.rotation and id(pl.parent) in up_the_page:
+                up_the_page[id(pl.parent)]["left"] -= len(secs)
             for s in secs:
                 # Letters OCR missed: look again right above the section's ends.
                 if s["label"] == "?" or len(s["end_label_boxes"]) < 2:
@@ -4227,7 +4284,7 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                 for s in secs:
                     if s.get("line_to") or s["label"] == "?":
                         continue
-                    got = pair_ends(pl.page, f"{pl.sha}:p{pl.number}:k{pl.scale:.4f}",
+                    got = pair_ends(pl.page, pl.key,
                                     pymupdf.Rect(s["frame_pt"]), s["label"])
                     if got:
                         if got[0] != s["label"]:
@@ -5690,6 +5747,56 @@ def _readings(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int, m, bound
                   "not_sections": not_sections}
 
 
+STRAY_TICK_GAP = 2.5     # a lowest tick this many times the usual step under the next one up may be another drawing's
+
+
+def _ticks_y(s: dict) -> list[float]:
+    """The page heights of the ticks read at a drawing's two ends, down the page."""
+    ys: list[float] = []
+    for y in sorted((v - a["a"]) / a["b"] for a in (s.get("axis"), s.get("axis_right")) if a for v in a["values"]):
+        if not ys or y - ys[-1] > 3:
+            ys.append(y)
+    return ys
+
+
+def _without_stray_tick(pl: "Plate", s: dict, found: list, letter: str, log) -> None:
+    """Takes a section's base back up to its own lowest tick where the lowest
+    one read is of the drawing below: two scales one over the other read as
+    one where a number of the lower fits the upper's (96263 A's took "3,000"
+    of B under its SEA LEVEL for 3,000 m below the sea, and B's rock for its
+    own). Most gaps in a scale are only ticks not read. This one is the other
+    drawing's where it is the top tick of a section found under this one, or
+    where a strip of bare paper lies in the gap across the drawing and its
+    side lines: 0.47 in or more on the three it was, 0.09 or less on 66
+    others (2026-12-31)."""
+    ys = _ticks_y(s)
+    if len(ys) < 3 or s.get("base_y_pt") is None or s["base_y_pt"] < ys[-1] - 3:
+        return
+    steps = np.diff(ys)
+    if steps[-1] < STRAY_TICK_GAP * np.median(steps[:-1]):
+        return
+    x0, x1 = s["extent_x_pt"]
+    theirs = next((o["label"] for p, o in found if p is pl and o is not s and o.get("axis") and o.get("extent_x_pt")
+                   and min(x1, o["extent_x_pt"][1]) > max(x0, o["extent_x_pt"][0]) and abs(_ticks_y(o)[0] - ys[-1]) <= 4), None)
+    # (from just under the tick over the gap: a base line is ruled along it)
+    end = ys[-1] - 0.1 * IN if theirs else bare_strip(pl.page, (x0, x1), ys[-2] + 0.05 * IN, ys[-1])
+    if end is None:
+        return
+    f = s["frame_pt"]
+    s |= {"base_y_pt": float(ys[-2]), "frame_pt": [f[0], f[1], f[2], ys[-2] + 0.1 * IN],
+          "stray_tick": {"in": round(float(steps[-1]) / IN, 2), "base_was_pt": round(s["base_y_pt"], 1)} | ({"of": theirs} if theirs else {})}
+    if s.get("_fills"):
+        over = shapely_box(f[0] - IN, f[1] - 10 * IN, f[2] + IN, end)
+        cut = [(g.intersection(over), col) for g, col in s["_fills"]]
+        s["_fills"] = [(g, col) for g, col in cut if not g.is_empty and g.area > 0.5]
+        if s["_fills"]:
+            s["base_y_pt"] = max(g.bounds[3] for g, _ in s["_fills"])
+            s["frame_pt"][3] = s["base_y_pt"] + 0.1 * IN
+    log(f"  {letter}: its lowest height read stands {steps[-1] / IN:.1f} in under the next, "
+        + (f"and is the top one of {theirs}, the drawing below" if theirs else "with bare paper across the drawing between them: it is of what is drawn below")
+        + f"; read to {(s['base_y_pt'] - ys[-2]) / IN:.2f} in under its own lowest")
+
+
 def _to_its_base(pl: "Plate", s: dict, ax, found: list, letter: str, log) -> None:
     """Takes a section's base and frame down to where its drawing ends, where
     that is under the lowest tick read (`raster.drawn_below`). Only what is
@@ -5730,6 +5837,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         e = ax.elev_ft(y) + slant_ft * (np.asarray(x, dtype=float) - sx0) / (sx1 - sx0)
         return (x - sx0) / (sx1 - sx0) * length_m / 1000.0, e * lift[0] + lift[1]
 
+    _without_stray_tick(pl, s, found, letter, log)
     fills = s.pop("_fills")
     vector_fills = bool(fills)     # the publisher's own colors, exact
     # A reviewer's lines (review.py): cuts and deletes change the polygons before they are named.
