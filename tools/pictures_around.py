@@ -32,6 +32,13 @@ WEBP_MOST = 16000               # WebP holds 16,383 pixels a side
 SAME, SAME_LEAST = 0.93, 0.6    # as alike as this (r of their grays) and it is the release's picture inside ours (`same`)
 
 
+def shown(page, rec: dict) -> tuple:
+    """What of the page the release's picture shows: the frame, as far as the page goes (`publish._axis_frame`)."""
+    import pymupdf
+
+    return tuple(pymupdf.Rect(rec["section"]["frame_pt"]) & page.rect)
+
+
 def framed(page, rec: dict, extent: dict):
     """A section in a frame: the page around it. Returns the picture and its edges in points."""
     import pymupdf
@@ -39,7 +46,7 @@ def framed(page, rec: dict, extent: dict):
 
     from bsgx.raster import pixmap
 
-    f = rec["section"]["frame_pt"]
+    f = shown(page, rec)
     top = f[1]
     heights = [v for v in rec["profile"]["section_ft"] if v is not None]
     if heights:
@@ -122,7 +129,7 @@ def sheet(job: tuple) -> list[str]:
                 im, (x0, y0, x1, y1) = strip(whole[key], rec)
                 f = (0.0, 0.0, 1.0, 1.0)
             else:
-                f = s["frame_pt"]
+                f = shown(page, rec)
                 im, (x0, y0, x1, y1) = framed(page, rec, extent)
             box = ((f[0] - x0) / (x1 - x0) * im.width, (f[1] - y0) / (y1 - y0) * im.height,
                    (f[2] - x0) / (x1 - x0) * im.width, (f[3] - y0) / (y1 - y0) * im.height)
