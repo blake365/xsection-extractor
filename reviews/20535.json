@@ -1,0 +1,120 @@
+{
+ "version": 2,
+ "ngmdb_id": 20535,
+ "series": "Bulletin 1010",
+ "map": {
+  "ngmdb_id": 20535,
+  "series": "Bulletin 1010",
+  "legend": [
+   {
+    "symbol": "Breccia Zone",
+    "name": "Breccia Zone",
+    "fill": [
+     0.8157,
+     0.8549,
+     0.749
+    ]
+   },
+   {
+    "symbol": "Cb",
+    "age": "Mississippian"
+   },
+   {
+    "symbol": "Tt",
+    "age": "MIOCENE"
+   },
+   {
+    "symbol": "Tv",
+    "age": "MIOCENE"
+   },
+   {
+    "symbol": "Cbs",
+    "age": "Pennsylvanian"
+   },
+   {
+    "symbol": "Cy",
+    "age": "Mississippian"
+   }
+  ],
+  "date": "2026-12-30",
+  "by": "blake365"
+ },
+ "decisions": [
+  {
+   "ngmdb_id": 20535,
+   "sheet_sha256": "ecc0e06d90187c9ca9dd96612d2688a63245ad6a48fdc390cba1ddb273851f2c",
+   "sheet_member": "plate-18.pdf",
+   "page": 0,
+   "label": "C",
+   "series": "Bulletin 1010",
+   "where": {
+    "frame_pt": [
+     325.3,
+     809.4,
+     1633.7,
+     1044.9
+    ]
+   },
+   "verdict": null,
+   "note": "",
+   "corrections": {
+    "names": [
+     {
+      "at": [
+       933.9,
+       978.5
+      ],
+      "symbol": "Breccia Zone"
+     },
+     {
+      "at": [
+       1052.0,
+       988.9
+      ],
+      "symbol": "Breccia Zone"
+     },
+     {
+      "at": [
+       820.5,
+       993.6
+      ],
+      "symbol": "Breccia Zone"
+     },
+     {
+      "at": [
+       758.0,
+       1010.0
+      ],
+      "symbol": "Breccia Zone"
+     },
+     {
+      "at": [
+       1317.9,
+       896.5
+      ],
+      "symbol": "Breccia Zone"
+     }
+    ]
+   },
+   "seen": {
+    "status": "qa_pass",
+    "r": 0.998,
+    "rmse_ft": 7.3,
+    "offset_m": 0.0,
+    "bias_ft": 0.3,
+    "ends": [
+     [
+      -115.47237,
+      35.81235
+     ],
+     [
+      -115.46659,
+      35.81083
+     ]
+    ]
+   },
+   "date": "2026-12-30",
+   "by": "blake365"
+  }
+ ]
+}
