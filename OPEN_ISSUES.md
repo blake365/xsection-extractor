@@ -118,8 +118,9 @@ Not agreed with Blake beyond the first line.
 15. **Five sections of 0.5.0 have a line that is none** (2026-12-30, seen on the pictures `tools/printed_maps.py` makes; all five at review). On 40301 C, D and H it runs from a letter on one of the sheet's small maps to that letter on the next one:
     `find_trace` has nothing that keeps a line inside one map of a sheet of several. 5018 A's lies along a gravity curve, laid by the ground, and 24951 D's goes from an index map to a drawing's end, both on the sheet of sections itself. They are on
     `sources/known_wrong.json` (Blake, 2026-12-30), and 0.6.0 holds them out. Left: have a line's two letters be on one map face, and none looked for on a sheet of sections with no map. 34 lines hardly on ink were looked at for this, not the rest.
-16. **Printed strokes are counted as bodies on 39 born-digital sections** (2026-12-31): 30% or more of their polygons are under 0.6 point wide, dip marks, guide lines and frames that the plate draws as filled shapes, mostly unidentified, with lines around them
-    called contacts. 109016 A, B and C (785, 546 and 317 polygons), 84570 A to C and 107166 A are the worst. They take almost no area. Proposed: leave out a shape thinner than a pen's stroke, unless it has a unit's label or its legend color, before the lines are made.
+16. **What is left of strokes and label boxes counted as bodies** (2026-12-31; most are gone, `ink.py`): nine born-digital sections still have 30% or more of their polygons under 0.6 point wide, 106755 A, 100396 B, 93280 A, 67595 C and H and 110667 B among them: thin
+    beds drawn true, or strokes in a unit's own color; not looked at one by one. 19721's 14 sections, 34288 D and 97427 A were not read again, their kept placement being other than their record's. Seen on the way: the ticks for the foliation's dip on 100752 A
+    ("Apparent dip of dominant foliation" in its key) and the drill cores on 108478 A come out as faults.
 17. **More folio strips have heights that may be misread** (2026-12-31): besides the three held out, 2320 S1 lies 444 m too high, 358 S1 421 m, 2388 S1 368 m and 2461 S7 567 m. All are reviews, and released. `QABiasMeters` says it.
 
 ## Never tried or looked at

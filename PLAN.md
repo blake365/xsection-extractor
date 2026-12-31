@@ -134,3 +134,15 @@ Blake: "push both and switch over the live api. then finish the printed map pict
 - **The printed maps are all made**: 3,341, and 11 sections have none to show. 0.5.0's pictures can't stand in for a section that hasn't moved: 66 of 1,053 compared differ a little, their sheet being laid otherwise since.
 - **The upload stopped three times** on a single 500 from the storage, which it now asks again, and once because parts started together wrote one settings file. Both are mended in the API's repository.
 - **0.4.0 and 0.5.0 are out of the API too** (Blake: "remove them both"): 4,767 rows and 33,406 files. Links that name those versions answer 404 now. Their builds are kept on Blake's machine.
+
+### 2026-12-31 (afternoon): strokes, label boxes and slivers are no longer bodies
+
+Blake, on SIM 3429 A in the review page: "how do i delete a contact if something is wrongly circled", then "ok do the fixes".
+
+- **What was wrong.** A plate drawn in Illustrator fills more than its units: strokes turned to outlines, the box behind a label, and slivers where the land surface is cut through a unit. Each came out as a body with a contact round it. On SIM 3429 the dike's label "Jd" stands in a box of the gray of the rock there, so the gray boxes and scraps all over the map were named diabase, 51 on A alone.
+- **What is left out now** (`ink.py`): a color near none of the legend's with nothing wider than a pen line, dark or lying on rock; a straight-sided, tiny or lettered shape on a body of its own color twenty times its size; a sliver thinner than 0.6 point beside a real body of its color, which it is joined to. Blocks in a breccia and thin beds in a color of their own stay.
+- **A refuted name doesn't stay on the scraps.** Where the vision model takes a name from every large body of a color, the small ones it isn't asked about now take the nearest large one's; before, they kept the old name if the large ones had got different ones. Nine sections had 82 such bodies.
+- **Every born-digital section but 16 was read again** from where it lies (`tools/reread_sections.py --fills`; 175 maps, first in a copy): 148 of 373 sections have fewer bodies, and SIM 3429 A has 18 for 66. No grade changed, no section moved, no section lost a unit it shows. 5,250 of 8,500 lines marked "contact or fault, not distinguished" were edges of printed strokes and are gone; the faults score as before (`fault_score.py`). Nine sections are still mostly slivers, for 39 (OPEN_ISSUES.md 16).
+- **The first way was wrong**: with the shapes left out before the vision model names the bodies, it saw other pictures and was asked again, and about ten sections in 130 had bodies renamed, right names among them. It is asked as before now and the shapes go afterward: no new question.
+- **So was the first rule for ink**: OF 00-376 B's terrace deposits are 0.023 off their swatch, and went. A color is ink only where it is further from every swatch than naming allows.
+- The review page has a button for the same thing by hand ("Part of the rock around it", with all that look the same), in its own repository and not deployed.

@@ -1979,4 +1979,5 @@
 - **A gap in a scale is mostly a tick not read.** 66 of 69 scales whose lowest tick stood far off were right. What tells the others is what lies in the gap: bare paper right across, or another section's top tick at that height.
 - **A plan with no coordinates in the corners can still have some.** Section corners stand inside the map as a small cross with four numbers (Bulletin 955-D), and a location map in a corner of the plate can hold the lines (PP 1753). Look at the plate at full size before saying nothing places it.
 - **`ProcessPoolExecutor` with `max_tasks_per_child` can hang when it replaces its workers.** `multiprocessing.Pool(maxtasksperchild=...)` with a timeout on each result did not.
-
+- **A cleaner question to a model is another question.** Leaving 40 stray shapes out of the picture had it name ten sections' real bodies otherwise, some of them wrong. Where kept answers are good, ask as before and clean what comes back.
+- **A label can stand in a box of its neighbor's color.** One such box gave a whole map's color the wrong unit's name. Votes by color are to be taken after what is no rock is left out.
