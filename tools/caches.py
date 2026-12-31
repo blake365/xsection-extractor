@@ -65,6 +65,10 @@ def export(out: Path, only: list[int] | None = None) -> None:
     public = sorted({s["ngmdb_id"] for s in load_sources() if s.get("licence") not in UNVERIFIED
                      and (not only or s["ngmdb_id"] in only)})
     held = sorted({s["ngmdb_id"] for s in load_sources() if s.get("licence") in UNVERIFIED})
+    aside = {m["ngmdb_id"] for m in json.loads((REPO_ROOT / "sources" / "set_aside.json").read_text())}
+    # A map with nothing to find on it may never have been checked: there is nothing read of it to share.
+    never = {i for i in public if i in aside and not (OUT_DIR / str(i) / "caches.json").exists()}
+    public = [i for i in public if i not in never]
     files: set[str] = set()
     unchecked = []
     for ngmdb_id in public:
@@ -97,6 +101,7 @@ def export(out: Path, only: list[int] | None = None) -> None:
         kinds[f.split("/")[0]] = kinds.get(f.split("/")[0], 0) + 1
     print(f"{out}: {len(public)} maps, {len(files)} readings ({', '.join(f'{k} {v}' for k, v in sorted(kinds.items()))}), "
           f"{out.stat().st_size / 1e6:.0f} MB; {len(held)} map(s) left out for an unverified license"
+          + (f"; {len(never)} set aside with nothing to find and never checked" if never else "")
           + (f"; {len(gone)} listed reading(s) no longer in the cache" if gone else ""))
 
 

@@ -1,11 +1,11 @@
 # Open issues
 
-What is known to be wrong or unfinished, on 2026-12-29, when 0.5.0 was built. Start here to pick work; each item says how much there is, where to
-begin, and which document has the rest. The numbers were counted from the records that evening. The older documents' counts are earlier than the last fixes, so count again
+What is known to be wrong or unfinished, on 2026-12-31, when 0.6.0 was built. Start here to pick work; each item says how much there is, where to
+begin, and which document has the rest. The numbers were counted from the records on 2026-12-29. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
 **Where the collection stands** (2026-12-31, with Colorado and its fixes): 4,213 sections on 1,219 maps, 2,266 pass, 1,188 in review, 363 fail, 396 with no line. 49 sections on 28 maps may still be cut at the lowest tick read on their scale (item 14).
-Release 0.5.0 holds 3,037 of them (1,975 pass, 1,062 review).
+Release 0.6.0 holds 3,352 of them (2,239 pass, 1,113 review).
 
 ## Which to take first
 
@@ -26,8 +26,6 @@ Not agreed with Blake beyond the first line.
   units, wider pictures and printed maps are made: `tools/beside_release.py`, `tools/pictures_around.py`,
   `tools/printed_maps.py`); these three tools going by the released line where a person approved one: they go by the
   record's, and leave such a section out; a section read again inside bounds a person set.
-- **Look at 108200 B before the next release.** It passes, read from another file of its map than 0.5.0's, with the
-  drawing's dip strokes and three upright guide lines taken for contacts and edges: 572 contacts, where 0.5.0's reading is clean.
 - **Two released sections seen wrong while drawing that page**: 4668 D (Ely), its land surface read with steps the print
   doesn't have and its line 11 mm off the printed one; 9292 D (Old Mystic), passed, with a zigzag fault that isn't
   printed, a tangle of others at its east end and at least one printed fault missed there.
@@ -35,12 +33,12 @@ Not agreed with Blake beyond the first line.
   named. A body whose printed label says otherwise would hold its section at review. It would take passes away; how many is to be measured first.
 - **The 34 sections of state surveys** (Utah, North Carolina, Colorado) are held out of every release until each survey's terms are confirmed. The project is public with examples now, which was the
   condition for asking them.
-- **The 38 placed sections with no unit named** are held out too. Their lines and pictures are good; `release --include-unidentified` puts them in.
+- **The 41 placed sections with no unit named** are held out too. Their lines and pictures are good; `release --include-unidentified` puts them in.
 - **A DOI** (Zenodo), so that a release can be cited for good. Proposed, not decided.
 
 ## The data
 
-1. **20 sections are known to be wrong** and are held out by `sources/known_wrong.json`: I-2607 D, whose line is right and whose heights were read off the section beside it (115 ft too low), and ten in the wrong place, each on a wrong line: PP 479 B, PP 292 C and F, PP 162 I, OF-81-658 A, GQ-1801 H, I-514-A E, and California's WSP 1254 A, WSP 1000 B and OF-69-328 C, reviews since 2026-12-28, when the allowances for flat ground began to ask that the map show the line. Three more since 2026-12-29: PP 1339 F, PP 495-C E and OF-74-92 A, on wrong lines; five since 2026-12-30 (15); and I-2174 A since 2026-12-31, whose printed line is on file (`sources/line_ends.json`) and isn't tried, since a line read by eye is only for a section that fails or has none, and this one is a review on a wrong line. It is the one clear case of 188 reviews
+1. **27 sections are known to be wrong** and are held out by `sources/known_wrong.json`: I-2607 D, whose line is right and whose heights were read off the section beside it (115 ft too low), and ten in the wrong place, each on a wrong line: PP 479 B, PP 292 C and F, PP 162 I, OF-81-658 A, GQ-1801 H, I-514-A E, and California's WSP 1254 A, WSP 1000 B and OF-69-328 C, reviews since 2026-12-28, when the allowances for flat ground began to ask that the map show the line. Three more since 2026-12-29: PP 1339 F, PP 495-C E and OF-74-92 A, on wrong lines; five since 2026-12-30 (15); seven since 2026-12-31, found before 0.6.0: GQ-504 B, PP 1424-A A, WSP 1377 D and OF-76-703 A on wrong lines, and the folio strips 2333 S1, 2463 S4 and 2477 S2, whose heights are read 560 to 1,660 m too low; and I-2174 A since that day too, whose printed line is on file (`sources/line_ends.json`) and isn't tried, since a line read by eye is only for a section that fails or has none, and this one is a review on a wrong line. It is the one clear case of 188 reviews
    and passes with a line on file. Those that held rock of the section printed below them (OF-70-333 A, WSP 1550 D, I-2626 A, SIM-3156 A) are mended (2026-12-31).
    I-2725 A is the other way about: its four top units have no polygon, and it passes. Take each off the list as it is mended.
    PP 490 and WSP 1358, which 0.4.0 held out too, are placed right now. PP 490 G fails on its new place (one letter misread) and H, C and I have no line; WSP 1358 E fails.
@@ -117,9 +115,12 @@ Not agreed with Blake beyond the first line.
 14. **15 sections still cut at the lowest tick read on their scale** (2026-12-30; about one read section in five was). 12 were read down to their base and read worse there, so they have their old records:
     4290 E, 4507 N, 4217 F, 285 C, 11101 B, 14194 B, 19563 A, 19562 B, 19614 A, 20117 B, 21089 A, 67308 B. On 11193 B, 17536 E and 24864 D (black and white, 0.4 to 0.5 in cut) `raster.drawn_below`
     doesn't see that the drawing goes on. All of them can be mended by hand on the new review page once it can submit.
-15. **Five released sections have a line that is none** (2026-12-30, in 0.5.0, seen on the pictures `tools/printed_maps.py` makes; all five at review). On 40301 C, D and H it runs from a letter on one of the sheet's small maps to that letter on the next one:
+15. **Five sections of 0.5.0 have a line that is none** (2026-12-30, seen on the pictures `tools/printed_maps.py` makes; all five at review). On 40301 C, D and H it runs from a letter on one of the sheet's small maps to that letter on the next one:
     `find_trace` has nothing that keeps a line inside one map of a sheet of several. 5018 A's lies along a gravity curve, laid by the ground, and 24951 D's goes from an index map to a drawing's end, both on the sheet of sections itself. They are on
-    `sources/known_wrong.json` (Blake, 2026-12-30), so the next release holds them out. Left: have a line's two letters be on one map face, and none looked for on a sheet of sections with no map. 34 lines hardly on ink were looked at for this, not the rest.
+    `sources/known_wrong.json` (Blake, 2026-12-30), and 0.6.0 holds them out. Left: have a line's two letters be on one map face, and none looked for on a sheet of sections with no map. 34 lines hardly on ink were looked at for this, not the rest.
+16. **Printed strokes are counted as bodies on 39 born-digital sections** (2026-12-31): 30% or more of their polygons are under 0.6 point wide, dip marks, guide lines and frames that the plate draws as filled shapes, mostly unidentified, with lines around them
+    called contacts. 109016 A, B and C (785, 546 and 317 polygons), 84570 A to C and 107166 A are the worst. They take almost no area. Proposed: leave out a shape thinner than a pen's stroke, unless it has a unit's label or its legend color, before the lines are made.
+17. **More folio strips have heights that may be misread** (2026-12-31): besides the three held out, 2320 S1 lies 444 m too high, 358 S1 421 m, 2388 S1 368 m and 2461 S7 567 m. All are reviews, and released. `QABiasMeters` says it.
 
 ## Never tried or looked at
 
