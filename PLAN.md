@@ -130,6 +130,6 @@ the entries up to it move to `docs/history/PLAN_LOG_<version>.md`.
 Blake: "Go ahead. Those decisions are fine."
 
 - **v0.6.1 is a pre-release on GitHub**, at 49e8a6d, built at 6e7988f: the data, 260 MB. Downloaded back, it is the same file. The images and the readings pack stay with v0.6.0, and so does its data (Blake): what is wrong in it is strokes too many, not sections in the wrong place.
-- **The review page went up first**, since it works with either API, then the database's new column, the rows and 361 files (169 MB), and the API: some 75 seconds from the deploy of the one to that of the other. All 42,820 files the release points to are in the bucket, 42,459 of them sent for 0.6.0.
+- **The review page went up first**, since it works with either API, then the database's new column, the rows and 361 files (169 MB), and the API, about a minute after it. All 42,820 files the release points to are in the bucket, 42,459 of them sent for 0.6.0.
 - **Checked on the public address**: positions at 100 points, 200 columns, 168 sections in full, 109 maps' downloads, no problem. The review page opens eight sections of it in Chrome; the parts approved of 10733 B and 109163 A show as approved. 0.6.0 stays loaded, and has to: 0.6.1 stands on its files.
 - **Next**, as agreed: in Paper, a page to correct a map's units once for all its sections and a home page; then a short page on how to review.
