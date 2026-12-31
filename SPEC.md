@@ -346,8 +346,8 @@ metadata, provenance and QA.
 | ExtractionMethod | §10.1 |
 | GeoreferenceMethod | how the line was placed on the map (§10.1) |
 | DatumTransformation | e.g. `NAD27 to NAD83 (7)`, or null |
-| QAStatus | `pass` or `review`: the placement and the geology together (§10.3) |
-| QAPlacementStatus | `pass` or `review`: the 3DEP check alone (§10.3) |
+| QAStatus | `pass` or `review`: the placement and the geology together (§10.3); for a part a person approved, that person's word (§10.5) |
+| QAPlacementStatus | `pass` or `review`: the 3DEP check alone (§10.3); it can be `fail` where a person approved the placement (§10.5) |
 | QAPlacementNotes | why the placement is not a pass; or, for one that passes outside a limit (§10.3), what was measured; null when it passes within them all |
 | QAGeologyStatus | `pass`, `review` or `fail`: the grade of the section's units and legend (§10.3) |
 | QANamedShare | share of the section's drawn area in a unit its legend names, 0 to 1 (§10.3) |
@@ -355,10 +355,27 @@ metadata, provenance and QA.
 | ImageXMin, ImageXMax, ImageYMin, ImageYMax | the image's extent in the section frame (also in its world file) |
 | QACorrelation, QARmseMeters, QABiasMeters, QAOffsetMeters, QAReliefMeters | §10.3 |
 | ReviewStatus, ReviewDate, ReviewNote, ReviewerHeightShiftMeters, ReviewerVerticalScale | what a person decided and changed (§10.5); null where nobody has looked |
+| KeptFromRelease | the date of the release this section is kept from, whole, because of what is approved on it (§10.5); null for all others |
 | ImageFile | `images/<SectionUID file name>.png` |
 | License, LicenseVerified, Credit | §11 |
 | SoftwareVersion | the extraction software that checked this section, e.g. `xsection-extractor 0.1 (c128376)`; sections of one release can differ, as one is checked again only where a change can move it |
 | SpecVersion | `xsection/1.0-draft.2` |
+
+**SectionReviews** (extension table). One row per part of a section that a
+person looked at and another approved (§10.5). There where any section of the map has one.
+
+| Field | Value |
+|---|---|
+| SectionReviews_ID | `SR1`, … |
+| CrossSection | letter (`A`) |
+| Part | `placement`, `geology` or `faults` |
+| Label | `good` or `not_right` |
+| Changes | how many changes the reviewer made to the part; 0 where it is good as it was read |
+| Note | the reviewer's note, or null |
+| ReviewedBy, ApprovedBy | names, as those people gave them; `a former reviewer` for one who asked for theirs to be removed |
+| ApprovedDate | the day it was approved (ISO 8601) |
+| ReviewedRelease | the release the reviewer looked at, e.g. `0.5.0` |
+| ReviewID | the review's number on the review page |
 
 The 3-D layers (§3.3) are **MapUnitPolys3D** (PolygonZ) and
 **ContactsAndFaults3D** (LineStringZ), in EPSG:5498. Each has a
@@ -548,12 +565,26 @@ sections of a map (S2 doesn't pass QA), so join on `SectionUID`.
     "ReviewDate": null,
     "ReviewNote": null,
     "ReviewerHeightShiftMeters": null,
-    "ReviewerVerticalScale": null
+    "ReviewerVerticalScale": null,
+    "KeptFromRelease": null,
+    "Parts": []
   },
   "License": "public domain (USGS)",
   "LicenseVerified": true,
   "Credit": "Keith, Arthur, 1907, Pisgah folio, North Carolina-South Carolina. U.S. Geological Survey, Geologic Atlas of the United States Folio GF-147"
 }
+```
+
+`Review.Parts` has the section's rows of `SectionReviews` (§5.5), without their
+ID and letter:
+
+```json
+"Parts": [
+  {
+    "Part": "geology", "Label": "good", "Changes": 2, "Note": null, "ReviewedBy": "Ann Example", "ApprovedBy": "Bea Example",
+    "ApprovedDate": "2027-01-04", "ReviewedRelease": "0.5.0", "ReviewID": 12
+  }
+]
 ```
 
 A JSON Schema for this record will ship with the spec once the format
@@ -664,7 +695,11 @@ held out because they are known to lie somewhere else than their line on the
 map, each with why (`sources/known_wrong.json`). `SkippedLettersGivenTwice` lists
 `SectionUID`s that two sections of one map would share even with their
 plates (§4: the same label on the same plate and page); neither is
-released.
+released. What people approved (§10.5) adds four: `KeptSections`, the
+`SectionUID`s kept from an earlier release, each with why; `RenamedSections`, those approved under one
+`SectionUID` and released under another; `SkippedByReview`, those held out because
+their placement was found not right or their review and another contradict each
+other, each with why; and `ApprovedParts`, how many parts of each kind are in the release.
 
 ## 10. Provenance, extraction and QA
 
@@ -760,7 +795,8 @@ model, where what was read by rule didn't fit the ground: a section's JSON recor
 `section`, with the letters read, the share of the land surface that is on ink and whose heights were
 used. The model isn't told the ground's heights, and its reading is kept only where 3DEP fits it better.
 `line drawn by a reviewer` is a line a person placed on a map in place of
-any of these (§10.5). `line placed by an AI assistant` and `+map placed by an
+any of these (§10.5), and `line approved by a reviewer` one that an approved
+placement has and the extraction hasn't, whichever of the two drew it. `line placed by an AI assistant` and `+map placed by an
 AI assistant` are the same two things done by an AI assistant working on the
 project, by hand as a person would, and not by the pipeline or a person (since
 2026-12-26); where the map's points are corners of BLM's survey, `DataSources`
@@ -1129,10 +1165,43 @@ The QA numbers are always those of the section as released, corrections
 included.
 
 A section a reviewer rejected is not released, whatever its `QAStatus`. A
-section that fails the 3DEP check is not released either, accepted or not:
-acceptance doesn't override the check (open question, §15). Consumers that
-need a person's word SHOULD use `ReviewStatus` = `accepted`; most sections
-have none.
+section that fails the 3DEP check is not released either, accepted or not.
+Consumers that need a person's word SHOULD use `ReviewStatus` = `accepted` or
+the `Parts` below; most sections have neither.
+
+**Parts approved on the review page.** Since the release after 0.5.0 a section
+is also reviewed in parts, on a page of its own that shows a release: its
+`placement` (the line, where the drawing ends, the heights, the land surface),
+its `geology` (the units and the contacts) and its `faults`. A reviewer calls each
+`good`, as it is or after changing it, or `not_right`, and an approver confirms
+that. Each part so confirmed is a row of `SectionReviews`, and in the JSON record
+one of `Review.Parts`.
+
+- **An approved part is released as it was approved,** in every release from
+  then on, whatever the extraction reads later. The other parts are the
+  extraction's newest reading. An approver can end that.
+- **A person's word goes before the program's check** (Blake, 2026-12-30). A section
+  whose placement is approved as good has the placement of a pass, and one whose
+  geology is, has `QAGeologyStatus` `pass`. `QAPlacementStatus`, `QAPlacementNotes` and the
+  numbers stay the machine's, measured on the section as released. A geology
+  confirmed as `not_right` is a `fail` and so no pass; the section stays in. One
+  whose placement is confirmed as `not_right` is held out until it is
+  read or placed otherwise.
+- **An approved placement sets the section frame.** The drawing between the ends the
+  reviewer gave it is the whole of `Line`, so x still runs from 0 to
+  `LengthMeters`; what lay outside is not in the section. Elevations are the
+  corrected ones, and the image's extent goes with them. `ReviewerHeightShiftMeters` and
+  `ReviewerVerticalScale` say what was done to the heights as read (times the
+  factor, then the shift). A line other than the extraction's own has the
+  `GeoreferenceMethod` `line approved by a reviewer`.
+- **The lines carry who drew them** as for the corrections above: `drawn by a
+  reviewer`, `typed by a reviewer`, and `UnitAssignment` `named by a
+  reviewer`. Where the faults are approved, the edges that were `contact or
+  fault, not distinguished` are contacts.
+- **Where a section with an approved part is not read again,** or its drawing is
+  read so differently that the approved part can't be laid on it, the whole
+  section is kept as the release before had it. `KeptFromRelease` has that
+  release's date, and its `SoftwareVersion` is the one it had there.
 
 ## 11. Licenses and attribution
 
@@ -1159,6 +1228,8 @@ that renames something a number after it.
   `Licenses`, `IncludesUnverifiedLicenses` and `DataLicense`; the values of
   `UnitAssignment` say `color`, and `SectionFrame` says `meters`. Added
   2026-12-25, before any release had it: the table `layer_styles` (§5.6).
+  Added 2026-12-31, for the release after 0.5.0: the table `SectionReviews`
+  (§5.5), `KeptFromRelease`, `Review.Parts` (§6) and four lists in the manifest (§9).
 - `xsection/1.0-draft`: releases 0.1.0 to 0.3.0.
 
 ## 13. Alignment summary
@@ -1212,9 +1283,9 @@ Known quality issues in the released data are in `DATA_QUALITY.md`.
 7. **Sections a reviewer accepts that fail the check.** Some fail for what
    the drawing is, not for where it was put (I-2540-A colors the rocks
    eroded off above the ground, so its top isn't the land surface). They
-   are not released now (§10.5). Releasing them on a person's word would
-   need `fail` as a `QAStatus` value, or a way to say the check doesn't
-   apply.
+   are not released now on an acceptance in `bsgx review` (§10.5). A placement
+   approved on the review page is released on that person's word (2026-12-31),
+   but only released sections can be reviewed there, so these can't get one.
 8. **Two sections of one letter on one map.** Settled 2026-12-13 (Blake):
    the plate goes in the identifier of those sections only (§4), so that
    every other identifier stays as released. The cost: a released section's

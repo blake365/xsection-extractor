@@ -247,18 +247,37 @@ def release(
                                               help="Also sections on which no map unit was identified (every "
                                                    "polygon an unidentified unit)."),
     workers: int = typer.Option(6, help="Maps built at once."),
+    before: Path = typer.Option(None, help="The folder of the release before, from which a section with an approved part "
+                                           "(approved/) is kept where what is read now can't take it."),
+    ids: list[int] = typer.Option(None, help="Only this map (more with more of them), to try something. Give --out with it."),
+    approvals: Path = typer.Option(None, help="The folder of what people approved (default approved/), to try another."),
 ):
     """Build the open data release (SPEC.md): a GeMS-aligned GeoPackage per source
     map, JSON records, images with world files, catalog and manifest."""
     import shutil
 
+    from .approved import APPROVED, NotReleasable
     from .config import HOME
     from .release import release as build
 
-    target = out or HOME / ("release-local" if include_unverified else "release")
+    if ids and not out:
+        raise typer.BadParameter("a build of some maps alone needs a folder of its own (--out)")
+    target = (out or HOME / ("release-local" if include_unverified else "release")).resolve()
+    if before and (before.resolve() == target or target in before.resolve().parents):
+        raise typer.BadParameter(f"{before} is where this one goes: move the release before to another folder first")
+    if before and not (before / "manifest.json").exists():
+        raise typer.BadParameter(f"there is no release in {before}")
+    # built beside it, so that one that can't be built doesn't cost the one there is
+    new = target.with_name(target.name + ".new")
+    shutil.rmtree(new, ignore_errors=True)
+    try:
+        manifest = build(db.connect(), new, include_unverified, include_unidentified, workers, before=before,
+                         ids=set(ids) if ids else None, approvals=approvals or APPROVED)
+    except NotReleasable as e:
+        raise typer.Exit(print(e) or 1)
     if target.exists():
         shutil.rmtree(target)
-    manifest = build(db.connect(), target, include_unverified, include_unidentified, workers)
+    new.rename(target)
     print(json.dumps(manifest, indent=1))
     print(f"release: {target}")
 

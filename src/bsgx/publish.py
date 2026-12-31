@@ -226,21 +226,44 @@ class UnitLinks:
         return out
 
 
-def _axis_image(page: pymupdf.Page, rec: dict, path: Path) -> dict:
-    """The printed section, cropped at its frame, placed in (d, z)."""
+def _axis_frame(page: pymupdf.Page, rec: dict, reach: tuple | None = None) -> tuple[pymupdf.Rect, dict]:
+    """What of the page a section's picture shows, and its edges in (d, z). `reach` (d0, d1, z_bottom) is how far it is
+    to go where that is past the frame: a person set the drawing's ends there."""
     s = rec["section"]
-    frame = pymupdf.Rect(s["frame_pt"]) & page.rect     # a frame can go past the page, and its picture can't
-    from .raster import pixmap
-
-    pixmap(page, dpi=IMAGE_DPI, clip=frame).save(path)
     ax = axis_from_dict(s["axis"])
     sx0, sx1 = s["extent_x_pt"]
     L = rec["trace"]["length_m"]
+    frame = pymupdf.Rect(s["frame_pt"])
+    if reach:
+        x_of = lambda d: sx0 + d / L * (sx1 - sx0)
+        z0, z1 = (float(ax.elev_ft(y)) * FT for y in (frame.y0, frame.y1))
+        frame |= pymupdf.Rect(x_of(reach[0]), frame.y0, x_of(reach[1]),
+                              frame.y0 + (z0 - reach[2]) / (z0 - z1) * frame.height)
+    frame &= page.rect      # a frame can go past the page, and its picture can't
     d_of = lambda x: (x - sx0) / (sx1 - sx0) * L
-    return {"href": f"img/{path.name}",
-            "extent": {"d0": round(d_of(frame.x0), 1), "d1": round(d_of(frame.x1), 1),
-                       "z_top": round(float(ax.elev_ft(frame.y0)) * FT, 1),
-                       "z_bottom": round(float(ax.elev_ft(frame.y1)) * FT, 1)}}
+    return frame, {"d0": round(d_of(frame.x0), 1), "d1": round(d_of(frame.x1), 1),
+                   "z_top": round(float(ax.elev_ft(frame.y0)) * FT, 1),
+                   "z_bottom": round(float(ax.elev_ft(frame.y1)) * FT, 1)}
+
+
+def _axis_image(page: pymupdf.Page, rec: dict, path: Path, reach: tuple | None = None) -> dict:
+    """The printed section, cropped at its frame, placed in (d, z)."""
+    from .raster import pixmap
+
+    frame, extent = _axis_frame(page, rec, reach)
+    pixmap(page, dpi=IMAGE_DPI, clip=frame).save(path)
+    return {"href": f"img/{path.name}", "extent": extent}
+
+
+def _strip_extent(rec: dict, h: int) -> dict:
+    """The edges in (d, z) of a folio strip straightened to h rows."""
+    from .folio import _sea_row
+
+    s = rec["section"]
+    m_per_px_v = (s.get("height_scale") or rec["map"]["scale"]) * 0.0254 / IMAGE_DPI
+    sea = _sea_row(s, h)
+    return {"d0": 0.0, "d1": round(rec["trace"]["length_m"], 1), "z_top": round(float(sea * m_per_px_v), 1),
+            "z_bottom": round(float((sea - (h - 1)) * m_per_px_v), 1)}
 
 
 def _strip_image(page: pymupdf.Page, rec: dict, path: Path) -> dict:
@@ -248,18 +271,24 @@ def _strip_image(page: pymupdf.Page, rec: dict, path: Path) -> dict:
     edge (top) down to the bottom of the drawn section (sea level, or below it)."""
     from PIL import Image
 
-    from .folio import _sea_row, rectify
+    from .folio import rectify
 
-    s = rec["section"]
-    img = rectify(page, s, IMAGE_DPI)
+    img = rectify(page, rec["section"], IMAGE_DPI)
     Image.fromarray(img).save(path)
-    h = img.shape[0]
-    m_per_px_v = (s.get("height_scale") or rec["map"]["scale"]) * 0.0254 / IMAGE_DPI
-    sea = _sea_row(s, h)
-    return {"href": f"img/{path.name}",
-            "extent": {"d0": 0.0, "d1": round(rec["trace"]["length_m"], 1),
-                       "z_top": round(float(sea * m_per_px_v), 1),
-                       "z_bottom": round(float((sea - (h - 1)) * m_per_px_v), 1)}}
+    return {"href": f"img/{path.name}", "extent": _strip_extent(rec, img.shape[0])}
+
+
+def drawing(page: pymupdf.Page, rec: dict) -> dict:
+    """A section's picture without drawing it: its size in pixels (`picture`, to a pixel or two) and its edges."""
+    s, k = rec["section"], IMAGE_DPI / 72
+    if "sealevel_pt" in s:
+        p0, p1, q0 = (np.array(p, dtype=float) for p in (*s["trace_pt"], (s.get("base_pt") or s["sealevel_pt"])[0]))
+        w, h = (max(2, int(round(np.linalg.norm(v) * k))) for v in (p1 - p0, q0 - p0))     # as `folio.rectify` makes it
+        e = _strip_extent(rec, h)
+    else:
+        frame, e = _axis_frame(page, rec)
+        w, h = round(frame.width * k), round(frame.height * k)
+    return {"picture": [w, h], "extent": {"xMin": e["d0"], "xMax": e["d1"], "yMin": e["z_bottom"], "yMax": e["z_top"]}}
 
 
 def build_product(conn: sqlite3.Connection, rec: dict, out: Path, links: "UnitLinks") -> dict:

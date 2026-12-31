@@ -109,6 +109,8 @@ uv run python tools/state.py next WA [--n 5]  # the state's next maps with a lis
 uv run python tools/state.py add WA [--n 5]   # add them to sources/sheets.json and fetch them; then recheck.py --ids
 uv run python tools/state.py run WA --batches 3   # add five, check them, and again; prints what each batch cost
 uv run python tools/state.py look 20846 23518 # one picture of those maps' check plots and one of their plates
+uv run bsgx release --out DIR --ids 4668 --before RELEASE [--approvals DIR]  # a build of some maps, to try something
+uv run python tools/approved_test.py OUT --before RELEASE [--same]  # a build with made-up approved parts against what the review page shows of them: after a change to approved.py
 uv run python tools/examples.py              # the README's example sections from a built release, drawn with their symbols
 uv run python tools/polygon_benchmark.py     # score the scan path's polygons against vector sections (VECTORIZING.md)
 uv run python tools/line_finders.py          # score the ways of finding a straight section line against lines whose place is known
@@ -263,6 +265,16 @@ QGIS style for each section into the GeoPackage (`qgis.py`, SPEC.md §5.6):
 QGIS is on this Mac, and its own Python opens a release without a window
 (`/Applications/QGIS*.app/Contents/MacOS/python`), so look at a change there.
 
+`release` lays what people approved on the review page (its own repository,
+`bsg-cross-review`) over what was read: `approved/<ngmdb_id>.json`, written there by `npm run
+export` and committed here, never edited by hand (`approved.py`, SPEC.md §10.5). An approved
+placement, geology or faults takes the place of the program's from then on, and counts
+as good whatever the check says (Blake, 2026-12-30). A section is known again by its
+picture's width and its land surface; one that isn't is kept whole from the release
+before, for which `release` needs that release's folder (`--before`): without it, it stops and says which
+sections would drop out. It builds beside the folder it is to fill and replaces that only
+when done; move the release before out of `~/bsg-cross/release/` first.
+
 `publish/index.html` is a static viewer over the published files (open it from
 disk). Product schema: `bsgx.section/1`, documented in `publish.py`.
 
@@ -368,6 +380,8 @@ numbers. Look at the plot.
   and read for its description of map units when no plate has a legend:
   `maptext.py`),
   `reviews/<ngmdb_id>.json` (reviewers' verdicts and corrections, a file a map),
+  `approved/<ngmdb_id>.json` (parts of released sections as people approved them on the review
+  page, exported from its database; none yet; `approved.py`),
   `sources/inventory.json` (NGMDB's catalog row of every map with a sheet,
   so a clone can check one without `inventory`; `fetch` adds new maps' rows
   to it and fills a database that lacks a row from it),

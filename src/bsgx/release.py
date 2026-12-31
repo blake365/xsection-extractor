@@ -15,6 +15,7 @@ otherwise; those builds say so in their manifest and catalog.
 
 import json
 import re
+import shutil
 import unicodedata
 from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime, timezone
@@ -28,9 +29,10 @@ from shapely.ops import unary_union
 
 from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
-from . import ages, db, geology, landgrid, names, qgis, review, topomap
+from . import ages, approved, db, geology, landgrid, names, qgis, review, topomap
 from .software import software_version
-from .publish import FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image, along_drawing, offset_m
+from .publish import (FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image, along_drawing, drawing,
+                      offset_m)
 
 SPEC_VERSION = "xsection/1.0-draft.2"
 RELEASE_DIR = HOME / "release"
@@ -107,6 +109,8 @@ def ground_note(recs: list[dict]) -> str:
     """Which of 3DEP's elevations the sections of a map were checked against
     (`dem.py`). A record that doesn't say is from before 2026-12-23, when all were
     asked of the service."""
+    kept = [r["ground_note"] for r in recs if r.get("ground_note")]
+    recs = [r for r in recs if not r.get("ground_note")]
     grounds = [r.get("ground") or {} for r in recs]
     files = {n: day for g in grounds for n, day in (g.get("files") or {}).items()}
     by_service = any(not g.get("files") or g.get("points_from_service") for g in grounds)
@@ -117,7 +121,7 @@ def ground_note(recs: list[dict]) -> str:
     if by_service:
         said.append(("Where these have no ground, or could not be reached, the" if files else "The") +
                     " best DEM there is, up to 1 m, by ImageServer getSamples.")
-    return " ".join(said)
+    return " ".join(said + kept)
 
 
 def georeference_method(method: str) -> str:
@@ -337,7 +341,66 @@ def section_model(rec: dict) -> dict:
     surface, _ = _profiles(rec)
     return {"rec": rec, "polys": polys, "lines": lines, "surface": surface, "line_lonlat": _line_lonlat(rec),
             "length_m": float(rec["trace"]["length_m"]), "rmse_m": rmse_m, "overlap_m2": overlap_m2,
-            "gaps_m2": gaps_m2}
+            "gaps_m2": gaps_m2, "facts": section_facts(rec, rmse_m)}
+
+
+def _word(status: str | None) -> str | None:
+    return {"qa_pass": "pass", "qa_review": "review", "qa_fail": "fail"}.get(status, status)
+
+
+def section_facts(rec: dict, rmse_m: float) -> dict:
+    """What a section's row says of how it was read, how it was checked and who looked at it (SPEC §5.5, §10)."""
+    qa = rec["qa"]
+    geo = qa.get("geology") or {}
+    rv = rec.get("_review") or {}
+    fixed = (rec.get("scales") or {}).get("reviewer") or {}
+    return {"PrintedVerticalExaggeration": round(float(rec.get("scales", {}).get("vertical_exaggeration", 1.0)), 2),
+            "SheetSHA256": rec["sheet_sha256"], "SheetPage": int(rec["page"]),
+            "ExtractionMethod": "traced by a vision model" if (rec["section"].get("bodies") or {}).get("traced")
+            else "pattern segmentation" if (rec["section"].get("drawing") or {}).get("patterned")
+            else EXTRACTION.get(rec["section"].get("surface_method"), "pixel segmentation"),
+            "GeoreferenceMethod": georeference_method(rec["trace"]["method"]),
+            "DatumTransformation": rec["datum"].get("transform"), "QAStatus": _word(qa["status"]),
+            "QACorrelation": round(qa["corr_at_best_offset"], 3), "QARmseMeters": rmse_m,
+            "QABiasMeters": round(qa["bias_ft"] * FT, 1), "QAOffsetMeters": offset_m(rec),
+            "QAReliefMeters": round(qa["dem_relief_ft"] * FT, 1),
+            # the 3DEP check and the geology's grade, which QAStatus is the two of (SPEC §10.3)
+            "QAPlacementStatus": _word(qa.get("placement", qa["status"])),
+            "QAPlacementNotes": along_drawing((qa.get("allowed") or {}).get("note") or
+            "; ".join(qa.get("placement_reasons", qa.get("reasons")) or []) or None, rec),
+            "QAGeologyStatus": geo.get("status"), "QANamedShare": geo.get("named_share"),
+            "QAGeologyNotes": "; ".join(geo.get("reasons") or []) or None,
+            # what a person decided and changed (SPEC §10.5); null where nobody has looked
+            "ReviewStatus": "accepted" if rv.get("verdict") == "accept" else None,
+            "ReviewDate": rv.get("date") if rv.get("verdict") else None,
+            "ReviewNote": (rv.get("note") or None) if rv.get("verdict") else None,
+            "ReviewerHeightShiftMeters": round(fixed["shift_ft"] * FT, 1) if fixed.get("shift_ft") else None,
+            "ReviewerVerticalScale": fixed["vertical_scale"] if fixed.get("vertical_scale", 1.0) != 1.0 else None,
+            "KeptFromRelease": None,
+            # the code that checked this section, which may be older than the release (CLAUDE.md, checks)
+            "SoftwareVersion": rec.get("software") or "xsection-extractor (not noted; before 2026-12-25)"}
+
+
+def reading(conn, rec: dict) -> dict:
+    """A record's section as `approved.py` lays approved parts on it."""
+    if "model" not in rec:
+        s = section_model(rec)
+        s["lines"] = [(g, a | {"_no": [str(k)]}) for k, (g, a) in enumerate(s["lines"], start=1)]     # as they are numbered in it
+        rec["model"] = s | drawing(_page(conn, rec), rec) | {"uid": _uid(rec), "units": rec.get("units") or {}}
+    return rec["model"]
+
+
+def _picture(conn, s: dict, png: Path) -> dict:
+    """Draws a section's picture; its edges in the section frame."""
+    rec = s["rec"]
+    if s.get("png"):                                # kept from the release before
+        shutil.copyfile(s["png"], png)
+        return s["extent"]
+    page = _page(conn, rec)
+    e = (_strip_image(page, rec, png) if "sealevel_pt" in rec["section"] else _axis_image(page, rec, png, s.get("reach")))["extent"]
+    ax, bx, az, bz = s.get("to") or approved.IDENTITY       # where an approved placement put it
+    return {"xMin": round(e["d0"] * ax + bx, 1), "xMax": round(e["d1"] * ax + bx, 1),
+            "yMin": round(e["z_bottom"] * az + bz, 1), "yMax": round(e["z_top"] * az + bz, 1)}
 
 
 def _json_rings(g: Polygon) -> list:
@@ -406,10 +469,10 @@ def _engineering_wkt(uid: str) -> tuple[str, str]:
 def _world_file(png: Path, extent: dict) -> None:
     from PIL import Image
     w, h = Image.open(png).size
-    a = (extent["d1"] - extent["d0"]) / w
-    e = -(extent["z_top"] - extent["z_bottom"]) / h
-    png.with_suffix(".pgw").write_text("\n".join(f"{v:.6f}" for v in (a, 0.0, 0.0, e, extent["d0"] + a / 2,
-                                                                       extent["z_top"] + e / 2)) + "\n")
+    a = (extent["xMax"] - extent["xMin"]) / w
+    e = -(extent["yMax"] - extent["yMin"]) / h
+    png.with_suffix(".pgw").write_text("\n".join(f"{v:.6f}" for v in (a, 0.0, 0.0, e, extent["xMin"] + a / 2,
+                                                                       extent["yMax"] + e / 2)) + "\n")
 
 
 def _unit_colors(dmu: list[dict], poly_rows: list[tuple]) -> list[tuple[str, str, str]]:
@@ -446,9 +509,12 @@ XS_FIELDS = [("CrossSections_ID", str), ("CrossSection", str), ("SectionUID", st
              ("QAGeologyStatus", str), ("QANamedShare", float), ("QAGeologyNotes", str),
              ("ReviewStatus", str), ("ReviewDate", str),
              ("ReviewNote", str), ("ReviewerHeightShiftMeters", float), ("ReviewerVerticalScale", float),
+             ("KeptFromRelease", str),
              ("ImageFile", str), ("ImageXMin", float),
              ("ImageXMax", float), ("ImageYMin", float), ("ImageYMax", float), ("License", str),
              ("LicenseVerified", bool), ("Credit", str), ("SoftwareVersion", str), ("SpecVersion", str)]
+REVIEW_FIELDS = [("Part", str), ("Label", str), ("Changes", int), ("Note", str), ("ReviewedBy", str), ("ApprovedBy", str),
+                 ("ApprovedDate", str), ("ReviewedRelease", str), ("ReviewID", int)]
 DMU_FIELDS = [("DescriptionOfMapUnits_ID", str), ("MapUnit", str), ("Name", str), ("FullName", str), ("Age", str),
               ("Description", str), ("HierarchyKey", str), ("ParagraphStyle", str), ("Label", str), ("Symbol", str),
               ("AreaFillRGB", str), ("AreaFillPatternDescription", str), ("DescriptionSourceID", str),
@@ -479,15 +545,20 @@ def _legible(text: str | None) -> str | None:
 
 
 def _units_of(recs: list[dict]) -> dict[str, dict]:
-    """The units of a map's sections (in their order) by symbol, each as the first that has it gives it."""
+    """The units of a map's sections (in their order) by symbol, each as the first that has it gives it, or as a person
+    approved it, the last to do so. Their places in the legend are as it is read now: a release's own count is another."""
     units: dict[str, dict] = {}
+    places: dict[str, int | None] = {}
     for rec in recs:
-        reader = _readers(rec)[1]
         for sym, u in (rec.get("units") or {}).items():
+            if "section" in rec:            # read now, and not kept from the release before
+                places.setdefault(sym, u.get("legend_index"))
+            if sym in units and u.get("approved", "") <= units[sym].get("approved", ""):
+                continue
             src = u.get("legend_source") or ""
-            u = u | {k: _legible(u.get(k)) for k in ("name", "age", "description")}
-            units.setdefault(sym, u | {"legend_reader": src if src.startswith("vision:") or src == "reviewer" else reader})
-    return units
+            reader = src if src.startswith("vision:") or src == "reviewer" else u.get("legend_reader") or (_readers(rec)[1] if "section" in rec else None)
+            units[sym] = u | {k: _legible(u.get(k)) for k in ("name", "age", "description")} | {"legend_reader": reader}
+    return {sym: u | {"legend_index": places.get(sym, u.get("legend_index"))} for sym, u in units.items()}
 
 
 def unit_links(m, recs: list[dict], linker: Linker) -> dict[str, list[dict]]:
@@ -515,7 +586,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
     verified = licence not in UNVERIFIED
 
     letters, recs = _in_order(recs)
-    models = [section_model(r) for r in recs]
+    models = [(r.get("model") or section_model(r)) | {"rec": r} for r in recs]
 
     # units across the map: MapUnit identifiers, unidentified units by fill color
     units = _units_of(recs)
@@ -595,6 +666,9 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
                     "Notes": "Topographic maps by which the map was placed (SPEC §10.1.5): " + "; ".join(
                         f"{q['name']}, {q['year'] or q['imprint']}, 1:{q['scale']:,} (scan {q['id']})" for q in topo.values()) + ".",
                     "URL": "https://www.usgs.gov/programs/national-geospatial-program/historical-topographic-maps-preserving-past"})
+    for d in (d for r in recs for d in r.get("sources") or []):       # of sections kept from an earlier release
+        if not any(d["Source"] == o["Source"] and d["Notes"] in o["Notes"] for o in das):
+            das.append(d | {"DataSources_ID": f"DAS{len(das) + 1}"})
     for ln in links:
         scheme = ln["Scheme"].split(":")[0]
         ln["DataSourceID"] = src_id.get({"macrostrat": "macrostrat", "geolex": "geolex", "ics": "ics"}[scheme])
@@ -613,6 +687,10 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
                      [("CrossSection", str), ("ContactsAndFaults_ID", str)] + LINE_FIELDS, z=True,
                      description="Contacts and faults as vertical sheets in space (NAD83 + NAVD88 height)")
     gp.attribute_table("CrossSections", XS_FIELDS, "One row per section: metadata, provenance, QA")
+    if any(s.get("parts") for s in models):
+        gp.attribute_table("SectionReviews", [("SectionReviews_ID", str), ("CrossSection", str)] + REVIEW_FIELDS,
+                           "Parts of the sections that a person looked at and another approved (SPEC 10.5)")
+    n_reviews = 0
     gp.attribute_table("DescriptionOfMapUnits", DMU_FIELDS, "Units used in the sections (GeMS DMU)")
     gp.attribute_table("MapUnitLinks", [("MapUnitLinks_ID", str), ("MapUnit", str), ("Scheme", str),
                                         ("Identifier", str), ("URI", str), ("Relation", str), ("Method", str),
@@ -647,7 +725,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
                    f"Section frame of {uid}: x meters along the section line from its first-named end, "
                    f"y meters elevation; true scale", wkt2)
         L = s["length_m"]
-        line = _densify(s["line_lonlat"], L)
+        line = s.get("drawn_line") or _densify(s["line_lonlat"], L)     # (one kept from the release before has it so)
         cal = f"CAL{idx}"
         gp.insert("CartographicLines", {"CartographicLines_ID": cal, "Type": "cross section line", "Symbol": None,
                                         "Label": f"{rec['label']}–{rec['label']}′", "DataSourceID": "DAS2",
@@ -655,10 +733,9 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
                   LineString(line), 4269)
 
         # image and world file
-        page = _page(conn, rec)
         png = root / "images" / f"{fid}.png"
-        img = _strip_image(page, rec, png) if "sealevel_pt" in rec["section"] else _axis_image(page, rec, png)
-        _world_file(png, img["extent"])
+        edges = _picture(conn, s, png)
+        _world_file(png, edges)
 
         p_tab, l_tab = f"CS{letter}MapUnitPolys", f"CS{letter}ContactsAndFaults"
         gp.feature_table(p_tab, "POLYGON", srs, [(f"{p_tab}_ID", str)] + POLY_FIELDS,
@@ -707,45 +784,18 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
             gp.insert("ContactsAndFaults3D", {"CrossSection": letter, "ContactsAndFaults_ID": lid} | row,
                       LineString(to3d(g.coords)), 5498)
 
-        status = {"qa_pass": "pass", "qa_review": "review"}.get(q := rec["qa"]["status"], q)
-        qa = rec["qa"]
-        geo = qa.get("geology") or {}
-        rv = rec.get("_review") or {}
-        fixed = (rec.get("scales") or {}).get("reviewer") or {}
         xs = {"CrossSections_ID": f"XS{idx}", "CrossSection": letter, "SectionUID": uid,
               "Label": f"{rec['label']}–{rec['label']}′", "SrsID": srs, "CartographicLinesID": cal,
               "LengthMeters": round(L, 1), "MapScale": int(m["scale"]), "VerticalDatum": "source sea level",
-              "PrintedVerticalExaggeration": round(float(rec.get("scales", {}).get("vertical_exaggeration", 1.0)), 2),
-              "SheetSHA256": rec["sheet_sha256"], "SheetPage": int(rec["page"]),
-              "ExtractionMethod": "traced by a vision model" if (rec["section"].get("bodies") or {}).get("traced")
-              else "pattern segmentation" if (rec["section"].get("drawing") or {}).get("patterned")
-              else EXTRACTION.get(rec["section"].get("surface_method"), "pixel segmentation"),
-              "GeoreferenceMethod": georeference_method(rec["trace"]["method"]),
-              "DatumTransformation": rec["datum"].get("transform"), "QAStatus": status,
-              "QACorrelation": round(qa["corr_at_best_offset"], 3), "QARmseMeters": s["rmse_m"],
-              "QABiasMeters": round(qa["bias_ft"] * FT, 1), "QAOffsetMeters": offset_m(rec),
-              "QAReliefMeters": round(qa["dem_relief_ft"] * FT, 1),
-              # the 3DEP check and the geology's grade, which QAStatus is the two of (SPEC §10.3)
-              "QAPlacementStatus": {"qa_pass": "pass", "qa_review": "review"}.get(
-                  qa.get("placement", qa["status"]), qa.get("placement", qa["status"])),
-              "QAPlacementNotes": along_drawing((qa.get("allowed") or {}).get("note") or
-              "; ".join(qa.get("placement_reasons", qa.get("reasons")) or []) or None, rec),
-              "QAGeologyStatus": geo.get("status"), "QANamedShare": geo.get("named_share"),
-              "QAGeologyNotes": "; ".join(geo.get("reasons") or []) or None,
-              # what a person decided and changed (SPEC §10.5); null where nobody has looked
-              "ReviewStatus": "accepted" if rv.get("verdict") == "accept" else None,
-              "ReviewDate": rv.get("date") if rv.get("verdict") else None,
-              "ReviewNote": (rv.get("note") or None) if rv.get("verdict") else None,
-              "ReviewerHeightShiftMeters": round(fixed["shift_ft"] * FT, 1) if fixed.get("shift_ft") else None,
-              "ReviewerVerticalScale": fixed["vertical_scale"] if fixed.get("vertical_scale", 1.0) != 1.0 else None,
+              **s["facts"],
               "ImageFile": f"images/{fid}.png",
-              "ImageXMin": img["extent"]["d0"], "ImageXMax": img["extent"]["d1"],
-              "ImageYMin": img["extent"]["z_bottom"], "ImageYMax": img["extent"]["z_top"],
+              "ImageXMin": edges["xMin"], "ImageXMax": edges["xMax"], "ImageYMin": edges["yMin"], "ImageYMax": edges["yMax"],
               "License": licence, "LicenseVerified": verified, "Credit": credit,
-              # the code that checked this section, which may be older than the release (CLAUDE.md, checks)
-              "SoftwareVersion": rec.get("software") or "xsection-extractor (not noted; before 2026-12-25)",
               "SpecVersion": SPEC_VERSION}
         gp.insert("CrossSections", xs)
+        for row in s.get("parts") or []:
+            n_reviews += 1
+            gp.insert("SectionReviews", {"SectionReviews_ID": f"SR{n_reviews}", "CrossSection": letter} | row)
 
         # JSON record (SPEC §6): the same content for one section
         used_units = {r["MapUnit"] for _, r, _ in poly_rows}
@@ -773,14 +823,14 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
                                       "QAReliefMeters", "QAPlacementStatus", "QAPlacementNotes", "QAGeologyStatus", "QANamedShare",
                                       "QAGeologyNotes")} | {"Reference": "DAS3"},
             "Review": {k: xs[k] for k in ("ReviewStatus", "ReviewDate", "ReviewNote", "ReviewerHeightShiftMeters",
-                                          "ReviewerVerticalScale")},
+                                          "ReviewerVerticalScale", "KeptFromRelease")} | {"Parts": s.get("parts") or []},
             "License": licence, "LicenseVerified": verified, "Credit": credit,
         }
         (root / "sections" / f"{fid}.json").write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")))
         records.append(record)
         catalog.append({"type": "Feature", "geometry": record["Line"], "properties": {
             "SectionUID": uid, "Label": xs["Label"], "Title": m["title"], "Year": m["year"],
-            "MapScale": xs["MapScale"], "LengthMeters": xs["LengthMeters"], "QAStatus": status,
+            "MapScale": xs["MapScale"], "LengthMeters": xs["LengthMeters"], "QAStatus": xs["QAStatus"],
             "QAGeologyStatus": xs["QAGeologyStatus"], "License": licence, "LicenseVerified": verified, "Record": f"{source_id}/sections/{fid}.json",
             "GeoPackage": f"{source_id}/{source_id}.gpkg"}})
         log(f"  {uid} → CS{letter}: {len(poly_rows)} polygons, {len(line_rows)} lines; overlaps removed "
@@ -804,6 +854,13 @@ def _built(job: tuple) -> tuple[list, list[str]]:
     """One map of a release, in a process of its own: (its sections for the catalog, what it said)."""
     said: list[str] = []
     return build_map(db.connect(), *job, log=said.append), said
+
+
+def _settled(job: tuple) -> dict:
+    """What people approved of one map, laid on its sections, in a process of its own."""
+    conn = db.connect()
+    nid, recs, sections, *rest = job
+    return approved.settle(conn, nid, recs, sections, lambda r: reading(conn, r), *rest)
 
 
 KNOWN_WRONG = Path(__file__).resolve().parents[2] / "sources" / "known_wrong.json"
@@ -830,8 +887,16 @@ def has_units(rec: dict) -> bool:
 
 
 def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
-            include_unidentified: bool = False, workers: int = 6, log=print) -> dict:
-    rows = conn.execute("SELECT record_path FROM sections WHERE status IN ('qa_pass', 'qa_review')").fetchall()
+            include_unidentified: bool = False, workers: int = 6, log=print, before: Path | None = None,
+            ids: set[int] | None = None, approvals: Path = approved.APPROVED) -> dict:
+    """`before` is the folder of the release before, from which a section with an approved part is kept where it can't be
+    made from what is read now; `ids` builds those maps alone, to try something; `approvals` is what people approved."""
+    rows = [r for r in conn.execute("SELECT ngmdb_id, record_path FROM sections WHERE status IN ('qa_pass', 'qa_review')")
+            if ids is None or r["ngmdb_id"] in ids]
+    people = {nid: s for nid, s in approved.load(approvals).items() if ids is None or nid in ids}
+    good = {(nid, s["uid"].split(":")[2].partition(".")[0], p["part"]) for nid, sections in people.items()
+            for s in sections for p in s["parts"] if p["label"] == "good"}
+    out_for: dict[tuple, str] = {}      # sections held out whatever is approved on them
     by_map: dict[int, list[dict]] = {}
     skipped = 0
     held: list[str] = []
@@ -857,15 +922,17 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         geology.regrade(rec, rec["_review"]["geology"])
         if rec["_review"]["verdict"] == "reject":
             rejected.append(f"ngmdb:{rec['ngmdb_id']}:{rec['label']}")
+            out_for[rec["ngmdb_id"], rec["label"], rec["sheet_sha256"], rec["page"]] = "rejected in bsgx review"
             continue
         lic = conn.execute("SELECT licence FROM sheets WHERE sha256 = ?", (rec["sheet_sha256"],)).fetchone()
         if not include_unverified and (lic is None or lic["licence"] in UNVERIFIED):
             skipped += 1
             continue
-        if e := known_wrong(rec, listed):
+        if (e := known_wrong(rec, listed)) and (rec["ngmdb_id"], rec["label"], "placement") not in good:
             wrong[f"ngmdb:{rec['ngmdb_id']}:{rec['label']} ({e['sheet'][:8]})"] = e["why"]
+            out_for[rec["ngmdb_id"], rec["label"], rec["sheet_sha256"], rec["page"]] = "known to be in the wrong place"
             continue
-        if not include_unidentified and not has_units(rec):
+        if not include_unidentified and not has_units(rec) and (rec["ngmdb_id"], rec["label"], "geology") not in good:
             # Placed on the ground and checked, but no unit was read on it
             # (most scanned quads so far): not released until it has geology.
             held.append(f"ngmdb:{rec['ngmdb_id']}:{rec['label']}")
@@ -898,6 +965,18 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         log(f"held out, no map unit identified on any polygon: {', '.join(sorted(held))}")
     if unfinished:
         log(f"held out, their map's check did not run to its end: {', '.join(sorted(unfinished))}")
+    settled = []
+    if people:
+        for nid in people:
+            for r in by_map.get(nid, []):
+                r["uid"] = _uid(r)
+        with ProcessPoolExecutor(workers) as pool:
+            settled = list(pool.map(_settled, [(nid, by_map.get(nid, []), s, before, out_for, include_unverified)
+                                               for nid, s in people.items()]))
+        for nid, m in zip(people, settled):
+            by_map[nid] = m["recs"]
+        by_map = {nid: recs for nid, recs in by_map.items() if recs}
+    from_people = approved.reported(settled, before, log)
     out.mkdir(parents=True, exist_ok=True)
     version = software_version()
     linker = Linker()       # other people's services, asked one request at a time; what they said before is kept
@@ -926,6 +1005,8 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         "SkippedUnfinishedSections": sorted(unfinished),
         "SkippedMisplacedSections": dict(sorted(wrong.items())),
         "SkippedLettersGivenTwice": sorted(twice),
+        **from_people,
+        **({"OnlyTheseMaps": sorted(ids)} if ids is not None else {}),
         "DataLicense": f"{DATA_LICENCE}, with each section's Credit"
                        + ("" if not include_unverified else
                           "; NOT FOR DISTRIBUTION: includes sections whose source license is unverified"),

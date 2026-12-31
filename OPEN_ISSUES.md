@@ -20,12 +20,14 @@ Not agreed with Blake beyond the first line.
 - **A page for people to finish what the reading misses** (Blake, 2026-12-30). Being built as a web page of its own on the
   API's data, with its own database: a label each for placement, geology and faults, edits to the released shapes, no run
   of the pipeline on a save, and an approved part locked for later releases. The spec and a version for looking only are
-  done, and so are labels, names, bounds, and edits to faults and contacts, as drafts in the browser; accounts and
-  submitting are not. **What this repo owes it**: the printed map around each line turned level, the printed legend with
+  done, and so are all the edits, accounts, submitting and approving, on Blake's machine only. What is approved gets
+  into a release since 2026-12-31 (`approved.py`). **What this repo owes it**: the printed map around each line turned level, the printed legend with
   its place on the plate, and the drawing's place on its sheet, for the API and not the release (the ground, the legends'
-  units and wider pictures are made: `tools/beside_release.py`, `tools/pictures_around.py`); `approved/<ngmdb_id>.json`
-  read by `release`, where an approved part counts as a pass whatever the check says (Blake, 2026-12-30); a section read
-  again inside bounds a person set; the review fields in `SPEC.md` §10.5 first.
+  units, wider pictures and printed maps are made: `tools/beside_release.py`, `tools/pictures_around.py`,
+  `tools/printed_maps.py`); these three tools going by the released line where a person approved one: they go by the
+  record's, and leave such a section out; a section read again inside bounds a person set.
+- **Look at 108200 B before the next release.** It passes, read from another file of its map than 0.5.0's, with the
+  drawing's dip strokes and three upright guide lines taken for contacts and edges: 572 contacts, where 0.5.0's reading is clean.
 - **Two released sections seen wrong while drawing that page**: 4668 D (Ely), its land surface read with steps the print
   doesn't have and its line 11 mm off the printed one; 9292 D (Old Mystic), passed, with a zigzag fault that isn't
   printed, a tangle of others at its east end and at least one printed fault missed there.
