@@ -872,8 +872,8 @@ def known_wrong(rec: dict, listed: list[dict]) -> dict | None:
     while its line is the one that was looked at."""
     for e in listed:
         if (e["ngmdb_id"], e["label"]) == (rec["ngmdb_id"], rec["label"]) and rec["sheet_sha256"].startswith(e["sheet"]):
-            line = _line_lonlat(rec)
-            off = max(GEOD.inv(*a[:2], *b)[2] for a, b in zip((line[0], line[-1]), e["ends_lonlat"]))
+            line = _line_lonlat(rec)        # (its ends are listed in either order)
+            off = min(max(GEOD.inv(*a[:2], *b)[2] for a, b in zip(ends, e["ends_lonlat"])) for ends in ((line[0], line[-1]), (line[-1], line[0])))
             if off <= SAME_LINE_MM * e["map_scale"] / 1000:
                 return e
     return None
