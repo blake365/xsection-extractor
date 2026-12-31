@@ -122,7 +122,7 @@ uv run python tools/map_match.py             # what the map says about where eac
 uv run python tools/name_check.py            # unit names against the legend's colors and the map: names to look at
 uv run python tools/fault_score.py [--save F] [--against F]   # faults against the authors' maps and marked scans: before and after a change to faults
 uv run python tools/reread_faults.py ID ...  # read scans' faults again into their records, nothing else (--try DIR writes none): after a change to how they are read
-uv run python tools/reread_sections.py ID ID:LETTER ...  # sections' rock, names, faults and grade again from where they lie, whatever has changed since (--below: those whose drawing goes on under what was read; --workers 6)
+uv run python tools/reread_sections.py ID ID:LETTER ...  # sections' rock, names, faults and grade again from where they lie, whatever has changed since (--below: those whose drawing goes on under what was read; --fills: born-digital ones, in place of those read from pixels; --workers 6)
 uv run python tools/pictures_around.py       # each released section's drawing with more of its sheet around it, for the review page; the API serves them beside the release
 uv run python tools/beside_release.py        # the ground along each released line and each map's whole legend, for the same
 uv run python tools/printed_maps.py          # the printed map along each released line, turned level, for moving a line there
@@ -576,7 +576,9 @@ numbers. Look at the plot.
    where the tint changes (`_snapped`) and blank sheet under the drawing left
    out (`_drawn`), and named by what it said each is where it is sure
    (`check._traced_names`); `regions.py` reads them where there is no model.
-   A section whose placement fails isn't asked about.
+   A section whose placement fails isn't asked about. On a born-digital plate `ink.py` leaves out what the plate fills
+   that is no rock: strokes, the boxes behind labels, slivers along a cut. The vision model is still asked about every
+   shape as filled, so its kept answers hold.
 7. `namecheck.py`: each named polygon's color against the legend's, and the
    map's color along the line as a vote for the polygon at the surface.
    Written to the record as `name_check`; it renames nothing. Before it, as

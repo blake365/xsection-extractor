@@ -5,11 +5,12 @@ drawings read only down to the lowest height read on their scale).
     uv run python tools/reread_sections.py ID ID:LETTER ...         these maps' sections, or that one
     uv run python tools/reread_sections.py --below ID ...           only those whose drawing goes on under what was read
     uv run python tools/reread_sections.py --below --workers 6 @F   the ids listed in a file, six maps at once
+    uv run python tools/reread_sections.py --fills ID ...           born-digital sections, read from the plate's own fills, in place of the others
 
 `check --saved` starts from a map's kept placement (`cache/placed/`) only while nothing that placed it has changed. This takes
 the placement whatever has changed since, and holds it against the record instead: a section is read again only where the line,
 its length, the heights along it and the verdict on them are those of its record, and what comes out is kept only where they
-still are. Only passes and reviews read from pixels are taken (no born-digital fills, no folio strips), and only their
+still are. Only passes and reviews read from pixels are taken, or with --fills those read from a plate's fills (no folio strips), and only their
 records, plots and statuses change. A record says which code read it again (`read_again`); `software` stays what placed it.
 
 A section is left as it was where a question went unanswered. Exit 75: the vision model's usage limit; 76: some questions
@@ -66,7 +67,7 @@ def told(r: dict) -> str:
             f"{len(r.get('polygons') or [])} polygons, {len(r.get('units') or [])} units, {faults} fault lines)")
 
 
-def one_map(ngmdb_id: int, letters: set[str], below: bool) -> int:
+def one_map(ngmdb_id: int, letters: set[str], below: bool, fills: bool = False) -> int:
     from bsgx import caches, check, placed, review, vision
     from bsgx.db import connect
     from bsgx.software import software_version
@@ -96,13 +97,14 @@ def one_map(ngmdb_id: int, letters: set[str], below: bool) -> int:
                 plates, found = p["plates"], p["found"]
                 legends = {"legend_fix": review.legend_corrections(map_fix), "texts": check.text_files(conn, ngmdb_id),
                            "log": quiet}
+                prior = check._colour_prior(plates, found, legends) if fills else {}
                 continue
             if what != "section":
                 continue
             pl, s, letter = p["pl"], p["s"], p["letter"]
             path, old = records.get((pl.sha, letter), (None, None))
             if old is None or (letters and letter not in letters) or old["qa"]["status"] not in ("qa_pass", "qa_review") \
-                    or not str(s.get("surface_method", "")).startswith("pixels") or s.get("_fills") or not old.get("polygons"):
+                    or bool(s.get("_fills")) != fills or not (fills or str(s.get("surface_method", "")).startswith("pixels")) or not old.get("polygons"):
                 continue
             if plain(p["ends_lonlat"]) != old["trace"]["lonlat_nad83"] or p["status"] != old["qa"]["placement"]:
                 continue        # another reading of this letter than the one on record
@@ -117,7 +119,7 @@ def one_map(ngmdb_id: int, letters: set[str], below: bool) -> int:
                     continue
             lost, log = placed._unanswered(), []
             try:
-                new = check._named_section(_Nowhere(), ngmdb_id, m, plates, found, bounds, snap, p, legends, {}, fixes,
+                new = check._named_section(_Nowhere(), ngmdb_id, m, plates, found, bounds, snap, p, legends, prior, fixes,
                                            lambda *a: log.append(" ".join(map(str, a))))
             except vision.UsageLimit as e:
                 said(f"vision usage limit: {e}")
@@ -155,7 +157,7 @@ def one_map(ngmdb_id: int, letters: set[str], below: bool) -> int:
     # a section whose kept placement is not its record's is not to go unnoticed
     for (sha, letter), (_, r) in records.items():
         if (sha, letter) not in seen and (not letters or letter in letters) and r["qa"]["status"] in ("qa_pass", "qa_review") \
-                and str(r["section"].get("surface_method", "")).startswith("pixels") and r.get("polygons"):
+                and (bool(r["section"].get("n_fills")) if fills else str(r["section"].get("surface_method", "")).startswith("pixels")) and r.get("polygons"):
             said(f"{letter} {sha[:4]}: NOT TRIED: its kept placement is not the one on record")
     if done:
         path = check.OUT_DIR / str(ngmdb_id) / "caches.json"
@@ -170,6 +172,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", nargs="+", help="ID, ID:LETTER, or @FILE with one of those a line")
     ap.add_argument("--below", action="store_true", help="only sections whose drawing goes on under the base they were read to")
+    ap.add_argument("--fills", action="store_true", help="born-digital sections, in place of those read from pixels")
     ap.add_argument("--workers", type=int, default=1, help="maps at once, each in a process of its own")
     ap.add_argument("--here", action="store_true", help=argparse.SUPPRESS)
     a = ap.parse_args()
@@ -179,7 +182,7 @@ def main() -> None:
         asked.setdefault(int(i), set()).update({letter} if letter else ())
     if a.here:
         (i, letters), = asked.items()
-        code = one_map(i, letters, a.below)
+        code = one_map(i, letters, a.below, a.fills)
         peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1 << 30 if sys.platform == "darwin" else 1 << 20)
         print(f"{i} peak {peak:.1f} GB", flush=True)
         raise SystemExit(code)
@@ -189,7 +192,7 @@ def main() -> None:
         if stop.is_set():
             return
         t = time.time()
-        got = subprocess.run([sys.executable, __file__, "--here", *(["--below"] if a.below else []),
+        got = subprocess.run([sys.executable, __file__, "--here", *(["--below"] if a.below else []), *(["--fills"] if a.fills else []),
                               *([f"{i}:{x}" for x in sorted(asked[i])] or [str(i)])], capture_output=True, text=True)
         if got.returncode == 75:
             stop.set()

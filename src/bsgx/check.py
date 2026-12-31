@@ -48,7 +48,7 @@ from .folio import beside, is_structure_sheet, own_quadrangle  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import landgrid, lineends, linefind, scalebar, topomap  # noqa: E402
 from .section import _vector_fills  # noqa: E402
-from . import bodies, caches, classify, coords, course, drawing, folio, geology, mapmatch, namecheck, placed, review, setaside, unitorder  # noqa: E402
+from . import bodies, caches, classify, coords, course, drawing, folio, geology, ink, mapmatch, namecheck, placed, review, setaside, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, FRAMES_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
                      close_letter_line, far_letter, letter_pairs, vision_trace, REREAD)
@@ -3282,16 +3282,21 @@ def _with_listed(plates: list, polygons: list, legend: list[dict], own: list[dic
 
 
 def _names_seen(pl: "Plate", sec: dict, fills: list, attribution: list, own: list[dict], legend: list[dict], letter: str,
-                log) -> tuple[list, list, list[dict]]:
+                log, as_filled: list, origin: list[int]) -> tuple[list, list, list[dict]]:
     """A vector section's fills and names with a vision model's reading of them
     (bodies.name_areas): where it is sure and says another unit, that is the
     polygon's name; what it is sure is no rock (a white shape under the drawing)
     is left out; and small polygons it was not asked about go with the large ones of
-    their own fill where those all changed alike."""
+    their own fill where those all changed alike.
+
+    It is asked about the plate's shapes as they are filled, `as_filled`, of which `fills` are those at `origin`: with the
+    labels' boxes and the ink left out beforehand the pictures were others, and of 130 sections asked again so about ten
+    had bodies named otherwise, right ones made wrong among them."""
     sec.pop("bodies", None)
-    seen = bodies.of_fills(pl.page, sec, [g for g, _ in fills], own)
+    seen = bodies.of_fills(pl.page, sec, as_filled, own)
     if seen is None:
         return fills, attribution, legend
+    seen = [seen[k] for k in origin]
     legend, new, drop = list(legend), list(attribution), set()
     said: dict[tuple, list] = {}
     changed = 0
@@ -5817,6 +5822,23 @@ def _to_its_base(pl: "Plate", s: dict, ax, found: list, letter: str, log) -> Non
     log(f"  {letter}: its drawing goes on {(got['y'] - base) / IN:.2f} in under the lowest height read, by its {got['by']}; read to there")
 
 
+def _colour_prior(plates: list, found: list, legends: dict) -> dict:
+    """What printed labels say each fill color is, over all the map's vector
+    sections: sections lump units, so several legend units share a color,
+    and a section with no label on a color takes the others' word for it.
+    Without the boxes behind labels: SIM 3429's dike is lettered beside itself,
+    in a box of the color of the rock there, and by that box the rock was the dike's."""
+    prior: dict = {}
+    if any(s.get("_fills") for _, s in found):
+        legend_all = _map_legend(plates, found, legends)
+        for pl, s in found:
+            if s.get("_fills"):
+                fills, _, _ = ink.cleaned(s["_fills"], [e["fill"] for e in legend_all if e["fill"] is not None], pl.page, s["frame_pt"])
+                colour_votes(fills, attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legend_all,
+                                              _printed_labels(pl, s, legends)), prior)
+    return prior
+
+
 def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, found: list, bounds: dict, snap: float,
                    p: dict, legends: dict, colour_prior: dict, fixes: list[dict], log) -> dict:
     """The record of a section placed on the ground (`_placements`): its
@@ -5848,11 +5870,20 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
     attribution = [None] * len(fills)
     legend = _map_legend(plates, found, legends)
     if fills:
-        # vector fills: the plate's own legend colors
         key = id(pl)
         if key not in legends:
             legends[key] = [] if pl.rotation else _fixed_legend(
                 read_legend(pl.page, [pymupdf.Rect(x["frame_pt"]) for p2, x in found if p2 is pl]), legends)
+        # what the plate fills that is no rock of its own: strokes, the boxes behind labels, crumbs along a cut
+        as_filled = [g for g, _ in fills]
+        fills, not_rock, origin = ink.cleaned(fills, [e["fill"] for e in legends[key] or legend if e["fill"] is not None],
+                                              pl.page, s["frame_pt"])
+        s.pop("not_rock", None)
+        if not_rock:
+            s["not_rock"] = not_rock
+            log(f"  {letter}: {sum(not_rock.values())} of the plate's shapes are no rock of their own ("
+                f"{', '.join(f'{k} {n}' for k, n in sorted(not_rock.items()))}); {len(fills)} fills left")
+        # vector fills: the plate's own legend colors
         attribution = unitorder.dropped(
             attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key] or legend,
                       _printed_labels(pl, s, legends), colour_prior),
@@ -5860,7 +5891,7 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
             lambda said: log(f"  {letter}: {said}"), sure=("legend_colour", "label+colour"))
         s.pop("bodies", None)
         if status != "qa_fail":     # a section that isn't where it was put is not asked about: it would be again once it is
-            fills, attribution, legend = _names_seen(pl, s, fills, attribution, legends[key] or legend, legend, letter, log)
+            fills, attribution, legend = _names_seen(pl, s, fills, attribution, legends[key] or legend, legend, letter, log, as_filled, origin)
     elif s.get("surface_method", "").startswith("pixels"):
         # scans, line drawings, patterned plates: segment the section's pixels
         _to_its_base(pl, s, ax, found, letter, log)
@@ -6160,16 +6191,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             plates, found = p["plates"], p["found"]
             # the map's text, read for a legend when no plate has one (maptext.py)
             legends: dict = {"legend_fix": legend_fix, "texts": text_files(conn, ngmdb_id), "log": log}
-            # What printed labels say each fill color is, over all the map's vector
-            # sections: sections lump units, so several legend units share a color,
-            # and a section with no label on a color takes the others' word for it.
-            colour_prior: dict = {}
-            if any(s.get("_fills") for _, s in found):
-                legend_all = _map_legend(plates, found, legends)
-                for pl, s in found:
-                    if s.get("_fills"):
-                        colour_votes(s["_fills"], attribute(pl.page, pymupdf.Rect(s["frame_pt"]), s["_fills"], legend_all,
-                                                            _printed_labels(pl, s, legends)), colour_prior)
+            colour_prior = _colour_prior(plates, found, legends)
         elif what == "strip":
             if folio is None:
                 folio_legend, faults = _folio_legend(plates, bounds, m["scale"], log)

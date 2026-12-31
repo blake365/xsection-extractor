@@ -709,7 +709,7 @@ other, each with why; and `ApprovedParts`, how many parts of each kind are in th
 
 | Value | Meaning |
 |---|---|
-| `vector fills` | Polygons taken from the PDF's own vector fills |
+| `vector fills` | Polygons taken from the PDF's own vector fills, but for those that are no rock of their own: strokes drawn as shapes, the boxes behind printed labels, and slivers along a cut (joined to their body) |
 | `pixel segmentation` | Polygons segmented from the image (scans, line drawings) |
 | `pattern segmentation` | Polygons from a black-and-white drawing whose units are told apart by fill patterns, segmented by the patterns' textures, not by the drawn lines; used where a decision model called the section patterned, and only to the depth its patterns reach |
 | `traced by a vision model` | A vision model shown the drawing (a scan, a line drawing or a folio strip) outlined its bodies of rock; the record's `section.bodies` says which model. Contacts follow the drawn ones to about 0.02 in of paper on most of their length, and sheet with nothing printed on it under a drawing that stops short of its base is left out. Where the model can't be asked, or the section's placement fails, the section is read in one of the ways of this table |
