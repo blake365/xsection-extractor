@@ -230,3 +230,10 @@ Blake: "Colorado can wait until this is sorted out."
   level and with its corners on the ground. The page measures the fit as `check.compare` does and reads the ground from the same USGS files: on 3,012 sections half its shape matches are within 0.0006 of the pipeline's. `release` can't read any of these edits yet.
 - **And take a review from a draft to an approved, locked part**: accounts by emailed link, submitting, an approver's answers part by part, unlocking. It runs on Blake's machine only: nothing is deployed and no email has been sent. `release` can't read approvals yet; an approved part is kept
   whole, as that repository's `SPEC.md` §6 says, for when it can.
+
+### 2026-12-31: Colorado, the last of the lower 48
+
+- **140 maps in one night** (Blake: "Ok let's kick off Colorado"), 6 h 20 min at 14 GB: 363 sections, 192 pass, 72 are reviews, 22 fail, 77 have no line. Passes: 2,040 to 2,232. `states/CO.md` says what each map gave and what was seen and not fixed.
+- **One check stopped**: OM-94, on a scale bar two of whose numbers were read at one place, which divided by nothing (`scalebar.scale_bars`). Mended, and the map run again. It changes no other record: the pair passed over is one that stopped the check before.
+- **All 192 passes' plots were looked at, and 37 of the less sure lines on their plates**: all on the printed lines. One has rock that isn't its own (`OPEN_ISSUES.md`, 16), and so have two from earlier runs.
+- Left with a listed plate: Alaska (105), Puerto Rico and the Virgin Islands (43), Hawaii (1).

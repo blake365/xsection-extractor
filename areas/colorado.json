@@ -1,0 +1,12 @@
+{
+  "slug": "colorado",
+  "name": "Colorado, the whole state",
+  "state": "CO",
+  "bbox": [
+    -110.16,
+    36.4683,
+    -102.0,
+    41.75
+  ],
+  "notes": "Every map the census files under Colorado with a cross section (467 on 2026-12-29), put into the pipeline's database by `tools/state.py area CO` from census.db. Not a held-out set: maps are added in the order of census/CO.csv and worked on as they come. The box is what those maps cover; `bsgx inventory` on it would bring in the neighboring states' maps too, and is not how this area is filled."
+}

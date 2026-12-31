@@ -150,12 +150,12 @@ catalog that carries a cross section, by state, publisher and series:
 per map.
 
 For 1,614 of the USGS maps the USGS Publications Warehouse lists a plate as
-an open file, and the worklists give its address. 1,230 maps have been run so
-far, among them every such map of 45 states and the District of Columbia: California, Washington, Oregon, Idaho, Montana,
+an open file, and the worklists give its address. 1,370 maps have been run so
+far, among them every such map of 46 states and the District of Columbia: California, Colorado, Washington, Oregon, Idaho, Montana,
 Wyoming, Nevada, Utah, Arizona, the Dakotas, Nebraska, Minnesota, Wisconsin, Michigan,
 Illinois, Indiana, Ohio, Pennsylvania, Virginia, Maryland, West Virginia, Kentucky, Tennessee, the Carolinas, Georgia, Alabama, Florida,
 Mississippi, Texas, Oklahoma, Arkansas, Louisiana, Missouri, Kansas, New Mexico, New Jersey, New York and New England, a state at a time and newest first
-([`states/`](states/)). Colorado comes next, then Alaska, Hawaii and the territories. Most of the
+([`states/`](states/)). Alaska, Hawaii and the territories are left. Most of the
 rest of the USGS maps are quadrangle maps whose full scan is behind a
 download form at NGMDB, which this project does not automate.
 

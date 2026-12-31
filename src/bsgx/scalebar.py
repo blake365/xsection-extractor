@@ -50,7 +50,7 @@ def scale_bars(words: list) -> list[dict]:
         for other in row[:-1]:
             # two numbers right of zero, or zero and one, or one each side of it: where zero stands
             for v in {other[2], -other[2]}:
-                if v >= last[2]:
+                if v >= last[2] or other[0] == last[0]:     # two readings of one place say nothing
                     continue
                 per = (last[2] - v) / (last[0] - other[0])      # units a point
                 zero = last[0] - last[2] / per

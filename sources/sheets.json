@@ -16663,5 +16663,1770 @@
   "publisher": "U.S. Geological Survey",
   "licence": "public domain (USGS)",
   "notes": "New Jersey, newest first (2026-12-28). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 111483,
+  "label": "USGS SIM-3475, Surficial geology of the northern San Luis Valley, Saguache, Fremont, Custer, Al (2021)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3475/sim3475_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3475/sim3475_sheet1_georeferenced.pdf",
+   "https://pubs.usgs.gov/sim/3475/sim3475_sheet1_hillshade_base.pdf",
+   "https://pubs.usgs.gov/sim/3475/sim3475_sheet2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 4 PDFs as listed (sim3475_sheet1.pdf 53 x 76 in; sim3475_sheet1_georeferenced.pdf 53 x 76 in; sim3475_sheet1_hillshade_base.pdf 53 x 76 in; sim3475_sheet2.pdf 45 x 40 in). 1:75,000."
+ },
+ {
+  "ngmdb_id": 109016,
+  "label": "USGS SIM-3436, Geologic map of the Poncha Pass area, Chaffee, Fremont, and Saguache Counties, C (2019)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3436/sim3436_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3436/sim3436_sheet2.pdf",
+   "https://pubs.usgs.gov/sim/3436/sim3436_sheet3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 4 PDFs as listed (sim3436_sheet1.pdf 60 x 36 in; sim3436_sheet1_georeferenced.pdf 60 x 36 in; sim3436_sheet2.pdf 37 x 30 in; sim3436_sheet3.pdf 52 x 41 in). 1:24,000. The georeferenced copy of the map sheet is left out: the same sheet twice."
+ },
+ {
+  "ngmdb_id": 108070,
+  "label": "USGS SIM-3399, Geologic map of the Fort Collins 30'×60' quadrangle, Larimer and Jackson Countie (2018)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3399/sim3399_sheet.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/3399/sim3399_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (sim3399_sheet.pdf 59 x 38 in; sim3399_sheet_georeferenced.pdf 59 x 38 in). 1:100,000. The georeferenced copy of the map sheet is left out: the same sheet twice."
+ },
+ {
+  "ngmdb_id": 108250,
+  "label": "USGS SIM-3419, Geologic map of the Pagosa Springs 7.5' quadrangle, Archuleta County, Colorado (2018)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3419/sim3419_sheet.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/3419/sim3419_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (sim3419_sheet.pdf 42 x 37 in; sim3419_sheet_georeferenced.pdf 42 x 37 in). 1:24,000. The georeferenced copy of the map sheet is left out: the same sheet twice."
+ },
+ {
+  "ngmdb_id": 102061,
+  "label": "USGS SIM-3331, Geologic map of the Orchard 7.5' quadrangle, Morgan County, Colorado (2015)",
+  "url": "https://pubs.usgs.gov/sim/3331/pdf/SIM3331_map_geo.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (SIM3331_map_geo.pdf 54 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 97354,
+  "label": "USGS SIM-3123, Geologic map of the Cochetopa Park and North Pass calderas, northeastern San Jua (2012)",
+  "urls": [
+   "https://pubs.usgs.gov/sim/3123/data/pdf/sim3123_sheet1.pdf",
+   "https://pubs.usgs.gov/sim/3123/data/pdf/sim3123_sheet2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/sim/3123/data/pdf/sim3123_pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (sim3123_sheet1.pdf 46 x 47 in; sim3123_sheet2.pdf 38 x 47 in). 1:50,000."
+ },
+ {
+  "ngmdb_id": 96263,
+  "label": "USGS SIM-3156, Geologic map of the Bailey 30' x 60' quadrangle, north-central Colorado (2011)",
+  "url": "https://pubs.usgs.gov/sim/3156/contents/SIM-3156.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/3156/contents/SIM-3156_Pamphlet.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM-3156.pdf 56 x 37 in); left out as text: SIM-3156_Pamphlet.pdf, 42 page(s) of 8 x 11 in. 1:100,000."
+ },
+ {
+  "ngmdb_id": 92504,
+  "label": "USGS SIM-3010, Geologic map of the Clark Peak quadrangle, Jackson and Larimer Counties, Colorad (2010)",
+  "url": "https://pubs.usgs.gov/sim/3010/pdf/SIM-3010.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM-3010.pdf 44 x 36 in); left out as text: 00readme.pdf, 2 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 87067,
+  "label": "USGS SIM-3082, Geologic map of the Sulphur Mountain quadrangle, Park County, Colorado (2009)",
+  "url": "https://pubs.usgs.gov/sim/3082/downloads/pdf/SIM3082.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (SIM3082.pdf 34 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 87493,
+  "label": "USGS PP 1753, Geology and ore deposits of the Uncompahgre (Ouray) mining district, southwester (2008)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/pp1753/Plate1.pdf",
+   "https://pubs.usgs.gov/pp/pp1753/Plate2.pdf",
+   "https://pubs.usgs.gov/pp/pp1753/Plate3.pdf",
+   "https://pubs.usgs.gov/pp/pp1753/Plate4.pdf",
+   "https://pubs.usgs.gov/pp/pp1753/Plate5.pdf",
+   "https://pubs.usgs.gov/pp/pp1753/Plate6.pdf",
+   "https://pubs.usgs.gov/pp/pp1753/Plate7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/pp1753/pp1753.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse files from the map's index page, the 7 with a sheet in them (Plate1.pdf 30 x 15 in; Plate2.pdf 34 x 29 in; Plate3.pdf 25 x 12 in; Plate4.pdf 43 x 23 in; Plate5.pdf 21 x 19 in; Plate6.pdf 32 x 12 in; Plate7.pdf 29 x 14 in); left out as text: pp1753.pdf, 119 page(s) of 8 x 11 in. 1:67,000."
+ },
+ {
+  "ngmdb_id": 84570,
+  "label": "USGS SIM-3043, Geologic map of the Elkhorn quadrangle, Park County, Colorado (2008)",
+  "url": "https://pubs.usgs.gov/sim/3043/downloads/SIM3043.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (SIM3043.pdf 32 x 38 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 70021,
+  "label": "USGS SIM-2825, Geologic map of Gunnison Gorge National Recreation Area, Delta and Montrose Coun (2004)",
+  "url": "https://pubs.usgs.gov/sim/2004/2825/pdf/SIM2825.pdf",
+  "text": [
+   "https://pubs.usgs.gov/sim/2004/2825/pdf/508.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (SIM2825.pdf 57 x 42 in); left out as text: 508.pdf, 7 page(s) of 8 x 11 in. 1:45,000."
+ },
+ {
+  "ngmdb_id": 38261,
+  "label": "USGS I-2740, Geologic map of the Colorado National Monument and adjacent areas, Mesa County,  (2001)",
+  "url": "https://pubs.usgs.gov/imap/2740/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2740/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 56 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 36784,
+  "label": "USGS MF-2331, Geologic map of the Silt quadrangle, Garfield County, Colorado (2001)",
+  "url": "https://pubs.usgs.gov/mf/2001/mf-2331/mf-2331.pdf",
+  "text": [
+   "https://pubs.usgs.gov/mf/2001/mf-2331/mf-2331pam.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse files from the map's index page, the 1 with a sheet in them (mf-2331.pdf 33 x 35 in); left out as text: mf-2331pam.pdf, 31 page(s) of 8 x 11 in. 1:24,000."
+ },
+ {
+  "ngmdb_id": 32197,
+  "label": "USGS I-2681, Geologic map of the Silverton and Howardsville quadrangles, southwestern Colorad (2000)",
+  "url": "https://pubs.usgs.gov/imap/2681/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/2681/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 56 x 40 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 33348,
+  "label": "USGS I-2647, Geologic map of the Skull Creek quadrangle, Moffat County, Colorado (1999)",
+  "url": "https://pubs.usgs.gov/imap/i-2647/I-2647.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse files from the map's index page, all 1 PDFs as listed (I-2647.pdf 38 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5941,
+  "label": "USGS MF-2321, Geologic map of the Texas Mountain quadrangle, Rio Blanco County, Colorado (1997)",
+  "url": "https://pubs.usgs.gov/mf/1997/2321/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 18783,
+  "label": "USGS OF-97-462, Preliminary geologic map of the Palisade quadrangle, Mesa County, Colorado (1997)",
+  "url": "https://pubs.usgs.gov/of/1997/0462/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1997/0462/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 29 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5927,
+  "label": "USGS MF-2308, Geologic map of the Banta Ridge quadrangle, Rio Blanco County, Colorado (1996)",
+  "url": "https://pubs.usgs.gov/mf/1996/2308/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5935,
+  "label": "USGS MF-2314, Geologic map of Gillam Draw quadrangle, Rio Blanco County, Colorado (1996)",
+  "url": "https://pubs.usgs.gov/mf/1996/2314/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 42 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5850,
+  "label": "USGS MF-2216, Geologic map of the Philadelphia Creek quadrangle, Rio Blanco County, Colorado (1993)",
+  "url": "https://pubs.usgs.gov/mf/1993/2216/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 52 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5855,
+  "label": "USGS MF-2220, Preliminary geologic map of the East Evacuation Creek quadrangle, Garfield and R (1993)",
+  "url": "https://pubs.usgs.gov/mf/1993/2220/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5833,
+  "label": "USGS MF-2201, Geologic map of the De Beque quadrangle, Garfield and Mesa Counties, Colorado (1992)",
+  "url": "https://pubs.usgs.gov/mf/1992/2201/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5834,
+  "label": "USGS MF-2202, Geologic map of the Red Pinnacle quadrangle, Garfield County, Colorado (1992)",
+  "url": "https://pubs.usgs.gov/mf/1992/2202/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4911,
+  "label": "USGS PP 1505-A, Geologic framework of pre-Cretaceous rocks in the Southern Ute Indian Reservatio (1992)",
+  "url": "https://pubs.usgs.gov/pp/1505a/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/1505a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 48 x 34 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 1199,
+  "label": "USGS GQ-1689, Geologic map of the Gothic quadrangle, Gunnison County, Colorado (1991)",
+  "url": "https://pubs.usgs.gov/gq/1689/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/1689/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 58 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5713,
+  "label": "USGS MF-2113, Geologic map of the South Mamm Peak quadrangle, Garfield and Mesa Counties, Colo (1990)",
+  "url": "https://pubs.usgs.gov/mf/1990/2113/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5737,
+  "label": "USGS MF-2134, Geologic map of the Texas Creek quadrangle, Rio Blanco County Colorado (1990)",
+  "url": "https://pubs.usgs.gov/mf/1990/2134/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19691,
+  "label": "USGS C-124, Geologic map and cross sections of parts of the Grand Junction and Delta 30' x 6 (1989)",
+  "url": "https://pubs.usgs.gov/coal/124/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/124/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 35 x 44 in). 1:100,000."
+ },
+ {
+  "ngmdb_id": 5695,
+  "label": "USGS MF-2093, Geologic map of the North Mamm Peak quadrangle, Garfield County, Colorado (1989)",
+  "url": "https://pubs.usgs.gov/mf/1989/2093/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19684,
+  "label": "USGS C-117, Geologic map and coal sections of the Lay SE quadrangle, Moffat County, Colorado (1988)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/117/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/117/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/coal/117/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 28 x 34 in; plate-2.pdf 42 x 22 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 1137,
+  "label": "USGS GQ-1613, Geologic map of the Barcus Creek SE quadrangle, Rio Blanco County, Colorado (1988)",
+  "url": "https://pubs.usgs.gov/gq/1613/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 1164,
+  "label": "USGS GQ-1644, Geologic map of the Courthouse Mountain quadrangle, Gunnison, Hinsdale, and Oura (1988)",
+  "url": "https://pubs.usgs.gov/gq/1644/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5625,
+  "label": "USGS MF-2026, Geologic map of the Hawxhurst Creek quadrangle, Garfield and Mesa Counties, Colo (1988)",
+  "url": "https://pubs.usgs.gov/mf/1988/2026/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5658,
+  "label": "USGS MF-2060, Geologic map of the Rulison quadrangle, Garfield County, Colorado (1988)",
+  "url": "https://pubs.usgs.gov/mf/1988/2060/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19676,
+  "label": "USGS C-108, Geologic map and coal sections of the Round Bottom quadrangle, Moffat County, Co (1987)",
+  "url": "https://pubs.usgs.gov/coal/108/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/108/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 55 x 36 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 1129,
+  "label": "USGS GQ-1604, Geologic map of the Mt. Axtell quadrangle, Gunnison County, Colorado (1987)",
+  "url": "https://pubs.usgs.gov/gq/1604/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/1604/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 46 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5499,
+  "label": "USGS MF-1933, Preliminary geologic map of the Davis Canyon quadrangle, Uintah County, Utah, an (1987)",
+  "url": "https://pubs.usgs.gov/mf/1987/1933/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 36 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5534,
+  "label": "USGS MF-1965, Geologic map of the Housetop Mountain quadrangle, Garfield and Mesa Counties, Co (1987)",
+  "url": "https://pubs.usgs.gov/mf/1987/1965/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5575,
+  "label": "USGS MF-1989, Preliminary geologic map of the No Name Ridge quadrangle, Rio Blanco County, Col (1987)",
+  "url": "https://pubs.usgs.gov/mf/1987/1989/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19669,
+  "label": "USGS C-100, Geologic map and coal sections of the Thornburgh quadrangle, Moffat and Rio Blan (1984)",
+  "url": "https://pubs.usgs.gov/coal/100/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/100/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 53 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19668,
+  "label": "USGS C-99, Geologic map and coal sections of the Sawmill Mountain quadrangle, Rio Blanco Co (1984)",
+  "url": "https://pubs.usgs.gov/coal/099/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/099/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 43 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 1109,
+  "label": "USGS GQ-1578, Geologic map of the Barcus Creek quadrangle, Rio Blanco County, Colorado (1984)",
+  "url": "https://pubs.usgs.gov/gq/1578/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 14221,
+  "label": "USGS OF-83-794, Geology and mineral resource potential of the Black Ridge Canyon Wilderness Stud (1983)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1983/0794/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1983/0794/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1983/0794/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 41 x 32 in; plate-2.pdf 27 x 22 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 14222,
+  "label": "USGS OF-83-795, Geology and mineral resource potential of the Palisade Wilderness Study Area, Me (1983)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1983/0795/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1983/0795/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1983/0795/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 41 x 32 in; plate-2.pdf 23 x 21 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 19649,
+  "label": "USGS C-87, Geologic map and coal resources of the Easton Gulch quadrangle, Moffat County, C (1981)",
+  "url": "https://pubs.usgs.gov/coal/087/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/coal/087/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 46 x 38 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 11214,
+  "label": "USGS OF-79-1679, Geologic map and coal sections of the Lay quadrangle, Moffat County, Colorado (1979)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1979/1679/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1979/1679/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 39 x 35 in; plate-2.pdf 43 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 6373,
+  "label": "USGS MF-1013, Geologic map of the Walsh Knolls quadrangle, Uintah County, Utah, and Rio Blanco (1978)",
+  "url": "https://pubs.usgs.gov/mf/1978/1013/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4693,
+  "label": "USGS PP 1041, Intrusive rocks, northeast of Steamboat Springs, Park Range, Colorado, with a se (1978)",
+  "url": "https://pubs.usgs.gov/pp/1041/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/1041/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 34 in). 1:200,000."
+ },
+ {
+  "ngmdb_id": 3994,
+  "label": "USGS MF-824, Geologic map of the Weaver Ridge quadrangle, Uintah County, Utah and Rio Blanco  (1977)",
+  "url": "https://pubs.usgs.gov/mf/1977/0824/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 26 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3999,
+  "label": "USGS MF-829, Preliminary geologic map and cross section of the Saddle quadrangle, Garfield Co (1977)",
+  "url": "https://pubs.usgs.gov/mf/1977/0829/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 47 x 42 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4000,
+  "label": "USGS MF-830, Preliminary geologic map of the Bull Fork quadrangle, Garfield and Rio Blanco Co (1977)",
+  "url": "https://pubs.usgs.gov/mf/1977/0830/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 44 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4017,
+  "label": "USGS MF-836, Preliminary geologic map of the Indian Valley quadrangle, Rio Blanco and Moffat  (1977)",
+  "url": "https://pubs.usgs.gov/mf/1977/0836/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 36 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4018,
+  "label": "USGS MF-837, Preliminary geologic map of the White Rock quadrangle, Rio Blanco and Moffat Cou (1977)",
+  "url": "https://pubs.usgs.gov/mf/1977/0837/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 42 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4939,
+  "label": "USGS PP 608-B, General geology and petrology of the Precambrian crystalline rocks, Park and Jef (1977)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0608b/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0608b/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0608b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 32 x 39 in; plate-2.pdf 32 x 39 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3873,
+  "label": "USGS MF-736, Preliminary geologic map and correlation diagram of the White River City quadran (1976)",
+  "url": "https://pubs.usgs.gov/mf/1976/0736/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 46 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 9836,
+  "label": "USGS I-952, Geologic map of the Del Norte area, eastern San Juan Mountains, Colorado (1976)",
+  "url": "https://pubs.usgs.gov/imap/0952/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 42 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 9839,
+  "label": "USGS I-962, Geologic map of the Lake City Caldera area, western San Juan Mountains, southwes (1976)",
+  "url": "https://pubs.usgs.gov/imap/0962/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 57 x 39 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 15295,
+  "label": "USGS OF-76-314, Preliminary geologic map of the Hermosa Peak quadrangle, Dolores, San Juan, La P (1976)",
+  "url": "https://pubs.usgs.gov/of/1976/0314/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 38 x 39 in). 1:20,000."
+ },
+ {
+  "ngmdb_id": 3823,
+  "label": "USGS MF-688, Preliminary geologic map, oil shale yield histograms, and stratigraphic sections (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/0688/plate-1.pdf",
+   "https://pubs.usgs.gov/mf/1975/0688/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 28 x 33 in; plate-2.pdf 18 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 3826,
+  "label": "USGS MF-691, Preliminary geologic map of the Cutoff Gulch quadrangle, Rio Blanco and Garfield (1975)",
+  "urls": [
+   "https://pubs.usgs.gov/mf/1975/0691/plate-1.pdf",
+   "https://pubs.usgs.gov/mf/1975/0691/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 28 x 32 in; plate-2.pdf 19 x 25 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5098,
+  "label": "USGS PP 868, Post-Paleocene Tertiary rocks and Quaternary volcanic ash of the Wet Mountain Va (1975)",
+  "url": "https://pubs.usgs.gov/pp/0868/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0868/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 19 x 21 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 10733,
+  "label": "USGS GQ-1195, Geologic map of the Rough Gulch quadrangle, Rio Blanco and Moffat Counties, Colo (1974)",
+  "url": "https://pubs.usgs.gov/gq/1195/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5016,
+  "label": "USGS PP 723, Geology and ore deposits of the Rico district, Colorado (1974)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0723/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0723/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0723/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 27 x 31 in; plate-2.pdf 31 x 24 in; plate-3.pdf 39 x 23 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 5077,
+  "label": "USGS PP 815, Engineering geologic, geophysical, hydrologic, and rock-mechanics investigations (1974)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0815/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0815/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0815/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0815/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0815/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 30 x 25 in; plate-2.pdf 54 x 31 in; plate-3.pdf 37 x 25 in; plate-4.pdf 26 x 27 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 5082,
+  "label": "USGS PP 829, Geology and mineral deposits of the Poncha Springs SE quadrangle, Chaffee County (1974)",
+  "url": "https://pubs.usgs.gov/pp/0829/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0829/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 28 x 30 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 5083,
+  "label": "USGS PP 831-B, General geology of the Harold D. Roberts tunnel, Colorado (1974)",
+  "url": "https://pubs.usgs.gov/pp/0831b/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0831b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 52 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 10630,
+  "label": "USGS GQ-1086, Geologic map of the Calf Canyon quadrangle, Garfield County, Colorado (1973)",
+  "url": "https://pubs.usgs.gov/gq/1086/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 25 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 10672,
+  "label": "USGS GQ-1131, Geologic map of the Smizer Gulch quadrangle, Rio Blanco and Moffat Counties, Col (1973)",
+  "url": "https://pubs.usgs.gov/gq/1131/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 21457,
+  "label": "USGS Bulletin 1353-A, Mineral resources of the Wilson Mountains Primitive Area, Colorado, with a secti (1972)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1353a/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1353a/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1353a/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1353a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 29 x 24 in; plate-2.pdf 24 x 22 in; plate-3.pdf 26 x 19 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 10563,
+  "label": "USGS GQ-1018, Geologic map of the Brushy Point quadrangle, Rio Blanco and Garfield Counties, C (1972)",
+  "url": "https://pubs.usgs.gov/gq/1018/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 10564,
+  "label": "USGS GQ-1019, Geologic map of the Razorback Ridge quadrangle, Rio Blanco and Garfield Counties (1972)",
+  "url": "https://pubs.usgs.gov/gq/1019/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 34 x 32 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 9555,
+  "label": "USGS I-770-A, Geologic map of the Parker quadrangle, Arapahoe and Douglas Counties, Colorado (1972)",
+  "url": "https://pubs.usgs.gov/imap/0770a/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 9624,
+  "label": "USGS I-790-E, Map showing some points of geologic interest in the Morrison quadrangle, Jeffers (1972)",
+  "url": "https://pubs.usgs.gov/imap/0790e/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/imap/0790e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 28 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 8713,
+  "label": "USGS OF-72-353, Preliminary geologic map and lignite deposits of the Strasburg NW quadrangle, Ar (1972)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1972/0353/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1972/0353/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1972/0353/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 43 x 36 in; plate-2.pdf 33 x 36 in; plate-3.pdf 47 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2204,
+  "label": "USGS GQ-903, Geologic map of the Rangely quadrangle, Rio Blanco County, Colorado (1971)",
+  "url": "https://pubs.usgs.gov/gq/0903/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 35 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2114,
+  "label": "USGS GQ-812, Geologic map of the Black Cabin Gulch quadrangle, Rio Blanco County, Colorado (1969)",
+  "url": "https://pubs.usgs.gov/gq/0812/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 26 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2137,
+  "label": "USGS GQ-835, Geologic map of the Mellen Hill quadrangle, Rio Blanco and Moffat Counties, Colo (1969)",
+  "url": "https://pubs.usgs.gov/gq/0835/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 40 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 8354,
+  "label": "USGS OF-69-102, Preliminary report on the engineering geology of the Eldorado Springs quadrangle (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1969/0102/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1969/0102/plate-2.pdf",
+   "https://pubs.usgs.gov/of/1969/0102/plate-3.pdf",
+   "https://pubs.usgs.gov/of/1969/0102/plate-4.pdf",
+   "https://pubs.usgs.gov/of/1969/0102/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/of/1969/0102/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 31 x 29 in; plate-2.pdf 9 x 29 in; plate-3.pdf 18 x 25 in; plate-4.pdf 18 x 34 in; plate-5.pdf 17 x 26 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4577,
+  "label": "USGS PP 535, Geology and ore deposits of the Eureka and adjoining districts, San Juan Mountai (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0535/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0535/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0535/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0535/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0535/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0535/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0535/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0535/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0535/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 17 x 18 in; plate-2.pdf 35 x 45 in; plate-3.pdf 46 x 27 in; plate-4.pdf 15 x 14 in; plate-5.pdf 16 x 13 in; plate-6.pdf 18 x 14 in; plate-7.pdf 18 x 21 in; plate-8.pdf 20 x 15 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 4938,
+  "label": "USGS PP 608-A, Geology and beryllium deposits of the Lake George (or Badger Flats) beryllium ar (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0608a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0608a/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0608a/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0608a/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0608a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 23 x 35 in; plate-2.pdf 12 x 15 in; plate-3.pdf 27 x 30 in; plate-4.pdf 48 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4944,
+  "label": "USGS PP 616, Geology of the Empire quadrangle, Grand, Gilpin, and Clear Creek Counties, Color (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0616/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0616/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0616/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0616/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 48 x 27 in; plate-2.pdf 25 x 26 in; plate-3.pdf 27 x 26 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4953,
+  "label": "USGS PP 626, Geology and mineral deposits of the Poncha Springs NE quadrangle, Chaffee County (1969)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0626/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0626/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0626/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0626/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0626/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0626/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0626/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 28 x 32 in; plate-2.pdf 32 x 18 in; plate-3.pdf 26 x 29 in; plate-4.pdf 26 x 11 in; plate-5.pdf 25 x 17 in; plate-6.pdf 43 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 2011,
+  "label": "USGS GQ-703, Geologic map of the Banty Point quadrangle, Rio Blanco County, Colorado (1968)",
+  "url": "https://pubs.usgs.gov/gq/0703/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 33 x 33 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 21289,
+  "label": "USGS Bulletin 1221-D, Geology of the Eldorado Springs quadrangle, Boulder and Jefferson Counties, Colo (1967)",
+  "url": "https://pubs.usgs.gov/bul/1221d/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1221d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 32 x 31 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4599,
+  "label": "USGS PP 551, General and engineering geology of the United States Air Force Academy site, Col (1967)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0551/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0551/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0551/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0551/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0551/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0551/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0551/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0551/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0551/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 33 x 38 in; plate-2.pdf 41 x 28 in; plate-3.pdf 18 x 12 in; plate-4.pdf 25 x 12 in; plate-5.pdf 29 x 11 in; plate-6.pdf 17 x 16 in; plate-7.pdf 28 x 38 in; plate-8.pdf 25 x 11 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 4603,
+  "label": "USGS PP 554-E, Petrology and structure of Precambrian rocks, Central City quadrangle, Colorado (1967)",
+  "url": "https://pubs.usgs.gov/pp/0554e/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0554e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 39 x 26 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 25059,
+  "label": "USGS WSP 1843, Geology and ground-water resources of the Big Sandy Creek valley, Lincoln, Cheye (1967)",
+  "url": "https://pubs.usgs.gov/wsp/1843/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/wsp/1843/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 35 x 39 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20998,
+  "label": "USGS Bulletin 1208, Economic geology of the Idaho Springs district, Clear Creek and Gilpin Counties, (1966)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1208/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1208/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1208/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1208/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 53 x 35 in; plate-2.pdf 20 x 13 in; plate-3.pdf 11 x 8 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 975,
+  "label": "USGS GQ-504, Geologic map of the Telluride quadrangle, southwestern Colorado (1966)",
+  "url": "https://pubs.usgs.gov/gq/0504/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/gq/0504/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 28 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20965,
+  "label": "USGS Bulletin 1188, Geology of northwestern North Park, Colorado (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1188/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1188/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1188/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1188/plate-4.pdf",
+   "https://pubs.usgs.gov/bul/1188/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1188/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 42 x 26 in; plate-2.pdf 43 x 26 in; plate-3.pdf 46 x 26 in; plate-4.pdf 12 x 15 in; plate-5.pdf 40 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 8102,
+  "label": "USGS OF-65-37, East Cortez coal area, Montezuma County, Colorado (1965)",
+  "url": "https://pubs.usgs.gov/of/1965/0037/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/of/1965/0037/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 31 x 25 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4454,
+  "label": "USGS PP 451, Geology and artesian water supply, Grand Junction area, Colorado (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0451/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0451/plate-2.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0451/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 41 x 55 in; plate-2.pdf 14 x 20 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 4486,
+  "label": "USGS PP 481, Geology and petrology of the Ute Mountains area, Colorado (1965)",
+  "url": "https://pubs.usgs.gov/pp/0481/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0481/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 37 x 27 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 4497,
+  "label": "USGS PP 487, Geology and structural control of ore deposition in the Creede district, San Jua (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0487/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0487/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0487/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0487/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0487/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0487/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0487/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0487/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 33 x 33 in; plate-2.pdf 24 x 27 in; plate-3.pdf 48 x 40 in; plate-4.pdf 40 x 57 in; plate-5.pdf 13 x 24 in; plate-6.pdf 17 x 38 in; plate-7.pdf 14 x 32 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 24949,
+  "label": "USGS WSP 1772, Geology and ground-water resources of Prowers County, Colorado (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1772/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1772/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1772/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1772/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1772/plate-5.pdf",
+   "https://pubs.usgs.gov/wsp/1772/plate-6.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1772/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 6 PDFs as listed (plate-1.pdf 42 x 48 in; plate-2.pdf 24 x 25 in; plate-3.pdf 26 x 25 in; plate-4.pdf 26 x 17 in; plate-5.pdf 25 x 25 in; plate-6.pdf 24 x 26 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 23271,
+  "label": "USGS WSP 1799, Geology and occurrence of ground water in Otero County and the southern part of  (1965)",
+  "urls": [
+   "https://pubs.usgs.gov/wsp/1799/plate-1.pdf",
+   "https://pubs.usgs.gov/wsp/1799/plate-2.pdf",
+   "https://pubs.usgs.gov/wsp/1799/plate-3.pdf",
+   "https://pubs.usgs.gov/wsp/1799/plate-4.pdf",
+   "https://pubs.usgs.gov/wsp/1799/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/wsp/1799/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 24 x 26 in; plate-2.pdf 20 x 16 in; plate-3.pdf 34 x 46 in; plate-4.pdf 20 x 16 in; plate-5.pdf 20 x 16 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20948,
+  "label": "USGS Bulletin 1181-C, Geology of the Platte Canyon quadrangle, Colorado (1964)",
+  "url": "https://pubs.usgs.gov/bul/1181c/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1181c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 27 x 34 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4459,
+  "label": "USGS PP 454-O, Relationship of Precambrian quartzite-schist sequence along Coal Creek to Idaho  (1964)",
+  "url": "https://pubs.usgs.gov/pp/0454o/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/pp/0454o/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 24 x 29 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20783,
+  "label": "USGS Bulletin 1098-C, Comparison of geological, geophysical, and geochemical prospecting methods at th (1963)",
+  "url": "https://pubs.usgs.gov/bul/1098c/plate-1.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/1098c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 26 x 18 in). 1:2,400."
+ },
+ {
+  "ngmdb_id": 1316,
+  "label": "USGS I-404, Geologic map of the Grand Junction area, Colorado (1963)",
+  "url": "https://pubs.usgs.gov/imap/0404/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 41 x 56 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 4376,
+  "label": "USGS PP 378-A, Geology and ore deposits of the South Silverton mining area, San Juan County, Co (1963)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0378a/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0378a/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0378a/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0378a/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0378a/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0378a/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0378a/plate-7.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0378a/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 7 PDFs as listed (plate-1.pdf 40 x 42 in; plate-2.pdf 39 x 29 in; plate-3.pdf 22 x 9 in; plate-4.pdf 15 x 19 in; plate-5.pdf 20 x 39 in; plate-6.pdf 35 x 22 in; plate-7.pdf 40 x 45 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 20753,
+  "label": "USGS Bulletin 1082-L, Tertiary geology and oil-shale resources of the Piceance Creek basin between the (1961)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1082l/plate-48.pdf",
+   "https://pubs.usgs.gov/bul/1082l/plate-49.pdf",
+   "https://pubs.usgs.gov/bul/1082l/plate-50.pdf",
+   "https://pubs.usgs.gov/bul/1082l/plate-51.pdf",
+   "https://pubs.usgs.gov/bul/1082l/plate-52.pdf",
+   "https://pubs.usgs.gov/bul/1082l/plate-53.pdf",
+   "https://pubs.usgs.gov/bul/1082l/plate-54.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1082l/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 7 PDFs as listed (plate-48.pdf 27 x 40 in; plate-49.pdf 34 x 32 in; plate-50.pdf 19 x 21 in; plate-51.pdf 16 x 17 in; plate-52.pdf 24 x 15 in; plate-53.pdf 20 x 22 in; plate-54.pdf 15 x 17 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20748,
+  "label": "USGS Bulletin 1082-G, Areal geology of the Little Cone quadrangle, Colorado (1960)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1082g/plate-18.pdf",
+   "https://pubs.usgs.gov/bul/1082g/plate-19.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1082g/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-18.pdf 9 x 14 in; plate-19.pdf 27 x 35 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 4335,
+  "label": "USGS PP 343, Geology and ore deposits of the Summitville district, San Juan Mountains, Colora (1960)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0343/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0343/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0343/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0343/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0343/plate-5.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0343/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 23 x 19 in; plate-2.pdf 28 x 26 in; plate-3.pdf 36 x 49 in; plate-4.pdf 15 x 21 in; plate-5.pdf 14 x 21 in). 1:48,000."
+ },
+ {
+  "ngmdb_id": 20710,
+  "label": "USGS Bulletin 1071-D, Geology of Huerfano Park area, Huerfano and Custer Counties, Colorado (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1071d/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1071d/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1071d/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1071d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 42 x 38 in; plate-2.pdf 7 x 29 in; plate-3.pdf 44 x 24 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 20717,
+  "label": "USGS Bulletin 1072-E, Areal geology of the Placerville quadrangle, San Miguel County, Colorado (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1072e/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/1072e/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/1072e/plate-08.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1072e/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 3 PDFs as listed (plate-04.pdf 23 x 31 in; plate-05.pdf 9 x 14 in; plate-08.pdf 12 x 15 in). 1:24,000."
+ },
+ {
+  "ngmdb_id": 20720,
+  "label": "USGS Bulletin 1072-H, Geology and thorium deposits of the Wet Mountains, Colorado, a progress report (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1072h/plate-15.pdf",
+   "https://pubs.usgs.gov/bul/1072h/plate-16.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1072h/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-15.pdf 30 x 44 in; plate-16.pdf 16 x 23 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 20725,
+  "label": "USGS Bulletin 1072-M, Geology and fuel resources of the Mesa Verde area, Montezuma and La Plata Counti (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1072m/plate-49.pdf",
+   "https://pubs.usgs.gov/bul/1072m/plate-50.pdf",
+   "https://pubs.usgs.gov/bul/1072m/plate-51.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1072m/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 3 PDFs as listed (plate-49.pdf 29 x 27 in; plate-50.pdf 22 x 27 in; plate-51.pdf 42 x 26 in). 1:63,360."
+ },
+ {
+  "ngmdb_id": 7961,
+  "label": "USGS OF-59-7, Preliminary geologic map of the Maybell-Lay area, Moffat County, Colorado (1959)",
+  "urls": [
+   "https://pubs.usgs.gov/of/1959/0007/plate-1.pdf",
+   "https://pubs.usgs.gov/of/1959/0007/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 45 x 35 in; plate-2.pdf 32 x 23 in). 1:47,850."
+ },
+ {
+  "ngmdb_id": 20623,
+  "label": "USGS Bulletin 1032-D, Geology of the Copper King uranium mine, Larimer County, Colorado (1958)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1032d/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1032d/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1032d/plate-3.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1032d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 22 x 12 in; plate-2.pdf 16 x 14 in; plate-3.pdf 7 x 15 in). 1:960."
+ },
+ {
+  "ngmdb_id": 20614,
+  "label": "USGS Bulletin 1030-N, Geology and uranium deposits of the Caribou area, Boulder County, Colorado (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1030n/plate-35.pdf",
+   "https://pubs.usgs.gov/bul/1030n/plate-36.pdf",
+   "https://pubs.usgs.gov/bul/1030n/plate-37.pdf",
+   "https://pubs.usgs.gov/bul/1030n/plate-38.pdf",
+   "https://pubs.usgs.gov/bul/1030n/plate-39.pdf",
+   "https://pubs.usgs.gov/bul/1030n/plate-40.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1030n/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 6 PDFs as listed (plate-35.pdf 27 x 20 in; plate-36.pdf 28 x 14 in; plate-37.pdf 15 x 14 in; plate-38.pdf 21 x 19 in; plate-39.pdf 10 x 12 in; plate-40.pdf 12 x 10 in). 1:2,400."
+ },
+ {
+  "ngmdb_id": 20622,
+  "label": "USGS Bulletin 1032-C, Geology of the Wood and East Calhoun mines, Central City district, Gilpin County (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1032c/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/1032c/plate-2.pdf",
+   "https://pubs.usgs.gov/bul/1032c/plate-3.pdf",
+   "https://pubs.usgs.gov/bul/1032c/plate-4.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1032c/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 4 PDFs as listed (plate-1.pdf 20 x 14 in; plate-2.pdf 27 x 13 in; plate-3.pdf 12 x 14 in; plate-4.pdf 22 x 16 in). 1:500."
+ },
+ {
+  "ngmdb_id": 4263,
+  "label": "USGS PP 289, Geology and ore deposits of the Garfield quadrangle, Colorado (1957)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0289/plate-01.pdf",
+   "https://pubs.usgs.gov/pp/0289/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0289/plate-05.pdf",
+   "https://pubs.usgs.gov/pp/0289/plate-06.pdf",
+   "https://pubs.usgs.gov/pp/0289/plate-07.pdf",
+   "https://pubs.usgs.gov/pp/0289/plate-08.pdf",
+   "https://pubs.usgs.gov/pp/0289/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0289/plate-10.pdf",
+   "https://pubs.usgs.gov/pp/0289/plate-11.pdf",
+   "https://pubs.usgs.gov/pp/0289/plate-12.pdf",
+   "https://pubs.usgs.gov/pp/0289/plate-13.pdf",
+   "https://pubs.usgs.gov/pp/0289/plate-14.pdf",
+   "https://pubs.usgs.gov/pp/0289/plate-15.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0289/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 13 PDFs as listed (plate-01.pdf 39 x 45 in; plate-04.pdf 14 x 21 in; plate-05.pdf 19 x 29 in; plate-06.pdf 19 x 21 in; plate-07.pdf 22 x 15 in; plate-08.pdf 10 x 19 in; plate-09.pdf 10 x 14 in; plate-10.pdf 14 x 21 in; plate-11.pdf 21 x 22 in; plate-12.pdf 28 x 10 in; plate-13.pdf 32 x 16 in; plate-14.pdf 12 x 13 in; plate-15.pdf 20 x 17 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 20585,
+  "label": "USGS Bulletin 1027-O, Thorium and rare-earth minerals in Powderhorn district, Gunnison County, Colorad (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1027o/plate-55.pdf",
+   "https://pubs.usgs.gov/bul/1027o/plate-56.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1027o/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-55.pdf 8 x 12 in; plate-56.pdf 21 x 11 in). 1:126,720."
+ },
+ {
+  "ngmdb_id": 20621,
+  "label": "USGS Bulletin 1032-B, Geology and ore deposits of the Freeland - Lamartine district, Clear Creek Count (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/1032b/plate-01.pdf",
+   "https://pubs.usgs.gov/bul/1032b/plate-02.pdf",
+   "https://pubs.usgs.gov/bul/1032b/plate-03.pdf",
+   "https://pubs.usgs.gov/bul/1032b/plate-04.pdf",
+   "https://pubs.usgs.gov/bul/1032b/plate-05.pdf",
+   "https://pubs.usgs.gov/bul/1032b/plate-06.pdf",
+   "https://pubs.usgs.gov/bul/1032b/plate-07.pdf",
+   "https://pubs.usgs.gov/bul/1032b/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/1032b/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/1032b/plate-10.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/1032b/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 10 PDFs as listed (plate-01.pdf 39 x 27 in; plate-02.pdf 11 x 8 in; plate-03.pdf 14 x 20 in; plate-04.pdf 18 x 13 in; plate-05.pdf 9 x 8 in; plate-06.pdf 16 x 16 in; plate-07.pdf 17 x 14 in; plate-08.pdf 10 x 8 in; plate-09.pdf 8 x 12 in; plate-10.pdf 10 x 8 in). 1:6,000."
+ },
+ {
+  "ngmdb_id": 4238,
+  "label": "USGS PP 258, Geology and petrology of the San Juan region, southwestern Colorado (1956)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0258/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0258/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0258/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0258/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0258/plate-table_21.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 5 PDFs as listed (plate-1.pdf 34 x 25 in; plate-2.pdf 50 x 29 in; plate-3.pdf 19 x 17 in; plate-4.pdf 15 x 14 in; plate-table_21.pdf 23 x 32 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 4243,
+  "label": "USGS PP 265, Geology of the Quartz Creek pegmatite district, Gunnison County, Colorado (1955)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0265/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0265/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0265/plate-3.pdf",
+   "https://pubs.usgs.gov/pp/0265/plate-4.pdf",
+   "https://pubs.usgs.gov/pp/0265/plate-5.pdf",
+   "https://pubs.usgs.gov/pp/0265/plate-6.pdf",
+   "https://pubs.usgs.gov/pp/0265/plate-7.pdf",
+   "https://pubs.usgs.gov/pp/0265/plate-8.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0265/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 8 PDFs as listed (plate-1.pdf 33 x 42 in; plate-2.pdf 16 x 19 in; plate-3.pdf 16 x 19 in; plate-4.pdf 16 x 19 in; plate-5.pdf 16 x 19 in; plate-6.pdf 16 x 19 in; plate-7.pdf 26 x 19 in; plate-8.pdf 15 x 19 in). 1:12,000."
+ },
+ {
+  "ngmdb_id": 5282,
+  "label": "USGS OM-134, Geology of the Cathedral Bluffs oil-shale area, Rio Blanco and Garfield Counties (1953)",
+  "url": "https://pubs.usgs.gov/om/134/plate-1.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-1.pdf 54 x 41 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 19557,
+  "label": "USGS C-4, Geology and coal resources of the Stonewall-Tercio area Las Animas County, Color (1951)",
+  "urls": [
+   "https://pubs.usgs.gov/coal/004/plate-1.pdf",
+   "https://pubs.usgs.gov/coal/004/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 35 x 38 in; plate-2.pdf 34 x 38 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 5260,
+  "label": "USGS OM-114, Geology of DeBeque oil-shale area, Garfield and Mesa Counties, Colorado (1951)",
+  "urls": [
+   "https://pubs.usgs.gov/om/114/plate-1.pdf",
+   "https://pubs.usgs.gov/om/114/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 54 x 40 in; plate-2.pdf 54 x 40 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 21213,
+  "label": "USGS Bulletin 955-D, Gold placers and their geologic environment in northwestern Park County, Colorad (1950)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0955d/plate-08.pdf",
+   "https://pubs.usgs.gov/bul/0955d/plate-09.pdf",
+   "https://pubs.usgs.gov/bul/0955d/plate-10.pdf",
+   "https://pubs.usgs.gov/bul/0955d/plate-11.pdf",
+   "https://pubs.usgs.gov/bul/0955d/plate-12.pdf",
+   "https://pubs.usgs.gov/bul/0955d/plate-13.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0955d/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 6 PDFs as listed (plate-08.pdf 25 x 22 in; plate-09.pdf 26 x 23 in; plate-10.pdf 26 x 23 in; plate-11.pdf 13 x 12 in; plate-12.pdf 23 x 24 in; plate-13.pdf 22 x 12 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 5457,
+  "label": "USGS OM-94, Geology of Naval Oil Shale Reserves 1 and 3, Garfield County, Colorado (1949)",
+  "urls": [
+   "https://pubs.usgs.gov/om/094/plate-1.pdf",
+   "https://pubs.usgs.gov/om/094/plate-2.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-1.pdf 52 x 39 in; plate-2.pdf 52 x 40 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 21058,
+  "label": "USGS Bulletin 884, Geology and mineral deposits of the Snowmass Mountain area, Gunnison County, Col (1937)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0884/plate-1.pdf",
+   "https://pubs.usgs.gov/bul/0884/plate-1_a.pdf",
+   "https://pubs.usgs.gov/bul/0884/plate-1_b.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0884/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 34 x 29 in; plate-1_a.pdf 19 x 13 in; plate-1_b.pdf 28 x 18 in). 1:31,680."
+ },
+ {
+  "ngmdb_id": 4175,
+  "label": "USGS PP 178, Geology and ore deposits of the Montezuma quadrangle, Colorado (1935)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0178/plate-03.pdf",
+   "https://pubs.usgs.gov/pp/0178/plate-04.pdf",
+   "https://pubs.usgs.gov/pp/0178/plate-09.pdf",
+   "https://pubs.usgs.gov/pp/0178/plate-15.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/pp/0178/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 4 PDFs as listed (plate-03.pdf 18 x 20 in; plate-04.pdf 19 x 16 in; plate-09.pdf 17 x 20 in; plate-15.pdf 19 x 20 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 20385,
+  "label": "USGS Bulletin 751-G, Geology and oil and gas prospects of part of Moffat County, Colorado, and southe (1925)",
+  "url": "https://pubs.usgs.gov/bul/0751g/plate-35.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/0751g/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-35.pdf 38 x 35 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20400,
+  "label": "USGS Bulletin 757, Geology and coal resources of the Axial and Monument Butte quadrangles, Moffat C (1925)",
+  "urls": [
+   "https://pubs.usgs.gov/bul/0757/plate-18.pdf",
+   "https://pubs.usgs.gov/bul/0757/plate-19.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/bul/0757/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 2 PDFs as listed (plate-18.pdf 27 x 19 in; plate-19.pdf 31 x 25 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2407,
+  "label": "USGS Folio 203, Colorado Springs folio, Colorado (1916)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/203/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/203/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/203/quad-2_area.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/203/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in; quad-2_area.pdf 23 x 28 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 20157,
+  "label": "USGS Bulletin 596, Geology and coal resources of North Park, Colorado (1915)",
+  "url": "https://pubs.usgs.gov/bul/0596/plate-12.pdf",
+  "text": [
+   "https://pubs.usgs.gov/bul/0596/report.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-12.pdf 24 x 30 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2400,
+  "label": "USGS Folio 198, Castle Rock folio, Colorado (1915)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/198/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/198/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/198/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2388,
+  "label": "USGS Folio 186, Apishapa folio, Colorado (1912)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/186/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/186/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/186/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2373,
+  "label": "USGS Folio 171, Engineer Mountain folio, Colorado (1910)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/171/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/171/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/171/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2355,
+  "label": "USGS Folio 153, Ouray folio, Colorado (1907)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/153/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/153/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/153/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 4582,
+  "label": "USGS PP 54, Geology and gold deposits of the Cripple Creek district, Colorado (1906)",
+  "urls": [
+   "https://pubs.usgs.gov/pp/0054/plate-1.pdf",
+   "https://pubs.usgs.gov/pp/0054/plate-2.pdf",
+   "https://pubs.usgs.gov/pp/0054/plate-3.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 3 PDFs as listed (plate-1.pdf 19 x 20 in; plate-2.pdf 26 x 23 in; plate-3.pdf 32 x 42 in). 1:250,000."
+ },
+ {
+  "ngmdb_id": 2321,
+  "label": "USGS Folio 120, Silverton folio, Colorado (1905)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/120/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/120/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/120/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2332,
+  "label": "USGS Folio 130, Rico folio, Colorado (1905)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/130/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/130/quad-1_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/130/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 20 x 23 in; quad-1_structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2333,
+  "label": "USGS Folio 131, Needle Mountains folio, Colorado (1905)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/131/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/131/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/131/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2477,
+  "label": "USGS Folio 71, Spanish Peaks folio, Colorado (1901)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/071/quad-artesian.pdf",
+   "https://pubs.usgs.gov/gf/071/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/071/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/071/quad-igneous.pdf",
+   "https://pubs.usgs.gov/gf/071/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/071/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/071/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-artesian.pdf 20 x 23 in; quad-economic.pdf 20 x 23 in; quad-historical.pdf 20 x 23 in; quad-igneous.pdf 20 x 23 in; quad-structure.pdf 20 x 23 in; quad-topography.pdf 20 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 93152,
+  "label": "USGS Annual Report 21, Geology of the Rico Mountains, Colorado (1900)",
+  "url": "https://pubs.usgs.gov/ar/21-4/plate-65.pdf",
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, all 1 PDFs as listed (plate-65.pdf 22 x 20 in). 1:23,600."
+ },
+ {
+  "ngmdb_id": 2473,
+  "label": "USGS Folio 68, Walsenburg folio, Colorado (1900)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/068/quad-artesian.pdf",
+   "https://pubs.usgs.gov/gf/068/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/068/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/068/quad-igneous.pdf",
+   "https://pubs.usgs.gov/gf/068/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/068/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/068/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-artesian.pdf 20 x 23 in; quad-economic.pdf 19 x 23 in; quad-historical.pdf 19 x 23 in; quad-igneous.pdf 19 x 23 in; quad-structure.pdf 19 x 23 in; quad-topography.pdf 19 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2462,
+  "label": "USGS Folio 57, Telluride folio, Colorado (1899)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/057/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/057/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/057/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/057/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/057/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 20 x 23 in; quad-historical.pdf 20 x 23 in; quad-structure.pdf 19 x 22 in; quad-topography.pdf 19 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2463,
+  "label": "USGS Folio 58, Elmoro folio, Colorado (1899)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/058/quad-artesian.pdf",
+   "https://pubs.usgs.gov/gf/058/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/058/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/058/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/058/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/058/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-artesian.pdf 19 x 23 in; quad-economic.pdf 19 x 23 in; quad-historical.pdf 19 x 23 in; quad-structure.pdf 19 x 23 in; quad-topography.pdf 19 x 23 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2466,
+  "label": "USGS Folio 60, La Plata folio, Colorado (1899)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/060/quad-economic.pdf",
+   "https://pubs.usgs.gov/gf/060/quad-historical.pdf",
+   "https://pubs.usgs.gov/gf/060/quad-structure.pdf",
+   "https://pubs.usgs.gov/gf/060/quad-topography.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/060/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-economic.pdf 19 x 23 in; quad-historical.pdf 19 x 23 in; quad-structure.pdf 20 x 23 in; quad-topography.pdf 19 x 23 in). 1:62,500."
+ },
+ {
+  "ngmdb_id": 2445,
+  "label": "USGS Folio 36, Pueblo folio, Colorado (1897)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/036/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/036/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/036/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2475,
+  "label": "USGS Folio 7, Pikes Peak folio, Colorado (1894)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/007/quad-area.pdf",
+   "https://pubs.usgs.gov/gf/007/quad-structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/007/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-area.pdf 18 x 22 in; quad-structure.pdf 18 x 22 in). 1:125,000."
+ },
+ {
+  "ngmdb_id": 2497,
+  "label": "USGS Folio 9, Anthracite-Crested Butte folio, Colorado (1894)",
+  "urls": [
+   "https://pubs.usgs.gov/gf/009/quad-1_area.pdf",
+   "https://pubs.usgs.gov/gf/009/quad-1_structure.pdf",
+   "https://pubs.usgs.gov/gf/009/quad-2_area.pdf",
+   "https://pubs.usgs.gov/gf/009/quad-2_structure.pdf"
+  ],
+  "text": [
+   "https://pubs.usgs.gov/gf/009/text.pdf"
+  ],
+  "publisher": "U.S. Geological Survey",
+  "licence": "public domain (USGS)",
+  "notes": "Colorado, newest first (2026-12-29). Pubs Warehouse plates, the areal-geology and structure-section sheets, as for the other folios (quad-1_area.pdf 18 x 22 in; quad-1_structure.pdf 18 x 22 in; quad-2_area.pdf 18 x 22 in; quad-2_structure.pdf 18 x 22 in). 1:62,500."
  }
 ]
