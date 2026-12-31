@@ -145,3 +145,11 @@ Blake: "Let's build the unit page now". Built on this machine; nothing of it is 
 - **Tried** with made-up corrections on 96 maps, beside made-up approvals: names, rock and lines as the review page shows them, but for one section where rock that was read under a struck unit shows again, as SPEC.md now says. Eight maps without corrections come out to the byte as in 0.6.1.
 - **The API** (`bsg-cross-api`): `/v1/lines` says which units of a section have no name (`unnamed_units`, a new column). To go live it needs the column and its values for 0.6.1 (`scripts/unnamed.mjs`), then its deploy, then the review page's new table and deploy.
 
+### 2026-12-31 (late night): the home page and the page of units are live
+
+Blake: "Go for it".
+
+- **The API first** (version 6205eed0): the column `unnamed`, its values for the 542 sections of 0.6.1, then the deploy. The live list of nameless units is the release's, section by section, and the 14 examples of its documentation match what it answers.
+- **Then the review page** (version 67478be4, over 7a9be556): the table `unit_corrections`, then the deploy. In Chrome, signed out: the home page, five maps' units, and 10733 B with its three approved parts, no error. For some two minutes after it the old version still answered now and then. The two reviews and five locks there are as they were, and the export from the live database leaves `approved/` as it was.
+- **Pushed**: all three repositories.
+- **Next**, as agreed: a short page on how to review, then emails when something waits.
