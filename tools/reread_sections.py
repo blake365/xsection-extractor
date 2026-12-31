@@ -117,6 +117,8 @@ def one_map(ngmdb_id: int, letters: set[str], below: bool, fills: bool = False) 
                 if not trial.get("base_below_scale"):
                     seen.add((pl.sha, letter))
                     continue
+            if "limits_scale" in old["qa"]:     # which a kept placement from before that field lacks
+                p["metrics"].setdefault("limits_scale", old["qa"]["limits_scale"])
             lost, log = placed._unanswered(), []
             try:
                 new = check._named_section(_Nowhere(), ngmdb_id, m, plates, found, bounds, snap, p, legends, prior, fixes,

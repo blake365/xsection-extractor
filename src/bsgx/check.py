@@ -3287,7 +3287,8 @@ def _names_seen(pl: "Plate", sec: dict, fills: list, attribution: list, own: lis
     (bodies.name_areas): where it is sure and says another unit, that is the
     polygon's name; what it is sure is no rock (a white shape under the drawing)
     is left out; and small polygons it was not asked about go with the large ones of
-    their own fill where those all changed alike.
+    their own fill where those all changed alike, and with the nearest of them where
+    all changed and not alike: none is left with a name that every large one lost.
 
     It is asked about the plate's shapes as they are filled, `as_filled`, of which `fills` are those at `origin`: with the
     labels' boxes and the ink left out beforehand the pictures were others, and of 130 sections asked again so about ten
@@ -3298,7 +3299,7 @@ def _names_seen(pl: "Plate", sec: dict, fills: list, attribution: list, own: lis
         return fills, attribution, legend
     seen = [seen[k] for k in origin]
     legend, new, drop = list(legend), list(attribution), set()
-    said: dict[tuple, list] = {}
+    said: dict[tuple, list] = {}       # by fill: what each large one was, is, and which it is
     changed = 0
     for i, (r, (_, rgb)) in enumerate(zip(seen, fills)):
         if r is None:
@@ -3319,14 +3320,16 @@ def _names_seen(pl: "Plate", sec: dict, fills: list, attribution: list, own: lis
                 name = sym
                 new[i] = {"symbol": sym, "how": how or ("traced_label" if r["how"] in ("inside", "leader", "above") else "traced_look")}
                 changed += 1
-        said.setdefault(tuple(rgb or ()), []).append((was, name))
+        said.setdefault(tuple(rgb or ()), []).append((was, name, i))
     for i, (r, (_, rgb)) in enumerate(zip(seen, fills)):
         pairs = said.get(tuple(rgb or ()))
         if r is None and pairs and i not in drop:
             was = (attribution[i] or {}).get("symbol")
-            to = {b for a, b in pairs if a == was}
-            if len(to) == 1 and (b := to.pop()) and b != was:
-                new[i] = {"symbol": b, "how": "section_colour"}
+            to = [(b, k) for a, b, k in pairs if a == was]
+            if to and was not in {b for b, _ in to}:
+                b = min(to, key=lambda t: fills[t[1]][0].distance(fills[i][0]))[0]
+                if b:
+                    new[i] = {"symbol": b, "how": "section_colour"}
     if any(a and a["how"] == "printed_name" for a in new):
         sec["name_reader"] = f"vision:{vision_mod.READER}"
     asked = sum(1 for r in seen if r)

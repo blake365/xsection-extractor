@@ -4,7 +4,7 @@ A plate drawn in Illustrator fills more than its units: strokes turned to
 outlines (dashes of a dip, contacts, a frame), the box behind a label that
 keeps a pattern off it, and the crumbs a land surface leaves when it is cut
 through a unit. Each came out as a body with a contact round it: SIM 3436 A
-had 785, 747 of them ink, and SIM 3429 A had 51 boxes, all named for the
+had 671, 648 of them ink, and SIM 3429 A had 51 boxes and scraps named for the
 diabase whose label stood in one of them (Blake, 2026-12-31).
 
 `cleaned` is asked when a placed section's rock is read, not where its land
