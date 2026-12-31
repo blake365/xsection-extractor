@@ -170,3 +170,11 @@ Blake: "add this to the queue" on the drill logs, and "Ok let's do both" on the 
 - **"Compare with the printed map" is live** on the review page, also where the placement is approved.
 - **The printed sheets are made**: 1,088 maps, 1,588 sheets, 11,671 pictures, 3.4 GB in 33 minutes, none failed. The legend is found on 1,008 maps. They are on the API, and the review page has its "Printed sheet" panel since that evening.
 - Twelve sections' lines run off their sheet, by up to 12 inches. All were lengthened on purpose, their drawings going on past the map's edge, and fit the ground at 0.97 to 1.0.
+
+### 2026-12-31 (night): the review page against its design
+
+Blake: "i wanted to check that you've built all the features shown in Paper". Eight things in the four screens weren't there; "build these first", before the next release.
+
+- **Built in the review page's repository** (bsg-cross-review 3d967ef): pieces of a fault joined into one, a fault drawn again, faults marked Right or To fix as a reviewer goes through them, the next stretch of a long drawing from the bar below, submitting and opening the next section in one press, keys for the tools, and a box around a new unit's entry on the printed sheet. The eighth, the printed map in the small map, is left out: "Compare with the printed map" shows it larger.
+- **`bsgx release` takes what they make as it is**: 30 sections with made-up approvals of joined and redrawn faults come out of a build as the page shows them (`tools/approved_test.py`). The box on the legend stays with the review and isn't read here.
+- **Talked over, not built: smaller releases.** Between 0.5.0 and 0.6.0 some 90% of the pictures were the same and all were sent again, and no data file was the same, as each holds the build's version and time. The next release changes 95 of 1,088 maps. A release would copy the maps nothing changed for from the one before, and the API would point to files an earlier one sent.
