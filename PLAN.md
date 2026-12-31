@@ -145,7 +145,7 @@ Blake, on SIM 3429 A in the review page: "how do i delete a contact if something
 - **Every born-digital section but 16 was read again** from where it lies (`tools/reread_sections.py --fills`; 175 maps, first in a copy): 148 of 373 sections have fewer bodies, and SIM 3429 A has 18 for 66. No grade changed, no section moved, no section lost a unit it shows. 5,250 of 8,500 lines marked "contact or fault, not distinguished" were edges of printed strokes and are gone; the faults score as before (`fault_score.py`). Nine sections are still mostly slivers, for 39 (OPEN_ISSUES.md 16).
 - **The first way was wrong**: with the shapes left out before the vision model names the bodies, it saw other pictures and was asked again, and about ten sections in 130 had bodies renamed, right names among them. It is asked as before now and the shapes go afterward: no new question.
 - **So was the first rule for ink**: OF 00-376 B's terrace deposits are 0.023 off their swatch, and went. A color is ink only where it is further from every swatch than naming allows.
-- The review page has a button for the same thing by hand ("Part of the rock around it", with all that look the same), in its own repository and not deployed.
+- The review page has a button for the same thing by hand ("Part of the rock around it", with all that look the same), in its own repository; live that evening.
 
 ### 2026-12-31 (evening): the printed sheets for the review page
 
@@ -154,3 +154,11 @@ Blake: "doesn't look like the review interface has the legend or map viewers for
 - **`tools/plate_pictures.py`** makes pictures of the whole sheets, small and in pieces at 150 dpi, kept once a sheet and not once a release, and says where on them the legend is and each section's drawing and line. The legend is found by its units' names in the sheet's text or in the words OCR read when the map was checked: 43 of 50 random maps, and each of the boxes looked at was on the legend. No model is asked.
 - Made so far for nine maps to try. For all of the release's 1,088: about 3 GB and 40 minutes, not run yet.
 - The API and the review page have their parts in their own repositories; nothing is deployed.
+
+### 2026-12-31 (evening): the button and the flag are live
+
+Blake: "yes" to putting both on the live page, and "add this to the queue" on the drill logs.
+
+- **The API** says how many bodies each section has in `/v1/lines` (bsg-cross-api dc87a8e), and **the review page** has the button "Part of the rock around it" and points out and lists the 204 sections of more than 75 bodies (bsg-cross-review 9b48f41). Tried on the live page: 120 bodies on SIM 3429 B are 73 with one press, and the draft is kept over a reload.
+- The printed-sheet viewer, committed after those two, is not up: its pictures aren't made and Blake hasn't said yet.
+- **In the queue**: the drill logs read as rock (OPEN_ISSUES.md 18), then a release with them and the cleaned sections.
