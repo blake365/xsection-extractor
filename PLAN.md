@@ -168,5 +168,5 @@ Blake: "add this to the queue" on the drill logs, and "Ok let's do both" on the 
 
 - **Drill logs drawn over a section are no rock** (`ink._logs`): boxes of one width, stacked upright, mostly in colors the legend lacks. A section's logs are all equally wide, which beds cut by upright faults are not. Of 380 born-digital sections it takes them on eight, on three maps about Seattle, and the boxes behind labels on two in the Mojave (OF 99-34); SIM 3181 A has 34 bodies for 266, and the beds run on under the logs. 13 sections read again, 1,635 bodies are 421, no grade changed, no body renamed.
 - **"Compare with the printed map" is live** on the review page, also where the placement is approved.
-- **The printed sheets are made**: 1,088 maps, 1,588 sheets, 11,671 pictures, 3.4 GB in 33 minutes, none failed. The legend is found on 1,008 maps.
+- **The printed sheets are made**: 1,088 maps, 1,588 sheets, 11,671 pictures, 3.4 GB in 33 minutes, none failed. The legend is found on 1,008 maps. They are on the API, and the review page has its "Printed sheet" panel since that evening.
 - Twelve sections' lines run off their sheet, by up to 12 inches. All were lengthened on purpose, their drawings going on past the map's edge, and fit the ground at 0.97 to 1.0.
