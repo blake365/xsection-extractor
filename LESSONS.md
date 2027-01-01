@@ -1696,8 +1696,8 @@
   saying that a text has no description, search it for the symbols the sections print: at the start of a line they are an entry.
 - **A legend is wider than its boxes.** Many older ones have a brace on each side, the epoch's on the left of the boxes and the
   period's on the right, set on their sides. A picture cut at the boxes loses the one that says more (Blake, 2027-01-01).
-- **A model told that a name is cut off says so in the name** (2027-01-01): "…ed quartz m…", "[name cut off in image]", "Hornblend…". 378
-  such names had gone into the records, and three releases, as names. Look for the marks a model leaves ("…", "[", "cut off")
+- **A model told that a name is cut off says so in the name** (2027-01-01): "…ed quartz m…", "[name cut off in image]", "Hornblend…". 372
+  such names had gone into the records, and 214 of them into release 0.6.3, as names. Look for the marks a model leaves ("…", "[", "cut off")
   in anything it reads. Shown the whole list, with the symbol and the scrap to find the place by, it read nearly all of them.
 - **Names are part of the questions asked about bodies.** A change to them as a legend is read asks every body of the map
   again. Put them right after the sections are read.

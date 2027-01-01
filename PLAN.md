@@ -152,12 +152,12 @@ Blake: "go ahead with the draft system fixes" (`OPEN_ISSUES.md` 27).
 
 Blake: "lets work on more precise ages and stray text in names" (`OPEN_ISSUES.md` 25 and 28).
 
-- **The names were worse than thought.** 27 on 22 maps were on the list. Looked for by rule, 940 names on 229 maps were wrong: 378 cut off at the edge of a picture ("…tic granite", "[name cut off in image]"), 240 a piece of a description from a plate's own text, where the line that holds the name had gone astray
+- **The names were worse than thought.** 27 on 22 maps were on the list. Looked for by rule, 940 names on 229 maps were wrong: 372 cut off at the edge of a picture ("…tic granite", "[name cut off in image]"), 240 a piece of a description from a plate's own text, where the line that holds the name had gone astray
   ("to glassy dark gray to black flows"), and the rest joined to a heading ("Mowry Shale Member of ANGULAR UNCONFORMITY"), a note or the line above. Sections draw 515 of them.
 - **`legendnames.py`** cuts headings, notes and descriptions off by rule, and asks the vision model for the names that are missing or in pieces: on a picture of the whole list, then close up where the scrap or the symbol stands, then under and over the list, then in the map's report. An answer has to hold what was read, or be printed
   on the plate. `check` does it at the end of a map, and `tools/fix_names.py` did it for the records.
 - **866 names are put right**, and 13 that said nothing are no names now. 34069 had 65 descriptions for names, and 13825 its symbols, as its correlation chart had been taken for the legend: 28 of its 31 are from the report. In 48 pictures of names beside their legends none was wrong. On 67595 four of five names that Blake
-  had typed on the review page came out the same by themselves.
+  had typed on the review page came out the same by themselves. 214 of the cut-off names are in the public 0.6.3.
 - Nothing else in the records changed (675 compared). 67595 E is a review now, for a unit that has no name; what Blake named there gives it back in a release. 2,286 pass and 1,169 are for review, of 4,213.
 - **Epochs**: `legendages.py` looks up units with a period only as well. Tried on 30 maps: one in five gets a closer age, and of 126 units with a known epoch none came back wrong. Not run yet on the other 690.
 - **Next**: that run, an hour or so, at Blake's word. Then a release, 0.6.4, when Blake wants one.
