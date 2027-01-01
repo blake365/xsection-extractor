@@ -908,15 +908,22 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
     rows = [r for r in conn.execute("SELECT ngmdb_id, record_path FROM sections WHERE status IN ('qa_pass', 'qa_review')")
             if ids is None or r["ngmdb_id"] in ids]
     people = {nid: s for nid, s in approved.load(approvals).items() if ids is None or nid in ids}
+    no_more = {nid: r for nid, r in approved.rejections(approvals).items() if ids is None or nid in ids}     # rejected on the review page
+    whole = {nid for nid, said in no_more.items() if any(r["of"] == f"ngmdb:{nid}" for r in said)}
+    gone = {r["of"] for said in no_more.values() for r in said}
+    people = {nid: left for nid, s in people.items() if nid not in whole and (left := [x for x in s if x["uid"] not in gone])}
+    on_map = {nid: [tuple(r) for r in conn.execute("SELECT label, sha256, page FROM sections WHERE ngmdb_id = ?", (nid,))] for nid in no_more}
     good = {(nid, s["uid"].split(":")[2].partition(".")[0], p["part"]) for nid, sections in people.items()
             for s in sections for p in s["parts"] if p["label"] == "good"}
-    units_said = {nid: u for nid, u in mapunits.load(approvals).items() if ids is None or nid in ids}
+    units_said = {nid: u for nid, u in mapunits.load(approvals).items() if (ids is None or nid in ids) and nid not in whole}
     out_for: dict[tuple, str] = {}      # sections held out whatever is approved on them
     by_map: dict[int, list[dict]] = {}
     skipped = 0
     held: list[str] = []
     decisions = review.load()
     rejected: list[str] = []
+    said_no: dict[str, str] = {}        # and those rejected on the review page, each with why
+    used: set[str] = set()
     # Maps whose last check was stopped before its end: the sections it had
     # got to are not all the map has, and none of them is released (Blake,
     # 2026-12-10). A map checked before checks were marked has no row and is
@@ -928,6 +935,12 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
     aside: dict[str, str] = {}
     for r in rows:
         rec = json.loads(Path(r["record_path"]).read_text())
+        nid, at = rec["ngmdb_id"], (rec["label"], rec["sheet_sha256"], rec["page"])
+        if nid in no_more and (no := approved.rejection_of(no_more[nid], *at, on_map[nid])):
+            said_no[f"ngmdb:{nid}:{rec['label']} ({rec['sheet_sha256'][:8]})"] = approved.why_rejected(no)
+            out_for[nid, *at] = "rejected on the review page"
+            used.add(no["of"])
+            continue
         if rec["ngmdb_id"] in unfinished_maps:
             unfinished.append(f"ngmdb:{rec['ngmdb_id']}:{rec['label']}")
             continue
@@ -967,7 +980,9 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
     twice: list[str] = []
     for nid, recs in list(by_map.items()):
         letters = [r["label"] for r in recs]
-        for x in sorted({x for x in letters if letters.count(x) > 1}):
+        # (the one left of two, where the other was rejected under its name with its plate, keeps its own)
+        was_two = {x for x, _, plate in (r["of"].split(":")[2].partition(".") for r in no_more.get(nid, []) if nid not in whole) if plate}
+        for x in sorted({x for x in letters if letters.count(x) > 1 or x in was_two}):
             group = [r for r in recs if r["label"] == x]
             for r in group:
                 r["_plate"] = plate_token(conn, r)
@@ -979,6 +994,10 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
             del by_map[nid]
     if twice:
         log(f"held out, two sections of one letter on their map: {', '.join(sorted(twice))}")
+    if said_no:
+        log("left out, rejected on the review page: " + "; ".join(f"{k}, {v}" for k, v in sorted(said_no.items())))
+    if left := sorted(gone - used):
+        log(f"rejected on the review page, and not among what could be released now: {', '.join(left)}")
     if rejected:
         log(f"left out, rejected by a reviewer: {', '.join(sorted(rejected))}")
     if wrong:
@@ -1047,6 +1066,7 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         "SkippedUnfinishedSections": sorted(unfinished),
         "SkippedMisplacedSections": dict(sorted(wrong.items())),
         **({"SkippedSetAsideSections": dict(sorted(aside.items()))} if aside else {}),
+        **({"RejectedSections": dict(sorted(said_no.items()))} if said_no else {}),
         "SkippedLettersGivenTwice": sorted(twice),
         **from_people,
         **({"CorrectedUnits": {f"ngmdb-{nid}": sorted(c["symbol"] for c in said) for nid, said in units_said.items()}} if units_said else {}),

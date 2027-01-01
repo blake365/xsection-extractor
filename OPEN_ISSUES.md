@@ -4,7 +4,7 @@ What is known to be wrong or unfinished, on 2027-01-01, when 0.6.2 was built. St
 begin, and which document has the rest. The numbers were counted from the records on 2026-12-29. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands** (2026-12-31, with Colorado and its fixes): 4,213 sections on 1,219 maps, 2,270 pass, 1,184 in review, 363 fail, 396 with no line. 49 sections on 28 maps may still be cut at the lowest tick read on their scale (item 14).
+**Where the collection stands** (2026-12-31, with Colorado and its fixes): 4,213 sections on 1,219 maps, 2,283 pass, 1,172 in review, 362 fail, 396 with no line (2027-01-01). 49 sections on 28 maps may still be cut at the lowest tick read on their scale (item 14).
 Release 0.6.2 holds 3,336 of them (2,257 pass, 1,079 review).
 
 ## Which to take first
@@ -151,6 +151,11 @@ Not agreed with Blake beyond the first line.
     - **Patterned drawings and folio strips don't have the step.** On 19 patterned drawings and 39 strips it lowered the share in another tint as well, and the ones it harmed by eye are now told by their raggedness. To try: on all of them, with a look at thirty.
     - **It doesn't count in the grade** (Blake, 2027-01-01). 82 passes have more than 5% of their rock in another unit's tint and 16 more than 10%, among them 4497 A, 5111 B and C, 20703 A, 1256 F and 4501 B: a list to begin from when reviewing. `~/bsg-cross/notes/smooth-edges/verify.py` measures it; thin
       beds and near tints make it too high on some.
+25. **Ages that the legend prints and the records lack** (Blake, 2027-01-01: "check for age in parentheses after name in legend. Also check left side of legend boxes for age"). In 0.6.2, 6,722 of the 18,390 units drawn have a name and no age, on 818 maps.
+    `legendages.py` looks them up, with what stands on both sides of the boxes; `check` does it from now on. On 22 maps it found 299 of 342, and all 23 ages that Blake had typed in came out the same. **To do: `tools/fill_ages.py --all`** for the records there are, about an hour and a half, at Blake's word.
+26. **Maps with no legend** (Blake, 2027-01-01, from Catasauqua, 114854). Their report's description of units is read where it has one, also under a heading with a footnote's number, and then any page that prints a section's symbols at the start of a line (`maptext.units_named`).
+    Left: some 15 maps, 28 sections, whose reports name the formations and never print a symbol (42921, 68293 and 19434 among them). To try: the formations named in the text held against the symbols' letters, and the same symbols on maps nearby, which the review page shows already on the page of a map's units.
+    19119 has `cz` for the rock it prints as ꞒZ, as its report was typed so: to be corrected on that page.
 
 ## Never tried or looked at
 

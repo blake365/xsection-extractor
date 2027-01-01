@@ -19,7 +19,10 @@ from the entries, and a text layer gives them out of order (OF-94-591's
 lists a page's five symbols, then its five entries; read from text the
 way plates are, `units.read_text_legend`, it gave 14 of its 31 units, and
 words that begin a line, "Gravel", "Basalt", as symbols). A text with no such heading, like
-a Bulletin's report, gives nothing.
+a Bulletin's report, is looked through for the symbols a section prints and
+no legend has (`units_named`): OF-78-293 describes its units on one page with
+no heading. A report that names its formations in words and prints no symbol
+still gives nothing.
 """
 
 import re
@@ -30,12 +33,15 @@ import pymupdf
 from . import vision
 from .plate import open_sheet
 from .raster import ocr_words, render
-from .units import pennsylvanian
+from .units import keyboard, pennsylvanian
 
-HEADING = re.compile(r"^\s*DESCRIPTION\s+OF\s+(?:THE\s+)?(?:(?:MAP|ROCK|GEOLOGIC)\s+)?UNITS\s*$", re.I | re.M)
-ENDS = re.compile(r"^\s*(?:REFERENCES(?:\s+CITED)?|CORRELATION\s+OF\s+(?:MAP\s+)?UNITS|"
-                  r"EXPLANATION\s+OF\s+(?:MAP\s+)?SYMBOLS)\s*$", re.I | re.M)
+FOOTNOTE = r"(?:\s*[\d¹²³*†'’]{1,2})?"       # OF-96-700: "DESCRIPTION OF MAP UNITS 1"
+HEADING = re.compile(rf"^\s*(?:DESCRIPTIONS?|EXPLANATION)\s+OF\s+(?:THE\s+)?(?:(?:MAP|ROCK|GEOLOGIC)\s+)?UNITS{FOOTNOTE}\s*$", re.I | re.M)
+ENDS = re.compile(rf"^\s*(?:REFERENCES(?:\s+CITED)?|CORRELATION\s+OF\s+(?:MAP\s+)?UNITS|"
+                  rf"EXPLANATION\s+OF\s+(?:MAP\s+)?SYMBOLS){FOOTNOTE}\s*$", re.I | re.M)
 MAX_PAGES = 12
+NAMED_PAGES = 4        # read of a text for symbols no legend has (`units_named`)
+NAMED_TEXT = 120       # pages: a longer text is not looked through for them
 MAX_SIDE = 1560        # px, the long side a vision model reads without downscaling (vision.MAX_SIDE)
 
 
@@ -87,4 +93,41 @@ def text_legend(texts: list[tuple], log=print) -> list[dict]:
                 entries.setdefault(e["symbol"], e)
         log(f"map's text {path.name}: description of map units on page(s) "
             f"{pages[0] + 1}–{pages[-1] + 1} of {len(doc)}, {len(entries)} unit(s) via vision ({vision.READER})")
+    return list(entries.values())
+
+
+def _begins(text: str, symbols: set[str]) -> set[str]:
+    """Which of some symbols (as a keyboard gives them) begin a line of a page, with a name after them or on the next line."""
+    lines = [ln.strip() for ln in text.replace("€", "C").splitlines() if ln.strip()]
+    out = set()
+    for ln, after in zip(lines, [*lines[1:], ""]):
+        first, _, rest = ln.partition(" ")
+        first = keyboard(first.strip("().,:;-–—"))
+        if first in symbols and re.match(r"[\W\d_]*[A-Z][a-z]{2}|[\W\d_]*[A-Z]{4}", rest or after):
+            out.add(first)
+    return out
+
+
+def units_named(texts: list[tuple], symbols: set[str], log=print) -> list[dict]:
+    """Legend entries for symbols drawn on a section and in no legend, from the pages of the map's text that print them at the
+    start of a line: those that print the most first, until each was seen, NAMED_PAGES at most. Of what a page describes only
+    these symbols are taken."""
+    want = {keyboard(s): s for s in symbols if len(s) >= 2}
+    entries: dict[str, dict] = {}
+    for path, sha in texts:
+        doc = open_sheet(path)
+        on = {i: _begins(_text(page, sha), set(want)) for i, page in enumerate(doc)} if want and len(doc) <= NAMED_TEXT else {}
+        read = []
+        for i in sorted(on, key=lambda i: (-len(on[i]), i)):
+            if len(read) >= NAMED_PAGES or not on[i] - {keyboard(s) for s in entries}:
+                continue
+            page = doc[i]
+            read.append(i + 1)
+            for e in vision.dmu_entries(render(page, int(MAX_SIDE * 72 / max(page.rect.width, page.rect.height)))) or []:
+                s = want.get(keyboard(e["symbol"]))
+                if s and e.get("name"):
+                    entries.setdefault(s, e | {"symbol": s, "source": f"vision:{vision.READER}, from the map's text"})
+        if read:
+            log(f"map's text {path.name}: {len(entries)} of {len(want)} symbols the legend lacks are described on page(s) "
+                f"{', '.join(map(str, read))} ({vision.READER})")
     return list(entries.values())

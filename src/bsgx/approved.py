@@ -15,6 +15,8 @@ the place of the program's own, on every release from then on.
   there once then, as the approved part has it.
 - `settle` does it for a map of a release: it finds each section among the new readings, and takes it whole from the
   release before where it isn't among them. A section with an approved part never drops out unnoticed.
+- `rejection_of` says whether a section was rejected outright, by itself or with its whole map. It is left out then, whatever
+  is approved on it.
 
 A "reading" here is what `release.section_model` makes of a record, with its picture's size and edges
 (`publish.drawing`): `polys`, `lines`, `surface`, `line_lonlat`, `length_m`, `facts`, `units`, `picture`, `extent`."""
@@ -62,6 +64,35 @@ def load(folder: Path = APPROVED) -> dict[int, list[dict]]:
         if said["sections"]:
             out[said["ngmdb_id"]] = said["sections"]
     return out
+
+
+# ---------------------------------------------------------------- what was rejected outright
+
+WHYS = {"not_a_section": "no geologic cross section", "not_rock": "shows no rock units", "no_place": "can't be placed on the map",
+        "unreadable": "the drawing can't be read", "repeat": "repeats another section", "other": ""}
+
+
+def rejections(folder: Path = APPROVED) -> dict[int, list[dict]]:
+    """The sections and whole maps that people rejected, by map: `of` is a section's uid, or `ngmdb:<id>`."""
+    said = [json.loads(p.read_text()) for p in sorted(folder.glob("*.json"), key=lambda p: int(p.stem))]
+    return {m["ngmdb_id"]: m["rejected"] for m in said if m.get("rejected")}
+
+
+def why_rejected(r: dict) -> str:
+    return ": ".join(x for x in (WHYS.get(r["why"], r["why"]), (r.get("note") or "").strip()) if x)
+
+
+def rejection_of(said: list[dict], label: str, sheet: str, page: int, on_map: list[tuple]) -> dict | None:
+    """What a section was rejected by, if it was: with its whole map, or by its letter on its page. Where the page has one section
+    alone, that is the one, if its letter is read otherwise now. `on_map` is every section of the map (letter, sheet,
+    page), whatever its status."""
+    for r in said:
+        if r["of"].count(":") == 1:
+            return r
+        at = r["sheet_sha256"], r["sheet_page"]
+        if at == (sheet, page) and (r["of"].split(":")[2].partition(".")[0] == label or [x for x in on_map if x[1:] == at] == [(label, *at)]):
+            return r
+    return None
 
 
 # ---------------------------------------------------------------- places in one reading and in another

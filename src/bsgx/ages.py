@@ -29,6 +29,18 @@ HOLDS = {
     "proterozoic": "X Y Z", "algonkian": "X Y Z", "archean": "W", "precambrian": OLDER_THAN_CAMBRIAN, "pre-cambrian": OLDER_THAN_CAMBRIAN,
     "paleozoic": PALEOZOIC, "mesozoic": "TR J K", "cenozoic": "Q T",
 }
+# Epochs and stages that maps print in place of a period ("Darwin Canyon Formation" of the "Owens Valley Group (Cisuralian)")
+STAGES = {
+    "K": "maastrichtian campanian santonian coniacian turonian cenomanian albian aptian barremian hauterivian valanginian berriasian",
+    "J": "tithonian kimmeridgian oxfordian callovian bathonian bajocian aalenian toarcian pliensbachian sinemurian hettangian",
+    "TR": "rhaetian norian carnian ladinian anisian olenekian spathian smithian dienerian griesbachian",
+    "P": "lopingian guadalupian cisuralian ochoan capitanian wordian roadian leonardian wolfcampian kungurian artinskian sakmarian asselian",
+    "IP": "virgilian missourian desmoinesian atokan morrowan", "M": "chesterian meramecian osagean kinderhookian",
+    "D": "famennian frasnian givetian eifelian emsian pragian lochkovian chautauquan senecan erian ulsterian",
+    "S": "cayugan niagaran", "O": "cincinnatian mohawkian whiterockian ibexian chazyan",
+    "Y": "stenian ectasian calymmian",
+}
+HOLDS |= {word: k for k, words in STAGES.items() for word in words.split()}
 HOLDS = {word: frozenset(v.split()) for word, v in HOLDS.items()}
 PART = r"(?:lowermost|uppermost|lower|upper|middle|mid|earliest|latest|early|late)"
 UNSURE = r"(?:\s*\(\?\)|\s?\?)?"

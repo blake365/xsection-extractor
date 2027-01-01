@@ -19,7 +19,6 @@ import json
 import re
 import sys
 import time
-import unicodedata
 from collections import defaultdict
 from multiprocessing import get_context
 from pathlib import Path
@@ -28,85 +27,12 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from bsgx.legendages import LEAST, lists, words_of  # noqa: E402
+
 IN = 72.0
 DPI, PIECE, WHOLE = 150, 2500, 1600     # a unit's symbol in 6-point type is 12 pixels high at 150
 QUALITY = 60
-NEAR_IN = 1.2           # names printed nearer each other than this are of one list
-LEAST = 3               # names in a list
 AROUND_IN = (1.1, 0.5, 2.0, 0.5)        # left (its boxes), above, right (the rest of the text) and below of the names
-
-
-def norm(text: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", text).lower())
-
-
-def words_of(plate) -> list[tuple]:
-    """A page's words with their boxes, in the order they are printed: of its text, or as OCR read them when it was checked
-    (none is read here)."""
-    from bsgx.config import CACHE_DIR
-
-    words = [tuple(w[:5]) for w in plate.page.get_text("words")]
-    if len(words) > 200 and plate.prof.get("text_layer") == "native":
-        return words
-    dpi = min(700, int(round(300 / plate.scale))) if plate.scale < 0.9 else 300        # as `check.Plate.add_ocr` asks for them
-    key = hashlib.sha1(f"{plate.sha}:{(plate.orig_page or plate.page).number}:{dpi}:tsv2".encode()).hexdigest()[:20]
-    if (CACHE_DIR / "ocr" / f"{key}.json").exists():
-        plate.add_ocr()
-    return [tuple(w[:5]) for w in plate.words or []] or words
-
-
-def lists(words: list[tuple], names: list[str]) -> list[tuple[int, tuple]]:
-    """Where units are listed on a page: how many of them, and the box of the list, the longest first."""
-    at = defaultdict(list)
-    for w in words:
-        if t := norm(w[4]):
-            at[t].append(w[:4])
-    at = {t: np.array(b, float) for t, b in at.items()}
-    found = []          # (which unit, box)
-    for n, name in enumerate(names):
-        want = [t for t in map(norm, re.split(r"[\s\-–—/,()]+", name)) if t and t not in ("of", "the", "and", "in", "or", "with")][:4]
-        if not want or want[0] not in at or (len(want) == 1 and len(want[0]) < 6):
-            continue
-        for b in at[want[0]]:
-            high = max(4.0, b[3] - b[1])
-            boxes = [b]
-            for t in want[1:]:      # after it on its line, or on the next one or two: words read off a scan are in no order
-                c = at.get(t)
-                if c is None:
-                    continue
-                dx, dy = c[:, 0] - b[0], c[:, 1] - b[1]
-                same = (np.abs(dy) < 0.6 * high) & (dx > 0) & (dx < 4 * IN)
-                under = (dy >= 0.6 * high) & (dy < 3.2 * high) & (np.abs(dx) < 2.5 * IN)
-                k = np.flatnonzero(same | under)
-                if len(k):
-                    boxes.append(c[k[np.argmin(np.abs(dx[k]) + 3 * np.abs(dy[k]))]])
-            if len(boxes) >= min(len(want), 2):
-                q = np.array(boxes)
-                found.append((n, (q[:, 0].min(), q[:, 1].min(), q[:, 2].max(), q[:, 3].max())))
-    # names near one another are a list
-    of = list(range(len(found)))
-
-    def root(i: int) -> int:
-        while of[i] != i:
-            of[i] = of[of[i]]
-            i = of[i]
-        return i
-    B = np.array([b for _, b in found]) if found else np.zeros((0, 4))
-    for i in range(len(found)):
-        dx = np.maximum(0, np.maximum(B[:, 0] - B[i, 2], B[i, 0] - B[:, 2]))
-        dy = np.maximum(0, np.maximum(B[:, 1] - B[i, 3], B[i, 1] - B[:, 3]))
-        for j in np.flatnonzero((dx < NEAR_IN * IN) & (dy < 2 * NEAR_IN * IN)):
-            of[root(int(j))] = root(i)
-    groups = defaultdict(list)
-    for i in range(len(found)):
-        groups[root(i)].append(i)
-    out = []
-    for g in groups.values():
-        units = len({found[i][0] for i in g})
-        if units >= min(LEAST, max(2, len(names))):
-            b = B[g]
-            out.append((units, (b[:, 0].min(), b[:, 1].min(), b[:, 2].max(), b[:, 3].max())))
-    return sorted(out, key=lambda x: -x[0])
 
 
 def on_sheet(pts, page, turn: int) -> np.ndarray:

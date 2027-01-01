@@ -252,7 +252,7 @@ rows from the legend when known.
 | MapUnit | ASCII identifier (§8.1); null for headings |
 | Name | the unit name as printed |
 | FullName | name with age as printed, e.g. `Shady limestone (Cambrian)` |
-| Age | the age as printed: in brackets after the name, or the heading or bracket the unit stands under (§8.4), not normalized |
+| Age | the age as printed: in parentheses after the name, in the heading the unit stands under, or beside a brace along the legend's boxes (§8.4), not normalized |
 | Description | the legend description as printed |
 | HierarchyKey | legend order as read, `nnn` (GeMS format); units the legend lacks follow, then unidentified units |
 | ParagraphStyle | `DMUUnit1`, `DMUHeading1`, … (Glossary terms) |
@@ -671,7 +671,9 @@ map.
 
 `Age` is the printed text, and only the age: "middle Miocene" for a member
 under the heading "Timber Mountain Tuff (middle Miocene)", "PALEOZOIC" under
-"PALEOZOIC SEDIMENTARY ROCKS". The age beside the unit itself comes first. A
+"PALEOZOIC SEDIMENTARY ROCKS". The age beside the unit itself comes first. Where a
+legend has a brace along its boxes on both sides, the epoch on one and the period on the other, the
+one that says more is taken: "Lower Cambrian" and not "CAMBRIAN". A
 heading that is an age holds until the next heading, a formation's or
 group's for its own members and parts. An age from a heading or a bracket is
 not given to a unit whose symbol's letters can't have it (Jurassic on `TRt`):
@@ -710,7 +712,8 @@ section found on a map or none of them. `SkippedMisplacedSections` gives those
 held out because they are known to lie somewhere else than their line on the
 map, each with why (`sources/known_wrong.json`). `SkippedSetAsideSections`, where there are any, gives those left
 out because they show something other than rock, or can't be placed, each with why (`sources/set_aside_sections.json`;
-`water_chemistry`: a drawing divided by kinds of water; `ground_water`: by how wells yield, or one of an aquifer's top alone). `SkippedLettersGivenTwice` lists
+`water_chemistry`: a drawing divided by kinds of water; `ground_water`: by how wells yield, or one of an aquifer's top alone).
+`RejectedSections`, where there are any, gives those a person rejected, by themselves or with their whole map, each with why (§10.5). `SkippedLettersGivenTwice` lists
 `SectionUID`s that two sections of one map would share even with their
 plates (§4: the same label on the same plate and page); neither is
 released. What people approved (§10.5) adds four: `KeptSections`, the
@@ -1237,6 +1240,12 @@ one of `Review.Parts`.
   section is kept as the release before had it. `KeptFromRelease` has that
   release's date, and its `SoftwareVersion` is the one it had there.
 
+**Sections and maps rejected.** A section that doesn't belong in the dataset, or a whole map of them, is rejected on the review page with a
+reason, and an approver confirms it (Blake, 2027-01-01). No release has it from then on, whatever its `QAStatus` and whatever else is approved
+on it, until an approver takes that back. Sections found later on a rejected map are left out too. A rejected section is known by its letter on
+its page, or as the page's only section where its letter is read otherwise since. Where one of two sections of a letter is
+rejected, the other keeps the plate in its `SectionUID` (§4). The manifest lists what was left out so (`RejectedSections`, §9).
+
 **Units corrected for a whole map.** A unit is also corrected on the review page once for all sections of
 its map, and that too is approved. One correction to a unit holds, the newest. It goes by the symbol as the program
 reads it, in every release from then on, and is a row of `UnitReviews`. A unit that a person added to a section whose geology is approved
@@ -1280,6 +1289,7 @@ that renames something a number after it.
   (§5.5), `KeptFromRelease`, `Review.Parts` (§6) and four lists in the manifest (§9).
   Added with release 0.6.1: `LastChanged` in the catalog and `Since` in the manifest (§9.1).
   Added after it: the table `UnitReviews` (§5.5), `Review.Units` (§6) and `CorrectedUnits` in the manifest (§9).
+  Added after release 0.6.2: `RejectedSections` in the manifest (§9).
 - `xsection/1.0-draft`: releases 0.1.0 to 0.3.0.
 
 ## 13. Alignment summary

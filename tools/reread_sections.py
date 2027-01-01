@@ -105,7 +105,7 @@ def told(r: dict) -> str:
 
 
 def one_map(ngmdb_id: int, letters: set[str], below: bool, fills: bool = False) -> int:
-    from bsgx import caches, check, placed, review, vision
+    from bsgx import caches, check, legendages, placed, review, vision
     from bsgx.db import connect
     from bsgx.software import software_version
 
@@ -200,6 +200,11 @@ def one_map(ngmdb_id: int, letters: set[str], below: bool, fills: bool = False) 
                 and (bool(r["section"].get("n_fills")) if fills else str(r["section"].get("surface_method", "")).startswith("pixels")) and r.get("polygons"):
             said(f"{letter} {sha[:4]}: NOT TRIED: its kept placement is not the one on record")
     if done:
+        try:        # the ages that stand beside the legend's boxes, as a check adds them at its end
+            legendages.fill([p for p, _ in records.values()], plates, legends["texts"], quiet)
+        except vision.UsageLimit as e:
+            said(f"vision usage limit, before the legend's ages: {e}")
+            return 75
         path = check.OUT_DIR / str(ngmdb_id) / "caches.json"
         if path.exists():
             caches.used.update(json.loads(path.read_text()))

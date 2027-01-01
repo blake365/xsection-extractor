@@ -1691,6 +1691,11 @@
   which the Publications Warehouse lists as the publication's document.
   Keep such a text apart from the sheets: anything among the sheets is
   searched for sections.
+- **A footnote's number after a heading hides it** (2027-01-01). "DESCRIPTION OF MAP UNITS 1" was not the heading looked for, and
+  Catasauqua's three sections had no name on any unit while its report describes every one. Five other maps were the same. Before
+  saying that a text has no description, search it for the symbols the sections print: at the start of a line they are an entry.
+- **A legend is wider than its boxes.** Many older ones have a brace on each side, the epoch's on the left of the boxes and the
+  period's on the right, set on their sides. A picture cut at the boxes loses the one that says more (Blake, 2027-01-01).
 - **Joining touching regions of one color is only safe where there is
   color.** On a line drawing every region is paper; the drawn contact is
   the only thing between two units.

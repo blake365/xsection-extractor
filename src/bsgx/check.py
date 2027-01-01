@@ -48,7 +48,8 @@ from .folio import beside, is_structure_sheet, own_quadrangle  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import landgrid, lineends, linefind, scalebar, topomap  # noqa: E402
 from .section import _vector_fills  # noqa: E402
-from . import bodies, caches, classify, coords, course, drawing, folio, geology, ink, mapmatch, namecheck, placed, review, setaside, unitorder  # noqa: E402
+from . import bodies, caches, classify, coords, course, drawing, folio, geology, ink, legendages, mapmatch, maptext, namecheck, placed, review  # noqa: E402
+from . import setaside, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, FRAMES_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
                      close_letter_line, far_letter, letter_pairs, vision_trace, REREAD)
@@ -4105,6 +4106,12 @@ def _completed_legend(labels: list[str], legend: list[dict], plates: list, cache
             # a Pennsylvanian glyph read as a plain P, with no age beside it to say so (Bulletin 1153's Pwl)
             found[text] = e | {"symbol": text}
     found = {s: e for s, e in found.items() if s not in known}
+    still = {text for text in asked if read_symbol(text, set(more)) not in more and text not in found} - cache.setdefault("looked_for", set())
+    if still and cache.get("texts"):        # a text with no heading over its units: the pages that print these symbols
+        cache["looked_for"] |= still
+        for e in maptext.units_named(cache["texts"], still, log):
+            if e["symbol"] not in known:
+                found[e["symbol"]] = more[e["symbol"]] = e
     unborne = [e["symbol"] for e in legend if not e.get("source") and e.get("fill") is None and e["symbol"] not in more] \
         if len(more) > len(legend) and all(p.prof.get("text_layer") == "none" for p in plates) else []
     if not found and not unborne:
@@ -6230,6 +6237,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             end = p
     if only is None:
         records = _one_record_a_sheet(conn, ngmdb_id, plates, records, log)
+        if records:     # the ages its legend prints beside the boxes, which a box read with its name misses
+            paths = [Path(r[0]) for r in conn.execute("SELECT record_path FROM sections WHERE ngmdb_id = ?", (ngmdb_id,)).fetchall()]
+            legendages.fill(paths, plates, legends["texts"], log)
         note = None
         if not records and end["faceless"] and not end["any_face"] and m["scale"] <= UNPLACEABLE_SCALE:
             note = _unplaceable(conn, ngmdb_id, m, end["faceless"], len(plates), log)

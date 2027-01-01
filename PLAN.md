@@ -150,3 +150,17 @@ Blake on the four questions of the night: ask the vision model again, yes; edges
 - 2,272 pass and 1,182 are for review, of 4,213 on record.
 - **Next**: a release 0.6.3 with these, when there are more approved parts to go with them, or sooner if Blake says.
 
+
+### 2027-01-01, morning: names from reports with no legend, ages from both sides of a legend, and rejecting
+
+Blake's notes from a review session: the age in parentheses after a name and on the left of the boxes; a map whose plate has no legend (Catasauqua, 114854); rejecting a section or a map outright; names shared between maps; a line in the way while another is drawn. The last
+three are mostly the review page's (bsg-cross-review, its `SPEC.md` §11 and §12).
+
+- **Maps with no legend.** Catasauqua's report describes every unit, under "DESCRIPTION OF MAP UNITS 1": the footnote's number hid the heading. Five more maps were the same (20923, 19299, 39559, 19119, 12528); of the 899 texts no other changes. Symbols still without a name are then
+  looked for at the start of a line anywhere in the text (`maptext.units_named`), which finds some on about 16 more maps. Of 313 names taken from texts on 12 maps, 307 are in the text word for word and the other six nearly so.
+- **Ages.** `legendages.py` looks up the age of a unit that has a name and none, on a picture of the whole list with what stands on both sides of it, and in the words after the name. `check` does it at the end of a map. Names of epochs and stages ("Cisuralian", "Leonardian") count as ages now.
+  In 0.6.2, 6,722 of 18,390 units drawn lack one. The records there are wait for `tools/fill_ages.py --all`, about an hour and a half, at Blake's word.
+- **Twenty maps checked in a copy and merged** (18 minutes): 11 sections more pass and none dropped. Catasauqua A, B and C, 12528 A and B, 16749 A, B and C, 39564 B, C and E. 16749 C had failed for heights misread by 17,650 ft, in a record from before 0.5.0. What was replaced is in `~/bsg-cross/notes/legend-ages/`.
+- **Rejected sections** (SPEC.md §10.5): `approved/<id>.json` can have `rejected`, and `release` leaves those out, lists them in the manifest (`RejectedSections`), and lets the rejection go before whatever is approved there. Tried with made-up ones on four maps; `tools/approved_test.py` on 80 sections as before.
+- 2,283 pass and 1,172 are for review, of 4,213 on record.
+- **Next**: the ages of the other maps, and release 0.6.3.
