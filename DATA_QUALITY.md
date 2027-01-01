@@ -54,7 +54,10 @@ out** ([`sources/known_wrong.json`](sources/known_wrong.json) says why for each)
 
 **Six of them were in 0.5.0**, and none in 0.6.0, all reviews: `ngmdb:40301` C, D and H, `ngmdb:5018:A`, `ngmdb:24951:D` and `ngmdb:15402:A`. Don't use them.
 
-Two released sections have the name of one held out, from another sheet of the same map: `ngmdb:4266:C` and `ngmdb:53766:C`. Those two are not known to be wrong.
+Two released sections have the name of one held out, from another sheet of the same map: `ngmdb:4266:C` and `ngmdb:53766:C`. The first is not known to be wrong. The second is: see below.
+
+**Found since 0.6.1, still in it, and out of the next release: 16 sections.** Don't use them. All 11 of OF-69-328 (`ngmdb:53766`, Fresno): its sheets are printed at about 1:150,000 and were placed at the catalog's 1:126,720, so they lie
+miles off, on ground so flat that four of them pass. Six of the 11 are also divided by types of water and not of rock, as are OF-66-21 A, C, D and E of plate 7 (`ngmdb:52793`) and WSP 1656 C (`ngmdb:24848`), which lie in the right place.
 
 **Still in, and off by less:**
 

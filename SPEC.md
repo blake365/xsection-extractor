@@ -708,7 +708,9 @@ out because the extraction of their source map was stopped before it had
 read the whole map (`SkippedUnfinishedSections`): a release holds every
 section found on a map or none of them. `SkippedMisplacedSections` gives those
 held out because they are known to lie somewhere else than their line on the
-map, each with why (`sources/known_wrong.json`). `SkippedLettersGivenTwice` lists
+map, each with why (`sources/known_wrong.json`). `SkippedSetAsideSections`, where there are any, gives those left
+out because they show something other than rock, or can't be placed, each with why (`sources/set_aside_sections.json`;
+`water_chemistry`: a drawing divided by kinds of water). `SkippedLettersGivenTwice` lists
 `SectionUID`s that two sections of one map would share even with their
 plates (§4: the same label on the same plate and page); neither is
 released. What people approved (§10.5) adds four: `KeptSections`, the

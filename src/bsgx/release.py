@@ -29,7 +29,7 @@ from shapely.ops import unary_union
 
 from .config import CACHE_DIR, HOME
 from .gpkg import GeoPackage
-from . import ages, approved, db, geology, landgrid, mapunits, names, qgis, review, topomap, unchanged
+from . import ages, approved, db, geology, landgrid, mapunits, names, qgis, review, setaside, topomap, unchanged
 from .software import software_version
 from .publish import (FT, UNVERIFIED, UnitLinks, _axis_image, _line_lonlat, _page, _profiles, _strip_image, along_drawing, drawing,
                       offset_m)
@@ -924,6 +924,7 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
     unfinished: list[str] = []
     listed = json.loads(KNOWN_WRONG.read_text())
     wrong: dict[str, str] = {}
+    aside: dict[str, str] = {}
     for r in rows:
         rec = json.loads(Path(r["record_path"]).read_text())
         if rec["ngmdb_id"] in unfinished_maps:
@@ -943,6 +944,10 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         lic = conn.execute("SELECT licence FROM sheets WHERE sha256 = ?", (rec["sheet_sha256"],)).fetchone()
         if not include_unverified and (lic is None or lic["licence"] in UNVERIFIED):
             skipped += 1
+            continue
+        if why := setaside.of_map(rec["ngmdb_id"]).get((rec["sheet_sha256"][:16], rec["label"])):
+            aside[f"ngmdb:{rec['ngmdb_id']}:{rec['label']} ({rec['sheet_sha256'][:8]})"] = why      # its map wasn't checked since
+            out_for[rec["ngmdb_id"], rec["label"], rec["sheet_sha256"], rec["page"]] = "set aside"
             continue
         if (e := known_wrong(rec, listed)) and (rec["ngmdb_id"], rec["label"], "placement") not in good:
             wrong[f"ngmdb:{rec['ngmdb_id']}:{rec['label']} ({e['sheet'][:8]})"] = e["why"]
@@ -977,6 +982,8 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         log(f"left out, rejected by a reviewer: {', '.join(sorted(rejected))}")
     if wrong:
         log("held out, known to be in the wrong place: " + "; ".join(f"{k}, {v}" for k, v in sorted(wrong.items())))
+    if aside:
+        log("left out, set aside: " + "; ".join(f"{k}, {v}" for k, v in sorted(aside.items())))
     if held:
         log(f"held out, no map unit identified on any polygon: {', '.join(sorted(held))}")
     if unfinished:
@@ -1038,6 +1045,7 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
         "SkippedUnidentifiedSections": sorted(held),
         "SkippedUnfinishedSections": sorted(unfinished),
         "SkippedMisplacedSections": dict(sorted(wrong.items())),
+        **({"SkippedSetAsideSections": dict(sorted(aside.items()))} if aside else {}),
         "SkippedLettersGivenTwice": sorted(twice),
         **from_people,
         **({"CorrectedUnits": {f"ngmdb-{nid}": sorted(c["symbol"] for c in said) for nid, said in units_said.items()}} if units_said else {}),

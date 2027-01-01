@@ -190,3 +190,12 @@ Blake, on the Fresno map (53766 A of plate 16): "I am seeing the line placement 
 - **"Whole sheet"** in "Move line or heights" shows all of the printed sheet on the ground, north up, in a taller window, and a menu has the map's other sheets. **"Redraw line"** draws a line by clicking along the printed one. The zoom buttons now work with north up, and the map stays where it is when a line is moved there.
 - **No change to the API**: the page lays a sheet by one released line on it and the strip along that line. All 1,242 sheets of 0.6.1 with a line can be laid, to 2.6 mm on the paper at worst along the line they are laid by. A sheet with no released line on it isn't offered.
 - **Found on the way**: that map's sheets are all placed at the wrong scale, miles off, with 11 released sections (`OPEN_ISSUES.md`, 20). A line put on the printed one there is still off on the ground, by the sheet.
+
+### 2026-12-31 (late night): the whole sheet is live, and sections of water chemistry are out
+
+Blake: "make the tools live. these water maps in particular might should be held out as they are mostly water chemistry instead of rock type."
+
+- **Live**: the review page with "Whole sheet", the menu of sheets and "Redraw line" (version a822f02e, over 9ef9c012; no migration, the API as it was). Looked at in Chrome, signed out.
+- **Out of the next release, 16 sections of 0.6.1**: 11 divided by types of water (`water_chemistry` in `sources/set_aside_sections.json`: 53766 plates 15 and 16, 52793 plate 7, 24848 plate 11) and the five others of 53766, which lie miles off (`known_wrong.json`). `release` now leaves out what is set aside without the map being
+  checked again, and the manifest lists it (`SkippedSetAsideSections`, SPEC.md). A trial build of the three maps left out those and nothing else.
+- **Most "ground-water" maps are ordinary geology**: of 353 released sections on 105 maps with water or chemistry in their titles, those 11 are the only ones about chemistry. Nine more are about water in another way: `OPEN_ISSUES.md`, 21, for Blake to decide.
