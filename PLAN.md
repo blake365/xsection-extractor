@@ -174,3 +174,11 @@ Blake: "Do a review of all the website text in general and be sure it is straigh
 ### 2026-12-31 (late night): plain text and "How to review" are live
 
 Blake: "make it live". The API (version e367db16, over 6205eed0), then the review page (version 0b0a28a9, over 67478be4); no migration. In Chrome, signed out: the home page, "How to review", a section that passed, one flagged, 10733 B with its approved parts, a map's units, the docs and the map, all with the new text. The two reviews and five locks are as they were. All three repositories are pushed.
+
+### 2026-12-31 (late night): units that reviewers added, and a banner that wouldn't go
+
+Blake, reviewing 109163: "if i add a unit that was previously unlabelled, i can't edit the details of it in the units view", and "I'm also stuck with this banner". In `bsg-cross-review`, on this machine; not live.
+
+- **Units added in a section's review** are on the page of the map's units, in a list of their own. In one's own drafts their name, symbol, age and box are changed in every draft that added them. In an approved geology they are corrected by name as the map's others are (SPEC.md §10.5); `mapunits.py` takes that as it is.
+- **The banner** said that parts were approved after the draft was begun. They had been approved on 0.6.0 and are in 0.6.1: only what a review begun now would start on counts as news.
+- **Found on the way**: a unit taken from the legend lost its printed symbol where its id is another (`CZb` for `ꞒZb`). It keeps it now. No approved review has such a unit.

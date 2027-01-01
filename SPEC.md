@@ -1237,7 +1237,8 @@ one of `Review.Parts`.
 
 **Units corrected for a whole map.** A unit is also corrected on the review page once for all sections of
 its map, and that too is approved. One correction to a unit holds, the newest. It goes by the symbol as the program
-reads it, in every release from then on, and is a row of `UnitReviews`.
+reads it, in every release from then on, and is a row of `UnitReviews`. A unit that a person added to a section whose geology is approved
+goes by the symbol it got there, and only its name, symbol and age are corrected so.
 
 - **`named`:** the unit has the name a person gave it, and its symbol and age too where they say so. Its DMU row has `LegendReader`
   `reviewer`. No polygon changes but for its `Label`.
