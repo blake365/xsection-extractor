@@ -161,3 +161,11 @@ Blake: "Start it". In `bsg-cross-review` (`#how-to-review`), on this machine; no
 - What each of the three parts asks, with eight pictures off real sections, right and wrong: a line pushed along the printed one (WSP 1576-F A), heights 1,450 feet off (Folio 12 S1), a line on a parallel of latitude that the even ground accepts (24697 D), label boxes read as diabase (109163 A in 0.6.0), a fault left out (PP 385 B). Then what to do about each kind of mistake, what a label means, and what comes of it.
 - **Found while making it**: in the approved geology of 10733 B, and so in 0.6.1, the main body of the Wasatch (Tw, 2.1 km²) is called Twl. The review joined it with the thin bed Twl inside it and kept the bed's name. It is for the approver to unlock and put right.
 
+
+### 2026-12-31 (late night): plain text on the whole website
+
+Blake: "Do a review of all the website text in general and be sure it is straightforward and direct." On this machine; not live.
+
+- **Reworded**: every page, card, button, tooltip, message and email of the review page, and the docs, the API reference and the map page of `bsg-cross-api`. One thing now has one name everywhere ("needs review", "automatic check", "Restore original"). What anything does is as it was.
+- **The notes our checks write** ("profile fits best +540 m along the line (limit ±156)") are put in plain words and in feet by the review page (`src/notes.ts`), not changed here: all notes of 0.6.1 that it shows have a form it knows. A new kind of note in `check.py` or `geology.py` needs a line there; `npm run check:api` tells.
+- **Rule** for text from now on: in both repositories' CLAUDE.md.
