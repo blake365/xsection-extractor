@@ -122,6 +122,7 @@ uv run python tools/map_match.py             # what the map says about where eac
 uv run python tools/name_check.py            # unit names against the legend's colors and the map: names to look at
 uv run python tools/fault_score.py [--save F] [--against F]   # faults against the authors' maps and marked scans: before and after a change to faults
 uv run python tools/reread_faults.py ID ...  # read scans' faults again into their records, nothing else (--try DIR writes none): after a change to how they are read
+uv run python tools/section_symbols.py ID ... | --all     # folios: what the symbols on the sections are (Kdlk: Dakota, Fuson and Lakota), into the records
 uv run python tools/fill_ages.py --list | ID ... | --all --part 1/3   # the ages a legend prints, for units read without one, into the records; all of them is ~1.5 h
 uv run python tools/reread_sections.py ID ID:LETTER ...  # sections' rock, names, faults and grade again from where they lie, whatever has changed since (--below: those whose drawing goes on under what was read; --fills: born-digital ones, in place of those read from pixels; --workers 6)
 uv run python tools/pictures_around.py       # each released section's drawing with more of its sheet around it, for the review page; the API serves them beside the release
@@ -577,6 +578,8 @@ numbers. Look at the plot.
    Labels no legend names are looked for at the start of a line anywhere in the map's text (`maptext.units_named`).
    Once a map's sections are read, units with a name and no age have the age looked up on the printed legend, with what
    stands on both sides of its boxes (`legendages.py`; the record's `age_from` says where it was).
+   A folio's sections have symbols of their own, in a second column of the legend beside them, and beds drawn as one
+   (`sectionsymbols.py`; done after the ages; `combines` in a record's units says which they are of).
    What a legend says of a unit's age (its own words, the heading over it,
    its symbol's letters) is read by `ages.py`, which `release.py` and
    `publish.py` also ask for the intervals they link. Which formation in

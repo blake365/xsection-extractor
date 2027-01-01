@@ -8,7 +8,7 @@ The API serves them beside a release (`/v1/sections/{id}/map`), and they are no 
 
 Each is ~/bsg-cross/beside/<version>/map/<file id>.webp, with a .json beside it that says its size, the longitude and
 latitude (NAD83) of its corners from the top left round with the clock, how far it was turned and its dpi. The plate lies on the ground
-as the pipeline laid it. A section with nothing that places its plate has none, and is named. One made already is kept
+as the pipeline laid it. Along a line that a person moved, the plate is the one the line lies on now. A section with nothing that places its plate has none, and is named. One made already is kept
 (--redo makes it again)."""
 import argparse
 import json
@@ -66,6 +66,13 @@ def moved_since(rec: dict, geo: dict, line: list) -> tuple[float, float]:
     return tuple(by.mean(axis=0)) if np.abs(by[0] - by[1]).max() < 0.2 * np.abs(by).max() else (0.0, 0.0)
 
 
+def holds(geo: dict, line: list, by: tuple = (0.0, 0.0)) -> bool:
+    """Whether a line lies on a plate's map, half an inch over its edge at most."""
+    pts = on_page([[a - by[0], b - by[1]] for a, b in line], geo)
+    c = np.array(list(geo["corners_pt"].values()), float)
+    return bool((pts >= c.min(axis=0) - IN / 2).all() and (pts <= c.max(axis=0) + IN / 2).all())
+
+
 def frame_of(pts: np.ndarray) -> tuple:
     """What of a page is shown along a line: where the picture begins, the ways along it and down it, how far each goes, all in
     page points, and its pixels to a point."""
@@ -119,7 +126,7 @@ def one_map(job: tuple) -> list[str]:
         if isinstance(rec, dict) and rec.get("section"):
             recs[path] = rec
     plates = None
-    for uid, path, released in sections:
+    for uid, path, released, own in sections:
         try:
             # its own first: a person's placement of the map is of one of its plates, and a section on that has it as its own
             geo = _georef_of(recs[path]) if _has_georeference(recs[path]) else _georeference(recs[path], recs)
@@ -129,13 +136,19 @@ def one_map(job: tuple) -> list[str]:
             if (recs[path].get("trace") or {}).get("method", "").startswith("folio_ruled"):
                 said.append(f"{uid}: its line is ruled on a sheet of sections, not on a map")
                 continue
+            line = json.loads(Path(released).read_text())["Line"]["coordinates"]
+            by = moved_since(recs[path], geo, own or line)
+            if own and not holds(geo, line, by):        # a person drew it on another sheet of the map
+                others = {g["plate"]: g for r in recs.values() if _has_georeference(r) for g in [_georef_of(r)]}
+                geo, by = next((g for g in others.values() if g["plate"] != geo["plate"] and holds(g, line)), None), (0.0, 0.0)
+                if not geo:
+                    said.append(f"{uid}: a person moved its line, and it is on no plate that is placed")
+                    continue
             plates = plates or {p.name: p for p in plates_of(ngmdb_id)}
             plate = plates.get(geo["plate"])
             if plate is None:
                 said.append(f"{uid}: its plate {geo['plate']} is not there")
                 continue
-            line = json.loads(Path(released).read_text())["Line"]["coordinates"]
-            by = moved_since(recs[path], geo, line)
             made = picture(plate.page, on_page([[a - by[0], b - by[1]] for a, b in line], geo))
             if made is None:
                 said.append(f"{uid}: its line is off its plate")
@@ -156,7 +169,7 @@ def one_map(job: tuple) -> list[str]:
 
 
 def main() -> None:
-    from beside_release import metres
+    from beside_release import metres, of_a_person
     from bsgx.config import HOME
     from bsgx.publish import _line_lonlat
 
@@ -189,10 +202,11 @@ def main() -> None:
         rec = json.loads(path.read_text())
         line, now = r["Line"]["coordinates"], _line_lonlat(rec) if rec.get("trace") else None
         off = max(metres(line[0], now[0]), metres(line[-1], now[-1])) if now else math.inf
-        if off > LINE_OFF_M:
+        moved = of_a_person(r) and now is not None and off > 1
+        if off > LINE_OFF_M and not moved:
             said.append(f"{uid}: its line has moved {off:.0f} m since the release")
             continue
-        jobs[ngmdb_id].append((uid, str(path), str(released)))
+        jobs[ngmdb_id].append((uid, str(path), str(released), now if moved else None))
     began, done, count = time.time(), 0, sum(map(len, jobs.values()))
     print(f"{count} pictures of {len(jobs)} maps, into {out} ({had} there already)", flush=True)
     todo = [(out, i, sorted(str(p) for p in (a.records / str(i)).glob("*/*.json")), v) for i, v in jobs.items()]

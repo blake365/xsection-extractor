@@ -214,7 +214,7 @@ def asked(plates: list, entries: list[dict], names: list[str], log=print) -> dic
                    f"on from one piece to the next. " if pieces > 1 else "")
             for a in range(0, len(left), MOST):
                 part = left[a:a + MOST]
-                units = "; ".join(f"{i}. {e['symbol']} {e['name'][:90]}" for i, e in enumerate(part, 1))
+                units = re.sub(r"[\x00-\x08\x0b-\x1f]", "", "; ".join(f"{i}. {e['symbol']} {e['name'][:90]}" for i, e in enumerate(part, 1)))    # (a font's stray codes)
                 got = vision._ask_shrunk(img, cut + ASK.format(units=units), before)
                 for g in got if isinstance(got, list) else []:
                     if not isinstance(g, dict) or not isinstance(g.get("n"), int) or not 1 <= g["n"] <= len(part):

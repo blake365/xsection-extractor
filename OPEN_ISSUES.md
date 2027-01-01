@@ -4,7 +4,7 @@ What is known to be wrong or unfinished, on 2027-01-01, when 0.6.2 was built. St
 begin, and which document has the rest. The numbers were counted from the records on 2026-12-29. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands** (2026-12-31, with Colorado and its fixes): 4,213 sections on 1,219 maps, 2,283 pass, 1,172 in review, 362 fail, 396 with no line (2027-01-01). 49 sections on 28 maps may still be cut at the lowest tick read on their scale (item 14).
+**Where the collection stands** (2026-12-31, with Colorado and its fixes): 4,213 sections on 1,219 maps, 2,287 pass, 1,168 in review, 362 fail, 396 with no line (2027-01-01). 49 sections on 28 maps may still be cut at the lowest tick read on their scale (item 14).
 Release 0.6.2 holds 3,336 of them (2,257 pass, 1,079 review).
 
 ## Which to take first
@@ -135,7 +135,8 @@ Not agreed with Blake beyond the first line.
     E of plate 15 follows a township line on plate 18, which has no section lines, D of plate 4 follows the river, and A of plate 6 leaves the printed line in its first legs. The land surface of A of plate 16 was misread
     in two places. **All 11 are out since 0.6.2** (Blake, 2026-12-31): the six of plates 15 and 16 are set aside, as they are divided by types of water, and the five geologic ones of plates 4 and 6 are on
     `known_wrong.json`. To mend those five: place the plates by their townships (`landgrid.py`) or their scale bars, and find the lines again.
-    **Not looked at**: how many other maps are printed at another size than the catalog's scale. Each plate with a scale bar or townships could be held against it.
+    **No other map is so** (2027-01-01). Of the 3,455 sections that pass or are for review, the map's size is borne out by a scale bar read on its plate, by printed latitudes and longitudes, or by ground with 300 ft of relief and r 0.9 for all but 184, on 92 plates. Those plates' printed
+    scales were read by eye or by the vision model: 70 print the ratio they are laid at, the others' bars agree within 2%, but for Fresno's four (1:150,000, laid at 1:127,000) and 20610's (3% small, one review). The scripts are in `~/bsg-cross/notes/printed-scales/`: run `bars3.py`, then `scales.py`, when a state is added.
 21. **Sections that draw water and not rock: decided (Blake, 2026-12-31 and 2027-01-01).** The words printed in all 3,352 drawings of 0.6.1 were searched for it, and the legends. Set aside as `water_chemistry`: the geochemical sections of 53766 (6), 52793 plate 7 (4) and 24848
     plate 11 (3, one released), and 24824 B and F (fresh and salt water under one drift); as `ground_water`: 52793 plate 5 (A, C, D, E: how freely wells yield, over the beds that plate 2 draws plainly) and 4546 A of plates 5 and 6 (the land and the top of an aquifer, nothing else).
     The last eight are still in 0.6.2 and go with the next release. 24803 X (flow in the aquifer, with the formations) stays, and so do the rest of the 353 sections on maps with water in their titles: ordinary geologic sections, some with a note on chloride.
@@ -151,11 +152,17 @@ Not agreed with Blake beyond the first line.
     - **Patterned drawings and folio strips don't have the step.** On 19 patterned drawings and 39 strips it lowered the share in another tint as well, and the ones it harmed by eye are now told by their raggedness. To try: on all of them, with a look at thirty.
     - **It doesn't count in the grade** (Blake, 2027-01-01). 82 passes have more than 5% of their rock in another unit's tint and 16 more than 10%, among them 4497 A, 5111 B and C, 20703 A, 1256 F and 4501 B: a list to begin from when reviewing. `~/bsg-cross/notes/smooth-edges/verify.py` measures it; thin
       beds and near tints make it too high on some.
-25. **Ages that the legend prints and the records lack** (Blake, 2027-01-01: "check for age in parentheses after name in legend. Also check left side of legend boxes for age"). In 0.6.2, 6,722 of the 18,390 units drawn have a name and no age, on 818 maps.
-    `legendages.py` looks them up, with what stands on both sides of the boxes; `check` does it from now on. On 22 maps it found 299 of 342, and all 23 ages that Blake had typed in came out the same. **To do: `tools/fill_ages.py --all`** for the records there are, about an hour and a half, at Blake's word.
+25. **Ages that the legend prints and the records lack** (Blake, 2027-01-01: "check for age in parentheses after name in legend. Also check left side of legend boxes for age"): **filled in on that day** (`legendages.py`, `tools/fill_ages.py --all`, 76 minutes). Of 17,788 drawn units with a name,
+    1,841 have no age, where it was some 6,700. **To do: epochs for units that have only a period.** 3,858 say "Jurassic" or the like, and many of their legends print "Upper Jurassic" on the brace at the left (341, Smartsville: the Mariposa formation is "JURASSIC" in the record and "Upper Jurassic" on the
+    left). The same question can be asked for them, and an answer taken where it is within the period. Another run of an hour or more: ask Blake first.
 26. **Maps with no legend** (Blake, 2027-01-01, from Catasauqua, 114854). Their report's description of units is read where it has one, also under a heading with a footnote's number, and then any page that prints a section's symbols at the start of a line (`maptext.units_named`).
     Left: some 15 maps, 28 sections, whose reports name the formations and never print a symbol (42921, 68293 and 19434 among them). To try: the formations named in the text held against the symbols' letters, and the same symbols on maps nearby, which the review page shows already on the page of a map's units.
     19119 has `cz` for the rock it prints as ꞒZ, as its report was typed so: to be corrected on that page.
+27. **Drafts on the review page are lost at a release that changes only names or ages** (2027-01-01; do this one first, as every release brings it up). A draft is tied to the release that last changed its section (`LastChanged`), and 0.6.3 changes most sections by their ages alone. The page then says that the section has changed and the draft
+    can't be shown. To mend: tell a change of outlines, lines, heights or place from one of names and ages (`unchanged.py`, a second field in the catalog, SPEC.md §9.1 first), and have the page keep a draft through the second kind (`bsg-cross-review`, `src/drafts.ts`, `readingsOf` in `src/queue.ts`).
+28. **Names with stray text in them** (2027-01-01): 27 on 22 maps, such as "Fossil Mountain Member UNITS SHOWN ONLY IN CROSS SECTION" (70025 Pkf), "Permian formations (shown on cross sections only)" (67394 P), "__ Qvrl ____" (87554), "Red_ beds" (18247 Prb), and two that are a description's middle (34069 Tmm, 13175 Tap). Besides them 159
+    names are over 120 letters long, a whole description for the most part. A heading or a note in brackets at a name's end can be cut by rule; the rest are quicker to correct on the page of a map's units.
+29. **Folios' symbols with no name that the sections' legend doesn't explain** (2027-01-01, after `sectionsymbols.py`): on 20 folios, among them 2327 (Ayq, om), 2353 (Ꞓa), 2407 (Om, Omh), 2427 (ꞒO, Ꞓk), 2432 (wxc, wcs), 2451 (Plm, Pum) and 2506 (Ꞓr). Misread labels for the most part, by the look of them; not looked at one by one.
 
 ## Never tried or looked at
 

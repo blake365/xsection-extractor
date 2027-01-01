@@ -250,10 +250,10 @@ rows from the legend when known.
 |---|---|
 | DescriptionOfMapUnits_ID | `DMU1`, … |
 | MapUnit | ASCII identifier (§8.1); null for headings |
-| Name | the unit name as printed |
+| Name | the unit name as printed; of units that a source draws as one on its sections, all their names (§10.2) |
 | FullName | name with age as printed, e.g. `Shady limestone (Cambrian)` |
 | Age | the age as printed: in parentheses after the name, in the heading the unit stands under, or beside a brace along the legend's boxes (§8.4), not normalized |
-| Description | the legend description as printed |
+| Description | the legend description as printed; of units drawn as one, which they are, each with its symbol on the map |
 | HierarchyKey | legend order as read, `nnn` (GeMS format); units the legend lacks follow, then unidentified units |
 | ParagraphStyle | `DMUUnit1`, `DMUHeading1`, … (Glossary terms) |
 | Label | symbol as printed (Unicode) |
@@ -981,6 +981,13 @@ section's label`. A unit no legend lists, which a section names in words, is
 `vision:<backend>:<model>, named in words on the section`: its `Name` is the
 name as printed there, its `Age` what the name says, if it says one, and its
 `Label` the symbol printed with the name, or else the name.
+
+**Units drawn as one.** Many USGS folios print two symbols for each unit beside their sections, the map's and the sections', and draw beds too thin
+for the section as one, with a symbol of its own. The legend says which: a note in place of the second symbol, "Combined with Lakota formation on
+sections". Such a unit is a DMU row with the sections' symbol, the names of all its units as its `Name` ("Dakota sandstone, Fuson
+formation and Lakota sandstone", `Kdlk`), their ages as its `Age`, and a `Description` that begins "Drawn as one on the sections:". Its
+`LegendReader` is `vision:<backend>:<model>, from the sections' legend`. So is the row of a symbol that stands for one unit alone
+on the map and for more on the sections (`Cp`, the Pahasapa limestone, with the Englewood).
 
 On scans a label counts for a region it lies in, or, read by a vision model,
 for a region within 0.35 in whose color is nearest the unit's legend swatch:

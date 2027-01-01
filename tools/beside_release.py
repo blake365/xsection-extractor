@@ -6,8 +6,8 @@ each map's whole legend (a record in a release lists only the units its section 
     uv run python tools/beside_release.py --records DIR      from those in DIR, for a release older than the ones in out/
 
 Into ~/bsg-cross/beside/<version>/ground/<file id>.json and legend/<map id>.json. The ground is in the section frame
-(SPEC.md §7), at the places the land surface of the release is. A section whose record has another line now is left out and
-named. A unit of the legend has the release's MapUnit where a section of the map draws it, and else one made the same way."""
+(SPEC.md §7), at the places the land surface of the release is. Along a line that a person moved it is read from the elevation files
+anew. Any other section whose record has another line now is left out and named. A unit of the legend has the release's MapUnit where a section of the map draws it, and else one made the same way."""
 import argparse
 import json
 import math
@@ -26,12 +26,34 @@ def metres(a, b) -> float:
     return math.hypot((a[0] - b[0]) * 111_320 * k, (a[1] - b[1]) * 110_950)
 
 
+def of_a_person(released: dict) -> bool:
+    """Whether a person approved where this section lies: its line is theirs then, and no longer its record's."""
+    return any(p["Part"] == "placement" for p in (released.get("Review") or {}).get("Parts") or [])
+
+
+def along(line: list, length_m: float) -> dict | None:
+    """The ground along any line, from the elevation files."""
+    import numpy as np
+
+    from bsgx import dem
+    from bsgx.http import client
+    from bsgx.publish import FT
+    from bsgx.release import _along
+
+    d = np.linspace(0, length_m, 400)
+    z = dem.sample_ft(client(), *_along(line, d, length_m)) * FT
+    pts = [[round(float(a), 1), round(float(b), 1)] for a, b in zip(d, z) if b == b]
+    return {"source": "USGS 3DEP", "coordinates": pts} if len(pts) >= 200 else None
+
+
 def ground(rec: dict, released: dict) -> tuple[dict | None, str | None]:
     """The ground along a section as the release has its line, or why there is none."""
     from bsgx.publish import _line_lonlat, _profiles
 
     line, now = released["Line"]["coordinates"], _line_lonlat(rec)
     off = max(metres(line[0], now[0]), metres(line[-1], now[-1]))
+    if of_a_person(released) and off > 1:
+        return (g, None) if (g := along(line, released["LengthMeters"])) else (None, "there is no ground along the line a person gave it")
     if off > LINE_OFF_M:
         return None, f"its line has moved {off:.0f} m since the release"
     _, dem = _profiles(rec)

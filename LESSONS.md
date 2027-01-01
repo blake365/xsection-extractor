@@ -1696,6 +1696,10 @@
   saying that a text has no description, search it for the symbols the sections print: at the start of a line they are an entry.
 - **A legend is wider than its boxes.** Many older ones have a brace on each side, the epoch's on the left of the boxes and the
   period's on the right, set on their sides. A picture cut at the boxes loses the one that says more (Blake, 2027-01-01).
+- **A legend can have a symbol for the map and another for the sections** (2027-01-01). USGS folios print two boxes for each unit beside the
+  sections, SHEET SYMBOL and SECTION SYMBOL, and beds too thin to draw are one there: Kdlk is the Dakota, the Fuson and the Lakota. The program read
+  the legend of the other sheet, which has the map's alone, and 100 sections had symbols with no name. A person looking at the one box
+  beside it names it for a third of what it is. Read the legend that stands beside the sections.
 - **Joining touching regions of one color is only safe where there is
   color.** On a line drawing every region is paper; the drawn contact is
   the only thing between two units.

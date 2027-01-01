@@ -164,3 +164,14 @@ three are mostly the review page's (bsg-cross-review, its `SPEC.md` §11 and §1
 - **Rejected sections** (SPEC.md §10.5): `approved/<id>.json` can have `rejected`, and `release` leaves those out, lists them in the manifest (`RejectedSections`), and lets the rejection go before whatever is approved there. Tried with made-up ones on four maps; `tools/approved_test.py` on 80 sections as before.
 - 2,283 pass and 1,172 are for review, of 4,213 on record.
 - **Next**: the ages of the other maps, and release 0.6.3.
+
+### 2027-01-01, later that morning: what folios' section symbols are, the ages of every map, and the lines people moved
+
+- **Folios print symbols of their own for the sections** (Blake, with a picture of the Sundance folio's legend: "what is the deal with these symbols?"). Beds too thin to draw are one there: Kdlk is the Dakota, the Fuson and the Lakota, by a note beside the first two. The program read the other sheet's legend, with the map's symbols alone.
+  `sectionsymbols.py` reads the one beside the sections, its notes, and its braces ("Grouped on the sections as Clen"). 167 sheets of 144 folios were read, and looked at: 34 symbols without a name have all their units' names, 16 names of one unit of several are whole (Cp, the Pahasapa with the Englewood), and 20 bodies went from the map's symbol to the sections'.
+  130 records changed, no outline or line in any; four sections more pass (239 S6, 2361 S1, 2424 S14, 2492 S2). One symbol can be another on the next folio: Cmo is the Minnekahta and the Opeche on most, and the Opeche and the Minnelusa on 2492.
+- **Ages for every map** (at Blake's word; 76 minutes, 817 maps): 11,682 found of 15,125 that were lacking, in legends whole. Drawn units with a name and no age: 1,841 of 17,788, from some 6,700.
+- **Lines that people moved have their pictures**: `tools/beside_release.py` reads the ground along the new line, and `tools/printed_maps.py` shows the plate where it lies now. Nine sections had neither on the review page. Seen: each line on the printed one, from letter to letter.
+- **No other map is laid at a wrong size** (`OPEN_ISSUES.md`, 20).
+- The review page is live with rejecting, names from maps nearby, and a list of corrections that a release took in (bsg-cross-review 483b151).
+- 2,287 pass and 1,168 are for review, of 4,213 on record. **Next**: release 0.6.3, at Blake's word of that day; then `OPEN_ISSUES.md` 27, 25 and 28.

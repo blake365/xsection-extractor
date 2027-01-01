@@ -49,7 +49,7 @@ from .labels import length_only_trace, line_first_trace, section_end_letters, st
 from . import landgrid, lineends, linefind, scalebar, topomap  # noqa: E402
 from .section import _vector_fills  # noqa: E402
 from . import bodies, caches, classify, coords, course, drawing, folio, geology, ink, legendages, mapmatch, maptext, namecheck, placed, review  # noqa: E402
-from . import setaside, unitorder  # noqa: E402
+from . import sectionsymbols, setaside, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, FRAMES_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
                      close_letter_line, far_letter, letter_pairs, vision_trace, REREAD)
@@ -6240,6 +6240,7 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
         if records:     # the ages its legend prints beside the boxes, which a box read with its name misses
             paths = [Path(r[0]) for r in conn.execute("SELECT record_path FROM sections WHERE ngmdb_id = ?", (ngmdb_id,)).fetchall()]
             legendages.fill(paths, plates, legends["texts"], log)
+            sectionsymbols.fill(conn, ngmdb_id, plates, log)        # a folio's symbols for its sections, aged by their units
         note = None
         if not records and end["faceless"] and not end["any_face"] and m["scale"] <= UNPLACEABLE_SCALE:
             note = _unplaceable(conn, ngmdb_id, m, end["faceless"], len(plates), log)

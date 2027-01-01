@@ -105,7 +105,7 @@ def told(r: dict) -> str:
 
 
 def one_map(ngmdb_id: int, letters: set[str], below: bool, fills: bool = False) -> int:
-    from bsgx import caches, check, legendages, placed, review, vision
+    from bsgx import caches, check, legendages, sectionsymbols, placed, review, vision
     from bsgx.db import connect
     from bsgx.software import software_version
 
@@ -202,6 +202,7 @@ def one_map(ngmdb_id: int, letters: set[str], below: bool, fills: bool = False) 
     if done:
         try:        # the ages that stand beside the legend's boxes, as a check adds them at its end
             legendages.fill([p for p, _ in records.values()], plates, legends["texts"], quiet)
+            sectionsymbols.fill(conn, ngmdb_id, plates, quiet)      # and a folio's symbols for its sections, whose ages are its units'
         except vision.UsageLimit as e:
             said(f"vision usage limit, before the legend's ages: {e}")
             return 75
