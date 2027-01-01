@@ -182,3 +182,11 @@ Blake, reviewing 109163: "if i add a unit that was previously unlabelled, i can'
 - **Units added in a section's review** are on the page of the map's units, in a list of their own. In one's own drafts their name, symbol, age and box are changed in every draft that added them. In an approved geology they are corrected by name as the map's others are (SPEC.md §10.5); `mapunits.py` takes that as it is.
 - **The banner** said that parts were approved after the draft was begun. They had been approved on 0.6.0 and are in 0.6.1: only what a review begun now would start on counts as news.
 - **Found on the way**: a unit taken from the legend lost its printed symbol where its id is another (`CZb` for `ꞒZb`). It keeps it now. No approved review has such a unit.
+
+### 2026-12-31 (late night): a line can be moved on the whole printed sheet
+
+Blake, on the Fresno map (53766 A of plate 16): "I am seeing the line placement is very off, but when adjusting the ends, i only have the strip around the line so i can't accurately place the ends". In `bsg-cross-review`, on this machine; not live.
+
+- **"Whole sheet"** in "Move line or heights" shows all of the printed sheet on the ground, north up, in a taller window, and a menu has the map's other sheets. **"Redraw line"** draws a line by clicking along the printed one. The zoom buttons now work with north up, and the map stays where it is when a line is moved there.
+- **No change to the API**: the page lays a sheet by one released line on it and the strip along that line. All 1,242 sheets of 0.6.1 with a line can be laid, to 2.6 mm on the paper at worst along the line they are laid by. A sheet with no released line on it isn't offered.
+- **Found on the way**: that map's sheets are all placed at the wrong scale, miles off, with 11 released sections (`OPEN_ISSUES.md`, 20). A line put on the printed one there is still off on the ground, by the sheet.

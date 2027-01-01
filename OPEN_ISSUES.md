@@ -129,6 +129,12 @@ Not agreed with Blake beyond the first line.
 19. **A section can count as changed when only its map's list of units did** (2026-12-31, with 0.6.1: ten of 163). `UNID` numbers and `HierarchyKey` are given across a map, so a unit that comes or goes in one section moves them in the others, and
     the review page then says of a draft there that the section was read again. It matters only for a draft open while a release comes out. To mend: keep a number once given (`release.py`, `unidentified`), or have `unchanged.since` leave the two
     out of what it calls a change, with a list of its own for the files to send.
+20. **OF-69-328 (53766, Fresno) is placed at the wrong scale, all 11 of its released sections with it** (2026-12-31, seen while Blake reviewed A of plate 16). NGMDB says 1:126,720. The maps' own
+    scale bars come to about 1:150,000 on plates 3, 8 and 14 and 1:135,000 on plate 18. Two towns read off plates 3 and 14 (Tranquillity and Selma) lie 3 miles too far north, and up to 5 miles east or
+    4 miles west of their places. The valley is flat, so nearly any line fits there, and four of the sections pass. Besides that, four lines are not the printed ones: A of plate 16 is on plate 3 (its own, a-a', is on plate 14),
+    E of plate 15 follows a township line on plate 18, which has no section lines, D of plate 4 follows the river, and A of plate 6 leaves the printed line in its first legs. The land surface of A of plate 16 was misread
+    in two places. To mend: place the plates by their townships (`landgrid.py`) or their scale bars, and find the lines again. Until then they could go on `known_wrong.json` (not done: Blake's to say).
+    **Not looked at**: how many other maps are printed at another size than the catalog's scale. Each plate with a scale bar or townships could be held against it.
 
 ## Never tried or looked at
 
