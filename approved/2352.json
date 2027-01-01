@@ -1,0 +1,23 @@
+{
+ "ngmdb_id": 2352,
+ "sections": [],
+ "units": [
+  {
+   "symbol": "Kdlk",
+   "says": {
+    "op": "name",
+    "name": "Dakota sandstone, Fuson formation and Lakota sandstone",
+    "symbol": "Kdlk"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 85,
+   "release": "0.6.2",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T13:26:14Z"
+  }
+ ]
+}

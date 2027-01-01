@@ -3,38 +3,38 @@
  "sections": [],
  "units": [
   {
-   "symbol": "Cmo",
-   "says": {
-    "op": "name",
-    "name": "Minnekahta limestone",
-    "symbol": "Cmo"
-   },
-   "was": {
-    "name": null,
-    "age": null
-   },
-   "correction": 49,
-   "release": "0.6.1",
-   "by": "Blake Morgan",
-   "approved_by": "Blake Morgan",
-   "at": "2027-01-01T02:21:19Z"
-  },
-  {
    "symbol": "Kdlk",
    "says": {
     "op": "name",
-    "name": "Lakota sandstone",
+    "name": "Dakota sandstone, Fuson formation and Lakota sandstone",
     "symbol": "Kdlk"
    },
    "was": {
-    "name": null,
+    "name": "Lakota sandstone",
     "age": null
    },
-   "correction": 50,
-   "release": "0.6.1",
+   "correction": 83,
+   "release": "0.6.2",
    "by": "Blake Morgan",
    "approved_by": "Blake Morgan",
-   "at": "2027-01-01T02:21:19Z"
+   "at": "2027-01-01T13:26:14Z"
+  },
+  {
+   "symbol": "Cmo",
+   "says": {
+    "op": "name",
+    "name": "Minnekahta limestone and Opeche formation",
+    "symbol": "Cmo"
+   },
+   "was": {
+    "name": "Minnekahta limestone",
+    "age": null
+   },
+   "correction": 84,
+   "release": "0.6.2",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T13:26:14Z"
   }
  ]
 }

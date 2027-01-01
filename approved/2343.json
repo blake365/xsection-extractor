@@ -6,35 +6,35 @@
    "symbol": "Cta",
    "says": {
     "op": "name",
-    "name": "tensleep sandstone",
+    "name": "Tensleep sandstone and Amsden formation",
     "symbol": "Cta"
    },
    "was": {
-    "name": null,
+    "name": "tensleep sandstone",
     "age": null
    },
-   "correction": 31,
-   "release": "0.6.1",
+   "correction": 89,
+   "release": "0.6.2",
    "by": "Blake Morgan",
    "approved_by": "Blake Morgan",
-   "at": "2027-01-01T02:07:15Z"
+   "at": "2027-01-01T13:26:14Z"
   },
   {
    "symbol": "Jsm",
    "says": {
     "op": "name",
-    "name": "sundance formation",
+    "name": "Morrison formation and Sundance formation",
     "symbol": "Jsm"
    },
    "was": {
-    "name": null,
+    "name": "sundance formation",
     "age": null
    },
-   "correction": 32,
-   "release": "0.6.1",
+   "correction": 90,
+   "release": "0.6.2",
    "by": "Blake Morgan",
    "approved_by": "Blake Morgan",
-   "at": "2027-01-01T02:07:15Z"
+   "at": "2027-01-01T13:26:14Z"
   }
  ]
 }
