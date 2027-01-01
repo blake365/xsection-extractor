@@ -153,3 +153,11 @@ Blake: "Go for it".
 - **Then the review page** (version 67478be4, over 7a9be556): the table `unit_corrections`, then the deploy. In Chrome, signed out: the home page, five maps' units, and 10733 B with its three approved parts, no error. For some two minutes after it the old version still answered now and then. The two reviews and five locks there are as they were, and the export from the live database leaves `approved/` as it was.
 - **Pushed**: all three repositories.
 - **Next**, as agreed: a short page on how to review, then emails when something waits.
+
+### 2026-12-31 (late night): a page that says how to review
+
+Blake: "Start it". In `bsg-cross-review` (`#how-to-review`), on this machine; not live.
+
+- What each of the three parts asks, with eight pictures off real sections, right and wrong: a line pushed along the printed one (WSP 1576-F A), heights 1,450 feet off (Folio 12 S1), a line on a parallel of latitude that the even ground accepts (24697 D), label boxes read as diabase (109163 A in 0.6.0), a fault left out (PP 385 B). Then what to do about each kind of mistake, what a label means, and what comes of it.
+- **Found while making it**: in the approved geology of 10733 B, and so in 0.6.1, the main body of the Wasatch (Tw, 2.1 km²) is called Twl. The review joined it with the thin bed Twl inside it and kept the bed's name. It is for the approver to unlock and put right.
+
