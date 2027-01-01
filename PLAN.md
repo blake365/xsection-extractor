@@ -145,4 +145,5 @@ Blake: "go ahead with the draft system fixes" (`OPEN_ISSUES.md` 27).
   0.6.3, whose catalog lacks it: 2,013 of 3,329 sections were last drawn in an earlier release than they were last changed in, and 0.6.3 drew 95 anew. Two small builds say the same, one against 0.6.2 and one against 0.6.3.
 - **The API** gives it as `last_drawn` (a column more, `migrations/0004`; `scripts/fill-drawn.mjs` for rows loaded before it). **The review page** brings a draft over when its section is opened, with its labels and marks, says which units are called something else, and shows an approver a waiting review as it was made.
 - **Tried on all 2,005 sections that 0.6.3 only renamed**: a made-up draft on each one's 0.6.2 record, brought over to 0.6.3's. None lost a change, the shapes after the edits are the same, and all can be submitted.
-- Not live yet: the API's and the page's deploy and the new column wait for Blake.
+- **Live the same day** (Blake: "push it live"): API version 7e80fc18, over c5545834, and review page fd18c289, over becfd18e. On the site, drafts of 0.6.0 and 0.6.2 on two sections only renamed since came over, and one on a section drawn anew was told of. The four checks of the public API found no problem.
+- **Next**: `OPEN_ISSUES.md` 25 (epochs for units with a period only; a long run, to be asked about) and 28 (names with stray text).
