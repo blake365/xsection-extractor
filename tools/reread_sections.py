@@ -13,10 +13,14 @@ its length, the heights along it and the verdict on them are those of its record
 still are. Only passes and reviews read from pixels are taken, or with --fills those read from a plate's fills (no folio strips), and only their
 records, plots and statuses change. A record says which code read it again (`read_again`); `software` stays what placed it.
 
+The tracing question lists the map's legend, which grows by what the sections before it name: with BSGX_VISION=cache one that
+has no kept answer is asked once more with the legend of the section's own record, the one it may have been traced with.
+
 A section is left as it was where a question went unanswered. Exit 75: the vision model's usage limit; 76: some questions
 went unanswered, run it again; 1: something failed. With --below a run taken up again leaves out what this code has read
 already."""
 import argparse
+import contextlib
 import json
 import os
 import resource
@@ -39,6 +43,30 @@ class _Nowhere:
 
     def commit(self):
         pass
+
+
+@contextlib.contextmanager
+def traced_as_before(legend: list[dict]):
+    """Where only kept answers count, a section's tracing is looked for under its record's own legend too."""
+    from bsgx import bodies, vision
+
+    real = bodies.trace
+
+    def trace(img, body, now, *a, **k):
+        had = vision.not_cached
+        got = real(img, body, now, *a, **k)
+        if got is None and vision.not_cached > had and legend:
+            missed, vision.not_cached = vision.not_cached, had
+            got = real(img, body, legend, *a, **k)
+            if got is None:
+                vision.not_cached = missed
+        return got
+
+    bodies.trace = trace
+    try:
+        yield
+    finally:
+        bodies.trace = real
 
 
 def plain(v):
@@ -121,8 +149,9 @@ def one_map(ngmdb_id: int, letters: set[str], below: bool, fills: bool = False) 
                 p["metrics"].setdefault("limits_scale", old["qa"]["limits_scale"])
             lost, log = placed._unanswered(), []
             try:
-                new = check._named_section(_Nowhere(), ngmdb_id, m, plates, found, bounds, snap, p, legends, prior, fixes,
-                                           lambda *a: log.append(" ".join(map(str, a))))
+                with traced_as_before(old.get("legend") or []):
+                    new = check._named_section(_Nowhere(), ngmdb_id, m, plates, found, bounds, snap, p, legends, prior, fixes,
+                                               lambda *a: log.append(" ".join(map(str, a))))
             except vision.UsageLimit as e:
                 said(f"vision usage limit: {e}")
                 return 75

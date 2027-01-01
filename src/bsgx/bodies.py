@@ -53,6 +53,8 @@ SETTLE_PRICE, SETTLE_FREE = 0.06, 6  # ... for each pixel beyond the first of th
 SETTLE_PX = 2.0              # the tint of a place is told over this much about it
 SETTLE_STAY = 2.0            # the other body's tint must be this much nearer
 SETTLE_UNLIKE = 6.0          # two bodies' tints nearer than this are one tint
+SETTLE_BLANK = 8.0           # a place this near the sheet's color, by one with nothing printed on it, is blank too
+SETTLE_STRIP_IN = 0.2        # no more than this much blank sheet under a drawing is a body drawn too low
 SETTLE_THIN_PX = 6.0         # a bed no deeper than this from edge to middle has no tint of its own to go by, and stays as it was
 SETTLE_TURNS = 3             # a body's own tint is read again after each
 SETTLE_CRUMB_IN2 = 0.004     # less than this cut off from its body goes to what lies about it
@@ -333,17 +335,10 @@ def _drawn(labels: np.ndarray, units: list[dict], img: np.ndarray, body: np.ndar
     them. A unit left white and named by its symbol stays (WSP 969 C's Brule
     formation), and so does what is white up to the land surface."""
     lab = cv2.cvtColor(img.astype(np.float32) / 255.0, cv2.COLOR_RGB2LAB)
-    top = np.where(body.any(axis=0), body.argmax(axis=0), 0)
-    sky = np.arange(body.shape[0])[:, None] < top[None, :] - 6
-    # the sheet's color, inch by inch: a scan's is not even (OF-99-138's line drawing passed for printed over on one color for all of it)
-    at = [(x + DPI / 2, np.median(lab[:, x:x + DPI][m], axis=0)) for x in range(0, body.shape[1], DPI // 2)
-          if (m := sky[:, x:x + DPI]).sum() >= 500]
-    if not at:
+    if (sheet := _sheet(lab, body)) is None:
         return labels
-    sheet = np.stack([np.interp(np.arange(body.shape[1]), [x for x, _ in at], [c[i] for _, c in at]) for i in range(3)], axis=-1)
+    off, bare = _bare(lab, sheet)
     square, line = (max(3, int(v * DPI)) | 1 for v in (BARE_IN, BARE_LINE_IN))
-    off = np.linalg.norm(cv2.GaussianBlur(lab, (0, 0), 3) - sheet, axis=-1)
-    bare = cv2.morphologyEx((off < BARE).astype(np.uint8), cv2.MORPH_OPEN, np.ones((square, square), np.uint8)).astype(bool)
     area = np.bincount(labels.ravel(), minlength=len(units) + 1).astype(float)
     empty = np.bincount(labels[bare], minlength=len(units) + 1)
     printed = np.bincount(labels[off >= PRINTED], minlength=len(units) + 1) >= (1 - BARE_BODY) * area
@@ -360,6 +355,25 @@ def _drawn(labels: np.ndarray, units: list[dict], img: np.ndarray, body: np.ndar
     parts, _ = ndimage.label(under.astype(bool) & (labels > 0))
     wide = np.array([False] + [at[1].stop - at[1].start >= BARE_WIDE_IN * DPI for at in ndimage.find_objects(parts)])
     return np.where(wide[parts], 0, labels)
+
+
+def _sheet(lab: np.ndarray, body: np.ndarray) -> np.ndarray | None:
+    """The sheet's own color along a drawing, from what is over its land surface, or None where too little is. Inch by
+    inch: a scan's is not even (OF-99-138's line drawing passed for printed over on one color for all of it)."""
+    top = np.where(body.any(axis=0), body.argmax(axis=0), 0)
+    sky = np.arange(body.shape[0])[:, None] < top[None, :] - 6
+    at = [(x + DPI / 2, np.median(lab[:, x:x + DPI][m], axis=0)) for x in range(0, body.shape[1], DPI // 2)
+          if (m := sky[:, x:x + DPI]).sum() >= 500]
+    if not at:
+        return None
+    return np.stack([np.interp(np.arange(body.shape[1]), [x for x, _ in at], [c[i] for _, c in at]) for i in range(3)], axis=-1)
+
+
+def _bare(lab: np.ndarray, sheet: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """How far each place is from the sheet's color, told over some pixels, and where nothing is printed."""
+    square = max(3, int(BARE_IN * DPI)) | 1
+    off = np.linalg.norm(cv2.GaussianBlur(lab, (0, 0), 3) - sheet, axis=-1)
+    return off, cv2.morphologyEx((off < BARE).astype(np.uint8), cv2.MORPH_OPEN, np.ones((square, square), np.uint8)).astype(bool)
 
 
 def _snapped(labels: np.ndarray, img: np.ndarray, body: np.ndarray) -> np.ndarray:
@@ -464,6 +478,15 @@ def _settled(labels: np.ndarray, img: np.ndarray, body: np.ndarray) -> np.ndarra
         if at is not None:
             depth[i] = ndimage.distance_transform_edt(np.pad(out[at] == i, 1)).max()
     thin = depth < SETTLE_THIN_PX
+    # where nothing is printed, to the very edge of what is, only a unit left white can have a place, and the strip of
+    # sheet a body has under it, where it was drawn a little below its tint, stays the body's: the palest one near by,
+    # or the sheet itself drawn as one, took it for a sliver along the base (map 20429's G)
+    blank, strip = np.zeros_like(body), np.zeros_like(body)
+    if (sheet := _sheet(lab, body)) is not None:
+        blank = cv2.dilate(_bare(lab, sheet)[1].astype(np.uint8), np.ones((15, 15), np.uint8)).astype(bool) & \
+            (np.linalg.norm(lab - sheet, axis=-1) < SETTLE_BLANK)
+        strip = np.cumprod((blank | (out == 0))[::-1], axis=0)[::-1].astype(bool) & (out > 0)
+        strip &= strip.sum(axis=0) <= SETTLE_STRIP_IN * DPI
 
     def about(at, by: int) -> tuple[slice, slice]:
         return slice(max(0, at[0].start - by), min(h, at[0].stop + by)), slice(max(0, at[1].start - by), min(w, at[1].stop + by))
@@ -492,7 +515,9 @@ def _settled(labels: np.ndarray, img: np.ndarray, body: np.ndarray) -> np.ndarra
             cost = cv2.GaussianBlur(unlike, (0, 0), SETTLE_PX) / (share[at] + 1e-3) + SETTLE_PRICE * np.maximum(0, far - SETTLE_FREE)
             stays[at] = np.where(m, cost - SETTLE_STAY, stays[at])
             others = known & (np.linalg.norm(np.nan_to_num(own) - own[i], axis=1) >= SETTLE_UNLIKE)
-            take = ~m & (far <= reach) & body[at] & (cost < best[at]) & others[out[at]] & (share[at] > 0.05)
+            take = ~m & (far <= reach) & body[at] & ~strip[at] & (cost < best[at]) & others[out[at]] & (share[at] > 0.05)
+            if sheet is not None and np.linalg.norm(own[i] - np.median(sheet[at[1]], axis=0)) >= SETTLE_UNLIKE:
+                take &= ~blank[at]
             best[at] = np.where(take, cost, best[at])
             to[at] = np.where(take, i, to[at])
         now = np.where(body & (out > 0) & (best < stays) & known[out] & ~thin[out], to, out)
