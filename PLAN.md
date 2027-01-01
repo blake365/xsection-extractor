@@ -135,3 +135,18 @@ Blake, before going to bed: "finish what you can autonomously. upload the data p
 - **Checked on the public address**: positions at 100 points, 200 columns, 84 sections in full, 109 maps' downloads, no problem. In Chrome, signed out: the home page, 10011 B, 107166 A, the approved 109163 A and 16507 B, and the units of 109163, no error of the page's.
 - **Nine of the ten sections whose line a person moved have no printed map and no ground along their line** on the site: the tools beside a release go by the records' lines (`OPEN_ISSUES.md`, "Waiting for a decision").
 - **For Blake**: `OPEN_ISSUES.md` 24 (a check on edges, the 75 colored scans not read), 21 (nine sections about water), 20 (other maps at a wrong scale).
+
+### 2027-01-01: Blake's answers, and the colored scans that were left
+
+Blake on the four questions of the night: ask the vision model again, yes; edges in the grade, no; the other water sections out, yes; push, yes. All three repositories were pushed up to f4aad9a.
+
+- **Eight more sections about water are set aside** (`sources/set_aside_sections.json`): 52793 plate 5 (A, C, D, E) and 4546 A of plates 5 and 6 as `ground_water`, a new reason, and 24824 B and F as `water_chemistry`. 24803 X stays. They are in 0.6.2 and on the site until the next release.
+- **The 75 colored scans not read in the night were 73**: two were files of an old check that no record points to. 57 have their edges now. The run asked about 160 pictures, in 11 minutes.
+  - 21 readings needed no question: their answers were kept, under the legend as it is when a section is named by itself. The night's run named whole maps, and the legend, which grows from section to section, was another. `tools/reread_sections.py` now looks under both legends before it asks, and asks with that of the section's record.
+  - Four maps whose records were a little off their kept placement were checked in the ordinary way (19700, 4388, 69996, 9248): six passes, as before, most nearer the ground.
+  - Looked at, before and after: every one with more than 10% of its rock renamed, every one whose grade fell, and 18 others. Put back as worse: 4217 F, 4458 A (b500) and 4524 A (a3e5). 20846 B was tried in a copy and left out. 20117 B now reads down to its base.
+  - Rock in another unit's tint, all colored scans: 1.33% to 1.29%; over 5%: 123 to 119 sections. Faults as they were (35.8 m of them on paper, before and after).
+- **A symbol's two spellings are one unit** (`geology.undivided`). 51842 B fell from pass to review because its legend has Trpu and its drawing's labels were read TRpu, which counted as another unit's labels. 49 sections have such a pair, and in none are the two different units of the legend. `tools/rejudge.py` on all records: four go from review to pass (16764 C, 20117 B and C, 51842 B), none the other way.
+- 2,272 pass and 1,182 are for review, of 4,213 on record.
+- **Next**: a release 0.6.3 with these, when there are more approved parts to go with them, or sooner if Blake says.
+
