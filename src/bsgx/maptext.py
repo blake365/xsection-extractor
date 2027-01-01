@@ -108,25 +108,33 @@ def _begins(text: str, symbols: set[str]) -> set[str]:
     return out
 
 
-def units_named(texts: list[tuple], symbols: set[str], log=print) -> list[dict]:
+def units_named(texts: list[tuple], symbols: set[str], log=print, between: bool = False) -> list[dict]:
     """Legend entries for symbols drawn on a section and in no legend, from the pages of the map's text that print them at the
     start of a line: those that print the most first, until each was seen, NAMED_PAGES at most. Of what a page describes only
-    these symbols are taken."""
+    these symbols are taken. `between`: and, where some are left, the pages between those and the two after them, whose symbols OCR
+    can have missed (13825's Cambrian ones)."""
     want = {keyboard(s): s for s in symbols if len(s) >= 2}
     entries: dict[str, dict] = {}
     for path, sha in texts:
         doc = open_sheet(path)
         on = {i: _begins(_text(page, sha), set(want)) for i, page in enumerate(doc)} if want and len(doc) <= NAMED_TEXT else {}
-        read = []
-        for i in sorted(on, key=lambda i: (-len(on[i]), i)):
-            if len(read) >= NAMED_PAGES or not on[i] - {keyboard(s) for s in entries}:
-                continue
+        read: list[int] = []
+
+        def take(i: int) -> None:
             page = doc[i]
             read.append(i + 1)
             for e in vision.dmu_entries(render(page, int(MAX_SIDE * 72 / max(page.rect.width, page.rect.height)))) or []:
                 s = want.get(keyboard(e["symbol"]))
                 if s and e.get("name"):
                     entries.setdefault(s, e | {"symbol": s, "source": f"vision:{vision.READER}, from the map's text"})
+
+        for i in sorted(on, key=lambda i: (-len(on[i]), i)):
+            if len(read) < NAMED_PAGES and on[i] - {keyboard(s) for s in entries}:
+                take(i)
+        said = [i for i in on if on[i]]
+        for i in range(said[0], min(len(doc), said[-1] + 3)) if between and said else ():
+            if i + 1 not in read and len(read) < 4 * NAMED_PAGES and len(entries) < len(want):
+                take(i)
         if read:
             log(f"map's text {path.name}: {len(entries)} of {len(want)} symbols the legend lacks are described on page(s) "
                 f"{', '.join(map(str, read))} ({vision.READER})")

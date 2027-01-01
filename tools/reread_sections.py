@@ -105,7 +105,7 @@ def told(r: dict) -> str:
 
 
 def one_map(ngmdb_id: int, letters: set[str], below: bool, fills: bool = False) -> int:
-    from bsgx import caches, check, legendages, sectionsymbols, placed, review, vision
+    from bsgx import caches, check, legendages, legendnames, sectionsymbols, placed, review, vision
     from bsgx.db import connect
     from bsgx.software import software_version
 
@@ -200,7 +200,8 @@ def one_map(ngmdb_id: int, letters: set[str], below: bool, fills: bool = False) 
                 and (bool(r["section"].get("n_fills")) if fills else str(r["section"].get("surface_method", "")).startswith("pixels")) and r.get("polygons"):
             said(f"{letter} {sha[:4]}: NOT TRIED: its kept placement is not the one on record")
     if done:
-        try:        # the ages that stand beside the legend's boxes, as a check adds them at its end
+        try:        # whole names and the ages that stand beside the legend's boxes, as a check adds them at its end
+            legendnames.fill([p for p, _ in records.values()], plates, legends["texts"], quiet)
             legendages.fill([p for p, _ in records.values()], plates, legends["texts"], quiet)
             sectionsymbols.fill(conn, ngmdb_id, plates, quiet)      # and a folio's symbols for its sections, whose ages are its units'
         except vision.UsageLimit as e:

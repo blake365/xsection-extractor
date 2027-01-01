@@ -227,6 +227,30 @@ def asked(plates: list, entries: list[dict], names: list[str], log=print) -> dic
 
 # ---------------------------------------------------------------- a map's records
 
+FINE = re.compile(r"(?i)\b(holocene|recent|pleistocene|pliocene|miocene|oligocene|eocene|paleocene|neogene|neocene|paleogene|"
+                  + ages.PART[3:-1] + "|" + "|".join(w for names in ages.STAGES.values() for w in names.split()) + r")\b|\bprecambrian\s[WXYZ]\b|terozoic|archean")
+
+
+def plain(entry: dict) -> bool:
+    """Whether a unit's age is a period's name, or an era's, and was read off a heading or a brace: the legend may print the
+    epoch beside it. Not one in brackets after the name in the plate's own text, which is all the map says."""
+    age, by = entry.get("age") or "", str(entry.get("source") or entry.get("legend_source") or "")
+    return bool(ages.holds(age)) and not FINE.search(age) and (by.startswith("vision") or entry.get("age_from") not in (None, "name", "words"))
+
+
+def finer(age: str | None, new: str | None) -> bool:
+    """Whether an age says more than another and nothing against it: "Upper Jurassic" than "JURASSIC"."""
+    had, has = ages.holds(age), ages.holds(new)
+    return bool(has) and has <= had and (has < had or bool(FINE.search(new)) and not FINE.search(age or ""))
+
+
+def coarse(records: list[dict]) -> dict[tuple[str, str], dict]:
+    """The units of a map's legend that have a name and an age that is a period only, where a section draws one of them."""
+    drawn = any(u.get("name") and plain(u) for r in records for u in (r.get("units") or {}).values())
+    return {(e["symbol"], e["name"]): e for r in records for e in [*(r.get("units") or {}).values(), *(r.get("legend") or [])]
+            if drawn and e.get("symbol") and e.get("name") and plain(e) and len(e["name"]) < 300}
+
+
 def missing(records: list[dict]) -> dict[tuple[str, str], dict]:
     """The units of a map's legend that have a name and no age, by symbol and name, where a section draws one of them."""
     drawn = any(u.get("name") and not u.get("age") for r in records for u in (r.get("units") or {}).values())
@@ -235,56 +259,64 @@ def missing(records: list[dict]) -> dict[tuple[str, str], dict]:
 
 
 def found(records: list[dict], plates: list, texts: list[tuple], log=print) -> dict[tuple[str, str], dict]:
-    """The ages the map prints for them: {(symbol, name): {"age", "where"}}, `where` the place: `name` (in brackets after it),
-    `heading`, `left` or `right` (beside a brace), or `words` (after the name, in the text and not seen on the picture)."""
+    """The ages the map prints for units without one, and the epochs for those with a period only: {(symbol, name): {"age",
+    "where"}}, `where` the place: `name` (in brackets after it), `heading`, `left` or `right` (beside a brace), or `words`
+    (after the name, in the text and not seen on the picture)."""
     import pymupdf
 
-    want = missing(records)
-    if not want:
+    wants = [w for w in (missing(records), coarse(records)) if w]       # asked apart: the first had been asked when the second was thought of
+    if not wants:
         return {}
     names = {e["name"]: None for r in records for e in r.get("legend") or [] if e.get("name") and len(e["name"]) < 120}
-    # one entry a symbol in a question: the other names of it (two readings of one unit) get what it gets, if they read alike
-    by_symbol: dict[str, dict] = {}
-    for (symbol, _), e in want.items():
-        by_symbol.setdefault(symbol, e)
-    seen = asked(plates, list(by_symbol.values()), list(names), log)
     said = [joined(p.page.get_text()) for p in plates] + \
         [joined("\n".join(page.get_text() for page in pymupdf.open(path))) for path, _ in texts or () if str(path).lower().endswith(".pdf")]
     out = {}
-    for (symbol, name), e in want.items():
-        one = by_symbol[symbol]["name"]
-        got = seen.get(symbol) if name == one or norm(name)[:8] == norm(one)[:8] else None
-        own = in_words(said, e)
-        if own and (not got or ages.holds(own) < ages.holds(got["age"])):
-            got = {"age": own, "where": "words"}        # "Upper Cretaceous" after its name, under LOWER TERTIARY TO LOWER CRETACEOUS
-        if got:
-            out[symbol, name] = got
+    for want in wants:
+        # one entry a symbol in a question: the other names of it (two readings of one unit) get what it gets, if they read alike
+        by_symbol: dict[str, dict] = {}
+        for (symbol, _), e in want.items():
+            by_symbol.setdefault(symbol, e)
+        seen = asked(plates, list(by_symbol.values()), list(names), log)
+        for (symbol, name), e in want.items():
+            one = by_symbol[symbol]["name"]
+            got = seen.get(symbol) if name == one or norm(name)[:8] == norm(one)[:8] else None
+            own = in_words(said, e)
+            if own and (not got or ages.holds(own) < ages.holds(got["age"])):
+                got = {"age": own, "where": "words"}        # "Upper Cretaceous" after its name, under LOWER TERTIARY TO LOWER CRETACEOUS
+            if got and (not e.get("age") or finer(e["age"], got["age"])):
+                out[symbol, name] = got
     return out
 
 
-def lay(record: dict, got: dict[tuple[str, str], dict]) -> int:
-    """These ages on a record's units and its legend, where they have none. How many units it draws have one now."""
-    n = 0
+def lay(record: dict, got: dict[tuple[str, str], dict]) -> tuple[int, int]:
+    """These ages on a record's units and its legend, where they have none or one that says less, which is kept as `age_read`.
+    How many units it draws have one now that had none, and how many a closer one."""
+    n = [0, 0]
     for e, drawn in [*((e, 0) for e in record.get("legend") or []), *((u, 1) for u in (record.get("units") or {}).values())]:
         g = got.get((e.get("symbol"), e.get("name")))
-        if g and not e.get("age"):
-            e["age"], e["age_from"] = g["age"], g["where"]
-            n += drawn
-    return n
+        if not g or "reviewer" in (e.get("source"), e.get("legend_source")) or e.get("age") and not (plain(e) and finer(e["age"], g["age"])):
+            continue
+        n[bool(e.get("age"))] += drawn
+        if e.get("age"):
+            e["age_read"] = e["age"]
+        e["age"], e["age_from"] = g["age"], g["where"]
+    return n[0], n[1]
 
 
-def fill(paths: list[Path], plates: list, texts: list[tuple], log=print) -> tuple[int, int]:
-    """A map's records on disk with the ages its legend prints for units that have none: how many drawn units had none, and
-    how many have one now."""
+def fill(paths: list[Path], plates: list, texts: list[tuple], log=print) -> tuple[int, int, int, int]:
+    """A map's records on disk with the ages its legend prints for units that have none, or a period only: how many drawn
+    units had none, how many of them have one now, how many had a period only, and how many of them have an epoch now."""
     records = {p: json.loads(p.read_text()) for p in paths if p.exists()}
-    lacked = sum(bool(u.get("name") and not u.get("age")) for r in records.values() for u in (r.get("units") or {}).values())
-    got = found(list(records.values()), plates, texts, log) if lacked else {}
-    n = 0
+    drawn = [u for r in records.values() for u in (r.get("units") or {}).values() if u.get("name")]
+    lacked, period = sum(not u.get("age") for u in drawn), sum(plain(u) for u in drawn)
+    got = found(list(records.values()), plates, texts, log) if lacked or period else {}
+    n = m = 0
     for p, r in records.items() if got else ():
-        n += lay(r, got)
+        a, b = lay(r, got)
+        n, m = n + a, m + b
         part = p.with_suffix(".part")
         part.write_text(json.dumps(r, indent=1))
         os.replace(part, p)
-    if lacked:
-        log(f"ages: {lacked} unit(s) drawn without one, {n} found on the printed legend")
-    return lacked, n
+    if lacked or period:
+        log(f"ages: {lacked} unit(s) drawn without one, {n} found on the printed legend; {period} with a period only, {m} made closer")
+    return lacked, n, period, m

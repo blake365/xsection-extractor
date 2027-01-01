@@ -48,7 +48,7 @@ from .folio import beside, is_structure_sheet, own_quadrangle  # noqa: E402
 from .labels import length_only_trace, line_first_trace, section_end_letters, straight_lines  # noqa: E402
 from . import landgrid, lineends, linefind, scalebar, topomap  # noqa: E402
 from .section import _vector_fills  # noqa: E402
-from . import bodies, caches, classify, coords, course, drawing, folio, geology, ink, legendages, mapmatch, maptext, namecheck, placed, review  # noqa: E402
+from . import bodies, caches, classify, coords, course, drawing, folio, geology, ink, legendages, legendnames, mapmatch, maptext, namecheck, placed, review  # noqa: E402
 from . import sectionsymbols, setaside, unitorder  # noqa: E402
 from .vtrace import (FRAMES_CLOSER_DPI, FRAMES_DPI, bent_line, extend_line, line_coverage, margin_letters,  # noqa: E402
                      own_letters, pair_boxes, pair_ends, pair_lettered, section_frames, section_labels,
@@ -6237,8 +6237,9 @@ def check_map(conn: sqlite3.Connection, c: httpx.Client, ngmdb_id: int,
             end = p
     if only is None:
         records = _one_record_a_sheet(conn, ngmdb_id, plates, records, log)
-        if records:     # the ages its legend prints beside the boxes, which a box read with its name misses
+        if records:     # what its legend prints and a box read by itself misses: whole names, and the ages beside the boxes
             paths = [Path(r[0]) for r in conn.execute("SELECT record_path FROM sections WHERE ngmdb_id = ?", (ngmdb_id,)).fetchall()]
+            legendnames.fill(paths, plates, legends["texts"], log)        # names read in part, or with a heading or a description joined to them
             legendages.fill(paths, plates, legends["texts"], log)
             sectionsymbols.fill(conn, ngmdb_id, plates, log)        # a folio's symbols for its sections, aged by their units
         note = None

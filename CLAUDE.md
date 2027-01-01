@@ -123,7 +123,8 @@ uv run python tools/name_check.py            # unit names against the legend's c
 uv run python tools/fault_score.py [--save F] [--against F]   # faults against the authors' maps and marked scans: before and after a change to faults
 uv run python tools/reread_faults.py ID ...  # read scans' faults again into their records, nothing else (--try DIR writes none): after a change to how they are read
 uv run python tools/section_symbols.py ID ... | --all     # folios: what the symbols on the sections are (Kdlk: Dakota, Fuson and Lakota), into the records
-uv run python tools/fill_ages.py --list | ID ... | --all --part 1/3   # the ages a legend prints, for units read without one, into the records; all of them is ~1.5 h
+uv run python tools/fix_names.py --list | --try ID ... | ID ... | --all   # unit names read in part, or with a heading or description joined to them, put right in the records (--try: only says what would change)
+uv run python tools/fill_ages.py --list | ID ... | --all --part 1/3   # the ages a legend prints, for units read without one or with a period only, into the records; all of them is ~1.5 h
 uv run python tools/reread_sections.py ID ID:LETTER ...  # sections' rock, names, faults and grade again from where they lie, whatever has changed since (--below: those whose drawing goes on under what was read; --fills: born-digital ones, in place of those read from pixels; --workers 6)
 uv run python tools/pictures_around.py       # each released section's drawing with more of its sheet around it, for the review page; the API serves them beside the release
 uv run python tools/last_drawn.py DIR DIR ... # which release last drew each section anew (LastDrawn, SPEC.md §9.1), for a release whose catalog doesn't say: 0.6.3 and before
@@ -578,8 +579,11 @@ numbers. Look at the plot.
    `--saved` rests on it (`placed.py`): placing may use nothing that naming
    found, and naming takes what placing found from those steps alone.
    Labels no legend names are looked for at the start of a line anywhere in the map's text (`maptext.units_named`).
-   Once a map's sections are read, units with a name and no age have the age looked up on the printed legend, with what
-   stands on both sides of its boxes (`legendages.py`; the record's `age_from` says where it was).
+   Once a map's sections are read, names that were read in part, or with a heading, a note or a description joined to them, are
+   put right by rule or read again on the printed legend (`legendnames.py`; `name_read` keeps what was read before). It is done
+   then and not as the legend is read, since the names are part of what is asked about the bodies, whose kept answers go by the
+   wording. Then units with a name and no age, or a period only, have the age looked up there, with what stands on both sides
+   of its boxes (`legendages.py`; the record's `age_from` says where it was, `age_read` what was read before).
    A folio's sections have symbols of their own, in a second column of the legend beside them, and beds drawn as one
    (`sectionsymbols.py`; done after the ages; `combines` in a record's units says which they are of).
    What a legend says of a unit's age (its own words, the heading over it,

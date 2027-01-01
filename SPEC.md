@@ -667,7 +667,13 @@ map.
   sections in EPSG:5498 (NAVD88 height). The stated datum stays in the
   metadata.
 
-### 8.4 Ages
+### 8.4 Names and ages
+
+**Names.** `Name` is the unit's name alone: not a heading that stands over it ("UNITS SHOWN ONLY IN CROSS
+SECTION"), a note beside it ("(subsurface only)") or the description after it, which go to `Description` where they
+say something. A member or a tongue is given with the formation it is listed under: "Hubbard Creek Member of Tyee
+Formation". Where a legend prints a description and no name, its first words stand for one. A name that the legend's
+reading cut off or ran together with other text is read again on the printed legend, or in the map's report.
 
 `Age` is the printed text, and only the age: "middle Miocene" for a member
 under the heading "Timber Mountain Tuff (middle Miocene)", "PALEOZOIC" under
