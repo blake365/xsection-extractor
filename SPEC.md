@@ -700,7 +700,7 @@ mapped explicitly when linking (e.g. `Lower X` → Early X; `Algonkian`,
 section (map frame), properties: `SectionUID`, `Label`, `Title` (source
 title), `Year`, `MapScale`, `LengthMeters`, `QAStatus`, `QAGeologyStatus`, `License`,
 `LicenseVerified`, `Record` (relative path to the JSON record), `GeoPackage`,
-`LastChanged` (the release that last changed the section, §9.1).
+`LastChanged` and `LastDrawn` (the releases that last changed the section, and its drawing or its line, §9.1).
 
 `manifest.json`: spec version, release date, software version, counts by QA
 status and by geology status, the list of licenses, the release's own license, how many sections
@@ -734,6 +734,11 @@ not looked at. A record or GeoPackage that nothing changed in therefore names, i
 - `LastChanged` of a section in `catalog.geojson` is the release in which its record or its picture last became
   other than it was: `0.6.0` in release 0.6.1 for a section that is as it was in 0.6.0. A section can be as it was on a
   map whose GeoPackage isn't, where another section of the map changed.
+- `LastDrawn` is the release in which what the section draws, or where it lies, last became other than it was: its line and length,
+  its map's scale, the printed exaggeration and the datum, its land surface, the outlines of its bodies, its contacts and faults with their kinds and
+  names, and its picture. It is `LastChanged` or earlier. Where it is earlier, only what the rock is called has changed since: which unit a body is, units'
+  names, symbols, ages, colors and links, and the grades and notes. A place on the drawing or a body's `MapUnitPolys_ID` taken from any release from
+  `LastDrawn` on is the same in this one.
 - `Since` in `manifest.json` has the release before (`Release`, `ReleaseDate`); the `SectionUID`s of sections that
   changed, are new, or are gone (`ChangedSections`, `NewSections`, `GoneSections`); and the maps whose GeoPackage is
   another (`ChangedSources`).
@@ -1297,6 +1302,7 @@ that renames something a number after it.
   Added with release 0.6.1: `LastChanged` in the catalog and `Since` in the manifest (§9.1).
   Added after it: the table `UnitReviews` (§5.5), `Review.Units` (§6) and `CorrectedUnits` in the manifest (§9).
   Added with release 0.6.3: `RejectedSections` in the manifest (§9).
+  Added after it: `LastDrawn` in the catalog (§9.1).
 - `xsection/1.0-draft`: releases 0.1.0 to 0.3.0.
 
 ## 13. Alignment summary

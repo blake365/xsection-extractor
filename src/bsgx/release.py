@@ -860,7 +860,7 @@ def build_map(conn, ngmdb_id: int, recs: list[dict], out: Path, linked: dict[str
     return catalog
 
 
-def _built(job: tuple) -> tuple[list, list[str], tuple[set[str], bool] | None]:
+def _built(job: tuple) -> tuple[list, list[str], tuple[set[str], bool, set[str]] | None]:
     """One map of a release, in a process of its own: its sections for the catalog, what it said, and what of it is as the
     release before had it."""
     *own, before = job
@@ -1036,7 +1036,7 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
     jobs = [(nid, by_map[nid], out, unit_links(m, by_map[nid], linker), version, before) for nid, m in maps.items()]
     log(f"units of {len(jobs)} maps linked")
     catalog = []
-    as_before: dict[str, tuple[set[str], bool]] = {}
+    as_before: dict[str, tuple[set[str], bool, set[str]]] = {}
     with ProcessPoolExecutor(workers) as pool:
         for (nid, *_), (sections, said, same) in zip(jobs, pool.map(_built, jobs)):
             if same:
@@ -1050,7 +1050,7 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
             f"{len(since['ChangedSources'])} of {len(maps)} maps have another GeoPackage")
     else:
         for f in catalog:
-            f["properties"]["LastChanged"] = number
+            f["properties"]["LastChanged"] = f["properties"]["LastDrawn"] = number
     (out / "catalog.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": catalog},
                                                     ensure_ascii=False))
     props = [f["properties"] for f in catalog]

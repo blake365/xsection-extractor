@@ -136,3 +136,13 @@ Blake: "go through 1-3", of which the third was this release and pushing everyth
 - **Checked on the public address**: positions at 100 points, 200 columns, 84 sections in full, 109 maps' downloads, no problem. In Chrome, signed out: the home page, 114854 C, 52793 A of plate 2, 16507 D with the line a person moved, and the units of 2329 (Kdlk) and 2424, no error of the page's.
 - No review was waiting and none had come since the export, so nothing that was sent in was left behind.
 - **Next**: `OPEN_ISSUES.md` 27 (drafts lost at a release that changes only names or ages) before the next release; then 25 (epochs for units with a period only) and 28 (names with stray text).
+
+### 2027-01-01, noon: a draft outlives a release that only changes what the rock is called
+
+Blake: "go ahead with the draft system fixes" (`OPEN_ISSUES.md` 27).
+
+- **`LastDrawn` in the catalog** (SPEC.md §9.1): the release that last changed what a section draws or where it lies, beside `LastChanged`. `unchanged.py` compares the line, the surface, the outlines, the contacts and faults and the picture with the release before. `tools/last_drawn.py` worked it out for
+  0.6.3, whose catalog lacks it: 2,013 of 3,329 sections were last drawn in an earlier release than they were last changed in, and 0.6.3 drew 95 anew. Two small builds say the same, one against 0.6.2 and one against 0.6.3.
+- **The API** gives it as `last_drawn` (a column more, `migrations/0004`; `scripts/fill-drawn.mjs` for rows loaded before it). **The review page** brings a draft over when its section is opened, with its labels and marks, says which units are called something else, and shows an approver a waiting review as it was made.
+- **Tried on all 2,005 sections that 0.6.3 only renamed**: a made-up draft on each one's 0.6.2 record, brought over to 0.6.3's. None lost a change, the shapes after the edits are the same, and all can be submitted.
+- Not live yet: the API's and the page's deploy and the new column wait for Blake.

@@ -126,6 +126,7 @@ uv run python tools/section_symbols.py ID ... | --all     # folios: what the sym
 uv run python tools/fill_ages.py --list | ID ... | --all --part 1/3   # the ages a legend prints, for units read without one, into the records; all of them is ~1.5 h
 uv run python tools/reread_sections.py ID ID:LETTER ...  # sections' rock, names, faults and grade again from where they lie, whatever has changed since (--below: those whose drawing goes on under what was read; --fills: born-digital ones, in place of those read from pixels; --workers 6)
 uv run python tools/pictures_around.py       # each released section's drawing with more of its sheet around it, for the review page; the API serves them beside the release
+uv run python tools/last_drawn.py DIR DIR ... # which release last drew each section anew (LastDrawn, SPEC.md §9.1), for a release whose catalog doesn't say: 0.6.3 and before
 uv run python tools/beside_before.py --before DIR   # what was made beside the release before, taken over where it still holds: first, before the four tools around this line
 uv run python tools/beside_release.py        # the ground along each released line and each map's whole legend, for the same
 uv run python tools/printed_maps.py          # the printed map along each released line, turned level, for moving a line there
@@ -280,7 +281,8 @@ before, for which `release` needs that release's folder (`--before`): without it
 sections would drop out. It builds beside the folder it is to fill and replaces that only
 when done; move the release before out of `~/bsg-cross/release/` first. With `--before` a file that says what that
 release's says is that release's file, to the byte, and the manifest says what changed (`unchanged.py`, SPEC.md §9.1), so
-that only that is sent to the API and the images' downloads can stay with the release they last changed in.
+that only that is sent to the API and the images' downloads can stay with the release they last changed in. The catalog also says
+which release last drew each section anew (`LastDrawn`): drafts on the review page go on for as long as that stays the same.
 
 They also hold what people rejected outright, sections and whole maps, under `rejected`: `release` leaves that out
 (`approved.rejection_of`). And units that people corrected once for a whole map, under `units`: named, said to be another unit, or
