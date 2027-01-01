@@ -584,6 +584,61 @@ def _vertical_run_max(mask: np.ndarray) -> np.ndarray:
     return best
 
 
+def _runs(v: np.ndarray) -> list[tuple[int, int]]:
+    """The runs of True in a row of them, as (first, past the last)."""
+    d = np.flatnonzero(np.diff(np.r_[0, v.astype(np.int8), 0]))
+    return [(int(a), int(b)) for a, b in zip(d[::2], d[1::2])]
+
+
+def _past_end(comp: np.ndarray, end: int, dpi: int) -> int:
+    """Where a drawing ends on its right, when `end` was taken for its end line: `end`, or farther out where the rock goes on.
+
+    The tallest run of ink near an end is the line ruled there. Where none is ruled, or it is no taller than the rock, in
+    colored rock it is wherever the rock stands highest, and at times a well or a fault: some 150 drawings lost up to 0.4 in
+    at an end so (20639 C a fifth of its length, 2027-01-01). Past an end line there is a height scale or nothing. So what
+    is just past `end` is held against what is just before it. A tick alone over the ground is a scale. Rock in color
+    goes on where the rows inked before are inked after, for as long as the columns stay as full. On line drawings the
+    ground goes on, as a line that climbs and falls and doesn't jump, for longer than a tick and its figures are wide."""
+    def inch(x: float) -> int:
+        return int(round(x * dpi))
+
+    cols = np.where(comp.any(axis=0))[0]
+    lo, hi = int(cols[0]), int(cols[-1])
+    before = comp[:, max(lo, end - inch(0.10)):max(lo, end - inch(0.03))]
+    after = comp[:, end + inch(0.02):min(hi + 1, end + inch(0.08))]
+    if hi - end <= inch(0.035) or min(before.shape[1], after.shape[1]) < 3:
+        return end
+    was, now = before.mean(axis=1) > 0.5, after.mean(axis=1) > 0.5
+    if not was.any() or not now.any():
+        return end
+    ground, over = int(was.argmax()), _runs(now)
+    if over[0][0] < ground - inch(0.05) and over[0][1] - over[0][0] <= inch(0.04) and \
+            (len(over) == 1 or over[1][0] - over[0][1] >= inch(0.04)):
+        return end
+    near = np.convolve(now, np.ones(2 * inch(0.02) + 1), "same") > 0
+    kept = (was & near).sum() / was.sum()
+    got = end
+    if kept >= 0.5 and was.sum() >= inch(0.12) and max(b - a for a, b in _runs(was)) >= inch(0.08):
+        full = comp.sum(axis=0).astype(float)
+        k = max(3, inch(0.03) | 1)
+        smooth = np.convolve(full, np.ones(k) / k, "same")
+        x = end + inch(0.02)
+        while x < hi and smooth[x + 1] >= 0.5 * np.median(full[max(lo, x - inch(0.1)):x]):
+            x += 1
+        return x if x - end > inch(0.05) else end
+    y, missed = float(ground), 0
+    for x in range(end + inch(0.02), hi + 1):
+        rows = np.where(comp[:, x])[0]
+        rows = rows[np.abs(rows - y) <= inch(0.05)]
+        if len(rows):
+            y, got, missed = 0.5 * y + 0.5 * float(rows[0]), x, 0
+        else:
+            missed += 1
+            if missed > inch(0.04):
+                break
+    return got if got - end > inch(0.2) else end
+
+
 def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
                         left_x: float, right_x: float | None, dpi: int = 200) -> dict | None:
     """Top edge of the section drawing, column by column.
@@ -669,10 +724,10 @@ def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
     rw = np.arange(max(c_hi - win, c_lo), c_hi + 1)
     hit = end_line(lw, np.arange(min(c_lo + win, c_hi), min(c_lo + win + dpi, c_hi)))
     if hit is not None:
-        left_end = hit
+        left_end = w - 1 - _past_end(comp[:, ::-1], w - 1 - hit, dpi)
     hit = end_line(rw, np.arange(max(c_hi - win - dpi, c_lo), max(c_hi - win, c_lo)))
     if hit is not None:
-        right_end = hit
+        right_end = _past_end(comp, hit, dpi)
 
     boxes = []
     env = comp.copy()

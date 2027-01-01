@@ -172,3 +172,12 @@ Blake: "Start the ages run."
 - **The review page** (its own repository, 82b4a38, not live yet): points of a contact, a fault or the section line can be picked and deleted, one or a run, and a pinch zooms the panel it is on and never the page.
 - **Blake's placement reviews** were held against what the check had measured: `OPEN_ISSUES.md` 30.
 - **Next**: 30 of those placements looked at on their maps.
+
+### 2027-01-01, evening: placements looked at on their maps, and drawings that were cut at their ends
+
+- **30 placements at review that the line's share on ink would pass** were looked at on their maps: all lie on their own printed line. Two stop 4 to 5% short of a letter, so a rule needs the length too. Blake is not sure of it yet (`OPEN_ISSUES.md` 30).
+- Two others were laid on a part of their line because the drawing had been read short. Blake: "go ahead with the short drawings review", and then "go ahead" with the mending.
+- **The cause**: a scanned drawing's end was the tallest run of ink within 0.4 in of it. Where no line is ruled there, that is where colored rock stands highest. `raster._past_end` holds what is past such an end against what is before it: a height scale, rock that goes on, or ground that goes on as a line.
+- **Tried** on the ink of 290 drawings, and in full on 13 maps in a copy of the records: the numbers are in `OPEN_ISSUES.md` 31. 51 sections: four more pass, two go from pass to review.
+- **The review page** is live with points that can be picked and deleted and with pinching that zooms the panel (its version 503e5e95); both repositories are pushed.
+- **Next**, at Blake's word: the sections whose ends move found over all records, and their maps checked; then a release.
