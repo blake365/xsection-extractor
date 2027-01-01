@@ -1,0 +1,132 @@
+{
+ "ngmdb_id": 10072,
+ "sections": [],
+ "units": [
+  {
+   "symbol": "QTsf",
+   "says": {
+    "op": "name",
+    "name": "Fanglomerate facies",
+    "symbol": "QTsf",
+    "age": "lower(?) Pleistocene to upper Pliocene"
+   },
+   "was": {
+    "name": "Fanglomerate facies",
+    "age": null
+   },
+   "correction": 74,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T03:10:17Z"
+  },
+  {
+   "symbol": "Ts",
+   "says": {
+    "op": "name",
+    "name": "Sevier River Formation",
+    "symbol": "Ts",
+    "age": "Pliocene(?) and Miocene"
+   },
+   "was": {
+    "name": "Sevier River Formation",
+    "age": null
+   },
+   "correction": 75,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T03:10:17Z"
+  },
+  {
+   "symbol": "Tda",
+   "says": {
+    "op": "name",
+    "name": "Alluvial facies",
+    "symbol": "Tda",
+    "age": "Miocene and Oligocene"
+   },
+   "was": {
+    "name": "Alluvial facies",
+    "age": null
+   },
+   "correction": 76,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T03:10:17Z"
+  },
+  {
+   "symbol": "Tdb",
+   "says": {
+    "op": "name",
+    "name": "Beaver Member",
+    "symbol": "Tdb",
+    "age": "Oligocene"
+   },
+   "was": {
+    "name": "Beaver Member",
+    "age": null
+   },
+   "correction": 77,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T03:10:17Z"
+  },
+  {
+   "symbol": "Tp",
+   "says": {
+    "op": "name",
+    "name": "Plutonic rock",
+    "symbol": "Tp",
+    "age": "Miocene or Oligocene"
+   },
+   "was": {
+    "name": "Plutonic rock",
+    "age": null
+   },
+   "correction": 78,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T03:10:17Z"
+  },
+  {
+   "symbol": "Ti",
+   "says": {
+    "op": "name",
+    "name": "Isom Formation",
+    "symbol": "Ti",
+    "age": "Oligocene"
+   },
+   "was": {
+    "name": "Isom Formation",
+    "age": null
+   },
+   "correction": 79,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T03:10:17Z"
+  },
+  {
+   "symbol": "Tw",
+   "says": {
+    "op": "name",
+    "name": "Wah Wah Springs Formation of Needles Range Group",
+    "symbol": "Tw",
+    "age": "Oligocene"
+   },
+   "was": {
+    "name": "Wah Wah Springs Formation of Needles Range Group",
+    "age": null
+   },
+   "correction": 80,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T03:10:17Z"
+  }
+ ]
+}

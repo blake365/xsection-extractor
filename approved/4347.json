@@ -1,0 +1,64 @@
+{
+ "ngmdb_id": 4347,
+ "sections": [],
+ "units": [
+  {
+   "symbol": "pꞒwd",
+   "says": {
+    "op": "name",
+    "name": "Whilhite Formation, dark siltstone",
+    "symbol": "pꞒwd",
+    "age": "Precambrian"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 44,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:19:00Z"
+  },
+  {
+   "symbol": "Ꞓm",
+   "says": {
+    "op": "name",
+    "name": "Murray Shale",
+    "symbol": "Ꞓm",
+    "age": "Cambrian"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 45,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:19:00Z"
+  },
+  {
+   "symbol": "Cm",
+   "says": {
+    "op": "same_as",
+    "unit": {
+     "symbol": "Ꞓm",
+     "id": "Cm",
+     "name": null,
+     "age": null,
+     "color": null
+    }
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 46,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:19:00Z"
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "ngmdb_id": 2307,
+ "sections": [],
+ "units": [
+  {
+   "symbol": "Cmo",
+   "says": {
+    "op": "name",
+    "name": "Minnekahta limestone",
+    "symbol": "Cmo"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 47,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:20:26Z"
+  },
+  {
+   "symbol": "Kdl",
+   "says": {
+    "op": "name",
+    "name": "Dakota sandstone",
+    "symbol": "Kdl"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 48,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:20:26Z"
+  }
+ ]
+}

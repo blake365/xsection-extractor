@@ -1,0 +1,96 @@
+{
+ "ngmdb_id": 53766,
+ "sections": [],
+ "units": [
+  {
+   "symbol": "Qb",
+   "says": {
+    "op": "name",
+    "name": "Flood-basin deposits",
+    "symbol": "Qb",
+    "age": "Holocene"
+   },
+   "was": {
+    "name": "Flood-basin deposits",
+    "age": null
+   },
+   "correction": 12,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T01:20:58Z"
+  },
+  {
+   "symbol": "Qya",
+   "says": {
+    "op": "name",
+    "name": "Younger alluvium",
+    "symbol": "Qya",
+    "age": "Holocene"
+   },
+   "was": {
+    "name": "Younger alluvium",
+    "age": null
+   },
+   "correction": 13,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T01:20:58Z"
+  },
+  {
+   "symbol": "Qoa",
+   "says": {
+    "op": "name",
+    "name": "Older alluvium",
+    "symbol": "Qoa",
+    "age": "Pleistocene and Holocene(?)"
+   },
+   "was": {
+    "name": "Older alluvium",
+    "age": null
+   },
+   "correction": 14,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T01:20:58Z"
+  },
+  {
+   "symbol": "QTc",
+   "says": {
+    "op": "name",
+    "name": "Continental deposits of Quaternary and Tertiary age",
+    "symbol": "QTc",
+    "age": "Pliocene and Pleistocene(?)"
+   },
+   "was": {
+    "name": "Continental deposits of Quaternary and Tertiary age",
+    "age": null
+   },
+   "correction": 15,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T01:20:58Z"
+  },
+  {
+   "symbol": "pTu",
+   "says": {
+    "op": "name",
+    "name": "Basement complex",
+    "symbol": "pTu",
+    "age": "Pre-Tertiary"
+   },
+   "was": {
+    "name": "Basement complex",
+    "age": null
+   },
+   "correction": 16,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T01:20:58Z"
+  }
+ ]
+}

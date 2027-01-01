@@ -1,0 +1,221 @@
+{
+ "ngmdb_id": 67595,
+ "sections": [],
+ "units": [
+  {
+   "symbol": "but",
+   "says": {
+    "op": "name",
+    "name": "Twin Sisters Dunite of Ragan (1961, 1963)",
+    "symbol": "but"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 33,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:14:23Z"
+  },
+  {
+   "symbol": "bv",
+   "says": {
+    "op": "name",
+    "name": "Vedder Complex of Armstrong and others (1983)",
+    "symbol": "bv",
+    "age": "Permian metamorphic age"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 34,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:14:23Z"
+  },
+  {
+   "symbol": "TKsbg",
+   "says": {
+    "op": "name",
+    "name": "Banded gneiss, mostly biotite gneiss",
+    "symbol": "TKsbg",
+    "age": "Middle Eocene to Late Cretaceous"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 35,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:14:23Z"
+  },
+  {
+   "symbol": "TKso",
+   "says": {
+    "op": "name",
+    "name": "Orthogneiss",
+    "symbol": "TKso",
+    "age": "Middle Eocene to Late Cretaceous"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 36,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:14:23Z"
+  },
+  {
+   "symbol": "TKsn",
+   "says": {
+    "op": "name",
+    "name": "Orthogneiss of The Needle",
+    "symbol": "TKsn",
+    "age": "Middle Eocene to Late Cretaceous"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 37,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:14:23Z"
+  },
+  {
+   "symbol": "TKsbga",
+   "says": {
+    "op": "name",
+    "name": "Banded gneiss, mostly amphibole gneiss and amphibolite",
+    "symbol": "TKsbga",
+    "age": "Middle Eocene to Late Cretaceous"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 38,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:14:23Z"
+  },
+  {
+   "symbol": "TKns",
+   "says": {
+    "op": "name",
+    "name": "Napeequa Schist",
+    "symbol": "TKns",
+    "age": "Middle Eocene to Late Cretaceous"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 39,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:14:23Z"
+  },
+  {
+   "symbol": "Kcs",
+   "says": {
+    "op": "name",
+    "name": "Cascade River Schist",
+    "symbol": "Kcs",
+    "age": "Middle Eocene to Late Cretaceous"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 40,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:14:23Z"
+  },
+  {
+   "symbol": "Kns",
+   "says": {
+    "op": "name",
+    "name": "Napeequa Schist",
+    "symbol": "Kns",
+    "age": "Middle Eocene to Late Cretaceous"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 41,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:14:23Z"
+  },
+  {
+   "symbol": "Knu",
+   "says": {
+    "op": "name",
+    "name": "Ultramafic rocks",
+    "symbol": "Knu",
+    "age": "Middle Eocene to Late Cretaceous"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 42,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:14:23Z"
+  },
+  {
+   "symbol": "Qu",
+   "says": {
+    "op": "name",
+    "name": "Quaternary Undivided",
+    "symbol": "Qu",
+    "age": "Quaternary"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 66,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:37:17Z"
+  },
+  {
+   "symbol": "Q",
+   "says": {
+    "op": "name",
+    "name": "Quaternary Undivided",
+    "symbol": "Q",
+    "age": "Quaternary"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 67,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:37:17Z"
+  }
+ ]
+}

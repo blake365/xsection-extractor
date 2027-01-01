@@ -1,0 +1,97 @@
+{
+ "ngmdb_id": 20892,
+ "sections": [],
+ "units": [
+  {
+   "symbol": "C",
+   "says": {
+    "op": "not_rock"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 55,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:27:19Z"
+  },
+  {
+   "symbol": "d",
+   "says": {
+    "op": "name",
+    "name": "Wasatch Formation, yellowish-gray to tan coarse- to medium-grained sandstone",
+    "symbol": "d",
+    "age": "Eocene"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 56,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:27:19Z"
+  },
+  {
+   "symbol": "r",
+   "says": {
+    "op": "name",
+    "name": "Wasatch Formation, reddish to pinkish medium-grained to conglomeratic sandstone",
+    "symbol": "r",
+    "age": "Eocene"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 57,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:27:19Z"
+  },
+  {
+   "symbol": "w",
+   "says": {
+    "op": "name",
+    "name": "Wasatch Formation, white to gray-white medium- to very coarse-grained sandstone",
+    "symbol": "w",
+    "age": "Eocene"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 58,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:27:19Z"
+  },
+  {
+   "symbol": "Tl",
+   "says": {
+    "op": "same_as",
+    "unit": {
+     "symbol": "Tf",
+     "id": "Tf",
+     "name": "Fort Union Formation",
+     "age": "Tertiary (Paleocene)",
+     "color": "#d1cfb6"
+    }
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 59,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:27:19Z"
+  }
+ ]
+}

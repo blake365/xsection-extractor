@@ -1,0 +1,24 @@
+{
+ "ngmdb_id": 467,
+ "sections": [],
+ "units": [
+  {
+   "symbol": "Tsic",
+   "says": {
+    "op": "name",
+    "name": "Claymont Clay bed",
+    "symbol": "Tsic",
+    "age": "Paleocene"
+   },
+   "was": {
+    "name": null,
+    "age": null
+   },
+   "correction": 68,
+   "release": "0.6.1",
+   "by": "Blake Morgan",
+   "approved_by": "Blake Morgan",
+   "at": "2027-01-01T02:37:56Z"
+  }
+ ]
+}
