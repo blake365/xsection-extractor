@@ -582,7 +582,7 @@ numbers. Look at the plot.
    the record as `map_match`; a measurement, not a verdict.
    Before steps 6 to 9, a scan's or strip's polygons are the bodies the vision model
    traced (`bodies.of_section`, `folio.traced_strip`), their edges moved to
-   where the tint changes (`_snapped`) and blank sheet under the drawing left
+   where the tint changes (`_snapped`; on colored scans all the way, `_settled`) and blank sheet under the drawing left
    out (`_drawn`), and named by what it said each is where it is sure
    (`check._traced_names`); `regions.py` reads them where there is no model.
    A section whose placement fails isn't asked about. On a born-digital plate `ink.py` leaves out what the plate fills

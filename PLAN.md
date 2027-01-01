@@ -208,3 +208,15 @@ Blake: "Geologic map of the Leadville North 7.5' quadrangle ... has 850 units an
 - **355 sections read again in 10 minutes**, from kept answers, none of them moved, no grade changed. Built as a release beside 0.6.1: 24,083 bodies are 22,244, 32,543 contacts are 27,369, 4,849 faults are 4,849; 107166 A has 321 bodies. Another unit's color is printed on more than 1% of the rock of 14 sections (39 before) and on more than 5% of 2 (8).
 - **New**: `tools/printed_colors.py`, which holds a release's bodies against the colors printed. The approved parts of 109163 A and 10733 B still hold. On the way: a few pictures lie some pixels off their bodies (`OPEN_ISSUES.md`, 23).
 - Live with the next release. The records from before are in `~/bsg-cross/notes/joined-pieces/before/`.
+
+### 2027-01-01 (past midnight): edges of colored scans read again, and 0.6.2 built
+
+Blake, on Nephi (10011): "why are some of these polygons so jagged? this is a pass but its polygons are not great", then "build it and do the reread", and "finish what you can autonomously. upload the data patch and update the live site when you finish".
+
+- **Edges go all the way to the change of tint on colored scans** (`bodies._settled`; `VECTORIZING.md`, "As built"). Before, each pixel was asked by itself and stopped partway where two tints are alike. A drawing whose edges come out more ragged keeps those it had. Patterned drawings and folio strips are left as they were.
+- **1,470 colored sections were read again from kept answers**, in 41 minutes, and 278 of the 497 maps a second time in 28: the first version gave strips of blank sheet under a drawing to the palest body near by. None was moved and no grade fell. Rock in another unit's tint near by: 1.92% to 1.33% on average; sections with more than 5%: 173 to 123.
+  75 were not read: their question to the vision model is no longer the one they were traced with. Eight were put back as they were: four of `OPEN_ISSUES.md` 14's, and 5111 D, 4272 B, 4501 F and 4544 A, which came out worse. Ten others picked at random: nine as good or better, one (24697 C) a little worse.
+- **What Blake approved since 0.6.1**: 85 parts of 33 sections in all, and 77 units of 22 maps. All are in the build and none was set aside.
+- **0.6.2 built** beside 0.6.1: 3,336 sections on 1,086 maps, 2,257 pass (2,240), 16 sections out (`OPEN_ISSUES.md`, 20 and 21), 1,911 records changed. 24 sections went from review to pass, 21 of them by what Blake approved or corrected; none went the other way.
+- **For Blake to decide**: whether rock in another unit's tint should count in the grade (85 passes have more than 5% of it), and whether to ask the vision model again for the 75 (`OPEN_ISSUES.md`, 24).
+- Records and database from before: `~/bsg-cross/notes/smooth-edges/before/`.

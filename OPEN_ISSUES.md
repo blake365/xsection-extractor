@@ -1,11 +1,11 @@
 # Open issues
 
-What is known to be wrong or unfinished, on 2026-12-31, when 0.6.1 was built. Start here to pick work; each item says how much there is, where to
+What is known to be wrong or unfinished, on 2027-01-01, when 0.6.2 was built. Start here to pick work; each item says how much there is, where to
 begin, and which document has the rest. The numbers were counted from the records on 2026-12-29. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands** (2026-12-31, with Colorado and its fixes): 4,213 sections on 1,219 maps, 2,266 pass, 1,188 in review, 363 fail, 396 with no line. 49 sections on 28 maps may still be cut at the lowest tick read on their scale (item 14).
-Release 0.6.1 holds 3,352 of them (2,240 pass, 1,112 review).
+**Where the collection stands** (2026-12-31, with Colorado and its fixes): 4,213 sections on 1,219 maps, 2,270 pass, 1,184 in review, 363 fail, 396 with no line. 49 sections on 28 maps may still be cut at the lowest tick read on their scale (item 14).
+Release 0.6.2 holds 3,336 of them (2,257 pass, 1,079 review).
 
 ## Which to take first
 
@@ -100,7 +100,7 @@ Not agreed with Blake beyond the first line.
    plates still over-counted (30333 A, SIM 3542) and kinds read from a fault's printed name.
 10. **Folio strips' numbers change** when another strip is found on a sheet (`check.py`, where strips are labeled `S1`, `S2`, …; SPEC.md §4), so some 25 of 0.3.0's identifiers are another strip's now. Settle a number that
     stays, by the strip's place, before the next release that finds strips. A change to the format: SPEC.md first.
-11. **Smaller**: three units with an age their symbol rules out (30333, 99278); units with a symbol and no name, 723 on 290 maps in 0.6.1, which people name on the review page since 2026-12-31 (`mapunits.py`; if all were named, 79 more of the 542 sections that draw them would pass), and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
+11. **Smaller**: three units with an age their symbol rules out (30333, 99278); units with a symbol and no name, 679 on 274 maps in 0.6.2, which people name on the review page since 2026-12-31 (`mapunits.py`; if all were named, 79 more of the 542 sections that draw them would pass), and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
     empty (`DATA_QUALITY.md`, 2, 5 and 6; SPEC.md §15 has the format's own questions).
 12. **What each state's run saw and did not fix**: 217 notes, under "Seen and not fixed" in `states/*.md`. Some have been mended since.
 13. **Four regressions the rechecks turned up** (2026-12-29 and 12-30; the maps' records were put back, so the next full
@@ -133,25 +133,25 @@ Not agreed with Blake beyond the first line.
     scale bars come to about 1:150,000 on plates 3, 8 and 14 and 1:135,000 on plate 18. Two towns read off plates 3 and 14 (Tranquillity and Selma) lie 3 miles too far north, and up to 5 miles east or
     4 miles west of their places. The valley is flat, so nearly any line fits there, and four of the sections pass. Besides that, four lines are not the printed ones: A of plate 16 is on plate 3 (its own, a-a', is on plate 14),
     E of plate 15 follows a township line on plate 18, which has no section lines, D of plate 4 follows the river, and A of plate 6 leaves the printed line in its first legs. The land surface of A of plate 16 was misread
-    in two places. **All 11 are out of the next release** (Blake, 2026-12-31): the six of plates 15 and 16 are set aside, as they are divided by types of water, and the five geologic ones of plates 4 and 6 are on
+    in two places. **All 11 are out since 0.6.2** (Blake, 2026-12-31): the six of plates 15 and 16 are set aside, as they are divided by types of water, and the five geologic ones of plates 4 and 6 are on
     `known_wrong.json`. To mend those five: place the plates by their townships (`landgrid.py`) or their scale bars, and find the lines again.
     **Not looked at**: how many other maps are printed at another size than the catalog's scale. Each plate with a scale bar or townships could be held against it.
 21. **Sections that draw water and not rock** (Blake, 2026-12-31: "these water maps ... should be held out as they are mostly water chemistry instead of rock type"). The words printed in all 3,352 released drawings were searched for it, and
     the legends. Set aside as `water_chemistry`: the geochemical sections of 53766 (6), 52793 plate 7 (4) and 24848 plate 11 (3, one released). **For Blake to decide**, nine released ones about water and not its chemistry, or only in part: 52793 plate 5 (A, C, D, E:
     how freely wells yield, over the beds that plate 2 draws plainly), 24824 B and F (fresh and salt water under one drift), 24803 X (flow in the aquifer, with the formations), 4546 A of plates 5 and 6 (the land and the top of an aquifer, nothing else).
     The rest of the 353 sections on maps with water in their titles are ordinary geologic sections, some with a note on chloride, and stay.
-22. **Shapes hidden under others came out as rock on born-digital plates, and one body in pieces: mended in the records (2026-12-31), still in 0.6.1.** Found by Blake on 107166 A (Leadville North), whose 834 bodies go wild at A′. Publishers' files keep the
+22. **Shapes hidden under others came out as rock on born-digital plates, and one body in pieces: mended (2026-12-31), in 0.6.2.** Found by Blake on 107166 A (Leadville North), whose 834 bodies go wild at A′. Publishers' files keep the
     beds under an intrusion, and fill one body in many pieces side by side; a release gave an overlap to the smaller shape, not to the one on top. `ink.visible` and `ink.joined` mend both. `tools/printed_colors.py` holds each section against the colors printed: another
     unit's color on more than 5% of the rock in 8 sections of 0.6.1 and now in 2, on more than 1% in 39 and now in 14. The 0.6.1 ones over 4%: 70025 E 16%, F 12%, A 10%, C 7.5%, D 7%, 115708 F 7%, 107166 A, 34069 C and 97960 C 4.5%. All 371 were read again but 16 that hardly have it (19721's 14,
     34288 D, 97427 A: their kept placement isn't their record's). Left: 96385 A is the drill logs printed over its rock, and no fault; the others are 23.
 23. **On some born-digital sections the picture and the bodies lie a few pixels apart** (2026-12-31): 71619 B by 10 px at 150 dpi (0.07 in), 84570 B, 23046 B, 63730 A and B, 74151 B, 13175 B and 23269 C by 4 to 10, mostly in height and not alike along the line, by sliding the one over the other. The release's world file takes the
     drawing's frame for level and even, and the bodies go by the heights read at both ends, perhaps. Not looked into. It shows as outlines beside their edges on the review page.
-24. **Traced bodies on colored scans have jagged edges, and some lie off the contact** (2026-12-31, from Blake's look at 10011 B, Nephi: "why are some of these polygons so jagged? this is a pass but its polygons are not great"). The vision model's outlines are rough, and `bodies._snapped` moves an edge to the change of tint a pixel at a
-    time, up to 0.2 in, at a price for distance (0.3 ΔE a pixel) that stops it partway where two tints are alike (Nephi's greens): stairs. In a random 56 colored sections, 12 have more than 1% of their rock in a neighbor's tint and 3 more than 5% (20846 B 8%, 4668 D 7%, 20717 B 6%; 10011 B 4%). No grade looks at this.
-    **A mend is tried and not built** (`~/bsg-cross/notes/smooth-edges/moved.py`, scored by `sweep.py`): after `_snapped`, every body near an edge competes for each place by its tint, told over a few pixels together, three rounds, with a body's tint read again after each; then the stairs are smoothed. Beds under 0.06 in thick and blank sheet stay as they were.
-    On the 56: 0.86% of the rock in a neighbor's tint becomes 0.24%, 3 sections over 1%, none over 5%. On the benchmark nothing is worse (colored: small bodies found 82% to 84%, contact F1 0.93 as it was; line and patterned drawings as they were). Left: thin beds stay rough (Kcm in the middle of 10011 A).
-    It reaches the 1,528 released colored scans, on 497 maps (`colormaps.txt`), by `tools/reread_sections.py` from kept answers, some 25 to 35 minutes. **Tried and worse**: giving each area between drawn lines whole to the body that holds it follows the contacts as well and loses small beds (82% to 48%) and patterned drawings.
-    Could follow: the same measure as part of the geology's check, so that such a section is no pass.
+24. **Edges on colored scans: read again (2027-01-01), in 0.6.2. What is left.** From Blake's look at 10011 B (Nephi): "why are some of these polygons so jagged? this is a pass but its polygons are not great". `bodies._settled` mends it (`VECTORIZING.md`, "As built"). Of 1,545 colored scans, 1,470 were
+    read again; rock in another unit's tint near by went from 1.92% to 1.33% on average, and the sections with more than 5% from 173 to 123. None was moved and no grade fell. Left:
+    - **75 colored scans have their old edges**, most because the picture or the legend in the question to the vision model is no longer the one it was traced with, and only kept answers were used (`~/bsg-cross/notes/smooth-edges/not-read.txt`). Asking again is a few hundred calls, and a new tracing can name things otherwise.
+    - **Kept on their old records as worse when read again**: 5111 D, 4272 B, 4501 F and 4544 A, besides those of 14.
+    - **Patterned drawings and folio strips don't have the step.** On 19 patterned drawings and 39 strips it lowered the share in another tint as well, and the ones it harmed by eye are now told by their raggedness. To try: on all of them, with a look at thirty.
+    - **Should it count in the grade?** (For Blake.) 85 passes have more than 5% of their rock in another unit's tint and 16 more than 10%, among them 4497 A, 5111 B and C, 20703 A, 1256 F and 4501 B. Nothing looks at it now. `~/bsg-cross/notes/smooth-edges/verify.py` measures it; thin beds and near tints make it too high on some.
 
 ## Never tried or looked at
 

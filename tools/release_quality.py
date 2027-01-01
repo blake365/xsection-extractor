@@ -15,7 +15,7 @@ assigned (% of area).
 
 prints a per-section table, and
 
-    uv run python tools/release_quality.py ~/bsg-cross/release --csv docs/quality/v0.6.1.csv
+    uv run python tools/release_quality.py ~/bsg-cross/release --csv docs/quality/v0.6.2.csv
 
 writes it as a file, a row to each section: DATA_QUALITY.md's is there.
 """
