@@ -159,5 +159,16 @@ Blake: "lets work on more precise ages and stray text in names" (`OPEN_ISSUES.md
 - **866 names are put right**, and 13 that said nothing are no names now. 34069 had 65 descriptions for names, and 13825 its symbols, as its correlation chart had been taken for the legend: 28 of its 31 are from the report. In 48 pictures of names beside their legends none was wrong. On 67595 four of five names that Blake
   had typed on the review page came out the same by themselves. 214 of the cut-off names are in the public 0.6.3.
 - Nothing else in the records changed (675 compared). 67595 E is a review now, for a unit that has no name; what Blake named there gives it back in a release. 2,286 pass and 1,169 are for review, of 4,213.
-- **Epochs**: `legendages.py` looks up units with a period only as well. Tried on 30 maps: one in five gets a closer age, and of 126 units with a known epoch none came back wrong. Not run yet on the other 690.
+- **Epochs**: `legendages.py` looks up units with a period only as well. Tried on 30 maps: one in five gets a closer age, and of 126 units with a known epoch none came back wrong.
 - **Next**: that run, an hour or so, at Blake's word. Then a release, 0.6.4, when Blake wants one.
+
+### 2027-01-01, later that afternoon: epochs for units with a period only
+
+Blake: "Start the ages run."
+
+- **890 maps, 59 minutes.** 1,012 drawn units on 237 maps have a closer age and 198 have their first. Of 37 drawn beside their legends, one was wrong: "Cambrian" for what the map prints as "Cambrian and possibly also Ordovician and Silurian". An answer has to have every period that was read now, which took back 53 on 39 maps.
+- **Folios' section symbols** have the ages of their units again ("Dakota to Lakota" is Upper and Lower Cretaceous). Doing that a second time had doubled six names, where a symbol stands for its own unit and others; `sectionsymbols.py` takes the unit by itself now.
+- Nothing but ages changed in 1,322 records, and no grade. 2,286 pass and 1,169 are for review.
+- **The review page** (its own repository, 82b4a38, not live yet): points of a contact, a fault or the section line can be picked and deleted, one or a run, and a pinch zooms the panel it is on and never the page.
+- **Blake's placement reviews** were held against what the check had measured: `OPEN_ISSUES.md` 30.
+- **Next**: 30 of those placements looked at on their maps.

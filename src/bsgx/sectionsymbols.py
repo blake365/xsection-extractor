@@ -180,6 +180,13 @@ def _whole(parts: list[dict]) -> list[dict]:
         for o in parts)]
 
 
+def _by_itself(e: dict | None, sheet: str | None) -> dict | None:
+    """A legend's entry as the map's unit it was before the units drawn with it were put to it, where its symbol is one of theirs
+    (`Cp`, the Pahasapa by itself on the map and with the Englewood on the sections): this is done again to a record that has it."""
+    part = next((p for p in (e or {}).get("combines") or [] if p["symbol"] and _key(p["symbol"]) == _key(sheet or "")), None)
+    return e | {"name": part["name"], "age": e["age"] if e.get("age_read") else part["age"]} if part else e
+
+
 def aged(said: list[str | None]) -> str | None:
     """The age of several units: each one's, the youngest first as they are listed, without one that only says the period of another.
     None where one of them has none."""
@@ -203,7 +210,7 @@ def lay(rec: dict, symbols: dict[str, list[dict]], reader: str) -> dict:
     becomes: dict[str, str] = {}
     for symbol, rows in symbols.items():
         k = _key(symbol)
-        sheet = [have.get(_key(r["sheet"])) if r["sheet"] else None for r in rows]
+        sheet = [_by_itself(have.get(_key(r["sheet"])), r["sheet"]) if r["sheet"] else None for r in rows]
         # the entries that are these units, where the map's legend and this one agree on which they are
         own = [e if e and e.get("name") and _words(e["name"])[:1] == _words(r["name"])[:1] else None for e, r in zip(sheet, rows)]
         parts = [{"symbol": r["sheet"] or (e or {}).get("symbol"), "name": (e or {}).get("name") or r["name"], "age": (e or {}).get("age")} for e, r in zip(own, rows)]
@@ -224,7 +231,7 @@ def lay(rec: dict, symbols: dict[str, list[dict]], reader: str) -> dict:
             legend[legend.index(was)] = entry
         else:       # beside the first of its units
             first = next((e for e in own if e), None)
-            at = legend.index(first) if first else len(legend)
+            at = next((i for i, e in enumerate(legend) if first and e["symbol"] == first["symbol"]), len(legend))
             legend.insert(at, entry)
         have[k] = entry
         if k in used:

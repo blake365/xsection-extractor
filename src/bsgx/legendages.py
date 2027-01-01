@@ -239,9 +239,15 @@ def plain(entry: dict) -> bool:
 
 
 def finer(age: str | None, new: str | None) -> bool:
-    """Whether an age says more than another and nothing against it: "Upper Jurassic" than "JURASSIC"."""
+    """Whether an age says more than another and nothing against it: "Upper Jurassic" than "JURASSIC", "Mississippian" than
+    "Carboniferous". Of several periods it has to have them all: "Cambrian" is no closer than "Cambrian and possibly also
+    Ordovician and Silurian", and leaves out what the map says."""
     had, has = ages.holds(age), ages.holds(new)
-    return bool(has) and has <= had and (has < had or bool(FINE.search(new)) and not FINE.search(age or ""))
+    if not has or not has <= had:
+        return False
+    inside = ages.holds((re.search(r"\(([^()]*)\)\s*$", age or "") or [None, None])[1])     # "Carboniferous (Mississippian)" is of one
+    several = len({w.lower() for w in ages.AGE_WORDS.findall(age or "")}) > 1 and not (inside and inside < had and inside <= has)
+    return (has < had and not several) or has == had and bool(FINE.search(new)) and not FINE.search(age or "")
 
 
 def coarse(records: list[dict]) -> dict[tuple[str, str], dict]:

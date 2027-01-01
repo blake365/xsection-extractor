@@ -1699,6 +1699,8 @@
 - **A model told that a name is cut off says so in the name** (2027-01-01): "…ed quartz m…", "[name cut off in image]", "Hornblend…". 372
   such names had gone into the records, and 214 of them into release 0.6.3, as names. Look for the marks a model leaves ("…", "[", "cut off")
   in anything it reads. Shown the whole list, with the symbol and the scrap to find the place by, it read nearly all of them.
+- **A closer answer can leave something out** (2027-01-01). "Cambrian" lies within "Cambrian and possibly also Ordovician and
+  Silurian" and says less. Before one reading takes the place of another, ask that all of what was read is still in it.
 - **Names are part of the questions asked about bodies.** A change to them as a legend is read asks every body of the map
   again. Put them right after the sections are read.
 - **A legend can have a symbol for the map and another for the sections** (2027-01-01). USGS folios print two boxes for each unit beside the
