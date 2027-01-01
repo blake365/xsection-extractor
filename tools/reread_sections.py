@@ -15,6 +15,7 @@ records, plots and statuses change. A record says which code read it again (`rea
 
 The tracing question lists the map's legend, which grows by what the sections before it name: with BSGX_VISION=cache one that
 has no kept answer is asked once more with the legend of the section's own record, the one it may have been traced with.
+Name a map and not some of its letters there: a section read without those before it is asked another question, and may miss.
 
 A section is left as it was where a question went unanswered. Exit 75: the vision model's usage limit; 76: some questions
 went unanswered, run it again; 1: something failed. With --below a run taken up again leaves out what this code has read
