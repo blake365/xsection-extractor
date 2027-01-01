@@ -170,3 +170,7 @@ Blake: "Do a review of all the website text in general and be sure it is straigh
 - **The notes our checks write** ("profile fits best +540 m along the line (limit ±156)") are put in plain words and in feet by the review page (`src/notes.ts`), not changed here: all notes of 0.6.1 that it shows have a form it knows. A new kind of note in `check.py` or `geology.py` needs a line there; `npm run check:api` tells.
 - **Rule** for text from now on: in both repositories' CLAUDE.md.
 - **Sections that passed are to be reviewed too** (Blake: "i'm sure some passing sections need edits"): the review page's home page counts all 3,352 as left to review, and by state, with the 1,112 that the checks flagged to begin with. They could be opened and changed before; the page said that only the flagged ones needed it.
+
+### 2026-12-31 (late night): plain text and "How to review" are live
+
+Blake: "make it live". The API (version e367db16, over 6205eed0), then the review page (version 0b0a28a9, over 67478be4); no migration. In Chrome, signed out: the home page, "How to review", a section that passed, one flagged, 10733 B with its approved parts, a map's units, the docs and the map, all with the new text. The two reviews and five locks are as they were. All three repositories are pushed.
