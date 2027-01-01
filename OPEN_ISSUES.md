@@ -124,7 +124,7 @@ Not agreed with Blake beyond the first line.
 17. **More folio strips have heights that may be misread** (2026-12-31): besides the three held out, 2320 S1 lies 444 m too high, 358 S1 421 m, 2388 S1 368 m and 2461 S7 567 m. All are reviews, and released. `QABiasMeters` says it.
 18. **Very many bodies is a sign of print read as rock** (Blake, 2026-12-31). 191 sections had more than 75 (the median is 22), 39 of them half specks (under 1/2,000 of the area) or a third unnamed, and 38 of those pass the geology's check, which goes by area. 15 were
     looked at. The logs of drill holes (96385 A to E, 87554 A, 74391 A and B) are mended since (`ink._logs`). Left: each dash of a coal bed as a body of its own (15087 A); a pattern's marks (81090 A); slivers too thin to see (106755 A, 100396 B).
-    Right, and only finely drawn: 62285 B, 82819 B, 107166 A, 37331 A, 93280 A; right, with many small bodies unnamed: 26881 A (dikes), 9660 E, 86944 A, 110667 B. So the count is no ground for a grade: the review page points such sections out and lists them.
+    Right, and only finely drawn: 62285 B, 82819 B, 37331 A, 93280 A (107166 A was listed here and is wrong: 22); right, with many small bodies unnamed: 26881 A (dikes), 9660 E, 86944 A, 110667 B. So the count is no ground for a grade: the review page points such sections out and lists them.
 
 19. **A section can count as changed when only its map's list of units did** (2026-12-31, with 0.6.1: ten of 163). `UNID` numbers and `HierarchyKey` are given across a map, so a unit that comes or goes in one section moves them in the others, and
     the review page then says of a draft there that the section was read again. It matters only for a draft open while a release comes out. To mend: keep a number once given (`release.py`, `unidentified`), or have `unchanged.since` leave the two
@@ -140,6 +140,12 @@ Not agreed with Blake beyond the first line.
     the legends. Set aside as `water_chemistry`: the geochemical sections of 53766 (6), 52793 plate 7 (4) and 24848 plate 11 (3, one released). **For Blake to decide**, nine released ones about water and not its chemistry, or only in part: 52793 plate 5 (A, C, D, E:
     how freely wells yield, over the beds that plate 2 draws plainly), 24824 B and F (fresh and salt water under one drift), 24803 X (flow in the aquifer, with the formations), 4546 A of plates 5 and 6 (the land and the top of an aquifer, nothing else).
     The rest of the 353 sections on maps with water in their titles are ordinary geologic sections, some with a note on chloride, and stay.
+22. **On born-digital plates, shapes hidden under others come out as rock, and one body comes out in pieces** (2026-12-31, from Blake's look at 107166 A, Leadville North, whose 834 bodies go wild at A′). The publishers' files keep the beds under an
+    intrusion, and fill one body in many pieces side by side. `_clean_polygons` (`release.py`) gives an overlap to the smaller of two shapes, not to the one on top, and contacts are made with the hidden edges too. Held against the colors printed, 12 of
+    0.6.1's 371 born-digital sections have another unit on more than 5% of their rock and 42 on more than 1%: 84570 A 34%, 70025 E 17%, F 12%, D 11%, A 10%, 71619 B 10%, 96385 A 8%, 70025 C 8%, 107166 A 7%, 99068 C 7%, 115708 F 7%, 34069 C 5%.
+    **A mend is tried and not built** (`~/bsg-cross/notes/joined-pieces/`: `joined.py`; `trial.py` runs it, `colors.py` and `colors2.py` score it, all in a scratch folder): where two shapes lie over one another keep the one whose color is printed, and make one of neighbors of
+    one color and unit with no line printed between them. On 356 sections (15 have another placement kept than their record's): 2 are left over 5% (71619 B, 96385 A, which have another cause), 14 over 1%; 107166 A has 323 bodies; 31,657 contact lines
+    become 26,460; no section is worse by its colors, no grade changes, and no fault is lost. 67707 B's named share falls from 1.00 to 0.80: look at it. Also seen: `_clean_polygons` fails where a union leaves a bare line.
 
 ## Never tried or looked at
 
