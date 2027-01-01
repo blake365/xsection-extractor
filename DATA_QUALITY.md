@@ -1,28 +1,28 @@
 # Release data quality
 
-What is known to be wrong, or not known to be right, in the data of release 0.6.2 (2027-01-01). The document for 0.6.1
-is [`docs/history/DATA_QUALITY_v0.6.1.md`](docs/history/DATA_QUALITY_v0.6.1.md), with what was found wrong in it since.
+What is known to be wrong, or not known to be right, in the data of release 0.6.3 (2027-01-01). The document for 0.6.2
+is [`docs/history/DATA_QUALITY_v0.6.2.md`](docs/history/DATA_QUALITY_v0.6.2.md), with what was found wrong in it since.
 
 ## What the release holds
 
-3,336 sections from 1,086 USGS maps published from 1894 to 2026, in 45 states and the District of Columbia: 67,427 km of section line, 100,479 unit polygons, 19,258 faults.
-**2,257 pass and 1,079 are for review.** They are the sections of 0.6.1 but for 16 taken out (issue 7).
+3,329 sections from 1,084 USGS maps published from 1894 to 2026, in 45 states and the District of Columbia: 67,261 km of section line, 100,529 unit polygons, 19,260 faults.
+**2,270 pass and 1,059 are for review.** They are the sections of 0.6.2 but for eight taken out and one that is new (issue 7).
 
 | | Pass | Review | Fail |
 |---|---|---|---|
-| Placement: the line and the heights against 3DEP (`QAPlacementStatus`) | 2,529 | 807 | held out |
-| Geology: legend, names, colors (`QAGeologyStatus`) | 2,918 | 350 | 68 |
-| Both (`QAStatus`) | 2,257 | 1,079 | held out |
+| Placement: the line and the heights against 3DEP (`QAPlacementStatus`) | 2,526 | 803 | held out |
+| Geology: legend, names, colors (`QAGeologyStatus`) | 2,939 | 335 | 55 |
+| Both (`QAStatus`) | 2,270 | 1,059 | held out |
 
-By state: California 406, Colorado 316, Nevada 259, Wyoming 220, Utah 197, Arizona 192, Washington 187, Montana 161, Idaho 148, Pennsylvania 117, Virginia 112, Oregon 109, Tennessee 101, New Mexico 83, Vermont 57, Texas 57, North Carolina 47, Arkansas 45, South Dakota 42, Michigan 41, New York 39, Missouri 37, New Jersey 37, Massachusetts 34, Georgia 32, Maryland 32, Maine 29, Nebraska 29, Alabama 25, Kentucky 20, West Virginia 19, Connecticut 17, Oklahoma 14, Wisconsin 11, South Carolina 11, Rhode Island 11, Indiana 10, Minnesota 7, Ohio 6, Florida 4, New Hampshire 4, Louisiana 3, North Dakota 3, the District of Columbia 2, Kansas 2, Mississippi 1.
+By state: California 402, Colorado 316, Nevada 259, Wyoming 221, Utah 195, Arizona 192, Washington 187, Montana 161, Idaho 148, Pennsylvania 117, Virginia 112, Oregon 109, Tennessee 101, New Mexico 83, Vermont 57, Texas 57, North Carolina 47, Arkansas 45, South Dakota 42, Michigan 41, Missouri 37, New York 37, New Jersey 37, Massachusetts 34, Georgia 32, Maryland 32, Maine 29, Nebraska 29, Alabama 25, Kentucky 20, West Virginia 19, Connecticut 17, Oklahoma 14, Wisconsin 11, South Carolina 11, Rhode Island 11, Indiana 10, Minnesota 7, Ohio 6, Florida 4, New Hampshire 4, Louisiana 3, North Dakota 3, the District of Columbia 2, Kansas 2, Mississippi 1.
 Every USGS map of the lower 48 with an open plate has been run. Alaska, Hawaii and the territories have not.
 
-**A row for every section** is in [`docs/quality/v0.6.2.csv`](docs/quality/v0.6.2.csv): its status, correlation, RMSE, offset along the line, bias
+**A row for every section** is in [`docs/quality/v0.6.3.csv`](docs/quality/v0.6.3.csv): its status, correlation, RMSE, offset along the line, bias
 (section minus 3DEP), polygons, share of its area named and unidentified, faults, and how it was read and placed. It is made from a built release by
 
-    uv run python tools/release_quality.py ~/bsg-cross/release --csv docs/quality/v0.6.2.csv
+    uv run python tools/release_quality.py ~/bsg-cross/release --csv docs/quality/v0.6.3.csv
 
-**Held out**, and listed in `manifest.json`: 32 sections known to be wrong (issue 1), 39 with no unit named on any polygon, 13 that draw types of water and not rock, and
+**Held out**, and listed in `manifest.json`: 32 sections known to be wrong (issue 1), 39 with no unit named on any polygon, 21 that draw types of water, or how wells yield, and not rock, and
 34 from state survey maps whose terms are not confirmed. Sections that fail, or have no line, are not in a release at all:
 [`FAILED_SECTIONS.md`](FAILED_SECTIONS.md), [`NO_LINES.md`](NO_LINES.md).
 
@@ -32,10 +32,10 @@ Every USGS map of the lower 48 with an open plate has been run. Alaska, Hawaii a
   printed one (issue 1).
 - **Its units**: enough of it is named with units of the map's legend, and nothing contradicts the names. **Nobody has checked the names one by one.**
   A person has accepted two sections and corrected some others (`ReviewStatus`); nearly every other one was judged by the pipeline alone. 33 sections have parts that a person
-  approved on the review page: 33 placements, 23 geologies and 29 sets of faults. `Review.Parts` and the table `SectionReviews` say which and by whom. On 22 maps a person also corrected units for the whole map (`Review.Units`, the table `UnitReviews`).
-- 529 sections pass their placement outside a limit by one of four rules: for flat ground, for a printed line that the map itself shows, for a drawing a little high or low, or because they fit where
+  approved on the review page: 33 placements, 23 geologies and 29 sets of faults. `Review.Parts` and the table `SectionReviews` say which and by whom. On 20 maps a person also corrected units for the whole map (`Review.Units`, the table `UnitReviews`).
+- 527 sections pass their placement outside a limit by one of four rules: for flat ground, for a printed line that the map itself shows, for a drawing a little high or low, or because they fit where
   they lie. `QAPlacementNotes` says which and by how much ([`SPEC.md`](SPEC.md) §10.3). Under a quarter inch of relief on the map, none of them is given to a line the map doesn't bear out.
-- 246 sections lie on a line whose ends an AI assistant read off the plate by eye, and 18 on maps it placed by points. `GeoreferenceMethod` says so for each. The ground was asked of them as of any other.
+- 245 sections lie on a line whose ends an AI assistant read off the plate by eye, and 18 on maps it placed by points. `GeoreferenceMethod` says so for each. The ground was asked of them as of any other.
 
 ## Issues, most serious first
 
@@ -56,9 +56,10 @@ out** ([`sources/known_wrong.json`](sources/known_wrong.json) says why for each)
 
 One released section has the name of one held out, from another sheet of the same map: `ngmdb:4266:C`. It is not known to be wrong.
 
-**16 sections of 0.6.1 are out. Don't use them.** All 11 of OF-69-328 (`ngmdb:53766`, Fresno): its sheets are printed at about 1:150,000 and were placed at the catalog's 1:126,720, so they lie miles off, on ground so flat that four of them passed. Nobody has looked yet
-for other maps printed at another size than the catalog says. Six of the 11 are also divided by types of water and not of rock, as were OF-66-21 A, C, D and E of plate 7 (`ngmdb:52793`) and WSP 1656 C (`ngmdb:24848`), which lay in the right place. Nine released sections are about water in another way,
-such as how freely wells yield ([`OPEN_ISSUES.md`](OPEN_ISSUES.md), 21).
+**Eight sections of 0.6.2 are out**, though they lie in the right place: they show how freely wells yield, or fresh and salt water, and not rock. They are OF-66-21 A, C, D and E of plate 5 (`ngmdb:52793`), `ngmdb:4546:A.p5` and `A.p6`, and `ngmdb:24824` B and F. **16 sections of 0.6.1 were taken out before them. Don't use
+those:** all 11 of OF-69-328 (`ngmdb:53766`, Fresno), whose sheets are printed at about 1:150,000 and were placed at the catalog's 1:126,720, so they lie miles off; and OF-66-21 A, C, D and E of plate 7 and WSP 1656 C (`ngmdb:24848`), which show types of water.
+
+**No other map was found to lie at a wrong size** (2027-01-01). For all but 184 of the sections on record a printed scale bar, printed latitudes and longitudes or hilly ground bears out the size of their map. The printed scales of the 92 plates of those 184 were looked at one by one: only Fresno's four are off by more than 3%.
 
 **Still in, and off by less:**
 
@@ -68,7 +69,7 @@ such as how freely wells yield ([`OPEN_ISSUES.md`](OPEN_ISSUES.md), 21).
 - 24 reviews are laid on a line that bends where the map's ink doesn't, or straight where their drawing says it bends, or on one hardly on ink; `QAPlacementNotes` says so. The reviews of 0.5.0 among them have not all been looked at on their maps.
 - A fault of the search: it can't tell places apart on flat ground, and a section whose surface was misread fits nowhere.
 
-264 sections would fit the ground best 400 m or more along their line from where they lie. 111 of them pass their placement, nearly all on small-scale maps, because they fit where they lie as well:
+258 sections would fit the ground best 400 m or more along their line from where they lie. 109 of them pass their placement, nearly all on small-scale maps, because they fit where they lie as well:
 the ground varies little over that distance, or `QAPlacementNotes` says what was allowed. 64 sections have a correlation under 0.5: they are on nearly flat ground, where only the heights and the printed line are evidence.
 
 ### 2. Unit names can be wrong
@@ -76,23 +77,25 @@ the ground varies little over that distance, or `QAPlacementNotes` says what was
 Measured by eye on 40 sections with the names worked out: 90% of the area is under its own unit
 and 5% under a wrong one ([`VECTORIZING.md`](VECTORIZING.md)). Of 16 passes picked at random one had a large area wrongly named. Neither was measured again for this release.
 
-`UnitAssignment` says how each polygon got its unit. Of 100,479: a label a vision model read on the drawing 65,889; the legend's color (exact, born-digital plates) 14,790;
-the pattern or place in the drawing 4,371; the section's or map's own color 2,237; the unit's name in words 1,509; a person 123; none 10,298. Trust exact colors most, and patterns and places least.
+`UnitAssignment` says how each polygon got its unit. Of 100,529: a label a vision model read on the drawing 65,985; the legend's color (exact, born-digital plates) 14,790;
+the pattern or place in the drawing 4,390; the section's or map's own color 2,237; the unit's name in words 1,507; a person 75; none 10,275. Trust exact colors most, and patterns and places least.
 
-- **10,298 polygons have no unit** (`UNID1`, `UNID2`, …, one to each fill color), most of them small: the median section has 99.6% of its area named. 320 sections are under
-  75%, 100 under 36%. Some fell in 0.6.0 because they are read down to their base since then, where a drawing often has rock that the legend doesn't name.
-- **Names cut short or run on.** Of 18,017 units 679 have a symbol and no name, about 157 a whole description for a name, and some a name with `…` where the legend's scan was cut.
-- **Rock that was not read.** 19 sections have one or two polygons: a line and a surface with almost no geology. I-2725 A (`ngmdb:28120`), a pass, lacks its four uppermost units, and its rock begins 57 m under its surface.
+- **10,275 polygons have no unit** (`UNID1`, `UNID2`, …, one to each fill color), most of them small: the median section has 99.6% of its area named. 293 sections are under
+  75%, 87 under 36%. Some fell in 0.6.0 because they are read down to their base since then, where a drawing often has rock that the legend doesn't name.
+- **Names cut short or run on.** Of 17,995 units 554 have a symbol and no name, about 157 a whole description for a name, and some a name with `…` where the legend's scan was cut.
+- **Beds drawn as one.** On many folios a symbol on the sections stands for several units: `Kdlk` on `ngmdb:2329` is the Dakota sandstone, the Fuson formation and the Lakota sandstone. 46 units on 25 maps have all their names, and a `Description` that lists them. The same symbol can be other units on the next folio (`Cmo` on `ngmdb:2492`).
+  A few more such symbols still have no name.
+- **Rock that was not read.** 15 sections have one or two polygons: a line and a surface with almost no geology. I-2725 A (`ngmdb:28120`), a pass, lacks its four uppermost units, and its rock begins 57 m under its surface.
 - **Drawings still cut short.** Fifteen sections stop at the lowest number read on their height scale, up to half an inch of paper above the drawing's base ([`OPEN_ISSUES.md`](OPEN_ISSUES.md) lists them).
 
 ### 3. Shapes on scans are traced, not measured
 
-On scans, line drawings and folio strips (2,965 of the 3,336 sections) a vision model outlines the bodies and their edges are moved to where the tint changes. Edges on plain line
+On scans, line drawings and folio strips (2,958 of the 3,329 sections) a vision model outlines the bodies and their edges are moved to where the tint changes. Edges on plain line
 drawings and patterned rock can be off by a few millimeters of paper, thin beds are sometimes merged, and corners are cut. The 371 born-digital sections have the publisher's own shapes.
 The model's replies are cached, so a build is repeatable; asked again it would draw some bodies differently.
 
-- **Edges on colored scans follow the contacts better than before, and not everywhere** (issue 7). On 1,545 colored scans, 1.3% of the rock lies in the tint of another unit near by, where it was 1.9%. On 85 passes it is more than 5% and on 16 more than 10%, as far as tints can tell:
-  some of those are thin beds or two units of nearly one tint. 75 colored scans were not read again and have their edges of 0.6.1. Patterned drawings and folio strips don't have this step.
+- **Edges on colored scans follow the contacts better than before, and not everywhere** (issue 7). On 1,543 colored scans, 1.3% of the rock lies in the tint of another unit near by, where it was 1.9% in 0.6.1. On 82 passes it is more than 5% and on 16 more than 10%, as far as tints can tell:
+  some of those are thin beds or two units of nearly one tint. 16 colored scans still have their edges of 0.6.1. Patterned drawings and folio strips don't have this step.
 - **Shapes hidden under others on born-digital sections are gone.** Another unit's color is printed on more than 1% of the rock of 14 of the 371 (39 before), and on more than 5% of two, `ngmdb:71619:B` and `ngmdb:96385:A`, which have another cause. `tools/printed_colors.py` measures it.
 - **Printed strokes counted as bodies**, mostly mended. On six born-digital sections 30% or more of the polygons are still under 0.6 point wide, where 0.6.0 had 39 such sections: thin beds drawn true on some, strokes in a unit's own color on others. The rock between them is
   right, and they take up almost no area: drop polygons thinner than that before counting any. Sixteen sections still have to be read again for this: the 14 of `ngmdb:19721`, `ngmdb:34288:D` and `ngmdb:97427:A`.
@@ -101,7 +104,7 @@ The model's replies are cached, so a build is repeatable; asked again it would d
 
 ### 4. Contacts and faults are not told apart on scans
 
-98,618 of the lines between units are `contact or fault, not distinguished`, against 29,676 contacts and 19,258 faults. Faults on scans and strips are those a vision model pointed out.
+98,644 of the lines between units are `contact or fault, not distinguished`, against 29,706 contacts and 19,260 faults. Faults on scans and strips are those a vision model pointed out.
 They were all read again for 0.6.0, in pieces where the drawing is large: the 2,684 scanned sections in both releases have 13,329 faults there, where they had 8,620. On 21 sections with 111 faults marked, 89% are found, and 96% of the lines are faults. The marks are an AI assistant's and no person has
 checked them, and the reading was improved on them ([`FAULT_PLAN.md`](FAULT_PLAN.md)). A section with none listed can still have some.
 
@@ -117,28 +120,29 @@ by more than 250 m (`QABiasMeters`), the most PP 663-B B at 693 m and Folio 55 S
 
 ### 6. Ages and links
 
-- Of 18,017 units 10,824 have an age as printed and 16,129 a link to an interval; where no age is printed the link is by the symbol's letter (`Method` says so).
-- Three units have an age that their symbol rules out: `Tbb Tdb` on `ngmdb:30333`, `Tel` on `ngmdb:68889` and `Sp` (serpentinite) on `ngmdb:14706`, the first two with descriptions taken in with another's.
-- Names are linked to Macrostrat (6,089 units) and Geolex (8,040) by place and age. A name shared by several formations can have several links, and all are `close`.
+- Of 17,995 units 15,674 have an age as printed (10,824 in 0.6.2) and 16,860 a link to an interval; where no age is printed the link is by the symbol's letter (`Method` says so).
+- **3,821 units have a period alone as their age**, such as "Jurassic", and on some of their maps the legend prints more, such as "Upper Jurassic" at the other side of its boxes.
+- Thirteen units have an age that their symbol's letters rule out, such as `Tel` on `ngmdb:68889`, `Sp` (serpentinite) on `ngmdb:14706` and `Cz` on `ngmdb:10183`: some have a description taken in with another's, some a symbol misread or one that goes by the rock and not its age.
+- Names are linked to Macrostrat (6,189 units) and Geolex (8,098) by place and age. A name shared by several formations can have several links, and all are `close`.
 - `GeoMaterial` is empty and the legend has no heading rows.
 
-### 7. What changed since 0.6.1
+### 7. What changed since 0.6.2
 
-16 sections are out (issue 1) and none are new; the others keep their identifiers. `Since` in `manifest.json` lists the 1,911 sections whose record changed and the 634 maps whose GeoPackage did, and `LastChanged` in
-`catalog.geojson` says of every section which release last changed it.
+Eight sections are out (issue 1) and one is new, `ngmdb:16749:C`, whose heights had been read 5,380 m off; the others keep their identifiers. `Since` in `manifest.json` lists the 2,099 sections whose record changed and the 680 maps whose GeoPackage did, and `LastChanged` in
+`catalog.geojson` says of every section which release last changed it. On most of them only ages are new.
 
-- **The edges of bodies on colored scans were read again** on 1,470 sections, from the same outlines. They had come out in stairs, or stopped short of the contact, where two tints are alike: `ngmdb:10011:B` was the worst seen. Now each place goes to the body whose tint it has. By this alone three sections pass
-  that were for review, and none the other way.
-- **Shapes hidden under others, and bodies in pieces, on born-digital sections**: 332 sections changed, from 22,137 polygons to 20,305. `ngmdb:107166:A` had 834 and has 321. The contacts drawn between the pieces went with them.
-- **33 sections have parts a person approved, and 22 maps units a person corrected.** On ten sections the person moved the line: `ngmdb:1257:B.p6`, `ngmdb:8998` A (plate 5), C, D and E, `ngmdb:12528:B`, `ngmdb:16507` B, D and E, and `ngmdb:114854:A`. On `ngmdb:10011:D` the heights were corrected.
-- 24 sections went from review to pass, 21 of them by what people approved or corrected, and none from pass to review.
-- Of many of the 1,911, only the numbers of the unidentified units (`UNID7` for `UNID8`) or the order keys of the units moved, since another section of their map changed.
+- **Ages.** Older legends print the epoch along one side of their boxes and the period along the other, and a unit's age in parentheses after its name. 4,850 more units have theirs. `ngmdb:341` is an example.
+- **Units drawn as one on folios' sections** have all their names (issue 2): 34 symbols that had none, and 16 that had the name of one unit of several.
+- **Reports in place of a legend.** Where the plate has no legend, or lacks a symbol, the units are looked for in the map's report. `ngmdb:114854` (Catasauqua), `ngmdb:12528`, `ngmdb:16749` and `ngmdb:39564` gained the most.
+- **Edges on 57 more colored scans** follow the tint.
+- **The five sections of `ngmdb:2329` and the two of `ngmdb:9248`** lie a little otherwise, nearer the ground for the most part.
+- 15 sections went from review to pass, and none from pass to review.
 
-What earlier releases changed is in [0.6.1's document](docs/history/DATA_QUALITY_v0.6.1.md) and [0.6.0's](docs/history/DATA_QUALITY_v0.6.0.md). Compare `Line` before joining across older releases. The letters inside a GeoPackage (`CSA`, `CSB`) can change too: join on `SectionUID`.
+What earlier releases changed is in [0.6.2's document](docs/history/DATA_QUALITY_v0.6.2.md), [0.6.1's](docs/history/DATA_QUALITY_v0.6.1.md) and [0.6.0's](docs/history/DATA_QUALITY_v0.6.0.md). Compare `Line` before joining across older releases. The letters inside a GeoPackage (`CSA`, `CSB`) can change too: join on `SectionUID`.
 
 ### 8. Records from several versions of the code
 
-A section is checked again only where a change can move it, so a release holds records of several versions: `SoftwareVersion` says which for 3,182 of the 3,336. The other 154 are from the check of every map on 2026-12-24,
+A section is checked again only where a change can move it, so a release holds records of several versions: `SoftwareVersion` says which for 3,193 of the 3,329. The other 136 are from the check of every map on 2026-12-24,
 before records said so. The rules of the grades are the same for all: they were put to every record before the build and changed none. A map checked again by today's code can come out differently.
 
 ### 9. Smaller things

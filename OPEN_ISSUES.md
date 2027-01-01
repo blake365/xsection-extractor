@@ -1,11 +1,11 @@
 # Open issues
 
-What is known to be wrong or unfinished, on 2027-01-01, when 0.6.2 was built. Start here to pick work; each item says how much there is, where to
+What is known to be wrong or unfinished, on 2027-01-01, when 0.6.3 was built. Start here to pick work; each item says how much there is, where to
 begin, and which document has the rest. The numbers were counted from the records on 2026-12-29. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
 **Where the collection stands** (2026-12-31, with Colorado and its fixes): 4,213 sections on 1,219 maps, 2,287 pass, 1,168 in review, 362 fail, 396 with no line (2027-01-01). 49 sections on 28 maps may still be cut at the lowest tick read on their scale (item 14).
-Release 0.6.2 holds 3,336 of them (2,257 pass, 1,079 review).
+Release 0.6.3 holds 3,329 of them (2,270 pass, 1,059 review).
 
 ## Which to take first
 
@@ -100,7 +100,7 @@ Not agreed with Blake beyond the first line.
    plates still over-counted (30333 A, SIM 3542) and kinds read from a fault's printed name.
 10. **Folio strips' numbers change** when another strip is found on a sheet (`check.py`, where strips are labeled `S1`, `S2`, …; SPEC.md §4), so some 25 of 0.3.0's identifiers are another strip's now. Settle a number that
     stays, by the strip's place, before the next release that finds strips. A change to the format: SPEC.md first.
-11. **Smaller**: three units with an age their symbol rules out (30333, 99278); units with a symbol and no name, 679 on 274 maps in 0.6.2, which people name on the review page since 2026-12-31 (`mapunits.py`; if all were named, 79 more of the 542 sections that draw them would pass), and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
+11. **Smaller**: three units with an age their symbol rules out (30333, 99278); units with a symbol and no name, 554 in 0.6.3, which people name on the review page since 2026-12-31 (`mapunits.py`; if all were named, 79 more of the 542 sections that draw them would pass), and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
     empty (`DATA_QUALITY.md`, 2, 5 and 6; SPEC.md §15 has the format's own questions).
 12. **What each state's run saw and did not fix**: 217 notes, under "Seen and not fixed" in `states/*.md`. Some have been mended since.
 13. **Four regressions the rechecks turned up** (2026-12-29 and 12-30; the maps' records were put back, so the next full
@@ -139,7 +139,7 @@ Not agreed with Blake beyond the first line.
     scales were read by eye or by the vision model: 70 print the ratio they are laid at, the others' bars agree within 2%, but for Fresno's four (1:150,000, laid at 1:127,000) and 20610's (3% small, one review). The scripts are in `~/bsg-cross/notes/printed-scales/`: run `bars3.py`, then `scales.py`, when a state is added.
 21. **Sections that draw water and not rock: decided (Blake, 2026-12-31 and 2027-01-01).** The words printed in all 3,352 drawings of 0.6.1 were searched for it, and the legends. Set aside as `water_chemistry`: the geochemical sections of 53766 (6), 52793 plate 7 (4) and 24848
     plate 11 (3, one released), and 24824 B and F (fresh and salt water under one drift); as `ground_water`: 52793 plate 5 (A, C, D, E: how freely wells yield, over the beds that plate 2 draws plainly) and 4546 A of plates 5 and 6 (the land and the top of an aquifer, nothing else).
-    The last eight are still in 0.6.2 and go with the next release. 24803 X (flow in the aquifer, with the formations) stays, and so do the rest of the 353 sections on maps with water in their titles: ordinary geologic sections, some with a note on chloride.
+    The last eight are out since 0.6.3. 24803 X (flow in the aquifer, with the formations) stays, and so do the rest of the 353 sections on maps with water in their titles: ordinary geologic sections, some with a note on chloride.
 22. **Shapes hidden under others came out as rock on born-digital plates, and one body in pieces: mended (2026-12-31), in 0.6.2.** Found by Blake on 107166 A (Leadville North), whose 834 bodies go wild at A′. Publishers' files keep the
     beds under an intrusion, and fill one body in many pieces side by side; a release gave an overlap to the smaller shape, not to the one on top. `ink.visible` and `ink.joined` mend both. `tools/printed_colors.py` holds each section against the colors printed: another
     unit's color on more than 5% of the rock in 8 sections of 0.6.1 and now in 2, on more than 1% in 39 and now in 14. The 0.6.1 ones over 4%: 70025 E 16%, F 12%, A 10%, C 7.5%, D 7%, 115708 F 7%, 107166 A, 34069 C and 97960 C 4.5%. All 371 were read again but 16 that hardly have it (19721's 14,

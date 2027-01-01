@@ -128,7 +128,7 @@ use either.
   (Bulletin 1153 B and D, PP 478 A in 0.2.0). **Not stable: the numbers of
   folio strips.** A strip has no printed letter, and `S1`, `S2`, … count the
   strips found on the sheet in reading order, so finding one more changes the
-  numbers after it: some 25 identifiers of 0.3.0 are another strip's in 0.4.0, and four of 0.4.0 in 0.5.0. None changed in 0.6.0 to 0.6.2.
+  numbers after it: some 25 identifiers of 0.3.0 are another strip's in 0.4.0, and four of 0.4.0 in 0.5.0. None changed in 0.6.0 to 0.6.3.
   Compare `Line` before joining strips across releases. The file name form
   replaces `:` with `-` (`ngmdb-20901-B.p3`).
 - Within a GeoPackage, GeMS IDs (`CSAMapUnitPolys_ID` = `CSAMUP1`, …) are
@@ -1296,7 +1296,7 @@ that renames something a number after it.
   (§5.5), `KeptFromRelease`, `Review.Parts` (§6) and four lists in the manifest (§9).
   Added with release 0.6.1: `LastChanged` in the catalog and `Since` in the manifest (§9.1).
   Added after it: the table `UnitReviews` (§5.5), `Review.Units` (§6) and `CorrectedUnits` in the manifest (§9).
-  Added after release 0.6.2: `RejectedSections` in the manifest (§9).
+  Added with release 0.6.3: `RejectedSections` in the manifest (§9).
 - `xsection/1.0-draft`: releases 0.1.0 to 0.3.0.
 
 ## 13. Alignment summary

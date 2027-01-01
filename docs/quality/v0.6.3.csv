@@ -1559,10 +1559,10 @@ ngmdb:8050:E,OF-64-108 E,pass,pass,pass,0.998,10,10,-6,19,99,0,7,traced by a vis
 ngmdb:8057:B,OF-64-166 B,pass,pass,pass,0.991,16,-30,4,26,100,0,17,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+printed line followed by a vision model
 ngmdb:52769:A,OF-64-59 A,review,pass,fail,0.995,15,0,10,7,19,81,1,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation
 ngmdb:52769:B,OF-64-59 B,review,review,pass,0.954,29,-110,0,8,92,8,1,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation
-ngmdb:52793:A,OF-66-21 A,pass,pass,pass,0.997,3,-220,2,8,100,0,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+map placed by townships and sections
-ngmdb:52793:C,OF-66-21 C,pass,pass,pass,0.997,4,110,2,9,98,0,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+map placed by townships and sections
-ngmdb:52793:D,OF-66-21 D,pass,pass,pass,0.860,3,-180,-1,3,100,0,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+map placed by townships and sections
-ngmdb:52793:E,OF-66-21 E,pass,pass,pass,0.983,2,-20,-1,6,100,0,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+part of line by elevation+map placed by townships and sections
+ngmdb:52793:A.p2,OF-66-21 A.p2,pass,pass,pass,0.997,3,-220,2,8,100,0,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+map placed by townships and sections
+ngmdb:52793:C.p2,OF-66-21 C.p2,pass,pass,pass,0.997,4,110,2,9,98,0,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+map placed by townships and sections
+ngmdb:52793:D.p2,OF-66-21 D.p2,pass,pass,pass,0.860,3,-180,-1,3,100,0,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+map placed by townships and sections
+ngmdb:52793:E.p2,OF-66-21 E.p2,pass,pass,pass,0.983,2,-20,-1,6,100,0,0,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation+part of line by elevation+map placed by townships and sections
 ngmdb:52173:A,OF-68-342 A,review,review,pass,0.964,18,80,-11,25,93,7,10,traced by a vision model,straight line between end letters read by a vision model+oriented by elevation+printed line followed by a vision model
 ngmdb:8354:A,OF-69-102 A,pass,pass,pass,0.994,22,-10,3,22,99,1,4,traced by a vision model,line traced between end letters read by a vision model+oriented by elevation
 ngmdb:8354:B,OF-69-102 B,pass,pass,pass,0.999,12,20,-1,27,97,2,1,traced by a vision model,"line of section length from an end letter read by a vision model, the other end's letter read close up+oriented by elevation"
