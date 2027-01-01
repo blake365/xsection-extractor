@@ -627,7 +627,11 @@ def _past_end(comp: np.ndarray, end: int, dpi: int) -> int:
             x += 1
         return x if x - end > inch(0.05) else end
     y, missed = float(ground), 0
+    runs = _vertical_run_max(comp)
+    tall = max(0.6 * runs[max(0, end - 2):end + 3].max(), 0.3 * np.ptp(np.where(comp.any(axis=1))[0]), inch(0.15))
     for x in range(end + inch(0.02), hi + 1):
+        if x - end > inch(0.1) and runs[x] >= tall:     # a line as tall as the one taken: the one ruled at the end
+            return x
         rows = np.where(comp[:, x])[0]
         rows = rows[np.abs(rows - y) <= inch(0.05)]
         if len(rows):
