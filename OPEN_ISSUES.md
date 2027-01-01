@@ -146,6 +146,12 @@ Not agreed with Blake beyond the first line.
     34288 D, 97427 A: their kept placement isn't their record's). Left: 96385 A is the drill logs printed over its rock, and no fault; the others are 23.
 23. **On some born-digital sections the picture and the bodies lie a few pixels apart** (2026-12-31): 71619 B by 10 px at 150 dpi (0.07 in), 84570 B, 23046 B, 63730 A and B, 74151 B, 13175 B and 23269 C by 4 to 10, mostly in height and not alike along the line, by sliding the one over the other. The release's world file takes the
     drawing's frame for level and even, and the bodies go by the heights read at both ends, perhaps. Not looked into. It shows as outlines beside their edges on the review page.
+24. **Traced bodies on colored scans have jagged edges, and some lie off the contact** (2026-12-31, from Blake's look at 10011 B, Nephi: "why are some of these polygons so jagged? this is a pass but its polygons are not great"). The vision model's outlines are rough, and `bodies._snapped` moves an edge to the change of tint a pixel at a
+    time, up to 0.2 in, at a price for distance (0.3 ΔE a pixel) that stops it partway where two tints are alike (Nephi's greens): stairs. In a random 56 colored sections, 12 have more than 1% of their rock in a neighbor's tint and 3 more than 5% (20846 B 8%, 4668 D 7%, 20717 B 6%; 10011 B 4%). No grade looks at this.
+    **A mend is tried and not built** (`~/bsg-cross/notes/smooth-edges/moved.py`, scored by `sweep.py`): after `_snapped`, every body near an edge competes for each place by its tint, told over a few pixels together, three rounds, with a body's tint read again after each; then the stairs are smoothed. Beds under 0.06 in thick and blank sheet stay as they were.
+    On the 56: 0.86% of the rock in a neighbor's tint becomes 0.24%, 3 sections over 1%, none over 5%. On the benchmark nothing is worse (colored: small bodies found 82% to 84%, contact F1 0.93 as it was; line and patterned drawings as they were). Left: thin beds stay rough (Kcm in the middle of 10011 A).
+    It reaches the 1,528 released colored scans, on 497 maps (`colormaps.txt`), by `tools/reread_sections.py` from kept answers, some 25 to 35 minutes. **Tried and worse**: giving each area between drawn lines whole to the body that holds it follows the contacts as well and loses small beds (82% to 48%) and patterned drawings.
+    Could follow: the same measure as part of the geology's check, so that such a section is no pass.
 
 ## Never tried or looked at
 
