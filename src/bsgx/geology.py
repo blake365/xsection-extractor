@@ -72,10 +72,15 @@ GRID = (400, 200)        # points along and down the section, for the shares
 def undivided(p: dict) -> bool:
     """Whether a polygon has labels of other units printed in it that say it
     is more than one unit: two or more of one, or one each of four or more
-    others and more of them than of its own."""
-    others = p.get("other_labels") or {}
+    others and more of them than of its own. A label that differs from the
+    polygon's symbol in its capitals alone is the same unit's, read another
+    way (51842 B: TRpu printed in Trpu; the legend has one of the two)."""
+    same = str(p.get("symbol") or "").casefold()
+    labels = p.get("other_labels") or {}
+    others = {k: n for k, n in labels.items() if k.casefold() != same}
+    own = p.get("own_labels", 0) + sum(labels.values()) - sum(others.values())
     return max(others.values(), default=0) >= OTHER_LABELS or \
-        len(others) >= OTHER_UNITS and sum(others.values()) > p.get("own_labels", 0)
+        len(others) >= OTHER_UNITS and sum(others.values()) > own
 
 
 def shares(rec: dict) -> dict:

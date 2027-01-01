@@ -13,9 +13,10 @@ its length, the heights along it and the verdict on them are those of its record
 still are. Only passes and reviews read from pixels are taken, or with --fills those read from a plate's fills (no folio strips), and only their
 records, plots and statuses change. A record says which code read it again (`read_again`); `software` stays what placed it.
 
-The tracing question lists the map's legend, which grows by what the sections before it name: with BSGX_VISION=cache one that
-has no kept answer is asked once more with the legend of the section's own record, the one it may have been traced with.
-Name a map and not some of its letters there: a section read without those before it is asked another question, and may miss.
+The tracing question lists the map's legend, which grows by what the sections before it name. A kept answer is looked for under
+the legend at hand, then under that of the section's own record, and only where there is neither is the model asked, with the
+record's (with BSGX_VISION=cache it is not asked, and the section is left). Which of the two a section was traced with varies: one
+that misses when its whole map is named may have its answer when it is named by its letter, and the other way round.
 
 A section is left as it was where a question went unanswered. Exit 75: the vision model's usage limit; 76: some questions
 went unanswered, run it again; 1: something failed. With --below a run taken up again leaves out what this code has read
@@ -48,20 +49,27 @@ class _Nowhere:
 
 @contextlib.contextmanager
 def traced_as_before(legend: list[dict]):
-    """Where only kept answers count, a section's tracing is looked for under its record's own legend too."""
+    """A section's tracing is looked for among the kept answers under the legend at hand, then under its record's own.
+    Where neither has one, the model is asked with the record's, whose names it had (with BSGX_VISION=cache: not at all)."""
     from bsgx import bodies, vision
 
-    real = bodies.trace
+    real, only = bodies.trace, vision.CACHE_ONLY
 
     def trace(img, body, now, *a, **k):
         had = vision.not_cached
-        got = real(img, body, now, *a, **k)
-        if got is None and vision.not_cached > had and legend:
-            missed, vision.not_cached = vision.not_cached, had
-            got = real(img, body, legend, *a, **k)
-            if got is None:
-                vision.not_cached = missed
-        return got
+        vision.CACHE_ONLY = True
+        try:
+            for legend_asked in (now, legend) if legend else (now,):
+                vision.not_cached = had
+                got = real(img, body, legend_asked, *a, **k)
+                if got is not None or vision.not_cached == had:
+                    return got
+        finally:
+            vision.CACHE_ONLY = only
+        if only:
+            return None
+        vision.not_cached = had
+        return real(img, body, legend or now, *a, **k)
 
     bodies.trace = trace
     try:

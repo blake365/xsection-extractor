@@ -6,7 +6,8 @@ with nothing to place it by (`plan_no_coordinates`), no line printed
 (`no_line_printed`), a generalized drawing (`generalized`), the sea floor, which
 3DEP lacks (`sea_floor`), a map that is not in the file (`line_elsewhere`), boreholes with
 nothing drawn between them (`wells_only`; Blake, 2026-12-26), a drawing of kinds of water and not of
-rock (`water_chemistry`; Blake, 2026-12-31). A check does not look for their lines and
+rock (`water_chemistry`; Blake, 2026-12-31), one of how wells yield or of an aquifer's top alone
+(`ground_water`; Blake, 2027-01-01). A check does not look for their lines and
 keeps no record of them, and a release leaves out a record from before one was listed, so they are in no count and no release. Take one off
 the list to have it checked again. Whole maps with nothing to find are in
 sources/set_aside.json, which `tools/recheck.py` goes by."""
