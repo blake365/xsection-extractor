@@ -978,11 +978,13 @@ def release(conn, out: Path = RELEASE_DIR, include_unverified: bool = False,
     # (SPEC §4, Blake 2026-12-13); two that would still share a name, one
     # label on one plate and page, are held out.
     twice: list[str] = []
+    # One left of two, the other rejected or set aside since, keeps its plate: a name once given is what reviews and links go by.
+    named = [r["of"] for said in no_more.values() for r in said if r["of"].count(":") == 2] + \
+        ([f["properties"]["SectionUID"] for f in json.loads((before / "catalog.geojson").read_text())["features"]] if before else [])
+    was_two = {(int(n), x) for _, n, letter in (u.split(":", 2) for u in named) for x, _, plate in [letter.partition(".")] if plate}
     for nid, recs in list(by_map.items()):
         letters = [r["label"] for r in recs]
-        # (the one left of two, where the other was rejected under its name with its plate, keeps its own)
-        was_two = {x for x, _, plate in (r["of"].split(":")[2].partition(".") for r in no_more.get(nid, []) if nid not in whole) if plate}
-        for x in sorted({x for x in letters if letters.count(x) > 1 or x in was_two}):
+        for x in sorted({x for x in letters if letters.count(x) > 1 or (nid, x) in was_two}):
             group = [r for r in recs if r["label"] == x]
             for r in group:
                 r["_plate"] = plate_token(conn, r)

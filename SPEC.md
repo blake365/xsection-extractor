@@ -1251,7 +1251,7 @@ one of `Review.Parts`.
 reason, and an approver confirms it (Blake, 2027-01-01). No release has it from then on, whatever its `QAStatus` and whatever else is approved
 on it, until an approver takes that back. Sections found later on a rejected map are left out too. A rejected section is known by its letter on
 its page, or as the page's only section where its letter is read otherwise since. Where one of two sections of a letter is
-rejected, the other keeps the plate in its `SectionUID` (§4). The manifest lists what was left out so (`RejectedSections`, §9).
+rejected, or set aside, the other keeps the plate in its `SectionUID` (§4), as the release before had it. The manifest lists what was left out so (`RejectedSections`, §9).
 
 **Units corrected for a whole map.** A unit is also corrected on the review page once for all sections of
 its map, and that too is approved. One correction to a unit holds, the newest. It goes by the symbol as the program
