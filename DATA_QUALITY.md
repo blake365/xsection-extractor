@@ -59,6 +59,10 @@ Two released sections have the name of one held out, from another sheet of the s
 **Found since 0.6.1, still in it, and out of the next release: 16 sections.** Don't use them. All 11 of OF-69-328 (`ngmdb:53766`, Fresno): its sheets are printed at about 1:150,000 and were placed at the catalog's 1:126,720, so they lie
 miles off, on ground so flat that four of them pass. Six of the 11 are also divided by types of water and not of rock, as are OF-66-21 A, C, D and E of plate 7 (`ngmdb:52793`) and WSP 1656 C (`ngmdb:24848`), which lie in the right place.
 
+**Found since 0.6.1, still in it, and mended for the next release: shapes hidden under others, on born-digital sections.** Publishers' files keep what the drawing covers, and where two shapes overlapped the smaller was taken for the rock, seen or not. On 39 of the 371 born-digital sections more than 1% of the rock has
+the unit of something that isn't printed there, on eight more than 5%: `ngmdb:70025` A, C, D, E and F, `ngmdb:115708:F`, and two that have another cause (`ngmdb:71619:B`, `ngmdb:96385:A`). Single bodies can also come in many pieces, worst on `ngmdb:107166:A` (834 bodies, 321 when mended), with a contact drawn between each two.
+`tools/printed_colors.py` measures it.
+
 **Still in, and off by less:**
 
 - PP 382-A B (`ngmdb:4381`), a review, lies on a map placed 8 to 12 mm off: 60 m on the ground.

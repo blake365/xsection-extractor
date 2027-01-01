@@ -128,6 +128,7 @@ uv run python tools/beside_before.py --before DIR   # what was made beside the r
 uv run python tools/beside_release.py        # the ground along each released line and each map's whole legend, for the same
 uv run python tools/printed_maps.py          # the printed map along each released line, turned level, for moving a line there
 uv run python tools/plate_pictures.py        # the whole printed sheets in pieces, and where their legends, drawings and lines are, for the same (~40 min for all, once a sheet; --missing after beside_before.py)
+uv run python tools/printed_colors.py [DIR]  # a release's born-digital bodies against the colors printed (seconds): after a change to how a plate's fills are read
 uv run python tools/dips.py score            # the strike and dip symbols read off plates against the dips authors published (STRIKE_DIP.md)
 uv run python tools/decisions.py [sections]  # each use of the decision model on cases of known answer (sources/decisions/)
 uv run python tools/caches.py export         # the public maps' OCR and vision readings, for others to check them the same way
@@ -585,7 +586,7 @@ numbers. Look at the plot.
    out (`_drawn`), and named by what it said each is where it is sure
    (`check._traced_names`); `regions.py` reads them where there is no model.
    A section whose placement fails isn't asked about. On a born-digital plate `ink.py` leaves out what the plate fills
-   that is no rock: strokes, the boxes behind labels, slivers along a cut. The vision model is still asked about every
+   that is no rock: strokes, the boxes behind labels, slivers along a cut; and what another shape is painted over (`visible`), and makes one body of pieces with no line printed between them (`joined`). The vision model is still asked about every
    shape as filled, so its kept answers hold.
 7. `namecheck.py`: each named polygon's color against the legend's, and the
    map's color along the line as a vote for the polygon at the surface.

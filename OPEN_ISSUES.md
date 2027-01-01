@@ -140,12 +140,12 @@ Not agreed with Blake beyond the first line.
     the legends. Set aside as `water_chemistry`: the geochemical sections of 53766 (6), 52793 plate 7 (4) and 24848 plate 11 (3, one released). **For Blake to decide**, nine released ones about water and not its chemistry, or only in part: 52793 plate 5 (A, C, D, E:
     how freely wells yield, over the beds that plate 2 draws plainly), 24824 B and F (fresh and salt water under one drift), 24803 X (flow in the aquifer, with the formations), 4546 A of plates 5 and 6 (the land and the top of an aquifer, nothing else).
     The rest of the 353 sections on maps with water in their titles are ordinary geologic sections, some with a note on chloride, and stay.
-22. **On born-digital plates, shapes hidden under others come out as rock, and one body comes out in pieces** (2026-12-31, from Blake's look at 107166 A, Leadville North, whose 834 bodies go wild at A′). The publishers' files keep the beds under an
-    intrusion, and fill one body in many pieces side by side. `_clean_polygons` (`release.py`) gives an overlap to the smaller of two shapes, not to the one on top, and contacts are made with the hidden edges too. Held against the colors printed, 12 of
-    0.6.1's 371 born-digital sections have another unit on more than 5% of their rock and 42 on more than 1%: 84570 A 34%, 70025 E 17%, F 12%, D 11%, A 10%, 71619 B 10%, 96385 A 8%, 70025 C 8%, 107166 A 7%, 99068 C 7%, 115708 F 7%, 34069 C 5%.
-    **A mend is tried and not built** (`~/bsg-cross/notes/joined-pieces/`: `joined.py`; `trial.py` runs it, `colors.py` and `colors2.py` score it, all in a scratch folder): where two shapes lie over one another keep the one whose color is printed, and make one of neighbors of
-    one color and unit with no line printed between them. On 356 sections (15 have another placement kept than their record's): 2 are left over 5% (71619 B, 96385 A, which have another cause), 14 over 1%; 107166 A has 323 bodies; 31,657 contact lines
-    become 26,460; no section is worse by its colors, no grade changes, and no fault is lost. 67707 B's named share falls from 1.00 to 0.80: look at it. Also seen: `_clean_polygons` fails where a union leaves a bare line.
+22. **Shapes hidden under others came out as rock on born-digital plates, and one body in pieces: mended in the records (2026-12-31), still in 0.6.1.** Found by Blake on 107166 A (Leadville North), whose 834 bodies go wild at A′. Publishers' files keep the
+    beds under an intrusion, and fill one body in many pieces side by side; a release gave an overlap to the smaller shape, not to the one on top. `ink.visible` and `ink.joined` mend both. `tools/printed_colors.py` holds each section against the colors printed: another
+    unit's color on more than 5% of the rock in 8 sections of 0.6.1 and now in 2, on more than 1% in 39 and now in 14. The 0.6.1 ones over 4%: 70025 E 16%, F 12%, A 10%, C 7.5%, D 7%, 115708 F 7%, 107166 A, 34069 C and 97960 C 4.5%. All 371 were read again but 16 that hardly have it (19721's 14,
+    34288 D, 97427 A: their kept placement isn't their record's). Left: 96385 A is the drill logs printed over its rock, and no fault; the others are 23.
+23. **On some born-digital sections the picture and the bodies lie a few pixels apart** (2026-12-31): 71619 B by 10 px at 150 dpi (0.07 in), 84570 B, 23046 B, 63730 A and B, 74151 B, 13175 B and 23269 C by 4 to 10, mostly in height and not alike along the line, by sliding the one over the other. The release's world file takes the
+    drawing's frame for level and even, and the bodies go by the heights read at both ends, perhaps. Not looked into. It shows as outlines beside their edges on the review page.
 
 ## Never tried or looked at
 

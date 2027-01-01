@@ -199,3 +199,12 @@ Blake: "make the tools live. these water maps in particular might should be held
 - **Out of the next release, 16 sections of 0.6.1**: 11 divided by types of water (`water_chemistry` in `sources/set_aside_sections.json`: 53766 plates 15 and 16, 52793 plate 7, 24848 plate 11) and the five others of 53766, which lie miles off (`known_wrong.json`). `release` now leaves out what is set aside without the map being
   checked again, and the manifest lists it (`SkippedSetAsideSections`, SPEC.md). A trial build of the three maps left out those and nothing else.
 - **Most "ground-water" maps are ordinary geology**: of 353 released sections on 105 maps with water or chemistry in their titles, those 11 are the only ones about chemistry. Nine more are about water in another way: `OPEN_ISSUES.md`, 21, for Blake to decide.
+
+### 2026-12-31 (late night): what is hidden under other shapes is no rock
+
+Blake: "Geologic map of the Leadville North 7.5' quadrangle ... has 850 units and might be worth a look on its own becuase it gets kinda crazy with the polygons on the A' side", and then "yes build and reread".
+
+- **Two faults in how born-digital plates were read**: shapes the drawing covers were kept as rock, the smaller of two that overlap always winning, and one body filled in many pieces came out as many bodies. Mended in `ink.py` (`visible`, `joined`); a release no longer stops on a union that leaves a bare line.
+- **355 sections read again in 10 minutes**, from kept answers, none of them moved, no grade changed. Built as a release beside 0.6.1: 24,083 bodies are 22,244, 32,543 contacts are 27,369, 4,849 faults are 4,849; 107166 A has 321 bodies. Another unit's color is printed on more than 1% of the rock of 14 sections (39 before) and on more than 5% of 2 (8).
+- **New**: `tools/printed_colors.py`, which holds a release's bodies against the colors printed. The approved parts of 109163 A and 10733 B still hold. On the way: a few pictures lie some pixels off their bodies (`OPEN_ISSUES.md`, 23).
+- Live with the next release. The records from before are in `~/bsg-cross/notes/joined-pieces/before/`.
