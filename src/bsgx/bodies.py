@@ -48,6 +48,15 @@ SAME = 0.6                   # share of the strip two pictures share that makes 
 SNAP_IN = 0.2                # how far a traced edge is moved to the edge of a tint ...
 SNAP_PRICE, SNAP_CLEAR = 0.3, 4.0    # ... for each pixel it is moved, and how much nearer the other side's tint must be (CIELAB ΔE)
 SNAP_UNLIKE = 8.0            # two bodies' tints nearer than this are one tint (black and white, or a tint's shades): left as traced
+SETTLE_IN = 0.35             # how far from a body a place can be given to it for its tint (`_settled`) ...
+SETTLE_PRICE, SETTLE_FREE = 0.06, 6  # ... for each pixel beyond the first of these (CIELAB ΔE)
+SETTLE_PX = 2.0              # the tint of a place is told over this much about it
+SETTLE_STAY = 2.0            # the other body's tint must be this much nearer
+SETTLE_UNLIKE = 6.0          # two bodies' tints nearer than this are one tint
+SETTLE_THIN_PX = 6.0         # a bed no deeper than this from edge to middle has no tint of its own to go by, and stays as it was
+SETTLE_TURNS = 3             # a body's own tint is read again after each
+SETTLE_CRUMB_IN2 = 0.004     # less than this cut off from its body goes to what lies about it
+SETTLE_RAGGED = 0.02         # a drawing whose edges come out this much more ragged (`_ragged`) keeps those it had
 BARE = 4.0                   # the picture blurred (3 px) this near the sheet's color (CIELAB ΔE) has nothing printed on it, no tint and no pattern,
 BARE_IN = 0.1                # ... where so much of it on a side has none (a pattern's marks stand closer);
 BARE_LINE_IN = 0.09          # a line drawn across it, blurred, is no wider than this;
@@ -276,13 +285,15 @@ def _unit(r: dict) -> str | None:
     return u if u and u.lower() not in ("null", "none", "unknown", "?") else None
 
 
-def trace(img: np.ndarray, body: np.ndarray, legend: list[dict], shown: np.ndarray | None = None) -> tuple[np.ndarray, list[dict]] | None:
+def trace(img: np.ndarray, body: np.ndarray, legend: list[dict], shown: np.ndarray | None = None,
+          colored: bool = False) -> tuple[np.ndarray, list[dict]] | None:
     """The bodies of rock in a drawing at DPI: a label image (0 where there is
     none) and, for each label from 1, {"unit": as the model wrote it, "how",
     "sure"}. `img` shows the page about the section, with the symbols over it;
     `body` is where rock can be, from the land surface to the base; `shown`,
     where it was before labels were taken off the surface, sets what is
-    pictured, so that a drawing is not asked about again for it. None where
+    pictured, so that a drawing is not asked about again for it; `colored`, one
+    in flat tints, has its edges brought all the way to them (`_settled`). None where
     there is no model, or a picture went without a reply: the section is then
     read as it was before."""
     if not available() or not body.any():
@@ -307,7 +318,10 @@ def trace(img: np.ndarray, body: np.ndarray, legend: list[dict], shown: np.ndarr
     for b in (b for found in traced for b in found):
         b["key"] = _key(b["unit"], legend)
     got = _painted(traced, [v["x"] / k for v in views], wide, body)
-    return (_drawn(_snapped(got[0], img, body), got[1], img, body), got[1]) if got else None
+    if not got:
+        return None
+    labels = _snapped(got[0], img, body)
+    return _drawn(_settled(labels, img, body) if colored else labels, got[1], img, body), got[1]
 
 
 def _drawn(labels: np.ndarray, units: list[dict], img: np.ndarray, body: np.ndarray) -> np.ndarray:
@@ -419,6 +433,118 @@ def _snapped(labels: np.ndarray, img: np.ndarray, body: np.ndarray) -> np.ndarra
         _, (iy, ix) = ndimage.distance_transform_edt(scrap, return_indices=True)
         out = np.where(scrap, out[iy, ix], out)
     return np.where(body, out, 0)
+
+
+def _settled(labels: np.ndarray, img: np.ndarray, body: np.ndarray) -> np.ndarray:
+    """The label image with the edges that `_snapped` left partway brought to the change of tint. It asks each pixel by
+    itself, and a price for distance stops it where two tints are alike: the greens of I-1937 B came out in stairs, a
+    tenth of an inch and more off their contacts (Blake, 2026-12-31).
+
+    Here every body near a place competes for it by its tint, told over a few pixels together, and a body's tint is
+    read again after each turn, as its core then holds less of its neighbors. Blank sheet stays as it was found, and so
+    do thin beds and bodies of one tint, which is all of a drawing in black and white.
+
+    Only for framed drawings in flat tints (`of_section`), where it was tried most. Where a place's tint is mostly a
+    pattern's or a stain's it makes things worse: a yellow stain on map 24761's C and E took over the beds under it, and
+    the stippled beds of a folio strip (2443, S1) came out more jagged than they were. The edges of those come out more
+    ragged, by 0.02 to 0.06 (`_ragged`), and those of a drawing it mends by 0.014 at most: so a drawing it does that to
+    keeps the edges it had. Asking two tints to differ by more than each body strays from its own spared none of them,
+    and lost half of what is gained on the others."""
+    n, (h, w) = int(labels.max()), labels.shape
+    if not n:
+        return labels
+    lab = cv2.cvtColor(cv2.medianBlur(img, 3).astype(np.float32) / 255.0, cv2.COLOR_RGB2LAB)
+    ink = cv2.morphologyEx(lab[..., 0], cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))) > 5
+    quiet = cv2.dilate(ink.astype(np.uint8), np.ones((3, 3), np.uint8)) == 0
+    share = cv2.GaussianBlur(quiet.astype(np.float32), (0, 0), SETTLE_PX)
+    reach = int(SETTLE_IN * DPI)
+    was = out = labels.astype(np.int32)
+    depth = np.zeros(n + 1)
+    for i, at in enumerate(ndimage.find_objects(out, n), 1):
+        if at is not None:
+            depth[i] = ndimage.distance_transform_edt(np.pad(out[at] == i, 1)).max()
+    thin = depth < SETTLE_THIN_PX
+
+    def about(at, by: int) -> tuple[slice, slice]:
+        return slice(max(0, at[0].start - by), min(h, at[0].stop + by)), slice(max(0, at[1].start - by), min(w, at[1].stop + by))
+
+    for _ in range(SETTLE_TURNS):
+        boxes = ndimage.find_objects(out, n)
+        own = np.full((n + 1, 3), np.nan)
+        for i, at in enumerate(boxes, 1):
+            if at is None:
+                continue
+            m = out[at] == i
+            inside = ndimage.distance_transform_edt(np.pad(m, 1))[1:-1, 1:-1]
+            core = m & quiet[at] & (inside > min(8.0, 0.5 * inside.max()))
+            if core.sum() >= 30:
+                own[i] = np.median(lab[at][core], axis=0)
+        known = ~np.isnan(own[:, 0])
+        stays = np.full((h, w), np.inf, np.float32)     # what a place costs the body it is in, and the best other
+        best, to = stays.copy(), out.copy()
+        for i, at in enumerate(boxes, 1):
+            if at is None or not known[i] or thin[i]:
+                continue
+            at = about(at, reach)
+            m = out[at] == i
+            far = ndimage.distance_transform_edt(~m)
+            unlike = (np.minimum(np.linalg.norm(lab[at] - own[i], axis=-1), 40.0) * quiet[at]).astype(np.float32)
+            cost = cv2.GaussianBlur(unlike, (0, 0), SETTLE_PX) / (share[at] + 1e-3) + SETTLE_PRICE * np.maximum(0, far - SETTLE_FREE)
+            stays[at] = np.where(m, cost - SETTLE_STAY, stays[at])
+            others = known & (np.linalg.norm(np.nan_to_num(own) - own[i], axis=1) >= SETTLE_UNLIKE)
+            take = ~m & (far <= reach) & body[at] & (cost < best[at]) & others[out[at]] & (share[at] > 0.05)
+            best[at] = np.where(take, cost, best[at])
+            to[at] = np.where(take, i, to[at])
+        now = np.where(body & (out > 0) & (best < stays) & known[out] & ~thin[out], to, out)
+        # what came loose from its body, and what it took with no hold on it
+        loose = np.zeros_like(body)
+        for i, at in enumerate(ndimage.find_objects(now, n), 1):
+            if at is None or thin[i]:
+                continue
+            parts, k = ndimage.label(now[at] == i)
+            if k > 1:
+                size = np.bincount(parts.ravel())
+                size[0] = 0
+                held = np.bincount(parts.ravel(), weights=(was[at] == i).ravel())
+                gone = (size < size.max()) & ((size < SETTLE_CRUMB_IN2 * DPI * DPI) | (held < 0.05 * size))
+                gone[0] = False
+                loose[at] |= gone[parts]
+        if loose.any() and (body & ~loose).any():
+            _, (iy, ix) = ndimage.distance_transform_edt(loose | ~body, return_indices=True)
+            now = np.where(loose, now[iy, ix], now)
+        # the stairs of the pixels: each goes to the body that has most of what is about it
+        most, to = np.zeros((h, w), np.float32), now.copy()
+        for i, at in enumerate(ndimage.find_objects(now, n), 1):
+            if at is None:
+                continue
+            at = about(at, 6)
+            m = now[at] == i
+            weight = 1.25 if ndimage.distance_transform_edt(m).max() < 6 else 1.0       # a narrow one would lose its tips
+            v = weight * cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.5)
+            more = v > most[at]
+            most[at] = np.where(more, v, most[at])
+            to[at] = np.where(more, i, to[at])
+        now = np.where(body & (now > 0) & ~thin[now], to, now)
+        same = (now != out).mean() < 2e-4
+        out = now
+        if same:
+            break
+    out = np.where(body, out, 0)
+    return labels if _ragged(out) > _ragged(labels) + SETTLE_RAGGED else out
+
+
+def _ragged(labels: np.ndarray) -> float:
+    """How much longer the bodies' outlines are, smoothed only over their pixels' stairs, than with what wanders within a
+    tenth of an inch smoothed away too."""
+    fine = coarse = 0.0
+    for i, at in enumerate(ndimage.find_objects(labels), 1):
+        if at is None:
+            continue
+        for c in cv2.findContours((labels[at] == i).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]:
+            if len(c) >= 60:
+                one, other = (ndimage.gaussian_filter1d(c[:, 0].astype(float), s, axis=0, mode="wrap") for s in (2, 10))
+                fine, coarse = (v + np.hypot(*(p - np.roll(p, 1, axis=0)).T).sum() for v, p in ((fine, one), (coarse, other)))
+    return fine / coarse if coarse else 1.0
 
 
 def _filled(shape: tuple[int, int], at: np.ndarray, x0: int = 0) -> np.ndarray:
@@ -813,7 +939,8 @@ def of_section(page, sec: dict, y_bottom: float, legend: list[dict]) -> tuple[li
     img = render(page, DPI, clip=clip)
     k = DPI / 72.0
     body, was = (_body_mask(*img.shape[:2], clip, k, line, (x0, x1), y_bottom) for line in (sec["surface_pt"], shown))
-    got = trace(img, body, legend, was)
+    # what kind of drawing it is, where a decision model said (classify.py); one it wasn't asked about counts as colored
+    got = trace(img, body, legend, was, colored=(sec.get("drawing") or {}).get("kind", "coloured") == "coloured")
     if got is None:
         return None
     regs = regions(img, body, got[0], lambda x, y: (clip.x0 + x / k, clip.y0 + y / k), k * k)
