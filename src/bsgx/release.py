@@ -299,7 +299,8 @@ def _clean_polygons(polys: list[tuple[Polygon, dict]]) -> tuple[list[tuple[Polyg
     gaps = 0.0
     if acc is not None:
         for part in getattr(acc, "geoms", [acc]):
-            gaps += sum(Polygon(r).area for r in part.interiors)
+            if part.geom_type == "Polygon":     # two that meet in a line can leave it bare
+                gaps += sum(Polygon(r).area for r in part.interiors)
     return out, removed, gaps
 
 

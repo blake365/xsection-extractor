@@ -5837,6 +5837,7 @@ def _colour_prior(plates: list, found: list, legends: dict) -> dict:
         for pl, s in found:
             if s.get("_fills"):
                 fills, _, _ = ink.cleaned(s["_fills"], [e["fill"] for e in legend_all if e["fill"] is not None], pl.page, s["frame_pt"])
+                fills, _, _ = ink.visible(fills, pl.page, s["frame_pt"])
                 colour_votes(fills, attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legend_all,
                                               _printed_labels(pl, s, legends)), prior)
     return prior
@@ -5886,6 +5887,14 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
             s["not_rock"] = not_rock
             log(f"  {letter}: {sum(not_rock.values())} of the plate's shapes are no rock of their own ("
                 f"{', '.join(f'{k} {n}' for k, n in sorted(not_rock.items()))}); {len(fills)} fills left")
+        # ... and what it paints over: a shape is the rock only where it shows
+        painted = len(fills)
+        fills, shown, covered = ink.visible(fills, pl.page, s["frame_pt"])
+        origin = [origin[i] for i in shown]
+        s.pop("covered", None)
+        if covered:
+            s["covered"] = {"partly": covered - (painted - len(fills)), "wholly": painted - len(fills)}
+            log(f"  {letter}: {covered} of the plate's shapes lie partly or wholly under others; {len(fills)} show")
         # vector fills: the plate's own legend colors
         attribution = unitorder.dropped(
             attribute(pl.page, pymupdf.Rect(s["frame_pt"]), fills, legends[key] or legend,
@@ -5895,6 +5904,15 @@ def _named_section(conn: sqlite3.Connection, ngmdb_id: int, m, plates: list, fou
         s.pop("bodies", None)
         if status != "qa_fail":     # a section that isn't where it was put is not asked about: it would be again once it is
             fills, attribution, legend = _names_seen(pl, s, fills, attribution, legends[key] or legend, legend, letter, log, as_filled, origin)
+        # one body filled in pieces is one body
+        pieces = len(fills)
+        fills, largest = ink.joined(fills, [(a or {}).get("symbol") for a in attribution], pl.page, s["frame_pt"],
+                                    [LineString(op["line"]) for op in shape_ops if op["op"] == "cut"])
+        attribution = [attribution[i] for i in largest]
+        s.pop("pieces", None)
+        if len(fills) < pieces:
+            s["pieces"] = pieces
+            log(f"  {letter}: {pieces} shapes are {len(fills)} bodies: the others meet with no line printed between them")
     elif s.get("surface_method", "").startswith("pixels"):
         # scans, line drawings, patterned plates: segment the section's pixels
         _to_its_base(pl, s, ax, found, letter, log)
