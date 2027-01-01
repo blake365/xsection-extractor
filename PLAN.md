@@ -146,7 +146,7 @@ Blake on the four questions of the night: ask the vision model again, yes; edges
   - Four maps whose records were a little off their kept placement were checked in the ordinary way (19700, 4388, 69996, 9248): six passes, as before, most nearer the ground.
   - Looked at, before and after: every one with more than 10% of its rock renamed, every one whose grade fell, and 18 others. Put back as worse: 4217 F, 4458 A (b500) and 4524 A (a3e5). 20846 B was tried in a copy and left out. 20117 B now reads down to its base.
   - Rock in another unit's tint, all colored scans: 1.33% to 1.29%; over 5%: 123 to 119 sections. Faults as they were (35.8 m of them on paper, before and after).
-- **A symbol's two spellings are one unit** (`geology.undivided`). 51842 B fell from pass to review because its legend has Trpu and its drawing's labels were read TRpu, which counted as another unit's labels. 49 sections have such a pair, and in none are the two different units of the legend. `tools/rejudge.py` on all records: four go from review to pass (16764 C, 20117 B and C, 51842 B), none the other way.
+- **A symbol's two spellings are one unit** (`geology.undivided`). 51842 B fell from pass to review because its legend has Trpu and its drawing's labels were read TRpu, which counted as another unit's labels. 49 sections have such a pair, and in none are the two different units of the legend. `tools/rejudge.py` on all records: four go from review to pass, none the other way: 16764 C and 20117 C, and 20117 B and 51842 B, which are passes in 0.6.2 and had dropped for this alone when read again.
 - 2,272 pass and 1,182 are for review, of 4,213 on record.
 - **Next**: a release 0.6.3 with these, when there are more approved parts to go with them, or sooner if Blake says.
 
