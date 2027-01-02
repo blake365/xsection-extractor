@@ -596,7 +596,7 @@ def _past_end(comp: np.ndarray, end: int, dpi: int) -> int:
     The tallest run of ink near an end is the line ruled there. Where none is ruled, or it is no taller than the rock, in
     colored rock it is wherever the rock stands highest, and at times a well or a fault: some 150 drawings lost up to 0.4 in
     at an end so (20639 C a fifth of its length, 2027-01-01). Past an end line there is a height scale or nothing. So what
-    is just past `end` is held against what is just before it. A tick alone over the ground is a scale. Rock in color
+    is just past `end` is held against what is just before it. A tick alone over the ground is a scale, and so are three. Rock in color
     goes on where the rows inked before are inked after, for as long as the columns stay as full. On line drawings the
     ground goes on, as a line that climbs and falls and doesn't jump, for longer than a tick and its figures are wide."""
     def inch(x: float) -> int:
@@ -612,8 +612,9 @@ def _past_end(comp: np.ndarray, end: int, dpi: int) -> int:
     if not was.any() or not now.any():
         return end
     ground, over = int(was.argmax()), _runs(now)
-    if over[0][0] < ground - inch(0.05) and over[0][1] - over[0][0] <= inch(0.04) and \
-            (len(over) == 1 or over[1][0] - over[0][1] >= inch(0.04)):
+    above = [run for run in over if run[0] < ground - inch(0.05)]
+    if above and (above[0][1] - above[0][0] <= inch(0.04) and (len(over) == 1 or over[1][0] - over[0][1] >= inch(0.04)) or
+                  len(above) >= 3 and max(b - a for a, b in above) <= inch(0.06)):
         return end
     near = np.convolve(now, np.ones(2 * inch(0.02) + 1), "same") > 0
     kept = (was & near).sum() / was.sum()
@@ -640,7 +641,7 @@ def _past_end(comp: np.ndarray, end: int, dpi: int) -> int:
             missed += 1
             if missed > inch(0.04):
                 break
-    return got if got - end > inch(0.2) else end
+    return got if got - end > inch(0.25) else end
 
 
 def surface_from_pixels(page: pymupdf.Page, frame: pymupdf.Rect, words: list,
