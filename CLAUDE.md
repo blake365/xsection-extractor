@@ -422,7 +422,7 @@ numbers. Look at the plot.
   `sources/set_aside_sections.json` (sections that can't be placed, are none or draw kinds of water, each
   with why: `check` doesn't look for their lines and keeps no record of them; Blake,
   2026-12-26; take one off the list to have it checked again; `setaside.py`),
-  `sources/line_ends.json` (666 printed lines and folio strips' edges, read by eye off the plates on 2026-12-22, 12-28, 12-29 and 12-31
+  `sources/line_ends.json` (668 printed lines and folio strips' edges, read by eye off the plates on 2026-12-22, 12-28, 12-29, 12-31 and 2027-01-01
   for sections that failed or had no line; `course_pt` has every bend, where it bends, and `letters` the letters at its two ends,
   where they differ: `check` uses them; `lineends.py`),
   `sources/sorted_since.json` (200 fails and sections with no line that the two lists of

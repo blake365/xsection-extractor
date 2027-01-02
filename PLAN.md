@@ -181,3 +181,14 @@ Blake: "Start the ages run."
 - **Tried** on the ink of 290 drawings, and in full on 13 maps in a copy of the records: the numbers are in `OPEN_ISSUES.md` 31. 51 sections: four more pass, two go from pass to review.
 - **The review page** is live with points that can be picked and deleted and with pinching that zooms the panel (its version 503e5e95); both repositories are pushed.
 - **Next**, at Blake's word: the sections whose ends move found over all records, and their maps checked; then a release.
+
+### 2027-01-01, night: the drawings cut at their ends read whole
+
+Blake: "Let's start it", and the large maps the same night.
+
+- **Found**: the ink of all 2,491 scanned sections was held against the new rule: 249 end farther out, on 155 maps.
+- **Checked in full**: 160 maps in 2.5 hours, 32 minutes (PP 152 by itself, past the usual 45) and 64 minutes. Nearly every strip added was looked at on its sheet; some 17 were a height scale or paper, and the rule knows more of those now.
+- **219 sections are whole.** 16 went from review to pass, one each from no line to pass and from fail to review, and four from pass to review, which the whole drawing shows to lie off along their lines (21212 G, 21060 C, 1256 J) or are held for faint ink (10672 B).
+- **A full check reads the other sections of a map again too**, and some came back worse by chance: where the drawing was as before, its old record was put back (some 660 stand as they were), so that nothing changes that had no reason to. 290's second A is H.
+- 2,289 pass and 1,153 are for review, of 4,199. Six drawings of water types on 53766, and eleven on 52793 and 24848, are gone, set aside on 2026-12-31 and 2027-01-01.
+- **Next**: release 0.6.4, when Blake wants: this, the names and the ages, and the reviews made since the last export.
