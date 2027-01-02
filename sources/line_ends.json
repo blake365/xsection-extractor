@@ -666,5 +666,6 @@
  {"ngmdb_id": 87493, "label": "F", "sheet": "7feb0ec9e420348d", "series": "Professional Paper 1753", "plate": "Plate1.pdf", "ends_pt": [[2010.6, 727.2], [2105.2, 904.0]], "bends": false, "read": "eye"},
  {"ngmdb_id": 10167, "label": "A", "sheet": "34b5a391bb76ea75", "series": "Miscellaneous Investigations Series Map I-2174", "plate": "34b5a391bb76ea75.pdf", "ends_pt": [[718.1, 138.6], [707.7, 1707.0]], "bends": false, "read": "eye"},
 {"ngmdb_id": 10672, "label": "B", "sheet": "538187a73b779b20", "series": "Geologic Quadrangle Map GQ-1131", "plate": "538187a73b779b20.pdf", "ends_pt": [[1123.2, 732.1], [1142.5, 1748.7]], "bends": true, "read": "eye", "course_pt": [[1123.2, 732.1], [1321.9, 1348.1], [1142.5, 1748.7]]},
-{"ngmdb_id": 20626, "label": "A", "sheet": "346624beda5da99c", "series": "Bulletin 1038", "plate": "plate-1.pdf", "ends_pt": [[132.0, 99.5], [496.5, 308.0]], "bends": true, "read": "eye", "course_pt": [[132.0, 99.5], [189.0, 100.5], [496.5, 308.0]]}
+{"ngmdb_id": 20626, "label": "A", "sheet": "346624beda5da99c", "series": "Bulletin 1038", "plate": "plate-1.pdf", "ends_pt": [[132.0, 99.5], [496.5, 308.0]], "bends": true, "read": "eye", "course_pt": [[132.0, 99.5], [189.0, 100.5], [496.5, 308.0]]},
+{"ngmdb_id": 32196, "label": "A", "sheet": "19a2d92b288c084e", "series": "Geologic Investigations Series Map I-2607", "plate": "plate-1.pdf", "ends_pt": [[1324.9, 324.8], [2555.7, 1206.8]], "bends": false, "read": "eye"}
 ]
