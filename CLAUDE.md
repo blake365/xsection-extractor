@@ -52,7 +52,7 @@ status log in the same dated style rather than editing history.
 unchanged so the documents stay short. `PLAN.md`'s log keeps the entries
 since the last public release; the entries up to each release are in
 `docs/history/PLAN_LOG_<version>.md` (v0.1.0: 2026-12-06 to 12-11; v0.2.0:
-12-12 and 12-13; v0.3.0: 12-14 to 12-17; v0.4.0: 12-17 to 12-25; v0.5.0: 12-25 to 12-29; v0.6.0: 12-29 to 12-31; v0.6.1: 12-31, afternoon and night; v0.6.2: 12-31, night, to 2027-01-01; v0.6.3: 2027-01-01, to the morning), and a reference to "PLAN.md" with an
+12-12 and 12-13; v0.3.0: 12-14 to 12-17; v0.4.0: 12-17 to 12-25; v0.5.0: 12-25 to 12-29; v0.6.0: 12-29 to 12-31; v0.6.1: 12-31, afternoon and night; v0.6.2: 12-31, night, to 2027-01-01; v0.6.3: 2027-01-01, to the morning; v0.6.4: 2027-01-01, from the morning to the night), and a reference to "PLAN.md" with an
 earlier date is to one of them. When a release goes public, move its entries there the same
 way. `FAILED_SECTIONS_EARLIER.md` has the failure counts before 2026-12-13,
 the diagnoses made before every fail was looked at (2026-12-22),
