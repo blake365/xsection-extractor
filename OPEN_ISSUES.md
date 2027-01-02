@@ -1,11 +1,11 @@
 # Open issues
 
-What is known to be wrong or unfinished, on 2027-01-01, when 0.6.3 was built. Start here to pick work; each item says how much there is, where to
+What is known to be wrong or unfinished, on 2027-01-02, when 0.6.4 was built. Start here to pick work; each item says how much there is, where to
 begin, and which document has the rest. The numbers were counted from the records on 2026-12-29. The older documents' counts are earlier than the last fixes, so count again
 before starting. Take an item off when it is done, and say so in `PLAN.md`'s log. (The counts of 1 to 5 are from later that night; the line below and 2 from 2026-12-26.)
 
-**Where the collection stands** (2026-12-31, with Colorado and its fixes): 4,213 sections on 1,219 maps, 2,287 pass, 1,168 in review, 362 fail, 396 with no line (2027-01-01). 49 sections on 28 maps may still be cut at the lowest tick read on their scale (item 14).
-Release 0.6.3 holds 3,329 of them (2,270 pass, 1,059 review).
+**Where the collection stands** (2027-01-02): 4,199 sections on 1,218 maps, 2,289 pass, 1,153 in review, 362 fail, 395 with no line. 49 sections on 28 maps may still be cut at the lowest tick read on their scale (item 14).
+Release 0.6.4 holds 3,331 of them (2,299 pass, 1,032 review).
 
 ## Which to take first
 
@@ -100,7 +100,7 @@ Not agreed with Blake beyond the first line.
    plates still over-counted (30333 A, SIM 3542) and kinds read from a fault's printed name.
 10. **Folio strips' numbers change** when another strip is found on a sheet (`check.py`, where strips are labeled `S1`, `S2`, …; SPEC.md §4), so some 25 of 0.3.0's identifiers are another strip's now. Settle a number that
     stays, by the strip's place, before the next release that finds strips. A change to the format: SPEC.md first.
-11. **Smaller**: three units with an age their symbol rules out (30333, 99278); units with a symbol and no name, 554 in 0.6.3, which people name on the review page since 2026-12-31 (`mapunits.py`; if all were named, 79 more of the 542 sections that draw them would pass), and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
+11. **Smaller**: three units with an age their symbol rules out (30333, 99278); units with a symbol and no name, 557 in 0.6.4, which people name on the review page since 2026-12-31 (`mapunits.py`; if all were named, 79 more of the 542 sections that draw them would pass), and about 100 with a whole description for one; folio strips sit a median of 26 m high; `GeoMaterial` is
     empty (`DATA_QUALITY.md`, 2, 5 and 6; SPEC.md §15 has the format's own questions).
 12. **What each state's run saw and did not fix**: 217 notes, under "Seen and not fixed" in `states/*.md`. Some have been mended since.
 13. **Four regressions the rechecks turned up** (2026-12-29 and 12-30; the maps' records were put back, so the next full
@@ -173,7 +173,7 @@ Not agreed with Blake beyond the first line.
     Left: some 25 kept short by 1 to 4%, since their new reading lost the line or the names (17824 A, 20481 A, 63838 A, 1256 D, 20461 I, 4470 C, 20391 M, 4618 C, 4217 F); each wants its printed line on file (`sources/line_ends.json`), as 10672 B and 20626 A have, or its names read again. 17536 E stops at a break in its ground line. 24432 A is read 19% past A′, 20814 A is the
     first of two rows, and 24758 A lies 0.35 in too far toward A. 4531 B's ground jumps over a label by B′. 10672 B (r 0.998) and five more with their lines read by eye are held because their bends are on faint ink: with 30. A scale with a single tick at the height of the ground can still pass for ground on a line drawing.
 32. **A wrong line graded review is never tried on the printed one on file** (2027-01-02). `check._placements` takes a line from `sources/line_ends.json` (`by_eye`) only for a section that fails or has no line. 905 C and 32196 A are at review on lines between no letters of theirs, and are held out of releases for it (`sources/known_wrong.json`). To do: try the filed line too where a section's line doesn't end at the filed ends, and let the ground pick.
-    `~/bsg-cross/notes/cut-ends/filed.py` lists the sections whose line differs from the one on file: 22 of 353. Two more are held out already (16507 A, 10167 A), and the others run on past the sheet's edge, are within 15 mm, or are the same line in another page size. 2330 S6 wasn't looked at: its line is 146 points long and the one on file 391. 905 C's bends aren't on file yet.
+    `~/bsg-cross/notes/cut-ends/filed.py` lists the sections whose line differs from the one on file: 22 of 353. Two more are held out already (16507 A, 10167 A), and the others run on past the sheet's edge, are within 15 mm, or are the same line in another page size. 2330 S6 is on its line, but only the first 37% of its strip was read, up to where the rock changes: read it again. 905 C's bends aren't on file yet.
 
 ## Never tried or looked at
 

@@ -31,8 +31,8 @@ Backseat Geologist, but can have many more applications.
 ## Get the data
 
 The data is attached to the newest
-[release](https://github.com/blake365/xsection-extractor/releases) as a zip. v0.6.3 holds 3,329 sections from 1,084 USGS maps in 45 states:
-272 MB of data. The images (two files of 1.2 GB each) are attached to v0.6.0. The few that changed since are in the data's zip, and its README says how
+[release](https://github.com/blake365/xsection-extractor/releases) as a zip. v0.6.4 holds 3,331 sections from 1,084 USGS maps in 45 states:
+301 MB of data. The images (two files of 1.2 GB each) are attached to v0.6.0. The few that changed since are in the data's zip, and its README says how
 to put them together. The files of the releases before 0.6.0 had known errors and were withdrawn. There is one folder per source map:
 
 ```
@@ -114,18 +114,18 @@ Measured on six sets of maps the pipeline was not built on (Moab, Death
 Valley, New Jersey and New York, the Great Smoky Mountains, the Missouri
 Ozarks, Leadville), whose 220 printed sections were counted by eye:
 
-| | v0.2.0 | v0.4.0 | v0.5.0 | v0.6.3 | Share of printed |
+| | v0.2.0 | v0.4.0 | v0.5.0 | v0.6.4 | Share of printed |
 |---|---|---|---|---|---|
 | Printed on the maps | 220 | 220 | 220 | 220 | |
 | Drawing found and read | 188 | 205 | 203 | 203 | 92% |
 | Placed on the ground and checked: pass or review | 131 | 167 | 183 | 183 | 83% |
-| Placed true to the ground (placement passes) | 63 | 130 | 145 | 145 | 66% |
-| Pass: placement and geology | 38 | 120 | 137 | 139 | 63% |
+| Placed true to the ground (placement passes) | 63 | 130 | 145 | 146 | 66% |
+| Pass: placement and geology | 38 | 120 | 137 | 140 | 64% |
 
 The sets were frozen before their first runs, and those results are kept in
 [`docs/baselines/`](docs/baselines/). They have been worked on since, so these numbers say
 how far the work has come on them, not what to expect of a map it has never seen. Of the
-4,213 sections on record from the 1,370 maps run so far, 2,287 pass (54%) and 1,168 are for review; 320 more that can't be placed are set aside.
+4,199 sections on record from the 1,370 maps run so far, 2,289 pass (55%) and 1,153 are for review; 341 more that can't be placed or show water are set aside.
 
 A section's placement passes when its surface matches 3DEP closely, and
 needs review when it matches well enough to be worth a person's look. A section passes only
@@ -136,8 +136,8 @@ that every name is right: on 40 sections worked out by eye, 90% of the area was 
 [`FAILED_SECTIONS.md`](FAILED_SECTIONS.md) and [`NO_LINES.md`](NO_LINES.md) why the rest is not here.
 We would rather publish these numbers than a demo that hides them.
 
-The current release holds 3,329 sections from 1,084 USGS maps (2,270 pass,
-1,059 review; v0.5.0 held 3,037, 1,975 of them passes). Another 34 from state
+The current release holds 3,331 sections from 1,084 USGS maps (2,299 pass,
+1,032 review; v0.5.0 held 3,037, 1,975 of them passes). Another 34 from state
 survey maps are extracted and held back (see below), and 32 are held out because
 they are known to be wrong, most of them for lying in the wrong place.
 

@@ -6,7 +6,7 @@ title: "xsection-extractor: cross sections from published geologic maps, as open
 type: software
 authors:
   - name: "the xsection-extractor contributors"
-version: 0.6.3
+version: 0.6.4
 date-released: 2027-01-01
 license: MIT
 repository-code: "https://github.com/blake365/xsection-extractor"
